@@ -30,9 +30,9 @@ func LSPHPPath(version uint) string {
 	return fmt.Sprintf("/opt/ace/server/php/%d/bin/lsphp", version)
 }
 
-// LSAPISocket lsphp 监听的套接字
+// LSAPISocket lsphp 监听的套接字，OLS 1.9.5 起 /tmp/lshttpd 归 root，外部应用套接字由 OLS 建在 extapp-sock 下
 func LSAPISocket(version uint) string {
-	return fmt.Sprintf("/tmp/lshttpd/php%d.sock", version)
+	return fmt.Sprintf("%s/extapp-sock/php%d.sock", ServerRoot, version)
 }
 
 func LSAPIEnabled(version uint) bool {
