@@ -217,4 +217,14 @@ func init() {
 			return tx.Migrator().DropTable("sessions")
 		},
 	})
+	Migrations = append(Migrations, &gormigrate.Migration{
+		ID: "20261204-raise-cert-key-types",
+		Migrate: func(tx *gorm.DB) error {
+			// 签发不再提供 P-256 和 RSA 2048，存量证书改记新类型，下次续签时换密钥
+			if err := tx.Exec("UPDATE certs SET type = 'P384' WHERE type = 'P256'").Error; err != nil {
+				return err
+			}
+			return tx.Exec("UPDATE certs SET type = '3072' WHERE type = '2048'").Error
+		},
+	})
 }

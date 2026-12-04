@@ -26,7 +26,7 @@ type Cert struct {
 	ID          uint                  `gorm:"primaryKey" json:"id"`
 	AccountID   uint                  `gorm:"not null;default:0" json:"account_id"`                      // 关联的 ACME 账户 ID
 	DNSID       uint                  `gorm:"not null;default:0" json:"dns_id"`                          // 关联的 DNS ID
-	Type        string                `gorm:"not null;default:''" json:"type"`                           // 证书类型 (P256, P384, 2048, 3072, 4096)
+	Type        string                `gorm:"not null;default:''" json:"type"`                           // 证书类型 (P384, 3072, 4096, upload)
 	Domains     []string              `gorm:"not null;default:'[]';serializer:json" json:"domains"`      // 域名
 	Alias       map[string]string     `gorm:"not null;default:'{}';serializer:json" json:"alias"`        // DNS 验证别名
 	AutoRenewal bool                  `gorm:"not null;default:false" json:"auto_renewal"`                // 自动续签

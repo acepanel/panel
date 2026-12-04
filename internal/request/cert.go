@@ -8,7 +8,7 @@ type CertUpload struct {
 }
 
 type CertCreate struct {
-	Type        string            `form:"type" json:"type" validate:"required && in:P256,P384,2048,3072,4096"`
+	Type        string            `form:"type" json:"type" validate:"required && in:P384,3072,4096"`
 	Domains     []string          `form:"domains" json:"domains" validate:"required && unique && dive && required"`
 	Alias       map[string]string `form:"alias" json:"alias"`
 	AutoRenewal bool              `form:"auto_renewal" json:"auto_renewal"`
@@ -19,7 +19,7 @@ type CertCreate struct {
 
 type CertUpdate struct {
 	ID          uint              `form:"id" json:"id" validate:"required && exists:certs,id"`
-	Type        string            `form:"type" json:"type" validate:"required && in:P256,P384,2048,3072,4096,upload"`
+	Type        string            `form:"type" json:"type" validate:"required && in:P384,3072,4096,upload"`
 	Domains     []string          `form:"domains" json:"domains" validate:"required && unique && dive && required"`
 	Alias       map[string]string `form:"alias" json:"alias"`
 	Cert        string            `form:"cert" json:"cert"`

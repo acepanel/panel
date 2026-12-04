@@ -171,9 +171,12 @@ func syncListeners() error {
 }
 
 func ensureDefaultCert() error {
-	if _, err := os.Stat(defaultCert); err == nil {
-		if _, err = os.Stat(defaultKey); err == nil {
-			return nil
+	// 旧算法签发的占位证书视同缺失
+	if crt, err := os.ReadFile(defaultCert); err == nil {
+		if parsed, err := cert.ParseCert(crt); err == nil && !cert.Outdated(parsed) {
+			if _, err = os.Stat(defaultKey); err == nil {
+				return nil
+			}
 		}
 	}
 	crt, key, err := cert.GenerateSelfSigned([]string{"localhost"})

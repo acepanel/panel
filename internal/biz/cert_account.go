@@ -21,7 +21,7 @@ type CertAccount struct {
 	Kid         string    `gorm:"not null;default:''" json:"kid"`
 	HmacEncoded string    `gorm:"not null;default:''" json:"hmac_encoded"`
 	PrivateKey  string    `gorm:"not null;default:''" json:"private_key"`
-	KeyType     string    `gorm:"not null;default:'P256'" json:"key_type"` // 密钥类型 (P256, P384, 2048, 3072, 4096)
+	KeyType     string    `gorm:"not null;default:'P384'" json:"key_type"` // 密钥类型 (P384, 3072, 4096)
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
 
@@ -105,7 +105,7 @@ func (uc *CertAccountUsecase) GetDefault(ctx context.Context, userID uint) (*Cer
 	req := &request.CertAccountCreate{
 		CA:      "letsencrypt",
 		Email:   user.Email,
-		KeyType: string(acme.KeyEC256),
+		KeyType: string(acme.KeyP384),
 	}
 
 	return uc.Create(ctx, req)

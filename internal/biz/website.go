@@ -377,7 +377,7 @@ func (uc *WebsiteUsecase) ObtainCert(ctx context.Context, id uint, dnsID uint) e
 			return err
 		}
 		newCert, err = uc.cert.repo.Create(&request.CertCreate{
-			Type:        string(acme.KeyEC256),
+			Type:        string(acme.KeyP384),
 			Domains:     website.Domains,
 			AutoRenewal: true,
 			AccountID:   account.ID,

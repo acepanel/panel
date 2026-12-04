@@ -30,9 +30,7 @@ const (
 type KeyType string
 
 const (
-	KeyEC256   = KeyType("P256")
-	KeyEC384   = KeyType("P384")
-	KeyRSA2048 = KeyType("2048")
+	KeyP384    = KeyType("P384")
 	KeyRSA3072 = KeyType("3072")
 	KeyRSA4096 = KeyType("4096")
 )
@@ -107,12 +105,8 @@ func NewPrivateKeyAccount(
 
 func generatePrivateKey(keyType KeyType) (crypto.Signer, error) {
 	switch keyType {
-	case KeyEC256:
-		return ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	case KeyEC384:
+	case KeyP384:
 		return ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
-	case KeyRSA2048:
-		return rsa.GenerateKey(rand.Reader, 2048)
 	case KeyRSA3072:
 		return rsa.GenerateKey(rand.Reader, 3072)
 	case KeyRSA4096:

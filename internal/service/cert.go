@@ -100,19 +100,15 @@ func (s *CertService) DNSProviders(w http.ResponseWriter, r *http.Request) {
 func (s *CertService) Algorithms(w http.ResponseWriter, r *http.Request) {
 	Success(w, []types.LV{
 		{
-			Label: "EC256",
-			Value: string(acme.KeyEC256),
+			Label: "P-384",
+			Value: string(acme.KeyP384),
 		},
 		{
-			Label: "EC384",
-			Value: string(acme.KeyEC384),
+			Label: "RSA-3072",
+			Value: string(acme.KeyRSA3072),
 		},
 		{
-			Label: "RSA2048",
-			Value: string(acme.KeyRSA2048),
-		},
-		{
-			Label: "RSA4096",
+			Label: "RSA-4096",
 			Value: string(acme.KeyRSA4096),
 		},
 	})

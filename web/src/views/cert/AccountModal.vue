@@ -20,7 +20,7 @@ const defaultModel = () => ({
   hmac_encoded: '',
   email: '',
   kid: '',
-  key_type: 'P256',
+  key_type: 'P384',
   ca: 'letsencrypt',
 })
 

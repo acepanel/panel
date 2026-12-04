@@ -20,7 +20,7 @@ const isEdit = computed(() => !!props.editItem)
 const defaultModel = () => ({
   domains: [],
   alias: {},
-  type: 'P256',
+  type: 'P384',
   dns_id: null,
   account_id: null,
   website_ids: [],

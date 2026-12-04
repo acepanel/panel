@@ -179,14 +179,12 @@ const columns: any = [
         {
           default: () => {
             switch (row.type) {
-              case 'P256':
-                return 'EC 256'
               case 'P384':
-                return 'EC 384'
-              case '2048':
-                return 'RSA 2048'
+                return 'P-384'
+              case '3072':
+                return 'RSA-3072'
               case '4096':
-                return 'RSA 4096'
+                return 'RSA-4096'
               default:
                 return $gettext('Upload')
             }

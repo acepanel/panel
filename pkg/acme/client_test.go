@@ -11,7 +11,7 @@ import (
 
 func TestObtainSSL(t *testing.T) {
 	ctx := context.Background()
-	client, err := NewRegisterAccount(ctx, "ci@haozi.net", CALetsEncryptStaging, nil, KeyEC256, slog.Default())
+	client, err := NewRegisterAccount(ctx, "ci@haozi.net", CALetsEncryptStaging, nil, KeyP384, slog.Default())
 	must.NoError(t, err)
 
 	client.UseDns(AliYun, DNSParam{
@@ -21,7 +21,7 @@ func TestObtainSSL(t *testing.T) {
 
 	/*client.UseManualDns(2)
 
-	resolves, err := client.GetDNSRecords(ctx, []string{"*.haozi.net", "haozi.net"}, KeyEC256)
+	resolves, err := client.GetDNSRecords(ctx, []string{"*.haozi.net", "haozi.net"}, KeyP384)
 	debug.Dump(resolves)
 	check.Nil(t, err)
 	check.NotNil(t, resolves)
@@ -29,7 +29,7 @@ func TestObtainSSL(t *testing.T) {
 	time.Sleep(2 * time.Minute)
 
 	ssl, err := client.ObtainCertificateManual()*/
-	ssl, err := client.ObtainCertificate(ctx, []string{"*.haozi.net", "haozi.net"}, KeyEC256)
+	ssl, err := client.ObtainCertificate(ctx, []string{"*.haozi.net", "haozi.net"}, KeyP384)
 	check.Error(t, err)
 	check.Zero(t, ssl)
 }

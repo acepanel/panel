@@ -63,6 +63,12 @@ const columns: any = [
     width: 150,
     resizable: true,
     ellipsis: { tooltip: true },
+    // 已下线的密钥类型不在选项里，原样显示
+    render(row: any) {
+      return (
+        algorithms.value.find((item: any) => item.value === row.key_type)?.label ?? row.key_type
+      )
+    },
   },
   {
     title: $gettext('Actions'),

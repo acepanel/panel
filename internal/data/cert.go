@@ -210,7 +210,7 @@ func (r *certRepo) ObtainPanel(
 
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
-	ssl, err := client.ObtainCertificate(ctx, names, acme.KeyEC256)
+	ssl, err := client.ObtainCertificate(ctx, names, acme.KeyP384)
 	if err != nil {
 		return nil, nil, err
 	}
