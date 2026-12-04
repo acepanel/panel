@@ -48,6 +48,7 @@ const tabStore = useTabStore()
 const { isMobile } = useResponsive()
 const monitorFormLayout = useFormLayout('auto', true)
 const realtime = ref<Realtime | null>(null)
+const plainHTTP = window.location.protocol === 'http:'
 
 const { data: systemInfo } = useRequest(home.systemInfo, {
   initialData: {
@@ -470,6 +471,16 @@ if (import.meta.hot) {
   <PageContainer :show-footer="true" bare>
     <div flex-1>
       <n-space vertical>
+        <!-- 是否正在用 HTTP 明文访问 -->
+        <n-alert type="error" v-if="plainHTTP">
+          <span class="text-error">
+            {{
+              $gettext(
+                'You are accessing the panel over unencrypted HTTP. Passwords, sessions and everything you do here can be intercepted or tampered with on the network. HTTP access will be removed in an upcoming release, please enable HTTPS in the panel settings as soon as possible.',
+              )
+            }}
+          </span>
+        </n-alert>
         <!-- 系统是否 EOL -->
         <n-alert type="info" v-if="systemInfo.os_eol">
           {{
