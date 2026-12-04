@@ -29,7 +29,6 @@ type certFixture struct {
 	dir       string
 	applied   [2]string
 	applyErr  error
-	absent    bool
 	logs      bytes.Buffer
 	panelCert string
 	panelKey  string
@@ -50,7 +49,7 @@ func newCertFixture(t *testing.T, tls string) *certFixture {
 	conf := &config.Config{}
 	conf.HTTP.TLS = tls
 	f := &certFixture{dir: t.TempDir(), panelCert: string(panelCert), panelKey: string(panelKey)}
-	f.cert = NewCert(gotext.NewLocale("", "en"), slog.New(slog.NewTextHandler(&f.logs, nil)), conf, "test", f.dir, func() bool { return !f.absent }, func(_ context.Context, cert, key string) (bool, error) {
+	f.cert = NewCert(gotext.NewLocale("", "en"), slog.New(slog.NewTextHandler(&f.logs, nil)), conf, "test", f.dir, func(_ context.Context, cert, key string) (bool, error) {
 		if f.applyErr != nil {
 			return false, f.applyErr
 		}
@@ -67,7 +66,7 @@ func (f *certFixture) update(t *testing.T, body any) *httptest.ResponseRecorder 
 	must.NoError(t, err)
 	// 请求绑定依赖 chi 的路由上下文
 	router := chi.NewRouter()
-	router.Post("/cert", f.cert.Update)
+	router.Post("/cert", f.cert.UpdateCert)
 	req := httptest.NewRequest(http.MethodPost, "/cert", strings.NewReader(string(raw)))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
@@ -92,15 +91,6 @@ func TestCertAlign(t *testing.T) {
 		check.Equal(t, f.applied, [2]string{"", ""})
 	})
 
-	t.Run("应用没装时不动", func(t *testing.T) {
-		f := newCertFixture(t, "acme")
-		f.absent = true
-		changed, err := f.cert.align(t.Context())
-		must.NoError(t, err)
-		check.False(t, changed)
-		check.Equal(t, f.applied, [2]string{"", ""})
-	})
-
 	t.Run("面板证书写到一半时等下一轮", func(t *testing.T) {
 		f := newCertFixture(t, "acme")
 		_, otherKey, err := pkgcert.GenerateSelfSigned([]string{"panel.test"})
@@ -116,23 +106,16 @@ func TestCertSync(t *testing.T) {
 	f := newCertFixture(t, "acme")
 	run := func() string {
 		f.logs.Reset()
-		f.cert.Sync(t.Context())
+		f.cert.SyncCert(t.Context())
 		return f.logs.String()
 	}
 
-	// 有改动记一条
+	// 有改动记一条，失败记一条告警
 	check.Equal(t, strings.Count(run(), "app cert synced"), 1)
-
-	// 同一个原因每次触发都会再失败，只记第一次；原因变了或恢复后再失败要重新记
 	f.applyErr = errors.New("config test failed")
-	check.Equal(t, strings.Count(run(), "failed to sync app cert"), 1)
-	check.Equal(t, run(), "")
-	f.applyErr = errors.New("permission denied")
-	check.Equal(t, strings.Count(run(), "failed to sync app cert"), 1)
-	f.applyErr = nil
-	check.Equal(t, strings.Count(run(), "failed to sync app cert"), 0)
-	f.applyErr = errors.New("permission denied")
-	check.Equal(t, strings.Count(run(), "failed to sync app cert"), 1)
+	logs := run()
+	check.Equal(t, strings.Count(logs, "failed to sync app cert"), 1)
+	check.Equal(t, strings.Count(logs, "app cert synced"), 0)
 }
 
 func TestCertUpdate(t *testing.T) {

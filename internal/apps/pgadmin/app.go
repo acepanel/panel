@@ -36,11 +36,11 @@ import (
 )
 
 type App struct {
+	*common.Cert
 	t                  *gotext.Locale
 	log                *slog.Logger
 	conf               *config.Config
 	databaseServerRepo biz.DatabaseServerRepo
-	cert               *common.Cert
 }
 
 // certEnv gunicorn 从这个环境变量读取追加的命令行参数，证书经它传入
@@ -74,7 +74,7 @@ func NewApp(
 		conf:               conf,
 		databaseServerRepo: databaseServerRepo,
 	}
-	s.cert = common.NewCert(t, log, conf, "pgadmin", s.path(), s.certReady, s.applyCert)
+	s.Cert = common.NewCert(t, log, conf, "pgadmin", s.path(), s.applyCert)
 
 	return s
 }
@@ -85,8 +85,8 @@ func (s *App) Route(r chi.Router) {
 	r.Post("/login", s.Login)
 	r.Post("/update_username", s.UpdateUsername)
 	r.Post("/reset_password", s.ResetPassword)
-	r.Get("/cert", s.cert.Get)
-	r.Post("/cert", s.cert.Update)
+	r.Get("/cert", s.GetCert)
+	r.Post("/cert", s.UpdateCert)
 }
 
 func (s *App) Status(ctx context.Context) string {
@@ -95,6 +95,9 @@ func (s *App) Status(ctx context.Context) string {
 }
 
 func (s *App) Info(w http.ResponseWriter, r *http.Request) {
+	// 新装的应用靠这一步用上证书，改的是磁盘配置，不跟随请求取消
+	s.SyncCert(context.WithoutCancel(r.Context()))
+
 	port, err := s.port()
 	if err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -152,6 +155,9 @@ func (s *App) UpdatePort(w http.ResponseWriter, r *http.Request) {
 // Login 同步面板全部 PostgreSQL 服务器后代理登录 pgAdmin 并将会话 Cookie 转发给浏览器
 // 面板与 pgAdmin 同主机不同端口,Cookie 按主机共享,浏览器凭转发的 Cookie 即为已登录态
 func (s *App) Login(w http.ResponseWriter, r *http.Request) {
+	// 从数据库页直接登录时可能还没打开过应用页面
+	s.SyncCert(context.WithoutCancel(r.Context()))
+
 	port, err := s.port()
 	if err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -407,19 +413,13 @@ func (s *App) https() bool {
 	return strings.Contains(conf, certEnv)
 }
 
-// SyncCert 让 pgAdmin 的 HTTPS 配置跟上证书设置
-func (s *App) SyncCert(ctx context.Context) {
-	s.cert.Sync(ctx)
-}
-
-// certReady 未安装时不动
-func (s *App) certReady() bool {
-	return io.Exists(s.path() + "/pgadmin.conf")
-}
-
 // applyCert 把证书用到 gunicorn 上，证书为空表示关闭 HTTPS
 func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
+	// 环境文件不在说明还没安装
 	confPath := s.path() + "/pgadmin.conf"
+	if !io.Exists(confPath) {
+		return false, nil
+	}
 	conf, err := io.Read(confPath)
 	if err != nil {
 		return false, err
@@ -458,7 +458,7 @@ func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
 	return true, systemctl.Restart(ctx, "pgadmin")
 }
 
-// certConf 返回环境文件在开启或关闭证书后的内容，已是目标状态时原样返回
+// certConf 返回环境文件在开启或关闭证书后的内容
 func (s *App) certConf(conf, certPath, keyPath string, enabled bool) string {
 	lines := lo.Filter(strings.Split(strings.TrimSpace(conf), "\n"), func(line string, _ int) bool {
 		return !strings.HasPrefix(line, certEnv)
@@ -466,11 +466,8 @@ func (s *App) certConf(conf, certPath, keyPath string, enabled bool) string {
 	if enabled {
 		lines = append(lines, fmt.Sprintf("%s--certfile=%s --keyfile=%s", certEnv, certPath, keyPath))
 	}
-	if want := strings.Join(lines, "\n"); want != strings.TrimSpace(conf) {
-		return want + "\n"
-	}
 
-	return conf
+	return strings.Join(lines, "\n") + "\n"
 }
 
 // syncServers 将面板中全部 PostgreSQL 服务器合并注册到 pgAdmin,凭据写入 pgpass 实现免密

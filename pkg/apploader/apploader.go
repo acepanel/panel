@@ -48,7 +48,7 @@ type certSyncer interface {
 	SyncCert(ctx context.Context)
 }
 
-// SyncCerts 让已加载的应用各自对齐入口证书，面板启动、面板证书变化和后台任务结束时调用
+// SyncCerts 让已加载的应用各自对齐入口证书，面板启动和面板证书变化时调用
 func SyncCerts(ctx context.Context) {
 	apps.Range(func(_, value any) bool {
 		if syncer, ok := value.(certSyncer); ok {

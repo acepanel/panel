@@ -70,7 +70,7 @@ func (r *Ace) Run() error {
 	// start task runner
 	r.runner.Run(runnerCtx)
 
-	// 升级上来的存量应用、停机期间变了的面板证书，靠启动时这一次对齐
+	// 升级上来的存量应用靠启动时这一次用上证书
 	go apploader.SyncCerts(runnerCtx)
 
 	// run http server in goroutine

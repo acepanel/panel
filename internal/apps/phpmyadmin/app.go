@@ -36,12 +36,12 @@ import (
 )
 
 type App struct {
+	*common.Cert
 	t                  *gotext.Locale
 	log                *slog.Logger
 	conf               *config.Config
 	databaseServerRepo biz.DatabaseServerRepo
 	settingRepo        biz.SettingRepo
-	cert               *common.Cert
 }
 
 // access phpMyAdmin 的访问目录、端口与是否走 HTTPS
@@ -65,7 +65,7 @@ func NewApp(
 		databaseServerRepo: databaseServerRepo,
 		settingRepo:        settingRepo,
 	}
-	s.cert = common.NewCert(t, log, conf, "phpmyadmin", filepath.Join(app.Root, "sites/phpmyadmin"), s.certReady, s.applyCert)
+	s.Cert = common.NewCert(t, log, conf, "phpmyadmin", filepath.Join(app.Root, "sites/phpmyadmin"), s.applyCert)
 
 	return s
 }
@@ -76,8 +76,8 @@ func (s *App) Route(r chi.Router) {
 	r.Post("/login", s.Login)
 	r.Get("/config", s.GetConfig)
 	r.Post("/config", s.UpdateConfig)
-	r.Get("/cert", s.cert.Get)
-	r.Post("/cert", s.cert.Update)
+	r.Get("/cert", s.GetCert)
+	r.Post("/cert", s.UpdateCert)
 }
 
 // Status phpMyAdmin 由 Web 服务器站点承载，运行状态与 Web 服务器一致
@@ -91,6 +91,9 @@ func (s *App) Status(ctx context.Context) string {
 }
 
 func (s *App) Info(w http.ResponseWriter, r *http.Request) {
+	// 新装的应用靠这一步用上证书，改的是磁盘配置，不跟随请求取消
+	s.SyncCert(context.WithoutCancel(r.Context()))
+
 	info, err := s.info()
 	if err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -118,6 +121,9 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusUnprocessableEntity, s.t.Get("server %s is not a MySQL server", server.Name))
 		return
 	}
+
+	// 从数据库页直接登录时可能还没打开过应用页面
+	s.SyncCert(context.WithoutCancel(r.Context()))
 
 	info, err := s.info()
 	if err != nil {
@@ -346,22 +352,19 @@ func (s *App) info() (*access, error) {
 	}, nil
 }
 
-// SyncCert 让站点的 HTTPS 配置跟上证书设置
-func (s *App) SyncCert(ctx context.Context) {
-	s.cert.Sync(ctx)
-}
-
-// certReady 未安装时不动；刚换 Web 服务器、站点还没重建时也不动，凭空写出新服务器的配置会让重建误以为已经建好而跳过
-func (s *App) certReady() bool {
-	d, err := s.dialect()
-	return err == nil && io.Exists(s.configPath(d))
-}
-
 // applyCert 把证书用到站点上，证书为空表示关闭 HTTPS
 func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
+	// 未安装时不动
+	if !io.Exists(s.configDir()) {
+		return false, nil
+	}
 	d, err := s.dialect()
 	if err != nil {
 		return false, err
+	}
+	// 刚换 Web 服务器、站点还没重建时也不动，凭空写出新服务器的配置会让重建误以为已经建好而跳过
+	if !io.Exists(s.configPath(d)) {
+		return false, nil
 	}
 	vhost, err := d.NewPHPVhost(s.configDir())
 	if err != nil {
@@ -370,22 +373,11 @@ func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
 	if s.certSynced(vhost, cert, key) {
 		return false, nil
 	}
-
-	// 配置检查不过的站点留在盘上，Web 服务器下次启动会连同所有网站一起起不来，所以留底
-	backup := s.configDir() + ".bak"
-	if err = errors.Join(io.Remove(backup), io.Cp(ctx, s.configDir(), backup)); err != nil {
+	if err = s.writeCert(vhost, cert, key); err != nil {
 		return false, err
 	}
-	defer func() { _ = io.Remove(backup) }()
 
-	if err = s.writeCert(vhost, cert, key); err == nil {
-		err = d.ReloadIfRunning(ctx)
-	}
-	if err != nil {
-		return false, errors.Join(err, io.Remove(s.configDir()), io.Mv(ctx, backup, s.configDir()), d.ReloadIfRunning(ctx))
-	}
-
-	return true, nil
+	return true, d.ReloadIfRunning(ctx)
 }
 
 // certSynced 站点现有的证书文件与 HTTPS 开关是否已和给定证书一致

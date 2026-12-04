@@ -33,21 +33,18 @@ type Cert struct {
 	conf  *config.Config
 	slug  string
 	dir   string
-	ready func() bool
 	apply func(ctx context.Context, cert, key string) (bool, error)
 
-	mu     sync.Mutex
-	failed string
+	mu sync.Mutex
 }
 
-// NewCert dir 是自定义证书的存放目录，随应用卸载一起清掉；ready 报告应用眼下能否改证书，未安装时为否；
-// apply 把证书用到应用上并返回是否有改动，证书与私钥为空表示关闭 HTTPS
+// NewCert dir 是自定义证书的存放目录，随应用卸载一起清掉；apply 把证书用到应用上并返回是否有改动，
+// 证书与私钥为空表示关闭 HTTPS，应用未安装或证书已生效时应当什么都不做
 func NewCert(
 	t *gotext.Locale,
 	log *slog.Logger,
 	conf *config.Config,
 	slug, dir string,
-	ready func() bool,
 	apply func(ctx context.Context, cert, key string) (bool, error),
 ) *Cert {
 	return &Cert{
@@ -56,12 +53,11 @@ func NewCert(
 		conf:  conf,
 		slug:  slug,
 		dir:   dir,
-		ready: ready,
 		apply: apply,
 	}
 }
 
-func (c *Cert) Get(w http.ResponseWriter, r *http.Request) {
+func (c *Cert) GetCert(w http.ResponseWriter, r *http.Request) {
 	cert, key, custom := c.custom()
 
 	c.log.Info(c.t.Get("app cert viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", c.slug))
@@ -73,7 +69,7 @@ func (c *Cert) Get(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (c *Cert) Update(w http.ResponseWriter, r *http.Request) {
+func (c *Cert) UpdateCert(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[request.AppUpdateCert](r)
 	if err != nil {
 		service.Error(w, http.StatusUnprocessableEntity, "%v", err)
@@ -86,9 +82,9 @@ func (c *Cert) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 应用不上的证书不能留在盘上，否则定时对齐会每分钟重试一遍
+	// 应用不上的证书不能留在盘上，否则设置里显示的与应用实际用的对不上，失败时用原来的证书再对齐一遍
 	oldCert, oldKey, _ := c.custom()
-	// 证书已落盘，生效过程不跟随请求取消，否则磁盘上的设置与应用实际用的证书不一致
+	// 证书已落盘，生效过程不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	if err = c.store(req.Cert, req.Key); err == nil {
 		_, err = c.align(ctx)
@@ -105,35 +101,22 @@ func (c *Cert) Update(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// Sync 让应用用上当前设置对应的证书，面板启动、面板证书变化和后台任务结束时调用，结果只记日志
-func (c *Cert) Sync(ctx context.Context) {
+// SyncCert 让应用用上当前设置对应的证书，面板启动、面板证书变化、打开应用页面和一键登录时调用，结果只记日志
+func (c *Cert) SyncCert(ctx context.Context) {
 	changed, err := c.align(ctx)
+	if err != nil {
+		c.log.Warn(c.t.Get("failed to sync app cert"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", 0), slog.String("app", c.slug), slog.Any("err", err))
+		return
+	}
 	if changed {
 		c.log.Info(c.t.Get("app cert synced"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", 0), slog.String("app", c.slug))
 	}
-
-	// 原因没解决前每次触发都会再失败一遍，同一个错误只记一条
-	reason := ""
-	if err != nil {
-		reason = err.Error()
-	}
-	c.mu.Lock()
-	repeated := reason == c.failed
-	c.failed = reason
-	c.mu.Unlock()
-	if err != nil && !repeated {
-		c.log.Warn(c.t.Get("failed to sync app cert"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", 0), slog.String("app", c.slug), slog.Any("err", err))
-	}
 }
 
-// align 把证书对齐到当前设置并返回是否有改动，串行执行
+// align 把证书对齐到当前设置并返回是否有改动，几个触发点可能同时到，串行执行
 func (c *Cert) align(ctx context.Context) (bool, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-
-	if !c.ready() {
-		return false, nil
-	}
 
 	cert, key, custom := c.custom()
 	if !custom && c.conf.HTTP.IsHTTPS() {
@@ -145,7 +128,7 @@ func (c *Cert) align(ctx context.Context) (bool, error) {
 			return false, err
 		}
 	}
-	// 面板证书可能正写到一半，不成对时等下一轮，不能把半截证书交给应用
+	// 面板证书可能正写到一半，不成对的证书不能交给应用
 	if cert != "" || key != "" {
 		if err := c.validate(cert, key); err != nil {
 			return false, err
