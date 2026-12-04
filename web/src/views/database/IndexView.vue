@@ -94,7 +94,10 @@ const handlePhpMyAdmin = (serverID: number) => {
   phpMyAdminLoading.value = true
   useRequest(phpmyadmin.login(serverID))
     .onSuccess(({ data }: any) => {
-      window.open(`http://${window.location.hostname}:${data.port}/${data.path}/`, '_blank')
+      window.open(
+        `${data.https ? 'https' : 'http'}://${window.location.hostname}:${data.port}/${data.path}/`,
+        '_blank',
+      )
     })
     .onComplete(() => {
       phpMyAdminLoading.value = false
@@ -103,7 +106,10 @@ const handlePhpMyAdmin = (serverID: number) => {
 
 const handlePgAdmin = async () => {
   const data = await pgadmin.login()
-  window.open(`http://${window.location.hostname}:${data.port}/`, '_blank')
+  window.open(
+    `${data.https ? 'https' : 'http'}://${window.location.hostname}:${data.port}/`,
+    '_blank',
+  )
 }
 </script>
 

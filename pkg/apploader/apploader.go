@@ -23,11 +23,18 @@ func (r *Loader) Add(app ...types.App) {
 }
 
 func (r *Loader) Register(mux chi.Router) {
+	r.Each(func(slug string, app types.App) {
+		mux.Route("/"+slug, app.Route)
+	})
+}
+
+// Each 遍历已加载的全部应用
+func (r *Loader) Each(fn func(slug string, app types.App)) {
 	apps.Range(func(key, value any) bool {
 		slug, ok1 := key.(string)
 		app, ok2 := value.(types.App)
 		if ok1 && ok2 {
-			mux.Route("/"+slug, app.Route)
+			fn(slug, app)
 		}
 		return true
 	})

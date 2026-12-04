@@ -11,6 +11,7 @@ const { $gettext } = useGettext()
 const currentTab = ref('status')
 const hostname = ref(window.location.hostname)
 const port = ref(0)
+const https = ref(false)
 const email = ref('')
 const password = ref('')
 const newPort = ref(0)
@@ -18,12 +19,13 @@ const newUsername = ref('')
 const newPassword = ref('')
 
 const url = computed(() => {
-  return `http://${hostname.value}:${port.value}`
+  return `${https.value ? 'https' : 'http'}://${hostname.value}:${port.value}`
 })
 
 const getInfo = async () => {
   const data = await pgadmin.info()
   port.value = data.port
+  https.value = data.https
   newPort.value = data.port
   email.value = data.email
   password.value = data.password
@@ -95,6 +97,7 @@ onMounted(() => {
             </n-flex>
             {{ $gettext('Modify pgAdmin access port') }}
           </n-card>
+          <app-cert-card :fetch="pgadmin.cert" :save="pgadmin.updateCert" @saved="getInfo" />
           <n-card :title="$gettext('Modify Username')">
             <n-flex>
               <n-input v-model:value="newUsername" class="md:!w-60" :placeholder="email" />

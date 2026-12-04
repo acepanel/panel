@@ -12,15 +12,17 @@ const currentTab = ref('status')
 const hostname = ref(window.location.hostname)
 const port = ref(0)
 const path = ref('')
+const https = ref(false)
 const newPort = ref(0)
 const url = computed(() => {
-  return `http://${hostname.value}:${port.value}/${path.value}`
+  return `${https.value ? 'https' : 'http'}://${hostname.value}:${port.value}/${path.value}`
 })
 
 const getInfo = async () => {
   const data = await phpmyadmin.info()
   path.value = data.path
   port.value = data.port
+  https.value = data.https
   newPort.value = data.port
 }
 
@@ -54,6 +56,7 @@ onMounted(() => {
             </n-flex>
             {{ $gettext('Modify phpMyAdmin access port') }}
           </n-card>
+          <app-cert-card :fetch="phpmyadmin.cert" :save="phpmyadmin.updateCert" @saved="getInfo" />
         </n-flex>
       </n-tab-pane>
       <n-tab-pane name="config" :tab="$gettext('Modify Configuration')">

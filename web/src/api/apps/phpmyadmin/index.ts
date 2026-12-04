@@ -11,4 +11,9 @@ export default {
   config: (): any => http.Get('/apps/phpmyadmin/config'),
   // 保存配置
   updateConfig: (config: string): any => http.Post('/apps/phpmyadmin/config', { config }),
+  // 获取访问证书设置
+  cert: (): any => http.Get('/apps/phpmyadmin/cert'),
+  // 保存访问证书设置
+  updateCert: (data: { mode: string; cert: string; key: string }): any =>
+    http.Post('/apps/phpmyadmin/cert', data),
 }

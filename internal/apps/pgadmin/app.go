@@ -2,6 +2,7 @@ package pgadmin
 
 import (
 	"context"
+	"crypto/tls"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -19,6 +20,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/leonelquinteros/gotext"
 	"github.com/libtnb/chix/v2"
+	"github.com/samber/lo"
 	"github.com/spf13/cast"
 
 	"github.com/acepanel/panel/v3/internal/app"
@@ -38,7 +40,11 @@ type App struct {
 	log                *slog.Logger
 	conf               *config.Config
 	databaseServerRepo biz.DatabaseServerRepo
+	cert               *common.Cert
 }
+
+// certEnv gunicorn 从这个环境变量读取追加的命令行参数，证书经它传入
+const certEnv = "GUNICORN_CMD_ARGS="
 
 // serversFile pgAdmin dump-servers/load-servers 的 JSON 结构
 type serversFile struct {
@@ -62,12 +68,15 @@ func NewApp(
 	log *slog.Logger,
 	databaseServerRepo biz.DatabaseServerRepo,
 ) *App {
-	return &App{
+	s := &App{
 		t:                  t,
 		log:                log,
 		conf:               conf,
 		databaseServerRepo: databaseServerRepo,
 	}
+	s.cert = common.NewCert(t, log, conf, "pgadmin", s.path(), s.certReady, s.applyCert)
+
+	return s
 }
 
 func (s *App) Route(r chi.Router) {
@@ -76,6 +85,8 @@ func (s *App) Route(r chi.Router) {
 	r.Post("/login", s.Login)
 	r.Post("/update_username", s.UpdateUsername)
 	r.Post("/reset_password", s.ResetPassword)
+	r.Get("/cert", s.cert.Get)
+	r.Post("/cert", s.cert.Update)
 }
 
 func (s *App) Status(ctx context.Context) string {
@@ -95,6 +106,7 @@ func (s *App) Info(w http.ResponseWriter, r *http.Request) {
 
 	service.Success(w, chix.M{
 		"port":     port,
+		"https":    s.https(),
 		"email":    email,
 		"password": password,
 	})
@@ -156,12 +168,17 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	https := s.https()
+	baseURL := fmt.Sprintf("%s://127.0.0.1:%d", lo.Ternary(https, "https", "http"), port)
 	client := &http.Client{
 		Timeout: 30 * time.Second,
+		// 走回环直连本机的 pgAdmin，证书是签给对外地址的，校验必然不过
+		Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}, //nolint:gosec
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			return http.ErrUseLastResponse
 		},
 	}
+	defer client.CloseIdleConnections()
 
 	// 透传浏览器 IP 与 UA,pgAdmin 增强 Cookie 保护将会话绑定到 sha256(IP|UA),
 	// 伪装成浏览器身份登录后浏览器直连即可通过校验,无需关闭该保护
@@ -169,8 +186,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	clientUA := r.UserAgent()
 
 	// 获取登录页以取得会话 Cookie 与 CSRF token
-	loginURL := fmt.Sprintf("http://127.0.0.1:%d/login", port)
-	pageReq, err := http.NewRequestWithContext(r.Context(), http.MethodGet, loginURL, nil)
+	pageReq, err := http.NewRequestWithContext(r.Context(), http.MethodGet, baseURL+"/login", nil)
 	if err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -208,7 +224,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 		form.Set("language", lang)
 	}
 
-	loginReq, err := http.NewRequestWithContext(r.Context(), http.MethodPost, fmt.Sprintf("http://127.0.0.1:%d/authenticate/login", port), strings.NewReader(form.Encode()))
+	loginReq, err := http.NewRequestWithContext(r.Context(), http.MethodPost, baseURL+"/authenticate/login", strings.NewReader(form.Encode()))
 	if err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -235,17 +251,18 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 改写 SameSite 以兼容面板 https 跳转 http 的场景
+	// 改写 SameSite 以兼容面板 https 跳转 http 的场景；面板自身是明文时浏览器不收 Secure 的 Cookie
 	for _, cookie := range append(pageResp.Cookies(), loginResp.Cookies()...) {
 		cookie.SameSite = http.SameSiteLaxMode
-		cookie.Secure = false
+		cookie.Secure = https && r.TLS != nil
 		http.SetCookie(w, cookie)
 	}
 
 	s.log.Info(s.t.Get("app logged in"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "pgadmin"), slog.String("username", email), slog.String("ip", clientIP))
 
 	service.Success(w, chix.M{
-		"port": port,
+		"port":  port,
+		"https": https,
 	})
 }
 
@@ -382,6 +399,78 @@ func (s *App) credential() (string, string) {
 
 func (s *App) path() string {
 	return app.Root + "/server/pgadmin"
+}
+
+// https 判断 pgAdmin 当前是否以 HTTPS 对外服务
+func (s *App) https() bool {
+	conf, _ := io.Read(s.path() + "/pgadmin.conf")
+	return strings.Contains(conf, certEnv)
+}
+
+// SyncCert 让 pgAdmin 的 HTTPS 配置跟上证书设置并返回是否有改动
+func (s *App) SyncCert(ctx context.Context) (bool, error) {
+	return s.cert.Sync(ctx)
+}
+
+// certReady 未安装时不动
+func (s *App) certReady() bool {
+	return io.Exists(s.path() + "/pgadmin.conf")
+}
+
+// applyCert 把证书用到 gunicorn 上，证书为空表示关闭 HTTPS
+func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
+	confPath := s.path() + "/pgadmin.conf"
+	conf, err := io.Read(confPath)
+	if err != nil {
+		return false, err
+	}
+	certPath, keyPath := s.path()+"/cert.pem", s.path()+"/cert.key"
+	currentCert, _ := io.Read(certPath)
+	currentKey, _ := io.Read(keyPath)
+	want := s.certConf(conf, certPath, keyPath, cert != "")
+	if currentCert == cert && currentKey == key && want == conf {
+		return false, nil
+	}
+
+	if cert == "" {
+		err = errors.Join(io.Remove(certPath), io.Remove(keyPath))
+	} else {
+		// gunicorn 以 www 身份运行，证书得归它才读得到
+		err = errors.Join(
+			io.Write(certPath, cert, 0600),
+			io.Write(keyPath, key, 0600),
+			io.Chown(certPath, "www", "www"),
+			io.Chown(keyPath, "www", "www"),
+		)
+	}
+	if err != nil {
+		return false, err
+	}
+	if err = io.Write(confPath, want, 0600); err != nil {
+		return false, err
+	}
+
+	// 用户停掉的服务不替他拉起来，配置留到下次启动生效
+	if running, _ := systemctl.Status(ctx, "pgadmin"); !running {
+		return true, nil
+	}
+
+	return true, systemctl.Restart(ctx, "pgadmin")
+}
+
+// certConf 返回环境文件在开启或关闭证书后的内容，已是目标状态时原样返回
+func (s *App) certConf(conf, certPath, keyPath string, enabled bool) string {
+	lines := lo.Filter(strings.Split(strings.TrimSpace(conf), "\n"), func(line string, _ int) bool {
+		return !strings.HasPrefix(line, certEnv)
+	})
+	if enabled {
+		lines = append(lines, fmt.Sprintf("%s--certfile=%s --keyfile=%s", certEnv, certPath, keyPath))
+	}
+	if want := strings.Join(lines, "\n"); want != strings.TrimSpace(conf) {
+		return want + "\n"
+	}
+
+	return conf
 }
 
 // syncServers 将面板中全部 PostgreSQL 服务器合并注册到 pgAdmin,凭据写入 pgpass 实现免密
