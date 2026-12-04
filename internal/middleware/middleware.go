@@ -72,6 +72,7 @@ func (r *Middlewares) Globals(t *gotext.Locale, whitelist []string) []func(http.
 		}),
 		compressor.Handler,
 		status(t),
+		crossOrigin(t),
 		entrance(r.conf),
 		mustLogin(t, r.conf, r.userSession, r.userToken, whitelist),
 		mustInstall(t, r.appRepo),
