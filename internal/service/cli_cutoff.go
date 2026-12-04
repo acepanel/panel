@@ -105,9 +105,9 @@ func (s *CliService) CutoffClear(ctx context.Context, cmd *cli.Command) error {
 	fmt.Println(s.t.Get("|-Cleaning target: %s", name))
 	fmt.Println(s.t.Get("|-Keep count: %d", keep))
 
-	// 本地切割目录与各自的文件前缀，访问日志和错误日志分别计份
+	// 本地切割目录与各自的备份名称，访问日志和错误日志分别计份
 	var path string
-	var prefixes []string
+	var names []string
 	switch typ {
 	case "website":
 		website, err := s.websiteRepo.GetByName(name)
@@ -115,21 +115,21 @@ func (s *CliService) CutoffClear(ctx context.Context, cmd *cli.Command) error {
 			return err
 		}
 		path = filepath.Join(app.Root, "sites", website.Name, "log")
-		prefixes = []string{"access_", "error_"}
+		names = []string{"access", "error"}
 	case "container":
 		path = filepath.Join(app.Root, "server/cutoff/container", name)
-		prefixes = []string{""}
+		names = []string{""}
 	default:
 		return errors.New(s.t.Get("Unsupported rotation type: %s", typ))
 	}
 
-	for _, prefix := range prefixes {
-		if err := s.backupRepo.ClearExpired(path, prefix, keep); err != nil {
+	for _, logName := range names {
+		if err := s.backupRepo.ClearExpired(path, logName, keep); err != nil {
 			return err
 		}
 		// 清理远程存储过期日志，切割日志上传在 cutoff/<类型>/<目标> 下
 		if storageID != 0 {
-			if err := s.backupRepo.ClearStorageExpired(ctx, storageID, filepath.Join("cutoff", typ, name), prefix, keep); err != nil {
+			if err := s.backupRepo.ClearStorageExpired(ctx, storageID, filepath.Join("cutoff", typ, name), logName, keep); err != nil {
 				return err
 			}
 		}

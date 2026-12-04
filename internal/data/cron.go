@@ -91,7 +91,7 @@ func (r *cronRepo) GenerateScript(typ string, config types.CronConfig, rawScript
 			case "mysql", "postgresql", "clickhouse", "redis", "valkey":
 				_, _ = fmt.Fprintf(&sb, "acepanel backup database -t '%s' -n '%s' -s '%d'\n", config.Type, target, config.Storage)
 			case "path":
-				_, _ = fmt.Fprintf(&sb, "acepanel backup path -p '%s' -s '%d'\n", target, config.Storage)
+				_, _ = fmt.Fprintf(&sb, "acepanel backup path -p '%s' -n '%s' -s '%d'\n", target, config.BackupNameOf(target), config.Storage)
 			}
 		}
 		for _, target := range config.Targets {
@@ -101,7 +101,7 @@ func (r *cronRepo) GenerateScript(typ string, config types.CronConfig, rawScript
 			case "mysql", "postgresql", "clickhouse", "redis", "valkey":
 				_, _ = fmt.Fprintf(&sb, "acepanel backup clear -t '%s' -f '%s' -k '%d' -s '%d'\n", config.Type, target, config.Keep, config.Storage)
 			case "path":
-				_, _ = fmt.Fprintf(&sb, "acepanel backup clear -t path -f '%s' -k '%d' -s '%d'\n", filepath.Base(target), config.Keep, config.Storage)
+				_, _ = fmt.Fprintf(&sb, "acepanel backup clear -t path -f '%s' -k '%d' -s '%d'\n", config.BackupNameOf(target), config.Keep, config.Storage)
 			}
 		}
 	case "cutoff":

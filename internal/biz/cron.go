@@ -2,10 +2,12 @@ package biz
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
+	"github.com/samber/lo"
 
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/pkg/types"
@@ -65,18 +67,22 @@ func (uc *CronUsecase) Get(id uint) (*Cron, error) {
 
 func (uc *CronUsecase) Create(ctx context.Context, req *request.CronCreate) error {
 	config := types.CronConfig{
-		Type:     req.SubType,
-		Flock:    req.Flock,
-		Targets:  req.Targets,
-		Storage:  req.Storage,
-		Keep:     req.Keep,
-		URL:      req.URL,
-		Method:   req.Method,
-		Headers:  req.Headers,
-		Body:     req.Body,
-		Timeout:  req.Timeout,
-		Insecure: req.Insecure,
-		Retries:  req.Retries,
+		Type:       req.SubType,
+		Flock:      req.Flock,
+		Targets:    req.Targets,
+		BackupName: req.BackupName,
+		Storage:    req.Storage,
+		Keep:       req.Keep,
+		URL:        req.URL,
+		Method:     req.Method,
+		Headers:    req.Headers,
+		Body:       req.Body,
+		Timeout:    req.Timeout,
+		Insecure:   req.Insecure,
+		Retries:    req.Retries,
+	}
+	if err := uc.checkBackupNames(req.Type, config); err != nil {
+		return err
 	}
 	script := uc.repo.GenerateScript(req.Type, config, req.Script)
 
@@ -119,18 +125,22 @@ func (uc *CronUsecase) Update(ctx context.Context, req *request.CronUpdate) erro
 	// 根据类型重新生成脚本，类型创建后不可改，以库里存的为准
 	if cron.Type != "shell" {
 		config := types.CronConfig{
-			Type:     req.SubType,
-			Flock:    req.Flock,
-			Targets:  req.Targets,
-			Storage:  req.Storage,
-			Keep:     req.Keep,
-			URL:      req.URL,
-			Method:   req.Method,
-			Headers:  req.Headers,
-			Body:     req.Body,
-			Timeout:  req.Timeout,
-			Insecure: req.Insecure,
-			Retries:  req.Retries,
+			Type:       req.SubType,
+			Flock:      req.Flock,
+			Targets:    req.Targets,
+			BackupName: req.BackupName,
+			Storage:    req.Storage,
+			Keep:       req.Keep,
+			URL:        req.URL,
+			Method:     req.Method,
+			Headers:    req.Headers,
+			Body:       req.Body,
+			Timeout:    req.Timeout,
+			Insecure:   req.Insecure,
+			Retries:    req.Retries,
+		}
+		if err = uc.checkBackupNames(cron.Type, config); err != nil {
+			return err
 		}
 		cron.Config = config
 		script := uc.repo.GenerateScript(cron.Type, config, "")
@@ -212,6 +222,22 @@ func (uc *CronUsecase) Status(ctx context.Context, id uint, status bool) error {
 	}
 
 	uc.log.Info(uc.t.Get("cron status updated"), slog.String("type", OperationTypeCron), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("name", cron.Name), slog.Bool("status", status))
+
+	return nil
+}
+
+// checkBackupNames 目录备份按备份名称归档和清理，同名的目录会互相覆盖并被算作同一份
+func (uc *CronUsecase) checkBackupNames(typ string, config types.CronConfig) error {
+	if typ != "backup" || config.Type != "path" {
+		return nil
+	}
+
+	names := lo.Map(config.Targets, func(target string, _ int) string {
+		return config.BackupNameOf(target)
+	})
+	if duplicates := lo.FindDuplicates(names); len(duplicates) > 0 {
+		return errors.New(uc.t.Get("more than one directory gets the backup name %s, use placeholders such as {parent} or {path} in the backup name to tell them apart", duplicates[0]))
+	}
 
 	return nil
 }

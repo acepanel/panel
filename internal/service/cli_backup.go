@@ -1,9 +1,11 @@
 package service
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"time"
 
 	"github.com/urfave/cli/v3"
@@ -33,7 +35,8 @@ func (s *CliService) BackupDatabase(ctx context.Context, cmd *cli.Command) error
 }
 
 func (s *CliService) BackupPath(ctx context.Context, cmd *cli.Command) error {
-	return s.backupRepo.Create(ctx, biz.BackupTypePath, cmd.String("path"), cmd.Uint("storage"))
+	path := cmd.String("path")
+	return s.backupRepo.CreatePath(ctx, path, cmp.Or(cmd.String("name"), filepath.Base(path)), cmd.Uint("storage"))
 }
 
 func (s *CliService) BackupPanel(ctx context.Context, cmd *cli.Command) error {

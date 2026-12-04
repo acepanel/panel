@@ -97,6 +97,19 @@ func (r *backupRepo) List(typ biz.BackupType) ([]*types.BackupFile, error) {
 // target 目标名称
 // storage 备份存储ID
 func (r *backupRepo) Create(ctx context.Context, typ biz.BackupType, target string, storage uint) error {
+	return r.create(ctx, typ, target, target, storage)
+}
+
+// CreatePath 创建目录备份
+// path 目录绝对路径
+// name 备份名称
+// storage 备份存储ID
+func (r *backupRepo) CreatePath(ctx context.Context, path, name string, storage uint) error {
+	return r.create(ctx, biz.BackupTypePath, path, name, storage)
+}
+
+// create 备份 target，归档命名为 {name}_{时间}
+func (r *backupRepo) create(ctx context.Context, typ biz.BackupType, target, name string, storage uint) error {
 	// 取备份存储，0 为本地备份
 	var backupStorage *biz.BackupStorage
 	if storage != 0 {
@@ -121,11 +134,7 @@ func (r *backupRepo) Create(ctx context.Context, typ biz.BackupType, target stri
 	}
 
 	start := time.Now()
-	namePrefix := target
-	if typ == biz.BackupTypePath {
-		namePrefix = filepath.Base(target)
-	}
-	name := fmt.Sprintf("%s_%s", namePrefix, start.Format("20060102150405"))
+	name = fmt.Sprintf("%s_%s", name, start.Format("20060102150405"))
 	if app.IsCli {
 		fmt.Println(r.hr)
 		fmt.Println(r.t.Get("★ Start backup [%s]", start.Format(time.DateTime)))
@@ -406,39 +415,41 @@ func (r *backupRepo) restoreWebsite(ctx context.Context, backup, target string) 
 
 // ClearExpired 清理过期备份
 // path 备份目录绝对路径
-// prefix 目标文件前缀
+// name 备份名称，为空时目录内所有备份一起计份
 // save 保存份数
-func (r *backupRepo) ClearExpired(path, prefix string, save uint) error {
+func (r *backupRepo) ClearExpired(path, name string, save uint) error {
 	// path 是绝对路径，以 / 为根的本地存储器就能和备份账号走同一套清理
 	client, err := storage.NewLocal("/")
 	if err != nil {
 		return err
 	}
 
-	return r.clearExpired(context.Background(), client, path, prefix, save)
+	return r.clearExpired(context.Background(), client, path, name, save)
 }
 
 // ClearStorageExpired 清理备份账号过期备份
 // dir 存储器内的目标目录，备份为 <类型>，切割日志为 cutoff/<类型>/<目标>
-// prefix 目标文件前缀
+// name 备份名称，为空时目录内所有备份一起计份
 // save 保存份数
-func (r *backupRepo) ClearStorageExpired(ctx context.Context, account uint, dir, prefix string, save uint) error {
+func (r *backupRepo) ClearStorageExpired(ctx context.Context, account uint, dir, name string, save uint) error {
 	client, err := r.remoteStorage(account)
 	if err != nil {
 		return err
 	}
 
-	return r.clearExpired(ctx, client, dir, prefix, save)
+	return r.clearExpired(ctx, client, dir, name, save)
 }
 
-func (r *backupRepo) clearExpired(ctx context.Context, client storage.Storage, dir, prefix string, save uint) error {
+func (r *backupRepo) clearExpired(ctx context.Context, client storage.Storage, dir, name string, save uint) error {
 	files, err := client.List(ctx, dir)
 	if err != nil {
 		return err
 	}
 
+	// 备份名称须整段相等，只比前缀会把 app 和 app_test 的备份算作同一份
 	files = lo.Filter(files, func(file storage.File, _ int) bool {
-		return strings.HasPrefix(file.Name, prefix) && r.isBackupArchive(file.Name)
+		backupName, _, ok := biz.ParseBackupName(file.Name)
+		return ok && (name == "" || backupName == name) && r.isBackupArchive(file.Name)
 	})
 	// 排序所有备份文件，从新到旧
 	slices.SortFunc(files, func(a, b storage.File) int {

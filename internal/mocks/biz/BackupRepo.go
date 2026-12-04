@@ -22,10 +22,10 @@ var _ biz.BackupRepo = &BackupRepo{}
 //
 //		// make and configure a mocked biz.BackupRepo
 //		mockedBackupRepo := &BackupRepo{
-//			ClearExpiredFunc: func(path string, prefix string, save uint) error {
+//			ClearExpiredFunc: func(path string, name string, save uint) error {
 //				panic("mock out the ClearExpired method")
 //			},
-//			ClearStorageExpiredFunc: func(ctx context.Context, account uint, dir string, prefix string, save uint) error {
+//			ClearStorageExpiredFunc: func(ctx context.Context, account uint, dir string, name string, save uint) error {
 //				panic("mock out the ClearStorageExpired method")
 //			},
 //			CreateFunc: func(ctx context.Context, typ biz.BackupType, target string, account uint) error {
@@ -33,6 +33,9 @@ var _ biz.BackupRepo = &BackupRepo{}
 //			},
 //			CreatePanelFunc: func(ctx context.Context) error {
 //				panic("mock out the CreatePanel method")
+//			},
+//			CreatePathFunc: func(ctx context.Context, path string, name string, account uint) error {
+//				panic("mock out the CreatePath method")
 //			},
 //			CutoffLogFunc: func(ctx context.Context, path string, target string) (string, error) {
 //				panic("mock out the CutoffLog method")
@@ -66,16 +69,19 @@ var _ biz.BackupRepo = &BackupRepo{}
 //	}
 type BackupRepo struct {
 	// ClearExpiredFunc mocks the ClearExpired method.
-	ClearExpiredFunc func(path string, prefix string, save uint) error
+	ClearExpiredFunc func(path string, name string, save uint) error
 
 	// ClearStorageExpiredFunc mocks the ClearStorageExpired method.
-	ClearStorageExpiredFunc func(ctx context.Context, account uint, dir string, prefix string, save uint) error
+	ClearStorageExpiredFunc func(ctx context.Context, account uint, dir string, name string, save uint) error
 
 	// CreateFunc mocks the Create method.
 	CreateFunc func(ctx context.Context, typ biz.BackupType, target string, account uint) error
 
 	// CreatePanelFunc mocks the CreatePanel method.
 	CreatePanelFunc func(ctx context.Context) error
+
+	// CreatePathFunc mocks the CreatePath method.
+	CreatePathFunc func(ctx context.Context, path string, name string, account uint) error
 
 	// CutoffLogFunc mocks the CutoffLog method.
 	CutoffLogFunc func(ctx context.Context, path string, target string) (string, error)
@@ -107,8 +113,8 @@ type BackupRepo struct {
 		ClearExpired []struct {
 			// Path is the path argument value.
 			Path string
-			// Prefix is the prefix argument value.
-			Prefix string
+			// Name is the name argument value.
+			Name string
 			// Save is the save argument value.
 			Save uint
 		}
@@ -120,8 +126,8 @@ type BackupRepo struct {
 			Account uint
 			// Dir is the dir argument value.
 			Dir string
-			// Prefix is the prefix argument value.
-			Prefix string
+			// Name is the name argument value.
+			Name string
 			// Save is the save argument value.
 			Save uint
 		}
@@ -140,6 +146,17 @@ type BackupRepo struct {
 		CreatePanel []struct {
 			// Ctx is the ctx argument value.
 			Ctx context.Context
+		}
+		// CreatePath holds details about calls to the CreatePath method.
+		CreatePath []struct {
+			// Ctx is the ctx argument value.
+			Ctx context.Context
+			// Path is the path argument value.
+			Path string
+			// Name is the name argument value.
+			Name string
+			// Account is the account argument value.
+			Account uint
 		}
 		// CutoffLog holds details about calls to the CutoffLog method.
 		CutoffLog []struct {
@@ -216,6 +233,7 @@ type BackupRepo struct {
 	lockClearStorageExpired sync.RWMutex
 	lockCreate              sync.RWMutex
 	lockCreatePanel         sync.RWMutex
+	lockCreatePath          sync.RWMutex
 	lockCutoffLog           sync.RWMutex
 	lockCutoffUpload        sync.RWMutex
 	lockDelete              sync.RWMutex
@@ -227,23 +245,23 @@ type BackupRepo struct {
 }
 
 // ClearExpired calls ClearExpiredFunc.
-func (mock *BackupRepo) ClearExpired(path string, prefix string, save uint) error {
+func (mock *BackupRepo) ClearExpired(path string, name string, save uint) error {
 	if mock.ClearExpiredFunc == nil {
 		panic("BackupRepo.ClearExpiredFunc: method is nil but BackupRepo.ClearExpired was just called")
 	}
 	callInfo := struct {
-		Path   string
-		Prefix string
-		Save   uint
+		Path string
+		Name string
+		Save uint
 	}{
-		Path:   path,
-		Prefix: prefix,
-		Save:   save,
+		Path: path,
+		Name: name,
+		Save: save,
 	}
 	mock.lockClearExpired.Lock()
 	mock.calls.ClearExpired = append(mock.calls.ClearExpired, callInfo)
 	mock.lockClearExpired.Unlock()
-	return mock.ClearExpiredFunc(path, prefix, save)
+	return mock.ClearExpiredFunc(path, name, save)
 }
 
 // ClearExpiredCalls gets all the calls that were made to ClearExpired.
@@ -251,14 +269,14 @@ func (mock *BackupRepo) ClearExpired(path string, prefix string, save uint) erro
 //
 //	len(mockedBackupRepo.ClearExpiredCalls())
 func (mock *BackupRepo) ClearExpiredCalls() []struct {
-	Path   string
-	Prefix string
-	Save   uint
+	Path string
+	Name string
+	Save uint
 } {
 	var calls []struct {
-		Path   string
-		Prefix string
-		Save   uint
+		Path string
+		Name string
+		Save uint
 	}
 	mock.lockClearExpired.RLock()
 	calls = mock.calls.ClearExpired
@@ -267,7 +285,7 @@ func (mock *BackupRepo) ClearExpiredCalls() []struct {
 }
 
 // ClearStorageExpired calls ClearStorageExpiredFunc.
-func (mock *BackupRepo) ClearStorageExpired(ctx context.Context, account uint, dir string, prefix string, save uint) error {
+func (mock *BackupRepo) ClearStorageExpired(ctx context.Context, account uint, dir string, name string, save uint) error {
 	if mock.ClearStorageExpiredFunc == nil {
 		panic("BackupRepo.ClearStorageExpiredFunc: method is nil but BackupRepo.ClearStorageExpired was just called")
 	}
@@ -275,19 +293,19 @@ func (mock *BackupRepo) ClearStorageExpired(ctx context.Context, account uint, d
 		Ctx     context.Context
 		Account uint
 		Dir     string
-		Prefix  string
+		Name    string
 		Save    uint
 	}{
 		Ctx:     ctx,
 		Account: account,
 		Dir:     dir,
-		Prefix:  prefix,
+		Name:    name,
 		Save:    save,
 	}
 	mock.lockClearStorageExpired.Lock()
 	mock.calls.ClearStorageExpired = append(mock.calls.ClearStorageExpired, callInfo)
 	mock.lockClearStorageExpired.Unlock()
-	return mock.ClearStorageExpiredFunc(ctx, account, dir, prefix, save)
+	return mock.ClearStorageExpiredFunc(ctx, account, dir, name, save)
 }
 
 // ClearStorageExpiredCalls gets all the calls that were made to ClearStorageExpired.
@@ -298,14 +316,14 @@ func (mock *BackupRepo) ClearStorageExpiredCalls() []struct {
 	Ctx     context.Context
 	Account uint
 	Dir     string
-	Prefix  string
+	Name    string
 	Save    uint
 } {
 	var calls []struct {
 		Ctx     context.Context
 		Account uint
 		Dir     string
-		Prefix  string
+		Name    string
 		Save    uint
 	}
 	mock.lockClearStorageExpired.RLock()
@@ -387,6 +405,50 @@ func (mock *BackupRepo) CreatePanelCalls() []struct {
 	mock.lockCreatePanel.RLock()
 	calls = mock.calls.CreatePanel
 	mock.lockCreatePanel.RUnlock()
+	return calls
+}
+
+// CreatePath calls CreatePathFunc.
+func (mock *BackupRepo) CreatePath(ctx context.Context, path string, name string, account uint) error {
+	if mock.CreatePathFunc == nil {
+		panic("BackupRepo.CreatePathFunc: method is nil but BackupRepo.CreatePath was just called")
+	}
+	callInfo := struct {
+		Ctx     context.Context
+		Path    string
+		Name    string
+		Account uint
+	}{
+		Ctx:     ctx,
+		Path:    path,
+		Name:    name,
+		Account: account,
+	}
+	mock.lockCreatePath.Lock()
+	mock.calls.CreatePath = append(mock.calls.CreatePath, callInfo)
+	mock.lockCreatePath.Unlock()
+	return mock.CreatePathFunc(ctx, path, name, account)
+}
+
+// CreatePathCalls gets all the calls that were made to CreatePath.
+// Check the length with:
+//
+//	len(mockedBackupRepo.CreatePathCalls())
+func (mock *BackupRepo) CreatePathCalls() []struct {
+	Ctx     context.Context
+	Path    string
+	Name    string
+	Account uint
+} {
+	var calls []struct {
+		Ctx     context.Context
+		Path    string
+		Name    string
+		Account uint
+	}
+	mock.lockCreatePath.RLock()
+	calls = mock.calls.CreatePath
+	mock.lockCreatePath.RUnlock()
 	return calls
 }
 

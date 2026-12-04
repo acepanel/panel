@@ -25,6 +25,7 @@ const defaultModel = () => ({
   name: '',
   type: 'shell',
   targets: [] as string[],
+  backup_name: '{name}',
   keep: 1,
   sub_type: 'website',
   flock: false,
@@ -44,6 +45,13 @@ const defaultModel = () => ({
 })
 
 const headerList = ref<{ key: string; value: string }[]>([])
+
+// 目录备份名称可用的占位符，保存时由后端按各目录替换
+const backupNamePlaceholders = [
+  { value: '{name}', label: $gettext('Directory name') },
+  { value: '{parent}', label: $gettext('Parent directory name') },
+  { value: '{path}', label: $gettext('Full path with / replaced by _') },
+]
 
 const formModel = ref(defaultModel())
 
@@ -235,6 +243,7 @@ watch(show, (val) => {
         type: props.editData.type,
         time: props.editData.time,
         targets: config.targets || [],
+        backup_name: config.backup_name || '{name}',
         keep: config.keep || 1,
         sub_type: config.type || '',
         flock: config.flock ?? false,
@@ -524,6 +533,34 @@ onMounted(() => {
             </div>
           </template>
         </n-dynamic-input>
+      </n-form-item>
+      <!-- 目录备份名称 -->
+      <n-form-item
+        v-if="formModel.type === 'backup' && formModel.sub_type === 'path'"
+        :label="$gettext('Backup Name')"
+      >
+        <n-flex vertical w-full>
+          <n-input v-model:value="formModel.backup_name" placeholder="{name}" />
+          <n-flex size="small">
+            <n-tag
+              v-for="item in backupNamePlaceholders"
+              :key="item.value"
+              class="cursor-pointer"
+              @click="formModel.backup_name += item.value"
+            >
+              {{ item.value }} {{ item.label }}
+            </n-tag>
+          </n-flex>
+        </n-flex>
+        <template #feedback>
+          <span class="text-gray-400">
+            {{
+              $gettext(
+                'Backup files are named "backup name_time". Click a placeholder to add it, each directory must end up with a different backup name.',
+              )
+            }}
+          </span>
+        </template>
       </n-form-item>
       <!-- 容器多选 -->
       <n-form-item

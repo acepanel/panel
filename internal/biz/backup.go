@@ -34,8 +34,21 @@ const (
 	BackupTypePanel      BackupType = "panel"
 )
 
-// {目标}_{20060102150405}{扩展名}
+// {备份名称}_{20060102150405}{扩展名}
 var backupNamePattern = regexp.MustCompile(`^(.+)_(\d{14})(\..*)?$`)
+
+// ParseBackupName 从备份文件名中取备份名称和备份时间
+func ParseBackupName(file string) (string, time.Time, bool) {
+	matches := backupNamePattern.FindStringSubmatch(file)
+	if matches == nil {
+		return "", time.Time{}, false
+	}
+	at, err := time.ParseInLocation("20060102150405", matches[2], time.Local)
+	if err != nil {
+		return "", time.Time{}, false
+	}
+	return matches[1], at, true
+}
 
 // PanelRelease 更新渠道内最新的面板版本，本机架构没有安装包时 URL 与 Checksum 为空
 type PanelRelease struct {
@@ -61,11 +74,12 @@ func (r *PanelRelease) Newer() (bool, error) {
 type BackupRepo interface {
 	List(typ BackupType) ([]*types.BackupFile, error)
 	Create(ctx context.Context, typ BackupType, target string, account uint) error
+	CreatePath(ctx context.Context, path, name string, account uint) error
 	CreatePanel(ctx context.Context) error
 	Delete(ctx context.Context, typ BackupType, name string) error
 	Restore(ctx context.Context, typ BackupType, backup, target string) error
-	ClearExpired(path, prefix string, save uint) error
-	ClearStorageExpired(ctx context.Context, account uint, dir, prefix string, save uint) error
+	ClearExpired(path, name string, save uint) error
+	ClearStorageExpired(ctx context.Context, account uint, dir, name string, save uint) error
 	CutoffLog(ctx context.Context, path, target string) (string, error)
 	CutoffUpload(ctx context.Context, account uint, typ BackupType, name string, files []string) error
 	GetDefaultPath(typ BackupType) string
@@ -117,7 +131,7 @@ func (uc *BackupUsecase) ListGroup(typ BackupType) ([]*types.BackupGroup, error)
 	var groups []*types.BackupGroup
 	targets := make(map[string]*types.BackupGroup)
 	for _, file := range files {
-		target, at, ok := uc.parseBackupName(file.Name)
+		target, at, ok := ParseBackupName(file.Name)
 		if !ok {
 			groups = append(groups, &types.BackupGroup{Name: file.Name, Items: []*types.BackupFile{file}})
 			continue
@@ -146,22 +160,12 @@ func (uc *BackupUsecase) ListGroup(typ BackupType) ([]*types.BackupGroup, error)
 }
 
 func (uc *BackupUsecase) Create(ctx context.Context, typ BackupType, target string, account uint) error {
-	err := uc.repo.Create(ctx, typ, target, account)
-	if err == nil {
-		return nil
-	}
+	return uc.notifyFailure(ctx, typ, target, uc.repo.Create(ctx, typ, target, account))
+}
 
-	// 定时备份由 CLI 执行，命令返回即退出，异步通知来不及发出，必须同步发送
-	if sendErr := uc.notify.SendEventSync(ctx, NotifyEventBackup, uc.t.Get("[AcePanel] Backup Failed"), NotifyBody(uc.t.Get("backup task failed"), [][2]string{
-		{uc.t.Get("Type"), string(typ)},
-		{uc.t.Get("Target"), target},
-		{uc.t.Get("Error"), err.Error()},
-		{uc.t.Get("Time"), time.Now().Format(time.DateTime)},
-	})); sendErr != nil {
-		uc.log.Warn(uc.t.Get("failed to send backup failure notification"), slog.Any("err", sendErr))
-	}
-
-	return err
+// CreatePath 备份目录，归档以备份名称 name 命名
+func (uc *BackupUsecase) CreatePath(ctx context.Context, path, name string, account uint) error {
+	return uc.notifyFailure(ctx, BackupTypePath, path, uc.repo.CreatePath(ctx, path, name, account))
 }
 
 func (uc *BackupUsecase) CreatePanel(ctx context.Context) error {
@@ -196,12 +200,12 @@ func (uc *BackupUsecase) Restore(ctx context.Context, typ BackupType, backup, ta
 	return nil
 }
 
-func (uc *BackupUsecase) ClearExpired(path, prefix string, save uint) error {
-	return uc.repo.ClearExpired(path, prefix, save)
+func (uc *BackupUsecase) ClearExpired(path, name string, save uint) error {
+	return uc.repo.ClearExpired(path, name, save)
 }
 
-func (uc *BackupUsecase) ClearStorageExpired(ctx context.Context, account uint, dir, prefix string, save uint) error {
-	return uc.repo.ClearStorageExpired(ctx, account, dir, prefix, save)
+func (uc *BackupUsecase) ClearStorageExpired(ctx context.Context, account uint, dir, name string, save uint) error {
+	return uc.repo.ClearStorageExpired(ctx, account, dir, name, save)
 }
 
 func (uc *BackupUsecase) CutoffLog(ctx context.Context, path, target string) (string, error) {
@@ -278,14 +282,21 @@ func (uc *BackupUsecase) UpdatePanel(ctx context.Context, release *PanelRelease,
 	return nil
 }
 
-func (uc *BackupUsecase) parseBackupName(name string) (string, time.Time, bool) {
-	matches := backupNamePattern.FindStringSubmatch(name)
-	if matches == nil {
-		return "", time.Time{}, false
+// notifyFailure 备份失败时发出通知，err 原样返回
+func (uc *BackupUsecase) notifyFailure(ctx context.Context, typ BackupType, target string, err error) error {
+	if err == nil {
+		return nil
 	}
-	at, err := time.ParseInLocation("20060102150405", matches[2], time.Local)
-	if err != nil {
-		return "", time.Time{}, false
+
+	// 定时备份由 CLI 执行，命令返回即退出，异步通知来不及发出，必须同步发送
+	if sendErr := uc.notify.SendEventSync(ctx, NotifyEventBackup, uc.t.Get("[AcePanel] Backup Failed"), NotifyBody(uc.t.Get("backup task failed"), [][2]string{
+		{uc.t.Get("Type"), string(typ)},
+		{uc.t.Get("Target"), target},
+		{uc.t.Get("Error"), err.Error()},
+		{uc.t.Get("Time"), time.Now().Format(time.DateTime)},
+	})); sendErr != nil {
+		uc.log.Warn(uc.t.Get("failed to send backup failure notification"), slog.Any("err", sendErr))
 	}
-	return matches[1], at, true
+
+	return err
 }

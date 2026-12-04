@@ -78,6 +78,11 @@ func BackupCommand(t *gotext.Locale, cliService *service.CliService) *cli.Comman
 						Usage:    t.Get("Directory path"),
 						Required: true,
 					},
+					&cli.StringFlag{
+						Name:    "name",
+						Aliases: []string{"n"},
+						Usage:   t.Get("Backup name (directory name if not filled)"),
+					},
 					&cli.UintFlag{
 						Name:    "storage",
 						Aliases: []string{"s"},
@@ -105,7 +110,7 @@ func BackupCommand(t *gotext.Locale, cliService *service.CliService) *cli.Comman
 					&cli.StringFlag{
 						Name:     "file",
 						Aliases:  []string{"f"},
-						Usage:    t.Get("Backup file prefix"),
+						Usage:    t.Get("Backup name (file name without the time and extension)"),
 						Required: true,
 					},
 					&cli.UintFlag{
