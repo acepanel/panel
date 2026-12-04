@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"bytes"
+	"context"
 	"crypto/tls"
 	"fmt"
 	"io"
@@ -96,7 +97,9 @@ func NewTLSReloader(conf *config.Config) (*tlscert.Reloader, error) {
 
 	certFile := filepath.Join(app.Root, "panel/storage/cert.pem")
 	keyFile := filepath.Join(app.Root, "panel/storage/cert.key")
-	reloader, err := tlscert.NewReloader(certFile, keyFile)
+	reloader, err := tlscert.NewReloader(certFile, keyFile, func() {
+		apploader.SyncCerts(context.Background())
+	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to load certificate: %w", err)
 	}

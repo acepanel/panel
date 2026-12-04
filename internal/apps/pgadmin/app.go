@@ -407,9 +407,9 @@ func (s *App) https() bool {
 	return strings.Contains(conf, certEnv)
 }
 
-// SyncCert 让 pgAdmin 的 HTTPS 配置跟上证书设置并返回是否有改动
-func (s *App) SyncCert(ctx context.Context) (bool, error) {
-	return s.cert.Sync(ctx)
+// SyncCert 让 pgAdmin 的 HTTPS 配置跟上证书设置
+func (s *App) SyncCert(ctx context.Context) {
+	s.cert.Sync(ctx)
 }
 
 // certReady 未安装时不动

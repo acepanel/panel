@@ -346,9 +346,9 @@ func (s *App) info() (*access, error) {
 	}, nil
 }
 
-// SyncCert 让站点的 HTTPS 配置跟上证书设置并返回是否有改动
-func (s *App) SyncCert(ctx context.Context) (bool, error) {
-	return s.cert.Sync(ctx)
+// SyncCert 让站点的 HTTPS 配置跟上证书设置
+func (s *App) SyncCert(ctx context.Context) {
+	s.cert.Sync(ctx)
 }
 
 // certReady 未安装时不动；刚换 Web 服务器、站点还没重建时也不动，凭空写出新服务器的配置会让重建误以为已经建好而跳过

@@ -13,6 +13,7 @@ import (
 	"github.com/go-gormigrate/gormigrate/v2"
 	"github.com/libtnb/cron"
 
+	"github.com/acepanel/panel/v3/pkg/apploader"
 	"github.com/acepanel/panel/v3/pkg/config"
 	"github.com/acepanel/panel/v3/pkg/tlscert"
 	"github.com/acepanel/panel/v3/pkg/types"
@@ -68,6 +69,9 @@ func (r *Ace) Run() error {
 
 	// start task runner
 	r.runner.Run(runnerCtx)
+
+	// 升级上来的存量应用、停机期间变了的面板证书，靠启动时这一次对齐
+	go apploader.SyncCerts(runnerCtx)
 
 	// run http server in goroutine
 	serverErr := make(chan error, 1)

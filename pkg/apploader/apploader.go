@@ -1,6 +1,7 @@
 package apploader
 
 import (
+	"context"
 	"reflect"
 	"slices"
 	"strings"
@@ -23,18 +24,11 @@ func (r *Loader) Add(app ...types.App) {
 }
 
 func (r *Loader) Register(mux chi.Router) {
-	r.Each(func(slug string, app types.App) {
-		mux.Route("/"+slug, app.Route)
-	})
-}
-
-// Each 遍历已加载的全部应用
-func (r *Loader) Each(fn func(slug string, app types.App)) {
 	apps.Range(func(key, value any) bool {
 		slug, ok1 := key.(string)
 		app, ok2 := value.(types.App)
 		if ok1 && ok2 {
-			fn(slug, app)
+			mux.Route("/"+slug, app.Route)
 		}
 		return true
 	})
@@ -47,6 +41,21 @@ func (r *Loader) Get(slug string) (types.App, bool) {
 	}
 	app, ok := v.(types.App)
 	return app, ok
+}
+
+// certSyncer 由带网页入口的应用实现，让入口的证书跟上设置
+type certSyncer interface {
+	SyncCert(ctx context.Context)
+}
+
+// SyncCerts 让已加载的应用各自对齐入口证书，面板启动、面板证书变化和后台任务结束时调用
+func SyncCerts(ctx context.Context) {
+	apps.Range(func(_, value any) bool {
+		if syncer, ok := value.(certSyncer); ok {
+			syncer.SyncCert(ctx)
+		}
+		return true
+	})
 }
 
 // SupportedSlugs 返回当前版本内置的应用标识，无需构造应用实例。

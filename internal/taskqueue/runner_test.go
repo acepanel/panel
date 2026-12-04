@@ -38,7 +38,7 @@ func newRunnerForTest(t *testing.T) *Runner {
 	if err = db.AutoMigrate(&biz.Task{}); err != nil {
 		t.Fatal(err)
 	}
-	return NewRunner(db, slog.New(slog.NewTextHandler(os.Stderr, nil)), stubNotifier{}, gotext.NewLocale("", "en"))
+	return NewRunner(db, slog.New(slog.NewTextHandler(os.Stderr, nil)), stubNotifier{}, gotext.NewLocale("", "en"), func(context.Context) {})
 }
 
 type stubNotifier struct{}
@@ -58,6 +58,26 @@ func waitStatus(t *testing.T, db *gorm.DB, id uint, status biz.TaskStatus) *biz.
 	}
 	t.Fatalf("task %d did not reach status %s, current: %s", id, status, task.Status)
 	return nil
+}
+
+// 任务跑完后不论成败都要通知一次，装应用、换 Web 服务器之后的收尾靠它
+func TestRunnerAfter(t *testing.T) {
+	r := newRunnerForTest(t)
+	finished := make(chan struct{}, 2)
+	r.after = func(context.Context) { finished <- struct{}{} }
+
+	for _, shell := range []string{"true", "false"} {
+		must.NoError(t, r.db.Create(&biz.Task{Name: shell, Status: biz.TaskStatusWaiting, Shell: shell}).Error)
+	}
+	r.Run(t.Context())
+
+	for range 2 {
+		select {
+		case <-finished:
+		case <-time.After(3 * time.Second):
+			t.Fatal("after was not called for a finished task")
+		}
+	}
 }
 
 func TestRunnerCancelRunning(t *testing.T) {

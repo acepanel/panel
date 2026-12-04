@@ -294,7 +294,6 @@ func initAce() (*app.Ace, func() error, error) {
 		Website:              wireValue91_0,
 		WebsiteStat:          wireValue92_0,
 		Conf:                 wireValue0_0,
-		Loader:               wireValue10_0,
 		DB:                   wireValue5_0,
 		T:                    wireValue1_0,
 		Log:                  wireValue4_0,

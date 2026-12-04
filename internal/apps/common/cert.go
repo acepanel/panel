@@ -36,7 +36,8 @@ type Cert struct {
 	ready func() bool
 	apply func(ctx context.Context, cert, key string) (bool, error)
 
-	mu sync.Mutex
+	mu     sync.Mutex
+	failed string
 }
 
 // NewCert dir 是自定义证书的存放目录，随应用卸载一起清掉；ready 报告应用眼下能否改证书，未安装时为否；
@@ -90,11 +91,11 @@ func (c *Cert) Update(w http.ResponseWriter, r *http.Request) {
 	// 证书已落盘，生效过程不跟随请求取消，否则磁盘上的设置与应用实际用的证书不一致
 	ctx := context.WithoutCancel(r.Context())
 	if err = c.store(req.Cert, req.Key); err == nil {
-		_, err = c.Sync(ctx)
+		_, err = c.align(ctx)
 	}
 	if err != nil {
 		_ = c.store(oldCert, oldKey)
-		_, _ = c.Sync(ctx)
+		_, _ = c.align(ctx)
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -104,8 +105,29 @@ func (c *Cert) Update(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// Sync 让应用用上当前设置对应的证书并返回是否有改动，定时任务与设置保存都走这里，串行执行
-func (c *Cert) Sync(ctx context.Context) (bool, error) {
+// Sync 让应用用上当前设置对应的证书，面板启动、面板证书变化和后台任务结束时调用，结果只记日志
+func (c *Cert) Sync(ctx context.Context) {
+	changed, err := c.align(ctx)
+	if changed {
+		c.log.Info(c.t.Get("app cert synced"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", 0), slog.String("app", c.slug))
+	}
+
+	// 原因没解决前每次触发都会再失败一遍，同一个错误只记一条
+	reason := ""
+	if err != nil {
+		reason = err.Error()
+	}
+	c.mu.Lock()
+	repeated := reason == c.failed
+	c.failed = reason
+	c.mu.Unlock()
+	if err != nil && !repeated {
+		c.log.Warn(c.t.Get("failed to sync app cert"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", 0), slog.String("app", c.slug), slog.Any("err", err))
+	}
+}
+
+// align 把证书对齐到当前设置并返回是否有改动，串行执行
+func (c *Cert) align(ctx context.Context) (bool, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 

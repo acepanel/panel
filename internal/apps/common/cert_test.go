@@ -1,6 +1,7 @@
 package common
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -29,6 +30,7 @@ type certFixture struct {
 	applied   [2]string
 	applyErr  error
 	absent    bool
+	logs      bytes.Buffer
 	panelCert string
 	panelKey  string
 }
@@ -48,7 +50,7 @@ func newCertFixture(t *testing.T, tls string) *certFixture {
 	conf := &config.Config{}
 	conf.HTTP.TLS = tls
 	f := &certFixture{dir: t.TempDir(), panelCert: string(panelCert), panelKey: string(panelKey)}
-	f.cert = NewCert(gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), conf, "test", f.dir, func() bool { return !f.absent }, func(_ context.Context, cert, key string) (bool, error) {
+	f.cert = NewCert(gotext.NewLocale("", "en"), slog.New(slog.NewTextHandler(&f.logs, nil)), conf, "test", f.dir, func() bool { return !f.absent }, func(_ context.Context, cert, key string) (bool, error) {
 		if f.applyErr != nil {
 			return false, f.applyErr
 		}
@@ -74,10 +76,10 @@ func (f *certFixture) update(t *testing.T, body any) *httptest.ResponseRecorder 
 	return rec
 }
 
-func TestCertSync(t *testing.T) {
+func TestCertAlign(t *testing.T) {
 	t.Run("跟随面板证书", func(t *testing.T) {
 		f := newCertFixture(t, "acme")
-		_, err := f.cert.Sync(t.Context())
+		_, err := f.cert.align(t.Context())
 		must.NoError(t, err)
 		check.Equal(t, f.applied, [2]string{f.panelCert, f.panelKey})
 	})
@@ -85,7 +87,7 @@ func TestCertSync(t *testing.T) {
 	t.Run("面板没开 HTTPS 时不启用", func(t *testing.T) {
 		f := newCertFixture(t, "off")
 		f.applied = [2]string{"stale", "stale"}
-		_, err := f.cert.Sync(t.Context())
+		_, err := f.cert.align(t.Context())
 		must.NoError(t, err)
 		check.Equal(t, f.applied, [2]string{"", ""})
 	})
@@ -93,7 +95,7 @@ func TestCertSync(t *testing.T) {
 	t.Run("应用没装时不动", func(t *testing.T) {
 		f := newCertFixture(t, "acme")
 		f.absent = true
-		changed, err := f.cert.Sync(t.Context())
+		changed, err := f.cert.align(t.Context())
 		must.NoError(t, err)
 		check.False(t, changed)
 		check.Equal(t, f.applied, [2]string{"", ""})
@@ -104,10 +106,33 @@ func TestCertSync(t *testing.T) {
 		_, otherKey, err := pkgcert.GenerateSelfSigned([]string{"panel.test"})
 		must.NoError(t, err)
 		must.NoError(t, os.WriteFile(filepath.Join(app.Root, "panel/storage/cert.key"), otherKey, 0600))
-		_, err = f.cert.Sync(t.Context())
+		_, err = f.cert.align(t.Context())
 		check.Error(t, err)
 		check.Equal(t, f.applied, [2]string{"", ""})
 	})
+}
+
+func TestCertSync(t *testing.T) {
+	f := newCertFixture(t, "acme")
+	run := func() string {
+		f.logs.Reset()
+		f.cert.Sync(t.Context())
+		return f.logs.String()
+	}
+
+	// 有改动记一条
+	check.Equal(t, strings.Count(run(), "app cert synced"), 1)
+
+	// 同一个原因每次触发都会再失败，只记第一次；原因变了或恢复后再失败要重新记
+	f.applyErr = errors.New("config test failed")
+	check.Equal(t, strings.Count(run(), "failed to sync app cert"), 1)
+	check.Equal(t, run(), "")
+	f.applyErr = errors.New("permission denied")
+	check.Equal(t, strings.Count(run(), "failed to sync app cert"), 1)
+	f.applyErr = nil
+	check.Equal(t, strings.Count(run(), "failed to sync app cert"), 0)
+	f.applyErr = errors.New("permission denied")
+	check.Equal(t, strings.Count(run(), "failed to sync app cert"), 1)
 }
 
 func TestCertUpdate(t *testing.T) {

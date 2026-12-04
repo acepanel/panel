@@ -22,14 +22,18 @@ type Reloader struct {
 	mu   sync.RWMutex
 	cert *tls.Certificate
 
+	onReload func()
+
 	watcher *fsnotify.Watcher
 	done    chan struct{}
 }
 
-func NewReloader(certFile, keyFile string) (*Reloader, error) {
+// NewReloader onReload 在证书文件变化并重新加载成功后调用，供跟随这张证书的一方同步
+func NewReloader(certFile, keyFile string, onReload func()) (*Reloader, error) {
 	r := &Reloader{
 		certFile: certFile,
 		keyFile:  keyFile,
+		onReload: onReload,
 		done:     make(chan struct{}),
 	}
 	if err := r.loadCert(); err != nil {
@@ -84,6 +88,8 @@ func (r *Reloader) watch() {
 			}
 			if err := r.loadCert(); err == nil {
 				fmt.Println("[TLS] certificate reloaded successfully")
+				// 同步可能要重载 Web 服务器，不能占着监听循环
+				go r.onReload()
 			}
 		case err, ok := <-r.watcher.Errors:
 			if !ok {

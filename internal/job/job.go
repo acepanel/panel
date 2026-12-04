@@ -8,7 +8,6 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/acepanel/panel/v3/internal/biz"
-	"github.com/acepanel/panel/v3/pkg/apploader"
 	"github.com/acepanel/panel/v3/pkg/config"
 	"github.com/acepanel/panel/v3/pkg/websitestat"
 )
@@ -40,7 +39,6 @@ type Dependencies struct {
 	Website              *biz.WebsiteUsecase
 	WebsiteStat          *biz.WebsiteStatUsecase
 	Conf                 *config.Config
-	Loader               *apploader.Loader
 	DB                   *gorm.DB
 	T                    *gotext.Locale
 	Log                  *slog.Logger
@@ -55,7 +53,6 @@ func NewJobs(d *Dependencies) []Job {
 		NewFirewallFilter(d.FirewallFilter, d.FirewallSubscription, d.T, d.Log),
 		NewCertRenew(d.CertAccount, d.Cert, d.Notify, d.Setting, d.Conf, d.DB, d.T, d.Log),
 		NewCertRekey(d.Cert, d.Setting, d.Conf, d.DB, d.T, d.Log),
-		NewAppCert(d.Loader, d.T, d.Log),
 		NewFileShareClean(d.FileShare, d.T, d.Log),
 		NewUserSessionClean(d.UserSession, d.T, d.Log),
 		NewPanelTask(d.Backup, d.Cache, d.Monitor, d.ScanEvent, d.Setting, d.Tamper, d.Task, d.WebsiteStat, d.DB, d.T, d.Log),

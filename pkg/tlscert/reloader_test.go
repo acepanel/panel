@@ -60,7 +60,7 @@ func TestReloader(t *testing.T) {
 			must.NoError(t, os.WriteFile(certFile, tt.cert, 0600))
 			must.NoError(t, os.WriteFile(keyFile, tt.key, 0600))
 
-			reloader, err := NewReloader(certFile, keyFile)
+			reloader, err := NewReloader(certFile, keyFile, func() {})
 			must.NoError(t, err)
 			t.Cleanup(func() { _ = reloader.Close() })
 
@@ -75,6 +75,46 @@ func TestReloader(t *testing.T) {
 	certFile, keyFile := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "cert.key")
 	must.NoError(t, os.WriteFile(certFile, selfSignedCert, 0600))
 	must.NoError(t, os.WriteFile(keyFile, mldsaKeyPEM, 0600))
-	_, err = NewReloader(certFile, keyFile)
+	_, err = NewReloader(certFile, keyFile, func() {})
 	check.Error(t, err)
+}
+
+// 证书文件被换掉后要通知跟随方，证书与私钥先后落盘、中途不成对时不通知
+func TestReloaderOnReload(t *testing.T) {
+	cert, key, err := pkgcert.GenerateSelfSigned([]string{"haozi.dev"})
+	must.NoError(t, err)
+	renewed, renewedKey, err := pkgcert.GenerateSelfSigned([]string{"haozi.dev"})
+	must.NoError(t, err)
+
+	dir := t.TempDir()
+	certFile, keyFile := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "cert.key")
+	must.NoError(t, os.WriteFile(certFile, cert, 0600))
+	must.NoError(t, os.WriteFile(keyFile, key, 0600))
+
+	reloaded := make(chan struct{}, 8)
+	reloader, err := NewReloader(certFile, keyFile, func() { reloaded <- struct{}{} })
+	must.NoError(t, err)
+	t.Cleanup(func() { _ = reloader.Close() })
+
+	wait := func(d time.Duration) bool {
+		select {
+		case <-reloaded:
+			return true
+		case <-time.After(d):
+			return false
+		}
+	}
+
+	// 初次加载不算变化
+	check.False(t, wait(200*time.Millisecond))
+
+	must.NoError(t, os.WriteFile(certFile, renewed, 0600))
+	check.False(t, wait(500*time.Millisecond))
+	must.NoError(t, os.WriteFile(keyFile, renewedKey, 0600))
+	check.True(t, wait(3*time.Second))
+
+	got, err := reloader.GetCertificate(nil)
+	must.NoError(t, err)
+	block, _ := pem.Decode(renewed)
+	check.DeepEqual(t, got.Certificate[0], block.Bytes)
 }

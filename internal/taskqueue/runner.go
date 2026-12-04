@@ -27,6 +27,7 @@ type Runner struct {
 	log      *slog.Logger
 	notifier Notifier
 	t        *gotext.Locale
+	after    func(ctx context.Context)
 	notify   chan struct{}
 
 	wg sync.WaitGroup // 供 Wait 等待运行协程收尾
@@ -36,13 +37,14 @@ type Runner struct {
 	currentCancel context.CancelFunc // 取消当前任务
 }
 
-// NewRunner 创建任务运行器
-func NewRunner(db *gorm.DB, log *slog.Logger, notifier Notifier, t *gotext.Locale) *Runner {
+// NewRunner 创建任务运行器，after 在每个任务跑完后调用，不论成败
+func NewRunner(db *gorm.DB, log *slog.Logger, notifier Notifier, t *gotext.Locale, after func(ctx context.Context)) *Runner {
 	return &Runner{
 		db:       db,
 		log:      log,
 		notifier: notifier,
 		t:        t,
+		after:    after,
 		notify:   make(chan struct{}, 1),
 	}
 }
@@ -167,6 +169,7 @@ func (r *Runner) execute(ctx context.Context, task *biz.Task) bool {
 	}
 
 	go r.watch(taskCtx, cancel, task.ID)
+	defer r.after(ctx)
 
 	if err := shell.ExecWithLog(taskCtx, task.Shell, logFile); err != nil {
 		// 用户取消、状态被外部改走和面板停机都不是任务本身失败，记为 canceled 并跑清理命令；
