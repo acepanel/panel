@@ -121,7 +121,7 @@ func NewHttp(router *chi.Mux, conf *config.Config, reloader *tlscert.Reloader, l
 
 	if conf.HTTP.IsHTTPS() && reloader != nil {
 		srv.TLSConfig = &tls.Config{
-			MinVersion:     tls.VersionTLS12,
+			MinVersion:     tls.VersionTLS13,
 			GetCertificate: reloader.GetCertificate,
 		}
 	}
