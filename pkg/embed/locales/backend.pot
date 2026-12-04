@@ -284,7 +284,7 @@ msgstr ""
 msgid "Backup directory"
 msgstr ""
 
-#: internal/service/cli_backup.go:45
+#: internal/service/cli_backup.go:48
 msgid "Backup failed: %v"
 msgstr ""
 
@@ -294,15 +294,19 @@ msgstr ""
 msgid "Backup file (absolute path or filename under default backup path)"
 msgstr ""
 
-#: internal/command/backup.go:108
-msgid "Backup file prefix"
+#: internal/command/backup.go:84
+msgid "Backup name (directory name if not filled)"
 msgstr ""
 
-#: internal/command/backup.go:91
+#: internal/command/backup.go:113
+msgid "Backup name (file name without the time and extension)"
+msgstr ""
+
+#: internal/command/backup.go:96
 msgid "Backup panel"
 msgstr ""
 
-#: internal/command/backup.go:102
+#: internal/command/backup.go:107
 msgid "Backup type (website, path, mysql, postgresql, clickhouse, redis, valkey)"
 msgstr ""
 
@@ -486,8 +490,8 @@ msgstr ""
 msgid "Chunk Count"
 msgstr ""
 
-#: internal/service/cli_backup.go:63
-#: internal/service/cli_backup.go:68
+#: internal/service/cli_backup.go:66
+#: internal/service/cli_backup.go:71
 msgid "Cleaning failed: %v"
 msgstr ""
 
@@ -495,7 +499,7 @@ msgstr ""
 msgid "Cleaning temporary directory failed: %v"
 msgstr ""
 
-#: internal/data/backup.go:460
+#: internal/data/backup.go:471
 msgid "Cleanup failed: %v"
 msgstr ""
 
@@ -507,7 +511,7 @@ msgstr ""
 msgid "Clear all tasks in the task queue if they are stuck (use only under guidance)"
 msgstr ""
 
-#: internal/command/backup.go:97
+#: internal/command/backup.go:102
 msgid "Clear backups"
 msgstr ""
 
@@ -960,7 +964,7 @@ msgstr ""
 msgid "Environment"
 msgstr ""
 
-#: internal/biz/backup.go:158
+#: internal/biz/backup.go:295
 #: internal/job/cert_renew.go:193
 #: internal/taskqueue/runner.go:190
 msgid "Error"
@@ -1679,7 +1683,7 @@ msgid "Local IPv6: %s://[%s]:%d%s"
 msgstr ""
 
 #: internal/biz/backup_storage.go:123
-#: internal/data/backup.go:110
+#: internal/data/backup.go:123
 msgid "Local Storage"
 msgstr ""
 
@@ -1875,7 +1879,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: internal/service/cli_backup.go:22
+#: internal/service/cli_backup.go:24
 msgid "Name: %s, Size: %s, Time: %s"
 msgstr ""
 
@@ -1975,7 +1979,7 @@ msgstr ""
 msgid "Number of Nodes"
 msgstr ""
 
-#: internal/command/backup.go:114
+#: internal/command/backup.go:119
 msgid "Number of backups to keep"
 msgstr ""
 
@@ -2080,7 +2084,7 @@ msgstr ""
 msgid "Owner"
 msgstr ""
 
-#: internal/data/website_rebuild.go:289
+#: internal/data/website_rebuild.go:257
 msgid "PHP is not installed"
 msgstr ""
 
@@ -2755,10 +2759,10 @@ msgstr ""
 msgid "Storage Engine"
 msgstr ""
 
-#: internal/command/backup.go:120
+#: internal/command/backup.go:125
 #: internal/command/backup.go:42
 #: internal/command/backup.go:66
-#: internal/command/backup.go:84
+#: internal/command/backup.go:89
 #: internal/command/cutoff.go:29
 #: internal/command/cutoff.go:47
 #: internal/command/cutoff.go:77
@@ -2846,7 +2850,7 @@ msgstr ""
 msgid "Tables"
 msgstr ""
 
-#: internal/biz/backup.go:157
+#: internal/biz/backup.go:294
 #: internal/request/attributes.go:170
 msgid "Target"
 msgstr ""
@@ -2912,7 +2916,7 @@ msgstr ""
 #: internal/biz/alert_evaluate.go:412
 #: internal/biz/alert_ssh.go:64
 #: internal/biz/alert_ssh.go:78
-#: internal/biz/backup.go:159
+#: internal/biz/backup.go:296
 #: internal/biz/notify.go:188
 #: internal/biz/tamper.go:458
 #: internal/job/cert_renew.go:194
@@ -3018,7 +3022,7 @@ msgstr ""
 msgid "Trusted Proxies"
 msgstr ""
 
-#: internal/biz/backup.go:156
+#: internal/biz/backup.go:293
 #: internal/request/attributes.go:183
 msgid "Type"
 msgstr ""
@@ -3404,7 +3408,7 @@ msgstr ""
 msgid "[AcePanel] Background Task Failed"
 msgstr ""
 
-#: internal/biz/backup.go:155
+#: internal/biz/backup.go:292
 msgid "[AcePanel] Backup Failed"
 msgstr ""
 
@@ -3542,6 +3546,18 @@ msgstr ""
 msgid "app cache updated"
 msgstr ""
 
+#: internal/apps/common/cert.go:112
+msgid "app cert synced"
+msgstr ""
+
+#: internal/apps/common/cert.go:99
+msgid "app cert updated"
+msgstr ""
+
+#: internal/apps/common/cert.go:63
+msgid "app cert viewed"
+msgstr ""
+
 #: internal/apps/redis/app.go:334
 msgid "app client killed"
 msgstr ""
@@ -3597,7 +3613,7 @@ msgstr ""
 #: internal/apps/mysql/app.go:123
 #: internal/apps/mysql/app.go:199
 #: internal/apps/nginx/app.go:161
-#: internal/apps/phpmyadmin/app.go:271
+#: internal/apps/phpmyadmin/app.go:294
 #: internal/apps/podman/app.go:42
 #: internal/apps/podman/app.go:51
 #: internal/apps/postgresql/app.go:113
@@ -3647,8 +3663,8 @@ msgstr ""
 msgid "app log viewed"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:245
-#: internal/apps/phpmyadmin/app.go:212
+#: internal/apps/pgadmin/app.go:267
+#: internal/apps/phpmyadmin/app.go:233
 msgid "app logged in"
 msgstr ""
 
@@ -3660,7 +3676,7 @@ msgstr ""
 #: internal/apps/clickhouse/app.go:249
 #: internal/apps/mongodb/app.go:253
 #: internal/apps/mysql/app.go:183
-#: internal/apps/pgadmin/app.go:350
+#: internal/apps/pgadmin/app.go:373
 #: internal/apps/postgresql/app.go:221
 msgid "app password updated"
 msgstr ""
@@ -3668,14 +3684,14 @@ msgstr ""
 #: internal/apps/clickhouse/app.go:196
 #: internal/apps/mongodb/app.go:205
 #: internal/apps/mysql/app.go:145
-#: internal/apps/pgadmin/app.go:94
+#: internal/apps/pgadmin/app.go:108
 #: internal/apps/postgresql/app.go:180
 #: internal/apps/stalwart/app.go:254
 msgid "app password viewed"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:135
-#: internal/apps/phpmyadmin/app.go:259
+#: internal/apps/pgadmin/app.go:150
+#: internal/apps/phpmyadmin/app.go:282
 #: internal/apps/pureftpd/app.go:214
 msgid "app port updated"
 msgstr ""
@@ -3747,11 +3763,11 @@ msgstr ""
 msgid "background task is running, updating is prohibited, please try again later"
 msgstr ""
 
-#: internal/data/backup.go:176
+#: internal/data/backup.go:185
 msgid "backup created"
 msgstr ""
 
-#: internal/biz/backup.go:177
+#: internal/biz/backup.go:181
 msgid "backup deleted"
 msgstr ""
 
@@ -3759,12 +3775,12 @@ msgstr ""
 msgid "backup downloaded"
 msgstr ""
 
-#: internal/data/backup.go:165
+#: internal/data/backup.go:174
 msgid "backup failed"
 msgstr ""
 
 #: internal/biz/toolbox_migration_push.go:348
-#: internal/data/backup.go:298
+#: internal/data/backup.go:307
 msgid "backup file not exists"
 msgstr ""
 
@@ -3772,7 +3788,7 @@ msgstr ""
 msgid "backup list viewed"
 msgstr ""
 
-#: internal/biz/backup.go:188
+#: internal/biz/backup.go:192
 msgid "backup restored"
 msgstr ""
 
@@ -3804,7 +3820,7 @@ msgstr ""
 msgid "backup task created"
 msgstr ""
 
-#: internal/biz/backup.go:155
+#: internal/biz/backup.go:292
 msgid "backup task failed"
 msgstr ""
 
@@ -3907,7 +3923,7 @@ msgstr ""
 msgid "cert hook failed"
 msgstr ""
 
-#: internal/service/cert.go:134
+#: internal/service/cert.go:130
 msgid "cert list viewed"
 msgstr ""
 
@@ -3931,7 +3947,7 @@ msgstr ""
 msgid "cert uploaded"
 msgstr ""
 
-#: internal/service/cert.go:202
+#: internal/service/cert.go:198
 msgid "cert viewed"
 msgstr ""
 
@@ -4125,11 +4141,11 @@ msgstr ""
 msgid "create directory error: %v"
 msgstr ""
 
-#: internal/biz/cron.go:105
+#: internal/biz/cron.go:111
 msgid "cron created"
 msgstr ""
 
-#: internal/biz/cron.go:188
+#: internal/biz/cron.go:198
 msgid "cron deleted"
 msgstr ""
 
@@ -4137,7 +4153,7 @@ msgstr ""
 msgid "cron list viewed"
 msgstr ""
 
-#: internal/biz/cron.go:214
+#: internal/biz/cron.go:224
 msgid "cron status updated"
 msgstr ""
 
@@ -4145,12 +4161,16 @@ msgstr ""
 msgid "cron task exited abnormally"
 msgstr ""
 
-#: internal/biz/cron.go:165
+#: internal/biz/cron.go:175
 msgid "cron updated"
 msgstr ""
 
 #: internal/service/cron.go:92
 msgid "cron viewed"
+msgstr ""
+
+#: internal/middleware/cross_origin.go:17
+msgid "cross-origin request denied"
 msgstr ""
 
 #: internal/data/backup_archive.go:176
@@ -4310,7 +4330,7 @@ msgstr ""
 msgid "disk write speed"
 msgstr ""
 
-#: internal/data/website_helper.go:112
+#: internal/data/website_helper.go:130
 msgid "domain %s is already used by website %s"
 msgstr ""
 
@@ -4634,7 +4654,7 @@ msgstr ""
 msgid "failed to create mount point: %v"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:275
+#: internal/apps/pgadmin/app.go:298
 msgid "failed to create new account: %v"
 msgstr ""
 
@@ -4682,7 +4702,7 @@ msgstr ""
 msgid "failed to delete monitor record"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:289
+#: internal/apps/pgadmin/app.go:312
 msgid "failed to delete old account: %v"
 msgstr ""
 
@@ -4756,6 +4776,8 @@ msgstr ""
 msgid "failed to generate SSH key: %v"
 msgstr ""
 
+#: internal/job/cert_rekey.go:69
+#: internal/job/cert_rekey.go:84
 #: internal/job/cert_renew.go:122
 msgid "failed to generate self-signed certificate"
 msgstr ""
@@ -4853,6 +4875,7 @@ msgstr ""
 msgid "failed to get available timezones: %v"
 msgstr ""
 
+#: internal/job/cert_rekey.go:57
 #: internal/job/cert_renew.go:63
 msgid "failed to get certs"
 msgstr ""
@@ -5010,11 +5033,11 @@ msgstr ""
 msgid "failed to load ipdb"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:234
+#: internal/apps/pgadmin/app.go:256
 msgid "failed to login pgAdmin, please check the credential of pgAdmin"
 msgstr ""
 
-#: internal/apps/phpmyadmin/app.go:201
+#: internal/apps/phpmyadmin/app.go:222
 msgid "failed to login phpMyAdmin, please check the credentials and status of server %s"
 msgstr ""
 
@@ -5030,6 +5053,7 @@ msgstr ""
 msgid "failed to open sftp session on %s: %v"
 msgstr ""
 
+#: internal/apps/common/cert.go:165
 #: internal/biz/cert.go:383
 #: internal/biz/setting.go:176
 #: internal/biz/setting.go:308
@@ -5043,14 +5067,15 @@ msgstr ""
 msgid "failed to parse panel certificate"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:198
+#: internal/apps/pgadmin/app.go:220
 msgid "failed to parse pgAdmin login page"
 msgstr ""
 
-#: internal/apps/phpmyadmin/app.go:152
+#: internal/apps/phpmyadmin/app.go:173
 msgid "failed to parse phpMyAdmin login page"
 msgstr ""
 
+#: internal/apps/common/cert.go:169
 #: internal/biz/cert.go:387
 #: internal/biz/setting.go:179
 #: internal/biz/setting.go:311
@@ -5247,15 +5272,15 @@ msgstr ""
 msgid "failed to renew certificate"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:182
-#: internal/apps/pgadmin/app.go:188
-#: internal/apps/pgadmin/app.go:225
+#: internal/apps/pgadmin/app.go:204
+#: internal/apps/pgadmin/app.go:210
+#: internal/apps/pgadmin/app.go:247
 msgid "failed to request pgAdmin: %v"
 msgstr ""
 
-#: internal/apps/phpmyadmin/app.go:139
-#: internal/apps/phpmyadmin/app.go:145
-#: internal/apps/phpmyadmin/app.go:193
+#: internal/apps/phpmyadmin/app.go:160
+#: internal/apps/phpmyadmin/app.go:166
+#: internal/apps/phpmyadmin/app.go:214
 msgid "failed to request phpMyAdmin: %v"
 msgstr ""
 
@@ -5267,7 +5292,7 @@ msgstr ""
 msgid "failed to reset OPcache: %v"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:336
+#: internal/apps/pgadmin/app.go:359
 msgid "failed to reset password: %v"
 msgstr ""
 
@@ -5281,7 +5306,7 @@ msgstr ""
 msgid "failed to restart %s service: %v"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:131
+#: internal/apps/pgadmin/app.go:146
 msgid "failed to restart pgAdmin: %v"
 msgstr ""
 
@@ -5330,7 +5355,7 @@ msgstr ""
 msgid "failed to send alert notification"
 msgstr ""
 
-#: internal/biz/backup.go:161
+#: internal/biz/backup.go:298
 msgid "failed to send backup failure notification"
 msgstr ""
 
@@ -5392,11 +5417,15 @@ msgstr ""
 msgid "failed to stop %s service: %v"
 msgstr ""
 
+#: internal/apps/common/cert.go:108
+msgid "failed to sync app cert"
+msgstr ""
+
 #: internal/biz/database_server.go:247
 msgid "failed to sync database users"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:155
+#: internal/apps/pgadmin/app.go:173
 msgid "failed to sync servers to pgAdmin: %v"
 msgstr ""
 
@@ -5446,6 +5475,7 @@ msgstr ""
 msgid "failed to update panel"
 msgstr ""
 
+#: internal/job/cert_rekey.go:91
 #: internal/job/cert_renew.go:130
 #: internal/job/cert_renew.go:178
 msgid "failed to update panel certificate"
@@ -6013,7 +6043,7 @@ msgstr ""
 msgid "less than or equal to"
 msgstr ""
 
-#: internal/data/backup.go:472
+#: internal/data/backup.go:483
 msgid "log file %s not exists"
 msgstr ""
 
@@ -6155,7 +6185,7 @@ msgstr ""
 msgid "marshal migration progress error"
 msgstr ""
 
-#: internal/data/website_helper.go:248
+#: internal/data/website_helper.go:266
 msgid "maximum number of custom configurations reached (limit: %d)"
 msgstr ""
 
@@ -6219,6 +6249,10 @@ msgstr ""
 
 #: internal/biz/monitor.go:68
 msgid "monitor setting viewed"
+msgstr ""
+
+#: internal/biz/cron.go:239
+msgid "more than one directory gets the backup name %s, use placeholders such as {parent} or {path} in the backup name to tell them apart"
 msgstr ""
 
 #: internal/apps/s3fs/app.go:125
@@ -6520,6 +6554,7 @@ msgstr ""
 msgid "panel runtime info viewed"
 msgstr ""
 
+#: internal/job/cert_rekey.go:94
 #: internal/job/cert_renew.go:134
 msgid "panel self-signed certificate renewed"
 msgstr ""
@@ -6536,7 +6571,7 @@ msgstr ""
 msgid "panel settings viewed"
 msgstr ""
 
-#: internal/biz/backup.go:276
+#: internal/biz/backup.go:280
 msgid "panel updated"
 msgstr ""
 
@@ -6580,11 +6615,11 @@ msgstr ""
 msgid "passkey registration failed: %v"
 msgstr ""
 
-#: internal/data/backup.go:236
+#: internal/data/backup.go:245
 msgid "path does not exist: %s"
 msgstr ""
 
-#: internal/data/backup.go:239
+#: internal/data/backup.go:248
 msgid "path is not a directory: %s"
 msgstr ""
 
@@ -6605,13 +6640,13 @@ msgstr ""
 msgid "performance_schema is not supported by this instance"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:150
-#: internal/apps/pgadmin/app.go:262
-#: internal/apps/pgadmin/app.go:327
+#: internal/apps/pgadmin/app.go:168
+#: internal/apps/pgadmin/app.go:285
+#: internal/apps/pgadmin/app.go:350
 msgid "pgAdmin credential file not found"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:363
+#: internal/apps/pgadmin/app.go:386
 msgid "pgAdmin port not found"
 msgstr ""
 
@@ -6619,7 +6654,7 @@ msgstr ""
 msgid "pg_repack is not installed, please install it in the extensions tab first"
 msgstr ""
 
-#: internal/apps/pgadmin/app.go:312
+#: internal/apps/pgadmin/app.go:335
 msgid "pgadmin username updated"
 msgstr ""
 
@@ -6671,12 +6706,12 @@ msgstr ""
 msgid "php-fpm config viewed"
 msgstr ""
 
-#: internal/apps/phpmyadmin/app.go:299
-#: internal/apps/phpmyadmin/app.go:309
+#: internal/apps/phpmyadmin/app.go:322
+#: internal/apps/phpmyadmin/app.go:332
 msgid "phpMyAdmin directory not found"
 msgstr ""
 
-#: internal/apps/phpmyadmin/app.go:322
+#: internal/apps/phpmyadmin/app.go:345
 msgid "phpMyAdmin port not found"
 msgstr ""
 
@@ -6947,7 +6982,7 @@ msgstr ""
 msgid "restore task created"
 msgstr ""
 
-#: internal/data/website_rebuild.go:259
+#: internal/data/website_rebuild.go:227
 msgid "rewrite rules, custom configs, rate limit and real IP settings are not migrated"
 msgstr ""
 
@@ -7051,7 +7086,7 @@ msgstr ""
 msgid "self-signed cert generated"
 msgstr ""
 
-#: internal/apps/phpmyadmin/app.go:106
+#: internal/apps/phpmyadmin/app.go:121
 msgid "server %s is not a MySQL server"
 msgstr ""
 
@@ -7491,6 +7526,7 @@ msgstr ""
 msgid "the panel directory is on a memory file system, disk performance cannot be measured"
 msgstr ""
 
+#: internal/apps/common/cert.go:172
 #: internal/biz/cert.go:391
 msgid "the private key does not match the certificate"
 msgstr ""
@@ -7635,7 +7671,7 @@ msgstr ""
 msgid "unable to update in offline mode"
 msgstr ""
 
-#: internal/data/backup.go:376
+#: internal/data/backup.go:385
 msgid "uncompressed backup is empty, restore aborted"
 msgstr ""
 
@@ -7649,8 +7685,8 @@ msgstr ""
 msgid "unknown"
 msgstr ""
 
-#: internal/data/backup.go:154
-#: internal/data/backup.go:331
+#: internal/data/backup.go:163
+#: internal/data/backup.go:340
 msgid "unknown backup type"
 msgstr ""
 
@@ -8121,9 +8157,9 @@ msgstr ""
 msgid "|-Backup file used: %s"
 msgstr ""
 
-#: internal/data/backup.go:227
-#: internal/data/backup.go:271
-#: internal/data/backup.go:308
+#: internal/data/backup.go:236
+#: internal/data/backup.go:280
+#: internal/data/backup.go:317
 #: internal/data/backup_database.go:188
 #: internal/data/backup_database.go:327
 #: internal/data/backup_database.go:488
@@ -8132,24 +8168,24 @@ msgstr ""
 msgid "|-Backup file: %s"
 msgstr ""
 
-#: internal/data/backup.go:134
+#: internal/data/backup.go:143
 msgid "|-Backup storage: %s"
 msgstr ""
 
-#: internal/data/backup.go:135
+#: internal/data/backup.go:144
 msgid "|-Backup target: %s"
 msgstr ""
 
-#: internal/data/backup.go:158
+#: internal/data/backup.go:167
 #: internal/data/backup_panel.go:82
 msgid "|-Backup time: %s"
 msgstr ""
 
-#: internal/data/backup.go:133
+#: internal/data/backup.go:142
 msgid "|-Backup type: %s"
 msgstr ""
 
-#: internal/service/cli_backup.go:43
+#: internal/service/cli_backup.go:46
 msgid "|-Backup type: panel"
 msgstr ""
 
@@ -8161,16 +8197,16 @@ msgstr ""
 msgid "|-Certificate %d renewed successfully"
 msgstr ""
 
-#: internal/data/backup.go:457
+#: internal/data/backup.go:468
 msgid "|-Cleaning expired file: %s"
 msgstr ""
 
-#: internal/service/cli_backup.go:58
+#: internal/service/cli_backup.go:61
 #: internal/service/cli_cutoff.go:105
 msgid "|-Cleaning target: %s"
 msgstr ""
 
-#: internal/service/cli_backup.go:57
+#: internal/service/cli_backup.go:60
 #: internal/service/cli_cutoff.go:104
 msgid "|-Cleaning type: %s"
 msgstr ""
@@ -8184,7 +8220,7 @@ msgstr ""
 msgid "|-Fix completed"
 msgstr ""
 
-#: internal/data/backup.go:397
+#: internal/data/backup.go:406
 msgid "|-Fixing file permissions..."
 msgstr ""
 
@@ -8213,7 +8249,7 @@ msgstr ""
 msgid "|-Importing: %s / %s (%.1f%%, %s/s)"
 msgstr ""
 
-#: internal/service/cli_backup.go:59
+#: internal/service/cli_backup.go:62
 #: internal/service/cli_cutoff.go:106
 msgid "|-Keep count: %d"
 msgstr ""
@@ -8234,19 +8270,19 @@ msgstr ""
 msgid "|-Replacing dump.rdb..."
 msgstr ""
 
-#: internal/data/backup.go:385
+#: internal/data/backup.go:394
 msgid "|-Replacing website files..."
 msgstr ""
 
-#: internal/data/backup.go:307
+#: internal/data/backup.go:316
 msgid "|-Restore target: %s"
 msgstr ""
 
-#: internal/data/backup.go:335
+#: internal/data/backup.go:344
 msgid "|-Restore time: %s"
 msgstr ""
 
-#: internal/data/backup.go:306
+#: internal/data/backup.go:315
 msgid "|-Restore type: %s"
 msgstr ""
 
@@ -8287,8 +8323,8 @@ msgstr ""
 msgid "|-Stopping %s service..."
 msgstr ""
 
-#: internal/data/backup.go:206
-#: internal/data/backup.go:250
+#: internal/data/backup.go:215
+#: internal/data/backup.go:259
 #: internal/data/backup_database.go:155
 #: internal/data/backup_database.go:266
 #: internal/data/backup_database.go:377
@@ -8298,7 +8334,7 @@ msgstr ""
 msgid "|-Temporary directory: %s"
 msgstr ""
 
-#: internal/data/backup.go:365
+#: internal/data/backup.go:374
 #: internal/data/backup_database.go:112
 #: internal/data/backup_database.go:213
 #: internal/data/backup_database.go:378
@@ -8310,7 +8346,7 @@ msgstr ""
 msgid "|-Unzip backup file..."
 msgstr ""
 
-#: internal/data/backup.go:364
+#: internal/data/backup.go:373
 msgid "|-Website path: %s"
 msgstr ""
 
@@ -8318,12 +8354,12 @@ msgstr ""
 msgid "↑/↓ select · Enter confirm · type to filter · Esc back · Ctrl+C exit"
 msgstr ""
 
-#: internal/data/backup.go:131
-#: internal/service/cli_backup.go:41
+#: internal/data/backup.go:140
+#: internal/service/cli_backup.go:44
 msgid "★ Start backup [%s]"
 msgstr ""
 
-#: internal/service/cli_backup.go:55
+#: internal/service/cli_backup.go:58
 msgid "★ Start cleaning [%s]"
 msgstr ""
 
@@ -8336,32 +8372,32 @@ msgstr ""
 msgid "★ Start log rotation [%s]"
 msgstr ""
 
-#: internal/data/backup.go:304
+#: internal/data/backup.go:313
 msgid "★ Start restore [%s]"
 msgstr ""
 
-#: internal/data/backup.go:174
+#: internal/data/backup.go:183
 msgid "☆ Backup completed [%s]"
 msgstr ""
 
-#: internal/data/backup.go:163
+#: internal/data/backup.go:172
 msgid "☆ Backup failed: %v [%s]"
 msgstr ""
 
-#: internal/service/cli_backup.go:48
+#: internal/service/cli_backup.go:51
 msgid "☆ Backup successful [%s]"
 msgstr ""
 
-#: internal/service/cli_backup.go:73
+#: internal/service/cli_backup.go:76
 #: internal/service/cli_cutoff.go:139
 msgid "☆ Cleaning successful [%s]"
 msgstr ""
 
-#: internal/data/backup.go:340
+#: internal/data/backup.go:349
 msgid "☆ Restore completed [%s]"
 msgstr ""
 
-#: internal/data/backup.go:338
+#: internal/data/backup.go:347
 msgid "☆ Restore failed: %v [%s]"
 msgstr ""
 

@@ -2,8 +2,165 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
+#: src/components/common/AppCertCard.vue:17
+msgid "Follow Panel Certificate"
+msgstr ""
+
+#: src/components/common/AppCertCard.vue:18
+#: src/views/setting/SettingSafe.vue:25
+msgid "Custom Certificate"
+msgstr ""
+
+#: src/components/common/AppCertCard.vue:27
+#: src/components/common/ConfigEditorPane.vue:25
+#: src/components/common/ConfigTuneForm.vue:91
+#: src/components/file-editor/EditorPane.vue:201
+#: src/components/file-editor/EditorToolbar.vue:41
+#: src/views/apps/docker/IndexView.vue:142
+#: src/views/apps/fail2ban/IndexView.vue:174
+#: src/views/apps/fail2ban/IndexView.vue:212
+#: src/views/apps/fail2ban/IndexView.vue:221
+#: src/views/apps/frp/FrpProxyModal.vue:229
+#: src/views/apps/frp/FrpVisitorModal.vue:97
+#: src/views/apps/frp/IndexView.vue:39
+#: src/views/apps/grafana/GrafanaDataSourcesView.vue:173
+#: src/views/apps/nginx/NginxStreamView.vue:268
+#: src/views/apps/nginx/NginxStreamView.vue:338
+#: src/views/apps/openlitespeed/IndexView.vue:39
+#: src/views/apps/openlitespeed/IndexView.vue:93
+#: src/views/apps/pgadmin/IndexView.vue:36
+#: src/views/apps/pgadmin/IndexView.vue:42
+#: src/views/apps/phpmyadmin/IndexView.vue:31
+#: src/views/apps/prometheus/PrometheusExportersView.vue:182
+#: src/views/apps/pureftpd/IndexView.vue:102
+#: src/views/apps/rsync/IndexView.vue:157
+#: src/views/apps/stalwart/AccountView.vue:214
+#: src/views/apps/stalwart/DomainView.vue:307
+#: src/views/apps/stalwart/SettingView.vue:57
+#: src/views/apps/stalwart/SettingView.vue:63
+#: src/views/apps/stalwart/SettingView.vue:68
+#: src/views/apps/stalwart/SettingView.vue:75
+#: src/views/apps/supervisor/IndexView.vue:275
+#: src/views/apps/supervisor/IndexView.vue:282
+#: src/views/database/ElasticsearchDocModal.vue:55
+#: src/views/database/RedisKeyModal.vue:71
+#: src/views/environment/PhpConfigTuneView.vue:212
+#: src/views/environment/PHPView.vue:218
+#: src/views/environment/PHPView.vue:223
+#: src/views/environment/PHPView.vue:269
+#: src/views/environment/RuntimeView.vue:164
+#: src/views/firewall/SubscriptionModal.vue:50
+#: src/views/monitor/AlertRuleModal.vue:110
+#: src/views/monitor/ChannelModal.vue:69
+#: src/views/monitor/SettingView.vue:36
+#: src/views/monitor/SettingView.vue:167
+#: src/views/project/EditModal.vue:254
+#: src/views/project/ProxyModal.vue:124
+#: src/views/setting/IndexView.vue:78
+#: src/views/tamper/RuleModal.vue:73
+#: src/views/tamper/TamperView.vue:52
+#: src/views/toolbox/SystemView.vue:55
+#: src/views/toolbox/SystemView.vue:60
+#: src/views/toolbox/SystemView.vue:68
+#: src/views/toolbox/SystemView.vue:97
+#: src/views/website/EditModal.vue:191
+msgid "Saved successfully"
+msgstr ""
+
+#: src/components/common/AppCertCard.vue:33
+msgid "Access Certificate"
+msgstr ""
+
+#: src/components/common/AppCertCard.vue:37
+msgid "The certificate used to access this app over HTTPS. When following the panel certificate it is kept in sync automatically, and the app stays on HTTP while HTTPS is disabled for the panel."
+msgstr ""
+
+#: src/components/common/AppCertCard.vue:54
+#: src/locales/menu.ts:9
+#: src/views/apps/stalwart/StatusView.vue:241
+#: src/views/cert/CertView.vue:521
+#: src/views/cert/IndexView.vue:96
+#: src/views/cert/UploadFields.vue:52
+#: src/views/log/OperationLog.vue:31
+#: src/views/setting/SettingSafe.vue:325
+#: src/views/website/EditModal.vue:686
+msgid "Certificate"
+msgstr ""
+
+#: src/components/common/AppCertCard.vue:60
+#: src/views/backup/StorageModal.vue:35
+#: src/views/backup/StorageModal.vue:283
+#: src/views/cert/CertView.vue:524
+#: src/views/cert/UploadFields.vue:60
+#: src/views/setting/SettingSafe.vue:332
+#: src/views/ssh/HostModal.vue:88
+#: src/views/ssh/HostModal.vue:99
+#: src/views/website/EditModal.vue:696
+msgid "Private Key"
+msgstr ""
+
+#: src/components/common/AppCertCard.vue:66
+#: src/components/common/ConfigEditorPane.vue:38
+#: src/components/common/ConfigTuneForm.vue:169
+#: src/components/common/PasswordCard.vue:45
+#: src/components/file-editor/EditorPane.vue:209
+#: src/components/file-editor/EditorToolbar.vue:154
+#: src/views/apps/docker/IndexView.vue:409
+#: src/views/apps/fail2ban/IndexView.vue:418
+#: src/views/apps/frp/IndexView.vue:81
+#: src/views/apps/frp/IndexView.vue:128
+#: src/views/apps/grafana/GrafanaDataSourcesView.vue:234
+#: src/views/apps/openlitespeed/IndexView.vue:155
+#: src/views/apps/pgadmin/IndexView.vue:95
+#: src/views/apps/pgadmin/IndexView.vue:105
+#: src/views/apps/phpmyadmin/IndexView.vue:54
+#: src/views/apps/prometheus/PrometheusExportersView.vue:207
+#: src/views/apps/pureftpd/IndexView.vue:150
+#: src/views/apps/rsync/IndexView.vue:311
+#: src/views/apps/stalwart/AccountView.vue:358
+#: src/views/apps/stalwart/DomainView.vue:376
+#: src/views/apps/stalwart/SettingView.vue:110
+#: src/views/apps/stalwart/SettingView.vue:127
+#: src/views/apps/stalwart/SettingView.vue:223
+#: src/views/apps/supervisor/IndexView.vue:454
+#: src/views/apps/supervisor/IndexView.vue:462
+#: src/views/container/ContainerCreate.vue:1103
+#: src/views/environment/PhpConfigTuneView.vue:331
+#: src/views/environment/PhpConfigTuneView.vue:365
+#: src/views/environment/PhpConfigTuneView.vue:403
+#: src/views/environment/PhpConfigTuneView.vue:438
+#: src/views/environment/PhpConfigTuneView.vue:488
+#: src/views/environment/PhpConfigTuneView.vue:549
+#: src/views/environment/PhpConfigTuneView.vue:624
+#: src/views/environment/PHPView.vue:334
+#: src/views/environment/PHPView.vue:354
+#: src/views/environment/PHPView.vue:498
+#: src/views/environment/RuntimeView.vue:200
+#: src/views/file/EditModal.vue:97
+#: src/views/firewall/SettingView.vue:230
+#: src/views/firewall/SubscriptionModal.vue:85
+#: src/views/monitor/AlertRuleModal.vue:191
+#: src/views/monitor/ChannelModal.vue:142
+#: src/views/monitor/SettingView.vue:211
+#: src/views/monitor/SettingView.vue:267
+#: src/views/project/EditModal.vue:674
+#: src/views/project/ProxyModal.vue:356
+#: src/views/setting/IndexView.vue:150
+#: src/views/tamper/RuleModal.vue:126
+#: src/views/task/CreateModal.vue:591
+#: src/views/task/CronView.vue:300
+#: src/views/toolbox/SshView.vue:214
+#: src/views/toolbox/SystemView.vue:133
+#: src/views/toolbox/SystemView.vue:151
+#: src/views/toolbox/SystemView.vue:189
+#: src/views/toolbox/SystemView.vue:253
+#: src/views/toolbox/WebHookView.vue:304
+#: src/views/website/EditModal.vue:979
+msgid "Save"
+msgstr ""
+
 #: src/components/common/AppFooter.vue:18
-#: src/views/home/IndexView.vue:513
+#: src/views/home/IndexView.vue:524
 msgid "AcePanel"
 msgstr ""
 
@@ -22,12 +179,12 @@ msgstr ""
 #: src/views/backup/ListView.vue:327
 #: src/views/backup/ListView.vue:364
 #: src/views/cert/CertModal.vue:125
-#: src/views/cert/CertView.vue:468
-#: src/views/home/IndexView.vue:104
+#: src/views/cert/CertView.vue:466
+#: src/views/home/IndexView.vue:105
 #: src/views/log/OperationLog.vue:26
 #: src/views/project/ProxyModal.vue:289
-#: src/views/task/CreateModal.vue:449
-#: src/views/task/CreateModal.vue:471
+#: src/views/task/CreateModal.vue:458
+#: src/views/task/CreateModal.vue:480
 #: src/views/toolbox/MigrationView.vue:87
 msgid "Website"
 msgstr ""
@@ -69,120 +226,6 @@ msgstr ""
 
 #: src/components/common/composables/useXterm.ts:93
 msgid "Connection error."
-msgstr ""
-
-#: src/components/common/ConfigEditorPane.vue:25
-#: src/components/common/ConfigTuneForm.vue:91
-#: src/components/file-editor/EditorPane.vue:201
-#: src/components/file-editor/EditorToolbar.vue:41
-#: src/views/apps/docker/IndexView.vue:142
-#: src/views/apps/fail2ban/IndexView.vue:174
-#: src/views/apps/fail2ban/IndexView.vue:212
-#: src/views/apps/fail2ban/IndexView.vue:221
-#: src/views/apps/frp/FrpProxyModal.vue:229
-#: src/views/apps/frp/FrpVisitorModal.vue:97
-#: src/views/apps/frp/IndexView.vue:39
-#: src/views/apps/grafana/GrafanaDataSourcesView.vue:173
-#: src/views/apps/nginx/NginxStreamView.vue:268
-#: src/views/apps/nginx/NginxStreamView.vue:338
-#: src/views/apps/openlitespeed/IndexView.vue:39
-#: src/views/apps/openlitespeed/IndexView.vue:93
-#: src/views/apps/pgadmin/IndexView.vue:34
-#: src/views/apps/pgadmin/IndexView.vue:40
-#: src/views/apps/phpmyadmin/IndexView.vue:29
-#: src/views/apps/prometheus/PrometheusExportersView.vue:182
-#: src/views/apps/pureftpd/IndexView.vue:102
-#: src/views/apps/rsync/IndexView.vue:157
-#: src/views/apps/stalwart/AccountView.vue:214
-#: src/views/apps/stalwart/DomainView.vue:307
-#: src/views/apps/stalwart/SettingView.vue:57
-#: src/views/apps/stalwart/SettingView.vue:63
-#: src/views/apps/stalwart/SettingView.vue:68
-#: src/views/apps/stalwart/SettingView.vue:75
-#: src/views/apps/supervisor/IndexView.vue:275
-#: src/views/apps/supervisor/IndexView.vue:282
-#: src/views/database/ElasticsearchDocModal.vue:55
-#: src/views/database/RedisKeyModal.vue:71
-#: src/views/environment/PhpConfigTuneView.vue:212
-#: src/views/environment/PHPView.vue:218
-#: src/views/environment/PHPView.vue:223
-#: src/views/environment/PHPView.vue:269
-#: src/views/environment/RuntimeView.vue:164
-#: src/views/firewall/SubscriptionModal.vue:50
-#: src/views/monitor/AlertRuleModal.vue:110
-#: src/views/monitor/ChannelModal.vue:69
-#: src/views/monitor/SettingView.vue:36
-#: src/views/monitor/SettingView.vue:167
-#: src/views/project/EditModal.vue:254
-#: src/views/project/ProxyModal.vue:124
-#: src/views/setting/IndexView.vue:78
-#: src/views/tamper/RuleModal.vue:73
-#: src/views/tamper/TamperView.vue:52
-#: src/views/toolbox/SystemView.vue:55
-#: src/views/toolbox/SystemView.vue:60
-#: src/views/toolbox/SystemView.vue:68
-#: src/views/toolbox/SystemView.vue:97
-#: src/views/website/EditModal.vue:191
-msgid "Saved successfully"
-msgstr ""
-
-#: src/components/common/ConfigEditorPane.vue:38
-#: src/components/common/ConfigTuneForm.vue:169
-#: src/components/common/PasswordCard.vue:45
-#: src/components/file-editor/EditorPane.vue:209
-#: src/components/file-editor/EditorToolbar.vue:154
-#: src/views/apps/docker/IndexView.vue:409
-#: src/views/apps/fail2ban/IndexView.vue:418
-#: src/views/apps/frp/IndexView.vue:81
-#: src/views/apps/frp/IndexView.vue:128
-#: src/views/apps/grafana/GrafanaDataSourcesView.vue:234
-#: src/views/apps/openlitespeed/IndexView.vue:155
-#: src/views/apps/pgadmin/IndexView.vue:93
-#: src/views/apps/pgadmin/IndexView.vue:102
-#: src/views/apps/phpmyadmin/IndexView.vue:52
-#: src/views/apps/prometheus/PrometheusExportersView.vue:207
-#: src/views/apps/pureftpd/IndexView.vue:150
-#: src/views/apps/rsync/IndexView.vue:311
-#: src/views/apps/stalwart/AccountView.vue:358
-#: src/views/apps/stalwart/DomainView.vue:376
-#: src/views/apps/stalwart/SettingView.vue:110
-#: src/views/apps/stalwart/SettingView.vue:127
-#: src/views/apps/stalwart/SettingView.vue:223
-#: src/views/apps/supervisor/IndexView.vue:454
-#: src/views/apps/supervisor/IndexView.vue:462
-#: src/views/container/ContainerCreate.vue:1103
-#: src/views/environment/PhpConfigTuneView.vue:331
-#: src/views/environment/PhpConfigTuneView.vue:365
-#: src/views/environment/PhpConfigTuneView.vue:403
-#: src/views/environment/PhpConfigTuneView.vue:438
-#: src/views/environment/PhpConfigTuneView.vue:488
-#: src/views/environment/PhpConfigTuneView.vue:549
-#: src/views/environment/PhpConfigTuneView.vue:624
-#: src/views/environment/PHPView.vue:334
-#: src/views/environment/PHPView.vue:354
-#: src/views/environment/PHPView.vue:498
-#: src/views/environment/RuntimeView.vue:200
-#: src/views/file/EditModal.vue:97
-#: src/views/firewall/SettingView.vue:221
-#: src/views/firewall/SubscriptionModal.vue:85
-#: src/views/monitor/AlertRuleModal.vue:191
-#: src/views/monitor/ChannelModal.vue:142
-#: src/views/monitor/SettingView.vue:211
-#: src/views/monitor/SettingView.vue:267
-#: src/views/project/EditModal.vue:674
-#: src/views/project/ProxyModal.vue:356
-#: src/views/setting/IndexView.vue:150
-#: src/views/tamper/RuleModal.vue:126
-#: src/views/task/CreateModal.vue:554
-#: src/views/task/CronView.vue:300
-#: src/views/toolbox/SshView.vue:214
-#: src/views/toolbox/SystemView.vue:133
-#: src/views/toolbox/SystemView.vue:151
-#: src/views/toolbox/SystemView.vue:189
-#: src/views/toolbox/SystemView.vue:253
-#: src/views/toolbox/WebHookView.vue:304
-#: src/views/website/EditModal.vue:979
-msgid "Save"
 msgstr ""
 
 #: src/components/common/ConfigTuneForm.vue:107
@@ -466,7 +509,7 @@ msgstr ""
 #: src/views/firewall/SubscriptionView.vue:153
 #: src/views/setting/SettingUser.vue:172
 #: src/views/setting/SettingUser.vue:184
-#: src/views/task/CreateModal.vue:113
+#: src/views/task/CreateModal.vue:121
 #: src/views/task/CronView.vue:188
 #: src/views/task/CronView.vue:250
 #: src/views/toolbox/WebHookView.vue:192
@@ -502,7 +545,7 @@ msgstr ""
 #: src/components/common/PathSelector.vue:31
 #: src/views/project/EditModal.vue:635
 #: src/views/project/EditModal.vue:653
-#: src/views/task/CreateModal.vue:511
+#: src/views/task/CreateModal.vue:520
 msgid "Select Directory"
 msgstr ""
 
@@ -657,7 +700,7 @@ msgstr ""
 #: src/views/setting/CreateModal.vue:18
 #: src/views/setting/TokenModal.vue:115
 #: src/views/ssh/HostModal.vue:59
-#: src/views/task/CreateModal.vue:113
+#: src/views/task/CreateModal.vue:121
 #: src/views/toolbox/WebHookView.vue:236
 msgid "Created successfully"
 msgstr ""
@@ -822,7 +865,7 @@ msgstr ""
 #: src/views/apps/stalwart/AccountView.vue:251
 #: src/views/container/ContainerView.vue:400
 #: src/views/database/ElasticsearchDataView.vue:306
-#: src/views/database/IndexView.vue:189
+#: src/views/database/IndexView.vue:195
 #: src/views/database/RedisDataView.vue:293
 #: src/views/log/LogTable.vue:94
 #: src/views/project/ListView.vue:338
@@ -915,12 +958,12 @@ msgid "Are you sure you want to clear the log?"
 msgstr ""
 
 #: src/components/common/ServiceStatus.vue:28
-#: src/views/home/IndexView.vue:821
-#: src/views/home/IndexView.vue:829
-#: src/views/home/IndexView.vue:836
-#: src/views/home/IndexView.vue:842
+#: src/views/home/IndexView.vue:832
+#: src/views/home/IndexView.vue:840
+#: src/views/home/IndexView.vue:847
 #: src/views/home/IndexView.vue:853
-#: src/views/home/IndexView.vue:865
+#: src/views/home/IndexView.vue:864
+#: src/views/home/IndexView.vue:876
 msgid "Loading..."
 msgstr ""
 
@@ -1029,7 +1072,7 @@ msgstr ""
 #: src/views/apps/mysql/MysqlIndex.vue:33
 #: src/views/apps/nginx/NginxIndex.vue:22
 #: src/views/apps/openlitespeed/IndexView.vue:103
-#: src/views/apps/pgadmin/IndexView.vue:60
+#: src/views/apps/pgadmin/IndexView.vue:62
 #: src/views/apps/podman/IndexView.vue:14
 #: src/views/apps/postgresql/IndexView.vue:50
 #: src/views/apps/prometheus/IndexView.vue:17
@@ -1081,7 +1124,7 @@ msgstr ""
 #: src/views/apps/prometheus/PrometheusExportersView.vue:103
 #: src/views/apps/supervisor/IndexView.vue:180
 #: src/views/container/ContainerView.vue:256
-#: src/views/home/IndexView.vue:525
+#: src/views/home/IndexView.vue:536
 #: src/views/project/ListView.vue:155
 msgid "Restart"
 msgstr ""
@@ -1328,7 +1371,7 @@ msgstr ""
 #: src/views/apps/redis/RedisPerformanceView.vue:148
 #: src/views/apps/redis/RedisPerformanceView.vue:164
 #: src/views/apps/stalwart/QueueView.vue:173
-#: src/views/cert/CertView.vue:329
+#: src/views/cert/CertView.vue:327
 #: src/views/environment/PHPView.vue:379
 #: src/views/environment/PHPView.vue:400
 #: src/views/file/PathInput.vue:197
@@ -1394,7 +1437,7 @@ msgid "Toggle Minimap"
 msgstr ""
 
 #: src/components/file-editor/EditorToolbar.vue:261
-#: src/views/apps/pgadmin/IndexView.vue:87
+#: src/views/apps/pgadmin/IndexView.vue:89
 #: src/views/apps/stalwart/IndexView.vue:61
 #: src/views/firewall/IndexView.vue:51
 #: src/views/monitor/IndexView.vue:22
@@ -1477,10 +1520,10 @@ msgstr ""
 #: src/components/file-editor/FileEditorView.vue:228
 #: src/views/apps/docker/IndexView.vue:79
 #: src/views/cert/CertView.vue:130
-#: src/views/cert/CertView.vue:206
-#: src/views/cert/CertView.vue:218
-#: src/views/cert/CertView.vue:241
-#: src/views/cert/CertView.vue:259
+#: src/views/cert/CertView.vue:204
+#: src/views/cert/CertView.vue:216
+#: src/views/cert/CertView.vue:239
+#: src/views/cert/CertView.vue:257
 #: src/views/container/ContainerCreate.vue:86
 #: src/views/database/ServerList.vue:80
 #: src/views/database/ServerList.vue:95
@@ -1645,8 +1688,8 @@ msgstr ""
 #: src/views/backup/ListView.vue:131
 #: src/views/backup/ListView.vue:306
 #: src/views/backup/StorageView.vue:80
-#: src/views/cert/AccountView.vue:101
-#: src/views/cert/CertView.vue:378
+#: src/views/cert/AccountView.vue:107
+#: src/views/cert/CertView.vue:376
 #: src/views/cert/DnsView.vue:95
 #: src/views/container/ComposeView.vue:201
 #: src/views/container/ComposeView.vue:271
@@ -1939,25 +1982,14 @@ msgstr ""
 
 #: src/locales/menu.ts:8
 #: src/views/log/OperationLog.vue:35
-#: src/views/task/CreateModal.vue:133
+#: src/views/task/CreateModal.vue:141
 msgid "Backup"
 msgstr ""
 
-#: src/locales/menu.ts:9
-#: src/views/apps/stalwart/StatusView.vue:241
-#: src/views/cert/CertView.vue:523
-#: src/views/cert/IndexView.vue:96
-#: src/views/cert/UploadFields.vue:52
-#: src/views/log/OperationLog.vue:31
-#: src/views/setting/SettingSafe.vue:325
-#: src/views/website/EditModal.vue:686
-msgid "Certificate"
-msgstr ""
-
 #: src/locales/menu.ts:10
-#: src/views/home/IndexView.vue:103
+#: src/views/home/IndexView.vue:104
 #: src/views/log/OperationLog.vue:36
-#: src/views/task/CreateModal.vue:473
+#: src/views/task/CreateModal.vue:482
 msgid "Container"
 msgstr ""
 
@@ -1971,7 +2003,7 @@ msgstr ""
 #: src/views/apps/postgresql/PostgresqlPerformanceView.vue:122
 #: src/views/apps/redis/RedisPerformanceView.vue:43
 #: src/views/backup/ListView.vue:374
-#: src/views/home/IndexView.vue:105
+#: src/views/home/IndexView.vue:106
 #: src/views/log/OperationLog.vue:27
 #: src/views/toolbox/MigrationView.vue:88
 #: src/views/website/CreateModal.vue:175
@@ -2004,7 +2036,7 @@ msgid "Monitoring"
 msgstr ""
 
 #: src/locales/menu.ts:18
-#: src/views/home/IndexView.vue:106
+#: src/views/home/IndexView.vue:107
 #: src/views/log/OperationLog.vue:30
 #: src/views/toolbox/MigrationView.vue:90
 msgid "Project"
@@ -2031,7 +2063,7 @@ msgstr ""
 #: src/views/app/TemplateDeployModal.vue:648
 #: src/views/environment/PHPView.vue:473
 #: src/views/firewall/SubscriptionView.vue:106
-#: src/views/home/IndexView.vue:529
+#: src/views/home/IndexView.vue:540
 #: src/views/setting/TokenModal.vue:226
 msgid "Update"
 msgstr ""
@@ -2190,7 +2222,7 @@ msgstr ""
 #: src/views/apps/fail2ban/IndexView.vue:56
 #: src/views/apps/frp/FrpProxyView.vue:39
 #: src/views/apps/frp/FrpVisitorView.vue:39
-#: src/views/apps/phpmyadmin/IndexView.vue:41
+#: src/views/apps/phpmyadmin/IndexView.vue:43
 #: src/views/apps/postgresql/PostgresqlExtensionsView.vue:57
 #: src/views/apps/prometheus/PrometheusExportersView.vue:38
 #: src/views/apps/stalwart/DomainView.vue:222
@@ -2278,8 +2310,8 @@ msgstr ""
 #: src/views/apps/supervisor/IndexView.vue:105
 #: src/views/backup/ListView.vue:86
 #: src/views/backup/StorageView.vue:49
-#: src/views/cert/AccountView.vue:68
-#: src/views/cert/CertView.vue:278
+#: src/views/cert/AccountView.vue:74
+#: src/views/cert/CertView.vue:276
 #: src/views/cert/DnsView.vue:62
 #: src/views/container/ComposeView.vue:104
 #: src/views/container/ContainerView.vue:107
@@ -2475,7 +2507,7 @@ msgstr ""
 #: src/views/app/TemplateDeployModal.vue:272
 #: src/views/cert/AccountModal.vue:63
 #: src/views/cert/CertModal.vue:86
-#: src/views/cert/CertView.vue:412
+#: src/views/cert/CertView.vue:410
 #: src/views/cert/DnsModal.vue:104
 #: src/views/container/ComposeView.vue:235
 msgid "Update successful"
@@ -2628,7 +2660,7 @@ msgid "Local"
 msgstr ""
 
 #: src/views/app/TemplateView.vue:147
-#: src/views/cert/CertView.vue:310
+#: src/views/cert/CertView.vue:308
 msgid "Deploy"
 msgstr ""
 
@@ -2758,7 +2790,7 @@ msgstr ""
 #: src/views/apps/mysql/MysqlIndex.vue:44
 #: src/views/apps/nginx/NginxIndex.vue:25
 #: src/views/apps/openlitespeed/IndexView.vue:106
-#: src/views/apps/phpmyadmin/IndexView.vue:59
+#: src/views/apps/phpmyadmin/IndexView.vue:62
 msgid "Modify Configuration"
 msgstr ""
 
@@ -2804,7 +2836,7 @@ msgstr ""
 #: src/views/apps/redis/RedisIndex.vue:40
 #: src/views/apps/rocketmq/IndexView.vue:36
 #: src/views/environment/PHPView.vue:359
-#: src/views/home/IndexView.vue:549
+#: src/views/home/IndexView.vue:560
 msgid "Load Status"
 msgstr ""
 
@@ -2826,7 +2858,7 @@ msgstr ""
 #: src/views/apps/mysql/MysqlIndex.vue:68
 #: src/views/apps/nginx/NginxIndex.vue:47
 #: src/views/apps/openlitespeed/IndexView.vue:163
-#: src/views/apps/pgadmin/IndexView.vue:128
+#: src/views/apps/pgadmin/IndexView.vue:131
 #: src/views/apps/podman/IndexView.vue:48
 #: src/views/apps/postgresql/IndexView.vue:98
 #: src/views/apps/prometheus/IndexView.vue:66
@@ -2851,8 +2883,8 @@ msgstr ""
 #: src/views/container/ContainerCreate.vue:510
 #: src/views/container/ContainerCreate.vue:512
 #: src/views/container/ContainerInfoModal.vue:130
-#: src/views/home/IndexView.vue:172
-#: src/views/home/IndexView.vue:880
+#: src/views/home/IndexView.vue:173
+#: src/views/home/IndexView.vue:891
 #: src/views/monitor/SystemView.vue:702
 #: src/views/toolbox/IndexView.vue:28
 msgid "Network"
@@ -3243,7 +3275,7 @@ msgstr ""
 
 #: src/views/apps/fail2ban/IndexView.vue:92
 #: src/views/apps/stalwart/SettingView.vue:254
-#: src/views/cert/CertView.vue:346
+#: src/views/cert/CertView.vue:344
 #: src/views/database/ElasticsearchDataView.vue:189
 #: src/views/database/RedisDataView.vue:155
 msgid "View"
@@ -3287,7 +3319,7 @@ msgid "Unbanned successfully"
 msgstr ""
 
 #: src/views/apps/fail2ban/IndexView.vue:253
-#: src/views/firewall/SettingView.vue:214
+#: src/views/firewall/SettingView.vue:223
 msgid "IP Whitelist"
 msgstr ""
 
@@ -3363,8 +3395,8 @@ msgstr ""
 
 #: src/views/apps/fail2ban/IndexView.vue:324
 #: src/views/apps/fail2ban/IndexView.vue:328
-#: src/views/task/CreateModal.vue:483
-#: src/views/task/CreateModal.vue:489
+#: src/views/task/CreateModal.vue:492
+#: src/views/task/CreateModal.vue:498
 msgid "Select Website"
 msgstr ""
 
@@ -3406,7 +3438,7 @@ msgstr ""
 #: src/views/backup/StorageModal.vue:321
 #: src/views/cert/AccountModal.vue:132
 #: src/views/cert/CertModal.vue:188
-#: src/views/cert/CertView.vue:511
+#: src/views/cert/CertView.vue:509
 #: src/views/cert/DnsModal.vue:155
 #: src/views/cert/ObtainModal.vue:177
 #: src/views/cert/UploadCertModal.vue:36
@@ -3436,7 +3468,7 @@ msgstr ""
 #: src/views/setting/PasswordModal.vue:42
 #: src/views/setting/TwoFaModal.vue:87
 #: src/views/ssh/HostModal.vue:116
-#: src/views/task/CreateModal.vue:554
+#: src/views/task/CreateModal.vue:591
 msgid "Submit"
 msgstr ""
 
@@ -3711,7 +3743,7 @@ msgstr ""
 #: src/views/database/CreateDatabaseModal.vue:79
 #: src/views/database/CreateUserModal.vue:97
 #: src/views/database/DatabaseList.vue:32
-#: src/views/database/IndexView.vue:126
+#: src/views/database/IndexView.vue:132
 #: src/views/database/UserList.vue:76
 msgid "Server"
 msgstr ""
@@ -4224,7 +4256,7 @@ msgstr ""
 #: src/views/apps/rsync/IndexView.vue:223
 #: src/views/apps/rsync/IndexView.vue:273
 #: src/views/container/ContainerCreate.vue:895
-#: src/views/database/IndexView.vue:125
+#: src/views/database/IndexView.vue:131
 #: src/views/home/TopProcesses.vue:61
 #: src/views/log/OperationLog.vue:43
 #: src/views/log/SSHLog.vue:73
@@ -4612,7 +4644,7 @@ msgstr ""
 #: src/views/apps/mongodb/MongoDBConfigTuneView.vue:16
 #: src/views/apps/rocketmq/RocketMQConfigTuneView.vue:53
 #: src/views/backup/IndexView.vue:59
-#: src/views/task/CreateModal.vue:544
+#: src/views/task/CreateModal.vue:581
 msgid "Storage"
 msgstr ""
 
@@ -5398,7 +5430,7 @@ msgid "Please add at least one server"
 msgstr ""
 
 #: src/views/apps/nginx/NginxStreamView.vue:365
-#: src/views/database/IndexView.vue:183
+#: src/views/database/IndexView.vue:189
 #: src/views/database/ServerModal.vue:103
 #: src/views/website/edit/UpstreamCard.vue:105
 msgid "Add Server"
@@ -5529,7 +5561,7 @@ msgid "PHP Version"
 msgstr ""
 
 #: src/views/apps/openlitespeed/IndexView.vue:59
-#: src/views/cert/CertView.vue:493
+#: src/views/cert/CertView.vue:491
 #: src/views/tamper/TamperView.vue:303
 #: src/views/toolbox/DiskView.vue:202
 msgid "Available"
@@ -5566,72 +5598,72 @@ msgstr ""
 msgid "One per line, e.g., 127.0.0.1 or 10.0.0.0/8"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:47
+#: src/views/apps/pgadmin/IndexView.vue:49
 msgid "Password reset successfully"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:63
-#: src/views/apps/phpmyadmin/IndexView.vue:43
+#: src/views/apps/pgadmin/IndexView.vue:65
+#: src/views/apps/phpmyadmin/IndexView.vue:45
 msgid "Access Information"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:66
-#: src/views/apps/phpmyadmin/IndexView.vue:45
+#: src/views/apps/pgadmin/IndexView.vue:68
+#: src/views/apps/phpmyadmin/IndexView.vue:47
 msgid "Access URL:"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:69
+#: src/views/apps/pgadmin/IndexView.vue:71
 msgid "Login Email"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:72
+#: src/views/apps/pgadmin/IndexView.vue:74
 msgid "Login Password"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:78
+#: src/views/apps/pgadmin/IndexView.vue:80
 msgid "If the password has been changed in pgAdmin, the actual password shall prevail."
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:89
-#: src/views/apps/phpmyadmin/IndexView.vue:48
+#: src/views/apps/pgadmin/IndexView.vue:91
+#: src/views/apps/phpmyadmin/IndexView.vue:50
 msgid "Modify Port"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:96
+#: src/views/apps/pgadmin/IndexView.vue:98
 msgid "Modify pgAdmin access port"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:98
+#: src/views/apps/pgadmin/IndexView.vue:101
 msgid "Modify Username"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:106
+#: src/views/apps/pgadmin/IndexView.vue:109
 msgid "Modify the login email of the pgAdmin administrator account, server configurations will be migrated automatically"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:111
+#: src/views/apps/pgadmin/IndexView.vue:114
 msgid "Reset Password"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:118
+#: src/views/apps/pgadmin/IndexView.vue:121
 msgid "New password"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:121
+#: src/views/apps/pgadmin/IndexView.vue:124
 #: src/views/toolbox/MigrationView.vue:433
 #: src/views/toolbox/SshView.vue:305
 msgid "Reset"
 msgstr ""
 
-#: src/views/apps/pgadmin/IndexView.vue:124
+#: src/views/apps/pgadmin/IndexView.vue:127
 msgid "Reset the login password of the pgAdmin administrator account"
 msgstr ""
 
-#: src/views/apps/phpmyadmin/IndexView.vue:55
+#: src/views/apps/phpmyadmin/IndexView.vue:57
 msgid "Modify phpMyAdmin access port"
 msgstr ""
 
-#: src/views/apps/phpmyadmin/IndexView.vue:64
+#: src/views/apps/phpmyadmin/IndexView.vue:67
 msgid "This modifies the web server configuration file for phpMyAdmin. If you do not understand the meaning of each parameter, please do not modify it randomly!"
 msgstr ""
 
@@ -5718,7 +5750,7 @@ msgstr ""
 #: src/views/container/ContainerCreate.vue:800
 #: src/views/environment/PHPView.vue:116
 #: src/views/environment/PHPView.vue:428
-#: src/views/home/IndexView.vue:644
+#: src/views/home/IndexView.vue:655
 #: src/views/home/TopProcesses.vue:23
 #: src/views/monitor/SystemView.vue:460
 #: src/views/monitor/SystemView.vue:467
@@ -6087,7 +6119,7 @@ msgstr ""
 
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.vue:228
 #: src/views/apps/stalwart/DomainView.vue:160
-#: src/views/home/IndexView.vue:673
+#: src/views/home/IndexView.vue:684
 msgid "Active"
 msgstr ""
 
@@ -6297,7 +6329,7 @@ msgstr ""
 #: src/views/apps/pureftpd/IndexView.vue:186
 #: src/views/database/CreateDatabaseModal.vue:96
 #: src/views/database/CreateUserModal.vue:89
-#: src/views/database/IndexView.vue:176
+#: src/views/database/IndexView.vue:182
 #: src/views/setting/CreateModal.vue:27
 #: src/views/setting/IndexView.vue:142
 msgid "Create User"
@@ -6326,7 +6358,7 @@ msgstr ""
 #: src/views/container/ComposeView.vue:67
 #: src/views/file/PropertyModal.vue:26
 #: src/views/project/ListView.vue:106
-#: src/views/task/CreateModal.vue:465
+#: src/views/task/CreateModal.vue:474
 #: src/views/website/CreateModal.vue:224
 #: src/views/website/edit/AdvancedTab.vue:380
 #: src/views/website/ListView.vue:159
@@ -7474,17 +7506,6 @@ msgstr ""
 msgid "Amazon S3 (China)"
 msgstr ""
 
-#: src/views/backup/StorageModal.vue:35
-#: src/views/backup/StorageModal.vue:283
-#: src/views/cert/CertView.vue:526
-#: src/views/cert/UploadFields.vue:60
-#: src/views/setting/SettingSafe.vue:332
-#: src/views/ssh/HostModal.vue:88
-#: src/views/ssh/HostModal.vue:99
-#: src/views/website/EditModal.vue:696
-msgid "Private Key"
-msgstr ""
-
 #: src/views/backup/StorageModal.vue:73
 msgid "Access Key"
 msgstr ""
@@ -7688,8 +7709,8 @@ msgstr ""
 msgid "Enter HMAC"
 msgstr ""
 
-#: src/views/cert/AccountView.vue:84
-#: src/views/cert/CertView.vue:361
+#: src/views/cert/AccountView.vue:90
+#: src/views/cert/CertView.vue:359
 #: src/views/cert/DnsView.vue:78
 #: src/views/database/ServerList.vue:219
 #: src/views/database/UserList.vue:155
@@ -7698,12 +7719,12 @@ msgstr ""
 msgid "Modify"
 msgstr ""
 
-#: src/views/cert/AccountView.vue:93
+#: src/views/cert/AccountView.vue:99
 msgid "Are you sure you want to delete the account?"
 msgstr ""
 
-#: src/views/cert/AccountView.vue:97
-#: src/views/cert/CertView.vue:375
+#: src/views/cert/AccountView.vue:103
+#: src/views/cert/CertView.vue:373
 #: src/views/cert/DnsView.vue:92
 msgid "Deletion successful"
 msgstr ""
@@ -7774,74 +7795,74 @@ msgstr ""
 msgid "No matching websites found"
 msgstr ""
 
-#: src/views/cert/CertView.vue:191
+#: src/views/cert/CertView.vue:189
 #: src/views/file/ToolBar.vue:182
 #: src/views/file/UploadModal.vue:300
 #: src/views/monitor/SystemView.vue:524
 msgid "Upload"
 msgstr ""
 
-#: src/views/cert/CertView.vue:199
+#: src/views/cert/CertView.vue:197
 msgid "Associated Account"
 msgstr ""
 
-#: src/views/cert/CertView.vue:212
+#: src/views/cert/CertView.vue:210
 msgid "Associated Website"
 msgstr ""
 
-#: src/views/cert/CertView.vue:236
+#: src/views/cert/CertView.vue:234
 #: src/views/website/edit/CertSummary.vue:103
 msgid "Issuer"
 msgstr ""
 
-#: src/views/cert/CertView.vue:245
+#: src/views/cert/CertView.vue:243
 #: src/views/setting/TokenModal.vue:50
 #: src/views/setting/TokenModal.vue:216
 msgid "Expiration Time"
 msgstr ""
 
-#: src/views/cert/CertView.vue:254
+#: src/views/cert/CertView.vue:252
 msgid "Next Renewal Time"
 msgstr ""
 
-#: src/views/cert/CertView.vue:263
+#: src/views/cert/CertView.vue:261
 msgid "Auto Renewal"
 msgstr ""
 
-#: src/views/cert/CertView.vue:297
+#: src/views/cert/CertView.vue:295
 #: src/views/website/EditModal.vue:1003
 msgid "Issue"
 msgstr ""
 
-#: src/views/cert/CertView.vue:329
+#: src/views/cert/CertView.vue:327
 msgid "Renewal"
 msgstr ""
 
-#: src/views/cert/CertView.vue:370
+#: src/views/cert/CertView.vue:368
 msgid "Are you sure you want to delete the certificate?"
 msgstr ""
 
-#: src/views/cert/CertView.vue:431
+#: src/views/cert/CertView.vue:429
 msgid "Deployment successful"
 msgstr ""
 
-#: src/views/cert/CertView.vue:465
+#: src/views/cert/CertView.vue:463
 msgid "Deploy Certificate"
 msgstr ""
 
-#: src/views/cert/CertView.vue:477
+#: src/views/cert/CertView.vue:475
 msgid "Match Websites"
 msgstr ""
 
-#: src/views/cert/CertView.vue:494
+#: src/views/cert/CertView.vue:492
 msgid "Selected"
 msgstr ""
 
-#: src/views/cert/CertView.vue:501
+#: src/views/cert/CertView.vue:499
 msgid "Enable HTTPS"
 msgstr ""
 
-#: src/views/cert/CertView.vue:518
+#: src/views/cert/CertView.vue:516
 msgid "View Certificate"
 msgstr ""
 
@@ -8473,7 +8494,7 @@ msgid "Start Period (s)"
 msgstr ""
 
 #: src/views/container/ContainerCreate.vue:995
-#: src/views/task/CreateModal.vue:435
+#: src/views/task/CreateModal.vue:444
 msgid "Retry Count"
 msgstr ""
 
@@ -8841,7 +8862,7 @@ msgid "Option Value"
 msgstr ""
 
 #: src/views/container/VolumeView.vue:51
-#: src/views/home/IndexView.vue:733
+#: src/views/home/IndexView.vue:744
 #: src/views/toolbox/DiskView.vue:234
 #: src/views/toolbox/DiskView.vue:395
 msgid "Mount Point"
@@ -8880,7 +8901,7 @@ msgid "Specific"
 msgstr ""
 
 #: src/views/database/CreateDatabaseModal.vue:77
-#: src/views/database/IndexView.vue:137
+#: src/views/database/IndexView.vue:143
 msgid "Create Database"
 msgstr ""
 
@@ -8956,7 +8977,7 @@ msgid "Documents"
 msgstr ""
 
 #: src/views/database/ElasticsearchDataView.vue:135
-#: src/views/task/CreateModal.vue:522
+#: src/views/task/CreateModal.vue:531
 msgid "Browse"
 msgstr ""
 
@@ -9022,7 +9043,7 @@ msgstr ""
 
 #: src/views/database/RedisDataView.vue:124
 #: src/views/firewall/ScanView.vue:413
-#: src/views/firewall/SettingView.vue:202
+#: src/views/firewall/SettingView.vue:211
 msgid "Permanent"
 msgstr ""
 
@@ -9547,7 +9568,7 @@ msgid "Used"
 msgstr ""
 
 #: src/views/environment/PHPView.vue:433
-#: src/views/home/IndexView.vue:670
+#: src/views/home/IndexView.vue:681
 #: src/views/toolbox/disk/LvmView.vue:70
 #: src/views/toolbox/disk/LvmView.vue:86
 msgid "Free"
@@ -9991,9 +10012,9 @@ msgstr ""
 #: src/views/file/PermissionModal.vue:123
 #: src/views/file/PermissionModal.vue:130
 #: src/views/file/PermissionModal.vue:137
-#: src/views/home/IndexView.vue:196
-#: src/views/home/IndexView.vue:212
-#: src/views/home/IndexView.vue:925
+#: src/views/home/IndexView.vue:197
+#: src/views/home/IndexView.vue:213
+#: src/views/home/IndexView.vue:936
 #: src/views/monitor/SystemView.vue:567
 msgid "Read"
 msgstr ""
@@ -10001,9 +10022,9 @@ msgstr ""
 #: src/views/file/PermissionModal.vue:124
 #: src/views/file/PermissionModal.vue:131
 #: src/views/file/PermissionModal.vue:138
-#: src/views/home/IndexView.vue:196
-#: src/views/home/IndexView.vue:236
-#: src/views/home/IndexView.vue:926
+#: src/views/home/IndexView.vue:197
+#: src/views/home/IndexView.vue:237
+#: src/views/home/IndexView.vue:937
 #: src/views/monitor/SystemView.vue:576
 msgid "Write"
 msgstr ""
@@ -10759,39 +10780,43 @@ msgstr ""
 msgid "Apply port and IP rules to ports published by containers, which otherwise bypass the system firewall"
 msgstr ""
 
-#: src/views/firewall/SettingView.vue:177
-msgid "Retention Days"
-msgstr ""
-
-#: src/views/firewall/SettingView.vue:180
-msgid "Network Interfaces"
+#: src/views/firewall/SettingView.vue:178
+msgid "Not recommended for servers exposed to the public internet, as it generates a large number of scan records and may cause performance issues"
 msgstr ""
 
 #: src/views/firewall/SettingView.vue:186
-msgid "Auto detect"
+msgid "Retention Days"
 msgstr ""
 
 #: src/views/firewall/SettingView.vue:189
+msgid "Network Interfaces"
+msgstr ""
+
+#: src/views/firewall/SettingView.vue:195
+msgid "Auto detect"
+msgstr ""
+
+#: src/views/firewall/SettingView.vue:198
 msgid "Auto Block"
 msgstr ""
 
-#: src/views/firewall/SettingView.vue:193
+#: src/views/firewall/SettingView.vue:202
 msgid "Block Threshold"
 msgstr ""
 
-#: src/views/firewall/SettingView.vue:196
+#: src/views/firewall/SettingView.vue:205
 msgid "Time Window (minutes)"
 msgstr ""
 
-#: src/views/firewall/SettingView.vue:199
+#: src/views/firewall/SettingView.vue:208
 msgid "Block Duration (hours)"
 msgstr ""
 
-#: src/views/firewall/SettingView.vue:206
+#: src/views/firewall/SettingView.vue:215
 msgid "Block Outbound"
 msgstr ""
 
-#: src/views/firewall/SettingView.vue:210
+#: src/views/firewall/SettingView.vue:219
 msgid "Also drop traffic from this server to blocked IPs"
 msgstr ""
 
@@ -10854,34 +10879,34 @@ msgstr ""
 msgid "Blacklists drop new inbound connections from the listed addresses, including those to ports published by containers. Whitelists exempt the listed addresses from blacklists without opening any port. Addresses accepted by your own port or IP rules are never blocked, nor are private and reserved addresses."
 msgstr ""
 
-#: src/views/home/IndexView.vue:86
+#: src/views/home/IndexView.vue:87
 msgid "Order updated"
 msgstr ""
 
-#: src/views/home/IndexView.vue:107
+#: src/views/home/IndexView.vue:108
 #: src/views/task/IndexView.vue:25
 msgid "Scheduled Tasks"
 msgstr ""
 
-#: src/views/home/IndexView.vue:160
+#: src/views/home/IndexView.vue:161
 msgid "Running blocked"
 msgstr ""
 
-#: src/views/home/IndexView.vue:162
+#: src/views/home/IndexView.vue:163
 msgid "Running slowly"
 msgstr ""
 
-#: src/views/home/IndexView.vue:164
+#: src/views/home/IndexView.vue:165
 msgid "Running normally"
 msgstr ""
 
-#: src/views/home/IndexView.vue:166
+#: src/views/home/IndexView.vue:167
 msgid "Running smoothly"
 msgstr ""
 
-#: src/views/home/IndexView.vue:172
-#: src/views/home/IndexView.vue:881
-#: src/views/home/IndexView.vue:901
+#: src/views/home/IndexView.vue:173
+#: src/views/home/IndexView.vue:892
+#: src/views/home/IndexView.vue:912
 #: src/views/toolbox/BenchmarkView.vue:34
 #: src/views/toolbox/BenchmarkView.vue:97
 #: src/views/toolbox/BenchmarkView.vue:311
@@ -10890,247 +10915,251 @@ msgstr ""
 msgid "Disk"
 msgstr ""
 
-#: src/views/home/IndexView.vue:195
-#: src/views/home/IndexView.vue:212
+#: src/views/home/IndexView.vue:196
+#: src/views/home/IndexView.vue:213
 msgid "Send"
 msgstr ""
 
-#: src/views/home/IndexView.vue:195
-#: src/views/home/IndexView.vue:236
+#: src/views/home/IndexView.vue:196
+#: src/views/home/IndexView.vue:237
 msgid "Receive"
 msgstr ""
 
-#: src/views/home/IndexView.vue:204
+#: src/views/home/IndexView.vue:205
 msgid "Unit %{unit}"
 msgstr ""
 
-#: src/views/home/IndexView.vue:218
-#: src/views/home/IndexView.vue:242
+#: src/views/home/IndexView.vue:219
+#: src/views/home/IndexView.vue:243
 #: src/views/monitor/SystemView.vue:361
 #: src/views/monitor/SystemView.vue:430
 #: src/views/monitor/SystemView.vue:492
 msgid "Maximum"
 msgstr ""
 
-#: src/views/home/IndexView.vue:219
-#: src/views/home/IndexView.vue:243
+#: src/views/home/IndexView.vue:220
+#: src/views/home/IndexView.vue:244
 #: src/views/monitor/SystemView.vue:362
 #: src/views/monitor/SystemView.vue:431
 #: src/views/monitor/SystemView.vue:493
 msgid "Minimum"
 msgstr ""
 
-#: src/views/home/IndexView.vue:223
-#: src/views/home/IndexView.vue:247
+#: src/views/home/IndexView.vue:224
+#: src/views/home/IndexView.vue:248
 #: src/views/monitor/SystemView.vue:366
 #: src/views/monitor/SystemView.vue:435
 #: src/views/monitor/SystemView.vue:497
 msgid "Average"
 msgstr ""
 
-#: src/views/home/IndexView.vue:351
+#: src/views/home/IndexView.vue:352
 msgid "Panel restarting..."
 msgstr ""
 
-#: src/views/home/IndexView.vue:353
+#: src/views/home/IndexView.vue:354
 msgid "Panel restarted successfully"
 msgstr ""
 
-#: src/views/home/IndexView.vue:362
-#: src/views/home/IndexView.vue:379
+#: src/views/home/IndexView.vue:363
+#: src/views/home/IndexView.vue:380
 msgid "Restart Server"
 msgstr ""
 
-#: src/views/home/IndexView.vue:363
+#: src/views/home/IndexView.vue:364
 msgid "Are you sure you want to restart the server? This will disconnect all connections."
 msgstr ""
 
-#: src/views/home/IndexView.vue:369
+#: src/views/home/IndexView.vue:370
 msgid "Server restarting..."
 msgstr ""
 
-#: src/views/home/IndexView.vue:375
+#: src/views/home/IndexView.vue:376
 msgid "Restart Panel"
 msgstr ""
 
-#: src/views/home/IndexView.vue:476
-msgid "Your operating system %{ os_name } has reached its end-of-life. Please consider upgrading to a supported version to ensure optimal performance and security."
+#: src/views/home/IndexView.vue:478
+msgid "You are accessing the panel over unencrypted HTTP. Passwords, sessions and everything you do here can be intercepted or tampered with on the network. HTTP access will be removed in an upcoming release, please enable HTTPS in the panel settings as soon as possible."
 msgstr ""
 
 #: src/views/home/IndexView.vue:487
+msgid "Your operating system %{ os_name } has reached its end-of-life. Please consider upgrading to a supported version to ensure optimal performance and security."
+msgstr ""
+
+#: src/views/home/IndexView.vue:498
 msgid "Your operating system %{ os_name } is not officially supported. Some features may not work as expected. Please consider using a supported operating system for the best experience."
 msgstr ""
 
-#: src/views/home/IndexView.vue:517
+#: src/views/home/IndexView.vue:528
 msgid "Sponsor Support"
 msgstr ""
 
-#: src/views/home/IndexView.vue:536
+#: src/views/home/IndexView.vue:547
 msgid "Resource Overview"
 msgstr ""
 
-#: src/views/home/IndexView.vue:566
+#: src/views/home/IndexView.vue:577
 msgid "Last 1 minute"
 msgstr ""
 
-#: src/views/home/IndexView.vue:570
+#: src/views/home/IndexView.vue:581
 msgid "Last 5 minutes"
 msgstr ""
 
-#: src/views/home/IndexView.vue:574
+#: src/views/home/IndexView.vue:585
 msgid "Last 15 minutes"
 msgstr ""
 
-#: src/views/home/IndexView.vue:599
+#: src/views/home/IndexView.vue:610
 msgid "cores"
 msgstr ""
 
-#: src/views/home/IndexView.vue:609
+#: src/views/home/IndexView.vue:620
 #: src/views/toolbox/disk/RaidView.vue:116
 #: src/views/toolbox/disk/RaidView.vue:147
 #: src/views/toolbox/disk/SmartView.vue:113
 msgid "Model"
 msgstr ""
 
-#: src/views/home/IndexView.vue:612
+#: src/views/home/IndexView.vue:623
 msgid "CPU Count"
 msgstr ""
 
-#: src/views/home/IndexView.vue:615
+#: src/views/home/IndexView.vue:626
 #: src/views/toolbox/BenchmarkView.vue:188
 msgid "Cores"
 msgstr ""
 
-#: src/views/home/IndexView.vue:618
+#: src/views/home/IndexView.vue:629
 msgid "Cache"
 msgstr ""
 
-#: src/views/home/IndexView.vue:661
+#: src/views/home/IndexView.vue:672
 msgid "Physical Memory Size"
 msgstr ""
 
-#: src/views/home/IndexView.vue:664
+#: src/views/home/IndexView.vue:675
 msgid "Physical Memory Used"
 msgstr ""
 
-#: src/views/home/IndexView.vue:667
+#: src/views/home/IndexView.vue:678
 msgid "Physical Memory Available"
 msgstr ""
 
-#: src/views/home/IndexView.vue:676
+#: src/views/home/IndexView.vue:687
 msgid "Inactive"
 msgstr ""
 
-#: src/views/home/IndexView.vue:679
+#: src/views/home/IndexView.vue:690
 msgid "Shared"
 msgstr ""
 
-#: src/views/home/IndexView.vue:686
+#: src/views/home/IndexView.vue:697
 msgid "Committed"
 msgstr ""
 
-#: src/views/home/IndexView.vue:689
+#: src/views/home/IndexView.vue:700
 msgid "Commit Limit"
 msgstr ""
 
-#: src/views/home/IndexView.vue:692
+#: src/views/home/IndexView.vue:703
 msgid "SWAP Size"
 msgstr ""
 
-#: src/views/home/IndexView.vue:695
+#: src/views/home/IndexView.vue:706
 msgid "SWAP Used"
 msgstr ""
 
-#: src/views/home/IndexView.vue:736
+#: src/views/home/IndexView.vue:747
 msgid "File System"
 msgstr ""
 
-#: src/views/home/IndexView.vue:739
+#: src/views/home/IndexView.vue:750
 msgid "Inodes Usage"
 msgstr ""
 
-#: src/views/home/IndexView.vue:742
+#: src/views/home/IndexView.vue:753
 msgid "Inodes Total"
 msgstr ""
 
-#: src/views/home/IndexView.vue:745
+#: src/views/home/IndexView.vue:756
 msgid "Inodes Used"
 msgstr ""
 
-#: src/views/home/IndexView.vue:748
+#: src/views/home/IndexView.vue:759
 msgid "Inodes Available"
 msgstr ""
 
-#: src/views/home/IndexView.vue:766
+#: src/views/home/IndexView.vue:777
 msgid "Quick Apps"
 msgstr ""
 
-#: src/views/home/IndexView.vue:812
+#: src/views/home/IndexView.vue:823
 msgid "You have not set any apps to display here!"
 msgstr ""
 
-#: src/views/home/IndexView.vue:816
+#: src/views/home/IndexView.vue:827
 msgid "Environment Information"
 msgstr ""
 
-#: src/views/home/IndexView.vue:819
+#: src/views/home/IndexView.vue:830
 #: src/views/toolbox/SystemView.vue:140
 msgid "System Hostname"
 msgstr ""
 
-#: src/views/home/IndexView.vue:825
+#: src/views/home/IndexView.vue:836
 msgid "System Version"
 msgstr ""
 
-#: src/views/home/IndexView.vue:834
+#: src/views/home/IndexView.vue:845
 msgid "System Kernel Version"
 msgstr ""
 
-#: src/views/home/IndexView.vue:840
+#: src/views/home/IndexView.vue:851
 msgid "System Uptime"
 msgstr ""
 
-#: src/views/home/IndexView.vue:846
+#: src/views/home/IndexView.vue:857
 msgid "Panel Internal Version"
 msgstr ""
 
-#: src/views/home/IndexView.vue:858
+#: src/views/home/IndexView.vue:869
 msgid "Panel Compile Information"
 msgstr ""
 
-#: src/views/home/IndexView.vue:875
+#: src/views/home/IndexView.vue:886
 msgid "Real-time Monitoring"
 msgstr ""
 
-#: src/views/home/IndexView.vue:884
+#: src/views/home/IndexView.vue:895
 msgid "Unit"
 msgstr ""
 
-#: src/views/home/IndexView.vue:892
+#: src/views/home/IndexView.vue:903
 msgid "Network Card"
 msgstr ""
 
-#: src/views/home/IndexView.vue:912
+#: src/views/home/IndexView.vue:923
 msgid "Total Sent"
 msgstr ""
 
-#: src/views/home/IndexView.vue:914
+#: src/views/home/IndexView.vue:925
 msgid "Total Received"
 msgstr ""
 
-#: src/views/home/IndexView.vue:917
+#: src/views/home/IndexView.vue:928
 msgid "Real-time Sent"
 msgstr ""
 
-#: src/views/home/IndexView.vue:921
+#: src/views/home/IndexView.vue:932
 msgid "Real-time Received"
 msgstr ""
 
-#: src/views/home/IndexView.vue:928
+#: src/views/home/IndexView.vue:939
 msgid "Real-time Read/Write"
 msgstr ""
 
-#: src/views/home/IndexView.vue:931
+#: src/views/home/IndexView.vue:942
 msgid "Read/Write Latency"
 msgstr ""
 
@@ -12603,10 +12632,6 @@ msgstr ""
 msgid "Self-Signed"
 msgstr ""
 
-#: src/views/setting/SettingSafe.vue:25
-msgid "Custom Certificate"
-msgstr ""
-
 #: src/views/setting/SettingSafe.vue:57
 msgid "Login Timeout"
 msgstr ""
@@ -12892,6 +12917,7 @@ msgid "Create Directory"
 msgstr ""
 
 #: src/views/ssh/SftpBrowser.vue:158
+#: src/views/task/CreateModal.vue:51
 msgid "Directory name"
 msgstr ""
 
@@ -13102,89 +13128,97 @@ msgstr ""
 msgid "Interception Logs"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:34
+#: src/views/task/CreateModal.vue:35
 msgid "# Enter your script content here"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:125
+#: src/views/task/CreateModal.vue:52
+msgid "Parent directory name"
+msgstr ""
+
+#: src/views/task/CreateModal.vue:53
+msgid "Full path with / replaced by _"
+msgstr ""
+
+#: src/views/task/CreateModal.vue:133
 msgid "Backup Website"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:126
+#: src/views/task/CreateModal.vue:134
 msgid "Backup MySQL"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:127
+#: src/views/task/CreateModal.vue:135
 msgid "Backup PostgreSQL"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:128
+#: src/views/task/CreateModal.vue:136
 msgid "Backup ClickHouse"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:129
+#: src/views/task/CreateModal.vue:137
 msgid "Backup Redis"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:130
+#: src/views/task/CreateModal.vue:138
 msgid "Backup Valkey"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:131
+#: src/views/task/CreateModal.vue:139
 msgid "Backup Directory"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:137
+#: src/views/task/CreateModal.vue:145
 msgid "Log Rotation - Website"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:138
+#: src/views/task/CreateModal.vue:146
 msgid "Log Rotation - Container"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:140
-#: src/views/task/CreateModal.vue:338
+#: src/views/task/CreateModal.vue:148
+#: src/views/task/CreateModal.vue:347
 #: src/views/task/CronView.vue:71
 msgid "Log Rotation"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:145
-#: src/views/task/CreateModal.vue:339
+#: src/views/task/CreateModal.vue:153
+#: src/views/task/CreateModal.vue:348
 #: src/views/task/CronView.vue:68
 msgid "Access URL"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:147
-#: src/views/task/CreateModal.vue:340
+#: src/views/task/CreateModal.vue:155
+#: src/views/task/CreateModal.vue:349
 #: src/views/task/CronView.vue:69
 msgid "Sync Time"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:329
+#: src/views/task/CreateModal.vue:338
 msgid "Create Scheduled Task"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:329
+#: src/views/task/CreateModal.vue:338
 msgid "Edit Scheduled Task"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:332
+#: src/views/task/CreateModal.vue:341
 #: src/views/task/CronView.vue:57
 msgid "Task Type"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:336
+#: src/views/task/CreateModal.vue:345
 #: src/views/task/CronView.vue:66
 msgid "Run Script"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:337
+#: src/views/task/CreateModal.vue:346
 #: src/views/task/CronView.vue:67
 msgid "Backup Data"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:344
-#: src/views/task/CreateModal.vue:345
+#: src/views/task/CreateModal.vue:353
+#: src/views/task/CreateModal.vue:354
 #: src/views/task/CronView.vue:50
 #: src/views/task/CronView.vue:281
 #: src/views/task/CronView.vue:282
@@ -13192,103 +13226,111 @@ msgstr ""
 msgid "Task Name"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:353
+#: src/views/task/CreateModal.vue:362
 #: src/views/task/CronView.vue:91
 #: src/views/task/CronView.vue:284
 msgid "Task Schedule"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:358
+#: src/views/task/CreateModal.vue:367
 msgid "Retention Count"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:363
+#: src/views/task/CreateModal.vue:372
 #: src/views/task/CronView.vue:287
 msgid "Process Lock"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:367
+#: src/views/task/CreateModal.vue:376
 #: src/views/task/CronView.vue:291
 msgid "Prevent duplicate execution: skip this run if the previous one is still running"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:374
+#: src/views/task/CreateModal.vue:383
 msgid "Script Content"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:379
+#: src/views/task/CreateModal.vue:388
 msgid "Request Method"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:395
+#: src/views/task/CreateModal.vue:404
 msgid "Request Headers"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:401
+#: src/views/task/CreateModal.vue:410
 msgid "Header Name"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:406
+#: src/views/task/CreateModal.vue:415
 msgid "Header Value"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:419
-#: src/views/task/CreateModal.vue:424
+#: src/views/task/CreateModal.vue:428
+#: src/views/task/CreateModal.vue:433
 msgid "Request Body"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:430
+#: src/views/task/CreateModal.vue:439
 msgid "Timeout (seconds)"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:440
+#: src/views/task/CreateModal.vue:449
 msgid "Ignore Certificate"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:447
+#: src/views/task/CreateModal.vue:456
 msgid "Backup Type"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:451
+#: src/views/task/CreateModal.vue:460
 msgid "MySQL Database"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:454
+#: src/views/task/CreateModal.vue:463
 msgid "PostgreSQL Database"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:457
+#: src/views/task/CreateModal.vue:466
 msgid "ClickHouse Database"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:460
+#: src/views/task/CreateModal.vue:469
 msgid "Redis"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:463
+#: src/views/task/CreateModal.vue:472
 msgid "Valkey"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:469
+#: src/views/task/CreateModal.vue:478
 msgid "Rotation Type"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:498
-#: src/views/task/CreateModal.vue:505
+#: src/views/task/CreateModal.vue:507
+#: src/views/task/CreateModal.vue:514
 #: src/views/website/CreateModal.vue:179
 msgid "Select Database"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:518
+#: src/views/task/CreateModal.vue:527
 msgid "Enter directory path"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:531
-#: src/views/task/CreateModal.vue:538
+#: src/views/task/CreateModal.vue:540
+msgid "Backup Name"
+msgstr ""
+
+#: src/views/task/CreateModal.vue:558
+msgid "Backup files are named \"backup name_time\". Click a placeholder to add it, each directory must end up with a different backup name."
+msgstr ""
+
+#: src/views/task/CreateModal.vue:568
+#: src/views/task/CreateModal.vue:575
 msgid "Select Container"
 msgstr ""
 
-#: src/views/task/CreateModal.vue:549
+#: src/views/task/CreateModal.vue:586
 msgid "Select storage"
 msgstr ""
 
