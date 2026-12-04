@@ -361,7 +361,7 @@ func (r *websiteRepo) Create(ctx context.Context, req *request.WebsiteCreate) (*
 		return nil, err
 	}
 	// 404 页面、PHP 缓存或静态 SPA 回退
-	if err = r.writeTypeConfigs(d, vhost, w.Type); err != nil {
+	if err = r.writeTypeConfigs(d, vhost, w); err != nil {
 		return nil, err
 	}
 

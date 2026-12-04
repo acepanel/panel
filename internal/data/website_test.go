@@ -17,6 +17,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/pkg/io"
+	"github.com/acepanel/panel/v3/pkg/types"
 	webservertypes "github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
@@ -241,4 +242,180 @@ func TestWebsiteRebuildPHPMyAdmin(t *testing.T) {
 	rebuilt, err = repo.RebuildPHPMyAdmin()
 	must.NoError(t, err)
 	check.False(t, rebuilt)
+}
+
+func TestWebsiteSwitchTypeSPAConfig(t *testing.T) {
+	t.Run("static to proxy drops spa and preserves other custom configs", func(t *testing.T) {
+		repo, siteDir := newWebsiteRepoForTest(t)
+		sitePath := filepath.Join(siteDir, "public")
+		must.NoError(t, os.MkdirAll(sitePath, 0755))
+		website := &biz.Website{Name: "demo", Type: biz.WebsiteTypeStatic, Status: true, Path: sitePath}
+		must.NoError(t, repo.db.Create(website).Error)
+
+		d, err := repo.dialect()
+		must.NoError(t, err)
+		setting := &types.WebsiteSetting{
+			ID:      website.ID,
+			Name:    website.Name,
+			Type:    string(biz.WebsiteTypeStatic),
+			Listens: []webservertypes.Listen{{Address: "80"}},
+			Domains: []string{"demo.test"},
+			Path:    sitePath,
+			Root:    sitePath,
+			CustomConfigs: []types.WebsiteCustomConfig{
+				{Name: "spa", Scope: "site", Content: d.SPAConf()},
+				{Name: "cors", Scope: "site", Content: "add_header Access-Control-Allow-Origin *;\n"},
+				{Name: "spa", Scope: "shared", Content: "# shared config\n"},
+			},
+		}
+
+		req := &request.WebsiteSwitchType{ID: website.ID, Type: string(biz.WebsiteTypeProxy), Proxy: "http://127.0.0.1:3000"}
+		update := repo.switchTypeUpdate(d, biz.WebsiteTypeStatic, biz.WebsiteTypeProxy, req, setting)
+		website.Type = biz.WebsiteTypeProxy
+		must.NoError(t, repo.rebuildVhost(context.Background(), d, website, update))
+
+		configDir := filepath.Join(siteDir, "config")
+		check.False(t, io.Exists(filepath.Join(configDir, "site", "800-spa.conf")))
+		check.True(t, io.Exists(filepath.Join(configDir, "site", "200-proxy.conf")))
+		check.True(t, io.Exists(filepath.Join(configDir, "site", "800-cors.conf")))
+		check.True(t, io.Exists(filepath.Join(configDir, "shared", "800-spa.conf")))
+
+		loaded, err := repo.Get(website.ID)
+		must.NoError(t, err)
+		check.DeepEqual(t, loaded.CustomConfigs, []types.WebsiteCustomConfig{
+			{Name: "cors", Scope: "site", Content: "add_header Access-Control-Allow-Origin *;\n"},
+			{Name: "spa", Scope: "shared", Content: "# shared config\n"},
+		})
+		must.Equal(t, len(loaded.Proxies), 1)
+		check.Equal(t, loaded.Proxies[0].Location, "^~ /")
+		check.Equal(t, loaded.Proxies[0].Pass, "http://127.0.0.1:3000")
+	})
+
+	t.Run("static to php drops edited spa config", func(t *testing.T) {
+		repo, siteDir := newWebsiteRepoForTest(t)
+		sitePath := filepath.Join(siteDir, "public")
+		must.NoError(t, os.MkdirAll(sitePath, 0755))
+		website := &biz.Website{Name: "demo", Type: biz.WebsiteTypeStatic, Status: true, Path: sitePath}
+		must.NoError(t, repo.db.Create(website).Error)
+
+		d, err := repo.dialect()
+		must.NoError(t, err)
+		setting := &types.WebsiteSetting{
+			ID:      website.ID,
+			Name:    website.Name,
+			Type:    string(biz.WebsiteTypeStatic),
+			Listens: []webservertypes.Listen{{Address: "80"}},
+			Domains: []string{"demo.test"},
+			Path:    sitePath,
+			Root:    sitePath,
+			CustomConfigs: []types.WebsiteCustomConfig{
+				{Name: "spa", Scope: "site", Content: "location / {\n    try_files $uri $uri/ /app.html;\n}\n"},
+				{Name: "cors", Scope: "site", Content: "add_header X-Test 1;\n"},
+			},
+		}
+
+		req := &request.WebsiteSwitchType{ID: website.ID, Type: string(biz.WebsiteTypePHP), PHP: 84}
+		update := repo.switchTypeUpdate(d, biz.WebsiteTypeStatic, biz.WebsiteTypePHP, req, setting)
+		website.Type = biz.WebsiteTypePHP
+		must.NoError(t, repo.rebuildVhost(context.Background(), d, website, update))
+
+		configDir := filepath.Join(siteDir, "config")
+		check.False(t, io.Exists(filepath.Join(configDir, "site", "800-spa.conf")))
+		check.True(t, io.Exists(filepath.Join(configDir, "site", "010-cache.conf")))
+		check.True(t, io.Exists(filepath.Join(configDir, "site", "800-cors.conf")))
+	})
+
+	t.Run("php to static numbers spa with existing custom configs without collision", func(t *testing.T) {
+		repo, siteDir := newWebsiteRepoForTest(t)
+		sitePath := filepath.Join(siteDir, "public")
+		must.NoError(t, os.MkdirAll(sitePath, 0755))
+		website := &biz.Website{Name: "demo", Type: biz.WebsiteTypePHP, Status: true, Path: sitePath}
+		must.NoError(t, repo.db.Create(website).Error)
+
+		d, err := repo.dialect()
+		must.NoError(t, err)
+		setting := &types.WebsiteSetting{
+			ID:      website.ID,
+			Name:    website.Name,
+			Type:    string(biz.WebsiteTypePHP),
+			Listens: []webservertypes.Listen{{Address: "80"}},
+			Domains: []string{"demo.test"},
+			Path:    sitePath,
+			Root:    sitePath,
+			CustomConfigs: []types.WebsiteCustomConfig{
+				{Name: "cors", Scope: "site", Content: "add_header X-Test 1;\n"},
+			},
+		}
+
+		req := &request.WebsiteSwitchType{ID: website.ID, Type: string(biz.WebsiteTypeStatic)}
+		update := repo.switchTypeUpdate(d, biz.WebsiteTypePHP, biz.WebsiteTypeStatic, req, setting)
+		website.Type = biz.WebsiteTypeStatic
+		must.NoError(t, repo.rebuildVhost(context.Background(), d, website, update))
+
+		configDir := filepath.Join(siteDir, "config")
+		check.True(t, io.Exists(filepath.Join(configDir, "site", "800-spa.conf")))
+		check.True(t, io.Exists(filepath.Join(configDir, "site", "801-cors.conf")))
+		check.False(t, io.Exists(filepath.Join(configDir, "site", "800-cors.conf")))
+	})
+
+	t.Run("php to static preserves existing site spa without duplicating", func(t *testing.T) {
+		repo, siteDir := newWebsiteRepoForTest(t)
+		sitePath := filepath.Join(siteDir, "public")
+		must.NoError(t, os.MkdirAll(sitePath, 0755))
+		website := &biz.Website{Name: "demo", Type: biz.WebsiteTypePHP, Status: true, Path: sitePath}
+		must.NoError(t, repo.db.Create(website).Error)
+
+		d, err := repo.dialect()
+		must.NoError(t, err)
+		customSPA := "location / {\n    try_files $uri $uri/ /app.html;\n}\n"
+		setting := &types.WebsiteSetting{
+			ID:      website.ID,
+			Name:    website.Name,
+			Type:    string(biz.WebsiteTypePHP),
+			Listens: []webservertypes.Listen{{Address: "80"}},
+			Domains: []string{"demo.test"},
+			Path:    sitePath,
+			Root:    sitePath,
+			CustomConfigs: []types.WebsiteCustomConfig{
+				{Name: "cors", Scope: "site", Content: "add_header X-Test 1;\n"},
+				{Name: "spa", Scope: "site", Content: customSPA},
+			},
+		}
+
+		req := &request.WebsiteSwitchType{ID: website.ID, Type: string(biz.WebsiteTypeStatic)}
+		update := repo.switchTypeUpdate(d, biz.WebsiteTypePHP, biz.WebsiteTypeStatic, req, setting)
+		website.Type = biz.WebsiteTypeStatic
+		must.NoError(t, repo.rebuildVhost(context.Background(), d, website, update))
+
+		configDir := filepath.Join(siteDir, "config")
+		check.False(t, io.Exists(filepath.Join(configDir, "site", "800-spa.conf")))
+		check.True(t, io.Exists(filepath.Join(configDir, "site", "800-cors.conf")))
+		check.True(t, io.Exists(filepath.Join(configDir, "site", "801-spa.conf")))
+		content, err := io.Read(filepath.Join(configDir, "site", "801-spa.conf"))
+		must.NoError(t, err)
+		check.Equal(t, content, customSPA)
+	})
+
+	t.Run("php to proxy cleans leftover default spa only", func(t *testing.T) {
+		repo, _ := newWebsiteRepoForTest(t)
+		d, err := repo.dialect()
+		must.NoError(t, err)
+
+		setting := &types.WebsiteSetting{
+			ID: 1,
+			CustomConfigs: []types.WebsiteCustomConfig{
+				{Name: "spa", Scope: "site", Content: d.SPAConf()},
+				{Name: "headers", Scope: "site", Content: "add_header X-Test 1;\n"},
+			},
+		}
+		req := &request.WebsiteSwitchType{ID: 1, Type: string(biz.WebsiteTypeProxy), Proxy: "http://127.0.0.1:3000"}
+		update := repo.switchTypeUpdate(d, biz.WebsiteTypePHP, biz.WebsiteTypeProxy, req, setting)
+		check.DeepEqual(t, update.CustomConfigs, []request.WebsiteCustomConfig{
+			{Name: "headers", Scope: "site", Content: "add_header X-Test 1;\n"},
+		})
+
+		setting.CustomConfigs[0].Content = "# custom user config\n"
+		update = repo.switchTypeUpdate(d, biz.WebsiteTypePHP, biz.WebsiteTypeProxy, req, setting)
+		check.Equal(t, len(update.CustomConfigs), 2)
+	})
 }

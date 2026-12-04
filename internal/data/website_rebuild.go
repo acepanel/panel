@@ -55,39 +55,7 @@ func (r *websiteRepo) SwitchType(ctx context.Context, req *request.WebsiteSwitch
 		return nil, err
 	}
 
-	update := r.carryOverUpdate(setting)
-	update.Listens = setting.Listens
-	update.Index = []string{"index.html"}
-	update.StatEnabled = setting.StatEnabled
-	update.AccessLog = setting.AccessLog
-	update.ErrorLog = setting.ErrorLog
-	update.RateLimit = setting.RateLimit
-	update.RealIP = setting.RealIP
-	update.CustomConfigs = lo.Map(setting.CustomConfigs, func(config types.WebsiteCustomConfig, _ int) request.WebsiteCustomConfig {
-		return request.WebsiteCustomConfig{
-			Name:    config.Name,
-			Scope:   config.Scope,
-			Content: config.Content,
-		}
-	})
-	switch targetType {
-	case biz.WebsiteTypePHP:
-		update.Index = []string{"index.php", "index.html"}
-		update.PHP = req.PHP
-		update.OpenBasedir = true
-	case biz.WebsiteTypeProxy:
-		update.Proxies = []webservertypes.Proxy{{
-			Location: "^~ /",
-			Pass:     req.Proxy,
-			Host:     webservertypes.DefaultProxyHost(req.Proxy, setting.Upstreams),
-		}}
-	default:
-		// 静态站点沿用默认配置
-	}
-	// 整站反代是反代站点的类型本身：切入时只留新的根规则，切出时丢弃；静态与 PHP 互切时子路径反代随通用设置保留
-	if website.Type != biz.WebsiteTypeProxy && targetType != biz.WebsiteTypeProxy {
-		update.Proxies = setting.Proxies
-	}
+	update := r.switchTypeUpdate(d, website.Type, targetType, req, setting)
 
 	backup, err := r.backupConfig(website, setting, "switch")
 	if err != nil {
@@ -353,6 +321,57 @@ func (r *websiteRepo) latestPHP() uint {
 	}))
 }
 
+// switchTypeUpdate 组装类型切换后的更新请求，保留通用设置并剔除旧类型的专属配置
+func (r *websiteRepo) switchTypeUpdate(
+	d webserver.Dialect,
+	oldType, targetType biz.WebsiteType,
+	req *request.WebsiteSwitchType,
+	setting *types.WebsiteSetting,
+) *request.WebsiteUpdate {
+	update := r.carryOverUpdate(setting)
+	update.Listens = setting.Listens
+	update.Index = []string{"index.html"}
+	update.StatEnabled = setting.StatEnabled
+	update.AccessLog = setting.AccessLog
+	update.ErrorLog = setting.ErrorLog
+	update.RateLimit = setting.RateLimit
+	update.RealIP = setting.RealIP
+	defaultSPA := strings.TrimSpace(d.SPAConf())
+	update.CustomConfigs = lo.FilterMap(setting.CustomConfigs, func(config types.WebsiteCustomConfig, _ int) (request.WebsiteCustomConfig, bool) {
+		// 纯静态站点自带的 site/spa 属于静态类型专属配置：切出静态站点时丢弃，
+		// 避免转反代时与 location ^~ / 冲突（duplicate location /），或转 PHP 时干扰路由与伪静态；
+		// 从旧版本遗留的默认 SPA 片段切入反代时也一并清理
+		if isSiteSPAConfig(config.Scope, config.Name) &&
+			(oldType == biz.WebsiteTypeStatic || (targetType == biz.WebsiteTypeProxy && strings.TrimSpace(config.Content) == defaultSPA)) {
+			return request.WebsiteCustomConfig{}, false
+		}
+		return request.WebsiteCustomConfig{
+			Name:    config.Name,
+			Scope:   config.Scope,
+			Content: config.Content,
+		}, true
+	})
+	switch targetType {
+	case biz.WebsiteTypePHP:
+		update.Index = []string{"index.php", "index.html"}
+		update.PHP = req.PHP
+		update.OpenBasedir = true
+	case biz.WebsiteTypeProxy:
+		update.Proxies = []webservertypes.Proxy{{
+			Location: "^~ /",
+			Pass:     req.Proxy,
+			Host:     webservertypes.DefaultProxyHost(req.Proxy, setting.Upstreams),
+		}}
+	default:
+		// 静态站点沿用默认配置
+	}
+	// 整站反代是反代站点的类型本身：切入时只留新的根规则，切出时丢弃；静态与 PHP 互切时子路径反代随通用设置保留
+	if oldType != biz.WebsiteTypeProxy && targetType != biz.WebsiteTypeProxy {
+		update.Proxies = setting.Proxies
+	}
+	return update
+}
+
 // carryOverUpdate 只含类型切换与换服务器重建都原样沿用的设置，其余字段由两边各自取舍
 func (r *websiteRepo) carryOverUpdate(setting *types.WebsiteSetting) *request.WebsiteUpdate {
 	return &request.WebsiteUpdate{
@@ -438,6 +457,17 @@ func (r *websiteRepo) rebuildVhost(
 	website *biz.Website,
 	update *request.WebsiteUpdate,
 ) error {
+	// 静态站点的默认 SPA 回退落在 800-999 自定义配置段，切入或重建时并入自定义配置统一编号，
+	// 避免后续写入 800-spa.conf 与已有 800-*.conf 撞号或重复生成
+	if website.Type == biz.WebsiteTypeStatic && !slices.ContainsFunc(update.CustomConfigs, func(cfg request.WebsiteCustomConfig) bool {
+		return isSiteSPAConfig(cfg.Scope, cfg.Name)
+	}) {
+		update.CustomConfigs = append([]request.WebsiteCustomConfig{{
+			Name:    spaCustomConfigName,
+			Scope:   string(webservertypes.ScopeSite),
+			Content: d.SPAConf(),
+		}}, update.CustomConfigs...)
+	}
 	if err := r.applyUpdate(ctx, update, website); err != nil {
 		return err
 	}
@@ -449,7 +479,7 @@ func (r *websiteRepo) rebuildVhost(
 	if err = vhost.SetConfig("001-acme.conf", webservertypes.ScopeSite, ""); err != nil {
 		return err
 	}
-	if err = r.writeTypeConfigs(d, vhost, website.Type); err != nil {
+	if err = r.writeTypeConfigs(d, vhost, website); err != nil {
 		return err
 	}
 	if err = vhost.SetEnable(website.Status); err != nil {

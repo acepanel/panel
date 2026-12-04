@@ -27,6 +27,8 @@ const (
 	customConfigStartNum = 800
 	// customConfigEndNum 自定义配置结束序号
 	customConfigEndNum = 999
+	// spaCustomConfigName 纯静态站点默认的 SPA 回退自定义配置名
+	spaCustomConfigName = "spa"
 )
 
 // dialect 取当前 Web 服务器方言
@@ -59,20 +61,36 @@ func (r *websiteRepo) makeConfigDirs(configDir string) error {
 }
 
 // writeTypeConfigs 写入站点类型对应的默认片段：404 页面、PHP 缓存或静态 SPA 回退
-func (r *websiteRepo) writeTypeConfigs(d webserver.Dialect, vhost webservertypes.Vhost, typ biz.WebsiteType) error {
+func (r *websiteRepo) writeTypeConfigs(d webserver.Dialect, vhost webservertypes.Vhost, website *biz.Website) error {
 	if err := vhost.SetConfig("010-error-404.conf", webservertypes.ScopeSite, d.ErrorPageConf()); err != nil {
 		return err
 	}
-	switch typ {
+	switch website.Type {
 	case biz.WebsiteTypePHP:
 		return vhost.SetConfig("010-cache.conf", webservertypes.ScopeSite, d.PHPCacheConf())
 	case biz.WebsiteTypeStatic:
-		return vhost.SetRawConfig("800-spa.conf", webservertypes.ScopeSite, d.SPAConf())
+		configDir := filepath.Join(app.Root, "sites", website.Name, "config")
+		if r.hasSiteSPAConfig(configDir) {
+			return nil
+		}
+		return vhost.SetRawConfig(fmt.Sprintf("%03d-%s.conf", customConfigStartNum, spaCustomConfigName), webservertypes.ScopeSite, d.SPAConf())
 	default:
 		// 反代站点无需额外片段
 	}
 
 	return nil
+}
+
+// isSiteSPAConfig 判断自定义配置是否为纯静态站点自带的 site/spa 片段
+func isSiteSPAConfig(scope, name string) bool {
+	return scope == string(webservertypes.ScopeSite) && name == spaCustomConfigName
+}
+
+// hasSiteSPAConfig 判断站点配置目录中是否已存在 site/spa 自定义配置
+func (r *websiteRepo) hasSiteSPAConfig(configDir string) bool {
+	return slices.ContainsFunc(r.getCustomConfigs(configDir), func(cfg types.WebsiteCustomConfig) bool {
+		return isSiteSPAConfig(cfg.Scope, cfg.Name)
+	})
 }
 
 // enableStat 共享级片段只有部分服务器需要
