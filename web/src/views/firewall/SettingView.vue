@@ -171,7 +171,16 @@ const handleSaveScanSetting = async () => {
     </n-form-item>
     <n-divider />
     <n-form-item :label="$gettext('Scan Awareness')">
-      <n-switch v-model:value="scanEnabled" />
+      <n-flex align="center">
+        <n-switch v-model:value="scanEnabled" />
+        <n-text type="warning">
+          {{
+            $gettext(
+              'Not recommended for servers exposed to the public internet, as it generates a large number of scan records and may cause performance issues',
+            )
+          }}
+        </n-text>
+      </n-flex>
     </n-form-item>
     <template v-if="scanEnabled">
       <n-form-item :label="$gettext('Retention Days')">
