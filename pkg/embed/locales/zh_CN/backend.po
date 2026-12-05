@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
-"PO-Revision-Date: 2026-11-26 14:30\n"
+"PO-Revision-Date: 2026-12-04 17:10\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -292,7 +292,7 @@ msgstr "备份数据库"
 msgid "Backup directory"
 msgstr "备份目录"
 
-#: internal/service/cli_backup.go:45
+#: internal/service/cli_backup.go:48
 msgid "Backup failed: %v"
 msgstr "备份失败：%v"
 
@@ -302,15 +302,19 @@ msgstr "备份失败：%v"
 msgid "Backup file (absolute path or filename under default backup path)"
 msgstr "备份文件（绝对路径或默认备份路径下的文件名）"
 
-#: internal/command/backup.go:108
-msgid "Backup file prefix"
-msgstr "备份文件前缀"
+#: internal/command/backup.go:84
+msgid "Backup name (directory name if not filled)"
+msgstr ""
 
-#: internal/command/backup.go:91
+#: internal/command/backup.go:113
+msgid "Backup name (file name without the time and extension)"
+msgstr ""
+
+#: internal/command/backup.go:96
 msgid "Backup panel"
 msgstr "备份面板"
 
-#: internal/command/backup.go:102
+#: internal/command/backup.go:107
 msgid "Backup type (website, path, mysql, postgresql, clickhouse, redis, valkey)"
 msgstr "备份类型（website、path、mysql、postgresql、clickhouse、redis、valkey）"
 
@@ -494,8 +498,8 @@ msgstr "基于 SCWS 的中文全文搜索解析器"
 msgid "Chunk Count"
 msgstr "分块数量"
 
-#: internal/service/cli_backup.go:63
-#: internal/service/cli_backup.go:68
+#: internal/service/cli_backup.go:66
+#: internal/service/cli_backup.go:71
 msgid "Cleaning failed: %v"
 msgstr "清理失败：%v"
 
@@ -503,7 +507,7 @@ msgstr "清理失败：%v"
 msgid "Cleaning temporary directory failed: %v"
 msgstr "清理临时目录失败：%v"
 
-#: internal/data/backup.go:460
+#: internal/data/backup.go:471
 msgid "Cleanup failed: %v"
 msgstr "清理失败：%v"
 
@@ -515,7 +519,7 @@ msgstr "清除用户的所有通行密钥"
 msgid "Clear all tasks in the task queue if they are stuck (use only under guidance)"
 msgstr "任务队列卡住时清空所有任务（仅在指导下使用）"
 
-#: internal/command/backup.go:97
+#: internal/command/backup.go:102
 msgid "Clear backups"
 msgstr "清理备份"
 
@@ -968,7 +972,7 @@ msgstr "入口： %s"
 msgid "Environment"
 msgstr "环境"
 
-#: internal/biz/backup.go:158
+#: internal/biz/backup.go:295
 #: internal/job/cert_renew.go:193
 #: internal/taskqueue/runner.go:190
 msgid "Error"
@@ -1687,7 +1691,7 @@ msgid "Local IPv6: %s://[%s]:%d%s"
 msgstr "本地 IPv6： %s://[%s]:%d%s"
 
 #: internal/biz/backup_storage.go:123
-#: internal/data/backup.go:110
+#: internal/data/backup.go:123
 msgid "Local Storage"
 msgstr "本地存储"
 
@@ -1883,7 +1887,7 @@ msgstr "名称"
 msgid "Name"
 msgstr "名称"
 
-#: internal/service/cli_backup.go:22
+#: internal/service/cli_backup.go:24
 msgid "Name: %s, Size: %s, Time: %s"
 msgstr "名称：%s，大小：%s，时间：%s"
 
@@ -1983,7 +1987,7 @@ msgstr "数据节点数量"
 msgid "Number of Nodes"
 msgstr "节点数量"
 
-#: internal/command/backup.go:114
+#: internal/command/backup.go:119
 msgid "Number of backups to keep"
 msgstr "保留的备份数量"
 
@@ -2088,7 +2092,7 @@ msgstr "以 JSON 格式输出（仅适用于列表命令）"
 msgid "Owner"
 msgstr "所有者"
 
-#: internal/data/website_rebuild.go:289
+#: internal/data/website_rebuild.go:257
 msgid "PHP is not installed"
 msgstr "未安装 PHP"
 
@@ -2763,10 +2767,10 @@ msgstr "停止超时"
 msgid "Storage Engine"
 msgstr "存储引擎"
 
-#: internal/command/backup.go:120
+#: internal/command/backup.go:125
 #: internal/command/backup.go:42
 #: internal/command/backup.go:66
-#: internal/command/backup.go:84
+#: internal/command/backup.go:89
 #: internal/command/cutoff.go:29
 #: internal/command/cutoff.go:47
 #: internal/command/cutoff.go:77
@@ -2854,7 +2858,7 @@ msgstr "锁表次数"
 msgid "Tables"
 msgstr "表"
 
-#: internal/biz/backup.go:157
+#: internal/biz/backup.go:294
 #: internal/request/attributes.go:170
 msgid "Target"
 msgstr "目标"
@@ -2920,7 +2924,7 @@ msgstr "阈值"
 #: internal/biz/alert_evaluate.go:412
 #: internal/biz/alert_ssh.go:64
 #: internal/biz/alert_ssh.go:78
-#: internal/biz/backup.go:159
+#: internal/biz/backup.go:296
 #: internal/biz/notify.go:188
 #: internal/biz/tamper.go:458
 #: internal/job/cert_renew.go:194
@@ -3026,7 +3030,7 @@ msgstr "每秒事务"
 msgid "Trusted Proxies"
 msgstr "受信任的代理"
 
-#: internal/biz/backup.go:156
+#: internal/biz/backup.go:293
 #: internal/request/attributes.go:183
 msgid "Type"
 msgstr "类型"
@@ -3412,7 +3416,7 @@ msgstr "[AcePanel] 告警：%s"
 msgid "[AcePanel] Background Task Failed"
 msgstr "[AcePanel] 后台任务失败"
 
-#: internal/biz/backup.go:155
+#: internal/biz/backup.go:292
 msgid "[AcePanel] Backup Failed"
 msgstr "[AcePanel] 备份失败"
 
@@ -3550,6 +3554,18 @@ msgstr "应用大键扫描已加入队列"
 msgid "app cache updated"
 msgstr "应用缓存已更新"
 
+#: internal/apps/common/cert.go:112
+msgid "app cert synced"
+msgstr ""
+
+#: internal/apps/common/cert.go:99
+msgid "app cert updated"
+msgstr ""
+
+#: internal/apps/common/cert.go:63
+msgid "app cert viewed"
+msgstr ""
+
 #: internal/apps/redis/app.go:334
 msgid "app client killed"
 msgstr "应用客户端已终止"
@@ -3605,7 +3621,7 @@ msgstr "应用参数调优已保存"
 #: internal/apps/mysql/app.go:123
 #: internal/apps/mysql/app.go:199
 #: internal/apps/nginx/app.go:161
-#: internal/apps/phpmyadmin/app.go:271
+#: internal/apps/phpmyadmin/app.go:294
 #: internal/apps/podman/app.go:42
 #: internal/apps/podman/app.go:51
 #: internal/apps/postgresql/app.go:113
@@ -3655,8 +3671,8 @@ msgstr "已查看应用列表"
 msgid "app log viewed"
 msgstr "已查看应用日志"
 
-#: internal/apps/pgadmin/app.go:245
-#: internal/apps/phpmyadmin/app.go:212
+#: internal/apps/pgadmin/app.go:267
+#: internal/apps/phpmyadmin/app.go:233
 msgid "app logged in"
 msgstr "已登录应用"
 
@@ -3668,7 +3684,7 @@ msgstr "应用数据表维护已加入队列"
 #: internal/apps/clickhouse/app.go:249
 #: internal/apps/mongodb/app.go:253
 #: internal/apps/mysql/app.go:183
-#: internal/apps/pgadmin/app.go:350
+#: internal/apps/pgadmin/app.go:373
 #: internal/apps/postgresql/app.go:221
 msgid "app password updated"
 msgstr "应用密码已更新"
@@ -3676,14 +3692,14 @@ msgstr "应用密码已更新"
 #: internal/apps/clickhouse/app.go:196
 #: internal/apps/mongodb/app.go:205
 #: internal/apps/mysql/app.go:145
-#: internal/apps/pgadmin/app.go:94
+#: internal/apps/pgadmin/app.go:108
 #: internal/apps/postgresql/app.go:180
 #: internal/apps/stalwart/app.go:254
 msgid "app password viewed"
 msgstr "已查看应用密码"
 
-#: internal/apps/pgadmin/app.go:135
-#: internal/apps/phpmyadmin/app.go:259
+#: internal/apps/pgadmin/app.go:150
+#: internal/apps/phpmyadmin/app.go:282
 #: internal/apps/pureftpd/app.go:214
 msgid "app port updated"
 msgstr "应用端口已更新"
@@ -3755,11 +3771,11 @@ msgstr "后台任务正在运行，禁止重启，请稍后再试"
 msgid "background task is running, updating is prohibited, please try again later"
 msgstr "后台任务正在运行，禁止更新，请稍后再试"
 
-#: internal/data/backup.go:176
+#: internal/data/backup.go:185
 msgid "backup created"
 msgstr "备份已创建"
 
-#: internal/biz/backup.go:177
+#: internal/biz/backup.go:181
 msgid "backup deleted"
 msgstr "备份已删除"
 
@@ -3767,12 +3783,12 @@ msgstr "备份已删除"
 msgid "backup downloaded"
 msgstr "备份已下载"
 
-#: internal/data/backup.go:165
+#: internal/data/backup.go:174
 msgid "backup failed"
 msgstr "备份失败"
 
 #: internal/biz/toolbox_migration_push.go:348
-#: internal/data/backup.go:298
+#: internal/data/backup.go:307
 msgid "backup file not exists"
 msgstr "备份文件不存在"
 
@@ -3780,7 +3796,7 @@ msgstr "备份文件不存在"
 msgid "backup list viewed"
 msgstr "已查看备份列表"
 
-#: internal/biz/backup.go:188
+#: internal/biz/backup.go:192
 msgid "backup restored"
 msgstr "备份已恢复"
 
@@ -3812,7 +3828,7 @@ msgstr "已查看备份存储"
 msgid "backup task created"
 msgstr "备份任务已创建"
 
-#: internal/biz/backup.go:155
+#: internal/biz/backup.go:292
 msgid "backup task failed"
 msgstr "备份任务执行失败"
 
@@ -3915,7 +3931,7 @@ msgstr "已查看证书 DNS"
 msgid "cert hook failed"
 msgstr "证书钩子执行失败"
 
-#: internal/service/cert.go:134
+#: internal/service/cert.go:130
 msgid "cert list viewed"
 msgstr "已查看证书列表"
 
@@ -3939,7 +3955,7 @@ msgstr "证书已更新"
 msgid "cert uploaded"
 msgstr "证书已上传"
 
-#: internal/service/cert.go:202
+#: internal/service/cert.go:198
 msgid "cert viewed"
 msgstr "已查看证书"
 
@@ -4133,11 +4149,11 @@ msgstr "找不到数据库备份文件"
 msgid "create directory error: %v"
 msgstr "创建目录错误：%v"
 
-#: internal/biz/cron.go:105
+#: internal/biz/cron.go:111
 msgid "cron created"
 msgstr "计划任务已创建"
 
-#: internal/biz/cron.go:188
+#: internal/biz/cron.go:198
 msgid "cron deleted"
 msgstr "计划任务已删除"
 
@@ -4145,7 +4161,7 @@ msgstr "计划任务已删除"
 msgid "cron list viewed"
 msgstr "已查看计划任务列表"
 
-#: internal/biz/cron.go:214
+#: internal/biz/cron.go:224
 msgid "cron status updated"
 msgstr "计划任务状态已更新"
 
@@ -4153,13 +4169,17 @@ msgstr "计划任务状态已更新"
 msgid "cron task exited abnormally"
 msgstr "计划任务异常退出"
 
-#: internal/biz/cron.go:165
+#: internal/biz/cron.go:175
 msgid "cron updated"
 msgstr "计划任务已更新"
 
 #: internal/service/cron.go:92
 msgid "cron viewed"
 msgstr "已查看计划任务"
+
+#: internal/middleware/cross_origin.go:17
+msgid "cross-origin request denied"
+msgstr ""
 
 #: internal/data/backup_archive.go:176
 msgid "database backup archive contains multiple dump files"
@@ -4318,7 +4338,7 @@ msgstr "磁盘使用率"
 msgid "disk write speed"
 msgstr "磁盘写入速率"
 
-#: internal/data/website_helper.go:112
+#: internal/data/website_helper.go:130
 msgid "domain %s is already used by website %s"
 msgstr "域名 %s 已被网站 %s 使用"
 
@@ -4642,7 +4662,7 @@ msgstr "创建挂载路径失败： %v"
 msgid "failed to create mount point: %v"
 msgstr "创建挂载点失败：%v"
 
-#: internal/apps/pgadmin/app.go:275
+#: internal/apps/pgadmin/app.go:298
 msgid "failed to create new account: %v"
 msgstr "创建新账户失败：%v"
 
@@ -4690,7 +4710,7 @@ msgstr "删除 fstab 条目失败：%v"
 msgid "failed to delete monitor record"
 msgstr "删除监控记录失败"
 
-#: internal/apps/pgadmin/app.go:289
+#: internal/apps/pgadmin/app.go:312
 msgid "failed to delete old account: %v"
 msgstr "删除旧帐户失败：%v"
 
@@ -4764,6 +4784,8 @@ msgstr "格式化分区失败：%v"
 msgid "failed to generate SSH key: %v"
 msgstr "生成 SSH 密钥失败：%v"
 
+#: internal/job/cert_rekey.go:69
+#: internal/job/cert_rekey.go:84
 #: internal/job/cert_renew.go:122
 msgid "failed to generate self-signed certificate"
 msgstr "生成自签名证书失败"
@@ -4861,6 +4883,7 @@ msgstr "获取 apache 工作进程失败： %v"
 msgid "failed to get available timezones: %v"
 msgstr "获取可用时区失败： %v"
 
+#: internal/job/cert_rekey.go:57
 #: internal/job/cert_renew.go:63
 msgid "failed to get certs"
 msgstr "获取证书失败"
@@ -5018,11 +5041,11 @@ msgstr "加载 PostgreSQL postgres 密码失败：%v"
 msgid "failed to load ipdb"
 msgstr "加载 ipdb 失败"
 
-#: internal/apps/pgadmin/app.go:234
+#: internal/apps/pgadmin/app.go:256
 msgid "failed to login pgAdmin, please check the credential of pgAdmin"
 msgstr "登录 pgAdmin 失败，请检查 pgAdmin 的凭据"
 
-#: internal/apps/phpmyadmin/app.go:201
+#: internal/apps/phpmyadmin/app.go:222
 msgid "failed to login phpMyAdmin, please check the credentials and status of server %s"
 msgstr "登录 phpMyAdmin 失败，请检查服务器 %s 的凭据与状态"
 
@@ -5038,6 +5061,7 @@ msgstr "通过 ACME 获取面板证书失败"
 msgid "failed to open sftp session on %s: %v"
 msgstr "在 %s 上打开 SFTP 会话失败：%v"
 
+#: internal/apps/common/cert.go:165
 #: internal/biz/cert.go:383
 #: internal/biz/setting.go:176
 #: internal/biz/setting.go:308
@@ -5051,14 +5075,15 @@ msgstr "解析证书失败： %v"
 msgid "failed to parse panel certificate"
 msgstr "解析面板证书失败"
 
-#: internal/apps/pgadmin/app.go:198
+#: internal/apps/pgadmin/app.go:220
 msgid "failed to parse pgAdmin login page"
 msgstr "解析 pgAdmin 登录页面失败"
 
-#: internal/apps/phpmyadmin/app.go:152
+#: internal/apps/phpmyadmin/app.go:173
 msgid "failed to parse phpMyAdmin login page"
 msgstr "解析 phpMyAdmin 登录页面失败"
 
+#: internal/apps/common/cert.go:169
 #: internal/biz/cert.go:387
 #: internal/biz/setting.go:179
 #: internal/biz/setting.go:311
@@ -5255,15 +5280,15 @@ msgstr "重命名 systemd 配置失败"
 msgid "failed to renew certificate"
 msgstr "续签证书失败"
 
-#: internal/apps/pgadmin/app.go:182
-#: internal/apps/pgadmin/app.go:188
-#: internal/apps/pgadmin/app.go:225
+#: internal/apps/pgadmin/app.go:204
+#: internal/apps/pgadmin/app.go:210
+#: internal/apps/pgadmin/app.go:247
 msgid "failed to request pgAdmin: %v"
 msgstr "请求 pgAdmin 失败：%v"
 
-#: internal/apps/phpmyadmin/app.go:139
-#: internal/apps/phpmyadmin/app.go:145
-#: internal/apps/phpmyadmin/app.go:193
+#: internal/apps/phpmyadmin/app.go:160
+#: internal/apps/phpmyadmin/app.go:166
+#: internal/apps/phpmyadmin/app.go:214
 msgid "failed to request phpMyAdmin: %v"
 msgstr "请求 phpMyAdmin 失败：%v"
 
@@ -5275,7 +5300,7 @@ msgstr "重置 OPcache 失败，可能尚未启用"
 msgid "failed to reset OPcache: %v"
 msgstr "重置 OPcache 失败：%v"
 
-#: internal/apps/pgadmin/app.go:336
+#: internal/apps/pgadmin/app.go:359
 msgid "failed to reset password: %v"
 msgstr "重置密码失败：%v"
 
@@ -5289,7 +5314,7 @@ msgstr "调整文件系统大小失败：%v"
 msgid "failed to restart %s service: %v"
 msgstr "重启 %s 服务失败： %v"
 
-#: internal/apps/pgadmin/app.go:131
+#: internal/apps/pgadmin/app.go:146
 msgid "failed to restart pgAdmin: %v"
 msgstr "重启 pgAdmin 失败：%v"
 
@@ -5338,7 +5363,7 @@ msgstr "选择数据库失败：%v"
 msgid "failed to send alert notification"
 msgstr "发送告警通知失败"
 
-#: internal/biz/backup.go:161
+#: internal/biz/backup.go:298
 msgid "failed to send backup failure notification"
 msgstr "发送备份失败通知失败"
 
@@ -5400,11 +5425,15 @@ msgstr "启动网站统计监听器失败"
 msgid "failed to stop %s service: %v"
 msgstr "停止 %s 服务失败： %v"
 
+#: internal/apps/common/cert.go:108
+msgid "failed to sync app cert"
+msgstr ""
+
 #: internal/biz/database_server.go:247
 msgid "failed to sync database users"
 msgstr "同步数据库用户失败"
 
-#: internal/apps/pgadmin/app.go:155
+#: internal/apps/pgadmin/app.go:173
 msgid "failed to sync servers to pgAdmin: %v"
 msgstr "同步服务器到 pgAdmin 失败：%v"
 
@@ -5454,6 +5483,7 @@ msgstr "更新网络接口失败：%v"
 msgid "failed to update panel"
 msgstr "更新面板失败"
 
+#: internal/job/cert_rekey.go:91
 #: internal/job/cert_renew.go:130
 #: internal/job/cert_renew.go:178
 msgid "failed to update panel certificate"
@@ -6021,7 +6051,7 @@ msgstr "小于"
 msgid "less than or equal to"
 msgstr "小于等于"
 
-#: internal/data/backup.go:472
+#: internal/data/backup.go:483
 msgid "log file %s not exists"
 msgstr "日志文件 %s 不存在"
 
@@ -6163,7 +6193,7 @@ msgstr "已查看邮件服务器设置"
 msgid "marshal migration progress error"
 msgstr "序列化迁移进度错误"
 
-#: internal/data/website_helper.go:248
+#: internal/data/website_helper.go:266
 msgid "maximum number of custom configurations reached (limit: %d)"
 msgstr "已达到自定义配置的最大数量（限制：%d）"
 
@@ -6228,6 +6258,10 @@ msgstr "监控设置已更新"
 #: internal/biz/monitor.go:68
 msgid "monitor setting viewed"
 msgstr "已查看监控设置"
+
+#: internal/biz/cron.go:239
+msgid "more than one directory gets the backup name %s, use placeholders such as {parent} or {path} in the backup name to tell them apart"
+msgstr ""
 
 #: internal/apps/s3fs/app.go:125
 msgid "mount failed: %v"
@@ -6528,6 +6562,7 @@ msgstr "面板已重启"
 msgid "panel runtime info viewed"
 msgstr "已查看面板运行时信息"
 
+#: internal/job/cert_rekey.go:94
 #: internal/job/cert_renew.go:134
 msgid "panel self-signed certificate renewed"
 msgstr "面板自签名证书已续签"
@@ -6544,7 +6579,7 @@ msgstr "面板设置已更新"
 msgid "panel settings viewed"
 msgstr "已查看面板设置"
 
-#: internal/biz/backup.go:276
+#: internal/biz/backup.go:280
 msgid "panel updated"
 msgstr "面板已更新"
 
@@ -6588,11 +6623,11 @@ msgstr "密钥登录失败：%v"
 msgid "passkey registration failed: %v"
 msgstr "通行密钥注册失败：%v"
 
-#: internal/data/backup.go:236
+#: internal/data/backup.go:245
 msgid "path does not exist: %s"
 msgstr "路径不存在：%s"
 
-#: internal/data/backup.go:239
+#: internal/data/backup.go:248
 msgid "path is not a directory: %s"
 msgstr "路径不是目录：%s"
 
@@ -6613,13 +6648,13 @@ msgstr "pdo_sqlsrv 是一个用于连接 SQL Server 的 PDO 驱动程序"
 msgid "performance_schema is not supported by this instance"
 msgstr "此实例不支持 performance_schema"
 
-#: internal/apps/pgadmin/app.go:150
-#: internal/apps/pgadmin/app.go:262
-#: internal/apps/pgadmin/app.go:327
+#: internal/apps/pgadmin/app.go:168
+#: internal/apps/pgadmin/app.go:285
+#: internal/apps/pgadmin/app.go:350
 msgid "pgAdmin credential file not found"
 msgstr "未找到 pgAdmin 凭据文件"
 
-#: internal/apps/pgadmin/app.go:363
+#: internal/apps/pgadmin/app.go:386
 msgid "pgAdmin port not found"
 msgstr "未找到 pgAdmin 端口"
 
@@ -6627,7 +6662,7 @@ msgstr "未找到 pgAdmin 端口"
 msgid "pg_repack is not installed, please install it in the extensions tab first"
 msgstr "未安装 pg_repack，请先在扩展标签页中安装"
 
-#: internal/apps/pgadmin/app.go:312
+#: internal/apps/pgadmin/app.go:335
 msgid "pgadmin username updated"
 msgstr "pgAdmin 用户名已更新"
 
@@ -6679,12 +6714,12 @@ msgstr "PHP-FPM 配置已保存"
 msgid "php-fpm config viewed"
 msgstr "已查看 PHP-FPM 配置"
 
-#: internal/apps/phpmyadmin/app.go:299
-#: internal/apps/phpmyadmin/app.go:309
+#: internal/apps/phpmyadmin/app.go:322
+#: internal/apps/phpmyadmin/app.go:332
 msgid "phpMyAdmin directory not found"
 msgstr "没有找到 phpMyAdmin 目录"
 
-#: internal/apps/phpmyadmin/app.go:322
+#: internal/apps/phpmyadmin/app.go:345
 msgid "phpMyAdmin port not found"
 msgstr "没有找到 phpMyAdmin 端口"
 
@@ -6955,7 +6990,7 @@ msgstr "源服务器上已不存在该资源"
 msgid "restore task created"
 msgstr "恢复任务已创建"
 
-#: internal/data/website_rebuild.go:259
+#: internal/data/website_rebuild.go:227
 msgid "rewrite rules, custom configs, rate limit and real IP settings are not migrated"
 msgstr "伪静态规则、自定义配置、速率限制和真实 IP 设置不会迁移"
 
@@ -7059,7 +7094,7 @@ msgstr "扫描事件已清除"
 msgid "self-signed cert generated"
 msgstr "自签名证书已生成"
 
-#: internal/apps/phpmyadmin/app.go:106
+#: internal/apps/phpmyadmin/app.go:121
 msgid "server %s is not a MySQL server"
 msgstr "服务器 %s 不是 MySQL 服务器"
 
@@ -7499,6 +7534,7 @@ msgstr "该名称已被 AcePanel 保留"
 msgid "the panel directory is on a memory file system, disk performance cannot be measured"
 msgstr "面板目录位于内存文件系统上，无法测量磁盘性能"
 
+#: internal/apps/common/cert.go:172
 #: internal/biz/cert.go:391
 msgid "the private key does not match the certificate"
 msgstr "私钥与证书不匹配"
@@ -7643,7 +7679,7 @@ msgstr "离线模式下无法检查更新"
 msgid "unable to update in offline mode"
 msgstr "离线模式下无法更新"
 
-#: internal/data/backup.go:376
+#: internal/data/backup.go:385
 msgid "uncompressed backup is empty, restore aborted"
 msgstr "解压后的备份为空，已中止恢复"
 
@@ -7657,8 +7693,8 @@ msgstr "意外的状态码：%d"
 msgid "unknown"
 msgstr "未知"
 
-#: internal/data/backup.go:154
-#: internal/data/backup.go:331
+#: internal/data/backup.go:163
+#: internal/data/backup.go:340
 msgid "unknown backup type"
 msgstr "未知备份类型"
 
@@ -8129,9 +8165,9 @@ msgstr "{field} 必须是 {0+} 之一"
 msgid "|-Backup file used: %s"
 msgstr "|-使用的备份文件：%s"
 
-#: internal/data/backup.go:227
-#: internal/data/backup.go:271
-#: internal/data/backup.go:308
+#: internal/data/backup.go:236
+#: internal/data/backup.go:280
+#: internal/data/backup.go:317
 #: internal/data/backup_database.go:188
 #: internal/data/backup_database.go:327
 #: internal/data/backup_database.go:488
@@ -8140,24 +8176,24 @@ msgstr "|-使用的备份文件：%s"
 msgid "|-Backup file: %s"
 msgstr "|-备份文件：%s"
 
-#: internal/data/backup.go:134
+#: internal/data/backup.go:143
 msgid "|-Backup storage: %s"
 msgstr "|-备份存储：%s"
 
-#: internal/data/backup.go:135
+#: internal/data/backup.go:144
 msgid "|-Backup target: %s"
 msgstr "|-备份目标：%s"
 
-#: internal/data/backup.go:158
+#: internal/data/backup.go:167
 #: internal/data/backup_panel.go:82
 msgid "|-Backup time: %s"
 msgstr "|-备份时间：%s"
 
-#: internal/data/backup.go:133
+#: internal/data/backup.go:142
 msgid "|-Backup type: %s"
 msgstr "|-备份类型：%s"
 
-#: internal/service/cli_backup.go:43
+#: internal/service/cli_backup.go:46
 msgid "|-Backup type: panel"
 msgstr "|-备份类型：面板"
 
@@ -8169,16 +8205,16 @@ msgstr "|-证书 %d 续签失败：%v"
 msgid "|-Certificate %d renewed successfully"
 msgstr "|-证书 %d 续签成功"
 
-#: internal/data/backup.go:457
+#: internal/data/backup.go:468
 msgid "|-Cleaning expired file: %s"
 msgstr "|-清理过期文件：%s"
 
-#: internal/service/cli_backup.go:58
+#: internal/service/cli_backup.go:61
 #: internal/service/cli_cutoff.go:105
 msgid "|-Cleaning target: %s"
 msgstr "|-清理目标：%s"
 
-#: internal/service/cli_backup.go:57
+#: internal/service/cli_backup.go:60
 #: internal/service/cli_cutoff.go:104
 msgid "|-Cleaning type: %s"
 msgstr "|-清理类型：%s"
@@ -8192,7 +8228,7 @@ msgstr "|-文件大小：%s"
 msgid "|-Fix completed"
 msgstr "|-修复完成"
 
-#: internal/data/backup.go:397
+#: internal/data/backup.go:406
 msgid "|-Fixing file permissions..."
 msgstr "|-正在修复文件权限……"
 
@@ -8221,7 +8257,7 @@ msgstr "|-正在导入：%s（%s/s）"
 msgid "|-Importing: %s / %s (%.1f%%, %s/s)"
 msgstr "|-正在导入：%s / %s（%.1f%%，%s/s）"
 
-#: internal/service/cli_backup.go:59
+#: internal/service/cli_backup.go:62
 #: internal/service/cli_cutoff.go:106
 msgid "|-Keep count: %d"
 msgstr "|-保留数量：%d"
@@ -8242,19 +8278,19 @@ msgstr "|-正在续签证书 %d..."
 msgid "|-Replacing dump.rdb..."
 msgstr "|-正在替换 dump.rdb……"
 
-#: internal/data/backup.go:385
+#: internal/data/backup.go:394
 msgid "|-Replacing website files..."
 msgstr "|-正在替换网站文件……"
 
-#: internal/data/backup.go:307
+#: internal/data/backup.go:316
 msgid "|-Restore target: %s"
 msgstr "|-恢复目标：%s"
 
-#: internal/data/backup.go:335
+#: internal/data/backup.go:344
 msgid "|-Restore time: %s"
 msgstr "|-恢复时间：%s"
 
-#: internal/data/backup.go:306
+#: internal/data/backup.go:315
 msgid "|-Restore type: %s"
 msgstr "|-恢复类型：%s"
 
@@ -8295,8 +8331,8 @@ msgstr "|-正在启动 %s 服务（加载 RDB）……"
 msgid "|-Stopping %s service..."
 msgstr "|-正在停止 %s 服务……"
 
-#: internal/data/backup.go:206
-#: internal/data/backup.go:250
+#: internal/data/backup.go:215
+#: internal/data/backup.go:259
 #: internal/data/backup_database.go:155
 #: internal/data/backup_database.go:266
 #: internal/data/backup_database.go:377
@@ -8306,7 +8342,7 @@ msgstr "|-正在停止 %s 服务……"
 msgid "|-Temporary directory: %s"
 msgstr "|-临时目录：%s"
 
-#: internal/data/backup.go:365
+#: internal/data/backup.go:374
 #: internal/data/backup_database.go:112
 #: internal/data/backup_database.go:213
 #: internal/data/backup_database.go:378
@@ -8318,7 +8354,7 @@ msgstr "|-正在解压备份……"
 msgid "|-Unzip backup file..."
 msgstr "|-解压备份文件……"
 
-#: internal/data/backup.go:364
+#: internal/data/backup.go:373
 msgid "|-Website path: %s"
 msgstr "|-网站路径：%s"
 
@@ -8326,12 +8362,12 @@ msgstr "|-网站路径：%s"
 msgid "↑/↓ select · Enter confirm · type to filter · Esc back · Ctrl+C exit"
 msgstr "↑/↓ 选择 · Enter 确认 · 输入以筛选 · Esc 返回 · Ctrl+C 退出"
 
-#: internal/data/backup.go:131
-#: internal/service/cli_backup.go:41
+#: internal/data/backup.go:140
+#: internal/service/cli_backup.go:44
 msgid "★ Start backup [%s]"
 msgstr "★ 开始备份 [%s]"
 
-#: internal/service/cli_backup.go:55
+#: internal/service/cli_backup.go:58
 msgid "★ Start cleaning [%s]"
 msgstr "★ 开始清理 [%s]"
 
@@ -8344,32 +8380,32 @@ msgstr "★ 开始清理轮转日志 [%s]"
 msgid "★ Start log rotation [%s]"
 msgstr "★ 开始轮转日志 [%s]"
 
-#: internal/data/backup.go:304
+#: internal/data/backup.go:313
 msgid "★ Start restore [%s]"
 msgstr "★ 开始恢复 [%s]"
 
-#: internal/data/backup.go:174
+#: internal/data/backup.go:183
 msgid "☆ Backup completed [%s]"
 msgstr "☆ 备份完成 [%s]"
 
-#: internal/data/backup.go:163
+#: internal/data/backup.go:172
 msgid "☆ Backup failed: %v [%s]"
 msgstr "☆ 备份失败：%v [%s]"
 
-#: internal/service/cli_backup.go:48
+#: internal/service/cli_backup.go:51
 msgid "☆ Backup successful [%s]"
 msgstr "☆ 备份成功 [%s]"
 
-#: internal/service/cli_backup.go:73
+#: internal/service/cli_backup.go:76
 #: internal/service/cli_cutoff.go:139
 msgid "☆ Cleaning successful [%s]"
 msgstr "☆ 清理成功 [%s]"
 
-#: internal/data/backup.go:340
+#: internal/data/backup.go:349
 msgid "☆ Restore completed [%s]"
 msgstr "☆ 恢复完成 [%s]"
 
-#: internal/data/backup.go:338
+#: internal/data/backup.go:347
 msgid "☆ Restore failed: %v [%s]"
 msgstr "☆ 恢复失败：%v [%s]"
 
