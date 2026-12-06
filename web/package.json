@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@alova/adapter-xhr": "2.3.3",
-    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@simplewebauthn/browser": "14.0.0",
     "@vavt/copy2clipboard": "1.0.3",
     "@vueuse/core": "15.1.0",
