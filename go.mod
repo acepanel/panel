@@ -11,7 +11,7 @@ require (
 	github.com/bddjr/hlfhr v1.6.1
 	github.com/beevik/ntp v1.6.0
 	github.com/cilium/ebpf v0.22.0
-	github.com/coder/websocket v1.8.15
+	github.com/coder/websocket v1.8.16
 	github.com/containerd/errdefs v1.0.0
 	github.com/coreos/go-systemd/v22 v22.8.0
 	github.com/creack/pty v1.1.24
