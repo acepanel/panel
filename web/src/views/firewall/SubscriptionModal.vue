@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SelectOption } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
 import firewall from '@/api/panel/firewall'
@@ -21,6 +22,43 @@ const types = [
   { label: $gettext('Whitelist: exempt the listed addresses from blacklists'), value: 'allow' },
 ]
 
+// 公开黑名单预设
+const presets: SelectOption[] = [
+  {
+    label: 'FireHOL Level 1',
+    value: 'https://iplists.firehol.org/files/firehol_level1.netset',
+    description: $gettext('Hijacked networks and botnet servers, few false positives'),
+  },
+  {
+    label: 'blocklist.de',
+    value: 'https://lists.blocklist.de/lists/all.txt',
+    description: $gettext('Addresses that attacked its reporting servers in the last 48 hours'),
+  },
+  {
+    label: 'AbuseIPDB',
+    value: 'https://iplists.firehol.org/files/abuseipdb_1d.ipset',
+    description: $gettext('Addresses reported with full confidence in the last day'),
+  },
+  {
+    label: 'NetAPI',
+    value: 'https://netapi.com/api2/netapi-compromised-ips.txt',
+    description: $gettext('Addresses that attacked its honeypots in the last 48 hours'),
+  },
+  {
+    label: $gettext('USTC'),
+    value: 'https://blackip.ustc.edu.cn/list.php?txt',
+    description: $gettext(
+      'Attack sources collected by the university, combined with several public lists',
+    ),
+  },
+]
+
+const renderPreset = (option: SelectOption) =>
+  h('div', { class: 'flex items-center gap-3' }, [
+    h('span', option.label as string),
+    h('span', { class: 'text-xs text-gray-400 truncate' }, option.description as string),
+  ])
+
 // 更新周期按分钟检查，秒级和开机触发用不上，每分钟拉一次对列表源也不友好
 const excludedSchedules: CronType[] = ['every-second', 'every-n-seconds', 'every-minute', 'reboot']
 
@@ -41,6 +79,17 @@ watch(show, (value) => {
   model.value = { name, type, url, schedule, status }
 })
 
+// 当前地址对应的预设
+const preset = computed(() =>
+  presets.some((item) => item.value === model.value.url) ? model.value.url : null,
+)
+
+const handlePreset = (url: string, option: SelectOption) => {
+  model.value.name = option.label as string
+  model.value.type = 'block'
+  model.value.url = url
+}
+
 const handleSubmit = async () => {
   if (isEdit.value) {
     await firewall.updateSubscription(props.subscription.id, model.value)
@@ -59,6 +108,15 @@ const handleSubmit = async () => {
     :title="isEdit ? $gettext('Edit Subscription') : $gettext('Create Subscription')"
   >
     <n-form v-bind="formLayout">
+      <n-form-item :label="$gettext('Presets')">
+        <n-select
+          :value="preset"
+          :options="presets"
+          :render-label="renderPreset"
+          :placeholder="$gettext('Choose a well-known blacklist to fill in the form')"
+          @update:value="handlePreset"
+        />
+      </n-form-item>
       <n-form-item :label="$gettext('Name')" required>
         <n-input v-model:value="model.name" :placeholder="$gettext('Subscription name')" />
       </n-form-item>
