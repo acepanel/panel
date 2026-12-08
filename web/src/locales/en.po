@@ -57,7 +57,7 @@ msgstr "Create Certificate"
 #: src/views/environment/PHPView.vue:218 src/views/environment/PHPView.vue:223
 #: src/views/environment/PHPView.vue:269
 #: src/views/environment/RuntimeView.vue:164
-#: src/views/firewall/SubscriptionModal.vue:50
+#: src/views/firewall/SubscriptionModal.vue:99
 #: src/views/monitor/AlertRuleModal.vue:110
 #: src/views/monitor/ChannelModal.vue:69 src/views/monitor/SettingView.vue:36
 #: src/views/monitor/SettingView.vue:167 src/views/project/EditModal.vue:254
@@ -133,7 +133,7 @@ msgstr "Private Key"
 #: src/views/environment/PHPView.vue:498
 #: src/views/environment/RuntimeView.vue:200 src/views/file/EditModal.vue:97
 #: src/views/firewall/SettingView.vue:230
-#: src/views/firewall/SubscriptionModal.vue:85
+#: src/views/firewall/SubscriptionModal.vue:143
 #: src/views/monitor/AlertRuleModal.vue:191
 #: src/views/monitor/ChannelModal.vue:142 src/views/monitor/SettingView.vue:211
 #: src/views/monitor/SettingView.vue:267 src/views/project/EditModal.vue:674
@@ -555,7 +555,7 @@ msgstr "Select File"
 #: src/views/container/NetworkView.vue:49 src/views/container/VolumeView.vue:30
 #: src/views/database/ServerList.vue:68 src/views/database/ServerModal.vue:116
 #: src/views/file/ListView.vue:1107 src/views/file/PropertyModal.vue:19
-#: src/views/file/ToolBar.vue:149 src/views/firewall/SubscriptionModal.vue:62
+#: src/views/file/ToolBar.vue:149 src/views/firewall/SubscriptionModal.vue:120
 #: src/views/firewall/SubscriptionView.vue:21
 #: src/views/home/TopProcesses.vue:59 src/views/monitor/AlertRuleModal.vue:132
 #: src/views/monitor/AlertView.vue:53 src/views/monitor/ChannelModal.vue:82
@@ -735,7 +735,7 @@ msgstr ""
 #: src/views/file/composables/usePaste.ts:171 src/views/file/ListView.vue:245
 #: src/views/file/ToolBar.vue:213 src/views/file/UploadModal.vue:228
 #: src/views/file/UploadModal.vue:391 src/views/file/UploadModal.vue:486
-#: src/views/firewall/SubscriptionModal.vue:83
+#: src/views/firewall/SubscriptionModal.vue:141
 #: src/views/monitor/AlertRuleModal.vue:189
 #: src/views/monitor/ChannelModal.vue:140 src/views/project/EditModal.vue:671
 #: src/views/ssh/SftpPanel.vue:310 src/views/tamper/RuleModal.vue:124
@@ -2941,7 +2941,9 @@ msgstr "Basic Settings"
 msgid "Registry Mirrors"
 msgstr "Listening Address"
 
-#: src/views/apps/docker/IndexView.vue:168 src/views/website/EditModal.vue:719
+#: src/views/apps/docker/IndexView.vue:168
+#: src/views/firewall/SubscriptionModal.vue:111
+#: src/views/website/EditModal.vue:719
 msgid "Presets"
 msgstr "Presets"
 
@@ -3340,7 +3342,7 @@ msgstr ""
 #: src/views/database/RedisDataView.vue:108
 #: src/views/database/RedisKeyModal.vue:83
 #: src/views/database/ServerModal.vue:107 src/views/file/PropertyModal.vue:25
-#: src/views/firewall/SubscriptionModal.vue:65
+#: src/views/firewall/SubscriptionModal.vue:123
 #: src/views/firewall/SubscriptionView.vue:28 src/views/log/OperationLog.vue:74
 #: src/views/monitor/ChannelModal.vue:85 src/views/monitor/SettingView.vue:93
 #: src/views/project/ListView.vue:72 src/views/toolbox/MigrationView.vue:139
@@ -3437,7 +3439,7 @@ msgstr ""
 #: src/views/apps/frp/FrpProxyView.vue:45
 #: src/views/apps/frp/FrpVisitorModal.vue:118
 #: src/views/apps/frp/FrpVisitorView.vue:45 src/views/apps/frp/options.ts:13
-#: src/views/firewall/SubscriptionModal.vue:77
+#: src/views/firewall/SubscriptionModal.vue:135
 #: src/views/firewall/SubscriptionView.vue:78
 #: src/views/monitor/AlertRuleModal.vue:176 src/views/monitor/AlertView.vue:98
 #: src/views/monitor/ChannelModal.vue:134 src/views/monitor/SettingView.vue:110
@@ -11438,40 +11440,70 @@ msgstr "Outbound"
 msgid "Also drop traffic from this server to blocked IPs"
 msgstr ""
 
-#: src/views/firewall/SubscriptionModal.vue:20
+#: src/views/firewall/SubscriptionModal.vue:21
 msgid "Blacklist: block the listed addresses"
 msgstr ""
 
-#: src/views/firewall/SubscriptionModal.vue:21
+#: src/views/firewall/SubscriptionModal.vue:22
 msgid "Whitelist: exempt the listed addresses from blacklists"
 msgstr ""
 
-#: src/views/firewall/SubscriptionModal.vue:59
+#: src/views/firewall/SubscriptionModal.vue:30
+msgid "Hijacked networks and botnet servers, few false positives"
+msgstr ""
+
+#: src/views/firewall/SubscriptionModal.vue:35
+msgid "Addresses that attacked its reporting servers in the last 48 hours"
+msgstr ""
+
+#: src/views/firewall/SubscriptionModal.vue:40
+msgid "Addresses reported with full confidence in the last day"
+msgstr ""
+
+#: src/views/firewall/SubscriptionModal.vue:45
+msgid "Addresses that attacked its honeypots in the last 48 hours"
+msgstr ""
+
+#: src/views/firewall/SubscriptionModal.vue:48
+msgid "USTC"
+msgstr ""
+
+#: src/views/firewall/SubscriptionModal.vue:50
+msgid ""
+"Attack sources collected by the university, combined with several public "
+"lists"
+msgstr ""
+
+#: src/views/firewall/SubscriptionModal.vue:108
 #, fuzzy
 msgid "Edit Subscription"
 msgstr "Description"
 
-#: src/views/firewall/SubscriptionModal.vue:59
+#: src/views/firewall/SubscriptionModal.vue:108
 #: src/views/firewall/SubscriptionView.vue:191
 #, fuzzy
 msgid "Create Subscription"
 msgstr "Description"
 
-#: src/views/firewall/SubscriptionModal.vue:63
+#: src/views/firewall/SubscriptionModal.vue:116
+msgid "Choose a well-known blacklist to fill in the form"
+msgstr ""
+
+#: src/views/firewall/SubscriptionModal.vue:121
 #, fuzzy
 msgid "Subscription name"
 msgstr "Option Name"
 
-#: src/views/firewall/SubscriptionModal.vue:68
+#: src/views/firewall/SubscriptionModal.vue:126
 #: src/views/firewall/SubscriptionView.vue:38
 msgid "List URL"
 msgstr ""
 
-#: src/views/firewall/SubscriptionModal.vue:71
+#: src/views/firewall/SubscriptionModal.vue:129
 msgid "Plain text list with one IP, CIDR or IP range per line"
 msgstr ""
 
-#: src/views/firewall/SubscriptionModal.vue:74
+#: src/views/firewall/SubscriptionModal.vue:132
 #: src/views/firewall/SubscriptionView.vue:45
 #, fuzzy
 msgid "Update Schedule"

@@ -3976,27 +3976,27 @@ msgstr ""
 msgid "check server connection failed"
 msgstr ""
 
-#: internal/service/file.go:890
+#: internal/service/file.go:887
 msgid "chunk %d is missing"
 msgstr ""
 
-#: internal/service/file.go:853
+#: internal/service/file.go:850
 msgid "chunk hash mismatch"
 msgstr ""
 
-#: internal/service/file.go:819
+#: internal/service/file.go:816
 msgid "chunk index out of range"
 msgstr ""
 
-#: internal/service/file.go:849
+#: internal/service/file.go:846
 msgid "chunk size mismatch"
 msgstr ""
 
-#: internal/service/file.go:813
+#: internal/service/file.go:810
 msgid "chunk upload not started"
 msgstr ""
 
-#: internal/service/file.go:885
+#: internal/service/file.go:882
 msgid "chunk upload not started or chunk count mismatch"
 msgstr ""
 
@@ -4087,7 +4087,7 @@ msgstr ""
 msgid "container list viewed"
 msgstr ""
 
-#: internal/service/file.go:1052
+#: internal/service/file.go:1049
 msgid "container log viewed"
 msgstr ""
 
@@ -4137,7 +4137,7 @@ msgid "could not find database backup file"
 msgstr ""
 
 #: internal/service/file.go:355
-#: internal/service/file.go:770
+#: internal/service/file.go:767
 msgid "create directory error: %v"
 msgstr ""
 
@@ -5638,7 +5638,7 @@ msgstr ""
 msgid "file is too large, please download it to view"
 msgstr ""
 
-#: internal/service/file.go:749
+#: internal/service/file.go:746
 msgid "file list viewed"
 msgstr ""
 
@@ -5679,7 +5679,7 @@ msgid "file uncompress task created"
 msgstr ""
 
 #: internal/service/file.go:387
-#: internal/service/file.go:906
+#: internal/service/file.go:903
 msgid "file uploaded"
 msgstr ""
 
@@ -6492,7 +6492,7 @@ msgstr ""
 msgid "open file error: %v"
 msgstr ""
 
-#: internal/service/file.go:825
+#: internal/service/file.go:822
 msgid "open upload file error: %v"
 msgstr ""
 
@@ -7050,11 +7050,11 @@ msgstr ""
 msgid "s3fs mount list viewed"
 msgstr ""
 
-#: internal/service/file.go:783
-#: internal/service/file.go:832
-#: internal/service/file.go:842
-#: internal/service/file.go:860
-#: internal/service/file.go:865
+#: internal/service/file.go:780
+#: internal/service/file.go:829
+#: internal/service/file.go:839
+#: internal/service/file.go:857
+#: internal/service/file.go:862
 msgid "save chunk error: %v"
 msgstr ""
 
@@ -7123,7 +7123,7 @@ msgstr ""
 msgid "service log cleared"
 msgstr ""
 
-#: internal/service/file.go:989
+#: internal/service/file.go:986
 msgid "service log viewed"
 msgstr ""
 
@@ -7442,8 +7442,8 @@ msgid "target is a directory"
 msgstr ""
 
 #: internal/service/file.go:349
-#: internal/service/file.go:766
-#: internal/service/file.go:897
+#: internal/service/file.go:763
+#: internal/service/file.go:894
 msgid "target path %s already exists"
 msgstr ""
 
@@ -8084,7 +8084,7 @@ msgstr ""
 
 #: internal/service/file.go:379
 #: internal/service/file.go:383
-#: internal/service/file.go:901
+#: internal/service/file.go:898
 msgid "write file error: %v"
 msgstr ""
 
