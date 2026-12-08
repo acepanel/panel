@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/samber/lo"
 	"github.com/spf13/cast"
 
 	"github.com/acepanel/panel/v3/pkg/shell"
@@ -19,7 +20,16 @@ import (
 
 const (
 	beforeRulesPath = "/etc/ufw/before.rules"
-	natMarker       = "# acepanel-forward"
+	// natBegin / natEnd 面板的 nat 段的起止标记
+	natBegin = "# acepanel-forward begin"
+	natEnd   = "# acepanel-forward end"
+	// natMarker 旧版每条转发前的标记
+	natMarker = "# acepanel-forward"
+	// natPrerouting / natPostrouting 面板专用的 nat 链
+	natPrerouting  = "acepanel-prerouting"
+	natPostrouting = "acepanel-postrouting"
+	// natLegacyBlock 旧版建的 nat 段删掉转发后剩下的空壳
+	natLegacyBlock = "*nat\n:PREROUTING ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\nCOMMIT\n\n"
 )
 
 type ufw struct {
@@ -46,8 +56,8 @@ func newUFW() *ufw {
 		ruleRegex: regexp.MustCompile(`^\[\s*\d+\]\s+(.+?)\s+(ALLOW|DENY|REJECT|LIMIT)\s+(IN|OUT)\s+(.+)$`),
 		// 匹配列中的端口规格：22、80:443、22/tcp、80:443/udp
 		portRegex: regexp.MustCompile(`^(\d{1,5})(?::(\d{1,5}))?(?:/(tcp|udp))?$`),
-		// 匹配 before.rules 中的 NAT PREROUTING 规则
-		natRegex: regexp.MustCompile(`^-A PREROUTING -p (\w+) --dport (\d+) -j DNAT --to-destination (.+):(\d+)$`),
+		// 匹配 before.rules 中的 DNAT 规则，旧版直接写在 PREROUTING 里
+		natRegex: regexp.MustCompile(`^-A (?:PREROUTING|acepanel-prerouting) -p (\w+) --dport (\d+) -j DNAT --to-destination (.+):(\d+)$`),
 	}
 }
 
@@ -61,6 +71,7 @@ func (r *ufw) Status(ctx context.Context) (bool, error) {
 
 func (r *ufw) Enable(ctx context.Context) error {
 	_, err := shell.Execf(ctx, "ufw --force enable")
+	r.trimForwardJumps(ctx)
 	return err
 }
 
@@ -170,45 +181,42 @@ func (r *ufw) ListForward(ctx context.Context) ([]FireForwardInfo, error) {
 		return nil, nil //nolint:nilerr
 	}
 
-	var data []FireForwardInfo
-	lines := strings.Split(string(content), "\n")
-	inNat := false
-
-	for _, line := range lines {
-		trimmed := strings.TrimSpace(line)
-		if trimmed == "*nat" {
-			inNat = true
-			continue
-		}
-		if trimmed == "COMMIT" && inNat {
-			break
-		}
-		if !inNat {
-			continue
-		}
-
-		if r.natRegex.MatchString(trimmed) {
-			match := r.natRegex.FindStringSubmatch(trimmed)
-			if len(match) < 5 {
-				continue
-			}
-			data = append(data, FireForwardInfo{
-				Protocol:   Protocol(match[1]),
-				Port:       cast.ToUint(match[2]),
-				TargetIP:   match[3],
-				TargetPort: cast.ToUint(match[4]),
-			})
-		}
-	}
-
-	return data, nil
+	forwards, _, _ := r.splitForward(string(content))
+	return forwards, nil
 }
 
 func (r *ufw) Forward(ctx context.Context, rule Forward, operation Operation) error {
-	if operation == OperationAdd {
-		return r.addForward(ctx, rule)
+	content, err := os.ReadFile(beforeRulesPath)
+	if err != nil {
+		return fmt.Errorf("failed to read %s: %w", beforeRulesPath, err)
 	}
-	return r.removeForward(ctx, rule)
+
+	forwards, rest, legacy := r.splitForward(string(content))
+	for _, protocol := range buildProtocols(rule.Protocol) {
+		forward := FireForwardInfo{Port: rule.Port, Protocol: Protocol(protocol), TargetIP: rule.TargetIP, TargetPort: rule.TargetPort}
+		forwards = lo.Without(forwards, forward)
+		if operation == OperationAdd {
+			forwards = append(forwards, forward)
+		}
+	}
+	if err = os.WriteFile(beforeRulesPath, []byte(r.forwardBlock(forwards)+rest), 0644); err != nil {
+		return err
+	}
+
+	if operation == OperationAdd {
+		enableIPForward(ctx)
+		// 允许所有转发流量
+		_, _ = shell.Execf(ctx, "ufw default allow routed")
+	}
+	if err = r.reload(ctx); err != nil {
+		return err
+	}
+	// 清掉旧版留在内建链里的规则
+	for _, line := range legacy {
+		_, _ = shell.Execf(ctx, "while iptables -t nat -D %s 2>/dev/null; do :; done", strings.TrimPrefix(line, "-A "))
+	}
+
+	return nil
 }
 
 func (r *ufw) PingStatus(ctx context.Context) (bool, error) {
@@ -251,8 +259,7 @@ func (r *ufw) UpdatePingStatus(ctx context.Context, status bool) error {
 		return err
 	}
 
-	_, err = shell.Execf(ctx, "ufw reload")
-	return err
+	return r.reload(ctx)
 }
 
 // add 新增一条规则，build 按规则和操作生成命令
@@ -497,111 +504,95 @@ func (r *ufw) strategyToUFW(strategy Strategy) string {
 	}
 }
 
-func (r *ufw) addForward(ctx context.Context, rule Forward) error {
-	enableIPForward(ctx)
-
-	content, err := os.ReadFile(beforeRulesPath)
-	if err != nil {
-		return fmt.Errorf("failed to read %s: %w", beforeRulesPath, err)
-	}
-
-	text := string(content)
-
-	for _, protocol := range buildProtocols(rule.Protocol) {
-		dnatRule := fmt.Sprintf("-A PREROUTING -p %s --dport %d -j DNAT --to-destination %s:%d", protocol, rule.Port, rule.TargetIP, rule.TargetPort)
-		masqRule := fmt.Sprintf("-A POSTROUTING -d %s -p %s --dport %d -j MASQUERADE", rule.TargetIP, protocol, rule.TargetPort)
-
-		// 检查规则是否已存在
-		if strings.Contains(text, dnatRule) {
-			continue
-		}
-
-		// 查找或创建 *nat 段
-		if !strings.Contains(text, "*nat") {
-			// 在文件开头（filter 段之前）插入 *nat 段
-			natBlock := fmt.Sprintf("*nat\n:PREROUTING ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n%s\n%s\n%s\nCOMMIT\n\n", natMarker, dnatRule, masqRule)
-			text = natBlock + text
-		} else {
-			// 在 *nat 段的 COMMIT 前插入规则
-			commitIdx := r.findNatCommit(text)
-			if commitIdx == -1 {
-				return fmt.Errorf("malformed %s: *nat section without COMMIT", beforeRulesPath)
-			}
-			insert := fmt.Sprintf("%s\n%s\n%s\n", natMarker, dnatRule, masqRule)
-			text = text[:commitIdx] + insert + text[commitIdx:]
-		}
-	}
-
-	if err = os.WriteFile(beforeRulesPath, []byte(text), 0644); err != nil {
-		return err
-	}
-
-	// 允许所有转发流量
-	_, _ = shell.Execf(ctx, "ufw default allow routed")
-	_, err = shell.Execf(ctx, "ufw reload")
+// reload 重载并去掉多出的跳转
+func (r *ufw) reload(ctx context.Context) error {
+	_, err := shell.Execf(ctx, "ufw reload")
+	r.trimForwardJumps(ctx)
 	return err
 }
 
-// findNatCommit 找到 *nat 段中 COMMIT 的位置
-func (r *ufw) findNatCommit(text string) int {
-	natIdx := strings.Index(text, "*nat")
-	if natIdx == -1 {
-		return -1
+// trimForwardJumps 到专用链的跳转每次加载都会多一条，只留一条
+func (r *ufw) trimForwardJumps(ctx context.Context) {
+	for builtin, chain := range map[string]string{"PREROUTING": natPrerouting, "POSTROUTING": natPostrouting} {
+		out, _ := shell.Execf(ctx, "iptables -t nat -S %s", builtin)
+		for range strings.Count(out, fmt.Sprintf("-A %s -j %s", builtin, chain)) - 1 {
+			_, _ = shell.Execf(ctx, "iptables -t nat -D %s -j %s", builtin, chain)
+		}
 	}
-	// 从 *nat 之后找第一个 COMMIT
-	rest := text[natIdx:]
-	commitIdx := strings.Index(rest, "COMMIT")
-	if commitIdx == -1 {
-		return -1
-	}
-	return natIdx + commitIdx
 }
 
-func (r *ufw) removeForward(ctx context.Context, rule Forward) error {
-	content, err := os.ReadFile(beforeRulesPath)
-	if err != nil {
-		return nil //nolint:nilerr
+// splitForward 从 before.rules 里分出面板的转发、其余内容和旧版写进内建链的规则
+func (r *ufw) splitForward(text string) (forwards []FireForwardInfo, rest string, legacy []string) {
+	var kept []string
+	inBlock := false
+	for raw := range strings.SplitSeq(text, "\n") {
+		line := strings.TrimSpace(raw)
+		forward, ok := r.parseForward(line)
+		switch {
+		case line == natBegin:
+			inBlock = true
+		case line == natEnd:
+			inBlock = false
+		case ok:
+			forwards = append(forwards, forward)
+			if !inBlock {
+				legacy = append(legacy, line)
+			}
+		case !inBlock && line != natMarker:
+			kept = append(kept, raw)
+		}
 	}
 
-	lines := r.removeForwardLines(strings.Split(string(content), "\n"), rule)
-	if err = os.WriteFile(beforeRulesPath, []byte(strings.Join(lines, "\n")), 0644); err != nil {
-		return err
-	}
+	// 旧版的 MASQUERADE 行按转发的目标找
+	masq := lo.Map(forwards, func(forward FireForwardInfo, _ int) string {
+		return fmt.Sprintf("-A POSTROUTING -d %s -p %s --dport %d -j MASQUERADE", forward.TargetIP, forward.Protocol, forward.TargetPort)
+	})
+	kept = slices.DeleteFunc(kept, func(raw string) bool {
+		line := strings.TrimSpace(raw)
+		if !slices.Contains(masq, line) {
+			return false
+		}
+		legacy = append(legacy, line)
+		return true
+	})
 
-	_, err = shell.Execf(ctx, "ufw reload")
-	return err
+	return forwards, strings.Replace(strings.Join(kept, "\n"), natLegacyBlock, "", 1), legacy
 }
 
-// removeForwardLines 从 before.rules 的各行中删掉一条转发的 DNAT、MASQUERADE 及标记行
-func (r *ufw) removeForwardLines(lines []string, rule Forward) []string {
-	for _, protocol := range buildProtocols(rule.Protocol) {
-		dnatRule := fmt.Sprintf("-A PREROUTING -p %s --dport %d -j DNAT --to-destination %s:%d", protocol, rule.Port, rule.TargetIP, rule.TargetPort)
-		masqRule := fmt.Sprintf("-A POSTROUTING -d %s -p %s --dport %d -j MASQUERADE", rule.TargetIP, protocol, rule.TargetPort)
-
-		// MASQUERADE 只按目标区分，还有别的转发指向同一目标时要留着
-		dnatPrefix := fmt.Sprintf("-A PREROUTING -p %s --dport ", protocol)
-		dnatSuffix := fmt.Sprintf(" -j DNAT --to-destination %s:%d", rule.TargetIP, rule.TargetPort)
-		shared := slices.ContainsFunc(lines, func(line string) bool {
-			line = strings.TrimSpace(line)
-			return line != dnatRule && strings.HasPrefix(line, dnatPrefix) && strings.HasSuffix(line, dnatSuffix)
-		})
-		removed := func(line string) bool {
-			line = strings.TrimSpace(line)
-			return line == dnatRule || (line == masqRule && !shared)
-		}
-
-		result := make([]string, 0, len(lines))
-		for i, line := range lines {
-			// 标记行随它后面被删的规则一起删
-			if strings.TrimSpace(line) == natMarker && i+1 < len(lines) && removed(lines[i+1]) {
-				continue
-			}
-			if !removed(line) {
-				result = append(result, line)
-			}
-		}
-		lines = result
+// parseForward 解析一行 DNAT 规则
+func (r *ufw) parseForward(line string) (FireForwardInfo, bool) {
+	match := r.natRegex.FindStringSubmatch(line)
+	if match == nil {
+		return FireForwardInfo{}, false
 	}
 
-	return lines
+	return FireForwardInfo{
+		Protocol:   Protocol(match[1]),
+		Port:       cast.ToUint(match[2]),
+		TargetIP:   match[3],
+		TargetPort: cast.ToUint(match[4]),
+	}, true
+}
+
+// forwardBlock 生成面板的 nat 段
+func (r *ufw) forwardBlock(forwards []FireForwardInfo) string {
+	lines := []string{
+		natBegin,
+		"*nat",
+		":PREROUTING ACCEPT [0:0]",
+		":POSTROUTING ACCEPT [0:0]",
+		":" + natPrerouting + " - [0:0]",
+		":" + natPostrouting + " - [0:0]",
+		"-A PREROUTING -j " + natPrerouting,
+		"-A POSTROUTING -j " + natPostrouting,
+	}
+	var masq []string
+	for _, forward := range forwards {
+		lines = append(lines, fmt.Sprintf("-A %s -p %s --dport %d -j DNAT --to-destination %s:%d", natPrerouting, forward.Protocol, forward.Port, forward.TargetIP, forward.TargetPort))
+		masq = append(masq, fmt.Sprintf("-A %s -d %s -p %s --dport %d -j MASQUERADE", natPostrouting, forward.TargetIP, forward.Protocol, forward.TargetPort))
+	}
+	lines = append(lines, lo.Uniq(masq)...)
+	lines = append(lines, "COMMIT", natEnd, "")
+
+	return strings.Join(lines, "\n")
 }

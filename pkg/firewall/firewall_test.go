@@ -2,6 +2,7 @@ package firewall
 
 import (
 	"cmp"
+	"strings"
 	"testing"
 
 	"github.com/libtnb/assert/check"
@@ -450,6 +451,8 @@ func TestUFWNATRegex(t *testing.T) {
 		want []string // proto、dport、目标地址、目标端口；nil 表示不应匹配
 	}{
 		{"tcp", "-A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.100:80", []string{"tcp", "8080", "192.168.1.100", "80"}},
+		{"面板专用链", "-A acepanel-prerouting -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.100:80", []string{"tcp", "8080", "192.168.1.100", "80"}},
+		{"到专用链的跳转不匹配", "-A PREROUTING -j acepanel-prerouting", nil},
 		{"udp", "-A PREROUTING -p udp --dport 53 -j DNAT --to-destination 10.0.0.1:5353", []string{"udp", "53", "10.0.0.1", "5353"}},
 		{"POSTROUTING 不匹配", "-A POSTROUTING -d 192.168.1.100 -p tcp --dport 80 -j MASQUERADE", nil},
 	}
@@ -466,43 +469,99 @@ func TestUFWNATRegex(t *testing.T) {
 	}
 }
 
-func TestUFWRemoveForwardLines(t *testing.T) {
-	lines := []string{
+func TestUFWForwardBlock(t *testing.T) {
+	fw := newUFW()
+	forwards := []FireForwardInfo{
+		{Port: 8080, Protocol: ProtocolTCP, TargetIP: "10.0.0.2", TargetPort: 80},
+		{Port: 8081, Protocol: ProtocolTCP, TargetIP: "10.0.0.2", TargetPort: 80},
+		{Port: 8080, Protocol: ProtocolUDP, TargetIP: "10.0.0.2", TargetPort: 80},
+	}
+	rest := "*filter\n:ufw-before-input - [0:0]\nCOMMIT\n"
+
+	// 8080 和 8081 指向同一目标，tcp 的 MASQUERADE 只写一条
+	block := fw.forwardBlock(forwards)
+	check.Equal(t, block, strings.Join([]string{
+		natBegin,
 		"*nat",
 		":PREROUTING ACCEPT [0:0]",
 		":POSTROUTING ACCEPT [0:0]",
-		natMarker,
-		"-A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 10.0.0.2:80",
-		"-A POSTROUTING -d 10.0.0.2 -p tcp --dport 80 -j MASQUERADE",
-		natMarker,
-		"-A PREROUTING -p tcp --dport 8081 -j DNAT --to-destination 10.0.0.2:80",
-		"-A POSTROUTING -d 10.0.0.2 -p tcp --dport 80 -j MASQUERADE",
-		natMarker,
-		"-A PREROUTING -p udp --dport 8080 -j DNAT --to-destination 10.0.0.2:80",
-		"-A POSTROUTING -d 10.0.0.2 -p udp --dport 80 -j MASQUERADE",
+		":acepanel-prerouting - [0:0]",
+		":acepanel-postrouting - [0:0]",
+		"-A PREROUTING -j acepanel-prerouting",
+		"-A POSTROUTING -j acepanel-postrouting",
+		"-A acepanel-prerouting -p tcp --dport 8080 -j DNAT --to-destination 10.0.0.2:80",
+		"-A acepanel-prerouting -p tcp --dport 8081 -j DNAT --to-destination 10.0.0.2:80",
+		"-A acepanel-prerouting -p udp --dport 8080 -j DNAT --to-destination 10.0.0.2:80",
+		"-A acepanel-postrouting -d 10.0.0.2 -p tcp --dport 80 -j MASQUERADE",
+		"-A acepanel-postrouting -d 10.0.0.2 -p udp --dport 80 -j MASQUERADE",
 		"COMMIT",
+		natEnd,
+		"",
+	}, "\n"))
+
+	got, gotRest, legacy := fw.splitForward(block + rest)
+	check.DeepEqual(t, got, forwards)
+	check.Equal(t, gotRest, rest)
+	check.Empty(t, legacy)
+
+	// 转发删光后段还在，专用链才会被清空
+	got, gotRest, _ = fw.splitForward(fw.forwardBlock(nil) + rest)
+	check.Empty(t, got)
+	check.Equal(t, gotRest, rest)
+}
+
+func TestUFWSplitForwardLegacy(t *testing.T) {
+	const (
+		dnat8080 = "-A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 10.0.0.2:80"
+		dnat8081 = "-A PREROUTING -p tcp --dport 8081 -j DNAT --to-destination 10.0.0.2:80"
+		masq     = "-A POSTROUTING -d 10.0.0.2 -p tcp --dport 80 -j MASQUERADE"
+		header   = "*nat\n:PREROUTING ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n"
+		filter   = "*filter\n:ufw-before-input - [0:0]\nCOMMIT\n"
+	)
+	forwards := []FireForwardInfo{
+		{Port: 8080, Protocol: ProtocolTCP, TargetIP: "10.0.0.2", TargetPort: 80},
+		{Port: 8081, Protocol: ProtocolTCP, TargetIP: "10.0.0.2", TargetPort: 80},
 	}
 
-	// 8081 还指向同一目标，tcp 的 MASQUERADE 要留着；udp 没有别的转发，整组删掉
-	lines = newUFW().removeForwardLines(lines, Forward{Protocol: ProtocolTCPUDP, Port: 8080, TargetIP: "10.0.0.2", TargetPort: 80})
-	check.DeepEqual(t, lines, []string{
-		"*nat",
-		":PREROUTING ACCEPT [0:0]",
-		":POSTROUTING ACCEPT [0:0]",
-		"-A POSTROUTING -d 10.0.0.2 -p tcp --dport 80 -j MASQUERADE",
-		natMarker,
-		"-A PREROUTING -p tcp --dport 8081 -j DNAT --to-destination 10.0.0.2:80",
-		"-A POSTROUTING -d 10.0.0.2 -p tcp --dport 80 -j MASQUERADE",
-		"COMMIT",
-	})
-
-	lines = newUFW().removeForwardLines(lines, Forward{Protocol: ProtocolTCP, Port: 8081, TargetIP: "10.0.0.2", TargetPort: 80})
-	check.DeepEqual(t, lines, []string{
-		"*nat",
-		":PREROUTING ACCEPT [0:0]",
-		":POSTROUTING ACCEPT [0:0]",
-		"COMMIT",
-	})
+	tests := []struct {
+		name       string
+		text       string
+		wantRest   string
+		wantLegacy []string
+	}{
+		{
+			name:       "每条转发前带标记",
+			text:       header + natMarker + "\n" + dnat8080 + "\n" + masq + "\n" + natMarker + "\n" + dnat8081 + "\n" + masq + "\nCOMMIT\n\n" + filter,
+			wantRest:   filter,
+			wantLegacy: []string{dnat8080, dnat8081, masq, masq},
+		},
+		{
+			name:       "最早的版本首条转发的标记在 *nat 前",
+			text:       natMarker + "\n" + header + dnat8080 + "\n" + masq + "\n" + natMarker + "\n" + dnat8081 + "\n" + masq + "\nCOMMIT\n\n" + filter,
+			wantRest:   filter,
+			wantLegacy: []string{dnat8080, dnat8081, masq, masq},
+		},
+		{
+			name:       "删过共用目标的转发后留下不带标记的 MASQUERADE",
+			text:       header + masq + "\n" + natMarker + "\n" + dnat8080 + "\n" + natMarker + "\n" + dnat8081 + "\n" + masq + "\nCOMMIT\n\n" + filter,
+			wantRest:   filter,
+			wantLegacy: []string{dnat8080, dnat8081, masq, masq},
+		},
+		{
+			name:       "段里还有用户自己的规则时保留该段",
+			text:       header + "-A POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE\n" + natMarker + "\n" + dnat8080 + "\n" + masq + "\n" + natMarker + "\n" + dnat8081 + "\n" + masq + "\nCOMMIT\n\n" + filter,
+			wantRest:   header + "-A POSTROUTING -s 10.8.0.0/24 -o eth0 -j MASQUERADE\nCOMMIT\n\n" + filter,
+			wantLegacy: []string{dnat8080, dnat8081, masq, masq},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, rest, legacy := newUFW().splitForward(tt.text)
+			check.DeepEqual(t, got, forwards)
+			check.Equal(t, rest, tt.wantRest)
+			check.DeepEqual(t, legacy, tt.wantLegacy)
+		})
+	}
 }
 
 func TestUFWParseRuleFullOutput(t *testing.T) {
