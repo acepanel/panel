@@ -708,25 +708,22 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slices.SortFunc(entries, func(a, b fileEntry) int {
-		// 文件夹始终排在前面（除非按特定字段排序）
-		if sortKey == "" {
-			if a.info.IsDir() && !b.info.IsDir() {
-				return -1
-			}
-			if !a.info.IsDir() && b.info.IsDir() {
-				return 1
-			}
+		// 目录始终在前
+		if a.info.IsDir() != b.info.IsDir() {
+			return lo.Ternary(a.info.IsDir(), -1, 1)
 		}
 
 		var order int
 		switch sortKey {
 		case "size":
-			order = cmp.Compare(a.info.Size(), b.info.Size())
+			// 目录大小不参与比较
+			if !a.info.IsDir() {
+				order = cmp.Compare(a.info.Size(), b.info.Size())
+			}
 		case "modify":
 			order = a.info.ModTime().Compare(b.info.ModTime())
-		default:
-			order = strings.Compare(strings.ToLower(a.info.Name()), strings.ToLower(b.info.Name()))
 		}
+		order = cmp.Or(order, strings.Compare(strings.ToLower(a.info.Name()), strings.ToLower(b.info.Name())))
 
 		if sortDesc {
 			order = -order
