@@ -9,6 +9,7 @@ import (
 	stdnet "net"
 	"net/http"
 	"net/netip"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -27,6 +28,14 @@ import (
 	"github.com/acepanel/panel/v3/pkg/shell"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
+
+// ignoredNIC 回环与容器引擎创建的网桥、veth
+var ignoredNIC = regexp.MustCompile(`^(lo|veth.*|docker.*|(cni-)?podman\d+|br-[0-9a-f]{12})$`)
+
+// IgnoredNIC 网卡是否不计入流量统计
+func IgnoredNIC(name string) bool {
+	return ignoredNIC.MatchString(name)
+}
 
 // CurrentInfo 获取监控数据
 func CurrentInfo(nets, disks []string) types.CurrentInfo {
@@ -68,19 +77,10 @@ func CurrentInfo(nets, disks []string) types.CurrentInfo {
 		res.DiskUsage = append(res.DiskUsage, *usage)
 	}
 	// 网络
-	if len(nets) == 0 {
-		netInfo, _ := net.IOCounters(true)
-		res.Net = netInfo
-	} else {
-		var netStats []net.IOCountersStat
-		netInfo, _ := net.IOCounters(true)
-		for _, state := range netInfo {
-			if slices.Contains(nets, state.Name) {
-				netStats = append(netStats, state)
-			}
-		}
-		res.Net = netStats
-	}
+	netInfo, _ := net.IOCounters(true)
+	res.Net = lo.Filter(netInfo, func(v net.IOCountersStat, _ int) bool {
+		return !IgnoredNIC(v.Name) && (len(nets) == 0 || slices.Contains(nets, v.Name))
+	})
 
 	res.Time = time.Now()
 	return res

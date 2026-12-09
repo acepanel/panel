@@ -22,6 +22,15 @@ func TestGetMonitoringInfo(t *testing.T) {
 	check.NotNil(t, info.Mem)
 }
 
+func TestIgnoredNIC(t *testing.T) {
+	for _, name := range []string{"lo", "docker0", "docker_gwbridge", "br-0334235e16fc", "veth0b28054", "podman0", "cni-podman0"} {
+		check.True(t, IgnoredNIC(name), check.Msgf("应忽略 %q", name))
+	}
+	for _, name := range []string{"eth0", "ens3", "enp1s0", "bond0", "br0", "br-lan", "wg0", "tun0", "eth0.100"} {
+		check.False(t, IgnoredNIC(name), check.Msgf("不应忽略 %q", name))
+	}
+}
+
 func TestGetPublicIPv4(t *testing.T) {
 	ip, err := GetPublicIPv4()
 	must.NoError(t, err)

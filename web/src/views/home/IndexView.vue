@@ -281,9 +281,6 @@ const fetchCurrent = () => {
       let netTotalSentTemp = 0
       let netTotalRecvTemp = 0
       for (let i = 0; i < data.net.length; i++) {
-        if (data.net[i].name === 'lo') {
-          continue
-        }
         netTotalSentTemp += data.net[i].bytesSent
         netTotalRecvTemp += data.net[i].bytesRecv
       }

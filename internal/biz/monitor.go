@@ -12,6 +12,7 @@ import (
 	"github.com/spf13/cast"
 
 	"github.com/acepanel/panel/v3/internal/request"
+	"github.com/acepanel/panel/v3/pkg/tools"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
@@ -132,7 +133,7 @@ func (uc *MonitorUsecase) buildDetail(monitors []*Monitor) types.MonitorDetail {
 	disks := newMonitorSeries(len(monitors) - 1)
 	record := func(idx int, info types.CurrentInfo, elapsed float64) {
 		for _, item := range info.Net {
-			if item.Name != "lo" {
+			if !tools.IgnoredNIC(item.Name) {
 				nets.record(idx, item.Name, monitorCounter{in: item.BytesRecv, out: item.BytesSent}, elapsed)
 			}
 		}

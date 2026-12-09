@@ -47,7 +47,7 @@ func TestMonitorDetailRate(t *testing.T) {
 	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	detail := new(MonitorUsecase).buildDetail([]*Monitor{
 		monitorSample(base,
-			[]net.IOCountersStat{{Name: "lo", BytesSent: 1, BytesRecv: 1}, {Name: "eth0", BytesSent: 10 * testMB, BytesRecv: 20 * testMB}},
+			[]net.IOCountersStat{{Name: "lo", BytesSent: 1, BytesRecv: 1}, {Name: "veth0b28054", BytesSent: 1}, {Name: "br-0334235e16fc", BytesRecv: 1}, {Name: "eth0", BytesSent: 10 * testMB, BytesRecv: 20 * testMB}},
 			[]disk.IOCountersStat{{Name: "vda", ReadBytes: 1024, WriteBytes: 2048}}),
 		monitorSample(base.Add(10*time.Second),
 			[]net.IOCountersStat{{Name: "lo", BytesSent: 2, BytesRecv: 2}, {Name: "eth0", BytesSent: 30 * testMB, BytesRecv: 60 * testMB}},
@@ -81,26 +81,26 @@ func TestMonitorDetailAlignsDevices(t *testing.T) {
 	eth0 := func(sent uint64) net.IOCountersStat {
 		return net.IOCountersStat{Name: "eth0", BytesSent: sent * testMB}
 	}
-	veth := func(sent uint64) net.IOCountersStat {
-		return net.IOCountersStat{Name: "veth1", BytesSent: sent * testMB}
+	wg0 := func(sent uint64) net.IOCountersStat {
+		return net.IOCountersStat{Name: "wg0", BytesSent: sent * testMB}
 	}
 	detail := new(MonitorUsecase).buildDetail([]*Monitor{
 		monitorSample(base, []net.IOCountersStat{eth0(0)}, nil),
 		monitorSample(base.Add(1*time.Second), []net.IOCountersStat{eth0(1)}, nil),
-		// veth1 中途出现：已有的累计量不能算成这一秒的流量
-		monitorSample(base.Add(2*time.Second), []net.IOCountersStat{eth0(2), veth(500)}, nil),
-		monitorSample(base.Add(3*time.Second), []net.IOCountersStat{eth0(3), veth(505)}, nil),
-		// veth1 消失
+		// wg0 中途出现：已有的累计量不能算成这一秒的流量
+		monitorSample(base.Add(2*time.Second), []net.IOCountersStat{eth0(2), wg0(500)}, nil),
+		monitorSample(base.Add(3*time.Second), []net.IOCountersStat{eth0(3), wg0(505)}, nil),
+		// wg0 消失
 		monitorSample(base.Add(4*time.Second), []net.IOCountersStat{eth0(4)}, nil),
 		// 同名网卡重新出现，中间缺了一个采样点，不能拿消失前的值当基准
-		monitorSample(base.Add(5*time.Second), []net.IOCountersStat{eth0(5), veth(900)}, []disk.IOCountersStat{{Name: "vdb", WriteBytes: 4096}}),
+		monitorSample(base.Add(5*time.Second), []net.IOCountersStat{eth0(5), wg0(900)}, []disk.IOCountersStat{{Name: "vdb", WriteBytes: 4096}}),
 	})
 
 	must.Len(t, detail.Times, 5)
 	must.Len(t, detail.Net, 2)
 	check.Equal(t, detail.Net[0].Name, "eth0")
 	check.DeepEqual(t, detail.Net[0].Tx, []string{"1024.00", "1024.00", "1024.00", "1024.00", "1024.00"})
-	check.Equal(t, detail.Net[1].Name, "veth1")
+	check.Equal(t, detail.Net[1].Name, "wg0")
 	check.DeepEqual(t, detail.Net[1].Sent, []string{"0.00", "500.00", "505.00", "0.00", "900.00"})
 	check.DeepEqual(t, detail.Net[1].Tx, []string{"0.00", "0.00", "5120.00", "0.00", "0.00"})
 	check.Len(t, detail.Net[1].Recv, 5)

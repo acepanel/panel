@@ -151,9 +151,6 @@ func (uc *AlertUsecase) updateSnapshots(info types.CurrentInfo, now time.Time) {
 
 	nets := make(map[string]ioSnapshot, len(info.Net))
 	for _, item := range info.Net {
-		if item.Name == "lo" {
-			continue
-		}
 		nets[item.Name] = uc.rateOf(uc.netSnaps[item.Name], item.BytesRecv, item.BytesSent, now)
 	}
 	uc.netSnaps = nets

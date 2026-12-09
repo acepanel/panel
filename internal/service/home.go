@@ -127,8 +127,8 @@ func (s *HomeService) SystemInfo(w http.ResponseWriter, r *http.Request) {
 
 	// 所有网卡名称
 	netInterfaces, _ := net.Interfaces()
-	nets := lo.Map(netInterfaces, func(v net.Interface, _ int) types.LV {
-		return types.LV{Value: v.Name, Label: v.Name}
+	nets := lo.FilterMap(netInterfaces, func(v net.Interface, _ int) (types.LV, bool) {
+		return types.LV{Value: v.Name, Label: v.Name}, !tools.IgnoredNIC(v.Name)
 	})
 	// 所有硬盘名称
 	partitions, _ := disk.Partitions(false)
