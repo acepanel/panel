@@ -29,7 +29,7 @@
   "dependencies": {
     "@alova/adapter-xhr": "2.3.3",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
-    "@simplewebauthn/browser": "14.0.0",
+    "@simplewebauthn/browser": "14.2.0",
     "@vavt/copy2clipboard": "1.0.3",
     "@vueuse/core": "15.1.0",
     "@xterm/addon-clipboard": "0.2.0",
@@ -69,14 +69,14 @@
     "@vue/tsconfig": "0.9.1",
     "cpx2": "9.1.1",
     "eslint": "10.16.0",
-    "eslint-config-prettier": "10.1.9",
+    "eslint-config-prettier": "10.2.0",
     "eslint-plugin-oxlint": "1.97.0",
     "eslint-plugin-vue": "10.13.0",
     "naive-ui": "2.45.3",
     "npm-run-all2": "9.1.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
-    "sass": "1.108.2",
+    "sass": "1.109.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "unocss": "66.14.0",
@@ -88,5 +88,5 @@
     "vite-plugin-vue-devtools": "8.2.1",
     "vue-tsc": "3.4.1"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.28.0"
 }
