@@ -2,6 +2,8 @@ package io
 
 import (
 	"os"
+	"os/exec"
+	"os/user"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -15,6 +17,32 @@ var archiveExts = []string{".zip", ".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tar.
 
 // singleExts 只能压缩单个文件的格式
 var singleExts = []string{".gz", ".bz2", ".xz", ".zst"}
+
+// archiveTools 各格式依赖的外部命令
+var archiveTools = map[string][]string{
+	".zip": {"zip", "7z"}, ".7z": {"7z"}, ".tar": {"tar"},
+	".tar.gz": {"tar", "gzip"}, ".tgz": {"tar", "gzip"}, ".tar.bz2": {"tar", "bzip2"},
+	".tar.xz": {"tar", "xz"}, ".tar.zst": {"tar", "zstd"},
+	".gz": {"gzip"}, ".bz2": {"bzip2"}, ".xz": {"xz"}, ".zst": {"zstd"},
+}
+
+// requireArchiveTools 开发机未必装齐归档工具，缺了就跳过对应格式
+func requireArchiveTools(t *testing.T, ext string) {
+	t.Helper()
+	for _, tool := range archiveTools[ext] {
+		if _, err := exec.LookPath(tool); err != nil {
+			t.Skipf("缺少命令 %s", tool)
+		}
+	}
+}
+
+// requireGNU 被测函数用了 GNU coreutils 才有的选项
+func requireGNU(t *testing.T, name string) {
+	t.Helper()
+	if err := exec.CommandContext(t.Context(), name, "--version").Run(); err != nil {
+		t.Skipf("%s 不是 GNU 版本", name)
+	}
+}
 
 func dirExists(path string) bool {
 	info, err := os.Stat(path)
@@ -73,11 +101,13 @@ func TestCompress(t *testing.T) {
 
 	for _, ext := range archiveExts {
 		t.Run(ext, func(t *testing.T) {
+			requireArchiveTools(t, ext)
 			check.NoError(t, Compress(t.Context(), abs, src, filepath.Join(abs, "compress_test"+ext)))
 		})
 	}
 	for _, ext := range singleExts {
 		t.Run(ext, func(t *testing.T) {
+			requireArchiveTools(t, ext)
 			check.NoError(t, Compress(t.Context(), abs, src[:1], filepath.Join(abs, "compress_single"+ext)))
 			// 单文件格式装不下多个文件
 			check.Error(t, Compress(t.Context(), abs, src, filepath.Join(abs, "compress_multi"+ext)))
@@ -93,6 +123,7 @@ func TestUnCompress(t *testing.T) {
 
 	for _, ext := range archiveExts {
 		t.Run(ext, func(t *testing.T) {
+			requireArchiveTools(t, ext)
 			dst := filepath.Join(abs, "uncompressed"+strings.ReplaceAll(ext, ".", "_"))
 			must.NoError(t, Compress(t.Context(), abs, src, filepath.Join(abs, "uncompress_test"+ext)))
 			must.NoError(t, UnCompress(t.Context(), filepath.Join(abs, "uncompress_test"+ext), dst))
@@ -108,6 +139,7 @@ func TestUnCompress(t *testing.T) {
 	// 单文件压缩格式解压后去掉压缩后缀恢复原文件名
 	for _, ext := range singleExts {
 		t.Run(ext, func(t *testing.T) {
+			requireArchiveTools(t, ext)
 			dst := filepath.Join(abs, "uncompressed_single"+strings.ReplaceAll(ext, ".", "_"))
 			must.NoError(t, Compress(t.Context(), abs, src[:1], filepath.Join(abs, src[0]+ext)))
 			must.NoError(t, UnCompress(t.Context(), filepath.Join(abs, src[0]+ext), dst))
@@ -128,6 +160,7 @@ func TestCompressQuotesNames(t *testing.T) {
 
 	for _, ext := range archiveExts {
 		t.Run(ext, func(t *testing.T) {
+			requireArchiveTools(t, ext)
 			archive := filepath.Join(abs, "it's quoted"+ext)
 			must.NoError(t, Compress(t.Context(), abs, names, archive))
 			dst := filepath.Join(abs, "out "+strings.ReplaceAll(ext, ".", "_"))
@@ -148,6 +181,7 @@ func TestCompressOverwritesExistingArchive(t *testing.T) {
 
 	for _, ext := range []string{".zip", ".7z"} {
 		t.Run(ext, func(t *testing.T) {
+			requireArchiveTools(t, ext)
 			archive := filepath.Join(abs, "overwrite"+ext)
 			must.NoError(t, Compress(t.Context(), abs, []string{"old.txt"}, archive))
 			must.NoError(t, Compress(t.Context(), abs, []string{"new.txt"}, archive))
@@ -235,9 +269,15 @@ func TestChownChangesOwner(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "chown_test.txt")
 	must.NoError(t, Write(path, "test", 0644))
 
-	check.NoError(t, Chown(path, "root", "root"))
-	check.NoError(t, Chown(path, "0", "0"))
-	check.Error(t, Chown(path, "no-such-user-xyz", "root"))
+	// 改成当前用户自己不需要特权，名称和数字 id 两条解析路径都能走到
+	u, err := user.Current()
+	must.NoError(t, err)
+	g, err := user.LookupGroupId(u.Gid)
+	must.NoError(t, err)
+
+	check.NoError(t, Chown(path, u.Username, g.Name))
+	check.NoError(t, Chown(path, u.Uid, u.Gid))
+	check.Error(t, Chown(path, "no-such-user-xyz", g.Name))
 }
 
 func TestExistsReturnsTrueForExistingPath(t *testing.T) {
@@ -319,6 +359,7 @@ func TestMvRefusesAncestorTarget(t *testing.T) {
 }
 
 func TestCpCopiesFile(t *testing.T) {
+	requireGNU(t, "cp")
 	dir := t.TempDir()
 	src := filepath.Join(dir, "cp_src.txt")
 	dst := filepath.Join(dir, "cp_dst.txt")
@@ -330,6 +371,7 @@ func TestCpCopiesFile(t *testing.T) {
 }
 
 func TestCpMergesIntoExistingDir(t *testing.T) {
+	requireGNU(t, "cp")
 	dir := t.TempDir()
 	src, dst := filepath.Join(dir, "src", "app"), filepath.Join(dir, "dst", "app")
 	writeTree(t, src, map[string]string{"sub/f": "new", "g": "new"})
@@ -342,6 +384,7 @@ func TestCpMergesIntoExistingDir(t *testing.T) {
 }
 
 func TestCpReplacesSymlinkInsteadOfTarget(t *testing.T) {
+	requireGNU(t, "cp")
 	dir := t.TempDir()
 	target, link, src := filepath.Join(dir, "real.txt"), filepath.Join(dir, "link.txt"), filepath.Join(dir, "src.txt")
 	must.NoError(t, Write(target, "real", 0644))
@@ -357,6 +400,7 @@ func TestCpReplacesSymlinkInsteadOfTarget(t *testing.T) {
 }
 
 func TestSize(t *testing.T) {
+	requireGNU(t, "du")
 	dir := t.TempDir()
 	writeTree(t, dir, map[string]string{"a.txt": "12345", "sub/b.txt": "123"})
 

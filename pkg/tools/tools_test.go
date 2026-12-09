@@ -15,6 +15,18 @@ func checkIPv4(t *testing.T, ip string) {
 	check.True(t, addr.Is4(), check.Msgf("应为 IPv4，实际 %q", ip))
 }
 
+// checkIPv6 机器未必有 IPv6：有就应是合法的 IPv6 地址，没有就应报错并返回空
+func checkIPv6(t *testing.T, ip string, err error) {
+	t.Helper()
+	if err != nil {
+		check.Empty(t, ip)
+		return
+	}
+	addr, err := netip.ParseAddr(ip)
+	must.NoError(t, err, must.Msgf("非法地址 %q", ip))
+	check.True(t, addr.Is6() && !addr.Is4In6(), check.Msgf("应为 IPv6，实际 %q", ip))
+}
+
 func TestGetMonitoringInfo(t *testing.T) {
 	info := CurrentInfo(nil, nil)
 	must.NotNil(t, info.Host)
@@ -39,8 +51,7 @@ func TestGetPublicIPv4(t *testing.T) {
 
 func TestGetPublicIPv6(t *testing.T) {
 	ip, err := GetPublicIPv6()
-	check.Error(t, err)
-	check.Empty(t, ip)
+	checkIPv6(t, ip, err)
 }
 
 func TestTraceIP(t *testing.T) {
@@ -62,8 +73,7 @@ func TestGetLocalIPv4(t *testing.T) {
 
 func TestGetLocalIPv6(t *testing.T) {
 	ip, err := GetLocalIPv6()
-	check.Error(t, err)
-	check.Empty(t, ip)
+	checkIPv6(t, ip, err)
 }
 
 func TestFormatBytes(t *testing.T) {

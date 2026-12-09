@@ -3,9 +3,11 @@
 package tamper
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -78,6 +80,9 @@ func TestEBPFVerifierLoad(t *testing.T) {
 			}
 			msg := err.Error()
 			switch {
+			// 容器里的 root 没有 CAP_BPF；verifier 拒绝程序报的是 EACCES，不会落到这里
+			case errors.Is(err, syscall.EPERM):
+				t.Skipf("没有加载 eBPF 的权限: %v", err)
 			case strings.Contains(msg, "btf func bpf_lsm_"):
 				t.Skipf("内核未编译 BPF LSM: %v", err)
 			case strings.Contains(msg, "failed to attach"):

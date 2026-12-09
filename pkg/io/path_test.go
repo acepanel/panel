@@ -79,10 +79,11 @@ func TestChmodFollowsRootSymlink(t *testing.T) {
 	must.NoError(t, err)
 	check.Equal(t, info.Mode().Perm(), os.FileMode(0700))
 
-	check.NoError(t, ChmodR(t.Context(), link, 0600))
+	// 目录要留着执行位，否则非 root 进不去子项
+	check.NoError(t, ChmodR(t.Context(), link, 0750))
 	info, err = os.Stat(filepath.Join(target, "f.txt"))
 	must.NoError(t, err)
-	check.Equal(t, info.Mode().Perm(), os.FileMode(0600))
+	check.Equal(t, info.Mode().Perm(), os.FileMode(0750))
 }
 
 func TestChmodKeepsSpecialBits(t *testing.T) {
