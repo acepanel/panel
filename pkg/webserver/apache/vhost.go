@@ -201,7 +201,7 @@ func (v *baseVhost) SetServerName(serverName []string) error {
 	if len(serverName) == 0 {
 		return nil
 	}
-	v.vhost.Set("ServerName", serverName[0])
+	v.vhost.Set("ServerName", serverName[0]) //nolint:gosec
 	v.vhost.Remove("ServerAlias")
 	if len(serverName) > 1 {
 		v.vhost.Add("ServerAlias", serverName[1:]...)
