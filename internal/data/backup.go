@@ -215,28 +215,7 @@ func (r *backupRepo) createWebsite(ctx context.Context, name string, storage sto
 		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
 	}
 
-	// 压缩网站
-	name += r.backupExt()
-	if err = io.Compress(ctx, website.Path, nil, filepath.Join(tmpDir, name)); err != nil {
-		return err
-	}
-
-	// 上传备份文件到存储器
-	file, err := os.Open(filepath.Join(tmpDir, name))
-	if err != nil {
-		return err
-	}
-	defer func(file *os.File) { _ = file.Close() }(file)
-
-	if err = r.upload(ctx, storage, filepath.Join(string(biz.BackupTypeWebsite), name), file); err != nil {
-		return err
-	}
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup file: %s", name))
-	}
-
-	return nil
+	return r.compressUpload(ctx, storage, biz.BackupTypeWebsite, tmpDir, name, website.Path, nil)
 }
 
 // createPath 创建目录备份
@@ -259,28 +238,7 @@ func (r *backupRepo) createPath(ctx context.Context, name string, storage storag
 		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
 	}
 
-	// 压缩目录
-	name += r.backupExt()
-	if err = io.Compress(ctx, target, nil, filepath.Join(tmpDir, name)); err != nil {
-		return err
-	}
-
-	// 上传备份文件到存储器
-	file, err := os.Open(filepath.Join(tmpDir, name))
-	if err != nil {
-		return err
-	}
-	defer func(file *os.File) { _ = file.Close() }(file)
-
-	if err = r.upload(ctx, storage, filepath.Join(string(biz.BackupTypePath), name), file); err != nil {
-		return err
-	}
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup file: %s", name))
-	}
-
-	return nil
+	return r.compressUpload(ctx, storage, biz.BackupTypePath, tmpDir, name, target, nil)
 }
 
 // Delete 删除备份
@@ -557,6 +515,31 @@ func (r *backupRepo) tmpDir() (string, error) {
 func (r *backupRepo) backupExt() string {
 	format, _ := r.setting.Get(biz.SettingKeyBackupFormat, "tar.xz")
 	return "." + format
+}
+
+// compressUpload 把 dir 下的 files（为空时整个目录）压缩到 tmpDir，再上传到存储器里 typ 对应的目录
+func (r *backupRepo) compressUpload(ctx context.Context, client storage.Storage, typ biz.BackupType, tmpDir, name, dir string, files []string) error {
+	name += r.backupExt()
+	archive := filepath.Join(tmpDir, name)
+	if err := io.Compress(ctx, dir, files, archive); err != nil {
+		return err
+	}
+
+	file, err := os.Open(archive)
+	if err != nil {
+		return err
+	}
+	defer func(file *os.File) { _ = file.Close() }(file)
+
+	if err = r.upload(ctx, client, filepath.Join(string(typ), name), file); err != nil {
+		return err
+	}
+
+	if app.IsCli {
+		fmt.Println(r.t.Get("|-Backup file: %s", name))
+	}
+
+	return nil
 }
 
 // upload 上传备份文件到存储器

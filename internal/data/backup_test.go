@@ -16,6 +16,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 	mocks "github.com/acepanel/panel/v3/internal/mocks/biz"
 	"github.com/acepanel/panel/v3/pkg/io"
+	"github.com/acepanel/panel/v3/pkg/storage"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
@@ -56,6 +57,24 @@ func TestClearExpiredKeepsNewest(t *testing.T) {
 	// 备份名称为空时目录内所有备份一起计份
 	must.NoError(t, repo.ClearExpired(dir, "", 1))
 	check.DeepEqual(t, remaining(), []string{"site_20260101000001.tar.gz", "site_20260101000004.txt"})
+}
+
+// 归档名带全局设置的扩展名，上传到存储器里对应类型的目录
+func TestCreatePathUploadsArchive(t *testing.T) {
+	t.Setenv("TMPDIR", t.TempDir())
+	target := t.TempDir()
+	must.NoError(t, os.WriteFile(filepath.Join(target, "a.txt"), []byte("a"), 0644))
+	storeDir := t.TempDir()
+	client, err := storage.NewLocal(storeDir)
+	must.NoError(t, err)
+
+	repo := &backupRepo{t: gotext.NewLocale("", "en"), setting: &mocks.SettingRepo{
+		GetFunc: func(biz.SettingKey, ...string) (string, error) { return "tar.gz", nil },
+	}}
+	must.NoError(t, repo.createPath(t.Context(), "data_20260101000000", client, target))
+	entries, err := os.ReadDir(filepath.Join(storeDir, string(biz.BackupTypePath)))
+	must.NoError(t, err)
+	check.DeepEqual(t, lo.Map(entries, func(entry os.DirEntry, _ int) string { return entry.Name() }), []string{"data_20260101000000.tar.gz"})
 }
 
 // 当前目录下的相对路径要先转成绝对路径，解压只接受绝对路径

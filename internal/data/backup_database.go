@@ -70,28 +70,7 @@ func (r *backupRepo) createMySQL(ctx context.Context, name string, storage stora
 		return err
 	}
 
-	// 压缩备份文件
-	if err = io.Compress(ctx, tmpDir, []string{name}, filepath.Join(tmpDir, name+r.backupExt())); err != nil {
-		return err
-	}
-
-	// 上传备份文件到存储器
-	name += r.backupExt()
-	file, err := os.Open(filepath.Join(tmpDir, name))
-	if err != nil {
-		return err
-	}
-	defer func(file *os.File) { _ = file.Close() }(file)
-
-	if err = r.upload(ctx, storage, filepath.Join(string(biz.BackupTypeMySQL), name), file); err != nil {
-		return err
-	}
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup file: %s", name))
-	}
-
-	return nil
+	return r.compressUpload(ctx, storage, biz.BackupTypeMySQL, tmpDir, name, tmpDir, []string{name})
 }
 
 // restoreMySQL 恢复 MySQL 备份
@@ -167,28 +146,7 @@ func (r *backupRepo) createPostgres(ctx context.Context, name string, storage st
 		return err
 	}
 
-	// 压缩备份文件
-	if err = io.Compress(ctx, tmpDir, []string{name}, filepath.Join(tmpDir, name+r.backupExt())); err != nil {
-		return err
-	}
-
-	// 上传备份文件到存储器
-	name += r.backupExt()
-	file, err := os.Open(filepath.Join(tmpDir, name))
-	if err != nil {
-		return err
-	}
-	defer func(file *os.File) { _ = file.Close() }(file)
-
-	if err = r.upload(ctx, storage, filepath.Join(string(biz.BackupTypePostgres), name), file); err != nil {
-		return err
-	}
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup file: %s", name))
-	}
-
-	return nil
+	return r.compressUpload(ctx, storage, biz.BackupTypePostgres, tmpDir, name, tmpDir, []string{name})
 }
 
 // restorePostgres 恢复 PostgreSQL 备份
@@ -306,28 +264,7 @@ func (r *backupRepo) createClickHouse(ctx context.Context, name string, storage 
 		files = append(files, dataFile)
 	}
 
-	// 压缩备份文件
-	name += r.backupExt()
-	if err = io.Compress(ctx, tmpDir, files, filepath.Join(tmpDir, name)); err != nil {
-		return err
-	}
-
-	// 上传备份文件到存储器
-	file, err := os.Open(filepath.Join(tmpDir, name))
-	if err != nil {
-		return err
-	}
-	defer func(file *os.File) { _ = file.Close() }(file)
-
-	if err = r.upload(ctx, storage, filepath.Join(string(biz.BackupTypeClickHouse), name), file); err != nil {
-		return err
-	}
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup file: %s", name))
-	}
-
-	return nil
+	return r.compressUpload(ctx, storage, biz.BackupTypeClickHouse, tmpDir, name, tmpDir, files)
 }
 
 // clickHouseTables 列出库中对象名，onlyView 为 true 时仅返回视图，否则返回非视图数据表
@@ -467,28 +404,7 @@ func (r *backupRepo) createRedisLike(ctx context.Context, name string, storage s
 		return errors.New(r.t.Get("failed to export RDB snapshot"))
 	}
 
-	// 压缩备份文件
-	name += r.backupExt()
-	if err = io.Compress(ctx, tmpDir, []string{"dump.rdb"}, filepath.Join(tmpDir, name)); err != nil {
-		return err
-	}
-
-	// 上传备份文件到存储器
-	file, err := os.Open(filepath.Join(tmpDir, name))
-	if err != nil {
-		return err
-	}
-	defer func(file *os.File) { _ = file.Close() }(file)
-
-	if err = r.upload(ctx, storage, filepath.Join(kind, name), file); err != nil {
-		return err
-	}
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup file: %s", name))
-	}
-
-	return nil
+	return r.compressUpload(ctx, storage, biz.BackupType(kind), tmpDir, name, tmpDir, []string{"dump.rdb"})
 }
 
 // restoreRedisLike 恢复 Redis/Valkey 整实例备份
