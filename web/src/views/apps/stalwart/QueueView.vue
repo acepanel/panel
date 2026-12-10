@@ -17,8 +17,12 @@ const { confirmDelete } = useConfirm()
 
 const keyword = ref('')
 
-const { loading, data, page, pageSize, refresh, pagination } = usePagedTable((page, pageSize) =>
-  stalwart.queue(page, pageSize, keyword.value),
+const { loading, data, page, pageSize, refresh, pagination } = usePagedTable(
+  (page, pageSize) => stalwart.queue(page, pageSize, keyword.value),
+  {
+    watchingStates: [keyword],
+    debounce: [300],
+  },
 )
 
 const statusType = (status: string) => {
@@ -166,10 +170,8 @@ const handleDelete = async (id: string) => {
         class="md:!w-60"
         clearable
         :placeholder="$gettext('Search sender or recipient')"
-        @keyup.enter="refresh"
-        @clear="refresh"
       />
-      <n-button :loading="loading" :disabled="loading" @click="refresh">
+      <n-button :loading="loading" :disabled="loading" @click="() => refresh()">
         {{ $gettext('Refresh') }}
       </n-button>
     </n-flex>

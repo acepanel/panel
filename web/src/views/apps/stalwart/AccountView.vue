@@ -56,7 +56,8 @@ const domainOptions = computed(() =>
 const { loading, data, page, pageSize, refresh, pagination } = usePagedTable(
   (page, pageSize) => stalwart.accounts(page, pageSize, domainID.value ?? '', keyword.value),
   {
-    watchingStates: [domainID],
+    watchingStates: [domainID, keyword],
+    debounce: [0, 300],
   },
 )
 
@@ -249,8 +250,6 @@ onMounted(() => {
         class="md:!w-60"
         clearable
         :placeholder="$gettext('Search')"
-        @keyup.enter="refresh"
-        @clear="refresh"
       />
     </n-flex>
     <n-data-table
