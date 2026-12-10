@@ -34,9 +34,7 @@ type Database struct {
 }
 
 type DatabaseRepo interface {
-	ListServers(typ string) ([]*DatabaseServer, error)
 	DatabasesOf(ctx context.Context, server *DatabaseServer) ([]*Database, error)
-	Operator(ctx context.Context, server *DatabaseServer) (db.Operator, error)
 	Mongo(ctx context.Context, server *DatabaseServer) (*db.MongoDB, error)
 }
 
@@ -71,7 +69,7 @@ func (uc *DatabaseUsecase) List(
 	page, limit uint,
 	typ, keyword string,
 ) ([]*Database, int64, error) {
-	servers, err := uc.repo.ListServers(typ)
+	servers, err := uc.server.All(typ)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -115,7 +113,7 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 		return nil
 	}
 
-	operator, err := uc.repo.Operator(ctx, server)
+	operator, err := uc.server.Operator(ctx, server)
 	if err != nil {
 		return err
 	}
@@ -189,7 +187,7 @@ func (uc *DatabaseUsecase) Delete(ctx context.Context, serverID uint, name strin
 	case DatabaseTypeSQLite:
 		return errors.New(uc.t.Get("sqlite does not support dropping tables from here"))
 	default:
-		operator, opErr := uc.repo.Operator(ctx, server)
+		operator, opErr := uc.server.Operator(ctx, server)
 		if opErr != nil {
 			return opErr
 		}
@@ -212,7 +210,7 @@ func (uc *DatabaseUsecase) Comment(ctx context.Context, req *request.DatabaseCom
 
 	switch server.Type {
 	case DatabaseTypePostgresql:
-		operator, opErr := uc.repo.Operator(ctx, server)
+		operator, opErr := uc.server.Operator(ctx, server)
 		if opErr != nil {
 			return opErr
 		}

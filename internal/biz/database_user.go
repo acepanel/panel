@@ -10,7 +10,6 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/acepanel/panel/v3/internal/request"
-	"github.com/acepanel/panel/v3/pkg/db"
 )
 
 type DatabaseUserStatus string
@@ -53,7 +52,6 @@ type DatabaseUserRepo interface {
 	UpdateRemark(req *request.DatabaseUserUpdateRemark) error
 	DeleteByID(id uint) error
 	DeleteByServerNames(serverID uint, names []string) error
-	Operator(ctx context.Context, server *DatabaseServer) (db.Operator, error)
 }
 
 // DatabaseUserUsecase 数据库用户业务用例
@@ -98,7 +96,7 @@ func (uc *DatabaseUserUsecase) Create(ctx context.Context, req *request.Database
 		return err
 	}
 
-	operator, err := uc.repo.Operator(ctx, server)
+	operator, err := uc.server.Operator(ctx, server)
 	if err != nil {
 		return err
 	}
@@ -151,7 +149,7 @@ func (uc *DatabaseUserUsecase) Update(ctx context.Context, req *request.Database
 		return err
 	}
 
-	operator, err := uc.repo.Operator(ctx, server)
+	operator, err := uc.server.Operator(ctx, server)
 	if err != nil {
 		return err
 	}
@@ -223,7 +221,7 @@ func (uc *DatabaseUserUsecase) Delete(ctx context.Context, id uint) error {
 		return err
 	}
 
-	operator, err := uc.repo.Operator(ctx, server)
+	operator, err := uc.server.Operator(ctx, server)
 	if err != nil {
 		return err
 	}
@@ -250,7 +248,7 @@ func (uc *DatabaseUserUsecase) DeleteByNames(ctx context.Context, serverID uint,
 		return err
 	}
 
-	operator, err := uc.repo.Operator(ctx, server)
+	operator, err := uc.server.Operator(ctx, server)
 	if err != nil {
 		return err
 	}

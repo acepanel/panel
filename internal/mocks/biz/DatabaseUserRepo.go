@@ -10,7 +10,6 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
-	"github.com/acepanel/panel/v3/pkg/db"
 )
 
 // Ensure that DatabaseUserRepo does implement biz.DatabaseUserRepo.
@@ -40,9 +39,6 @@ var _ biz.DatabaseUserRepo = &DatabaseUserRepo{}
 //			},
 //			ListByNamesFunc: func(serverID uint, names []string) ([]*biz.DatabaseUser, error) {
 //				panic("mock out the ListByNames method")
-//			},
-//			OperatorFunc: func(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
-//				panic("mock out the Operator method")
 //			},
 //			SaveFunc: func(user *biz.DatabaseUser) error {
 //				panic("mock out the Save method")
@@ -77,9 +73,6 @@ type DatabaseUserRepo struct {
 
 	// ListByNamesFunc mocks the ListByNames method.
 	ListByNamesFunc func(serverID uint, names []string) ([]*biz.DatabaseUser, error)
-
-	// OperatorFunc mocks the Operator method.
-	OperatorFunc func(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error)
 
 	// SaveFunc mocks the Save method.
 	SaveFunc func(user *biz.DatabaseUser) error
@@ -134,13 +127,6 @@ type DatabaseUserRepo struct {
 			// Names is the names argument value.
 			Names []string
 		}
-		// Operator holds details about calls to the Operator method.
-		Operator []struct {
-			// Ctx is the ctx argument value.
-			Ctx context.Context
-			// Server is the server argument value.
-			Server *biz.DatabaseServer
-		}
 		// Save holds details about calls to the Save method.
 		Save []struct {
 			// User is the user argument value.
@@ -163,7 +149,6 @@ type DatabaseUserRepo struct {
 	lockGet                 sync.RWMutex
 	lockList                sync.RWMutex
 	lockListByNames         sync.RWMutex
-	lockOperator            sync.RWMutex
 	lockSave                sync.RWMutex
 	lockUpdateRemark        sync.RWMutex
 	lockUpsert              sync.RWMutex
@@ -382,42 +367,6 @@ func (mock *DatabaseUserRepo) ListByNamesCalls() []struct {
 	mock.lockListByNames.RLock()
 	calls = mock.calls.ListByNames
 	mock.lockListByNames.RUnlock()
-	return calls
-}
-
-// Operator calls OperatorFunc.
-func (mock *DatabaseUserRepo) Operator(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
-	if mock.OperatorFunc == nil {
-		panic("DatabaseUserRepo.OperatorFunc: method is nil but DatabaseUserRepo.Operator was just called")
-	}
-	callInfo := struct {
-		Ctx    context.Context
-		Server *biz.DatabaseServer
-	}{
-		Ctx:    ctx,
-		Server: server,
-	}
-	mock.lockOperator.Lock()
-	mock.calls.Operator = append(mock.calls.Operator, callInfo)
-	mock.lockOperator.Unlock()
-	return mock.OperatorFunc(ctx, server)
-}
-
-// OperatorCalls gets all the calls that were made to Operator.
-// Check the length with:
-//
-//	len(mockedDatabaseUserRepo.OperatorCalls())
-func (mock *DatabaseUserRepo) OperatorCalls() []struct {
-	Ctx    context.Context
-	Server *biz.DatabaseServer
-} {
-	var calls []struct {
-		Ctx    context.Context
-		Server *biz.DatabaseServer
-	}
-	mock.lockOperator.RLock()
-	calls = mock.calls.Operator
-	mock.lockOperator.RUnlock()
 	return calls
 }
 

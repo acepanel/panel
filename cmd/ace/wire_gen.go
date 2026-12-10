@@ -178,7 +178,7 @@ func initAce() (*app.Ace, func() error, error) {
 
 	wireValue69_0 := biz.NewDatabaseUserUsecase(wireValue1_0, wireValue4_0, wireValue111_0, wireValue112_0)
 
-	wireValue108_0 := data.NewDatabaseRepo(wireValue5_0)
+	wireValue108_0 := data.NewDatabaseRepo()
 
 	wireValue65_0 := biz.NewDatabaseUsecase(wireValue69_0, wireValue1_0, wireValue4_0, wireValue108_0, wireValue111_0)
 

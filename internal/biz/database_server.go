@@ -58,6 +58,8 @@ func (r *DatabaseServer) AfterFind(tx *gorm.DB) error {
 
 type DatabaseServerRepo interface {
 	List(ctx context.Context, page, limit uint, typ string) ([]*DatabaseServer, int64, error)
+	// All 只查库不探测连通性，typ 为空时返回全部
+	All(typ string) ([]*DatabaseServer, error)
 	Get(ctx context.Context, id uint) (*DatabaseServer, error)
 	Find(id uint) (*DatabaseServer, error)
 	FindByName(name string) (*DatabaseServer, error)

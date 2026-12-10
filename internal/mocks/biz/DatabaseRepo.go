@@ -25,14 +25,8 @@ var _ biz.DatabaseRepo = &DatabaseRepo{}
 //			DatabasesOfFunc: func(ctx context.Context, server *biz.DatabaseServer) ([]*biz.Database, error) {
 //				panic("mock out the DatabasesOf method")
 //			},
-//			ListServersFunc: func(typ string) ([]*biz.DatabaseServer, error) {
-//				panic("mock out the ListServers method")
-//			},
 //			MongoFunc: func(ctx context.Context, server *biz.DatabaseServer) (*db.MongoDB, error) {
 //				panic("mock out the Mongo method")
-//			},
-//			OperatorFunc: func(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
-//				panic("mock out the Operator method")
 //			},
 //		}
 //
@@ -44,14 +38,8 @@ type DatabaseRepo struct {
 	// DatabasesOfFunc mocks the DatabasesOf method.
 	DatabasesOfFunc func(ctx context.Context, server *biz.DatabaseServer) ([]*biz.Database, error)
 
-	// ListServersFunc mocks the ListServers method.
-	ListServersFunc func(typ string) ([]*biz.DatabaseServer, error)
-
 	// MongoFunc mocks the Mongo method.
 	MongoFunc func(ctx context.Context, server *biz.DatabaseServer) (*db.MongoDB, error)
-
-	// OperatorFunc mocks the Operator method.
-	OperatorFunc func(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error)
 
 	// calls tracks calls to the methods.
 	calls struct {
@@ -62,11 +50,6 @@ type DatabaseRepo struct {
 			// Server is the server argument value.
 			Server *biz.DatabaseServer
 		}
-		// ListServers holds details about calls to the ListServers method.
-		ListServers []struct {
-			// Typ is the typ argument value.
-			Typ string
-		}
 		// Mongo holds details about calls to the Mongo method.
 		Mongo []struct {
 			// Ctx is the ctx argument value.
@@ -74,18 +57,9 @@ type DatabaseRepo struct {
 			// Server is the server argument value.
 			Server *biz.DatabaseServer
 		}
-		// Operator holds details about calls to the Operator method.
-		Operator []struct {
-			// Ctx is the ctx argument value.
-			Ctx context.Context
-			// Server is the server argument value.
-			Server *biz.DatabaseServer
-		}
 	}
 	lockDatabasesOf sync.RWMutex
-	lockListServers sync.RWMutex
 	lockMongo       sync.RWMutex
-	lockOperator    sync.RWMutex
 }
 
 // DatabasesOf calls DatabasesOfFunc.
@@ -124,38 +98,6 @@ func (mock *DatabaseRepo) DatabasesOfCalls() []struct {
 	return calls
 }
 
-// ListServers calls ListServersFunc.
-func (mock *DatabaseRepo) ListServers(typ string) ([]*biz.DatabaseServer, error) {
-	if mock.ListServersFunc == nil {
-		panic("DatabaseRepo.ListServersFunc: method is nil but DatabaseRepo.ListServers was just called")
-	}
-	callInfo := struct {
-		Typ string
-	}{
-		Typ: typ,
-	}
-	mock.lockListServers.Lock()
-	mock.calls.ListServers = append(mock.calls.ListServers, callInfo)
-	mock.lockListServers.Unlock()
-	return mock.ListServersFunc(typ)
-}
-
-// ListServersCalls gets all the calls that were made to ListServers.
-// Check the length with:
-//
-//	len(mockedDatabaseRepo.ListServersCalls())
-func (mock *DatabaseRepo) ListServersCalls() []struct {
-	Typ string
-} {
-	var calls []struct {
-		Typ string
-	}
-	mock.lockListServers.RLock()
-	calls = mock.calls.ListServers
-	mock.lockListServers.RUnlock()
-	return calls
-}
-
 // Mongo calls MongoFunc.
 func (mock *DatabaseRepo) Mongo(ctx context.Context, server *biz.DatabaseServer) (*db.MongoDB, error) {
 	if mock.MongoFunc == nil {
@@ -189,41 +131,5 @@ func (mock *DatabaseRepo) MongoCalls() []struct {
 	mock.lockMongo.RLock()
 	calls = mock.calls.Mongo
 	mock.lockMongo.RUnlock()
-	return calls
-}
-
-// Operator calls OperatorFunc.
-func (mock *DatabaseRepo) Operator(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
-	if mock.OperatorFunc == nil {
-		panic("DatabaseRepo.OperatorFunc: method is nil but DatabaseRepo.Operator was just called")
-	}
-	callInfo := struct {
-		Ctx    context.Context
-		Server *biz.DatabaseServer
-	}{
-		Ctx:    ctx,
-		Server: server,
-	}
-	mock.lockOperator.Lock()
-	mock.calls.Operator = append(mock.calls.Operator, callInfo)
-	mock.lockOperator.Unlock()
-	return mock.OperatorFunc(ctx, server)
-}
-
-// OperatorCalls gets all the calls that were made to Operator.
-// Check the length with:
-//
-//	len(mockedDatabaseRepo.OperatorCalls())
-func (mock *DatabaseRepo) OperatorCalls() []struct {
-	Ctx    context.Context
-	Server *biz.DatabaseServer
-} {
-	var calls []struct {
-		Ctx    context.Context
-		Server *biz.DatabaseServer
-	}
-	mock.lockOperator.RLock()
-	calls = mock.calls.Operator
-	mock.lockOperator.RUnlock()
 	return calls
 }

@@ -5,33 +5,14 @@ import (
 	"fmt"
 	"slices"
 
-	"gorm.io/gorm"
-
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/pkg/db"
 )
 
-type databaseRepo struct {
-	db *gorm.DB
-}
+type databaseRepo struct{}
 
-func NewDatabaseRepo(db *gorm.DB) biz.DatabaseRepo {
-	return &databaseRepo{
-		db: db,
-	}
-}
-
-// ListServers 列出数据库服务器
-func (r *databaseRepo) ListServers(typ string) ([]*biz.DatabaseServer, error) {
-	var databaseServer []*biz.DatabaseServer
-	query := r.db.Model(&biz.DatabaseServer{}).Order("id desc")
-	if typ != "" {
-		query = query.Where("type = ?", typ)
-	}
-	if err := query.Find(&databaseServer).Error; err != nil {
-		return nil, err
-	}
-	return databaseServer, nil
+func NewDatabaseRepo() biz.DatabaseRepo {
+	return &databaseRepo{}
 }
 
 // DatabasesOf 列出单个服务器上的数据库
@@ -71,7 +52,7 @@ func (r *databaseRepo) DatabasesOf(ctx context.Context, server *biz.DatabaseServ
 		}
 		sqlite.Close()
 	default:
-		operator, err := r.Operator(ctx, server)
+		operator, err := newOperator(ctx, server)
 		if err != nil {
 			return nil, err
 		}
@@ -90,10 +71,6 @@ func (r *databaseRepo) DatabasesOf(ctx context.Context, server *biz.DatabaseServ
 		operator.Close()
 	}
 	return database, nil
-}
-
-func (r *databaseRepo) Operator(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
-	return newOperator(ctx, server)
 }
 
 // Mongo 构建 MongoDB 客户端

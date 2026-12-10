@@ -44,6 +44,16 @@ func (r *databaseServerRepo) List(
 	return databaseServer, total, err
 }
 
+func (r *databaseServerRepo) All(typ string) ([]*biz.DatabaseServer, error) {
+	servers := make([]*biz.DatabaseServer, 0)
+	query := r.db.Order("id desc")
+	if typ != "" {
+		query = query.Where("type = ?", typ)
+	}
+	err := query.Find(&servers).Error
+	return servers, err
+}
+
 func (r *databaseServerRepo) Get(ctx context.Context, id uint) (*biz.DatabaseServer, error) {
 	databaseServer, err := r.Find(id)
 	if err != nil {

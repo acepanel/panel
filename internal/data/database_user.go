@@ -8,7 +8,6 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
-	"github.com/acepanel/panel/v3/pkg/db"
 )
 
 type databaseUserRepo struct {
@@ -106,11 +105,6 @@ func (r *databaseUserRepo) DeleteByID(id uint) error {
 // DeleteByServerNames 按服务器与用户名删除用户记录
 func (r *databaseUserRepo) DeleteByServerNames(serverID uint, names []string) error {
 	return r.db.Where("server_id = ? AND username IN ?", serverID, names).Delete(&biz.DatabaseUser{}).Error
-}
-
-// Operator 获取数据库操作句柄
-func (r *databaseUserRepo) Operator(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
-	return newOperator(ctx, server)
 }
 
 func (r *databaseUserRepo) fillUser(ctx context.Context, user *biz.DatabaseUser) {

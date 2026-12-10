@@ -104,7 +104,6 @@ type AlertRepo interface {
 	CertExpiry() ([]*AlertMetric, error)
 	WebsiteExpiry() ([]*AlertMetric, error)
 	ProjectNames() ([]string, error)
-	DatabaseServers() ([]*DatabaseServer, error)
 	WebsiteHourStats() ([]*WebsiteHourStat, error)
 }
 

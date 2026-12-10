@@ -151,14 +151,6 @@ func (r *alertRepo) ProjectNames() ([]string, error) {
 	return names, err
 }
 
-// DatabaseServers 取数据库服务器列表
-// 不复用 DatabaseServerRepo.List：它会串行探测每台服务器，探测由调用方按需并发进行
-func (r *alertRepo) DatabaseServers() ([]*biz.DatabaseServer, error) {
-	servers := make([]*biz.DatabaseServer, 0)
-	err := r.db.Order("id desc").Find(&servers).Error
-	return servers, err
-}
-
 // WebsiteHourStats 取各网站当前自然小时的请求统计
 // 统计按自然小时聚合，整点归零，因此规则语义是「本小时累计」而非滚动一小时
 func (r *alertRepo) WebsiteHourStats() ([]*biz.WebsiteHourStat, error) {

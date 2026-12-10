@@ -304,7 +304,7 @@ func (uc *AlertUsecase) collect(ctx context.Context, rule *AlertRule, info types
 		})), nil
 
 	case AlertTypeDatabase:
-		servers, err := uc.repo.DatabaseServers()
+		servers, err := uc.database.All("")
 		if err != nil {
 			return nil, err
 		}

@@ -120,7 +120,7 @@ func initCli() (*app.Cli, func() error, error) {
 
 	wireValue35_0 := biz.NewDatabaseUserUsecase(wireValue1_0, wireValue4_0, wireValue77_0, wireValue78_0)
 
-	wireValue74_0 := data.NewDatabaseRepo(wireValue5_0)
+	wireValue74_0 := data.NewDatabaseRepo()
 
 	wireValue31_0 := biz.NewDatabaseUsecase(wireValue35_0, wireValue1_0, wireValue4_0, wireValue74_0, wireValue77_0)
 

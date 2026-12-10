@@ -39,9 +39,6 @@ var _ biz.AlertRepo = &AlertRepo{}
 //			CreateRuleFunc: func(rule *biz.AlertRule) error {
 //				panic("mock out the CreateRule method")
 //			},
-//			DatabaseServersFunc: func() ([]*biz.DatabaseServer, error) {
-//				panic("mock out the DatabaseServers method")
-//			},
 //			DeleteRuleFunc: func(id uint) error {
 //				panic("mock out the DeleteRule method")
 //			},
@@ -90,9 +87,6 @@ type AlertRepo struct {
 
 	// CreateRuleFunc mocks the CreateRule method.
 	CreateRuleFunc func(rule *biz.AlertRule) error
-
-	// DatabaseServersFunc mocks the DatabaseServers method.
-	DatabaseServersFunc func() ([]*biz.DatabaseServer, error)
 
 	// DeleteRuleFunc mocks the DeleteRule method.
 	DeleteRuleFunc func(id uint) error
@@ -144,9 +138,6 @@ type AlertRepo struct {
 			// Rule is the rule argument value.
 			Rule *biz.AlertRule
 		}
-		// DatabaseServers holds details about calls to the DatabaseServers method.
-		DatabaseServers []struct {
-		}
 		// DeleteRule holds details about calls to the DeleteRule method.
 		DeleteRule []struct {
 			// ID is the id argument value.
@@ -192,7 +183,6 @@ type AlertRepo struct {
 	lockClearAlerts       sync.RWMutex
 	lockClearAlertsBefore sync.RWMutex
 	lockCreateRule        sync.RWMutex
-	lockDatabaseServers   sync.RWMutex
 	lockDeleteRule        sync.RWMutex
 	lockGetRule           sync.RWMutex
 	lockListAlerts        sync.RWMutex
@@ -377,33 +367,6 @@ func (mock *AlertRepo) CreateRuleCalls() []struct {
 	mock.lockCreateRule.RLock()
 	calls = mock.calls.CreateRule
 	mock.lockCreateRule.RUnlock()
-	return calls
-}
-
-// DatabaseServers calls DatabaseServersFunc.
-func (mock *AlertRepo) DatabaseServers() ([]*biz.DatabaseServer, error) {
-	if mock.DatabaseServersFunc == nil {
-		panic("AlertRepo.DatabaseServersFunc: method is nil but AlertRepo.DatabaseServers was just called")
-	}
-	callInfo := struct {
-	}{}
-	mock.lockDatabaseServers.Lock()
-	mock.calls.DatabaseServers = append(mock.calls.DatabaseServers, callInfo)
-	mock.lockDatabaseServers.Unlock()
-	return mock.DatabaseServersFunc()
-}
-
-// DatabaseServersCalls gets all the calls that were made to DatabaseServers.
-// Check the length with:
-//
-//	len(mockedAlertRepo.DatabaseServersCalls())
-func (mock *AlertRepo) DatabaseServersCalls() []struct {
-} {
-	var calls []struct {
-	}
-	mock.lockDatabaseServers.RLock()
-	calls = mock.calls.DatabaseServers
-	mock.lockDatabaseServers.RUnlock()
 	return calls
 }
 

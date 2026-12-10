@@ -23,6 +23,9 @@ var _ biz.DatabaseServerRepo = &DatabaseServerRepo{}
 //
 //		// make and configure a mocked biz.DatabaseServerRepo
 //		mockedDatabaseServerRepo := &DatabaseServerRepo{
+//			AllFunc: func(typ string) ([]*biz.DatabaseServer, error) {
+//				panic("mock out the All method")
+//			},
 //			CheckServerFunc: func(ctx context.Context, server *biz.DatabaseServer) bool {
 //				panic("mock out the CheckServer method")
 //			},
@@ -72,6 +75,9 @@ var _ biz.DatabaseServerRepo = &DatabaseServerRepo{}
 //
 //	}
 type DatabaseServerRepo struct {
+	// AllFunc mocks the All method.
+	AllFunc func(typ string) ([]*biz.DatabaseServer, error)
+
 	// CheckServerFunc mocks the CheckServer method.
 	CheckServerFunc func(ctx context.Context, server *biz.DatabaseServer) bool
 
@@ -116,6 +122,11 @@ type DatabaseServerRepo struct {
 
 	// calls tracks calls to the methods.
 	calls struct {
+		// All holds details about calls to the All method.
+		All []struct {
+			// Typ is the typ argument value.
+			Typ string
+		}
 		// CheckServer holds details about calls to the CheckServer method.
 		CheckServer []struct {
 			// Ctx is the ctx argument value.
@@ -203,6 +214,7 @@ type DatabaseServerRepo struct {
 			Req *request.DatabaseServerUpdateRemark
 		}
 	}
+	lockAll            sync.RWMutex
 	lockCheckServer    sync.RWMutex
 	lockCreate         sync.RWMutex
 	lockCreateUser     sync.RWMutex
@@ -217,6 +229,38 @@ type DatabaseServerRepo struct {
 	lockUpdatePassword sync.RWMutex
 	lockUpdatePort     sync.RWMutex
 	lockUpdateRemark   sync.RWMutex
+}
+
+// All calls AllFunc.
+func (mock *DatabaseServerRepo) All(typ string) ([]*biz.DatabaseServer, error) {
+	if mock.AllFunc == nil {
+		panic("DatabaseServerRepo.AllFunc: method is nil but DatabaseServerRepo.All was just called")
+	}
+	callInfo := struct {
+		Typ string
+	}{
+		Typ: typ,
+	}
+	mock.lockAll.Lock()
+	mock.calls.All = append(mock.calls.All, callInfo)
+	mock.lockAll.Unlock()
+	return mock.AllFunc(typ)
+}
+
+// AllCalls gets all the calls that were made to All.
+// Check the length with:
+//
+//	len(mockedDatabaseServerRepo.AllCalls())
+func (mock *DatabaseServerRepo) AllCalls() []struct {
+	Typ string
+} {
+	var calls []struct {
+		Typ string
+	}
+	mock.lockAll.RLock()
+	calls = mock.calls.All
+	mock.lockAll.RUnlock()
+	return calls
 }
 
 // CheckServer calls CheckServerFunc.
