@@ -343,7 +343,10 @@ func (s *App) SessionList(w http.ResponseWriter, r *http.Request) {
 	}
 	defer postgres.Close()
 
-	rows, err := postgres.Query(r.Context(), `
+	sessions, err := common.QueryRows(r.Context(), postgres, func(item *Session) []any {
+		return []any{&item.PID, &item.Database, &item.User, &item.ClientAddr, &item.State,
+			&item.WaitEventType, &item.WaitEvent, &item.BlockedBy, &item.XactSeconds, &item.QuerySeconds, &item.Query}
+	}, `
 		SELECT a.pid, coalesce(a.datname,''), coalesce(a.usename,''), coalesce(a.client_addr::text,''),
 		       coalesce(a.state,''), coalesce(a.wait_event_type,''), coalesce(a.wait_event,''),
 		       coalesce(array_to_string(pg_blocking_pids(a.pid),','),''),
@@ -354,22 +357,6 @@ func (s *App) SessionList(w http.ResponseWriter, r *http.Request) {
 		WHERE a.pid != pg_backend_pid() AND a.backend_type = 'client backend'
 		ORDER BY a.backend_start`)
 	if err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	defer func() { _ = rows.Close() }()
-
-	sessions := make([]Session, 0)
-	for rows.Next() {
-		var item Session
-		if err = rows.Scan(&item.PID, &item.Database, &item.User, &item.ClientAddr, &item.State,
-			&item.WaitEventType, &item.WaitEvent, &item.BlockedBy, &item.XactSeconds, &item.QuerySeconds, &item.Query); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		sessions = append(sessions, item)
-	}
-	if err = rows.Err(); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -420,7 +407,9 @@ func (s *App) TopSQL(w http.ResponseWriter, r *http.Request) {
 	defer postgres.Close()
 
 	// 排序字段即列别名，queryid 让同值的行在翻页时顺序固定
-	rows, err := postgres.Query(r.Context(), fmt.Sprintf(`
+	items, err := common.QueryRows(r.Context(), postgres, func(item *TopSQLItem) []any {
+		return []any{&item.Database, &item.Calls, &item.TotalMs, &item.MeanMs, &item.Rows, &item.HitRate, &item.Query}
+	}, fmt.Sprintf(`
 		SELECT coalesce(d.datname,''), s.calls AS calls, round(s.total_exec_time)::bigint AS total_ms,
 		       round(s.mean_exec_time::numeric,2)::float8 AS mean_ms, s.rows AS rows,
 		       coalesce(round(100.0*s.shared_blks_hit/nullif(s.shared_blks_hit+s.shared_blks_read,0),1),0)::float8 AS hit_rate,
@@ -438,21 +427,6 @@ func (s *App) TopSQL(w http.ResponseWriter, r *http.Request) {
 			service.Success(w, TopSQL{Enabled: false, Items: []TopSQLItem{}})
 			return
 		}
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	defer func() { _ = rows.Close() }()
-
-	items := make([]TopSQLItem, 0)
-	for rows.Next() {
-		var item TopSQLItem
-		if err = rows.Scan(&item.Database, &item.Calls, &item.TotalMs, &item.MeanMs, &item.Rows, &item.HitRate, &item.Query); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		items = append(items, item)
-	}
-	if err = rows.Err(); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -538,23 +512,9 @@ func (s *App) DatabaseList(w http.ResponseWriter, r *http.Request) {
 	}
 	defer postgres.Close()
 
-	rows, err := postgres.Query(r.Context(), `SELECT datname FROM pg_database WHERE datallowconn ORDER BY datname`)
+	databases, err := common.QueryRows(r.Context(), postgres, func(name *string) []any { return []any{name} },
+		`SELECT datname FROM pg_database WHERE datallowconn ORDER BY datname`)
 	if err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	defer func() { _ = rows.Close() }()
-
-	databases := make([]string, 0)
-	for rows.Next() {
-		var name string
-		if err = rows.Scan(&name); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		databases = append(databases, name)
-	}
-	if err = rows.Err(); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -587,7 +547,10 @@ func (s *App) BloatList(w http.ResponseWriter, r *http.Request) {
 		"last_analyze": "coalesce(last_analyze,last_autoanalyze,'-infinity')",
 	}
 	// relid 让同值的行在翻页时顺序固定
-	rows, err := postgres.Query(r.Context(), fmt.Sprintf(`
+	items, err := common.QueryRows(r.Context(), postgres, func(item *BloatItem) []any {
+		return []any{&item.Schema, &item.Table, &item.Size, &item.SizeBytes, &item.LiveTuples, &item.DeadTuples,
+			&item.DeadRate, &item.LastVacuum, &item.LastAutovacuum, &item.LastAnalyze, &item.LastAutoanalyz}
+	}, fmt.Sprintf(`
 		SELECT schemaname, relname, pg_size_pretty(pg_total_relation_size(relid)),
 		       pg_total_relation_size(relid), n_live_tup, n_dead_tup,
 		       coalesce(round(100.0*n_dead_tup/nullif(n_live_tup+n_dead_tup,0),1),0)::float8,
@@ -597,22 +560,6 @@ func (s *App) BloatList(w http.ResponseWriter, r *http.Request) {
 		ORDER BY %s %s, relid LIMIT $1 OFFSET $2`, orderBy[cmp.Or(req.Sort, "dead_tuples")], cmp.Or(req.Order, "desc")),
 		req.Limit, (req.Page-1)*req.Limit)
 	if err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	defer func() { _ = rows.Close() }()
-
-	items := make([]BloatItem, 0)
-	for rows.Next() {
-		var item BloatItem
-		if err = rows.Scan(&item.Schema, &item.Table, &item.Size, &item.SizeBytes, &item.LiveTuples, &item.DeadTuples,
-			&item.DeadRate, &item.LastVacuum, &item.LastAutovacuum, &item.LastAnalyze, &item.LastAutoanalyz); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		items = append(items, item)
-	}
-	if err = rows.Err(); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -715,42 +662,15 @@ func (s *App) WalStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	slotRows, err := postgres.Query(r.Context(), `SELECT slot_name, slot_type, active, coalesce(pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)),'') FROM pg_replication_slots`)
-	if err != nil {
+	if wal.Slots, err = common.QueryRows(r.Context(), postgres, func(slot *ReplicationSlot) []any {
+		return []any{&slot.Name, &slot.Type, &slot.Active, &slot.RetainedWal}
+	}, `SELECT slot_name, slot_type, active, coalesce(pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)),'') FROM pg_replication_slots`); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	defer func() { _ = slotRows.Close() }()
-	wal.Slots = make([]ReplicationSlot, 0)
-	for slotRows.Next() {
-		var slot ReplicationSlot
-		if err = slotRows.Scan(&slot.Name, &slot.Type, &slot.Active, &slot.RetainedWal); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		wal.Slots = append(wal.Slots, slot)
-	}
-	if err = slotRows.Err(); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	replRows, err := postgres.Query(r.Context(), `SELECT coalesce(client_addr::text,''), coalesce(state,''), coalesce(sync_state,''), coalesce(pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)),'') FROM pg_stat_replication`)
-	if err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	defer func() { _ = replRows.Close() }()
-	wal.Replications = make([]Replication, 0)
-	for replRows.Next() {
-		var repl Replication
-		if err = replRows.Scan(&repl.ClientAddr, &repl.State, &repl.SyncState, &repl.Lag); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		wal.Replications = append(wal.Replications, repl)
-	}
-	if err = replRows.Err(); err != nil {
+	if wal.Replications, err = common.QueryRows(r.Context(), postgres, func(repl *Replication) []any {
+		return []any{&repl.ClientAddr, &repl.State, &repl.SyncState, &repl.Lag}
+	}, `SELECT coalesce(client_addr::text,''), coalesce(state,''), coalesce(sync_state,''), coalesce(pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)),'') FROM pg_stat_replication`); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}

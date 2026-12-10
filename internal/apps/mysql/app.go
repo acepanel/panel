@@ -237,26 +237,13 @@ func (s *App) ProcessList(w http.ResponseWriter, r *http.Request) {
 	}
 	defer mysql.Close()
 
-	rows, err := mysql.Query(r.Context(), `
+	processes, err := common.QueryRows(r.Context(), mysql, func(p *Process) []any {
+		return []any{&p.ID, &p.User, &p.Host, &p.DB, &p.Command, &p.Time, &p.State, &p.Info}
+	}, `
 		SELECT ID, coalesce(USER,''), coalesce(HOST,''), coalesce(DB,''), coalesce(COMMAND,''),
 		       TIME, coalesce(STATE,''), coalesce(INFO,'')
 		FROM information_schema.PROCESSLIST WHERE ID != CONNECTION_ID() ORDER BY TIME DESC`)
 	if err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	defer func() { _ = rows.Close() }()
-
-	processes := make([]Process, 0)
-	for rows.Next() {
-		var item Process
-		if err = rows.Scan(&item.ID, &item.User, &item.Host, &item.DB, &item.Command, &item.Time, &item.State, &item.Info); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		processes = append(processes, item)
-	}
-	if err = rows.Err(); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -304,26 +291,13 @@ func (s *App) TransactionList(w http.ResponseWriter, r *http.Request) {
 	}
 	defer mysql.Close()
 
-	rows, err := mysql.Query(r.Context(), `
+	transactions, err := common.QueryRows(r.Context(), mysql, func(trx *Transaction) []any {
+		return []any{&trx.ID, &trx.ThreadID, &trx.State, &trx.Query, &trx.Seconds, &trx.RowsLocked, &trx.RowsModified}
+	}, `
 		SELECT trx_id, trx_mysql_thread_id, coalesce(trx_state,''), coalesce(trx_query,''),
 		       timestampdiff(SECOND, trx_started, now()), trx_rows_locked, trx_rows_modified
 		FROM information_schema.INNODB_TRX ORDER BY trx_started`)
 	if err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	defer func() { _ = rows.Close() }()
-
-	result := Transactions{Transactions: make([]Transaction, 0), LockWaits: make([]LockWait, 0)}
-	for rows.Next() {
-		var item Transaction
-		if err = rows.Scan(&item.ID, &item.ThreadID, &item.State, &item.Query, &item.Seconds, &item.RowsLocked, &item.RowsModified); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		result.Transactions = append(result.Transactions, item)
-	}
-	if err = rows.Err(); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -341,24 +315,16 @@ func (s *App) TransactionList(w http.ResponseWriter, r *http.Request) {
 		JOIN information_schema.INNODB_TRX r ON r.trx_id = w.requesting_trx_id
 		JOIN information_schema.INNODB_TRX b ON b.trx_id = w.blocking_trx_id`
 	}
-	if lockRows, lockErr := mysql.Query(r.Context(), lockSQL); lockErr == nil {
-		defer func() { _ = lockRows.Close() }()
-		for lockRows.Next() {
-			var item LockWait
-			if err = lockRows.Scan(&item.WaitingThreadID, &item.WaitingQuery, &item.BlockingThreadID, &item.BlockingQuery); err != nil {
-				break
-			}
-			result.LockWaits = append(result.LockWaits, item)
-		}
-		if lockRows.Err() != nil {
-			// 锁等待表结构不兼容，丢弃不完整结果
-			result.LockWaits = nil
-		}
+	waits, err := common.QueryRows(r.Context(), mysql, func(l *LockWait) []any {
+		return []any{&l.WaitingThreadID, &l.WaitingQuery, &l.BlockingThreadID, &l.BlockingQuery}
+	}, lockSQL)
+	if err != nil {
+		waits = make([]LockWait, 0)
 	}
 
 	s.log.Info(s.t.Get("mysql transaction list viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", s.slug))
 
-	service.Success(w, result)
+	service.Success(w, Transactions{Transactions: transactions, LockWaits: waits})
 }
 
 // TopSQL 获取 SQL 性能统计
@@ -394,7 +360,9 @@ func (s *App) TopSQL(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 排序字段即列别名，DIGEST 让同值的行在翻页时顺序固定
-	rows, err := mysql.Query(r.Context(), fmt.Sprintf(`
+	items, err := common.QueryRows(r.Context(), mysql, func(item *TopSQLItem) []any {
+		return []any{&item.Database, &item.Calls, &item.TotalMs, &item.MeanMs, &item.RowsSent, &item.RowsExamined, &item.Query}
+	}, fmt.Sprintf(`
 		SELECT coalesce(SCHEMA_NAME,''), COUNT_STAR AS calls, SUM_TIMER_WAIT DIV 1000000000 AS total_ms,
 		       round(AVG_TIMER_WAIT/1e9,2) AS mean_ms, SUM_ROWS_SENT AS rows_sent,
 		       SUM_ROWS_EXAMINED AS rows_examined, coalesce(DIGEST_TEXT,'')
@@ -403,21 +371,6 @@ func (s *App) TopSQL(w http.ResponseWriter, r *http.Request) {
 		ORDER BY %s %s, DIGEST LIMIT ? OFFSET ?`, cmp.Or(req.Sort, "total_ms"), cmp.Or(req.Order, "desc")),
 		req.Limit, (req.Page-1)*req.Limit)
 	if err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	defer func() { _ = rows.Close() }()
-
-	items := make([]TopSQLItem, 0)
-	for rows.Next() {
-		var item TopSQLItem
-		if err = rows.Scan(&item.Database, &item.Calls, &item.TotalMs, &item.MeanMs, &item.RowsSent, &item.RowsExamined, &item.Query); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		items = append(items, item)
-	}
-	if err = rows.Err(); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -497,26 +450,11 @@ func (s *App) DatabaseList(w http.ResponseWriter, r *http.Request) {
 	}
 	defer mysql.Close()
 
-	rows, err := mysql.Query(r.Context(), `
+	databases, err := common.QueryRows(r.Context(), mysql, func(name *string) []any { return []any{name} }, `
 		SELECT SCHEMA_NAME FROM information_schema.SCHEMATA
 		WHERE SCHEMA_NAME NOT IN ('mysql','information_schema','performance_schema','sys')
 		ORDER BY SCHEMA_NAME`)
 	if err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	defer func() { _ = rows.Close() }()
-
-	databases := make([]string, 0)
-	for rows.Next() {
-		var name string
-		if err = rows.Scan(&name); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		databases = append(databases, name)
-	}
-	if err = rows.Err(); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
