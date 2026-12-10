@@ -81,6 +81,6 @@ watch(
     :before-close="handleBeforeClose"
     :close-on-overlay="false"
   >
-    <FileEditorView ref="editorRef" :initial-path="initialPath" :active="!minimized" />
+    <FileEditorView :initial-path="initialPath" :active="!minimized" />
   </DraggableWindow>
 </template>

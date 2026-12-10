@@ -109,11 +109,6 @@ watch(
 onUnmounted(() => {
   closeTerminal()
 })
-
-defineExpose({
-  initTerminal,
-  closeTerminal,
-})
 </script>
 
 <template>

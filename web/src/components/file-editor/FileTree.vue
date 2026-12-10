@@ -619,10 +619,6 @@ watch(
 onMounted(() => {
   initTree()
 })
-
-defineExpose({
-  refresh: handleRefresh,
-})
 </script>
 
 <template>

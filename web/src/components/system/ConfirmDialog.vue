@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { PopoverPlacement } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
 import { isThenable } from '@/utils'
@@ -7,14 +6,7 @@ import { isThenable } from '@/utils'
 interface Props {
   type?: 'normal' | 'danger' | 'delete'
   countdown?: number
-  title?: string
   content?: string
-  positiveText?: string
-  negativeText?: string
-  placement?: PopoverPlacement
-  trigger?: 'click' | 'hover' | 'manual'
-  showIcon?: boolean
-  width?: number | string
   // 声明成属性而不是事件，才能拿到处理函数返回的 Promise
   onConfirm?: () => unknown
 }
@@ -22,20 +14,9 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   type: 'normal',
   countdown: undefined,
-  title: undefined,
   content: '',
-  positiveText: undefined,
-  negativeText: undefined,
-  placement: 'top',
-  trigger: 'click',
-  showIcon: false,
-  width: 280,
   onConfirm: undefined,
 })
-
-const emit = defineEmits<{
-  (e: 'cancel'): void
-}>()
 
 const { $gettext } = useGettext()
 
@@ -54,12 +35,9 @@ const positiveButtonType = computed(() => {
 })
 
 const computedPositiveText = computed(() => {
-  const base =
-    props.positiveText ?? (props.type === 'delete' ? $gettext('Delete') : $gettext('Confirm'))
+  const base = props.type === 'delete' ? $gettext('Delete') : $gettext('Confirm')
   return remain.value > 0 ? `${base} (${remain.value}s)` : base
 })
-
-const computedNegativeText = computed(() => props.negativeText ?? $gettext('Cancel'))
 
 const stop = () => {
   if (timer) {
@@ -105,28 +83,20 @@ const onPositive = () => {
   })
 }
 
-const onNegative = () => {
-  emit('cancel')
-}
-
 onUnmounted(stop)
 </script>
 
 <template>
   <n-popconfirm
-    :show-icon="showIcon"
-    :placement="placement"
-    :trigger="trigger"
+    :show-icon="false"
     :positive-button-props="{ type: positiveButtonType, disabled: isDisabled }"
     :positive-text="computedPositiveText"
-    :negative-text="computedNegativeText"
+    :negative-text="$gettext('Cancel')"
     @update:show="onUpdateShow"
     @positive-click="onPositive"
-    @negative-click="onNegative"
   >
     <template #default>
-      <div :style="{ maxWidth: typeof width === 'number' ? `${width}px` : width }">
-        <p v-if="title" class="text-text-primary font-medium mb-1">{{ title }}</p>
+      <div class="max-w-[280px]">
         <p class="text-sm text-text-secondary">
           <slot>{{ content }}</slot>
         </p>

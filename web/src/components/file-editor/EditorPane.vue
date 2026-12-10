@@ -15,10 +15,6 @@ const { confirmUnsaved } = useEditorOps()
 const themeStore = useThemeStore()
 const themeVars = useThemeVars()
 
-const props = defineProps<{
-  readOnly?: boolean
-}>()
-
 const containerRef = ref<HTMLDivElement>()
 const editorRef = shallowRef<Monaco.editor.IStandaloneCodeEditor>()
 const monacoRef = shallowRef<typeof Monaco>()
@@ -137,7 +133,6 @@ async function initEditor() {
 
   editorRef.value = monaco.editor.create(containerRef.value, {
     theme: getEditorTheme(editorStore.activeTab?.language ?? '', themeStore.darkMode),
-    readOnly: props.readOnly,
     automaticLayout: true,
     ...toMonacoOptions(editorStore.settings),
   })
@@ -402,10 +397,8 @@ onBeforeUnmount(() => {
   currentPath = null
 })
 
-// 暴露方法
 defineExpose({
   getEditor: () => editorRef.value,
-  focus: () => editorRef.value?.focus(),
 })
 </script>
 

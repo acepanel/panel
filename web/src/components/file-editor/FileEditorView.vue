@@ -15,7 +15,6 @@ const formLayout = useFormLayout(140)
 
 const props = defineProps<{
   initialPath?: string
-  readOnly?: boolean
   // 为 false 时（如窗口最小化）禁用全局快捷键
   active?: boolean
 }>()
@@ -35,7 +34,6 @@ const rootPath = ref(props.initialPath || editorStore.rootPath || '/')
 
 // 编辑器面板引用
 const editorPaneRef = ref<InstanceType<typeof EditorPane>>()
-const fileTreeRef = ref<InstanceType<typeof FileTree>>()
 const toolbarRef = ref<InstanceType<typeof EditorToolbar>>()
 
 // 设置弹窗
@@ -104,12 +102,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown)
 })
-
-// 暴露方法
-defineExpose({
-  refresh: () => fileTreeRef.value?.refresh(),
-  focus: () => editorPaneRef.value?.focus(),
-})
 </script>
 
 <template>
@@ -137,13 +129,13 @@ defineExpose({
           @update:collapsed="siderCollapsed = $event"
           class="file-tree-sider"
         >
-          <FileTree ref="fileTreeRef" v-model:root-path="rootPath" />
+          <FileTree v-model:root-path="rootPath" />
         </n-layout-sider>
 
         <!-- 右侧编辑器区域（包含编辑器和状态栏） -->
         <n-layout class="h-full overflow-hidden">
           <div class="flex flex-col h-full min-w-0 overflow-hidden">
-            <EditorPane ref="editorPaneRef" :read-only="readOnly" />
+            <EditorPane ref="editorPaneRef" />
             <EditorStatusBar />
           </div>
         </n-layout>

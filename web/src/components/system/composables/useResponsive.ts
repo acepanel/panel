@@ -25,8 +25,5 @@ export function useResponsive() {
     return 'wide'
   })
 
-  const isTablet = computed(() => breakpoint.value === 'tablet')
-  const isDesktop = computed(() => breakpoint.value === 'desktop' || breakpoint.value === 'wide')
-
-  return { width, breakpoint, isMobile, isTablet, isDesktop }
+  return { breakpoint, isMobile }
 }

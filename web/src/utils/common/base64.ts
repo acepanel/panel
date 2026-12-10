@@ -6,12 +6,3 @@ export function decodeBase64(base64: string): string {
   }
   return new TextDecoder('utf-8').decode(bytes)
 }
-
-export function encodeBase64(str: string): string {
-  const bytes = new TextEncoder().encode(str)
-  let binary = ''
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i] ?? 0)
-  }
-  return btoa(binary)
-}

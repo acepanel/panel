@@ -307,7 +307,6 @@ onBeforeUnmount(() => {
       <div
         v-if="show"
         v-show="!minimized"
-        ref="windowRef"
         class="draggable-window"
         :class="{ maximized: locked, dragging: isDragging, resizing: isResizing }"
         :style="windowStyle"
