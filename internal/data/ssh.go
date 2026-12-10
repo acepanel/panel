@@ -118,6 +118,7 @@ func (r *sshRepo) Update(req *request.SSHUpdate) error {
 	if err = r.db.Model(ssh).Where("id = ?", req.ID).Select("*").Omit("CreatedAt").Updates(ssh).Error; err != nil {
 		return err
 	}
+	r.dropConn(req.ID)
 
 	return nil
 }
@@ -126,6 +127,7 @@ func (r *sshRepo) Delete(id uint) error {
 	if err := r.db.Delete(&biz.SSH{}, id).Error; err != nil {
 		return err
 	}
+	r.dropConn(id)
 
 	return nil
 }
@@ -325,9 +327,7 @@ func (r *sshRepo) getSftp(hostID uint) (*sftp.Client, error) {
 
 	for id, conn := range r.conns {
 		if id != hostID && time.Since(conn.lastUsed) > 10*time.Minute {
-			_ = conn.sftp.Close()
-			_ = conn.ssh.Close()
-			delete(r.conns, id)
+			r.closeConn(id)
 		}
 	}
 
@@ -336,9 +336,7 @@ func (r *sshRepo) getSftp(hostID uint) (*sftp.Client, error) {
 			conn.lastUsed = time.Now()
 			return conn.sftp, nil
 		}
-		_ = conn.sftp.Close()
-		_ = conn.ssh.Close()
-		delete(r.conns, hostID)
+		r.closeConn(hostID)
 	}
 
 	sshClient, sftpClient, err := r.dial(hostID)
@@ -348,6 +346,23 @@ func (r *sshRepo) getSftp(hostID uint) (*sftp.Client, error) {
 	r.conns[hostID] = &sftpConn{ssh: sshClient, sftp: sftpClient, lastUsed: time.Now()}
 
 	return sftpClient, nil
+}
+
+// dropConn 关闭主机的缓存连接,主机信息变更或删除后不能再复用
+func (r *sshRepo) dropConn(hostID uint) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.closeConn(hostID)
+}
+
+// closeConn 关闭并移除缓存连接,调用方需持有 r.mu
+func (r *sshRepo) closeConn(hostID uint) {
+	if conn, ok := r.conns[hostID]; ok {
+		// 先断 SSH 传输,否则 sftp.Close 会一直等失联的对端关闭通道
+		_ = conn.ssh.Close()
+		_ = conn.sftp.Close()
+		delete(r.conns, hostID)
+	}
 }
 
 // dial 与主机建立 SSH 和 SFTP 连接
