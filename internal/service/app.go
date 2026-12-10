@@ -14,6 +14,7 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
+	"github.com/acepanel/panel/v3/pkg/api"
 	"github.com/acepanel/panel/v3/pkg/apploader"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
@@ -56,7 +57,6 @@ func (s *AppService) List(w http.ResponseWriter, r *http.Request) {
 	query := strings.ToLower(r.URL.Query().Get("query"))
 	onlyInstalled := r.URL.Query().Get("installed") == "true"
 
-	all := s.appRepo.All()
 	installedApps, err := s.appRepo.Installed()
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -66,49 +66,46 @@ func (s *AppService) List(w http.ResponseWriter, r *http.Request) {
 		return p.Slug
 	})
 
-	statusMap := s.collectStatuses(r.Context(), installedApps)
+	matched := lo.Filter(s.appRepo.All(), func(item *api.App, _ int) bool {
+		if _, installed := installedAppMap[item.Slug]; onlyInstalled && !installed {
+			return false
+		}
+		if category != "" && !strings.Contains(strings.Join(item.Categories, ","), category) {
+			return false
+		}
+		return query == "" ||
+			strings.Contains(strings.ToLower(item.Name), query) ||
+			strings.Contains(strings.ToLower(item.Description), query)
+	})
+	paged, total := Paginate(r, matched)
 
-	var apps []types.AppDetail
-	for _, item := range all {
-		installed, installedChannel, installedVersion, updateExist, show, status := false, "", "", false, false, ""
+	// 每个应用的状态都要起 systemctl，只探测当前页里已安装的
+	statusMap := s.collectStatuses(r.Context(), lo.FilterMap(paged, func(item *api.App, _ int) (*biz.App, bool) {
+		inst, ok := installedAppMap[item.Slug]
+		return inst, ok
+	}))
+
+	apps := lo.Map(paged, func(item *api.App, _ int) types.AppDetail {
+		app := types.AppDetail{
+			Name:            item.Name,
+			Description:     item.Description,
+			Categories:      item.Categories,
+			Slug:            item.Slug,
+			CustomSupported: biz.CustomCompileApp(item.Slug),
+		}
 		if inst, ok := installedAppMap[item.Slug]; ok {
-			installed = true
-			installedChannel = inst.Channel
-			installedVersion = inst.Version
-			show = inst.Show
-			status = statusMap[item.Slug]
+			app.Installed = true
+			app.InstalledChannel = inst.Channel
+			app.InstalledVersion = inst.Version
+			app.Show = inst.Show
+			app.Status = statusMap[item.Slug]
 			// 直接用已加载的目录与安装记录比对，避免每个应用都重新查库并反序列化整个应用目录
 			for _, channel := range item.Channels {
 				if channel.Slug == inst.Channel && channel.Version != inst.Version {
-					updateExist = true
+					app.UpdateExist = true
 					break
 				}
 			}
-		}
-		if onlyInstalled && !installed {
-			continue
-		}
-		if category != "" && !strings.Contains(strings.Join(item.Categories, ","), category) {
-			continue
-		}
-		if query != "" &&
-			!strings.Contains(strings.ToLower(item.Name), query) &&
-			!strings.Contains(strings.ToLower(item.Description), query) {
-			continue
-		}
-
-		app := types.AppDetail{
-			Name:             item.Name,
-			Description:      item.Description,
-			Categories:       item.Categories,
-			Slug:             item.Slug,
-			Installed:        installed,
-			InstalledChannel: installedChannel,
-			InstalledVersion: installedVersion,
-			UpdateExist:      updateExist,
-			Show:             show,
-			Status:           status,
-			CustomSupported:  biz.CustomCompileApp(item.Slug),
 		}
 
 		for _, c := range item.Channels {
@@ -127,16 +124,14 @@ func (s *AppService) List(w http.ResponseWriter, r *http.Request) {
 			})
 		}
 
-		apps = append(apps, app)
-	}
-
-	paged, total := Paginate(r, apps)
+		return app
+	})
 
 	s.log.Info(s.t.Get("app list viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("category", category), slog.String("query", query), slog.Bool("installed", onlyInstalled), slog.Uint64("page", cast.ToUint64(r.URL.Query().Get("page"))))
 
 	Success(w, chix.M{
 		"total": total,
-		"items": paged,
+		"items": apps,
 	})
 }
 
