@@ -70,6 +70,6 @@ export const useThemeStore = defineStore('theme', {
     },
   },
   persist: {
-    pick: ['isMobile', 'darkMode', 'sider', 'header', 'tab', 'locale', 'name'],
+    pick: ['darkMode', 'sider.collapsed', 'locale', 'name'],
   },
 })

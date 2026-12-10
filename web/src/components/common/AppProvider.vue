@@ -14,7 +14,7 @@ watch(
   { immediate: true },
 )
 
-// 阈值与 uno 的 md 断点对齐；immediate 让首次渲染前就判定，不沿用持久化的旧值
+// 阈值与 uno 的 md 断点对齐；immediate 让首次渲染前就判定，手机上不会先按桌面布局渲染
 const windowWidth = useWindowWidth()
 watch(windowWidth, (width) => themeStore.setIsMobile(width < naiveBreakpoints.m), {
   immediate: true,

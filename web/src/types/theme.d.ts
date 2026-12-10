@@ -9,8 +9,6 @@ interface Sider {
 
 /** 头部样式 */
 interface Header {
-  /** 是否显示 */
-  visible: boolean
   /** 头部高度 */
   height: number
 }
@@ -19,8 +17,6 @@ interface Header {
 interface Tab {
   /** 是否显示 */
   visible: boolean
-  /** 头部高度 */
-  height: number
 }
 
 declare namespace Theme {
