@@ -99,6 +99,108 @@ func TestWebsiteStatAggregate(t *testing.T) {
 	must.Len(t, hourly, 0)
 }
 
+func TestWebsiteStatDetailRanks(t *testing.T) {
+	repo := newWebsiteStatRepoForTest(t)
+
+	// 2026-02-20 在查询范围之外
+	must.NoError(t, repo.UpsertSpiders([]*biz.WebsiteStatSpider{
+		{Site: "a", Date: "2026-02-18", Spider: "Googlebot", Requests: 1},
+		{Site: "a", Date: "2026-02-19", Spider: "Googlebot", Requests: 2},
+		{Site: "b", Date: "2026-02-18", Spider: "Bingbot", Requests: 5},
+		{Site: "a", Date: "2026-02-20", Spider: "Bingbot", Requests: 100},
+	}))
+	must.NoError(t, repo.UpsertSpiders([]*biz.WebsiteStatSpider{{Site: "a", Date: "2026-02-18", Spider: "Googlebot", Requests: 1}}))
+	spiders, err := repo.TopSpiders("2026-02-18", "2026-02-19", nil)
+	must.NoError(t, err)
+	must.DeepEqual(t, spiders, []*biz.WebsiteStatSpiderRank{{Spider: "Bingbot", Requests: 5}, {Spider: "Googlebot", Requests: 4}})
+	spiders, err = repo.TopSpiders("2026-02-18", "2026-02-19", []string{"a"})
+	must.NoError(t, err)
+	must.DeepEqual(t, spiders, []*biz.WebsiteStatSpiderRank{{Spider: "Googlebot", Requests: 4}})
+
+	must.NoError(t, repo.UpsertClients([]*biz.WebsiteStatClient{
+		{Site: "a", Date: "2026-02-18", Browser: "Chrome", OS: "Linux", Requests: 1},
+		{Site: "b", Date: "2026-02-19", Browser: "Chrome", OS: "Linux", Requests: 2},
+		{Site: "b", Date: "2026-02-19", Browser: "Safari", OS: "macOS", Requests: 7},
+		{Site: "a", Date: "2026-02-20", Browser: "Chrome", OS: "Linux", Requests: 100},
+	}))
+	must.NoError(t, repo.UpsertClients([]*biz.WebsiteStatClient{{Site: "a", Date: "2026-02-18", Browser: "Chrome", OS: "Linux", Requests: 1}}))
+	clients, err := repo.TopClients("2026-02-18", "2026-02-19", nil)
+	must.NoError(t, err)
+	must.DeepEqual(t, clients, []*biz.WebsiteStatClientRank{{Browser: "Safari", OS: "macOS", Requests: 7}, {Browser: "Chrome", OS: "Linux", Requests: 4}})
+	clients, err = repo.TopClients("2026-02-18", "2026-02-19", []string{"a"})
+	must.NoError(t, err)
+	must.DeepEqual(t, clients, []*biz.WebsiteStatClientRank{{Browser: "Chrome", OS: "Linux", Requests: 2}})
+
+	must.NoError(t, repo.UpsertIPs([]*biz.WebsiteStatIP{
+		{Site: "a", Date: "2026-02-18", IP: "1.1.1.1", Country: "X", Region: "R0", City: "C0", ISP: "I0", Requests: 1, Bandwidth: 10},
+		{Site: "b", Date: "2026-02-19", IP: "2.2.2.2", Country: "Y", Region: "R2", City: "C2", ISP: "I2", Requests: 10, Bandwidth: 1},
+		{Site: "a", Date: "2026-02-20", IP: "3.3.3.3", Country: "Y", Region: "R2", City: "C2", ISP: "I2", Requests: 100, Bandwidth: 100},
+	}))
+	// 同键再写一次：计数累加，归属地取新值
+	must.NoError(t, repo.UpsertIPs([]*biz.WebsiteStatIP{{Site: "a", Date: "2026-02-18", IP: "1.1.1.1", Country: "Y", Region: "R1", City: "C1", ISP: "I1", Requests: 2, Bandwidth: 20}}))
+	ip1 := &biz.WebsiteStatIPRank{IP: "1.1.1.1", Country: "Y", Region: "R1", City: "C1", ISP: "I1", Requests: 3, Bandwidth: 30}
+	ip2 := &biz.WebsiteStatIPRank{IP: "2.2.2.2", Country: "Y", Region: "R2", City: "C2", ISP: "I2", Requests: 10, Bandwidth: 1}
+	ips, total, err := repo.TopIPs("2026-02-18", "2026-02-19", nil, 1, 1)
+	must.NoError(t, err)
+	must.Equal(t, total, uint(2))
+	must.DeepEqual(t, ips, []*biz.WebsiteStatIPRank{ip2})
+	ips, total, err = repo.TopIPs("2026-02-18", "2026-02-19", nil, 2, 1)
+	must.NoError(t, err)
+	must.Equal(t, total, uint(2))
+	must.DeepEqual(t, ips, []*biz.WebsiteStatIPRank{ip1})
+	ips, total, err = repo.TopIPs("2026-02-18", "2026-02-19", []string{"a"}, 1, 10)
+	must.NoError(t, err)
+	must.Equal(t, total, uint(1))
+	must.DeepEqual(t, ips, []*biz.WebsiteStatIPRank{ip1})
+
+	geos, err := repo.TopGeos("2026-02-18", "2026-02-19", nil, "country", "", 0)
+	must.NoError(t, err)
+	must.DeepEqual(t, geos, []*biz.WebsiteStatGeoRank{{Country: "Y", Requests: 13, Bandwidth: 31}})
+	geos, err = repo.TopGeos("2026-02-18", "2026-02-19", nil, "region", "Y", 1)
+	must.NoError(t, err)
+	must.DeepEqual(t, geos, []*biz.WebsiteStatGeoRank{{Region: "R2", Requests: 10, Bandwidth: 1}})
+	geos, err = repo.TopGeos("2026-02-18", "2026-02-19", []string{"a"}, "isp", "", 0)
+	must.NoError(t, err)
+	must.DeepEqual(t, geos, []*biz.WebsiteStatGeoRank{{Country: "I1", Requests: 3, Bandwidth: 30}})
+
+	must.NoError(t, repo.UpsertURIs([]*biz.WebsiteStatURI{
+		{Site: "a", Date: "2026-02-18", URI: "/a", Requests: 1, Bandwidth: 2, Errors: 3, RequestTimeSum: 400, RequestTimeCount: 4},
+		{Site: "b", Date: "2026-02-19", URI: "/b", Requests: 5, Bandwidth: 6, Errors: 7, RequestTimeSum: 50, RequestTimeCount: 5},
+		{Site: "b", Date: "2026-02-19", URI: "/c", Requests: 9},
+		{Site: "a", Date: "2026-02-20", URI: "/d", Requests: 100, RequestTimeSum: 100000, RequestTimeCount: 1},
+	}))
+	must.NoError(t, repo.UpsertURIs([]*biz.WebsiteStatURI{{Site: "a", Date: "2026-02-18", URI: "/a", Requests: 1, Bandwidth: 2, Errors: 3, RequestTimeSum: 400, RequestTimeCount: 4}}))
+	uriA := &biz.WebsiteStatURIRank{URI: "/a", Requests: 2, Bandwidth: 4, Errors: 6, RequestTimeSum: 800, RequestTimeCount: 8}
+	uriB := &biz.WebsiteStatURIRank{URI: "/b", Requests: 5, Bandwidth: 6, Errors: 7, RequestTimeSum: 50, RequestTimeCount: 5}
+	uriC := &biz.WebsiteStatURIRank{URI: "/c", Requests: 9}
+	uris, total, err := repo.TopURIs("2026-02-18", "2026-02-19", nil, 1, 2)
+	must.NoError(t, err)
+	must.Equal(t, total, uint(3))
+	must.DeepEqual(t, uris, []*biz.WebsiteStatURIRank{uriC, uriB})
+	uris, total, err = repo.TopURIs("2026-02-18", "2026-02-19", nil, 2, 2)
+	must.NoError(t, err)
+	must.Equal(t, total, uint(3))
+	must.DeepEqual(t, uris, []*biz.WebsiteStatURIRank{uriA})
+	uris, total, err = repo.TopURIs("2026-02-18", "2026-02-19", []string{"a"}, 1, 10)
+	must.NoError(t, err)
+	must.Equal(t, total, uint(1))
+	must.DeepEqual(t, uris, []*biz.WebsiteStatURIRank{uriA})
+
+	// 没有耗时样本的 /c 不参与慢请求排名
+	uris, total, err = repo.TopSlowURIs("2026-02-18", "2026-02-19", nil, 0, 1, 10)
+	must.NoError(t, err)
+	must.Equal(t, total, uint(2))
+	must.DeepEqual(t, uris, []*biz.WebsiteStatURIRank{uriA, uriB})
+	uris, total, err = repo.TopSlowURIs("2026-02-18", "2026-02-19", nil, 50, 1, 10)
+	must.NoError(t, err)
+	must.Equal(t, total, uint(1))
+	must.DeepEqual(t, uris, []*biz.WebsiteStatURIRank{uriA})
+	uris, total, err = repo.TopSlowURIs("2026-02-18", "2026-02-19", []string{"b"}, 0, 1, 10)
+	must.NoError(t, err)
+	must.Equal(t, total, uint(1))
+	must.DeepEqual(t, uris, []*biz.WebsiteStatURIRank{uriB})
+}
+
 func TestWebsiteStatDelete(t *testing.T) {
 	repo := newWebsiteStatRepoForTest(t)
 	models := []any{&biz.WebsiteStat{}, &biz.WebsiteErrorLog{}, &biz.WebsiteStatSpider{}, &biz.WebsiteStatClient{}, &biz.WebsiteStatIP{}, &biz.WebsiteStatURI{}}
