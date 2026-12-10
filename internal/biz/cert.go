@@ -258,22 +258,14 @@ func (uc *CertUsecase) RenewWithProgressCallback(
 	}
 
 	report(uc.t.Get("renewing certificate, domains: %s", strings.Join(cert.Domains, ", ")))
-	ssl, err := uc.obtain(ctx, client, cert)
-	reissued := err != nil
-	if reissued {
-		// 续签失败，尝试重签，重签独立计时，避免续签耗时过长导致重签必定超时
-		report(uc.t.Get("renewal failed, attempting re-issuance"))
-		if ssl, err = uc.obtain(ctx, client, cert); err != nil {
-			return nil, err
-		}
-	}
-	if err = uc.store(ctx, cert, ssl, report); err != nil {
+	ssl, err := uc.issue(ctx, client, cert, report)
+	if err != nil {
 		return nil, err
 	}
 
-	uc.log.Info(uc.t.Get("cert renewed"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(cert.ID)), slog.Any("domains", cert.Domains), slog.Bool("reissued", reissued), slog.Any("website_ids", cert.WebsiteIDs()))
+	uc.log.Info(uc.t.Get("cert renewed"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(cert.ID)), slog.Any("domains", cert.Domains), slog.Any("website_ids", cert.WebsiteIDs()))
 
-	return &ssl, nil
+	return ssl, nil
 }
 
 func (uc *CertUsecase) RefreshRenewalInfo(ctx context.Context, id uint) (mholtacme.RenewalInfo, error) {
@@ -462,7 +454,13 @@ func (uc *CertUsecase) issue(
 	if err != nil {
 		return nil, err
 	}
-	if err = uc.store(ctx, cert, ssl, report); err != nil {
+
+	report(uc.t.Get("obtaining and saving certificate"))
+	cert.RenewalInfo = *ssl.RenewalInfo
+	cert.CertURL = ssl.URL
+	cert.Cert = string(ssl.ChainPEM)
+	cert.Key = string(ssl.PrivateKey)
+	if err = uc.afterIssue(ctx, cert, report); err != nil {
 		return nil, err
 	}
 
@@ -475,16 +473,6 @@ func (uc *CertUsecase) obtain(ctx context.Context, client *acme.Client, cert *Ce
 	defer cancel()
 
 	return client.ObtainCertificate(obtainCtx, cert.Domains, acme.KeyType(cert.Type))
-}
-
-func (uc *CertUsecase) store(ctx context.Context, cert *Cert, ssl acme.Certificate, report func(string)) error {
-	report(uc.t.Get("obtaining and saving certificate"))
-	cert.RenewalInfo = *ssl.RenewalInfo
-	cert.CertURL = ssl.URL
-	cert.Cert = string(ssl.ChainPEM)
-	cert.Key = string(ssl.PrivateKey)
-
-	return uc.afterIssue(ctx, cert, report)
 }
 
 // afterIssue 保存新证书并分发到各处
