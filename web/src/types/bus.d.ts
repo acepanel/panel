@@ -15,7 +15,6 @@ type BusEvents = {
   'firewall:refresh': undefined
   'project:refresh': undefined
   'ssh:refresh': undefined
-  'task:refresh-cron': undefined
   'user:refresh': undefined
   'website:refresh': undefined
 }

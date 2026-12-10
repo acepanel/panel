@@ -7,7 +7,6 @@ import file from '@/api/panel/file'
 import CronPreview from '@/components/common/CronPreview.vue'
 import AppButton from '@/components/system/AppButton.vue'
 import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
-import { useBus } from '@/components/system/composables/useBus'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import { decodeBase64, formatDateTime } from '@/utils'
@@ -25,24 +24,14 @@ const handleClearLog = async () => {
   logModalRef.value?.clear()
   window.$message.success($gettext('Cleared successfully'))
 }
-const shellEditModal = ref(false)
-const visualEditModal = ref(false)
 const runModal = ref(false)
 const runCommand = ref('')
 const runTaskName = ref('')
 
-// shell 类型编辑
-const shellEditTask = ref({
-  id: 0,
-  name: '',
-  type: 'shell',
-  flock: false,
-  time: '',
-  script: '',
-})
-
-// backup/cutoff 类型编辑数据
-const visualEditData = ref<any>(null)
+const formModal = ref(false)
+// 弹窗挂载时就会加载下拉选项，首次打开前不挂载
+const formMounted = ref(false)
+const editData = ref<any>(null)
 const selectedRowKeys = ref<any[]>([])
 
 const columns: any = [
@@ -198,71 +187,68 @@ const handleRun = async (row: any) => {
   runModal.value = true
 }
 
-const handleEdit = async (row: any) => {
-  if (
-    row.type === 'backup' ||
-    row.type === 'cutoff' ||
-    row.type === 'url' ||
-    row.type === 'synctime'
-  ) {
-    // 可视化编辑
-    const data = await cron.get(row.id)
-    visualEditData.value = data
-    visualEditModal.value = true
-  } else {
-    // shell 脚本编辑
-    const data = await cron.get(row.id)
-    const fileData = await file.content(data.shell)
-    shellEditTask.value.id = row.id
-    shellEditTask.value.name = row.name
-    shellEditTask.value.type = row.type
-    shellEditTask.value.flock = data.config?.flock ?? false
-    shellEditTask.value.time = row.time
-    shellEditTask.value.script = decodeBase64(fileData.content)
-    shellEditModal.value = true
+// data 为 null 时是创建
+const openForm = async (data: any) => {
+  // 编辑请求返回前可能已打开创建弹窗，此时换掉 editData 不会重填表单
+  if (formModal.value) return
+  editData.value = data
+  if (!formMounted.value) {
+    formMounted.value = true
+    // 挂载后再打开，首次打开才有入场动画
+    await nextTick()
   }
+  formModal.value = true
+}
+
+const handleEdit = async (row: any) => {
+  const data = await cron.get(row.id)
+  if (data.type === 'shell') {
+    data.script = decodeBase64((await file.content(data.shell)).content)
+  }
+  await openForm(data)
 }
 
 const handleDelete = async (id: number) => {
   await cron.delete(id)
+  refresh()
   window.$message.success($gettext('Deleted successfully'))
-  window.$bus.emit('task:refresh-cron')
 }
 
 const bulkDelete = useBulkDelete(selectedRowKeys, (id: number) => cron.delete(id), refresh)
-
-defineExpose({ selectedRowKeys, bulkDelete })
-
-const saveShellEdit = async () => {
-  await cron.update(shellEditTask.value.id, {
-    name: shellEditTask.value.name,
-    type: shellEditTask.value.type,
-    flock: shellEditTask.value.flock,
-    time: shellEditTask.value.time,
-    script: shellEditTask.value.script,
-  })
-  shellEditModal.value = false
-  window.$message.success($gettext('Modified successfully'))
-  window.$bus.emit('task:refresh-cron')
-}
-
-useBus('task:refresh-cron', refresh)
 </script>
 
 <template>
-  <n-data-table
-    v-model:checked-row-keys="selectedRowKeys"
-    v-model:page="page"
-    v-model:pageSize="pageSize"
-    striped
-    remote
-    :scroll-x="1600"
-    :loading="loading"
-    :columns="columns"
-    :data="data"
-    :row-key="(row: any) => row.id"
-    :pagination="pagination"
-  />
+  <n-flex vertical>
+    <n-flex>
+      <n-button type="primary" @click="openForm(null)">
+        {{ $gettext('Create Task') }}
+      </n-button>
+      <ConfirmDialog
+        type="delete"
+        :content="$gettext('Are you sure you want to delete the selected tasks?')"
+        @confirm="bulkDelete"
+      >
+        <template #trigger>
+          <app-button type="error" :disabled="selectedRowKeys.length === 0" ghost>
+            {{ $gettext('Delete') }}
+          </app-button>
+        </template>
+      </ConfirmDialog>
+    </n-flex>
+    <n-data-table
+      v-model:checked-row-keys="selectedRowKeys"
+      v-model:page="page"
+      v-model:pageSize="pageSize"
+      striped
+      remote
+      :scroll-x="1600"
+      :loading="loading"
+      :columns="columns"
+      :data="data"
+      :row-key="(row: any) => row.id"
+      :pagination="pagination"
+    />
+  </n-flex>
   <realtime-log-modal
     ref="logModalRef"
     v-model:show="logModal"
@@ -270,32 +256,12 @@ useBus('task:refresh-cron', refresh)
     clearable
     @clear="handleClearLog"
   />
-  <!-- Shell 脚本编辑模态框 -->
-  <app-modal v-model:show="shellEditModal" :title="$gettext('Edit Task')">
-    <n-form>
-      <n-form-item :label="$gettext('Task Name')">
-        <n-input v-model:value="shellEditTask.name" :placeholder="$gettext('Task Name')" />
-      </n-form-item>
-      <n-form-item :label="$gettext('Task Schedule')">
-        <cron-selector v-model:value="shellEditTask.time"></cron-selector>
-      </n-form-item>
-      <n-form-item :label="$gettext('Process Lock')">
-        <n-switch v-model:value="shellEditTask.flock" />
-        <n-text class="ml-2" depth="3">
-          {{
-            $gettext(
-              'Prevent duplicate execution: skip this run if the previous one is still running',
-            )
-          }}
-        </n-text>
-      </n-form-item>
-    </n-form>
-    <common-editor v-model:value="shellEditTask.script" lang="shell" height="40vh" />
-    <app-button class="mt-2" type="info" block @click="saveShellEdit">
-      {{ $gettext('Save') }}
-    </app-button>
-  </app-modal>
-  <create-modal v-model:show="visualEditModal" mode="edit" :edit-data="visualEditData" />
+  <create-modal
+    v-if="formMounted"
+    v-model:show="formModal"
+    :edit-data="editData"
+    @saved="refresh"
+  />
   <pty-terminal-modal
     v-model:show="runModal"
     :title="$gettext('Run Task - %{ name }', { name: runTaskName })"

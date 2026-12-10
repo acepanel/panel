@@ -10,11 +10,12 @@ const { $gettext } = useGettext()
 const show = defineModel<boolean>('show', { type: Boolean, required: true })
 
 const props = defineProps<{
-  mode: 'create' | 'edit'
   editData?: any
 }>()
 
 const emit = defineEmits(['saved'])
+
+const isEdit = computed(() => !!props.editData)
 
 const defaultModel = () => ({
   id: 0,
@@ -77,13 +78,12 @@ const handleSubmit = async () => {
   }
   formModel.value.headers = headersMap
   const data = { ...formModel.value }
-  await (props.mode === 'create' ? cron.create(data) : cron.update(data.id, data))
+  await (isEdit.value ? cron.update(data.id, data) : cron.create(data))
   show.value = false
   window.$message.success(
-    props.mode === 'create' ? $gettext('Created successfully') : $gettext('Modified successfully'),
+    isEdit.value ? $gettext('Modified successfully') : $gettext('Created successfully'),
   )
   emit('saved')
-  window.$bus.emit('task:refresh-cron')
 }
 
 const generateTaskName = () => {
@@ -128,7 +128,7 @@ watch(
     formModel.value.method,
   ],
   () => {
-    if (props.mode === 'create') {
+    if (!isEdit.value) {
       generateTaskName()
     }
   },
@@ -177,7 +177,7 @@ const loadContainers = () => {
 // 显示时初始化数据
 watch(show, (val) => {
   if (val) {
-    if (props.mode === 'edit' && props.editData) {
+    if (props.editData) {
       const config = props.editData.config || {}
       skipClearTargets.value = true
       formModel.value = {
@@ -191,7 +191,7 @@ watch(show, (val) => {
         sub_type: config.type || '',
         flock: config.flock ?? false,
         storage: config.storage || 0,
-        script: '',
+        script: props.editData.script ?? '',
         url: config.url || '',
         method: config.method || 'GET',
         headers: config.headers || {},
@@ -251,10 +251,10 @@ onMounted(() => {
 <template>
   <app-modal
     v-model:show="show"
-    :title="mode === 'create' ? $gettext('Create Scheduled Task') : $gettext('Edit Scheduled Task')"
+    :title="isEdit ? $gettext('Edit Scheduled Task') : $gettext('Create Scheduled Task')"
   >
     <n-form>
-      <n-form-item v-if="mode === 'create'" :label="$gettext('Task Type')">
+      <n-form-item v-if="!isEdit" :label="$gettext('Task Type')">
         <n-select
           v-model:value="formModel.type"
           :options="[
@@ -504,7 +504,7 @@ onMounted(() => {
       </n-form-item>
     </n-form>
     <app-button type="info" @click="handleSubmit" mt-10 block>
-      {{ mode === 'create' ? $gettext('Submit') : $gettext('Save') }}
+      {{ isEdit ? $gettext('Save') : $gettext('Submit') }}
     </app-button>
   </app-modal>
   <!-- 目录选择器 -->
