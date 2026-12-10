@@ -179,17 +179,7 @@ func (r *Postgres) PrivilegesRevoke(ctx context.Context, user, database string, 
 }
 
 func (r *Postgres) Users(ctx context.Context) ([]User, error) {
-	query := `
-        SELECT rolname,
-               rolsuper,
-               rolcreaterole,
-               rolcreatedb,
-               rolreplication,
-               rolbypassrls
-        FROM pg_roles
-        WHERE rolcanlogin = true;
-    `
-	rows, err := r.Query(ctx, query)
+	rows, err := r.Query(ctx, "SELECT rolname FROM pg_roles WHERE rolcanlogin")
 	if err != nil {
 		return nil, err
 	}
@@ -198,38 +188,13 @@ func (r *Postgres) Users(ctx context.Context) ([]User, error) {
 	var users []User
 	for rows.Next() {
 		var user User
-		var super, canCreateRole, canCreateDb, replication, bypassRls bool
-		if err = rows.Scan(&user.User, &super, &canCreateRole, &canCreateDb, &replication, &bypassRls); err != nil {
+		if err = rows.Scan(&user.User); err != nil {
 			return nil, err
 		}
-
-		for _, perm := range []struct {
-			name    string
-			enabled bool
-		}{
-			{"Super", super},
-			{"CreateRole", canCreateRole},
-			{"CreateDB", canCreateDb},
-			{"Replication", replication},
-			{"BypassRLS", bypassRls},
-		} {
-			if perm.enabled {
-				user.Grants = append(user.Grants, perm.name)
-			}
-		}
-
-		if len(user.Grants) == 0 {
-			user.Grants = append(user.Grants, "None")
-		}
-
 		users = append(users, user)
 	}
 
-	if err = rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return users, nil
+	return users, rows.Err()
 }
 
 func (r *Postgres) Databases(ctx context.Context) ([]Database, error) {

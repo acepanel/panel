@@ -174,20 +174,11 @@ func (r *MySQL) Users(ctx context.Context) ([]User, error) {
 
 	var users []User
 	for rows.Next() {
-		var user, host string
-		if err := rows.Scan(&user, &host); err != nil {
-			continue
+		var user User
+		if err = rows.Scan(&user.User, &user.Host); err != nil {
+			return nil, err
 		}
-		grants, err := r.userGrants(ctx, user, host)
-		if err != nil {
-			continue
-		}
-
-		users = append(users, User{
-			User:   user,
-			Host:   host,
-			Grants: grants,
-		})
+		users = append(users, user)
 	}
 
 	return users, rows.Err()
@@ -195,10 +186,9 @@ func (r *MySQL) Users(ctx context.Context) ([]User, error) {
 
 func (r *MySQL) Databases(ctx context.Context) ([]Database, error) {
 	query := `
-        SELECT 
+        SELECT
             SCHEMA_NAME,
-            DEFAULT_CHARACTER_SET_NAME,
-            DEFAULT_COLLATION_NAME
+            DEFAULT_CHARACTER_SET_NAME
         FROM INFORMATION_SCHEMA.SCHEMATA
         WHERE SCHEMA_NAME NOT IN ('information_schema', 'performance_schema', 'mysql', 'sys')
     `
@@ -212,7 +202,7 @@ func (r *MySQL) Databases(ctx context.Context) ([]Database, error) {
 	var databases []Database
 	for rows.Next() {
 		var db Database
-		if err = rows.Scan(&db.Name, &db.CharSet, &db.Collation); err != nil {
+		if err = rows.Scan(&db.Name, &db.CharSet); err != nil {
 			return nil, err
 		}
 		databases = append(databases, db)
@@ -223,24 +213,6 @@ func (r *MySQL) Databases(ctx context.Context) ([]Database, error) {
 	}
 
 	return databases, nil
-}
-
-func (r *MySQL) userGrants(ctx context.Context, user, host string) ([]string, error) {
-	rows, err := r.Query(ctx, fmt.Sprintf("SHOW GRANTS FOR '%s'@'%s'", user, host))
-	if err != nil {
-		return nil, err
-	}
-	defer func(rows *sql.Rows) { _ = rows.Close() }(rows)
-
-	var grants []string
-	for rows.Next() {
-		var grant string
-		if err := rows.Scan(&grant); err != nil {
-			continue
-		}
-		grants = append(grants, grant)
-	}
-	return grants, rows.Err()
 }
 
 func (r *MySQL) flushPrivileges(ctx context.Context) {

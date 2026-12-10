@@ -17,19 +17,6 @@ type MongoDB struct {
 	address  string // host:port
 }
 
-// MongoDatabase MongoDB 数据库信息
-type MongoDatabase struct {
-	Name       string `json:"name"`
-	SizeOnDisk int64  `json:"size_on_disk"`
-}
-
-// MongoUser MongoDB 用户信息
-type MongoUser struct {
-	User  string   `json:"user"`
-	DB    string   `json:"db"`
-	Roles []string `json:"roles"`
-}
-
 // NewMongoDB 创建 MongoDB 连接
 func NewMongoDB(ctx context.Context, username, password, address string) (*MongoDB, error) {
 	m := &MongoDB{
@@ -65,94 +52,30 @@ func (r *MongoDB) DatabaseDrop(ctx context.Context, name string) error {
 }
 
 // Databases 获取数据库列表
-func (r *MongoDB) Databases(ctx context.Context) ([]MongoDatabase, error) {
-	raw, err := r.mongosh(ctx, `JSON.stringify(db.adminCommand({listDatabases:1,nameOnly:false}))`)
+func (r *MongoDB) Databases(ctx context.Context) ([]Database, error) {
+	raw, err := r.mongosh(ctx, `JSON.stringify(db.adminCommand({listDatabases:1,nameOnly:true}))`)
 	if err != nil {
 		return nil, err
 	}
 
 	var result struct {
 		Databases []struct {
-			Name       string `json:"name"`
-			SizeOnDisk any    `json:"sizeOnDisk"`
+			Name string `json:"name"`
 		} `json:"databases"`
 	}
 	if err = json.Unmarshal([]byte(raw), &result); err != nil {
 		return nil, fmt.Errorf("failed to parse databases: %w", err)
 	}
 
-	var databases []MongoDatabase
+	var databases []Database
 	for _, db := range result.Databases {
 		if db.Name == "admin" || db.Name == "config" || db.Name == "local" {
 			continue
 		}
-		databases = append(databases, MongoDatabase{
-			Name:       db.Name,
-			SizeOnDisk: r.longToInt64(db.SizeOnDisk),
-		})
+		databases = append(databases, Database{Name: db.Name})
 	}
 
 	return databases, nil
-}
-
-// UserCreate 创建用户
-func (r *MongoDB) UserCreate(ctx context.Context, user, password, database string) error {
-	_, err := r.mongosh(
-		ctx,
-		`db.getSiblingDB(%s).createUser({user:%s,pwd:%s,roles:[{role:'readWrite',db:%s}]})`,
-		database,
-		user,
-		password,
-		database,
-	)
-	return err
-}
-
-// UserDrop 删除用户
-func (r *MongoDB) UserDrop(ctx context.Context, user, database string) error {
-	_, err := r.mongosh(ctx, `db.getSiblingDB(%s).dropUser(%s)`, database, user)
-	return err
-}
-
-// UserPassword 修改用户密码
-func (r *MongoDB) UserPassword(ctx context.Context, user, password string) error {
-	_, err := r.mongosh(ctx, `db.getSiblingDB('admin').changeUserPassword(%s,%s)`, user, password)
-	return err
-}
-
-// Users 获取用户列表
-func (r *MongoDB) Users(ctx context.Context) ([]MongoUser, error) {
-	raw, err := r.mongosh(ctx, `JSON.stringify(db.getSiblingDB('admin').system.users.find({},{user:1,db:1,roles:1}).toArray())`)
-	if err != nil {
-		return nil, err
-	}
-
-	var result []struct {
-		User  string `json:"user"`
-		DB    string `json:"db"`
-		Roles []struct {
-			Role string `json:"role"`
-			DB   string `json:"db"`
-		} `json:"roles"`
-	}
-	if err = json.Unmarshal([]byte(raw), &result); err != nil {
-		return nil, fmt.Errorf("failed to parse users: %w", err)
-	}
-
-	var users []MongoUser
-	for _, u := range result {
-		var roles []string
-		for _, role := range u.Roles {
-			roles = append(roles, fmt.Sprintf("%s@%s", role.Role, role.DB))
-		}
-		users = append(users, MongoUser{
-			User:  u.User,
-			DB:    u.DB,
-			Roles: roles,
-		})
-	}
-
-	return users, nil
 }
 
 // mongosh 执行 mongosh 命令，ctx 取消时终止进程；args 填进 format 的 %s
@@ -190,19 +113,4 @@ func (r *MongoDB) script(format string, args ...string) (string, error) {
 	}
 
 	return fmt.Sprintf(format, literals...), nil
-}
-
-// longToInt64 将 MongoDB Long 对象 {"high":0,"low":8192,"unsigned":false} 转换为 int64
-func (r *MongoDB) longToInt64(v any) int64 {
-	switch val := v.(type) {
-	case float64:
-		return int64(val)
-	case map[string]any:
-		high, _ := val["high"].(float64)
-		low, _ := val["low"].(float64)
-		// low 是有符号 32 位，最高位为 1 时是负数，要按无符号拼回去
-		return int64(high)<<32 | int64(low)&0xFFFFFFFF
-	default:
-		return 0
-	}
 }
