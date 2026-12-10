@@ -138,8 +138,8 @@ func TestSSHCachedConnDroppedOnUpdateAndDelete(t *testing.T) {
 	must.Len(t, files, 1)
 	check.Equal(t, files[0].Name, "a.txt")
 
-	update := request.SSHUpdate{ID: id, Name: "host", Host: "127.0.0.1", Port: portB, AuthMethod: "password", User: "root", Password: "secret"}
-	must.NoError(t, repo.Update(&update))
+	create.Port = portB
+	must.NoError(t, repo.Update(&request.SSHUpdate{ID: id, SSHCreate: create}))
 	files, err = repo.ListFiles(id, ".")
 	must.NoError(t, err)
 	must.Len(t, files, 1)
