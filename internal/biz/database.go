@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"github.com/leonelquinteros/gotext"
+	"github.com/samber/lo"
+	lop "github.com/samber/lo/parallel"
 
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/pkg/db"
@@ -74,19 +76,19 @@ func (uc *DatabaseUsecase) List(
 		return nil, 0, err
 	}
 
-	keyword = strings.ToLower(keyword)
-	database := make([]*Database, 0)
-	for _, server := range servers {
-		databases, err := uc.repo.DatabasesOf(ctx, server)
+	// 各服务器独立建连，并发取避免不可达的服务器逐台累加连接超时；连不上的跳过
+	databases := lo.Flatten(lop.Map(servers, func(server *DatabaseServer, _ int) []*Database {
+		items, err := uc.repo.DatabasesOf(ctx, server)
 		if err != nil {
-			continue
+			return nil
 		}
-		for _, item := range databases {
-			if strings.Contains(strings.ToLower(item.Name), keyword) || strings.Contains(strings.ToLower(item.Comment), keyword) {
-				database = append(database, item)
-			}
-		}
-	}
+		return items
+	}))
+
+	keyword = strings.ToLower(keyword)
+	database := lo.Filter(databases, func(item *Database, _ int) bool {
+		return strings.Contains(strings.ToLower(item.Name), keyword) || strings.Contains(strings.ToLower(item.Comment), keyword)
+	})
 
 	start := min(int((page-1)*limit), len(database))
 	end := min(start+int(limit), len(database))
