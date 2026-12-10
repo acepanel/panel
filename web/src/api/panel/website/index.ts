@@ -1,6 +1,7 @@
-import { http } from '@/utils'
+import app from '@/api/panel/app'
+import { http, WEBSERVER_SLUGS } from '@/utils'
 
-export default {
+const website = {
   // 列表
   list: (type: string, page: number, limit: number, keyword?: string, project_id?: number): any =>
     http.Get('/website', { params: { type, page, limit, keyword, project_id } }),
@@ -98,3 +99,9 @@ export default {
   // 保存统计设置
   saveStatSetting: (data: any): any => http.Post('/website/stat/setting', data),
 }
+
+export default website
+
+// 没装 Web 服务器时网站接口返回 403，先判断再取全部网站
+export const fetchWebsites = async (): Promise<any[]> =>
+  (await app.isInstalled(WEBSERVER_SLUGS)) ? (await website.list('all', 1, 10000)).items : []

@@ -2,17 +2,14 @@
 import { NButton, NDataTable, NEllipsis, NFlex, NTag } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
-import app from '@/api/panel/app'
 import backup from '@/api/panel/backup'
-import storage from '@/api/panel/backup-storage'
-import database from '@/api/panel/database'
-import website from '@/api/panel/website'
 import AppButton from '@/components/system/AppButton.vue'
 import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
 import { useBus } from '@/components/system/composables/useBus'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
-import { formatDateTime, WEBSERVER_SLUGS } from '@/utils'
+import { formatDateTime } from '@/utils'
+import { useBackupTargets } from '@/views/backup/composables/useBackupSources'
 import UploadModal from '@/views/backup/UploadModal.vue'
 
 const { $gettext } = useGettext()
@@ -27,8 +24,6 @@ const createModel = ref<{ target: string | null; storage: number }>({
   storage: 0,
 })
 
-const storages = ref<any[]>([])
-
 const restoreModal = ref(false)
 const restoreModel = ref<{ file: string; target: string | null }>({
   file: '',
@@ -36,9 +31,7 @@ const restoreModel = ref<{ file: string; target: string | null }>({
 })
 const restorePoints = ref<any[]>([])
 
-const websites = ref<any>([])
-const databases = ref<any[]>([])
-const databasesLoading = ref(false)
+const { websites, storages, databases, databasesLoading, loadDatabases } = useBackupTargets()
 
 const selectedRowKeys = ref<any>([])
 
@@ -210,25 +203,6 @@ const bulkDelete = useBulkDelete(
   },
 )
 
-// 连续切换类型时只认最后一次请求，先发后到的结果不能覆盖列表或提前结束加载态
-let databasesSeq = 0
-const loadDatabases = (dbType: string) => {
-  const current = ++databasesSeq
-  databases.value = []
-  databasesLoading.value = true
-  useRequest(database.list(1, 10000, dbType))
-    .onSuccess(({ data }: { data: any }) => {
-      if (current !== databasesSeq) return
-      databases.value = data.items.map((item: any) => ({
-        label: `${item.name} (${item.server_name || 'local'})`,
-        value: item.name,
-      }))
-    })
-    .onComplete(() => {
-      if (current === databasesSeq) databasesLoading.value = false
-    })
-}
-
 watch(
   type,
   (newType) => {
@@ -251,22 +225,15 @@ watch(
   { immediate: true },
 )
 
-onMounted(() => {
-  useRequest(app.isInstalled(WEBSERVER_SLUGS)).onSuccess(({ data }) => {
-    if (data) {
-      useRequest(website.list('all', 1, 10000)).onSuccess(({ data }: { data: any }) => {
-        websites.value = data.items.map((item: any) => ({ label: item.name, value: item.name }))
-        if (type.value === 'website') {
-          createModel.value.target = websites.value[0]?.value
-          restoreModel.value.target = websites.value[0]?.value
-        }
-      })
-    }
-  })
-  useRequest(storage.list(1, 10000)).onSuccess(({ data }: { data: any }) => {
-    storages.value = data.items.map((item: any) => ({ label: item.name, value: item.id }))
-    createModel.value.storage = storages.value[0]?.value || 0
-  })
+// 网站和存储加载完成后默认选中第一项
+watch(websites, (items) => {
+  if (type.value === 'website') {
+    createModel.value.target = items[0]?.value || ''
+    restoreModel.value.target = items[0]?.value || ''
+  }
+})
+watch(storages, (items) => {
+  createModel.value.storage = items[0]?.value || 0
 })
 
 useBus('backup:refresh', refresh)

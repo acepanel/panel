@@ -2,7 +2,7 @@
 import { useGettext } from 'vue3-gettext'
 
 import tamper from '@/api/panel/tamper'
-import website from '@/api/panel/website'
+import { fetchWebsites } from '@/api/panel/website'
 
 const { $gettext } = useGettext()
 
@@ -24,14 +24,12 @@ const model = ref({
 
 const websites = ref<{ label: string; value: string; path: string }[]>([])
 
-const loadWebsites = () => {
-  useRequest(website.list('all', 1, 10000)).onSuccess(({ data }: any) => {
-    websites.value = (data.items || []).map((item: any) => ({
-      label: item.name,
-      value: item.name,
-      path: item.path,
-    }))
-  })
+const loadWebsites = async () => {
+  websites.value = (await fetchWebsites()).map((item: any) => ({
+    label: item.name,
+    value: item.name,
+    path: item.path,
+  }))
 }
 
 // 选择网站自动回填名称与路径

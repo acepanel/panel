@@ -6,11 +6,9 @@ defineOptions({
 import { NButton } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
-import app from '@/api/panel/app'
 import cert from '@/api/panel/cert'
-import website from '@/api/panel/website'
+import { fetchWebsites } from '@/api/panel/website'
 import { useBus } from '@/components/system/composables/useBus'
-import { WEBSERVER_SLUGS } from '@/utils'
 import AccountModal from '@/views/cert/AccountModal.vue'
 import AccountView from '@/views/cert/AccountView.vue'
 import CertModal from '@/views/cert/CertModal.vue'
@@ -33,15 +31,12 @@ const { data: dnsProviders } = useRequest(cert.dnsProviders, { initialData: [] }
 const { data: caProviders } = useRequest(cert.caProviders, { initialData: [] })
 
 const websites = ref<any[]>([])
-useRequest(app.isInstalled(WEBSERVER_SLUGS)).onSuccess(({ data }) => {
-  if (!data) return
-  useRequest(website.list('all', 1, 10000)).onSuccess(({ data }) => {
-    websites.value = data.items.map((item: any) => ({
-      label: item.name,
-      value: item.id,
-      domains: item.domains,
-    }))
-  })
+fetchWebsites().then((items) => {
+  websites.value = items.map((item: any) => ({
+    label: item.name,
+    value: item.id,
+    domains: item.domains,
+  }))
 })
 
 // DNS 和账号随各自的增删改刷新

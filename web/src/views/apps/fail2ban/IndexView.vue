@@ -7,12 +7,10 @@ import { NButton, NFlex, NSwitch } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
 import fail2ban from '@/api/apps/fail2ban'
-import app from '@/api/panel/app'
-import website from '@/api/panel/website'
+import { fetchWebsites } from '@/api/panel/website'
 import AppButton from '@/components/system/AppButton.vue'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
-import { WEBSERVER_SLUGS } from '@/utils'
 
 const { $gettext } = useGettext()
 const { confirmDelete } = useConfirm()
@@ -174,14 +172,11 @@ const handleSaveWhiteList = async () => {
   window.$message.success($gettext('Saved successfully'))
 }
 
-const getWebsiteList = async (page: number, limit: number) => {
-  const data = await website.list('all', page, limit)
-  for (const item of data.items) {
-    websites.value.push({
-      label: item.name,
-      value: item.name,
-    })
-  }
+const getWebsiteList = async () => {
+  websites.value = (await fetchWebsites()).map((item: any) => ({
+    label: item.name,
+    value: item.name,
+  }))
   addJailModel.value.website_name = websites.value[0]?.value
 }
 
@@ -236,11 +231,7 @@ const handleUnBan = async (name: string, ip: string) => {
 
 onMounted(() => {
   getWhiteList()
-  useRequest(app.isInstalled(WEBSERVER_SLUGS)).onSuccess(({ data }) => {
-    if (data) {
-      getWebsiteList(1, 10000)
-    }
-  })
+  getWebsiteList()
 })
 </script>
 

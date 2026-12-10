@@ -2,13 +2,9 @@
 import { useGettext } from 'vue3-gettext'
 
 import app from '@/api/panel/app'
-import storage from '@/api/panel/backup-storage'
 import container from '@/api/panel/container'
 import cron from '@/api/panel/cron'
-import database from '@/api/panel/database'
-import home from '@/api/panel/home'
-import website from '@/api/panel/website'
-import { WEBSERVER_SLUGS } from '@/utils'
+import { useBackupTargets, useBackupTypes } from '@/views/backup/composables/useBackupSources'
 
 const { $gettext } = useGettext()
 const show = defineModel<boolean>('show', { type: Boolean, required: true })
@@ -55,36 +51,9 @@ const backupNamePlaceholders = [
 
 const formModel = ref(defaultModel())
 
-const websites = ref<any[]>([])
-const storages = ref<any[]>([])
+const installed = useBackupTypes()
+const { websites, storages, databases, databasesLoading, loadDatabases } = useBackupTargets()
 const containers = ref<any[]>([])
-const databases = ref<any[]>([])
-
-const { data: installedEnvironment } = useRequest(home.installedEnvironment, {
-  initialData: {
-    db: [
-      {
-        label: '',
-        value: '',
-      },
-    ],
-  },
-})
-
-const mySQLInstalled = computed(() => {
-  return installedEnvironment.value.db.find((item: any) => item.value === 'mysql')
-})
-
-const postgreSQLInstalled = computed(() => {
-  return installedEnvironment.value.db.find((item: any) => item.value === 'postgresql')
-})
-
-const clickHouseInstalled = computed(() => {
-  return installedEnvironment.value.db.find((item: any) => item.value === 'clickhouse')
-})
-
-const redisInstalled = ref(false)
-const valkeyInstalled = ref(false)
 
 const containerInstalled = ref(false)
 
@@ -186,7 +155,6 @@ watch(
 
 // 连续切换类型时只认最后一次请求，先发后到的结果不能覆盖列表或提前结束加载态
 let containersSeq = 0
-let databasesSeq = 0
 
 // 加载容器列表
 const containersLoading = ref(false)
@@ -203,24 +171,6 @@ const loadContainers = () => {
     })
     .onComplete(() => {
       if (current === containersSeq) containersLoading.value = false
-    })
-}
-
-// 加载数据库列表
-const databasesLoading = ref(false)
-const loadDatabases = (type: string) => {
-  const current = ++databasesSeq
-  databasesLoading.value = true
-  useRequest(database.list(1, 10000, type))
-    .onSuccess(({ data }: { data: any }) => {
-      if (current !== databasesSeq) return
-      databases.value = (data.items || []).map((item: any) => ({
-        label: `${item.name} (${item.server_name || 'local'})`,
-        value: item.name,
-      }))
-    })
-    .onComplete(() => {
-      if (current === databasesSeq) databasesLoading.value = false
     })
 }
 
@@ -292,35 +242,8 @@ watch(
 )
 
 onMounted(() => {
-  useRequest(app.isInstalled(WEBSERVER_SLUGS)).onSuccess(({ data }) => {
-    if (data) {
-      useRequest(website.list('all', 1, 10000)).onSuccess(({ data }: { data: any }) => {
-        for (const item of data.items) {
-          websites.value.push({
-            label: item.name,
-            value: item.name,
-          })
-        }
-      })
-    }
-  })
   useRequest(app.isInstalled('docker,podman')).onSuccess(({ data }) => {
     containerInstalled.value = !!data
-  })
-  useRequest(app.isInstalled('redis')).onSuccess(({ data }) => {
-    redisInstalled.value = !!data
-  })
-  useRequest(app.isInstalled('valkey')).onSuccess(({ data }) => {
-    valkeyInstalled.value = !!data
-  })
-  useRequest(storage.list(1, 10000)).onSuccess(({ data }: { data: any }) => {
-    storages.value = []
-    for (const item of data.items) {
-      storages.value.push({
-        label: item.name,
-        value: item.id,
-      })
-    }
   })
 })
 </script>
@@ -449,19 +372,19 @@ onMounted(() => {
       <n-form-item v-if="formModel.type === 'backup'" :label="$gettext('Backup Type')">
         <n-radio-group v-model:value="formModel.sub_type">
           <n-radio value="website">{{ $gettext('Website') }}</n-radio>
-          <n-radio value="mysql" :disabled="!mySQLInstalled">
+          <n-radio value="mysql" :disabled="!installed.has('mysql')">
             {{ $gettext('MySQL Database') }}
           </n-radio>
-          <n-radio value="postgresql" :disabled="!postgreSQLInstalled">
+          <n-radio value="postgresql" :disabled="!installed.has('postgresql')">
             {{ $gettext('PostgreSQL Database') }}
           </n-radio>
-          <n-radio value="clickhouse" :disabled="!clickHouseInstalled">
+          <n-radio value="clickhouse" :disabled="!installed.has('clickhouse')">
             {{ $gettext('ClickHouse Database') }}
           </n-radio>
-          <n-radio value="redis" :disabled="!redisInstalled">
+          <n-radio value="redis" :disabled="!installed.has('redis')">
             {{ $gettext('Redis') }}
           </n-radio>
-          <n-radio value="valkey" :disabled="!valkeyInstalled">
+          <n-radio value="valkey" :disabled="!installed.has('valkey')">
             {{ $gettext('Valkey') }}
           </n-radio>
           <n-radio value="path">{{ $gettext('Directory') }}</n-radio>
