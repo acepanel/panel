@@ -113,7 +113,7 @@ func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
 
 // UpdateConfig 更新配置
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
-	common.SaveConfig(w, r, s.log, s.t, "clickhouse", s.configPath(), 0644, common.Restart("clickhouse-server"))
+	common.SaveConfig(w, r, s.log, s.t, "clickhouse", s.configPath(), 0644, s.apply)
 }
 
 // GetConfigTune 获取配置调整参数
@@ -169,13 +169,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = systemctl.Restart(r.Context(), "clickhouse-server"); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	// 面板的数据库服务器记录走 HTTP 端口
-	if err = s.databaseServerRepo.UpdatePort("local_clickhouse", cast.ToUint(s.getPort())); err != nil {
+	if err = s.apply(context.WithoutCancel(r.Context())); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -249,6 +243,16 @@ func (s *App) SetDefaultPassword(w http.ResponseWriter, r *http.Request) {
 	s.log.Info(s.t.Get("app password updated"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "clickhouse"), slog.String("username", "default"))
 
 	service.Success(w, nil)
+}
+
+// apply 重启服务，并把磁盘配置里的 HTTP 端口同步到面板内置的数据库服务器记录
+func (s *App) apply(ctx context.Context) error {
+	if err := systemctl.Restart(ctx, "clickhouse-server"); err != nil {
+		return err
+	}
+
+	// 面板的数据库服务器记录走 HTTP 端口
+	return s.databaseServerRepo.UpdatePort("local_clickhouse", cast.ToUint(s.getPort()))
 }
 
 // configPath 返回主配置文件路径

@@ -143,7 +143,7 @@ func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
-	common.SaveConfig(w, r, s.log, s.t, s.slug, s.confPath(), 0644, common.Restart(s.slug))
+	common.SaveConfig(w, r, s.log, s.t, s.slug, s.confPath(), 0644, s.apply)
 }
 
 // GetConfigTune 获取配置调整参数
@@ -184,17 +184,10 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = systemctl.Restart(r.Context(), s.slug); err != nil {
+	if err = s.apply(context.WithoutCancel(r.Context())); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-
-	// 同步端口与密码到数据库服务器记录
-	if err = s.databaseServerRepo.UpdatePort("local_"+s.slug, cast.ToUint(s.port(config))); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	_ = s.databaseServerRepo.UpdatePassword("local_"+s.slug, req.Requirepass)
 
 	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", s.slug), slog.String("bind", req.Bind), slog.String("port", req.Port), slog.String("databases", req.Databases), slog.String("maxmemory", req.Maxmemory), slog.String("maxmemory_policy", req.MaxmemoryPolicy), slog.String("appendonly", req.Appendonly), slog.String("appendfsync", req.Appendfsync))
 
@@ -443,6 +436,24 @@ func (s *App) connect(ctx context.Context) (*db.Redis, error) {
 	password := confval.Directive.Get(config, "requirepass")
 
 	return db.NewRedis(ctx, "", password, net.JoinHostPort("127.0.0.1", s.port(config)))
+}
+
+// apply 重启服务，并把磁盘配置里的端口与密码同步到面板内置的数据库服务器记录
+func (s *App) apply(ctx context.Context) error {
+	if err := systemctl.Restart(ctx, s.slug); err != nil {
+		return err
+	}
+
+	config, err := io.Read(s.confPath())
+	if err != nil {
+		return err
+	}
+	if err = s.databaseServerRepo.UpdatePort("local_"+s.slug, cast.ToUint(s.port(config))); err != nil {
+		return err
+	}
+	_ = s.databaseServerRepo.UpdatePassword("local_"+s.slug, confval.Directive.Get(config, "requirepass"))
+
+	return nil
 }
 
 func (s *App) confPath() string {

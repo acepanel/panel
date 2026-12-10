@@ -123,7 +123,7 @@ func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
 
 // UpdateConfig 更新配置
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
-	common.SaveConfig(w, r, s.log, s.t, "mongodb", s.configPath(), 0644, common.Restart("mongod"))
+	common.SaveConfig(w, r, s.log, s.t, "mongodb", s.configPath(), 0644, s.apply)
 }
 
 // GetConfigTune 获取配置调整参数
@@ -175,16 +175,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = systemctl.Restart(r.Context(), "mongod"); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	port := cast.ToUint(confval.GetYAML(cfg, "net.port"))
-	if port == 0 {
-		port = 27017
-	}
-	if err = s.databaseServerRepo.UpdatePort("local_mongodb", port); err != nil {
+	if err = s.apply(context.WithoutCancel(r.Context())); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -253,6 +244,24 @@ func (s *App) SetAdminPassword(w http.ResponseWriter, r *http.Request) {
 	s.log.Info(s.t.Get("app password updated"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "mongodb"), slog.String("username", "admin"), slog.Bool("fallback", fallback))
 
 	service.Success(w, nil)
+}
+
+// apply 重启服务，并把磁盘配置里的端口同步到面板内置的数据库服务器记录
+func (s *App) apply(ctx context.Context) error {
+	if err := systemctl.Restart(ctx, "mongod"); err != nil {
+		return err
+	}
+
+	cfg, err := confval.LoadYAML(s.configPath())
+	if err != nil {
+		return err
+	}
+	port := cast.ToUint(confval.GetYAML(cfg, "net.port"))
+	if port == 0 {
+		port = 27017
+	}
+
+	return s.databaseServerRepo.UpdatePort("local_mongodb", port)
 }
 
 // configPath 返回配置文件路径
