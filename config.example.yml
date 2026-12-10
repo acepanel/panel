@@ -7,7 +7,6 @@ app:
   api_endpoint: api.acepanel.net
   download_endpoint: dl.acepanel.net
 http:
-  debug: false
   port: 8888
   entrance: /
   entrance_error: "418"

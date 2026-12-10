@@ -31,7 +31,6 @@ type AppConfig struct {
 }
 
 type HTTPConfig struct {
-	Debug          bool     `yaml:"debug"`
 	Port           uint     `yaml:"port"`
 	Entrance       string   `yaml:"entrance"`
 	EntranceError  string   `yaml:"entrance_error"`

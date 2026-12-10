@@ -11,7 +11,7 @@ import (
 )
 
 func newTestAPI() *API {
-	return NewAPI("3.0.0", "en")
+	return NewAPI("3.0.0", "en", "https://api.acepanel.net")
 }
 
 func TestGetDecodesData(t *testing.T) {
