@@ -12,7 +12,6 @@ import firewall from '@/api/panel/firewall'
 import AppButton from '@/components/system/AppButton.vue'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
-import { useTablePagination } from '@/components/system/composables/useTablePagination'
 import { formatDateTime } from '@/utils'
 
 import { codeToName } from '../website/stats/country-name-map'
@@ -63,15 +62,33 @@ const topPorts = ref<any[]>([])
 const topPortsLoading = ref(false)
 
 // 事件列表
-const events = ref<any[]>([])
-const eventsTotal = ref(0)
-const eventsPage = ref(1)
-const eventsPageSize = ref(20)
-const eventsLoading = ref(false)
-const eventsPagination = useTablePagination(eventsPage, eventsPageSize, eventsTotal, [20, 50, 100])
 const searchIP = ref('')
 const searchPort = ref<number | null>(null)
 const searchLocation = ref('')
+const {
+  loading: eventsLoading,
+  data: events,
+  page: eventsPage,
+  pageSize: eventsPageSize,
+  reload: reloadEvents,
+  pagination: eventsPagination,
+} = usePagedTable(
+  (page, pageSize) =>
+    firewall.scanEvents(
+      startDate.value,
+      endDate.value,
+      page,
+      pageSize,
+      searchIP.value || undefined,
+      searchPort.value || undefined,
+      searchLocation.value || undefined,
+    ),
+  {
+    pageSizes: [20, 50, 100],
+    immediate: false,
+    data: (res) => res.items ?? [],
+  },
+)
 
 // 自动屏蔽列表
 const searchBlockIP = ref('')
@@ -150,28 +167,6 @@ const loadTopPorts = () => {
     })
 }
 
-const loadEvents = () => {
-  eventsLoading.value = true
-  useRequest(
-    firewall.scanEvents(
-      startDate.value,
-      endDate.value,
-      eventsPage.value,
-      eventsPageSize.value,
-      searchIP.value || undefined,
-      searchPort.value || undefined,
-      searchLocation.value || undefined,
-    ),
-  )
-    .onSuccess(({ data }) => {
-      events.value = data.items || []
-      eventsTotal.value = data.total || 0
-    })
-    .onComplete(() => {
-      eventsLoading.value = false
-    })
-}
-
 const refreshOverview = () => {
   loadSummary()
   loadTrend()
@@ -183,18 +178,14 @@ watch(dateRange, () => {
   if (dateRange.value) {
     refreshOverview()
     if (currentTab.value === 'events') {
-      loadEvents()
+      reloadEvents()
     }
   }
 })
 
-watch([eventsPage, eventsPageSize], () => {
-  loadEvents()
-})
-
 watch(currentTab, (val) => {
-  if (val === 'events' && events.value.length === 0) {
-    loadEvents()
+  if (val === 'events') {
+    reloadEvents()
   }
   if (val === 'blocks') {
     reloadBlocks()
@@ -359,7 +350,7 @@ const handleClear = async () => {
   await firewall.scanClear()
   window.$message.success($gettext('Cleared successfully'))
   refreshOverview()
-  loadEvents()
+  reloadEvents()
 }
 
 const handleUnblock = async (ips: string[]) => {
@@ -467,14 +458,18 @@ const blockColumns: any = [
         class="w-full md:w-auto"
       />
       <n-flex items-center :size="8" class="w-full md:w-auto">
+        <!-- clear 先于值更新触发，要先自己清空再重载 -->
         <n-input
           v-if="currentTab === 'events'"
           v-model:value="searchIP"
           :placeholder="$gettext('Search IP')"
           clearable
           class="md:!w-40"
-          @clear="loadEvents()"
-          @keyup.enter="loadEvents()"
+          @clear="
+            searchIP = '';
+            reloadEvents()
+          "
+          @keyup.enter="reloadEvents()"
         />
         <n-input-number
           v-if="currentTab === 'events'"
@@ -483,8 +478,11 @@ const blockColumns: any = [
           clearable
           :show-button="false"
           class="w-full md:!w-25"
-          @clear="loadEvents()"
-          @keyup.enter="loadEvents()"
+          @clear="
+            searchPort = null;
+            reloadEvents()
+          "
+          @keyup.enter="reloadEvents()"
         />
         <n-input
           v-if="currentTab === 'events'"
@@ -492,8 +490,11 @@ const blockColumns: any = [
           :placeholder="$gettext('Location')"
           clearable
           class="md:!w-40"
-          @clear="loadEvents()"
-          @keyup.enter="loadEvents()"
+          @clear="
+            searchLocation = '';
+            reloadEvents()
+          "
+          @keyup.enter="reloadEvents()"
         />
         <ConfirmDialog
           type="danger"
