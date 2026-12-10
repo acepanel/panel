@@ -42,6 +42,12 @@ var _ biz.WebsiteRepo = &WebsiteRepo{}
 //			GetByNameFunc: func(name string) (*types.WebsiteSetting, error) {
 //				panic("mock out the GetByName method")
 //			},
+//			GetDefaultConfigFunc: func() (*request.WebsiteDefaultConfig, error) {
+//				panic("mock out the GetDefaultConfig method")
+//			},
+//			GetDefaultSiteFunc: func() (uint, error) {
+//				panic("mock out the GetDefaultSite method")
+//			},
 //			GetForDeleteFunc: func(id uint) (*biz.Website, error) {
 //				panic("mock out the GetForDelete method")
 //			},
@@ -81,6 +87,9 @@ var _ biz.WebsiteRepo = &WebsiteRepo{}
 //			UpdateDefaultConfigFunc: func(ctx context.Context, req *request.WebsiteDefaultConfig) error {
 //				panic("mock out the UpdateDefaultConfig method")
 //			},
+//			UpdateDefaultSiteFunc: func(ctx context.Context, id uint) (*biz.Website, error) {
+//				panic("mock out the UpdateDefaultSite method")
+//			},
 //			UpdateExpireAtFunc: func(id uint, expireAt *time.Time) error {
 //				panic("mock out the UpdateExpireAt method")
 //			},
@@ -117,6 +126,12 @@ type WebsiteRepo struct {
 
 	// GetByNameFunc mocks the GetByName method.
 	GetByNameFunc func(name string) (*types.WebsiteSetting, error)
+
+	// GetDefaultConfigFunc mocks the GetDefaultConfig method.
+	GetDefaultConfigFunc func() (*request.WebsiteDefaultConfig, error)
+
+	// GetDefaultSiteFunc mocks the GetDefaultSite method.
+	GetDefaultSiteFunc func() (uint, error)
 
 	// GetForDeleteFunc mocks the GetForDelete method.
 	GetForDeleteFunc func(id uint) (*biz.Website, error)
@@ -156,6 +171,9 @@ type WebsiteRepo struct {
 
 	// UpdateDefaultConfigFunc mocks the UpdateDefaultConfig method.
 	UpdateDefaultConfigFunc func(ctx context.Context, req *request.WebsiteDefaultConfig) error
+
+	// UpdateDefaultSiteFunc mocks the UpdateDefaultSite method.
+	UpdateDefaultSiteFunc func(ctx context.Context, id uint) (*biz.Website, error)
 
 	// UpdateExpireAtFunc mocks the UpdateExpireAt method.
 	UpdateExpireAtFunc func(id uint, expireAt *time.Time) error
@@ -198,6 +216,12 @@ type WebsiteRepo struct {
 		GetByName []struct {
 			// Name is the name argument value.
 			Name string
+		}
+		// GetDefaultConfig holds details about calls to the GetDefaultConfig method.
+		GetDefaultConfig []struct {
+		}
+		// GetDefaultSite holds details about calls to the GetDefaultSite method.
+		GetDefaultSite []struct {
 		}
 		// GetForDelete holds details about calls to the GetForDelete method.
 		GetForDelete []struct {
@@ -284,6 +308,13 @@ type WebsiteRepo struct {
 			// Req is the req argument value.
 			Req *request.WebsiteDefaultConfig
 		}
+		// UpdateDefaultSite holds details about calls to the UpdateDefaultSite method.
+		UpdateDefaultSite []struct {
+			// Ctx is the ctx argument value.
+			Ctx context.Context
+			// ID is the id argument value.
+			ID uint
+		}
 		// UpdateExpireAt holds details about calls to the UpdateExpireAt method.
 		UpdateExpireAt []struct {
 			// ID is the id argument value.
@@ -321,6 +352,8 @@ type WebsiteRepo struct {
 	lockDelete              sync.RWMutex
 	lockGet                 sync.RWMutex
 	lockGetByName           sync.RWMutex
+	lockGetDefaultConfig    sync.RWMutex
+	lockGetDefaultSite      sync.RWMutex
 	lockGetForDelete        sync.RWMutex
 	lockGetRewrites         sync.RWMutex
 	lockList                sync.RWMutex
@@ -334,6 +367,7 @@ type WebsiteRepo struct {
 	lockUpdate              sync.RWMutex
 	lockUpdateCert          sync.RWMutex
 	lockUpdateDefaultConfig sync.RWMutex
+	lockUpdateDefaultSite   sync.RWMutex
 	lockUpdateExpireAt      sync.RWMutex
 	lockUpdateProject       sync.RWMutex
 	lockUpdateRemark        sync.RWMutex
@@ -523,6 +557,60 @@ func (mock *WebsiteRepo) GetByNameCalls() []struct {
 	mock.lockGetByName.RLock()
 	calls = mock.calls.GetByName
 	mock.lockGetByName.RUnlock()
+	return calls
+}
+
+// GetDefaultConfig calls GetDefaultConfigFunc.
+func (mock *WebsiteRepo) GetDefaultConfig() (*request.WebsiteDefaultConfig, error) {
+	if mock.GetDefaultConfigFunc == nil {
+		panic("WebsiteRepo.GetDefaultConfigFunc: method is nil but WebsiteRepo.GetDefaultConfig was just called")
+	}
+	callInfo := struct {
+	}{}
+	mock.lockGetDefaultConfig.Lock()
+	mock.calls.GetDefaultConfig = append(mock.calls.GetDefaultConfig, callInfo)
+	mock.lockGetDefaultConfig.Unlock()
+	return mock.GetDefaultConfigFunc()
+}
+
+// GetDefaultConfigCalls gets all the calls that were made to GetDefaultConfig.
+// Check the length with:
+//
+//	len(mockedWebsiteRepo.GetDefaultConfigCalls())
+func (mock *WebsiteRepo) GetDefaultConfigCalls() []struct {
+} {
+	var calls []struct {
+	}
+	mock.lockGetDefaultConfig.RLock()
+	calls = mock.calls.GetDefaultConfig
+	mock.lockGetDefaultConfig.RUnlock()
+	return calls
+}
+
+// GetDefaultSite calls GetDefaultSiteFunc.
+func (mock *WebsiteRepo) GetDefaultSite() (uint, error) {
+	if mock.GetDefaultSiteFunc == nil {
+		panic("WebsiteRepo.GetDefaultSiteFunc: method is nil but WebsiteRepo.GetDefaultSite was just called")
+	}
+	callInfo := struct {
+	}{}
+	mock.lockGetDefaultSite.Lock()
+	mock.calls.GetDefaultSite = append(mock.calls.GetDefaultSite, callInfo)
+	mock.lockGetDefaultSite.Unlock()
+	return mock.GetDefaultSiteFunc()
+}
+
+// GetDefaultSiteCalls gets all the calls that were made to GetDefaultSite.
+// Check the length with:
+//
+//	len(mockedWebsiteRepo.GetDefaultSiteCalls())
+func (mock *WebsiteRepo) GetDefaultSiteCalls() []struct {
+} {
+	var calls []struct {
+	}
+	mock.lockGetDefaultSite.RLock()
+	calls = mock.calls.GetDefaultSite
+	mock.lockGetDefaultSite.RUnlock()
 	return calls
 }
 
@@ -977,6 +1065,42 @@ func (mock *WebsiteRepo) UpdateDefaultConfigCalls() []struct {
 	mock.lockUpdateDefaultConfig.RLock()
 	calls = mock.calls.UpdateDefaultConfig
 	mock.lockUpdateDefaultConfig.RUnlock()
+	return calls
+}
+
+// UpdateDefaultSite calls UpdateDefaultSiteFunc.
+func (mock *WebsiteRepo) UpdateDefaultSite(ctx context.Context, id uint) (*biz.Website, error) {
+	if mock.UpdateDefaultSiteFunc == nil {
+		panic("WebsiteRepo.UpdateDefaultSiteFunc: method is nil but WebsiteRepo.UpdateDefaultSite was just called")
+	}
+	callInfo := struct {
+		Ctx context.Context
+		ID  uint
+	}{
+		Ctx: ctx,
+		ID:  id,
+	}
+	mock.lockUpdateDefaultSite.Lock()
+	mock.calls.UpdateDefaultSite = append(mock.calls.UpdateDefaultSite, callInfo)
+	mock.lockUpdateDefaultSite.Unlock()
+	return mock.UpdateDefaultSiteFunc(ctx, id)
+}
+
+// UpdateDefaultSiteCalls gets all the calls that were made to UpdateDefaultSite.
+// Check the length with:
+//
+//	len(mockedWebsiteRepo.UpdateDefaultSiteCalls())
+func (mock *WebsiteRepo) UpdateDefaultSiteCalls() []struct {
+	Ctx context.Context
+	ID  uint
+} {
+	var calls []struct {
+		Ctx context.Context
+		ID  uint
+	}
+	mock.lockUpdateDefaultSite.RLock()
+	calls = mock.calls.UpdateDefaultSite
+	mock.lockUpdateDefaultSite.RUnlock()
 	return calls
 }
 

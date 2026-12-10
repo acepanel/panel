@@ -50,7 +50,12 @@ type Website struct {
 
 type WebsiteRepo interface {
 	GetRewrites() (map[string]string, error)
+	GetDefaultConfig() (*request.WebsiteDefaultConfig, error)
 	UpdateDefaultConfig(ctx context.Context, req *request.WebsiteDefaultConfig) error
+	// GetDefaultSite 返回持有默认站点标志的网站 ID，0 表示面板内置默认页
+	GetDefaultSite() (uint, error)
+	// UpdateDefaultSite id 为 0 时恢复内置默认页，返回的目标网站此时为 nil
+	UpdateDefaultSite(ctx context.Context, id uint) (*Website, error)
 	Count() (int64, error)
 	Get(id uint) (*types.WebsiteSetting, error)
 	GetByName(name string) (*types.WebsiteSetting, error)
@@ -118,12 +123,33 @@ func (uc *WebsiteUsecase) GetRewrites() (map[string]string, error) {
 	return uc.repo.GetRewrites()
 }
 
+func (uc *WebsiteUsecase) GetDefaultConfig() (*request.WebsiteDefaultConfig, error) {
+	return uc.repo.GetDefaultConfig()
+}
+
 func (uc *WebsiteUsecase) UpdateDefaultConfig(ctx context.Context, req *request.WebsiteDefaultConfig) error {
 	if err := uc.repo.UpdateDefaultConfig(ctx, req); err != nil {
 		return err
 	}
 
 	uc.log.Info(uc.t.Get("website default config saved"), slog.String("type", OperationTypeWebsite), slog.Uint64("operator_id", OperatorID(ctx)), slog.Any("tls_versions", req.TLSVersions), slog.Bool("listen_ipv6", req.ListenIPv6), slog.Bool("custom_not_found", req.NotFound != ""))
+
+	return nil
+}
+
+// GetDefaultSite 获取当前默认站点，0 表示面板内置默认页
+func (uc *WebsiteUsecase) GetDefaultSite() (uint, error) {
+	return uc.repo.GetDefaultSite()
+}
+
+// UpdateDefaultSite 切换默认站点，id 为 0 表示恢复内置默认页
+func (uc *WebsiteUsecase) UpdateDefaultSite(ctx context.Context, id uint) error {
+	website, err := uc.repo.UpdateDefaultSite(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	uc.log.Info(uc.t.Get("website default site updated"), slog.String("type", OperationTypeWebsite), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("name", lo.FromPtr(website).Name))
 
 	return nil
 }

@@ -50,6 +50,74 @@ func newWebsiteRepoForTest(t *testing.T) (*websiteRepo, string) {
 	return &websiteRepo{t: gotext.NewLocale("", "en"), db: db, setting: nginxSetting{}}, siteDir
 }
 
+func TestWebsiteDefaultSite(t *testing.T) {
+	repo, _ := newWebsiteRepoForTest(t)
+	d, err := repo.dialect()
+	must.NoError(t, err)
+	site := func(name string, isDefault bool) (*biz.Website, string) {
+		t.Helper()
+		configDir := filepath.Join(app.Root, "sites", name, "config")
+		must.NoError(t, os.MkdirAll(configDir, 0755))
+		website := &biz.Website{Name: name, Type: biz.WebsiteTypeStatic, Status: true}
+		must.NoError(t, repo.db.Create(website).Error)
+		vhost, err := d.NewVhost(configDir)
+		must.NoError(t, err)
+		must.NoError(t, vhost.SetDefault(isDefault))
+		must.NoError(t, vhost.Save())
+		return website, filepath.Join(configDir, d.ConfigFile())
+	}
+	read := func(path string) string {
+		t.Helper()
+		content, err := io.Read(path)
+		must.NoError(t, err)
+		return content
+	}
+
+	id, err := repo.GetDefaultSite()
+	must.NoError(t, err)
+	check.Equal(t, id, uint(0))
+
+	holder, holderConf := site("holder", true)
+	target, targetConf := site("target", false)
+	// 切换服务器后尚未重建的站点，没有当前服务器的配置
+	stale := &biz.Website{Name: "stale", Type: biz.WebsiteTypeStatic, Status: true}
+	must.NoError(t, repo.db.Create(stale).Error)
+	holderOld, targetOld := read(holderConf), read(targetConf)
+
+	id, err = repo.GetDefaultSite()
+	must.NoError(t, err)
+	check.Equal(t, id, holder.ID)
+
+	t.Run("rejects missing or stale target", func(t *testing.T) {
+		_, err := repo.UpdateDefaultSite(context.Background(), stale.ID+1)
+		check.Error(t, err)
+		_, err = repo.UpdateDefaultSite(context.Background(), stale.ID)
+		check.Error(t, err)
+		check.False(t, io.Exists(filepath.Join(app.Root, "sites", stale.Name, "config", d.ConfigFile())))
+		check.Equal(t, read(holderConf), holderOld)
+	})
+
+	t.Run("restores site configs when built-in default site cannot be written", func(t *testing.T) {
+		// 配置目录存在时内置默认站点能写进去，会接着真的测试并 reload 本机的 nginx
+		if io.Exists(filepath.Dir(d.DefaultSiteConf())) {
+			t.Skip("本机存在 nginx 配置目录")
+		}
+		_, err := repo.UpdateDefaultSite(context.Background(), target.ID)
+		check.Error(t, err)
+		check.Equal(t, read(holderConf), holderOld)
+		check.Equal(t, read(targetConf), targetOld)
+	})
+
+	t.Run("unsupported web server", func(t *testing.T) {
+		repo.setting = apacheSetting{}
+		id, err := repo.GetDefaultSite()
+		must.NoError(t, err)
+		check.Equal(t, id, uint(0))
+		_, err = repo.UpdateDefaultSite(context.Background(), target.ID)
+		check.Error(t, err)
+	})
+}
+
 func TestWebsiteUpdateUserIni(t *testing.T) {
 	repo, siteDir := newWebsiteRepoForTest(t)
 	sitePath := filepath.Join(siteDir, "public")

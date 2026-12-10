@@ -68,6 +68,28 @@ func (r *websiteRepo) GetRewrites() (map[string]string, error) {
 	return rw, nil
 }
 
+func (r *websiteRepo) GetDefaultConfig() (*request.WebsiteDefaultConfig, error) {
+	d, err := r.dialect()
+	if err != nil {
+		return nil, err
+	}
+	htmlPath := d.HTMLDir()
+
+	index, _ := io.Read(filepath.Join(htmlPath, "index.html"))
+	stop, _ := io.Read(filepath.Join(htmlPath, "stop.html"))
+	notFound, _ := io.Read(filepath.Join(htmlPath, "404.html"))
+	tlsVersions, _ := r.setting.GetSlice(biz.SettingKeyWebsiteTLSVersions)
+	listenIPv6, _ := r.setting.GetBool(biz.SettingKeyWebsiteListenIPv6, false)
+
+	return &request.WebsiteDefaultConfig{
+		Index:       index,
+		Stop:        stop,
+		NotFound:    notFound,
+		TLSVersions: tlsVersions,
+		ListenIPv6:  listenIPv6,
+	}, nil
+}
+
 func (r *websiteRepo) UpdateDefaultConfig(ctx context.Context, req *request.WebsiteDefaultConfig) error {
 	d, err := r.dialect()
 	if err != nil {
@@ -94,6 +116,124 @@ func (r *websiteRepo) UpdateDefaultConfig(ctx context.Context, req *request.Webs
 	}
 
 	return r.ReloadWebServer(ctx)
+}
+
+func (r *websiteRepo) GetDefaultSite() (uint, error) {
+	d, err := r.dialect()
+	if err != nil || !d.Features().DefaultSite {
+		return 0, nil //nolint:nilerr
+	}
+
+	websites, err := r.All()
+	if err != nil {
+		return 0, err
+	}
+	if holders := r.filterDefaultHolders(d, websites); len(holders) > 0 {
+		return holders[0].ID, nil
+	}
+
+	return 0, nil
+}
+
+// UpdateDefaultSite 在内置默认配置与网站配置之间迁移默认站点标志，校验失败时整体回滚
+func (r *websiteRepo) UpdateDefaultSite(ctx context.Context, id uint) (*biz.Website, error) {
+	d, err := r.dialect()
+	if err != nil || !d.Features().DefaultSite {
+		return nil, errors.New(r.t.Get("default site is not supported by the current web server"))
+	}
+
+	websites, err := r.All()
+	if err != nil {
+		return nil, err
+	}
+
+	var target *biz.Website
+	if id > 0 {
+		var found bool
+		if target, found = lo.Find(websites, func(item *biz.Website) bool { return item.ID == id }); !found {
+			return nil, errors.New(r.t.Get("website not found"))
+		}
+		// 没有当前服务器的配置说明站点尚未重建，保存会写出一份默认值配置顶掉真实站点
+		if !io.Exists(filepath.Join(app.Root, "sites", target.Name, "config", d.ConfigFile())) {
+			return nil, errors.New(r.t.Get("website %s has no config for the current web server, rebuild it first", target.Name))
+		}
+	}
+
+	holders := r.filterDefaultHolders(d, websites)
+
+	backups := make(map[string]string)
+	backup := func(path string) {
+		if content, err := io.Read(path); err == nil {
+			backups[path] = content
+		}
+	}
+	if conf := d.DefaultSiteConf(); conf != "" {
+		backup(conf)
+	}
+	for _, website := range holders {
+		backup(filepath.Join(app.Root, "sites", website.Name, "config", d.ConfigFile()))
+	}
+	if target != nil {
+		backup(filepath.Join(app.Root, "sites", target.Name, "config", d.ConfigFile()))
+	}
+	restore := func() {
+		for path, content := range backups {
+			_ = io.Write(path, content, 0600)
+		}
+	}
+
+	// 原有默认站点让位
+	for _, website := range holders {
+		if target != nil && website.ID == target.ID {
+			continue
+		}
+		if err = r.setWebsiteDefault(d, website.Name, false); err != nil {
+			restore()
+			return nil, err
+		}
+	}
+	if target != nil {
+		if err = r.setWebsiteDefault(d, target.Name, true); err != nil {
+			restore()
+			return nil, err
+		}
+	}
+	// 目标为空时内置默认页重新持有默认位
+	if err = d.WriteDefaultSite(target == nil); err != nil {
+		restore()
+		return nil, err
+	}
+
+	if out, testErr := d.Test(ctx); testErr != nil {
+		restore()
+		return nil, errors.New(r.t.Get("config test failed: %v %s", testErr, out))
+	}
+	// 配置已落盘且不再回滚，reload 断开取消链，否则磁盘配置与运行中的配置会不一致
+	if err = d.Reload(context.WithoutCancel(ctx)); err != nil {
+		return nil, err
+	}
+
+	return target, nil
+}
+
+// filterDefaultHolders 过滤出持有默认站点标志的网站
+func (r *websiteRepo) filterDefaultHolders(d webserver.Dialect, websites []*biz.Website) []*biz.Website {
+	return lo.Filter(websites, func(website *biz.Website, _ int) bool {
+		vhost, err := d.NewVhost(filepath.Join(app.Root, "sites", website.Name, "config"))
+		return err == nil && vhost.Default()
+	})
+}
+
+// setWebsiteDefault 增删网站的默认站点标志
+func (r *websiteRepo) setWebsiteDefault(d webserver.Dialect, name string, isDefault bool) error {
+	vhost, err := d.NewVhost(filepath.Join(app.Root, "sites", name, "config"))
+	if err != nil {
+		return err
+	}
+	if err = vhost.SetDefault(isDefault); err != nil {
+		return err
+	}
+	return vhost.Save()
 }
 
 func (r *websiteRepo) Count() (int64, error) {
