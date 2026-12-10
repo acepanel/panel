@@ -20,7 +20,8 @@ const hostname = ref('')
 const hosts = ref('')
 const timezone = ref('')
 const timezones = ref<any[]>([])
-const time = ref(DateTime.now().toMillis())
+// 留空表示不改时间
+const time = ref<number | null>(null)
 const syncServer = ref('')
 const ntpServers = ref<string[]>([])
 const builtinNtpServers = ref<string[]>([])
@@ -60,11 +61,13 @@ const handleUpdateHost = async () => {
   window.$message.success($gettext('Saved successfully'))
 }
 
+// 先改时区，所选时间才会按新时区设置
 const handleUpdateTime = async () => {
-  await Promise.all([
-    system.updateTime(String(DateTime.fromMillis(time.value).toISO())),
-    system.updateTimezone(timezone.value),
-  ])
+  await system.updateTimezone(timezone.value)
+  if (time.value !== null) {
+    await system.updateTime(String(DateTime.fromMillis(time.value).toISO()))
+    time.value = null
+  }
   window.$message.success($gettext('Saved successfully'))
 }
 
