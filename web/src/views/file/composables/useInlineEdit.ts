@@ -2,10 +2,10 @@ import { useGettext } from 'vue3-gettext'
 
 import file from '@/api/panel/file'
 import { useConfirm } from '@/components/system/composables/useConfirm'
-import { checkName, getFilename, joinPath } from '@/utils/file'
+import { checkName, dirname, joinPath } from '@/utils/file'
 import { useFileOps } from '@/views/file/composables/useFileOps'
 
-// 文件列表里的内联新建与内联重命名，path 为列表当前所在目录
+// 文件列表里的内联新建与内联重命名，path 为列表当前所在目录，只用于新建
 export function useInlineEdit(path: Ref<string>) {
   const { $gettext } = useGettext()
   const { movePath } = useFileOps()
@@ -111,7 +111,7 @@ export function useInlineEdit(path: Ref<string>) {
   // 启动内联重命名
   const startInlineRename = (item: any) => {
     inlineRenameItem.value = item
-    inlineRenameName.value = getFilename(item.name)
+    inlineRenameName.value = item.name
     // 等待 DOM 更新后聚焦输入框
     nextTick(() => {
       if (inlineRenameInputRef.value) {
@@ -138,7 +138,7 @@ export function useInlineEdit(path: Ref<string>) {
     if (!inlineRenameItem.value || inlineSubmitting.value) return
 
     const item = inlineRenameItem.value
-    const sourceName = getFilename(item.name)
+    const sourceName = item.name
     const targetName = inlineRenameName.value.trim()
 
     // 如果名称没有变化，直接取消
@@ -153,8 +153,9 @@ export function useInlineEdit(path: Ref<string>) {
       return
     }
 
-    const source = joinPath(path.value, sourceName)
-    const target = joinPath(path.value, targetName)
+    // 含子目录的搜索结果可能在任意深度，不能用列表当前目录拼路径
+    const source = item.full
+    const target = joinPath(dirname(source), targetName)
 
     // 成功后编辑器标签页同步与列表刷新由 movePath 收敛处理
     const rename = async (force: boolean) => {
