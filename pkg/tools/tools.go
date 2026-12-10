@@ -85,11 +85,21 @@ func CurrentInfo(nets, disks []string) types.CurrentInfo {
 	return res
 }
 
-// CollectTopProcesses 采集各指标 Top 5 进程
-func CollectTopProcesses() types.TopProcesses {
+// CollectTopProcesses 采集各指标 Top 5 进程，withCPU 为 false 时跳过需要等采样窗口的 CPU 指标
+func CollectTopProcesses(withCPU bool) types.TopProcesses {
+	// 空闲时窗口内可能没有进程占用 CPU，用空切片让接口返回 [] 而不是 null
+	result := types.TopProcesses{CPU: []types.ProcessStat{}, Memory: []types.ProcessStat{}, DiskIO: []types.ProcessStat{}}
 	procs, err := process.Processes()
 	if err != nil {
-		return types.TopProcesses{}
+		return result
+	}
+
+	// CPU 取窗口内两次采样的差值，CPUPercent 是进程生命周期的平均值，反映不了此刻的占用
+	if withCPU {
+		for _, p := range procs {
+			_, _ = p.Percent(0)
+		}
+		time.Sleep(500 * time.Millisecond)
 	}
 
 	type procMetrics struct {
@@ -110,7 +120,9 @@ func CollectTopProcesses() types.TopProcesses {
 		}
 
 		m := procMetrics{proc: p, pid: p.Pid, name: name}
-		m.cpu, _ = p.CPUPercent()
+		if withCPU {
+			m.cpu, _ = p.Percent(0)
+		}
 		if memInfo, err := p.MemoryInfo(); err == nil && memInfo != nil {
 			m.rss = memInfo.RSS
 		}
@@ -122,7 +134,6 @@ func CollectTopProcesses() types.TopProcesses {
 		metrics = append(metrics, m)
 	}
 
-	var result types.TopProcesses
 	topN := 5
 
 	type procDetail struct{ username, cmdline string }

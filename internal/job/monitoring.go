@@ -57,7 +57,7 @@ func (r *Monitoring) Run(_ context.Context) error {
 	r.lastRun = time.Now()
 
 	info := tools.CurrentInfo(nil, nil)
-	info.TopProcesses = tools.CollectTopProcesses()
+	info.TopProcesses = tools.CollectTopProcesses(true)
 
 	// 去除部分数据以减少数据库存储
 	info.Disk = nil

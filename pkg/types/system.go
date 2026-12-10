@@ -34,7 +34,7 @@ type ProcessStat struct {
 	Name     string  `json:"name"`
 	Username string  `json:"username"`
 	Command  string  `json:"command"`
-	Value    float64 `json:"value"`           // 主指标值：CPU%、内存MB、IO字节
+	Value    float64 `json:"value"`           // 主指标值：CPU%、内存字节、IO字节
 	Read     float64 `json:"read,omitempty"`  // 仅磁盘IO：读取字节
 	Write    float64 `json:"write,omitempty"` // 仅磁盘IO：写入字节
 }

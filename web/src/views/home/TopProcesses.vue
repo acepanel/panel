@@ -80,4 +80,5 @@ const toggle = () => {
       </tr>
     </tbody>
   </n-table>
+  <n-empty v-else-if="visible" size="small" class="mt-2" />
 </template>

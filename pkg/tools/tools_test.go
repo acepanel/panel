@@ -1,6 +1,7 @@
 package tools
 
 import (
+	"encoding/json"
 	"net/netip"
 	"testing"
 
@@ -32,6 +33,13 @@ func TestGetMonitoringInfo(t *testing.T) {
 	must.NotNil(t, info.Host)
 	check.NotZero(t, info.Host.Hostname)
 	check.NotNil(t, info.Mem)
+}
+
+func TestCollectTopProcessesEmptyList(t *testing.T) {
+	// 首页按 data.length 渲染，没有进程上榜时必须序列化成 [] 而不是 null
+	data, err := json.Marshal(CollectTopProcesses(false).CPU)
+	must.NoError(t, err)
+	check.Equal(t, string(data), "[]")
 }
 
 func TestIgnoredNIC(t *testing.T) {

@@ -425,7 +425,7 @@ func (s *HomeService) TopProcesses(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tp := tools.CollectTopProcesses()
+	tp := tools.CollectTopProcesses(req.Type == "cpu")
 	switch req.Type {
 	case "cpu":
 		Success(w, tp.CPU)
