@@ -32,7 +32,7 @@ type Renamer interface {
 	Rename(ctx context.Context, src, dst string) error
 }
 
-// ctxReader 让裸 io.Copy 响应取消：本地与 sftp 的写入都没有接收 context 的 API
+// ctxReader 让本地和 sftp 的上传循环响应取消：两者的写入都没有接收 context 的 API
 type ctxReader struct {
 	ctx context.Context
 	r   io.Reader

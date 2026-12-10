@@ -97,17 +97,13 @@ func (s *sftpStorage) Put(ctx context.Context, file string, content io.Reader) e
 		_ = client.MkdirAll(remoteDir)
 	}
 
-	// 确保基础路径存在
-	if s.config.BasePath != "" {
-		_ = client.MkdirAll(s.config.BasePath)
-	}
-
 	remoteFile, err := client.Create(remotePath)
 	if err != nil {
 		return err
 	}
 
-	if _, err = io.Copy(remoteFile, &ctxReader{ctx: ctx, r: content}); err != nil {
+	// io.Copy 走顺序写，每个往返只传一个 32KB 包，高延迟链路上速度被往返时间卡死
+	if _, err = remoteFile.ReadFromWithConcurrency(&ctxReader{ctx: ctx, r: content}, 0); err != nil {
 		_ = remoteFile.Close()
 		return err
 	}
