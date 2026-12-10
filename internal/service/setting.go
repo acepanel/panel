@@ -78,34 +78,19 @@ func (s *SettingService) Update(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *SettingService) ObtainCert(w http.ResponseWriter, r *http.Request) {
-	// 自签模式
 	conf, err := config.Load()
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
+
+	var crt, key []byte
 	if conf.HTTP.TLS == "self-signed" {
 		//nolint:contextcheck
-		crt, key, err := cert.GenerateSelfSigned(tools.CollectLocalNames())
-		if err != nil {
-			Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		if err = s.settingRepo.UpdateCert(&request.SettingCert{
-			Cert: string(crt),
-			Key:  string(key),
-		}); err != nil {
-			Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		info, _ := cert.ParseCert(crt)
-		s.log.Info(s.t.Get("panel certificate obtained"), slog.String("type", biz.OperationTypeCert), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("tls", conf.HTTP.TLS), slog.Any("domains", cert.SANs(info)))
-		Success(w, nil)
-		return
+		crt, key, err = cert.GenerateSelfSigned(tools.CollectLocalNames())
+	} else {
+		crt, key, err = obtainPanelACME(r.Context(), s.t, s.userRepo, s.certAccountRepo, s.certRepo, conf.HTTP.BindDomain)
 	}
-
-	// ACME 模式
-	crt, key, err := obtainPanelACME(r.Context(), s.t, s.userRepo, s.certAccountRepo, s.certRepo, conf.HTTP.BindDomain)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
