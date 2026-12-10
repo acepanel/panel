@@ -17,6 +17,9 @@ const formLayout = useFormLayout(120)
 const formLayoutWide = useFormLayout(140)
 const securityFormLayout = useFormLayout(160)
 
+// 接口按字节收发内存限制，表单按 MB 填写
+const MB = 1024 * 1024
+
 const currentTab = ref('basic')
 
 const model = ref({
@@ -215,8 +218,8 @@ const loadProject = async () => {
         wants: data.wants || [],
         after: data.after || [],
         before: data.before || [],
-        memory_limit: data.memory_limit || 0,
-        cpu_quota: data.cpu_quota || '',
+        memory_limit: Math.round((data.memory_limit || 0) / MB),
+        cpu_quota: data.cpu_quota ? `${data.cpu_quota}%` : '',
         no_new_privileges: data.no_new_privileges || false,
         protect_tmp: data.protect_tmp || false,
         protect_home: data.protect_home || false,
@@ -248,7 +251,9 @@ const onCreateEnv = () => {
 // 保存
 const handleSave = async () => {
   loading.value = true
-  useRequest(project.update(model.value.id, model.value))
+  useRequest(
+    project.update(model.value.id, { ...model.value, memory_limit: model.value.memory_limit * MB }),
+  )
     .onSuccess(() => {
       window.$bus.emit('project:refresh')
       window.$message.success($gettext('Saved successfully'))
