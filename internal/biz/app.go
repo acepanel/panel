@@ -38,11 +38,10 @@ type AppRepo interface {
 	Installed() ([]*App, error)
 	GetInstalled(slug string) (*App, error)
 	ListHomeShow() ([]*App, error)
-	IsInstalled(query string, cond ...any) (bool, error)
+	IsInstalled(slugs ...string) (bool, error)
 	UpdateShow(slug string, show bool) error
 	UpdateOrder(slugs []string) error
 	DownloadCallback(slug string)
-	CheckPanelVersion() error
 	ResolveScript(item *api.App, matchChannel, action, execVersion string) (string, error)
 	ExecScript(ctx context.Context, script string) error
 	PreCheck(item *api.App, catalog api.Apps, pending []string) error
@@ -149,8 +148,9 @@ func (uc *AppUsecase) GetHomeShow() ([]map[string]string, error) {
 	return filtered, nil
 }
 
-func (uc *AppUsecase) IsInstalled(query string, cond ...any) (bool, error) {
-	return uc.repo.IsInstalled(query, cond...)
+// IsInstalled 判断给出的应用中是否有任一已安装
+func (uc *AppUsecase) IsInstalled(slugs ...string) (bool, error) {
+	return uc.repo.IsInstalled(slugs...)
 }
 
 func (uc *AppUsecase) UpdateShow(ctx context.Context, slug string, show bool) error {
@@ -218,11 +218,6 @@ func (uc *AppUsecase) SaveCustom(ctx context.Context, slug string, custom *AppCu
 func (uc *AppUsecase) do(ctx context.Context, slug, action, channel string) (*api.App, *App, error) {
 	item, err := uc.Get(slug)
 	if err != nil {
-		return nil, nil, err
-	}
-
-	// 恢复原编排：非法面板版本应在存在性检查前报错
-	if err = uc.repo.CheckPanelVersion(); err != nil {
 		return nil, nil, err
 	}
 

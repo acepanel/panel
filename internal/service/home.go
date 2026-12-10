@@ -191,8 +191,8 @@ func (s *HomeService) CountInfo(w http.ResponseWriter, r *http.Request) {
 		websiteCount = -1
 	}
 
-	mysqlInstalled, _ := s.appRepo.IsInstalled("slug IN ?", []string{"mysql", "mariadb", "percona"})
-	postgresqlInstalled, _ := s.appRepo.IsInstalled("slug = ?", "postgresql")
+	mysqlInstalled, _ := s.appRepo.IsInstalled("mysql", "mariadb", "percona")
+	postgresqlInstalled, _ := s.appRepo.IsInstalled("postgresql")
 
 	var databaseCount int
 	if mysqlInstalled {
@@ -243,10 +243,10 @@ func (s *HomeService) CountInfo(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *HomeService) InstalledEnvironment(w http.ResponseWriter, r *http.Request) {
-	mysqlInstalled, _ := s.appRepo.IsInstalled("slug IN ?", []string{"mysql", "mariadb", "percona"})
-	postgresqlInstalled, _ := s.appRepo.IsInstalled("slug = ?", "postgresql")
-	clickhouseInstalled, _ := s.appRepo.IsInstalled("slug = ?", "clickhouse")
-	rsyncInstalled, _ := s.appRepo.IsInstalled("slug = ?", "rsync")
+	mysqlInstalled, _ := s.appRepo.IsInstalled("mysql", "mariadb", "percona")
+	postgresqlInstalled, _ := s.appRepo.IsInstalled("postgresql")
+	clickhouseInstalled, _ := s.appRepo.IsInstalled("clickhouse")
+	rsyncInstalled, _ := s.appRepo.IsInstalled("rsync")
 	allEnvs := s.environmentRepo.All()
 	ctx := r.Context()
 

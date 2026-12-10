@@ -26,7 +26,7 @@ func mustInstall(t *gotext.Locale, app biz.AppRepo) func(next http.Handler) http
 			}
 
 			if len(slugs) > 0 {
-				if installed, _ := app.IsInstalled("slug IN ?", slugs); !installed {
+				if installed, _ := app.IsInstalled(slugs...); !installed {
 					abort(w, http.StatusForbidden, t.Get("app %s not installed", slugs))
 					return
 				}

@@ -70,16 +70,11 @@ func (r *appRepo) ListHomeShow() ([]*biz.App, error) {
 	return apps, nil
 }
 
-func (r *appRepo) IsInstalled(query string, cond ...any) (bool, error) {
+// IsInstalled 判断给出的应用中是否有任一已安装
+func (r *appRepo) IsInstalled(slugs ...string) (bool, error) {
 	var count int64
-	if len(cond) == 0 {
-		if err := r.db.Model(&biz.App{}).Where("slug = ?", query).Count(&count).Error; err != nil {
-			return false, err
-		}
-	} else {
-		if err := r.db.Model(&biz.App{}).Where(query, cond...).Count(&count).Error; err != nil {
-			return false, err
-		}
+	if err := r.db.Model(&biz.App{}).Where("slug IN ?", slugs).Count(&count).Error; err != nil {
+		return false, err
 	}
 
 	return count > 0, nil
@@ -110,12 +105,6 @@ func (r *appRepo) DownloadCallback(slug string) {
 	if err := r.api.AppCallback(slug); err != nil {
 		r.log.Warn(r.t.Get("download callback failed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", 0), slog.String("app", slug), slog.Any("err", err))
 	}
-}
-
-// CheckPanelVersion 校验面板版本号可解析；原编排在存在性检查前先做此校验
-func (r *appRepo) CheckPanelVersion() error {
-	_, err := version.NewVersion(app.Version)
-	return err
 }
 
 // ResolveScript 解析渠道并按操作类型生成执行脚本

@@ -217,21 +217,13 @@ func (s *AppService) IsInstalled(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	flag := false
-	slugs := strings.SplitSeq(req.Slugs, ",")
-	for item := range slugs {
-		installed, err := s.appRepo.IsInstalled(item)
-		if err != nil {
-			Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		if installed {
-			flag = true
-			break
-		}
+	installed, err := s.appRepo.IsInstalled(strings.Split(req.Slugs, ",")...)
+	if err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
 	}
 
-	Success(w, flag)
+	Success(w, installed)
 }
 
 // GetCustom 获取自定义编译参数
