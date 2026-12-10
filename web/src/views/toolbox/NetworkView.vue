@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { DataTableSortState } from 'naive-ui'
 import { NTag } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
 import toolboxNetwork, { type NetworkListParams } from '@/api/panel/toolbox-network'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
+import { useRemoteSort } from '@/components/system/composables/useRemoteSort'
 import { useResponsive } from '@/components/system/composables/useResponsive'
 
 import InterfaceView from './network/InterfaceView.vue'
@@ -13,12 +13,7 @@ const { $gettext } = useGettext()
 const { isMobile } = useResponsive()
 const currentTab = ref('connections')
 
-// 排序状态
-const sortState = ref<DataTableSortState | null>(null)
-const sortKeyMapOrder = computed(() => {
-  if (!sortState.value || !sortState.value.order) return {}
-  return { [sortState.value.columnKey]: sortState.value.order }
-})
+const { sortState, sortParams, sortOrderOf, handleSorterChange } = useRemoteSort()
 
 // 筛选状态
 const stateFilter = ref<string[]>([])
@@ -67,14 +62,14 @@ const columns = computed<any[]>(() => [
     title: $gettext('Type'),
     key: 'type',
     width: 100,
-    sortOrder: sortKeyMapOrder.value.type || false,
+    sortOrder: sortOrderOf('type'),
     sorter: true,
   },
   {
     title: 'PID',
     key: 'pid',
     width: 120,
-    sortOrder: sortKeyMapOrder.value.pid || false,
+    sortOrder: sortOrderOf('pid'),
     sorter: true,
   },
   {
@@ -82,7 +77,7 @@ const columns = computed<any[]>(() => [
     key: 'process',
     minWidth: 300,
     resizable: true,
-    sortOrder: sortKeyMapOrder.value.process || false,
+    sortOrder: sortOrderOf('process'),
     sorter: true,
     ellipsis: { tooltip: true },
   },
@@ -108,29 +103,13 @@ const columns = computed<any[]>(() => [
   },
 ])
 
-// 处理排序变化
-const handleSorterChange = (sorter: DataTableSortState | DataTableSortState[] | null) => {
-  if (Array.isArray(sorter)) {
-    sortState.value = sorter[0] || null
-  } else {
-    sortState.value = sorter
-  }
-}
-
 // 分页获取列表
 const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
   (page, pageSize) => {
-    const sort = sortState.value?.columnKey as string | undefined
-    const order = sortState.value?.order
-      ? sortState.value.order === 'descend'
-        ? 'desc'
-        : 'asc'
-      : undefined
     const params: NetworkListParams = {
       page,
       limit: pageSize,
-      sort,
-      order,
+      ...sortParams.value,
       state: stateFilter.value.length ? stateFilter.value.join(',') : undefined,
       pid: pidSearch.value || undefined,
       process: processSearch.value || undefined,
