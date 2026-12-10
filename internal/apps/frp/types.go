@@ -1,14 +1,9 @@
 package frp
 
-import "regexp"
+import "github.com/acepanel/panel/v3/internal/apps/confval"
 
-var (
-	userCaptureRegex  = regexp.MustCompile(`(?m)^User=(.*)$`)
-	groupCaptureRegex = regexp.MustCompile(`(?m)^Group=(.*)$`)
-	userRegex         = regexp.MustCompile(`(?m)^User=.*$`)
-	groupRegex        = regexp.MustCompile(`(?m)^Group=.*$`)
-	serviceRegex      = regexp.MustCompile(`(?m)^\[Service\]$`)
-)
+// unitFile systemd 单元文件，按分组读写，写入时沿用 systemd 惯用的「键=值」
+var unitFile = confval.Codec{Delim: "=", Assign: "=", Comments: []string{"#", ";"}, Sections: true}
 
 type UserInfo struct {
 	User  string `json:"user"`
