@@ -117,11 +117,6 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	config = confval.Properties.Write(config, s.tuneFields(req))
 
-	if err = io.Write(s.configPath(), config, 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
 	// 更新 JVM 堆内存
 	if req.NamesrvHeapInitSize != "" || req.NamesrvHeapMaxSize != "" || req.BrokerHeapInitSize != "" || req.BrokerHeapMaxSize != "" {
 		heapRaw, _ := io.Read(s.heapEnvPath())
@@ -131,15 +126,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if err = s.restart(r.Context()); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"),
-		slog.String("type", biz.OperationTypeApp),
-		slog.Uint64("operator_id", biz.OperatorID(r.Context())),
-		slog.String("app", "rocketmq"),
+	common.WriteTune(w, r, s.log, s.t, "rocketmq", s.configPath(), config, 0644, s.restart,
 		slog.String("broker_name", req.BrokerName),
 		slog.String("listen_port", req.ListenPort),
 		slog.String("namesrv_addr", req.NamesrvAddr),
@@ -148,8 +135,6 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		slog.String("store_path_root_dir", req.StorePathRootDir),
 		slog.String("max_message_size", req.MaxMessageSize),
 	)
-
-	service.Success(w, nil)
 }
 
 // configPath 返回 broker 配置文件路径

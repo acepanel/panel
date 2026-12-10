@@ -17,7 +17,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/apps/confval"
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/service"
-	"github.com/acepanel/panel/v3/pkg/io"
 	"github.com/acepanel/panel/v3/pkg/shell"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/types"
@@ -170,19 +169,8 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	if err = io.Write(s.configPath(), string(data), 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
 
-	if err = s.apply(context.WithoutCancel(r.Context())); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "mongodb"), slog.String("path", s.configPath()), slog.String("db_path", req.DbPath), slog.String("cache_size_gb", req.CacheSizeGB), slog.String("port", req.Port), slog.String("bind_ip", req.BindIp), slog.String("system_log_path", req.SystemLogPath), slog.String("authorization", req.Authorization))
-
-	service.Success(w, nil)
+	common.WriteTune(w, r, s.log, s.t, "mongodb", s.configPath(), string(data), 0644, s.apply, slog.String("db_path", req.DbPath), slog.String("cache_size_gb", req.CacheSizeGB), slog.String("port", req.Port), slog.String("bind_ip", req.BindIp), slog.String("system_log_path", req.SystemLogPath), slog.String("authorization", req.Authorization))
 }
 
 // GetAdminPassword 获取 admin 密码

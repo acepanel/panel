@@ -132,29 +132,13 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	config = confval.SectionINI.Write(config, s.tuneFields(req))
 
-	if err = io.Write(s.configPath(), config, 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	if err = systemctl.Restart(r.Context(), "grafana"); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"),
-		slog.String("type", biz.OperationTypeApp),
-		slog.Uint64("operator_id", biz.OperatorID(r.Context())),
-		slog.String("app", "grafana"),
-		slog.String("path", s.configPath()),
+	common.WriteTune(w, r, s.log, s.t, "grafana", s.configPath(), config, 0644, common.Restart("grafana"),
 		slog.String("http_port", req.HTTPPort),
 		slog.String("domain", req.Domain),
 		slog.String("protocol", req.Protocol),
 		slog.String("db_type", req.DBType),
 		slog.String("admin_user", req.AdminUser),
 	)
-
-	service.Success(w, nil)
 }
 
 // DataSourceList 获取数据源列表

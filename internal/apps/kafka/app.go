@@ -103,11 +103,6 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	config = confval.Properties.Write(config, s.tuneFields(req))
 
-	if err = io.Write(s.configPath(), config, 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
 	// 更新 JVM 堆内存
 	if req.HeapInitSize != "" || req.HeapMaxSize != "" {
 		heapRaw, _ := io.Read(s.heapEnvPath())
@@ -117,14 +112,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if err = systemctl.Restart(r.Context(), "kafka"); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "kafka"), slog.String("node_id", req.NodeID), slog.String("listeners", req.Listeners), slog.String("log_dirs", req.LogDirs), slog.String("num_partitions", req.NumPartitions), slog.String("retention_hours", req.RetentionHours), slog.String("log_segment_bytes", req.LogSegmentBytes), slog.String("heap_init_size", req.HeapInitSize), slog.String("heap_max_size", req.HeapMaxSize))
-
-	service.Success(w, nil)
+	common.WriteTune(w, r, s.log, s.t, "kafka", s.configPath(), config, 0644, common.Restart("kafka"), slog.String("node_id", req.NodeID), slog.String("listeners", req.Listeners), slog.String("log_dirs", req.LogDirs), slog.String("num_partitions", req.NumPartitions), slog.String("retention_hours", req.RetentionHours), slog.String("log_segment_bytes", req.LogSegmentBytes), slog.String("heap_init_size", req.HeapInitSize), slog.String("heap_max_size", req.HeapMaxSize))
 }
 
 // configPath 返回配置文件路径

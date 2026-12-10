@@ -164,19 +164,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	if err = io.Write(s.configPath(), string(data), 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	if err = s.apply(context.WithoutCancel(r.Context())); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "clickhouse"), slog.String("listen_host", req.ListenHost), slog.String("http_port", req.HTTPPort), slog.String("tcp_port", req.TCPPort), slog.String("max_memory_usage", req.MaxMemoryUsage), slog.String("max_threads", req.MaxThreads), slog.String("data_path", req.Path), slog.String("tmp_path", req.TmpPath), slog.String("log_level", req.LogLevel))
-
-	service.Success(w, nil)
+	common.WriteTune(w, r, s.log, s.t, "clickhouse", s.configPath(), string(data), 0644, s.apply, slog.String("listen_host", req.ListenHost), slog.String("http_port", req.HTTPPort), slog.String("tcp_port", req.TCPPort), slog.String("max_memory_usage", req.MaxMemoryUsage), slog.String("max_threads", req.MaxThreads), slog.String("data_path", req.Path), slog.String("tmp_path", req.TmpPath), slog.String("log_level", req.LogLevel))
 }
 
 // GetDefaultPassword 获取 default 用户密码

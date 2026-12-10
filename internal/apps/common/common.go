@@ -58,6 +58,32 @@ func WriteConfig(
 	perm os.FileMode,
 	apply func(context.Context) error,
 ) {
+	writeConfig(w, r, log, t.Get("app config saved"), app, path, content, perm, apply)
+}
+
+// WriteTune 写入调整参数后的配置文件并让其生效，attrs 是操作日志里附带的调整参数
+func WriteTune(
+	w http.ResponseWriter,
+	r *http.Request,
+	log *slog.Logger,
+	t *gotext.Locale,
+	app, path, content string,
+	perm os.FileMode,
+	apply func(context.Context) error,
+	attrs ...slog.Attr,
+) {
+	writeConfig(w, r, log, t.Get("app config tune saved"), app, path, content, perm, apply, attrs...)
+}
+
+func writeConfig(
+	w http.ResponseWriter,
+	r *http.Request,
+	log *slog.Logger,
+	msg, app, path, content string,
+	perm os.FileMode,
+	apply func(context.Context) error,
+	attrs ...slog.Attr,
+) {
 	if err := io.Write(path, content, perm); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -69,12 +95,17 @@ func WriteConfig(
 		return
 	}
 
-	log.Info(t.Get("app config saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", app), slog.String("path", path))
+	log.LogAttrs(r.Context(), slog.LevelInfo, msg, append([]slog.Attr{
+		slog.String("type", biz.OperationTypeApp),
+		slog.Uint64("operator_id", biz.OperatorID(r.Context())),
+		slog.String("app", app),
+		slog.String("path", path),
+	}, attrs...)...)
 
 	service.Success(w, nil)
 }
 
-// Restart 返回依次重启各服务的生效函数，供 SaveConfig、WriteConfig 使用
+// Restart 返回依次重启各服务的生效函数，供 SaveConfig、WriteConfig、WriteTune 使用
 func Restart(units ...string) func(context.Context) error {
 	return func(ctx context.Context) error {
 		for _, unit := range units {

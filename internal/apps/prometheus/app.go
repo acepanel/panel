@@ -159,19 +159,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = io.Write(confPath, string(data), 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	if err = systemctl.Restart(r.Context(), "prometheus"); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "prometheus"), slog.String("scrape_interval", req.ScrapeInterval), slog.String("evaluation_interval", req.EvaluationInterval), slog.String("scrape_timeout", req.ScrapeTimeout))
-
-	service.Success(w, nil)
+	common.WriteTune(w, r, s.log, s.t, "prometheus", confPath, string(data), 0644, common.Restart("prometheus"), slog.String("scrape_interval", req.ScrapeInterval), slog.String("evaluation_interval", req.EvaluationInterval), slog.String("scrape_timeout", req.ScrapeTimeout))
 }
 
 // GetAlertmanagerConfig 获取 Alertmanager 配置

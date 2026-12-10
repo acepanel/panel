@@ -181,27 +181,15 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	config = confval.Nginx.Write(config, s.tuneFields(req))
 
-	if err = io.Write(confPath, config, 0600); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	if req.Reuseport != webserverNginx.DefaultSiteReuseport() {
-		if err = webserverNginx.SetDefaultSiteReuseport(req.Reuseport); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
+	apply := func(ctx context.Context) error {
+		if req.Reuseport != webserverNginx.DefaultSiteReuseport() {
+			if err := webserverNginx.SetDefaultSiteReuseport(req.Reuseport); err != nil {
+				return err
+			}
 		}
+		return s.Reload(ctx)
 	}
-
-	if err = s.Reload(r.Context()); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"),
-		slog.String("type", biz.OperationTypeApp),
-		slog.Uint64("operator_id", biz.OperatorID(r.Context())),
-		slog.String("app", s.slug),
-		slog.String("path", confPath),
+	common.WriteTune(w, r, s.log, s.t, s.slug, confPath, config, 0600, apply,
 		slog.String("worker_processes", req.WorkerProcesses),
 		slog.String("worker_connections", req.WorkerConnections),
 		slog.String("keepalive_timeout", req.KeepaliveTimeout),
@@ -211,8 +199,6 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		slog.String("brotli", req.Brotli),
 		slog.String("zstd", req.Zstd),
 	)
-
-	service.Success(w, nil)
 }
 
 func (s *App) tuneFields(t *ConfigTune) []confval.Field {

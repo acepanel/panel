@@ -178,21 +178,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	// MPM 参数一并写入 httpd-default.conf，其 Include 顺序在 httpd-mpm.conf 之后，顶层定义覆盖块内默认值
 	config = confval.Directive.Write(config, s.tuneFields(req))
 
-	if err = io.Write(confPath, config, 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	if err = s.Reload(r.Context()); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"),
-		slog.String("type", biz.OperationTypeApp),
-		slog.Uint64("operator_id", biz.OperatorID(r.Context())),
-		slog.String("app", "apache"),
-		slog.String("path", confPath),
+	common.WriteTune(w, r, s.log, s.t, "apache", confPath, config, 0644, s.Reload,
 		slog.String("start_servers", req.StartServers),
 		slog.String("min_spare_threads", req.MinSpareThreads),
 		slog.String("max_spare_threads", req.MaxSpareThreads),
@@ -204,8 +190,6 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		slog.String("max_keep_alive_requests", req.MaxKeepAliveRequests),
 		slog.String("keep_alive_timeout", req.KeepAliveTimeout),
 	)
-
-	service.Success(w, nil)
 }
 
 func (s *App) tuneFields(t *ConfigTune) []confval.Field {

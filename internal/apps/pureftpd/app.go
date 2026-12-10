@@ -15,6 +15,7 @@ import (
 	"github.com/spf13/cast"
 
 	"github.com/acepanel/panel/v3/internal/app"
+	"github.com/acepanel/panel/v3/internal/apps/common"
 	"github.com/acepanel/panel/v3/internal/apps/confval"
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/service"
@@ -248,18 +249,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	config = confval.FTP.Write(config, s.tuneFields(req))
 
-	if err = io.Write(confPath, config, 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	if err = systemctl.Restart(r.Context(), "pure-ftpd"); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "pureftpd"), slog.String("max_clients_number", req.MaxClientsNumber), slog.String("max_clients_per_ip", req.MaxClientsPerIP), slog.String("max_idle_time", req.MaxIdleTime), slog.String("max_load", req.MaxLoad), slog.String("passive_port_range", req.PassivePortRange), slog.String("anonymous_only", req.AnonymousOnly), slog.String("no_anonymous", req.NoAnonymous), slog.String("max_disk_usage", req.MaxDiskUsage))
-	service.Success(w, nil)
+	common.WriteTune(w, r, s.log, s.t, "pureftpd", confPath, config, 0644, common.Restart("pure-ftpd"), slog.String("max_clients_number", req.MaxClientsNumber), slog.String("max_clients_per_ip", req.MaxClientsPerIP), slog.String("max_idle_time", req.MaxIdleTime), slog.String("max_load", req.MaxLoad), slog.String("passive_port_range", req.PassivePortRange), slog.String("anonymous_only", req.AnonymousOnly), slog.String("no_anonymous", req.NoAnonymous), slog.String("max_disk_usage", req.MaxDiskUsage))
 }
 
 // ConfPath 主配置文件路径

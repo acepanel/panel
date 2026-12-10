@@ -204,19 +204,7 @@ func (s *App) UpdateServer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = io.Write(path, confval.WriteTOML(config, s.serverFields(req)), 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	if err = systemctl.Restart(r.Context(), "frps"); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "frp"), slog.String("service", "frps"), slog.String("path", path), slog.String("bind_port", req.BindPort), slog.String("vhost_http_port", req.VhostHTTPPort), slog.String("vhost_https_port", req.VhostHTTPSPort))
-
-	service.Success(w, nil)
+	common.WriteTune(w, r, s.log, s.t, "frp", path, confval.WriteTOML(config, s.serverFields(req)), 0644, common.Restart("frps"), slog.String("service", "frps"), slog.String("bind_port", req.BindPort), slog.String("vhost_http_port", req.VhostHTTPPort), slog.String("vhost_https_port", req.VhostHTTPSPort))
 }
 
 // GetClient 获取 frpc 可视化公共参数
@@ -251,19 +239,7 @@ func (s *App) UpdateClient(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = io.Write(path, confval.WriteTOML(config, s.clientFields(req)), 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	if err = systemctl.Restart(r.Context(), "frpc"); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "frp"), slog.String("service", "frpc"), slog.String("path", path), slog.String("server_addr", req.ServerAddr), slog.String("server_port", req.ServerPort))
-
-	service.Success(w, nil)
+	common.WriteTune(w, r, s.log, s.t, "frp", path, confval.WriteTOML(config, s.clientFields(req)), 0644, common.Restart("frpc"), slog.String("service", "frpc"), slog.String("server_addr", req.ServerAddr), slog.String("server_port", req.ServerPort))
 }
 
 // Proxies 代理列表

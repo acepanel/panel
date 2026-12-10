@@ -157,19 +157,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	config = s.setExecStartArg(config, "-c", req.MaxConnections)
 	config = s.setExecStartArg(config, "-t", req.Threads)
 
-	if err = io.Write(servicePath, config, 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	if err = s.restart(r.Context()); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "memcached"), slog.String("port", req.Port), slog.String("udp_port", req.UDPPort), slog.String("listen_address", req.ListenAddress), slog.String("memory", req.Memory), slog.String("max_connections", req.MaxConnections), slog.String("threads", req.Threads))
-
-	service.Success(w, nil)
+	common.WriteTune(w, r, s.log, s.t, "memcached", servicePath, config, 0644, s.restart, slog.String("port", req.Port), slog.String("udp_port", req.UDPPort), slog.String("listen_address", req.ListenAddress), slog.String("memory", req.Memory), slog.String("max_connections", req.MaxConnections), slog.String("threads", req.Threads))
 }
 
 // getExecStartArg 从 systemd service 文件的 ExecStart 行中获取指定参数值

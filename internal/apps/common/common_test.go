@@ -1,6 +1,7 @@
 package common
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -109,6 +110,42 @@ func TestSaveConfigReportsApplyError(t *testing.T) {
 	check.Equal(t, rec.Code, http.StatusInternalServerError)
 	msg, _ := decode(t, rec)
 	check.Equal(t, msg, "restart failed")
+}
+
+func TestWriteTune(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "app.conf")
+	var logs bytes.Buffer
+
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/config_tune", nil)
+	rec := httptest.NewRecorder()
+	applied := false
+	WriteTune(rec, req, slog.New(slog.NewJSONHandler(&logs, nil)), gotext.NewLocale("", "en"), "test", path, "port 6380\n", 0600, func(ctx context.Context) error {
+		applied = true
+		// 配置已落盘，生效不能跟着请求一起被取消
+		cancel()
+		check.NoError(t, ctx.Err())
+		content, err := os.ReadFile(path)
+		check.NoError(t, err)
+		check.Equal(t, string(content), "port 6380\n")
+		return nil
+	}, slog.String("port", "6380"))
+
+	check.Equal(t, rec.Code, http.StatusOK)
+	check.True(t, applied)
+
+	var entry struct {
+		Msg  string `json:"msg"`
+		App  string `json:"app"`
+		Path string `json:"path"`
+		Port string `json:"port"`
+	}
+	must.NoError(t, json.Unmarshal(logs.Bytes(), &entry))
+	check.Equal(t, entry.Msg, "app config tune saved")
+	check.Equal(t, entry.App, "test")
+	check.Equal(t, entry.Path, path)
+	check.Equal(t, entry.Port, "6380")
 }
 
 func TestWebServerClearErrorLog(t *testing.T) {

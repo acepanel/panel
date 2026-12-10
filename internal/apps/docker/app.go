@@ -139,19 +139,7 @@ func (s *App) UpdateSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = io.Write(configPath, string(newContent), 0644); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	if err = systemctl.Restart(r.Context(), "docker"); err != nil {
-		service.Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("app config tune saved"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "docker"), slog.String("path", configPath), slog.String("data_root", settings.DataRoot), slog.String("storage_driver", settings.StorageDriver), slog.String("cgroup_driver", settings.CgroupDriver), slog.String("firewall_backend", settings.FirewallBackend))
-
-	service.Success(w, nil)
+	common.WriteTune(w, r, s.log, s.t, "docker", configPath, string(newContent), 0644, common.Restart("docker"), slog.String("data_root", settings.DataRoot), slog.String("storage_driver", settings.StorageDriver), slog.String("cgroup_driver", settings.CgroupDriver), slog.String("firewall_backend", settings.FirewallBackend))
 }
 
 // applySettings 把面板里的设置合并进 daemon.json 的配置
