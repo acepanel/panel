@@ -95,7 +95,7 @@ const getIconByExt = (ext: string) => {
 }
 
 const languageByPath = (path: string) => {
-  const ext = getExt(path)
+  const ext = getExt(path).toLowerCase()
   switch (ext) {
     case 'abap':
       return 'abap'
@@ -307,12 +307,12 @@ const getFilename = (path: string) => {
 }
 
 const isCompress = (name: string) => {
-  const ext = getExt(name)
+  const ext = getExt(name).toLowerCase()
   return ['zip', 'bz2', 'tar', 'gz', 'tgz', 'xz', 'zst', '7z'].includes(ext)
 }
 
 const isImage = (name: string) => {
-  const ext = getExt(name)
+  const ext = getExt(name).toLowerCase()
   return [
     'png',
     'jpg',
