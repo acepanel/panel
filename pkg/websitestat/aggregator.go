@@ -4,6 +4,7 @@ import (
 	"hash/maphash"
 	"maps"
 	"runtime"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -479,9 +480,10 @@ func (a *Aggregator) DrainDetailStats() (detailsByDate map[string]map[string]*Si
 // 返回 commit 函数，写库成功后调用以移除已消费的条目
 func (a *Aggregator) DrainErrors() (entries []*ErrorEntry, commit func()) {
 	a.mu.Lock()
+	// 在这里压掉删站留下的空位：调用方取下一份快照前，上一份已提交或放弃
+	a.errBuf = slices.DeleteFunc(a.errBuf, func(entry *ErrorEntry) bool { return entry == nil })
 	n := len(a.errBuf)
-	entries = make([]*ErrorEntry, n)
-	copy(entries, a.errBuf)
+	entries = slices.Clone(a.errBuf)
 	a.mu.Unlock()
 
 	commit = func() {
@@ -504,6 +506,27 @@ func (a *Aggregator) Reset() {
 
 	a.days = make(map[string]map[string]*siteDay)
 	a.errBuf = nil
+}
+
+// DeleteSite 丢弃站点尚未落库的内存数据（配合删除站点使用），同名站点重建后从零开始计数
+func (a *Aggregator) DeleteSite(site string) {
+	a.RetainSites(func(s string) bool { return s != site })
+}
+
+// RetainSites 只保留 keep 返回 true 的站点，其余站点尚未落库的内存数据全部丢弃
+func (a *Aggregator) RetainSites(keep func(site string) bool) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+
+	for _, sites := range a.days {
+		maps.DeleteFunc(sites, func(site string, _ *siteDay) bool { return !keep(site) })
+	}
+	// 只置空不移除：进行中的 DrainErrors 提交时按条数截断，移除会让新到的条目被误删
+	for i, entry := range a.errBuf {
+		if entry != nil && !keep(entry.Site) {
+			a.errBuf[i] = nil
+		}
+	}
 }
 
 // Realtime 返回最近一段时间的实时流量和 RPS

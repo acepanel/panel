@@ -271,13 +271,16 @@ func (uc *WebsiteStatUsecase) Clear(ctx context.Context) error {
 	if err := uc.repo.Clear(); err != nil {
 		return err
 	}
+	uc.aggregator.Reset()
 
 	uc.log.Warn(uc.t.Get("website stats cleared"), slog.String("type", OperationTypeWebsite), slog.Uint64("operator_id", OperatorID(ctx)))
 
 	return nil
 }
 
+// DeleteBySite 连同内存里尚未落库的数据一起清掉，否则下一次落库会把站点写回统计表
 func (uc *WebsiteStatUsecase) DeleteBySite(site string) error {
+	uc.aggregator.DeleteSite(site)
 	return uc.repo.DeleteBySite(site)
 }
 

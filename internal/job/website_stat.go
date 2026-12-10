@@ -23,6 +23,7 @@ const healthKeyStatDB = "database:stat"
 type WebsiteStat struct {
 	log          *slog.Logger
 	setting      *biz.SettingUsecase
+	website      *biz.WebsiteUsecase
 	statRepo     *biz.WebsiteStatUsecase
 	t            *gotext.Locale
 	aggregator   *websitestat.Aggregator
@@ -36,6 +37,7 @@ type WebsiteStat struct {
 // NewWebsiteStat 构造网站统计任务
 func NewWebsiteStat(
 	settingUsecase *biz.SettingUsecase,
+	websiteUsecase *biz.WebsiteUsecase,
 	websiteStatUsecase *biz.WebsiteStatUsecase,
 	aggregator *websitestat.Aggregator,
 	t *gotext.Locale,
@@ -46,6 +48,7 @@ func NewWebsiteStat(
 		Task: &WebsiteStat{
 			log:        log,
 			setting:    settingUsecase,
+			website:    websiteUsecase,
 			statRepo:   websiteStatUsecase,
 			t:          t,
 			aggregator: aggregator,
@@ -56,6 +59,7 @@ func NewWebsiteStat(
 func (r *WebsiteStat) Run(_ context.Context) error {
 	r.ensureListener()
 	r.geoIP, r.geoIPPath, r.geoIPModTime = refreshGeoIP(r.setting, r.geoIP, r.geoIPPath, r.geoIPModTime, r.t, r.log)
+	r.pruneDeleted()
 	r.flush()
 	r.flushErrors()
 	r.flushDetails()
@@ -114,6 +118,19 @@ func (r *WebsiteStat) readLoop(listener *websitestat.Listener) {
 
 		r.aggregator.Record(entry)
 	}
+}
+
+// pruneDeleted 落库前丢弃已删网站的内存数据：命令行删站清不到本进程的聚合器，reload 后旧 worker 也还会上报
+func (r *WebsiteStat) pruneDeleted() {
+	websites, err := r.website.All()
+	if err != nil {
+		return
+	}
+	names := lo.SliceToMap(websites, func(w *biz.Website) (string, struct{}) { return w.Name, struct{}{} })
+	r.aggregator.RetainSites(func(site string) bool {
+		_, ok := names[site]
+		return ok
+	})
 }
 
 // flush 将增量快照写入数据库（含每日汇总和小时数据）

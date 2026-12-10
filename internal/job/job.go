@@ -56,7 +56,7 @@ func NewJobs(d *Dependencies) []Job {
 		NewFileShareClean(d.FileShare, d.T, d.Log),
 		NewUserSessionClean(d.UserSession, d.T, d.Log),
 		NewPanelTask(d.Backup, d.Cache, d.Monitor, d.ScanEvent, d.Setting, d.Tamper, d.Task, d.WebsiteStat, d.DB, d.T, d.Log),
-		NewWebsiteStat(d.Setting, d.WebsiteStat, d.Aggregator, d.T, d.Log),
+		NewWebsiteStat(d.Setting, d.Website, d.WebsiteStat, d.Aggregator, d.T, d.Log),
 		NewWebsiteExpire(d.Notify, d.Website, d.DB, d.T, d.Log),
 		NewTamper(d.Tamper, d.T, d.Log),
 	}

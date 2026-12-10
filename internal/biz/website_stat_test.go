@@ -174,3 +174,28 @@ func TestWebsiteStatListSiteStats(t *testing.T) {
 	must.DeepEqual(t, names(-1, 0, []string{"b", "c"}), []string{"b=3", "a=2", "c=1"})
 	must.DeepEqual(t, names(-3, -1, nil), []string{"a=2", "b=1"})
 }
+
+// 删站和清空统计连带丢弃内存里未落库的数据，否则站点排行里还会出现
+func TestWebsiteStatDropLive(t *testing.T) {
+	repo := &mocks.WebsiteStatRepo{
+		DeleteBySiteFunc:  func(string) error { return nil },
+		ClearFunc:         func() error { return nil },
+		ListSiteStatsFunc: func(string, string, []string) ([]*biz.WebsiteStatSiteItem, error) { return nil, nil },
+	}
+	uc := newWebsiteStatUsecaseForTest(repo, newAggregatorForTest())
+	sites := func() string {
+		items, err := uc.ListSiteStats(dayForTest(0), dayForTest(0), nil)
+		must.NoError(t, err)
+		raw, err := json.Marshal(items)
+		must.NoError(t, err)
+		return string(raw)
+	}
+
+	must.NoError(t, uc.DeleteBySite("a"))
+	must.Len(t, repo.DeleteBySiteCalls(), 1)
+	must.Contains(t, sites(), `"site":"b"`)
+	must.NotContains(t, sites(), `"site":"a"`)
+
+	must.NoError(t, uc.Clear(t.Context()))
+	must.Equal(t, sites(), "[]")
+}

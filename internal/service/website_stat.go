@@ -300,7 +300,6 @@ func (s *WebsiteStatService) Clear(w http.ResponseWriter, r *http.Request) {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	s.aggregator.Reset()
 	Success(w, nil)
 }
 

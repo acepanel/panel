@@ -229,13 +229,14 @@ func (uc *WebsiteUsecase) Delete(ctx context.Context, req *request.WebsiteDelete
 		return err
 	}
 
-	// 清理该站点在统计库中的全部数据
-	_ = uc.stat.DeleteBySite(website.Name)
-
 	// 记录日志
 	uc.log.Warn(uc.t.Get("website deleted"), slog.String("type", OperationTypeWebsite), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(req.ID)), slog.String("name", website.Name), slog.String("path", website.Path), slog.Bool("remove_path", req.Path), slog.Bool("remove_db", req.DB))
 
-	return uc.repo.ReloadWebServer(ctx)
+	// reload 之前 Web 服务器仍按旧配置上报该站点的访问，统计放到 reload 之后再清
+	err = uc.repo.ReloadWebServer(ctx)
+	_ = uc.stat.DeleteBySite(website.Name)
+
+	return err
 }
 
 func (uc *WebsiteUsecase) UpdateRemark(ctx context.Context, id uint, remark string) error {
