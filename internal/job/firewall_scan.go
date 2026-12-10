@@ -15,6 +15,7 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/internal/biz"
+	"github.com/acepanel/panel/v3/pkg/clientip"
 	"github.com/acepanel/panel/v3/pkg/firewall"
 	"github.com/acepanel/panel/v3/pkg/firewall/scan"
 	"github.com/acepanel/panel/v3/pkg/geoip"
@@ -271,7 +272,6 @@ func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) 
 		return
 	}
 
-	whitelist := r.parseNets(setting.Whitelist)
 	now := time.Now()
 	window := time.Duration(setting.BlockWindow) * time.Minute //nolint:gosec
 
@@ -292,7 +292,7 @@ func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) 
 	r.mu.Unlock()
 
 	for ip, count := range counts {
-		if r.isWhitelisted(ip, whitelist) {
+		if r.isWhitelisted(ip, setting.Whitelist) {
 			r.log.Info(r.t.Get("skip whitelisted IP"), slog.String("ip", ip), slog.Uint64("count", uint64(count)))
 			delete(counts, ip)
 		}
@@ -318,13 +318,13 @@ func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) 
 		return
 	}
 
-	blocked, err := r.blockedNets(ctx)
+	blocked, err := r.blockedAddresses(ctx)
 	if err != nil {
 		r.log.Warn(r.t.Get("failed to list firewall rules"), slog.Any("err", err))
 		return
 	}
 	maps.DeleteFunc(counts, func(ip string, _ uint) bool {
-		return r.isBlocked(ip, blocked)
+		return clientip.Match(ip, blocked)
 	})
 	if len(counts) == 0 {
 		return
@@ -372,55 +372,20 @@ func (r *FirewallScan) cleanup() {
 	}
 }
 
-// blockedNets 防火墙里入站全端口丢弃的地址段，手动加的规则也算
-func (r *FirewallScan) blockedNets(ctx context.Context) ([]net.IPNet, error) {
+// blockedAddresses 防火墙里入站全端口丢弃的 IP 或地址段，手动加的规则也算
+func (r *FirewallScan) blockedAddresses(ctx context.Context) ([]string, error) {
 	rules, err := r.fw.ListRule(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return r.parseNets(lo.FilterMap(rules, func(rule firewall.FireInfo, _ int) (string, bool) {
+	return lo.FilterMap(rules, func(rule firewall.FireInfo, _ int) (string, bool) {
 		return rule.Address, rule.Direction == firewall.DirectionIn && rule.Strategy == firewall.StrategyDrop && rule.PortStart == 1 && rule.PortEnd == 65535
-	})), nil
-}
-
-// isBlocked 检查 IP 是否落在已屏蔽的地址段里
-func (r *FirewallScan) isBlocked(ip string, blocked []net.IPNet) bool {
-	parsed := net.ParseIP(ip)
-	return lo.ContainsBy(blocked, func(cidr net.IPNet) bool {
-		return cidr.Contains(parsed)
-	})
-}
-
-// parseNets 解析 IP/CIDR 列表为 net.IPNet 列表，解析不了的跳过
-func (r *FirewallScan) parseNets(list []string) []net.IPNet {
-	var nets []net.IPNet
-	for _, entry := range list {
-		// 尝试 CIDR
-		_, cidr, err := net.ParseCIDR(entry)
-		if err == nil {
-			nets = append(nets, *cidr)
-			continue
-		}
-		// 纯 IP 转为 /32 或 /128
-		ip := net.ParseIP(entry)
-		if ip == nil {
-			continue
-		}
-		bits := 32
-		if ip.To4() == nil {
-			bits = 128
-		}
-		nets = append(nets, net.IPNet{
-			IP:   ip,
-			Mask: net.CIDRMask(bits, bits),
-		})
-	}
-	return nets
+	}), nil
 }
 
 // isWhitelisted 检查 IP 是否在白名单中
-func (r *FirewallScan) isWhitelisted(ip string, whitelist []net.IPNet) bool {
+func (r *FirewallScan) isWhitelisted(ip string, whitelist []string) bool {
 	parsed := net.ParseIP(ip)
 	if parsed == nil {
 		return false
@@ -428,7 +393,5 @@ func (r *FirewallScan) isWhitelisted(ip string, whitelist []net.IPNet) bool {
 	if parsed.IsLoopback() || parsed.IsUnspecified() {
 		return true
 	}
-	return lo.ContainsBy(whitelist, func(cidr net.IPNet) bool {
-		return cidr.Contains(parsed)
-	})
+	return clientip.Match(ip, whitelist)
 }
