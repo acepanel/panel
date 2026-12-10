@@ -152,10 +152,6 @@ func (s *State) SetRateLimit(*types.RateLimit) error {
 	return nil
 }
 
-func (s *State) ClearRateLimit() error {
-	return nil
-}
-
 func (s *State) BasicAuth() []types.BasicAuth {
 	return s.Auths
 }
@@ -171,10 +167,6 @@ func (s *State) RealIP() *types.RealIP {
 }
 
 func (s *State) SetRealIP(*types.RealIP) error {
-	return nil
-}
-
-func (s *State) ClearRealIP() error {
 	return nil
 }
 

@@ -314,8 +314,19 @@ func TestRateLimit(t *testing.T) {
 	check.NoError(t, vhost.SetRateLimit(limit))
 	check.DeepEqual(t, vhost.RateLimit(), limit)
 
-	check.NoError(t, vhost.ClearRateLimit())
+	check.NoError(t, vhost.SetRateLimit(nil))
 	check.Nil(t, vhost.RateLimit())
+}
+
+func TestRealIP(t *testing.T) {
+	vhost, _ := setupPHPVhost(t)
+
+	realIP := &types.RealIP{From: []string{"10.0.0.0/8", "127.0.0.1"}, Header: "X-Forwarded-For", Recursive: true}
+	check.NoError(t, vhost.SetRealIP(realIP))
+	check.DeepEqual(t, vhost.RealIP(), realIP)
+
+	check.NoError(t, vhost.SetRealIP(nil))
+	check.Nil(t, vhost.RealIP())
 }
 
 func TestReset(t *testing.T) {

@@ -71,12 +71,8 @@ func reapply(t *testing.T, v types.Vhost, cert, key string) {
 	must.NoError(t, v.SetRedirects(v.Redirects()))
 	must.NoError(t, v.SetAccessLog(v.AccessLog()))
 	must.NoError(t, v.SetErrorLog(v.ErrorLog()))
-	if limit := v.RateLimit(); limit != nil {
-		must.NoError(t, v.SetRateLimit(limit))
-	}
-	if realIP := v.RealIP(); realIP != nil {
-		must.NoError(t, v.SetRealIP(realIP))
-	}
+	must.NoError(t, v.SetRateLimit(v.RateLimit()))
+	must.NoError(t, v.SetRealIP(v.RealIP()))
 	must.NoError(t, v.SetBasicAuth(v.BasicAuth()))
 	must.NoError(t, v.Save())
 }

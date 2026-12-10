@@ -318,7 +318,12 @@ func (v *baseVhost) RateLimit() *types.RateLimit {
 }
 
 func (v *baseVhost) SetRateLimit(limit *types.RateLimit) error {
-	_ = v.ClearRateLimit()
+	v.server.Remove("limit_rate")
+	v.server.Remove("limit_conn")
+	if limit == nil {
+		return nil
+	}
+
 	if limit.Rate > 0 {
 		v.server.Add("limit_rate", strconv.Itoa(limit.Rate)+"k")
 	}
@@ -328,12 +333,6 @@ func (v *baseVhost) SetRateLimit(limit *types.RateLimit) error {
 	if limit.PerIP > 0 {
 		v.server.Add("limit_conn", "perip", strconv.Itoa(limit.PerIP))
 	}
-	return nil
-}
-
-func (v *baseVhost) ClearRateLimit() error {
-	v.server.Remove("limit_rate")
-	v.server.Remove("limit_conn")
 	return nil
 }
 
@@ -388,7 +387,9 @@ func (v *baseVhost) RealIP() *types.RealIP {
 }
 
 func (v *baseVhost) SetRealIP(realIP *types.RealIP) error {
-	_ = v.ClearRealIP()
+	v.server.Remove("set_real_ip_from")
+	v.server.Remove("real_ip_header")
+	v.server.Remove("real_ip_recursive")
 	if realIP == nil {
 		return nil
 	}
@@ -404,13 +405,6 @@ func (v *baseVhost) SetRealIP(realIP *types.RealIP) error {
 	if realIP.Recursive {
 		v.server.Add("real_ip_recursive", "on")
 	}
-	return nil
-}
-
-func (v *baseVhost) ClearRealIP() error {
-	v.server.Remove("set_real_ip_from")
-	v.server.Remove("real_ip_header")
-	v.server.Remove("real_ip_recursive")
 	return nil
 }
 

@@ -318,8 +318,19 @@ func TestPHPVhostRateLimit(t *testing.T) {
 	check.NoError(t, vhost.SetRateLimit(limit))
 	check.DeepEqual(t, vhost.RateLimit(), limit)
 
-	check.NoError(t, vhost.ClearRateLimit())
+	check.NoError(t, vhost.SetRateLimit(nil))
 	check.Nil(t, vhost.RateLimit())
+}
+
+func TestPHPVhostRealIP(t *testing.T) {
+	vhost, _ := setupPHPVhost(t)
+
+	realIP := &types.RealIP{From: []string{"10.0.0.0/8", "127.0.0.1"}, Header: "X-Forwarded-For"}
+	check.NoError(t, vhost.SetRealIP(realIP))
+	check.DeepEqual(t, vhost.RealIP(), realIP)
+
+	check.NoError(t, vhost.SetRealIP(nil))
+	check.Nil(t, vhost.RealIP())
 }
 
 func TestPHPVhostSave(t *testing.T) {
@@ -892,7 +903,7 @@ func TestSaveKeepsHandwritten(t *testing.T) {
 	vhost, err = newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, vhost.RateLimit(), &types.RateLimit{Rate: 512})
-	must.NoError(t, vhost.ClearRateLimit())
+	must.NoError(t, vhost.SetRateLimit(nil))
 	must.NoError(t, vhost.Save())
 	check.Equal(t, readFile(t, configFile), handwritten)
 

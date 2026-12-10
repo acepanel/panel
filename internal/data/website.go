@@ -684,24 +684,12 @@ func (r *websiteRepo) applyUpdate(ctx context.Context, req *request.WebsiteUpdat
 		}
 	}
 	// 限流限速
-	if req.RateLimit != nil {
-		if err = vhost.SetRateLimit(req.RateLimit); err != nil {
-			return err
-		}
-	} else {
-		if err = vhost.ClearRateLimit(); err != nil {
-			return err
-		}
+	if err = vhost.SetRateLimit(req.RateLimit); err != nil {
+		return err
 	}
 	// 真实 IP 配置
-	if req.RealIP != nil {
-		if err = vhost.SetRealIP(req.RealIP); err != nil {
-			return err
-		}
-	} else {
-		if err = vhost.ClearRealIP(); err != nil {
-			return err
-		}
+	if err = vhost.SetRealIP(req.RealIP); err != nil {
+		return err
 	}
 	// 基本认证：每条规则一个独立的 htpasswd 文件
 	r.removeBasicAuthFiles(website.Name)

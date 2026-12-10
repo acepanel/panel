@@ -57,15 +57,15 @@ type Vhost interface {
 	ClearSSL() error
 
 	RateLimit() *RateLimit
+	// SetRateLimit 传 nil 即清除
 	SetRateLimit(limit *RateLimit) error
-	ClearRateLimit() error
 
 	BasicAuth() []BasicAuth
 	SetBasicAuth(auths []BasicAuth) error
 
 	RealIP() *RealIP
+	// SetRealIP 传 nil 即清除
 	SetRealIP(realIP *RealIP) error
-	ClearRealIP() error
 
 	Redirects() []Redirect
 	SetRedirects(redirects []Redirect) error

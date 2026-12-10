@@ -379,20 +379,15 @@ func (v *baseVhost) RateLimit() *types.RateLimit {
 	return rateLimit
 }
 
+// SetRateLimit 只动限速自己的两条，用户手写的 SetEnv、SetOutputFilter 原样保留
 func (v *baseVhost) SetRateLimit(limit *types.RateLimit) error {
-	_ = v.ClearRateLimit()
+	v.vhost.RemoveFunc("SetOutputFilter", isRateLimitFilter)
+	v.vhost.RemoveFunc("SetEnv", isRateLimitEnv)
 	// Apache mod_ratelimit 只支持流量限制，不支持并发连接限制
-	if limit.Rate > 0 {
+	if limit != nil && limit.Rate > 0 {
 		v.vhost.Add("SetOutputFilter", "RATE_LIMIT")
 		v.vhost.Add("SetEnv", "rate-limit", strconv.Itoa(limit.Rate))
 	}
-	return nil
-}
-
-// ClearRateLimit 只动限速自己的两条，用户手写的 SetEnv、SetOutputFilter 原样保留
-func (v *baseVhost) ClearRateLimit() error {
-	v.vhost.RemoveFunc("SetOutputFilter", isRateLimitFilter)
-	v.vhost.RemoveFunc("SetEnv", isRateLimitEnv)
 	return nil
 }
 
@@ -478,12 +473,6 @@ func (v *baseVhost) SetRealIP(realIP *types.RealIP) error {
 			v.vhost.Add("RemoteIPTrustedProxy", ip)
 		}
 	}
-	return nil
-}
-
-func (v *baseVhost) ClearRealIP() error {
-	v.vhost.Remove("RemoteIPHeader")
-	v.vhost.Remove("RemoteIPTrustedProxy")
 	return nil
 }
 
