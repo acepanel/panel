@@ -30,10 +30,6 @@ type FirewallService struct {
 	filter   *biz.FirewallFilterUsecase
 }
 
-type firewallRuleOperator interface {
-	Port(ctx context.Context, rule firewall.FireInfo, operation firewall.Operation) error
-}
-
 func NewFirewallService(
 	t *gotext.Locale,
 	log *slog.Logger,
@@ -156,22 +152,7 @@ func (s *FirewallService) GetRules(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *FirewallService) CreateRule(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.FirewallRule](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.firewall.Port(r.Context(), firewall.FireInfo{
-		Type: firewall.Type(req.Type), Family: req.Family, PortStart: req.PortStart, PortEnd: req.PortEnd, Protocol: firewall.Protocol(req.Protocol), Address: req.Address, Strategy: firewall.Strategy(req.Strategy), Direction: firewall.Direction(req.Direction),
-	}, firewall.OperationAdd); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.syncFilter(r.Context())
-	s.log.Info(s.t.Get("firewall rule created"), slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("rule_type", req.Type), slog.String("family", req.Family), slog.String("protocol", req.Protocol), slog.Uint64("port_start", uint64(req.PortStart)), slog.Uint64("port_end", uint64(req.PortEnd)), slog.String("address", req.Address), slog.String("strategy", req.Strategy), slog.String("direction", req.Direction))
-	Success(w, nil)
+	s.applyRule(w, r, firewall.OperationAdd, s.log.Info, s.t.Get("firewall rule created"))
 }
 
 func (s *FirewallService) UpdateRule(w http.ResponseWriter, r *http.Request) {
@@ -181,16 +162,7 @@ func (s *FirewallService) UpdateRule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	oldRule := firewall.FireInfo{
-		Type:      firewall.Type(req.Type),
-		Family:    req.Family,
-		PortStart: req.PortStart,
-		PortEnd:   req.PortEnd,
-		Protocol:  firewall.Protocol(req.Protocol),
-		Address:   req.Address,
-		Strategy:  firewall.Strategy(req.Strategy),
-		Direction: firewall.Direction(req.Direction),
-	}
+	oldRule := s.fireInfo(&req.FirewallRule)
 	newRule := oldRule
 	newRule.Strategy = firewall.Strategy(req.NewStrategy)
 	if oldRule.Strategy == newRule.Strategy {
@@ -198,7 +170,7 @@ func (s *FirewallService) UpdateRule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = replaceFirewallRule(r.Context(), s.firewall, oldRule, newRule); err != nil {
+	if err = s.replaceRule(r.Context(), oldRule, newRule); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to update firewall rule: %v", err))
 		return
 	}
@@ -209,22 +181,38 @@ func (s *FirewallService) UpdateRule(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *FirewallService) DeleteRule(w http.ResponseWriter, r *http.Request) {
+	s.applyRule(w, r, firewall.OperationRemove, s.log.Warn, s.t.Get("firewall rule deleted"))
+}
+
+// applyRule 添加或删除端口规则，成功后用 logf 记录 msg
+func (s *FirewallService) applyRule(w http.ResponseWriter, r *http.Request, op firewall.Operation, logf func(string, ...any), msg string) {
 	req, err := Bind[request.FirewallRule](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
 		return
 	}
 
-	if err = s.firewall.Port(r.Context(), firewall.FireInfo{
-		Type: firewall.Type(req.Type), Family: req.Family, PortStart: req.PortStart, PortEnd: req.PortEnd, Protocol: firewall.Protocol(req.Protocol), Address: req.Address, Strategy: firewall.Strategy(req.Strategy), Direction: firewall.Direction(req.Direction),
-	}, firewall.OperationRemove); err != nil {
+	if err = s.firewall.Port(r.Context(), s.fireInfo(req), op); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
 	s.syncFilter(r.Context())
-	s.log.Warn(s.t.Get("firewall rule deleted"), slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("rule_type", req.Type), slog.String("family", req.Family), slog.String("protocol", req.Protocol), slog.Uint64("port_start", uint64(req.PortStart)), slog.Uint64("port_end", uint64(req.PortEnd)), slog.String("address", req.Address), slog.String("strategy", req.Strategy), slog.String("direction", req.Direction))
+	logf(msg, slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("rule_type", req.Type), slog.String("family", req.Family), slog.String("protocol", req.Protocol), slog.Uint64("port_start", uint64(req.PortStart)), slog.Uint64("port_end", uint64(req.PortEnd)), slog.String("address", req.Address), slog.String("strategy", req.Strategy), slog.String("direction", req.Direction))
 	Success(w, nil)
+}
+
+func (s *FirewallService) fireInfo(req *request.FirewallRule) firewall.FireInfo {
+	return firewall.FireInfo{
+		Type:      firewall.Type(req.Type),
+		Family:    req.Family,
+		PortStart: req.PortStart,
+		PortEnd:   req.PortEnd,
+		Protocol:  firewall.Protocol(req.Protocol),
+		Address:   req.Address,
+		Strategy:  firewall.Strategy(req.Strategy),
+		Direction: firewall.Direction(req.Direction),
+	}
 }
 
 // ExportRules 导出端口规则为 xlsx
@@ -371,25 +359,15 @@ func (s *FirewallService) GetIPRules(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *FirewallService) CreateIPRule(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.FirewallIPRule](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.firewall.RichRules(r.Context(), firewall.FireInfo{
-		Family: req.Family, Address: req.Address, Protocol: firewall.Protocol(req.Protocol), Strategy: firewall.Strategy(req.Strategy), Direction: firewall.Direction(req.Direction),
-	}, firewall.OperationAdd); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.syncFilter(r.Context())
-	s.log.Info(s.t.Get("firewall ip rule created"), slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("family", req.Family), slog.String("protocol", req.Protocol), slog.String("address", req.Address), slog.String("strategy", req.Strategy), slog.String("direction", req.Direction))
-	Success(w, nil)
+	s.applyIPRule(w, r, firewall.OperationAdd, s.log.Info, s.t.Get("firewall ip rule created"))
 }
 
 func (s *FirewallService) DeleteIPRule(w http.ResponseWriter, r *http.Request) {
+	s.applyIPRule(w, r, firewall.OperationRemove, s.log.Warn, s.t.Get("firewall ip rule deleted"))
+}
+
+// applyIPRule 添加或删除 IP 规则，成功后用 logf 记录 msg
+func (s *FirewallService) applyIPRule(w http.ResponseWriter, r *http.Request, op firewall.Operation, logf func(string, ...any), msg string) {
 	req, err := Bind[request.FirewallIPRule](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
@@ -398,13 +376,13 @@ func (s *FirewallService) DeleteIPRule(w http.ResponseWriter, r *http.Request) {
 
 	if err = s.firewall.RichRules(r.Context(), firewall.FireInfo{
 		Family: req.Family, Address: req.Address, Protocol: firewall.Protocol(req.Protocol), Strategy: firewall.Strategy(req.Strategy), Direction: firewall.Direction(req.Direction),
-	}, firewall.OperationRemove); err != nil {
+	}, op); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
 	s.syncFilter(r.Context())
-	s.log.Warn(s.t.Get("firewall ip rule deleted"), slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("family", req.Family), slog.String("protocol", req.Protocol), slog.String("address", req.Address), slog.String("strategy", req.Strategy), slog.String("direction", req.Direction))
+	logf(msg, slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("family", req.Family), slog.String("protocol", req.Protocol), slog.String("address", req.Address), slog.String("strategy", req.Strategy), slog.String("direction", req.Direction))
 	Success(w, nil)
 }
 
@@ -425,24 +403,15 @@ func (s *FirewallService) GetForwards(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *FirewallService) CreateForward(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.FirewallForward](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.firewall.Forward(r.Context(), firewall.Forward{
-		Protocol: firewall.Protocol(req.Protocol), Port: req.Port, TargetIP: req.TargetIP, TargetPort: req.TargetPort,
-	}, firewall.OperationAdd); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("firewall forward created"), slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("protocol", req.Protocol), slog.Uint64("port", uint64(req.Port)), slog.String("target_ip", req.TargetIP), slog.Uint64("target_port", uint64(req.TargetPort)))
-	Success(w, nil)
+	s.applyForward(w, r, firewall.OperationAdd, s.log.Info, s.t.Get("firewall forward created"))
 }
 
 func (s *FirewallService) DeleteForward(w http.ResponseWriter, r *http.Request) {
+	s.applyForward(w, r, firewall.OperationRemove, s.log.Warn, s.t.Get("firewall forward deleted"))
+}
+
+// applyForward 添加或删除端口转发，成功后用 logf 记录 msg
+func (s *FirewallService) applyForward(w http.ResponseWriter, r *http.Request, op firewall.Operation, logf func(string, ...any), msg string) {
 	req, err := Bind[request.FirewallForward](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
@@ -451,12 +420,12 @@ func (s *FirewallService) DeleteForward(w http.ResponseWriter, r *http.Request) 
 
 	if err = s.firewall.Forward(r.Context(), firewall.Forward{
 		Protocol: firewall.Protocol(req.Protocol), Port: req.Port, TargetIP: req.TargetIP, TargetPort: req.TargetPort,
-	}, firewall.OperationRemove); err != nil {
+	}, op); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
-	s.log.Warn(s.t.Get("firewall forward deleted"), slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("protocol", req.Protocol), slog.Uint64("port", uint64(req.Port)), slog.String("target_ip", req.TargetIP), slog.Uint64("target_port", uint64(req.TargetPort)))
+	logf(msg, slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("protocol", req.Protocol), slog.Uint64("port", uint64(req.Port)), slog.String("target_ip", req.TargetIP), slog.Uint64("target_port", uint64(req.TargetPort)))
 	Success(w, nil)
 }
 
@@ -510,20 +479,20 @@ func (s *FirewallService) forwardsInRange(
 	return matched
 }
 
-func replaceFirewallRule(ctx context.Context, operator firewallRuleOperator, oldRule, newRule firewall.FireInfo) error {
+func (s *FirewallService) replaceRule(ctx context.Context, oldRule, newRule firewall.FireInfo) error {
 	// 加新 + 删旧是一个整体，中途取消会让该端口既没有新规则也没有旧规则
 	ctx = context.WithoutCancel(ctx)
 
-	if err := operator.Port(ctx, newRule, firewall.OperationAdd); err != nil {
+	if err := s.firewall.Port(ctx, newRule, firewall.OperationAdd); err != nil {
 		return fmt.Errorf("adding replacement firewall rule: %w", err)
 	}
 
-	if err := operator.Port(ctx, oldRule, firewall.OperationRemove); err != nil {
+	if err := s.firewall.Port(ctx, oldRule, firewall.OperationRemove); err != nil {
 		removeErr := fmt.Errorf("removing original firewall rule: %w", err)
 		// 删旧可能已部分生效，回滚要撤掉新规则并补回旧规则，只撤新规则会让该端口一条规则都不剩
 		if rollbackErr := errors.Join(
-			operator.Port(ctx, newRule, firewall.OperationRemove),
-			operator.Port(ctx, oldRule, firewall.OperationAdd),
+			s.firewall.Port(ctx, newRule, firewall.OperationRemove),
+			s.firewall.Port(ctx, oldRule, firewall.OperationAdd),
 		); rollbackErr != nil {
 			return errors.Join(
 				removeErr,
