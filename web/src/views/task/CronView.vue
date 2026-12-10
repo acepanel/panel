@@ -6,6 +6,7 @@ import cron from '@/api/panel/cron'
 import file from '@/api/panel/file'
 import CronPreview from '@/components/common/CronPreview.vue'
 import AppButton from '@/components/system/AppButton.vue'
+import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
 import { useBus } from '@/components/system/composables/useBus'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
@@ -228,13 +229,7 @@ const handleDelete = async (id: number) => {
   window.$bus.emit('task:refresh-cron')
 }
 
-const bulkDelete = async () => {
-  const promises = selectedRowKeys.value.map((id: any) => cron.delete(id))
-  await Promise.all(promises)
-  selectedRowKeys.value = []
-  refresh()
-  window.$message.success($gettext('Deleted successfully'))
-}
+const bulkDelete = useBulkDelete(selectedRowKeys, (id: number) => cron.delete(id), refresh)
 
 defineExpose({ selectedRowKeys, bulkDelete })
 

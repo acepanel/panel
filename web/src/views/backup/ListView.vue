@@ -8,6 +8,7 @@ import storage from '@/api/panel/backup-storage'
 import database from '@/api/panel/database'
 import website from '@/api/panel/website'
 import AppButton from '@/components/system/AppButton.vue'
+import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
 import { useBus } from '@/components/system/composables/useBus'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
@@ -199,16 +200,15 @@ const handleDelete = async (file: string) => {
   window.$message.success($gettext('Deleted successfully'))
 }
 
-const bulkDelete = async () => {
-  // 勾选分组会级联勾选其下文件，去掉分组行自身即可
-  const files = selectedRowKeys.value.filter((key: string) => !key.endsWith('/'))
-  const promises = files.map((file: string) => backup.delete(type.value, file))
-  await Promise.all(promises)
-
-  selectedRowKeys.value = []
-  refresh()
-  window.$message.success($gettext('Deleted successfully'))
-}
+const bulkDelete = useBulkDelete(
+  selectedRowKeys,
+  (file: string) => backup.delete(type.value, file),
+  refresh,
+  {
+    // 勾选分组会级联勾选其下文件，去掉分组行自身即可
+    keys: () => selectedRowKeys.value.filter((key: string) => !key.endsWith('/')),
+  },
+)
 
 // 连续切换类型时只认最后一次请求，先发后到的结果不能覆盖列表或提前结束加载态
 let databasesSeq = 0

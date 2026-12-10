@@ -4,6 +4,7 @@ import { useGettext } from 'vue3-gettext'
 
 import container from '@/api/panel/container'
 import AppButton from '@/components/system/AppButton.vue'
+import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import { useFileStore } from '@/stores'
@@ -233,14 +234,12 @@ const handleUpdate = async () => {
   window.$message.success($gettext('Update successful'))
 }
 
-const handleBatchDelete = async () => {
-  const promises = selectedRowKeys.value.map((name: any) => container.composeRemove(name))
-  await Promise.all(promises)
-
-  selectedRowKeys.value = []
-  refresh()
-  window.$message.success($gettext('Delete successful'))
-}
+const handleBatchDelete = useBulkDelete(
+  selectedRowKeys,
+  (name: string) => container.composeRemove(name),
+  refresh,
+  { message: $gettext('Delete successful') },
+)
 </script>
 
 <template>

@@ -4,6 +4,7 @@ import { useGettext } from 'vue3-gettext'
 
 import firewall from '@/api/panel/firewall'
 import AppButton from '@/components/system/AppButton.vue'
+import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import CreateIpModal from '@/views/firewall/CreateIpModal.vue'
@@ -157,17 +158,11 @@ const handleDelete = async (row: any) => {
   window.$message.success($gettext('Deleted successfully'))
 }
 
-const deleteSelected = async () => {
-  const promises = selectedRowKeys.value.map((key: any) => {
-    const rule = JSON.parse(key)
-    return firewall.deleteIpRule(rule)
-  })
-  await Promise.all(promises)
-
-  selectedRowKeys.value = []
-  refresh()
-  window.$message.success($gettext('Deleted successfully'))
-}
+const deleteSelected = useBulkDelete(
+  selectedRowKeys,
+  (key: string) => firewall.deleteIpRule(JSON.parse(key)),
+  refresh,
+)
 
 // 未勾选时同步返回，避免删除按钮闪一下加载图标
 const batchDelete = () => {

@@ -4,6 +4,7 @@ import { useGettext } from 'vue3-gettext'
 
 import container from '@/api/panel/container'
 import AppButton from '@/components/system/AppButton.vue'
+import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import { dirname, formatDateTime } from '@/utils'
@@ -123,14 +124,11 @@ const handlePrune = async () => {
   window.$message.success($gettext('Cleanup successful'))
 }
 
-const handleBulkDelete = async () => {
-  const promises = selectedRowKeys.value.map((id: any) => container.imageRemove(id))
-  await Promise.all(promises)
-
-  selectedRowKeys.value = []
-  refresh()
-  window.$message.success($gettext('Deleted successfully'))
-}
+const handleBulkDelete = useBulkDelete(
+  selectedRowKeys,
+  (id: string) => container.imageRemove(id),
+  refresh,
+)
 
 const openExport = (row: any) => {
   exportModel.value = { id: row.id, name: row.repo_tags.join(', ') || row.id, path: '' }

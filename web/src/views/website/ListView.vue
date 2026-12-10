@@ -16,6 +16,7 @@ import { useGettext } from 'vue3-gettext'
 import website from '@/api/panel/website'
 import TheIcon from '@/components/custom/TheIcon.vue'
 import AppButton from '@/components/system/AppButton.vue'
+import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
 import { useBus } from '@/components/system/composables/useBus'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import ConfirmDialog from '@/components/system/ConfirmDialog.vue'
@@ -415,14 +416,11 @@ const handleDelete = async (id: number) => {
   window.$message.success($gettext('Deleted successfully'))
 }
 
-const bulkDelete = async () => {
-  const promises = selectedRowKeys.value.map((id: any) => website.delete(id, true, false))
-  await Promise.all(promises)
-
-  selectedRowKeys.value = []
-  refresh()
-  window.$message.success($gettext('Deleted successfully'))
-}
+const bulkDelete = useBulkDelete(
+  selectedRowKeys,
+  (id: number) => website.delete(id, true, false),
+  refresh,
+)
 
 useBus('website:refresh', refresh)
 </script>

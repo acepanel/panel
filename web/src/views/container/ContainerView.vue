@@ -290,16 +290,16 @@ const actions: ContainerAction[] = [
 // 操作进行中的容器，行内开关和更多按钮显示加载态，更多下拉禁止再选
 const switching = reactive(new Set<string>())
 
+// 部分失败时其余的已经生效，照常清空勾选并刷新状态；全部成功才提示，失败的错误由全局拦截器提示
 const run = async (key: string, ids: string[]) => {
   const action = actions.find((item) => item.key === key)!
   ids.forEach((id) => switching.add(id))
-  try {
-    await Promise.all(ids.map((id) => action.request(id)))
-    selectedRowKeys.value = []
-    refresh()
+  const results = await Promise.allSettled(ids.map((id) => action.request(id)))
+  ids.forEach((id) => switching.delete(id))
+  selectedRowKeys.value = []
+  refresh()
+  if (results.every((result) => result.status === 'fulfilled')) {
     window.$message.success(action.success)
-  } finally {
-    ids.forEach((id) => switching.delete(id))
   }
 }
 
