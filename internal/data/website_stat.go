@@ -2,9 +2,11 @@ package data
 
 import (
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/go-gormigrate/gormigrate/v2"
+	"github.com/samber/lo"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
@@ -12,8 +14,11 @@ import (
 	"github.com/acepanel/panel/v3/internal/migration"
 )
 
-// statSums website_stats 各计数列的聚合清单
-const statSums = "SUM(pv) as pv, SUM(uv) as uv, SUM(ip) as ip, SUM(bandwidth) as bandwidth, SUM(bandwidth_in) as bandwidth_in, SUM(requests) as requests, SUM(errors) as errors, SUM(spiders) as spiders, SUM(request_time_sum) as request_time_sum, SUM(request_time_count) as request_time_count, SUM(status2xx) as status2xx, SUM(status3xx) as status3xx, SUM(status4xx) as status4xx, SUM(status5xx) as status5xx"
+// statColumns website_stats 的计数列
+var statColumns = []string{"pv", "uv", "ip", "bandwidth", "bandwidth_in", "requests", "errors", "spiders", "request_time_sum", "request_time_count", "status2xx", "status3xx", "status4xx", "status5xx"}
+
+// uriColumns website_stat_uris 的计数列
+var uriColumns = []string{"requests", "bandwidth", "errors", "request_time_sum", "request_time_count"}
 
 type websiteStatRepo struct {
 	db *gorm.DB
@@ -39,48 +44,26 @@ func (r *websiteStatRepo) Upsert(stats []*biz.WebsiteStat) error {
 	}
 
 	return batchUpsert(r.db, stats, clause.OnConflict{
-		Columns: []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "hour"}},
-		DoUpdates: clause.Assignments(map[string]any{
-			"pv":                 gorm.Expr("website_stats.pv + excluded.pv"),
-			"uv":                 gorm.Expr("website_stats.uv + excluded.uv"),
-			"ip":                 gorm.Expr("website_stats.ip + excluded.ip"),
-			"bandwidth":          gorm.Expr("website_stats.bandwidth + excluded.bandwidth"),
-			"bandwidth_in":       gorm.Expr("website_stats.bandwidth_in + excluded.bandwidth_in"),
-			"requests":           gorm.Expr("website_stats.requests + excluded.requests"),
-			"errors":             gorm.Expr("website_stats.errors + excluded.errors"),
-			"spiders":            gorm.Expr("website_stats.spiders + excluded.spiders"),
-			"request_time_sum":   gorm.Expr("website_stats.request_time_sum + excluded.request_time_sum"),
-			"request_time_count": gorm.Expr("website_stats.request_time_count + excluded.request_time_count"),
-			"status2xx":          gorm.Expr("website_stats.status2xx + excluded.status2xx"),
-			"status3xx":          gorm.Expr("website_stats.status3xx + excluded.status3xx"),
-			"status4xx":          gorm.Expr("website_stats.status4xx + excluded.status4xx"),
-			"status5xx":          gorm.Expr("website_stats.status5xx + excluded.status5xx"),
-			"updated_at":         gorm.Expr("excluded.updated_at"),
-		}),
+		Columns:   []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "hour"}},
+		DoUpdates: clause.Assignments(r.accumulate("website_stats", statColumns...)),
 	})
 }
 
 func (r *websiteStatRepo) DailySeries(start, end string, sites []string) ([]*biz.WebsiteStatSeries, error) {
 	var series []*biz.WebsiteStatSeries
-	q := r.db.Model(&biz.WebsiteStat{}).
-		Select("date as key, "+statSums).
-		Where("date BETWEEN ? AND ? AND hour = -1", start, end)
-	if len(sites) > 0 {
-		q = q.Where("site IN ?", sites)
-	}
-	err := q.Group("date").Order("date ASC").Scan(&series).Error
+	err := r.inRange(&biz.WebsiteStat{}, start, end, sites).
+		Where("hour = -1").
+		Select("date as key, " + r.sums(statColumns)).
+		Group("date").Order("date ASC").Scan(&series).Error
 	return series, err
 }
 
 func (r *websiteStatRepo) HourlySeries(date string, sites []string) ([]*biz.WebsiteStatSeries, error) {
 	var series []*biz.WebsiteStatSeries
-	q := r.db.Model(&biz.WebsiteStat{}).
-		Select("CAST(hour AS TEXT) as key, "+statSums).
-		Where("date = ? AND hour >= 0", date)
-	if len(sites) > 0 {
-		q = q.Where("site IN ?", sites)
-	}
-	err := q.Group("hour").Order("hour ASC").Scan(&series).Error
+	err := r.inRange(&biz.WebsiteStat{}, date, date, sites).
+		Where("hour >= 0").
+		Select("CAST(hour AS TEXT) as key, " + r.sums(statColumns)).
+		Group("hour").Order("hour ASC").Scan(&series).Error
 	return series, err
 }
 
@@ -129,6 +112,31 @@ func (r *websiteStatRepo) VacuumDB() error {
 	return vacuumDB(r.db)
 }
 
+// inRange 按日期区间和站点过滤；返回的查询链会被后续子句原地修改，计数与取数要各调一次
+func (r *websiteStatRepo) inRange(model any, start, end string, sites []string) *gorm.DB {
+	q := r.db.Model(model).Where("date BETWEEN ? AND ?", start, end)
+	if len(sites) > 0 {
+		q = q.Where("site IN ?", sites)
+	}
+	return q
+}
+
+// sums 各列求和并沿用原列名
+func (r *websiteStatRepo) sums(columns []string) string {
+	return strings.Join(lo.Map(columns, func(column string, _ int) string {
+		return "SUM(" + column + ") as " + column
+	}), ", ")
+}
+
+// accumulate 唯一键冲突时各计数列累加，updated_at 取新值
+func (r *websiteStatRepo) accumulate(table string, columns ...string) map[string]any {
+	updates := map[string]any{"updated_at": gorm.Expr("excluded.updated_at")}
+	for _, column := range columns {
+		updates[column] = gorm.Expr(table + "." + column + " + excluded." + column)
+	}
+	return updates
+}
+
 // ========== 蜘蛛统计 ==========
 
 func (r *websiteStatRepo) UpsertSpiders(stats []*biz.WebsiteStatSpider) error {
@@ -136,23 +144,16 @@ func (r *websiteStatRepo) UpsertSpiders(stats []*biz.WebsiteStatSpider) error {
 		return nil
 	}
 	return batchUpsert(r.db, stats, clause.OnConflict{
-		Columns: []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "spider"}},
-		DoUpdates: clause.Assignments(map[string]any{
-			"requests":   gorm.Expr("website_stat_spiders.requests + excluded.requests"),
-			"updated_at": gorm.Expr("excluded.updated_at"),
-		}),
+		Columns:   []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "spider"}},
+		DoUpdates: clause.Assignments(r.accumulate("website_stat_spiders", "requests")),
 	})
 }
 
 func (r *websiteStatRepo) TopSpiders(start, end string, sites []string) ([]*biz.WebsiteStatSpiderRank, error) {
 	var items []*biz.WebsiteStatSpiderRank
-	q := r.db.Model(&biz.WebsiteStatSpider{}).
+	err := r.inRange(&biz.WebsiteStatSpider{}, start, end, sites).
 		Select("spider, SUM(requests) as requests").
-		Where("date BETWEEN ? AND ?", start, end)
-	if len(sites) > 0 {
-		q = q.Where("site IN ?", sites)
-	}
-	err := q.Group("spider").Order("requests DESC").Scan(&items).Error
+		Group("spider").Order("requests DESC").Scan(&items).Error
 	return items, err
 }
 
@@ -163,23 +164,16 @@ func (r *websiteStatRepo) UpsertClients(stats []*biz.WebsiteStatClient) error {
 		return nil
 	}
 	return batchUpsert(r.db, stats, clause.OnConflict{
-		Columns: []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "browser"}, {Name: "os"}},
-		DoUpdates: clause.Assignments(map[string]any{
-			"requests":   gorm.Expr("website_stat_clients.requests + excluded.requests"),
-			"updated_at": gorm.Expr("excluded.updated_at"),
-		}),
+		Columns:   []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "browser"}, {Name: "os"}},
+		DoUpdates: clause.Assignments(r.accumulate("website_stat_clients", "requests")),
 	})
 }
 
 func (r *websiteStatRepo) TopClients(start, end string, sites []string) ([]*biz.WebsiteStatClientRank, error) {
 	var items []*biz.WebsiteStatClientRank
-	q := r.db.Model(&biz.WebsiteStatClient{}).
+	err := r.inRange(&biz.WebsiteStatClient{}, start, end, sites).
 		Select("browser, os, SUM(requests) as requests").
-		Where("date BETWEEN ? AND ?", start, end)
-	if len(sites) > 0 {
-		q = q.Where("site IN ?", sites)
-	}
-	err := q.Group("browser, os").Order("requests DESC").Scan(&items).Error
+		Group("browser, os").Order("requests DESC").Scan(&items).Error
 	return items, err
 }
 
@@ -189,17 +183,14 @@ func (r *websiteStatRepo) UpsertIPs(stats []*biz.WebsiteStatIP) error {
 	if len(stats) == 0 {
 		return nil
 	}
+	updates := r.accumulate("website_stat_ips", "requests", "bandwidth")
+	// 归属地以最近一次解析为准
+	for _, column := range []string{"country", "region", "city", "isp"} {
+		updates[column] = gorm.Expr("excluded." + column)
+	}
 	return batchUpsert(r.db, stats, clause.OnConflict{
-		Columns: []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "ip"}},
-		DoUpdates: clause.Assignments(map[string]any{
-			"country":    gorm.Expr("excluded.country"),
-			"region":     gorm.Expr("excluded.region"),
-			"city":       gorm.Expr("excluded.city"),
-			"isp":        gorm.Expr("excluded.isp"),
-			"requests":   gorm.Expr("website_stat_ips.requests + excluded.requests"),
-			"bandwidth":  gorm.Expr("website_stat_ips.bandwidth + excluded.bandwidth"),
-			"updated_at": gorm.Expr("excluded.updated_at"),
-		}),
+		Columns:   []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "ip"}},
+		DoUpdates: clause.Assignments(updates),
 	})
 }
 
@@ -208,30 +199,20 @@ func (r *websiteStatRepo) TopIPs(
 	sites []string,
 	page, limit uint,
 ) ([]*biz.WebsiteStatIPRank, uint, error) {
-	var total int64
-	q := r.db.Model(&biz.WebsiteStatIP{}).
-		Where("date BETWEEN ? AND ?", start, end)
-	if len(sites) > 0 {
-		q = q.Where("site IN ?", sites)
-	}
-
 	// 计算唯一 IP 总数
+	var total int64
 	countQ := r.db.Table("(?) as sub",
-		q.Select("ip").Group("ip"),
+		r.inRange(&biz.WebsiteStatIP{}, start, end, sites).Select("ip").Group("ip"),
 	)
 	if err := countQ.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
 	var items []*biz.WebsiteStatIPRank
-	dataQ := r.db.Model(&biz.WebsiteStatIP{}).
-		Select("ip, MAX(country) as country, MAX(region) as region, MAX(city) as city, MAX(isp) as isp, SUM(requests) as requests, SUM(bandwidth) as bandwidth").
-		Where("date BETWEEN ? AND ?", start, end)
-	if len(sites) > 0 {
-		dataQ = dataQ.Where("site IN ?", sites)
-	}
 	offset := (page - 1) * limit
-	err := dataQ.Group("ip").Order("requests DESC").Offset(int(offset)).Limit(int(limit)).Scan(&items).Error
+	err := r.inRange(&biz.WebsiteStatIP{}, start, end, sites).
+		Select("ip, MAX(country) as country, MAX(region) as region, MAX(city) as city, MAX(isp) as isp, SUM(requests) as requests, SUM(bandwidth) as bandwidth").
+		Group("ip").Order("requests DESC").Offset(int(offset)).Limit(int(limit)).Scan(&items).Error
 	return items, uint(total), err //nolint:gosec
 }
 
@@ -243,12 +224,7 @@ func (r *websiteStatRepo) TopGeos(
 	limit uint,
 ) ([]*biz.WebsiteStatGeoRank, error) {
 	var items []*biz.WebsiteStatGeoRank
-	q := r.db.Model(&biz.WebsiteStatIP{}).
-		Where("date BETWEEN ? AND ?", start, end)
-	if len(sites) > 0 {
-		q = q.Where("site IN ?", sites)
-	}
-
+	q := r.inRange(&biz.WebsiteStatIP{}, start, end, sites)
 	switch groupBy {
 	case "region":
 		q = q.Select("'' as country, region, '' as city, SUM(requests) as requests, SUM(bandwidth) as bandwidth")
@@ -280,15 +256,8 @@ func (r *websiteStatRepo) UpsertURIs(stats []*biz.WebsiteStatURI) error {
 		return nil
 	}
 	return batchUpsert(r.db, stats, clause.OnConflict{
-		Columns: []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "uri"}},
-		DoUpdates: clause.Assignments(map[string]any{
-			"requests":           gorm.Expr("website_stat_uris.requests + excluded.requests"),
-			"bandwidth":          gorm.Expr("website_stat_uris.bandwidth + excluded.bandwidth"),
-			"errors":             gorm.Expr("website_stat_uris.errors + excluded.errors"),
-			"request_time_sum":   gorm.Expr("website_stat_uris.request_time_sum + excluded.request_time_sum"),
-			"request_time_count": gorm.Expr("website_stat_uris.request_time_count + excluded.request_time_count"),
-			"updated_at":         gorm.Expr("excluded.updated_at"),
-		}),
+		Columns:   []clause.Column{{Name: "site"}, {Name: "date"}, {Name: "uri"}},
+		DoUpdates: clause.Assignments(r.accumulate("website_stat_uris", uriColumns...)),
 	})
 }
 
@@ -297,30 +266,20 @@ func (r *websiteStatRepo) TopURIs(
 	sites []string,
 	page, limit uint,
 ) ([]*biz.WebsiteStatURIRank, uint, error) {
-	var total int64
-	q := r.db.Model(&biz.WebsiteStatURI{}).
-		Where("date BETWEEN ? AND ?", start, end)
-	if len(sites) > 0 {
-		q = q.Where("site IN ?", sites)
-	}
-
 	// 计算唯一 URI 总数
+	var total int64
 	countQ := r.db.Table("(?) as sub",
-		q.Select("uri").Group("uri"),
+		r.inRange(&biz.WebsiteStatURI{}, start, end, sites).Select("uri").Group("uri"),
 	)
 	if err := countQ.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
 	var items []*biz.WebsiteStatURIRank
-	dataQ := r.db.Model(&biz.WebsiteStatURI{}).
-		Select("uri, SUM(requests) as requests, SUM(bandwidth) as bandwidth, SUM(errors) as errors, SUM(request_time_sum) as request_time_sum, SUM(request_time_count) as request_time_count").
-		Where("date BETWEEN ? AND ?", start, end)
-	if len(sites) > 0 {
-		dataQ = dataQ.Where("site IN ?", sites)
-	}
 	offset := (page - 1) * limit
-	err := dataQ.Group("uri").Order("requests DESC").Offset(int(offset)).Limit(int(limit)).Scan(&items).Error
+	err := r.inRange(&biz.WebsiteStatURI{}, start, end, sites).
+		Select("uri, " + r.sums(uriColumns)).
+		Group("uri").Order("requests DESC").Offset(int(offset)).Limit(int(limit)).Scan(&items).Error
 	return items, uint(total), err //nolint:gosec
 }
 
@@ -329,13 +288,6 @@ func (r *websiteStatRepo) TopSlowURIs(
 	sites []string,
 	threshold, page, limit uint,
 ) ([]*biz.WebsiteStatURIRank, uint, error) {
-	var total int64
-	q := r.db.Model(&biz.WebsiteStatURI{}).
-		Where("date BETWEEN ? AND ? AND request_time_count > 0", start, end)
-	if len(sites) > 0 {
-		q = q.Where("site IN ?", sites)
-	}
-
 	// HAVING 条件：平均响应时间 >= threshold（ms）
 	having := "SUM(request_time_count) > 0"
 	var havingArgs []any
@@ -345,22 +297,20 @@ func (r *websiteStatRepo) TopSlowURIs(
 	}
 
 	// 计算符合条件的唯一 URI 总数
+	var total int64
 	countQ := r.db.Table("(?) as sub",
-		q.Select("uri").Group("uri").Having(having, havingArgs...),
+		r.inRange(&biz.WebsiteStatURI{}, start, end, sites).Where("request_time_count > 0").
+			Select("uri").Group("uri").Having(having, havingArgs...),
 	)
 	if err := countQ.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
 	var items []*biz.WebsiteStatURIRank
-	dataQ := r.db.Model(&biz.WebsiteStatURI{}).
-		Select("uri, SUM(requests) as requests, SUM(bandwidth) as bandwidth, SUM(errors) as errors, SUM(request_time_sum) as request_time_sum, SUM(request_time_count) as request_time_count").
-		Where("date BETWEEN ? AND ? AND request_time_count > 0", start, end)
-	if len(sites) > 0 {
-		dataQ = dataQ.Where("site IN ?", sites)
-	}
 	offset := (page - 1) * limit
-	err := dataQ.Group("uri").Having(having, havingArgs...).
+	err := r.inRange(&biz.WebsiteStatURI{}, start, end, sites).Where("request_time_count > 0").
+		Select("uri, "+r.sums(uriColumns)).
+		Group("uri").Having(having, havingArgs...).
 		Order("CAST(SUM(request_time_sum) AS REAL) / SUM(request_time_count) DESC").
 		Offset(int(offset)).Limit(int(limit)).Scan(&items).Error
 	return items, uint(total), err //nolint:gosec
@@ -397,12 +347,9 @@ func (r *websiteStatRepo) ListErrors(
 
 func (r *websiteStatRepo) ListSiteStats(start, end string, sites []string) ([]*biz.WebsiteStatSiteItem, error) {
 	var items []*biz.WebsiteStatSiteItem
-	q := r.db.Model(&biz.WebsiteStat{}).
-		Select("site, "+statSums).
-		Where("date BETWEEN ? AND ? AND hour = -1", start, end)
-	if len(sites) > 0 {
-		q = q.Where("site IN ?", sites)
-	}
-	err := q.Group("site").Order("requests DESC").Scan(&items).Error
+	err := r.inRange(&biz.WebsiteStat{}, start, end, sites).
+		Where("hour = -1").
+		Select("site, " + r.sums(statColumns)).
+		Group("site").Order("requests DESC").Scan(&items).Error
 	return items, err
 }
