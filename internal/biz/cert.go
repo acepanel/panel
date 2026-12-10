@@ -141,27 +141,29 @@ func (uc *CertUsecase) Upload(ctx context.Context, req *request.CertUpload) (*Ce
 
 func (uc *CertUsecase) Update(ctx context.Context, req *request.CertUpdate) error {
 	if req.Type == "upload" {
+		cert := &Cert{Cert: req.Cert, Key: req.Key}
 		if req.CertPath != "" {
 			// 内容以文件为准，保存前同步一次，路径填错能当场报出来
-			cert, err := uc.repo.Get(req.ID)
-			if err != nil {
+			var err error
+			if cert, err = uc.repo.Get(req.ID); err != nil {
 				return err
 			}
 			cert.CertPath, cert.KeyPath = req.CertPath, req.KeyPath
 			if err = uc.reload(ctx, cert, uc.progressReporter(nil)); err != nil {
 				return err
 			}
-			req.Cert, req.Key = cert.Cert, cert.Key
-		} else if req.AutoRenewal {
-			return errors.New(uc.t.Get("upload certificate cannot be set to auto renewal"))
+		} else {
+			if req.AutoRenewal {
+				return errors.New(uc.t.Get("upload certificate cannot be set to auto renewal"))
+			}
+			if _, err := uc.loadUploaded(cert); err != nil {
+				return err
+			}
 		}
-	}
-	info, err := pkgcert.ParseCert([]byte(req.Cert))
-	if err == nil && req.Type == "upload" {
-		req.Domains = pkgcert.SANs(info)
+		req.Cert, req.Key, req.Domains = cert.Cert, cert.Key, cert.Domains
 	}
 
-	if err = uc.repo.Update(req); err != nil {
+	if err := uc.repo.Update(req); err != nil {
 		return err
 	}
 

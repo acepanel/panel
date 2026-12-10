@@ -11,6 +11,7 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	mocks "github.com/acepanel/panel/v3/internal/mocks/biz"
+	"github.com/acepanel/panel/v3/internal/request"
 	pkgcert "github.com/acepanel/panel/v3/pkg/cert"
 )
 
@@ -52,6 +53,26 @@ func TestCertRenewFromPath(t *testing.T) {
 	check.Equal(t, stored.Cert, string(newCert))
 	check.Equal(t, stored.Key, string(newKey))
 	check.DeepEqual(t, stored.Domains, []string{"new.test"})
+}
+
+// 编辑粘贴的证书与上传时一样校验：Update 没有桩，校验不过时被调到就会 panic
+func TestCertUpdatePastedUpload(t *testing.T) {
+	crt, key, err := pkgcert.GenerateSelfSigned([]string{"new.test"})
+	must.NoError(t, err)
+	_, otherKey, err := pkgcert.GenerateSelfSigned([]string{"other.test"})
+	must.NoError(t, err)
+
+	repo := &mocks.CertRepo{}
+	usecase := biz.NewCertUsecase(gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, &mocks.SettingRepo{})
+
+	check.Error(t, usecase.Update(t.Context(), &request.CertUpdate{ID: 1, Type: "upload", Cert: "invalid", Key: string(key)}))
+	check.Error(t, usecase.Update(t.Context(), &request.CertUpdate{ID: 1, Type: "upload", Cert: string(crt), Key: string(otherKey)}))
+	check.Error(t, usecase.Update(t.Context(), &request.CertUpdate{ID: 1, Type: "upload", Cert: string(crt), Key: string(key), AutoRenewal: true}))
+
+	repo.UpdateFunc = func(*request.CertUpdate) error { return nil }
+	must.NoError(t, usecase.Update(t.Context(), &request.CertUpdate{ID: 1, Type: "upload", Domains: []string{"old.test"}, Cert: string(crt), Key: string(key)}))
+	must.Len(t, repo.UpdateCalls(), 1)
+	check.DeepEqual(t, repo.UpdateCalls()[0].Req.Domains, []string{"new.test"})
 }
 
 func TestCertRenewPastedUpload(t *testing.T) {
