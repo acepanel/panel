@@ -98,7 +98,6 @@ const handleSubmit = async () => {
     : cert.dnsCreate(model.value)
   await req
   window.$bus.emit('cert:refresh-dns')
-  window.$bus.emit('cert:refresh-async')
   show.value = false
   window.$message.success(
     isEdit.value ? $gettext('Update successful') : $gettext('Created successfully'),

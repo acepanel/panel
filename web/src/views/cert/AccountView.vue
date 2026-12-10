@@ -101,7 +101,7 @@ const columns: any = [
               if (!ok) return
               await cert.accountDelete(row.id)
               window.$message.success($gettext('Deletion successful'))
-              refresh()
+              window.$bus.emit('cert:refresh-account')
             },
           },
           { default: () => $gettext('Delete') },

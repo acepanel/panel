@@ -20,7 +20,6 @@ const model = ref<any>(defaultModel())
 const handleSubmit = async () => {
   await cert.certUpload(model.value)
   window.$bus.emit('cert:refresh-cert')
-  window.$bus.emit('cert:refresh-async')
   show.value = false
   model.value = defaultModel()
   window.$message.success($gettext('Created successfully'))

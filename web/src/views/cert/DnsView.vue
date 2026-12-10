@@ -88,7 +88,7 @@ const columns: any = [
               })
               if (!ok) return
               await cert.dnsDelete(row.id)
-              refresh()
+              window.$bus.emit('cert:refresh-dns')
               window.$message.success($gettext('Deletion successful'))
             },
           },

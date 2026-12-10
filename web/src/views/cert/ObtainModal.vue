@@ -77,7 +77,6 @@ const handleWsObtainOrRenew = () => {
           isComplete.value = true
           loading.value = false
           window.$bus.emit('cert:refresh-cert')
-          window.$bus.emit('cert:refresh-async')
           window.$message.success(texts.value.success)
         } else if (data.status === 'error') {
           errorMsg.value = data.msg
@@ -117,7 +116,6 @@ const handleSubmit = () => {
     useRequest(cert.obtainSelfSigned(id.value))
       .onSuccess(() => {
         window.$bus.emit('cert:refresh-cert')
-        window.$bus.emit('cert:refresh-async')
         show.value = false
         window.$message.success($gettext('Issuance successful'))
       })

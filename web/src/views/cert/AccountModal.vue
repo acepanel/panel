@@ -57,7 +57,6 @@ const handleSubmit = async () => {
   try {
     await req
     window.$bus.emit('cert:refresh-account')
-    window.$bus.emit('cert:refresh-async')
     show.value = false
     window.$message.success(
       isEdit.value ? $gettext('Update successful') : $gettext('Created successfully'),
