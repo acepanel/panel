@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/x509"
 	"net"
+	"slices"
 
 	"github.com/libdns/libdns"
 	"github.com/mholt/acmez/v3"
@@ -77,32 +78,6 @@ func (c *Client) UsePanel(conf string, writer HTTPChallengeWriter) {
 
 // ObtainCertificate 签发 SSL 证书
 func (c *Client) ObtainCertificate(ctx context.Context, sans []string, keyType KeyType) (Certificate, error) {
-	// IP 地址
-	for _, san := range sans {
-		if net.ParseIP(san) != nil {
-			return c.ObtainIPCertificate(ctx, sans, keyType)
-		}
-	}
-
-	certPrivateKey, err := generatePrivateKey(keyType)
-	if err != nil {
-		return Certificate{}, err
-	}
-	pemPrivateKey, err := cert.EncodeKey(certPrivateKey)
-	if err != nil {
-		return Certificate{}, err
-	}
-
-	certs, err := c.zClient.ObtainCertificateForSANs(ctx, c.Account, certPrivateKey, sans)
-	if err != nil {
-		return Certificate{}, err
-	}
-
-	return Certificate{PrivateKey: pemPrivateKey, Certificate: certs[0]}, nil
-}
-
-// ObtainIPCertificate 签发 IP SSL 证书
-func (c *Client) ObtainIPCertificate(ctx context.Context, sans []string, keyType KeyType) (Certificate, error) {
 	certPrivateKey, err := generatePrivateKey(keyType)
 	if err != nil {
 		return Certificate{}, err
@@ -121,7 +96,10 @@ func (c *Client) ObtainIPCertificate(ctx context.Context, sans []string, keyType
 	if err != nil {
 		return Certificate{}, err
 	}
-	params.Profile = "shortlived"
+	// Let's Encrypt 只在 shortlived 配置下签发 IP 证书
+	if slices.ContainsFunc(sans, func(san string) bool { return net.ParseIP(san) != nil }) {
+		params.Profile = "shortlived"
+	}
 
 	certs, err := c.zClient.ObtainCertificate(ctx, params)
 	if err != nil {
