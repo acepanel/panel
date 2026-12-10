@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import type * as Monaco from 'monaco-editor'
-import { NButton, NFlex, useThemeVars } from 'naive-ui'
-import { h } from 'vue'
+import { useThemeVars } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
 import { useEditorOps } from '@/components/file-editor/composables/useEditorOps'
-import AppButton from '@/components/system/AppButton.vue'
 import type { EditorSettings, EditorTab } from '@/stores'
 import { useEditorStore, useThemeStore } from '@/stores'
 import { getMonaco } from '@/utils/monaco'
@@ -13,7 +11,7 @@ import { getEditorTheme } from '@/utils/monaco/theme'
 
 const { $gettext } = useGettext()
 const editorStore = useEditorStore()
-const { saveTab } = useEditorOps()
+const { confirmUnsaved } = useEditorOps()
 const themeStore = useThemeStore()
 const themeVars = useThemeVars()
 
@@ -155,64 +153,23 @@ async function initEditor() {
 }
 
 // 关闭标签页
-function handleCloseTab(path: string, e: MouseEvent) {
-  e.stopPropagation()
-  const tab = editorStore.tabs.find((t) => t.path === path)
-  if (tab?.modified) {
-    // 保存期间不能再选其它项或按 Esc 关闭，否则保存成功后仍会关掉用户选择保留的标签页
-    const saving = ref(false)
-    const d = window.$dialog.warning({
-      title: $gettext('Unsaved Changes'),
-      content: $gettext('This file has unsaved changes. Are you sure you want to close it?'),
-      closable: false,
-      maskClosable: false,
-      action: () =>
-        h(NFlex, { justify: 'end' }, () => [
-          h(
-            NButton,
-            {
-              disabled: saving.value,
-              onClick: () => {
-                d.destroy() // 返回，不关闭标签页
-              },
-            },
-            () => $gettext('Go Back'),
-          ),
-          h(
-            NButton,
-            {
-              type: 'warning',
-              disabled: saving.value,
-              onClick: () => {
-                d.destroy()
-                editorStore.closeTab(path) // 放弃更改，关闭标签页
-              },
-            },
-            () => $gettext('Discard'),
-          ),
-          h(
-            AppButton,
-            {
-              type: 'primary',
-              onClick: async () => {
-                saving.value = true
-                d.closeOnEsc = false
-                if (await saveTab(tab.path)) {
-                  window.$message.success($gettext('Saved successfully'))
-                  d.destroy()
-                  editorStore.closeTab(path) // 保存成功，关闭标签页
-                } else {
-                  d.destroy() // 保存失败，不关闭标签页
-                }
-              },
-            },
-            () => $gettext('Save'),
-          ),
-        ]),
-    })
-  } else {
+async function handleCloseTab(path: string) {
+  if (
+    await confirmUnsaved(
+      [path],
+      $gettext('This file has unsaved changes. Are you sure you want to close it?'),
+    )
+  ) {
     editorStore.closeTab(path)
   }
+}
+
+// 关闭多个标签页前确认其中未保存的修改
+function confirmClose(paths: string[]) {
+  return confirmUnsaved(
+    paths,
+    $gettext('You have unsaved changes. Do you want to save them before closing?'),
+  )
 }
 
 // 切换标签页
@@ -320,17 +277,22 @@ function handleContextMenu(e: MouseEvent, path: string) {
   showContextMenu.value = true
 }
 
-function handleContextMenuSelect(key: string) {
+async function handleContextMenuSelect(key: string) {
   showContextMenu.value = false
+  const path = contextMenuPath.value
   switch (key) {
     case 'close':
-      handleCloseTab(contextMenuPath.value, new MouseEvent('click'))
+      await handleCloseTab(path)
       break
     case 'closeOthers':
-      editorStore.closeOtherTabs(contextMenuPath.value)
+      if (await confirmClose(editorStore.tabs.filter((t) => t.path !== path).map((t) => t.path))) {
+        editorStore.closeOtherTabs(path)
+      }
       break
     case 'closeAll':
-      editorStore.closeAllTabs()
+      if (await confirmClose(editorStore.tabs.map((t) => t.path))) {
+        editorStore.closeAllTabs()
+      }
       break
     case 'closeSaved':
       editorStore.closeSavedTabs()
@@ -474,12 +436,7 @@ defineExpose({
             {{ tab.name }}
             <span v-if="tab.modified" class="modified-dot">●</span>
           </span>
-          <n-button
-            quaternary
-            size="tiny"
-            class="close-btn"
-            @click="handleCloseTab(tab.path, $event)"
-          >
+          <n-button quaternary size="tiny" class="close-btn" @click.stop="handleCloseTab(tab.path)">
             <template #icon>
               <i-mdi-close />
             </template>
