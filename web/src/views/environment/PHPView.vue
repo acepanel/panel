@@ -33,51 +33,56 @@ const showPHPInfoModal = ref(false)
 const phpinfoContent = ref('')
 const phpinfoLoading = ref(false)
 
-const {
-  data: config,
-  loading: configLoading,
-  send: refreshConfig,
-} = useRequest(php.config(slug), {
-  initialData: '',
-})
-const {
-  data: fpmConfig,
-  loading: fpmConfigLoading,
-  send: refreshFpmConfig,
-} = useRequest(php.fpmConfig(slug), {
-  initialData: '',
-})
-
-watch(currentTab, (val) => {
-  if (val === 'config') {
-    refreshConfig()
-  } else if (val === 'fpm-config') {
-    refreshFpmConfig()
-  }
-})
-const logRef = ref<{ clear: () => void } | null>(null)
-const slowLogRef = ref<{ clear: () => void } | null>(null)
-
 const { data: log } = useRequest(php.log(slug), {
   initialData: '',
 })
 const { data: slowLog } = useRequest(php.slowLog(slug), {
   initialData: '',
 })
-const { data: load } = useRequest(php.load(slug), {
+
+const clearLog = () => file.truncate(log.value)
+const clearSlowLog = () => file.truncate(slowLog.value)
+
+const {
+  data: modules,
+  loading: modulesLoading,
+  send: refreshModules,
+} = useRequest(php.modules(slug), {
+  immediate: false,
   initialData: [],
 })
-const { data: modules } = useRequest(php.modules(slug), {
+const {
+  data: processes,
+  loading: processesLoading,
+  send: refreshProcesses,
+} = useRequest(php.processes(slug), {
+  immediate: false,
   initialData: [],
 })
-const { data: processes, send: refreshProcesses } = useRequest(php.processes(slug), {
-  initialData: [],
+const {
+  data: opcache,
+  loading: opcacheLoading,
+  send: refreshOpcache,
+} = useRequest(php.opcache(slug), {
+  immediate: false,
 })
-const { data: opcache, send: refreshOpcache } = useRequest(php.opcache(slug), {
-  initialData: { enabled: true },
+const {
+  data: composer,
+  loading: composerLoading,
+  send: refreshComposer,
+} = useRequest(php.composer(slug), {
+  immediate: false,
 })
-const { data: composer, send: refreshComposer } = useRequest(php.composer(slug), {
-  initialData: { installed: true, version: '', mirror: '' },
+
+// 这几项要执行外部命令或探测 FPM，切到对应标签页时才拉取
+const tabLoaders: Record<string, () => void> = {
+  modules: refreshModules,
+  load: refreshProcesses,
+  opcache: refreshOpcache,
+  composer: refreshComposer,
+}
+watch(currentTab, (tab) => {
+  tabLoaders[tab]?.()
 })
 
 const composerMirror = ref('')
@@ -180,22 +185,6 @@ const moduleColumns: any = [
   },
 ]
 
-const loadColumns: any = [
-  {
-    title: $gettext('Property'),
-    key: 'name',
-    minWidth: 200,
-    resizable: true,
-    ellipsis: { tooltip: true },
-  },
-  {
-    title: $gettext('Current Value'),
-    key: 'value',
-    minWidth: 200,
-    ellipsis: { tooltip: true },
-  },
-]
-
 const handleSetCli = async () => {
   await php.setCli(slug)
   window.$message.success($gettext('Set successfully'))
@@ -211,28 +200,6 @@ const handlePHPInfo = async () => {
     .onComplete(() => {
       phpinfoLoading.value = false
     })
-}
-
-const handleSaveConfig = async () => {
-  await php.saveConfig(slug, config.value)
-  window.$message.success($gettext('Saved successfully'))
-}
-
-const handleSaveFPMConfig = async () => {
-  await php.saveFPMConfig(slug, fpmConfig.value)
-  window.$message.success($gettext('Saved successfully'))
-}
-
-const handleClearLog = async () => {
-  await file.truncate(log.value)
-  logRef.value?.clear()
-  window.$message.success($gettext('Cleared successfully'))
-}
-
-const handleClearSlowLog = async () => {
-  await file.truncate(slowLog.value)
-  slowLogRef.value?.clear()
-  window.$message.success($gettext('Cleared successfully'))
 }
 
 const handleInstallModule = async (module: string) => {
@@ -306,7 +273,7 @@ const handleSaveComposerMirror = async () => {
             striped
             remote
             :scroll-x="1000"
-            :loading="false"
+            :loading="modulesLoading"
             :columns="moduleColumns"
             :data="modules"
             :row-key="(row: any) => row.slug"
@@ -317,44 +284,28 @@ const handleSaveComposerMirror = async () => {
         <php-config-tune-view :slug="slug" />
       </n-tab-pane>
       <n-tab-pane name="config" :tab="$gettext('Main Configuration')">
-        <n-flex vertical>
-          <n-alert type="warning">
-            {{
-              $gettext(
-                'This modifies the PHP %{ version } main configuration file. If you do not understand the meaning of each parameter, please do not modify it randomly!',
-                { version: slug },
-              )
-            }}
-          </n-alert>
-          <n-spin :show="configLoading">
-            <common-editor v-model:value="config" height="60vh" />
-          </n-spin>
-          <n-flex>
-            <app-button type="primary" @click="handleSaveConfig">
-              {{ $gettext('Save') }}
-            </app-button>
-          </n-flex>
-        </n-flex>
+        <config-editor-pane
+          :fetch="() => php.config(slug)"
+          :save="(content: string) => php.saveConfig(slug, content)"
+          :tip="
+            $gettext(
+              'This modifies the PHP %{ version } main configuration file. If you do not understand the meaning of each parameter, please do not modify it randomly!',
+              { version: slug },
+            )
+          "
+        />
       </n-tab-pane>
       <n-tab-pane name="fpm-config" :tab="$gettext('FPM Configuration')">
-        <n-flex vertical>
-          <n-alert type="warning">
-            {{
-              $gettext(
-                'This modifies the PHP %{ version } FPM configuration file. If you do not understand the meaning of each parameter, please do not modify it randomly!',
-                { version: slug },
-              )
-            }}
-          </n-alert>
-          <n-spin :show="fpmConfigLoading">
-            <common-editor v-model:value="fpmConfig" height="60vh" />
-          </n-spin>
-          <n-flex>
-            <app-button type="primary" @click="handleSaveFPMConfig">
-              {{ $gettext('Save') }}
-            </app-button>
-          </n-flex>
-        </n-flex>
+        <config-editor-pane
+          :fetch="() => php.fpmConfig(slug)"
+          :save="(content: string) => php.saveFPMConfig(slug, content)"
+          :tip="
+            $gettext(
+              'This modifies the PHP %{ version } FPM configuration file. If you do not understand the meaning of each parameter, please do not modify it randomly!',
+              { version: slug },
+            )
+          "
+        />
       </n-tab-pane>
       <n-tab-pane name="load" :tab="$gettext('Load Status')">
         <n-flex vertical>
@@ -365,14 +316,7 @@ const handleSaveComposerMirror = async () => {
               )
             }}
           </n-alert>
-          <n-data-table
-            striped
-            remote
-            :scroll-x="400"
-            :loading="false"
-            :columns="loadColumns"
-            :data="load"
-          />
+          <load-status-table :fetch="() => php.load(slug)" />
           <n-card :title="$gettext('FPM Processes')">
             <template #header-extra>
               <app-button size="small" type="primary" @click="() => refreshProcesses()">
@@ -381,6 +325,7 @@ const handleSaveComposerMirror = async () => {
             </template>
             <n-data-table
               striped
+              :loading="processesLoading"
               :columns="processColumns"
               :data="processes"
               :scroll-x="1170"
@@ -390,141 +335,136 @@ const handleSaveComposerMirror = async () => {
         </n-flex>
       </n-tab-pane>
       <n-tab-pane name="opcache" tab="OPcache">
-        <n-flex vertical>
-          <n-alert v-if="!opcache.enabled" type="info">
-            {{ opcache.message }}
-          </n-alert>
-          <template v-else>
+        <n-spin :show="opcacheLoading" class="min-h-20">
+          <n-flex vertical>
+            <!-- 首次请求失败时 opcache 为空，刷新按钮要留在外面供重试 -->
             <n-flex>
               <app-button type="primary" @click="() => refreshOpcache()">
                 {{ $gettext('Refresh') }}
               </app-button>
-              <app-button type="warning" @click="handleResetOpcache">
+              <app-button v-if="opcache?.enabled" type="warning" @click="handleResetOpcache">
                 {{ $gettext('Reset OPcache') }}
               </app-button>
             </n-flex>
-            <n-card :title="$gettext('Cache Statistics')">
-              <n-flex>
-                <n-statistic :label="$gettext('Hit Rate')" :value="`${opcache.hit_rate}%`" />
-                <n-statistic class="md:ml-40" :label="$gettext('Hits')" :value="opcache.hits" />
-                <n-statistic class="md:ml-40" :label="$gettext('Misses')" :value="opcache.misses" />
-                <n-statistic
-                  class="md:ml-40"
-                  :label="$gettext('Cached Scripts')"
-                  :value="opcache.cached_scripts"
-                />
-                <n-statistic
-                  class="md:ml-40"
-                  :label="$gettext('Cached Keys')"
-                  :value="`${opcache.cached_keys} / ${opcache.max_cached_keys}`"
-                />
-                <n-statistic
-                  class="md:ml-40"
-                  :label="$gettext('OOM Restarts')"
-                  :value="opcache.oom_restarts"
-                />
-              </n-flex>
-            </n-card>
-            <n-card :title="$gettext('Memory')">
-              <n-flex>
-                <n-statistic :label="$gettext('Used')" :value="opcache.memory_used" />
-                <n-statistic
-                  class="md:ml-40"
-                  :label="$gettext('Free')"
-                  :value="opcache.memory_free"
-                />
-                <n-statistic
-                  class="md:ml-40"
-                  :label="$gettext('Wasted')"
-                  :value="`${opcache.memory_wasted} (${opcache.wasted_percent}%)`"
-                />
-              </n-flex>
-            </n-card>
-            <n-card title="JIT">
-              <n-flex v-if="opcache.jit_enabled">
-                <n-statistic :label="$gettext('Buffer Size')" :value="opcache.jit_buffer_size" />
-                <n-statistic
-                  class="md:ml-40"
-                  :label="$gettext('Buffer Free')"
-                  :value="opcache.jit_buffer_free"
-                />
-              </n-flex>
-              <n-text v-else depth="3">{{ $gettext('JIT is not enabled') }}</n-text>
-            </n-card>
-          </template>
-        </n-flex>
+            <n-alert v-if="opcache && !opcache.enabled" type="info">
+              {{ opcache.message }}
+            </n-alert>
+            <template v-else-if="opcache">
+              <n-card :title="$gettext('Cache Statistics')">
+                <n-flex>
+                  <n-statistic :label="$gettext('Hit Rate')" :value="`${opcache.hit_rate}%`" />
+                  <n-statistic class="md:ml-40" :label="$gettext('Hits')" :value="opcache.hits" />
+                  <n-statistic
+                    class="md:ml-40"
+                    :label="$gettext('Misses')"
+                    :value="opcache.misses"
+                  />
+                  <n-statistic
+                    class="md:ml-40"
+                    :label="$gettext('Cached Scripts')"
+                    :value="opcache.cached_scripts"
+                  />
+                  <n-statistic
+                    class="md:ml-40"
+                    :label="$gettext('Cached Keys')"
+                    :value="`${opcache.cached_keys} / ${opcache.max_cached_keys}`"
+                  />
+                  <n-statistic
+                    class="md:ml-40"
+                    :label="$gettext('OOM Restarts')"
+                    :value="opcache.oom_restarts"
+                  />
+                </n-flex>
+              </n-card>
+              <n-card :title="$gettext('Memory')">
+                <n-flex>
+                  <n-statistic :label="$gettext('Used')" :value="opcache.memory_used" />
+                  <n-statistic
+                    class="md:ml-40"
+                    :label="$gettext('Free')"
+                    :value="opcache.memory_free"
+                  />
+                  <n-statistic
+                    class="md:ml-40"
+                    :label="$gettext('Wasted')"
+                    :value="`${opcache.memory_wasted} (${opcache.wasted_percent}%)`"
+                  />
+                </n-flex>
+              </n-card>
+              <n-card title="JIT">
+                <n-flex v-if="opcache.jit_enabled">
+                  <n-statistic :label="$gettext('Buffer Size')" :value="opcache.jit_buffer_size" />
+                  <n-statistic
+                    class="md:ml-40"
+                    :label="$gettext('Buffer Free')"
+                    :value="opcache.jit_buffer_free"
+                  />
+                </n-flex>
+                <n-text v-else depth="3">{{ $gettext('JIT is not enabled') }}</n-text>
+              </n-card>
+            </template>
+          </n-flex>
+        </n-spin>
       </n-tab-pane>
       <n-tab-pane name="composer" tab="Composer">
-        <n-flex vertical>
-          <template v-if="!composer.installed">
-            <n-alert type="info">
-              {{ $gettext('Composer is not installed.') }}
-            </n-alert>
-            <n-flex>
-              <app-button type="primary" @click="handleInstallComposer">
-                {{ $gettext('Install') }}
-              </app-button>
-            </n-flex>
-          </template>
-          <template v-else>
-            <n-card :title="$gettext('Composer')">
-              <template #header-extra>
-                <app-button size="small" type="primary" @click="handleInstallComposer">
-                  {{ $gettext('Update') }}
+        <n-spin :show="composerLoading" class="min-h-20">
+          <n-flex v-if="composer" vertical>
+            <template v-if="!composer.installed">
+              <n-alert type="info">
+                {{ $gettext('Composer is not installed.') }}
+              </n-alert>
+              <n-flex>
+                <app-button type="primary" @click="handleInstallComposer">
+                  {{ $gettext('Install') }}
                 </app-button>
-              </template>
-              <n-descriptions label-placement="left" :column="1">
-                <n-descriptions-item :label="$gettext('Version')">
-                  {{ composer.version || '-' }}
-                </n-descriptions-item>
-              </n-descriptions>
-            </n-card>
-            <n-card :title="$gettext('Mirror')">
-              <n-flex vertical>
-                <n-alert type="info">
-                  {{
-                    $gettext(
-                      'The mirror is a global setting shared by all PHP versions. Use a mirror to speed up package downloads in mainland China.',
-                    )
-                  }}
-                </n-alert>
-                <n-flex>
-                  <n-select
-                    v-model:value="composerMirror"
-                    :options="composerMirrorOptions"
-                    class="md:!w-80"
-                  />
-                  <app-button type="primary" @click="handleSaveComposerMirror">
-                    {{ $gettext('Save') }}
-                  </app-button>
-                </n-flex>
               </n-flex>
-            </n-card>
-          </template>
-        </n-flex>
+            </template>
+            <template v-else>
+              <n-card :title="$gettext('Composer')">
+                <template #header-extra>
+                  <app-button size="small" type="primary" @click="handleInstallComposer">
+                    {{ $gettext('Update') }}
+                  </app-button>
+                </template>
+                <n-descriptions label-placement="left" :column="1">
+                  <n-descriptions-item :label="$gettext('Version')">
+                    {{ composer.version || '-' }}
+                  </n-descriptions-item>
+                </n-descriptions>
+              </n-card>
+              <n-card :title="$gettext('Mirror')">
+                <n-flex vertical>
+                  <n-alert type="info">
+                    {{
+                      $gettext(
+                        'The mirror is a global setting shared by all PHP versions. Use a mirror to speed up package downloads in mainland China.',
+                      )
+                    }}
+                  </n-alert>
+                  <n-flex>
+                    <n-select
+                      v-model:value="composerMirror"
+                      :options="composerMirrorOptions"
+                      class="md:!w-80"
+                    />
+                    <app-button type="primary" @click="handleSaveComposerMirror">
+                      {{ $gettext('Save') }}
+                    </app-button>
+                  </n-flex>
+                </n-flex>
+              </n-card>
+            </template>
+          </n-flex>
+        </n-spin>
       </n-tab-pane>
       <n-tab-pane name="run-log" :tab="$gettext('Runtime Logs')">
         <realtime-log :service="'php-fpm-' + slug" />
       </n-tab-pane>
       <n-tab-pane name="log" :tab="$gettext('Error Logs')">
-        <n-flex vertical>
-          <n-flex>
-            <app-button type="primary" @click="handleClearLog">
-              {{ $gettext('Clear Log') }}
-            </app-button>
-          </n-flex>
-          <realtime-log ref="logRef" :path="log" />
-        </n-flex>
+        <clearable-log :path="log" :clear="clearLog" />
       </n-tab-pane>
       <n-tab-pane name="slow-log" :tab="$gettext('Slow Logs')">
-        <n-flex vertical>
-          <n-flex>
-            <app-button type="primary" @click="handleClearSlowLog">
-              {{ $gettext('Clear Slow Log') }}
-            </app-button>
-          </n-flex>
-          <realtime-log ref="slowLogRef" :path="slowLog" />
-        </n-flex>
+        <clearable-log :path="slowLog" :clear="clearSlowLog" :label="$gettext('Clear Slow Log')" />
       </n-tab-pane>
     </n-tabs>
 
