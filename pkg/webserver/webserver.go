@@ -44,15 +44,13 @@ func Types() []Type {
 	return keys
 }
 
-// NewVhost 按网站类型构造站点 vhost，typ 取值 proxy、php、static
-func (d Dialect) NewVhost(typ, configDir string) (types.Vhost, error) {
+// NewVhostOf 按网站类型构造站点 vhost，typ 取值 proxy、php、static
+func (d Dialect) NewVhostOf(typ, configDir string) (types.Vhost, error) {
 	switch typ {
-	case "proxy":
-		return d.NewProxyVhost(configDir)
 	case "php":
 		return d.NewPHPVhost(configDir)
-	case "static":
-		return d.NewStaticVhost(configDir)
+	case "proxy", "static":
+		return d.NewVhost(configDir)
 	default:
 		return nil, fmt.Errorf("unsupported website type: %s", typ)
 	}

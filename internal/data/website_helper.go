@@ -327,5 +327,5 @@ func (r *websiteRepo) customConfigName(fileName string) (string, bool) {
 
 // newVhost 按网站类型构造站点 vhost
 func newVhost(d webserver.Dialect, website *biz.Website) (webservertypes.Vhost, error) {
-	return d.NewVhost(string(website.Type), filepath.Join(app.Root, "sites", website.Name, "config"))
+	return d.NewVhostOf(string(website.Type), filepath.Join(app.Root, "sites", website.Name, "config"))
 }

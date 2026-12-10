@@ -38,13 +38,13 @@ func confFiles(t *testing.T, configDir, scope, prefix, suffix string) []string {
 	return out
 }
 
-func setupProxyVhost(t *testing.T) (*proxyVhost, string) {
+func setupProxyVhost(t *testing.T) (*baseVhost, string) {
 	t.Helper()
 	configDir := t.TempDir()
 	must.NoError(t, os.MkdirAll(filepath.Join(configDir, "site"), 0755))
 	must.NoError(t, os.MkdirAll(filepath.Join(configDir, "shared"), 0755))
 
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	return vhost, configDir
 }
@@ -840,7 +840,7 @@ func TestStaticVhostProxies(t *testing.T) {
 	configDir := t.TempDir()
 	must.NoError(t, os.MkdirAll(filepath.Join(configDir, "site"), 0755))
 	must.NoError(t, os.MkdirAll(filepath.Join(configDir, "shared"), 0755))
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetUpstreams([]types.Upstream{{Name: "api", Servers: map[string]string{"127.0.0.1:3000": ""}}}))
 	check.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "^~ /api", Pass: "http://api"}}))
@@ -882,14 +882,14 @@ func TestSaveKeepsHandwritten(t *testing.T) {
 	configFile := filepath.Join(configDir, configName)
 	must.NoError(t, os.WriteFile(configFile, []byte(handwritten), 0600))
 
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.Nil(t, vhost.RateLimit())
 	must.NoError(t, vhost.SetRateLimit(&types.RateLimit{Rate: 512}))
 	must.NoError(t, vhost.Save())
 	check.Contains(t, readFile(t, configFile), "    SetEnv APP_ENV production\n    SetEnv rate-limit 512\n    SetOutputFilter DEFLATE\n    SetOutputFilter RATE_LIMIT\n")
 
-	vhost, err = newStaticVhost(configDir)
+	vhost, err = newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, vhost.RateLimit(), &types.RateLimit{Rate: 512})
 	must.NoError(t, vhost.ClearRateLimit())
@@ -897,7 +897,7 @@ func TestSaveKeepsHandwritten(t *testing.T) {
 	check.Equal(t, readFile(t, configFile), handwritten)
 
 	for range 3 {
-		vhost, err = newStaticVhost(configDir)
+		vhost, err = newBaseVhost(configDir)
 		must.NoError(t, err)
 		must.NoError(t, vhost.Save())
 	}

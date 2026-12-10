@@ -107,8 +107,8 @@ func (Dialect) BeforeReload() error {
 	return syncPanelConf()
 }
 
-func (Dialect) NewStaticVhost(configDir string) (types.StaticVhost, error) {
-	vhost, err := newStaticVhost(configDir)
+func (Dialect) NewVhost(configDir string) (types.Vhost, error) {
+	vhost, err := newBaseVhost(configDir)
 	if err != nil {
 		return nil, err
 	}
@@ -117,14 +117,6 @@ func (Dialect) NewStaticVhost(configDir string) (types.StaticVhost, error) {
 
 func (Dialect) NewPHPVhost(configDir string) (types.PHPVhost, error) {
 	vhost, err := newPHPVhost(configDir)
-	if err != nil {
-		return nil, err
-	}
-	return vhost, nil
-}
-
-func (Dialect) NewProxyVhost(configDir string) (types.ProxyVhost, error) {
-	vhost, err := newProxyVhost(configDir)
 	if err != nil {
 		return nil, err
 	}

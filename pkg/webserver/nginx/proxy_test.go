@@ -27,7 +27,7 @@ func TestProxyCacheToggle(t *testing.T) {
 			must.NoError(t, v.SetProxies([]types.Proxy{{Location: "/", Pass: "http://127.0.0.1:8080", Cache: tt.cache}}))
 			must.NoError(t, v.Save())
 			var err error
-			v, err = newProxyVhost(dir)
+			v, err = newBaseVhost(dir)
 			must.NoError(t, err)
 			cfg, err := ParseFile(filepath.Join(dir, "site", "200-proxy.conf"))
 			must.NoError(t, err)

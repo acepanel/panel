@@ -21,15 +21,7 @@ const userFileSuffix = ".apache"
 // siteAuthPattern 整站认证要放过证书验证路径，否则带认证的站点签不了证书
 const siteAuthPattern = `^/(?!\.well-known/acme-challenge/)`
 
-type staticVhost struct {
-	*baseVhost
-}
-
 type phpVhost struct {
-	*baseVhost
-}
-
-type proxyVhost struct {
 	*baseVhost
 }
 
@@ -41,28 +33,12 @@ type baseVhost struct {
 	siteName   string
 }
 
-func newStaticVhost(configDir string) (*staticVhost, error) {
-	base, err := newBaseVhost(configDir)
-	if err != nil {
-		return nil, err
-	}
-	return &staticVhost{baseVhost: base}, nil
-}
-
 func newPHPVhost(configDir string) (*phpVhost, error) {
 	base, err := newBaseVhost(configDir)
 	if err != nil {
 		return nil, err
 	}
 	return &phpVhost{baseVhost: base}, nil
-}
-
-func newProxyVhost(configDir string) (*proxyVhost, error) {
-	base, err := newBaseVhost(configDir)
-	if err != nil {
-		return nil, err
-	}
-	return &proxyVhost{baseVhost: base}, nil
 }
 
 func newBaseVhost(configDir string) (*baseVhost, error) {

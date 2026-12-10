@@ -99,7 +99,7 @@ func TestVhostBasicRoundTrip(t *testing.T) {
 
 func TestVhostBind(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.Error(t, vhost.SetListen([]types.Listen{{Address: "80"}, {Address: "1.2.3.4:8080"}}))
 	check.NoError(t, vhost.SetListen([]types.Listen{{Address: "1.2.3.4:80"}, {Address: "[::1]:80"}, {Address: "1.2.3.4:8443", Args: []string{"ssl"}}}))
@@ -111,7 +111,7 @@ func TestVhostBind(t *testing.T) {
 	check.Contains(t, conf, "\nhttp://example.com:80 {\n\tbind 1.2.3.4 ::1\n")
 	check.Contains(t, conf, "\nhttps://example.com:8443 {\n\tbind 1.2.3.4 ::1\n\ttls /c.pem /k.pem\n")
 
-	reloaded, err := newStaticVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, reloaded.Listen(), []types.Listen{
 		{Address: "1.2.3.4:80", Args: []string{}},
@@ -146,7 +146,7 @@ func TestVhostHostless(t *testing.T) {
 
 func TestVhostEnable(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetEnable(false))
 	check.False(t, vhost.Enable())
@@ -210,7 +210,7 @@ func TestVhostDisableKeepsSettings(t *testing.T) {
 
 func TestVhostSSL(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetListen([]types.Listen{{Address: "80"}, {Address: "443", Args: []string{"ssl"}}}))
 	check.NoError(t, vhost.SetSSLConfig(&types.SSLConfig{
@@ -228,7 +228,7 @@ func TestVhostSSL(t *testing.T) {
 	check.Contains(t, conf, "\nhttp://localhost:80 {\n\t"+httpMatcher+" not path /.well-known/acme-challenge/*\n\tredir "+httpMatcher+" https://{host}{uri} 308\n\timport ")
 	check.Contains(t, conf, "\theader Strict-Transport-Security max-age=31536000\n\timport ")
 
-	reloaded, err := newStaticVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.True(t, reloaded.SSL())
 	// OCSP 装订由 Caddy 对所有证书自动完成
@@ -247,7 +247,7 @@ func TestVhostSSL(t *testing.T) {
 	conf = siteConf(t, configDir)
 	check.Contains(t, conf, "\ttls /c /k\n")
 	check.NotContains(t, conf, "protocols")
-	again, err := newStaticVhost(configDir)
+	again, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, again.SSLConfig(), &types.SSLConfig{
 		Cert:      "/c",
@@ -263,7 +263,7 @@ func TestVhostSSL(t *testing.T) {
 
 func TestVhostBasicAuth(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	siteDir := filepath.Dir(configDir)
 	file0, file1, file2 := filepath.Join(siteDir, "htpasswd_0"), filepath.Join(siteDir, "htpasswd_1"), filepath.Join(siteDir, "htpasswd_2")
@@ -292,7 +292,7 @@ func TestVhostBasicAuth(t *testing.T) {
 	check.True(t, strings.HasPrefix(lines[1], "bob $2a$"), check.Msgf("bcrypt 行格式不符: %s", lines[1]))
 	check.NoError(t, bcrypt.CompareHashAndPassword([]byte(strings.TrimPrefix(lines[0], "admin ")), []byte("secret")))
 
-	reloaded, err := newStaticVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, reloaded.BasicAuth(), []types.BasicAuth{
 		{Path: "/", UserFile: file0},
@@ -306,7 +306,7 @@ func TestVhostBasicAuth(t *testing.T) {
 
 func TestVhostRedirects(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	redirects := []types.Redirect{
 		{Type: types.RedirectTypeHost, From: "old.example.com", To: "https://example.com", KeepURI: true, StatusCode: 301},
@@ -321,14 +321,14 @@ func TestVhostRedirects(t *testing.T) {
 	check.Contains(t, conf, "\t@ace_redirect_1 path /old\n\tredir @ace_redirect_1 /new 302\n")
 	check.Contains(t, conf, "\thandle_errors 404 {\n\t\t# ace:redirect 2\n\t\tredir * /404-page 308\n\t}\n")
 
-	reloaded, err := newStaticVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, reloaded.Redirects(), redirects)
 }
 
 func TestVhostProxies(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	upstreams := []types.Upstream{{
 		Name:     "backend",
@@ -402,7 +402,7 @@ func TestVhostProxies(t *testing.T) {
 	check.Contains(t, conf, "\t\t\treverse_proxy 10.0.0.5:443 {\n\t\t\t\theader_up Host {upstream_hostport}\n\t\t\t\theader_up X-Real-IP {remote_host}\n\t\t\t\theader_down X-Proxy caddy\n\t\t\t\theader_down -Server\n\t\t\t\tflush_interval -1\n\t\t\t\tlb_retries 3\n\t\t\t\tlb_try_duration 10s\n\t\t\t\ttransport http {\n\t\t\t\t\ttls\n\t\t\t\t\ttls_server_name api.internal\n\t\t\t\t\ttls_trust_pool file /ca.pem\n\t\t\t\t\tversions h2c 2\n\t\t\t\t\tdial_timeout 5s\n\t\t\t\t\tresponse_header_timeout 1m30s\n\t\t\t\t}\n\t\t\t}\n")
 	check.Contains(t, conf, "\t\t\treverse_proxy unix//tmp/app.sock {\n\t\t\t\theader_up Host {upstream_hostport}\n\t\t\t\theader_up X-Real-IP {remote_host}\n\t\t\t}\n")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, reloaded.Upstreams(), []types.Upstream{{
 		Name:     "backend",
@@ -442,12 +442,12 @@ func TestVhostProxies(t *testing.T) {
 func TestVhostHTTPSBackendDefaults(t *testing.T) {
 	configDir := newConfigDir(t)
 	// 未配置后端校验时沿用 nginx 的默认行为：不校验证书
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/", Pass: "https://backend.example.com", Buffering: true}}))
 	check.NoError(t, vhost.Save())
 	check.Contains(t, siteConf(t, configDir), "\t\t\treverse_proxy backend.example.com:443 {\n\t\t\t\theader_up Host {upstream_hostport}\n\t\t\t\theader_up X-Real-IP {remote_host}\n\t\t\t\ttransport http {\n\t\t\t\t\ttls\n\t\t\t\t\ttls_insecure_skip_verify\n\t\t\t\t}\n\t\t\t}\n")
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	got := reloaded.Proxies()
 	must.Len(t, got, 1)
@@ -457,7 +457,7 @@ func TestVhostHTTPSBackendDefaults(t *testing.T) {
 
 func TestVhostAccessControlAll(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetProxies([]types.Proxy{
 		{Location: "/a", Pass: "http://127.0.0.1:1", Buffering: true, AccessControl: &types.AccessControlConfig{Deny: []string{"all"}}},
@@ -469,7 +469,7 @@ func TestVhostAccessControlAll(t *testing.T) {
 	check.NotContains(t, conf, "@ace_deny_1")
 	check.Contains(t, conf, "\t\t\t@ace_allow_1 not remote_ip 10.0.0.1\n")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	got := reloaded.Proxies()
 	must.Len(t, got, 2)
@@ -480,7 +480,7 @@ func TestVhostAccessControlAll(t *testing.T) {
 
 func TestVhostSharedImport(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetConfig("custom.conf", types.ScopeShared, "(shared_snippet) {\n\tencode gzip\n}\n"))
 	check.NoError(t, vhost.Save())
@@ -490,7 +490,7 @@ func TestVhostSharedImport(t *testing.T) {
 
 func TestVhostDefaultSite(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetListen([]types.Listen{{Address: "80"}, {Address: "443", Args: []string{"ssl"}}}))
 	check.NoError(t, vhost.SetServerName([]string{"example.com"}))
@@ -502,7 +502,7 @@ func TestVhostDefaultSite(t *testing.T) {
 	check.Contains(t, conf, "\nhttp://example.com:80,\nhttp://:80 {\n")
 	check.Contains(t, conf, "\nhttps://example.com:443,\nhttps://:443 {\n")
 
-	reloaded, err := newStaticVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.True(t, reloaded.Default())
 	check.DeepEqual(t, reloaded.ServerName(), []string{"example.com"})
@@ -511,14 +511,14 @@ func TestVhostDefaultSite(t *testing.T) {
 	check.NoError(t, reloaded.SetDefault(false))
 	check.NoError(t, reloaded.Save())
 	check.NotContains(t, siteConf(t, configDir), "://:")
-	again, err := newStaticVhost(configDir)
+	again, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.False(t, again.Default())
 }
 
 func TestVhostConfigFragments(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetConfig("010-cache.conf", types.ScopeSite, "encode gzip\n"))
 	cache := vhost.Config("010-cache.conf", types.ScopeSite)
@@ -559,7 +559,7 @@ func TestDialect(t *testing.T) {
 
 func TestVhostProxyCustom(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	custom := "header X-Custom value\n# 注释保留\nencode gzip"
 	check.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/api", Pass: "http://127.0.0.1:8080", Buffering: true, Custom: custom}}))
@@ -567,7 +567,7 @@ func TestVhostProxyCustom(t *testing.T) {
 	// 要落在该规则的 handle 里才只对该规则生效
 	check.Contains(t, siteConf(t, configDir), "\t\t\t}\n\t\t\t# ace:custom\n\t\t\theader X-Custom value\n")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	got := reloaded.Proxies()
 	must.Len(t, got, 1)
@@ -580,13 +580,13 @@ func TestVhostProxyCustom(t *testing.T) {
 // 回读的 Host 要换回 nginx 变量，Caddy 的占位符漏进模型后切换服务器会被当字面量
 func TestVhostProxyHostVariable(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	must.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/", Pass: "http://127.0.0.1:8080", Host: "$http_host", Buffering: true}}))
 	must.NoError(t, vhost.Save())
 	check.Contains(t, siteConf(t, configDir), "\t\t\t\theader_up Host {host}\n")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	got := reloaded.Proxies()
 	must.Len(t, got, 1)
@@ -596,7 +596,7 @@ func TestVhostProxyHostVariable(t *testing.T) {
 // 用户给了 X-Real-IP 就顶替内置值而不是多写一条，保存一次即收敛
 func TestVhostProxyBuiltinHeader(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	headers := map[string]string{"X-Real-IP": "$http_cf_connecting_ip", "X-Custom": "1"}
 	must.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/", Pass: "http://127.0.0.1:8080", Host: "$host", Buffering: true, Headers: headers}}))
@@ -604,7 +604,7 @@ func TestVhostProxyBuiltinHeader(t *testing.T) {
 	conf := siteConf(t, configDir)
 	check.Contains(t, conf, "\t\t\treverse_proxy 127.0.0.1:8080 {\n\t\t\t\theader_up X-Real-IP $http_cf_connecting_ip\n\t\t\t\theader_up X-Custom 1\n\t\t\t}\n")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	got := reloaded.Proxies()
 	must.Len(t, got, 1)

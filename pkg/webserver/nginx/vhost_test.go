@@ -45,10 +45,10 @@ func setupPHPVhost(t *testing.T) (*phpVhost, string) {
 	return vhost, configDir
 }
 
-func setupProxyVhost(t *testing.T) (*proxyVhost, string) {
+func setupProxyVhost(t *testing.T) (*baseVhost, string) {
 	t.Helper()
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	return vhost, configDir
 }
@@ -713,7 +713,7 @@ func TestDefaultWithSSLAndQUIC(t *testing.T) {
 // 静态与 PHP 站点也能把子路径交给后端
 func TestStaticProxies(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "^~ /api", Pass: "http://127.0.0.1:3000"}}))
 	check.Len(t, confFiles(t, configDir, "site", "200", "-proxy.conf"), 1)

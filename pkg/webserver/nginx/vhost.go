@@ -18,15 +18,7 @@ const (
 	httpsRedirect = "https://$host$request_uri"
 )
 
-type staticVhost struct {
-	*baseVhost
-}
-
 type phpVhost struct {
-	*baseVhost
-}
-
-type proxyVhost struct {
 	*baseVhost
 }
 
@@ -38,15 +30,6 @@ type baseVhost struct {
 	siteName string
 }
 
-func newStaticVhost(configDir string) (*staticVhost, error) {
-	base, err := newBaseVhost(configDir)
-	if err != nil {
-		return nil, err
-	}
-
-	return &staticVhost{baseVhost: base}, nil
-}
-
 func newPHPVhost(configDir string) (*phpVhost, error) {
 	base, err := newBaseVhost(configDir)
 	if err != nil {
@@ -54,15 +37,6 @@ func newPHPVhost(configDir string) (*phpVhost, error) {
 	}
 
 	return &phpVhost{baseVhost: base}, nil
-}
-
-func newProxyVhost(configDir string) (*proxyVhost, error) {
-	base, err := newBaseVhost(configDir)
-	if err != nil {
-		return nil, err
-	}
-
-	return &proxyVhost{baseVhost: base}, nil
 }
 
 func newBaseVhost(configDir string) (*baseVhost, error) {

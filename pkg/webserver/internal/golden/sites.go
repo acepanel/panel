@@ -107,7 +107,7 @@ func Build(t *testing.T, d types.Dialect, root, prefix, cert, key, custom string
 	must.NoError(t, php.Save())
 
 	proxyDir, proxyConfig := newSite("proxy")
-	proxy, err := d.NewProxyVhost(proxyConfig)
+	proxy, err := d.NewVhost(proxyConfig)
 	must.NoError(t, err)
 	must.NoError(t, proxy.SetListen([]types.Listen{{Address: "80"}, {Address: "8443", Args: https}}))
 	must.NoError(t, proxy.SetServerName([]string{"proxy.golden.test"}))
@@ -171,7 +171,7 @@ func Build(t *testing.T, d types.Dialect, root, prefix, cert, key, custom string
 	must.NoError(t, proxy.Save())
 
 	staticDir, staticConfig := newSite("static")
-	static, err := d.NewStaticVhost(staticConfig)
+	static, err := d.NewVhost(staticConfig)
 	must.NoError(t, err)
 	must.NoError(t, static.SetListen([]types.Listen{{Address: "127.0.0.1:80"}, {Address: "127.0.0.1:443", Args: https}}))
 	must.NoError(t, static.SetServerName([]string{"static.golden.test"}))
@@ -189,7 +189,7 @@ func Build(t *testing.T, d types.Dialect, root, prefix, cert, key, custom string
 
 	return []Site{
 		{Name: prefix + "php", ConfigDir: phpConfig, New: func() (types.Vhost, error) { return d.NewPHPVhost(phpConfig) }},
-		{Name: prefix + "proxy", ConfigDir: proxyConfig, New: func() (types.Vhost, error) { return d.NewProxyVhost(proxyConfig) }},
-		{Name: prefix + "static", ConfigDir: staticConfig, New: func() (types.Vhost, error) { return d.NewStaticVhost(staticConfig) }},
+		{Name: prefix + "proxy", ConfigDir: proxyConfig, New: func() (types.Vhost, error) { return d.NewVhost(proxyConfig) }},
+		{Name: prefix + "static", ConfigDir: staticConfig, New: func() (types.Vhost, error) { return d.NewVhost(staticConfig) }},
 	}
 }

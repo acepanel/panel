@@ -36,9 +36,9 @@ type Dialect interface {
 	// BeforeReload 重载前的准备工作，如重建全局配置
 	BeforeReload() error
 
-	NewStaticVhost(configDir string) (StaticVhost, error)
+	// NewVhost 构造静态与反代站点的 vhost，PHP 站点用 NewPHPVhost
+	NewVhost(configDir string) (Vhost, error)
 	NewPHPVhost(configDir string) (PHPVhost, error)
-	NewProxyVhost(configDir string) (ProxyVhost, error)
 
 	// 以下方法的 bool 返回值表示配置是否变化，未变化则跳过重载
 	// WriteSiteChallenge 向网站 acme 配置文件投放一个 HTTP-01 验证

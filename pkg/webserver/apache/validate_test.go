@@ -99,7 +99,7 @@ func TestValidateWithApache(t *testing.T) {
 	}
 
 	proxyDir := newSite("proxy")
-	proxy, err := newProxyVhost(proxyDir)
+	proxy, err := newBaseVhost(proxyDir)
 	must.NoError(t, err)
 	must.NoError(t, proxy.SetListen([]types.Listen{{Address: "80"}, {Address: "8443", Args: []string{"ssl"}}}))
 	must.NoError(t, proxy.SetServerName([]string{"proxy.example.com"}))
@@ -128,7 +128,7 @@ func TestValidateWithApache(t *testing.T) {
 	save(proxy, proxyDir)
 
 	staticDir := newSite("static")
-	static, err := newStaticVhost(staticDir)
+	static, err := newBaseVhost(staticDir)
 	must.NoError(t, err)
 	must.NoError(t, static.SetListen([]types.Listen{{Address: "127.0.0.1:80"}, {Address: "127.0.0.1:443", Args: []string{"ssl"}}}))
 	must.NoError(t, static.SetServerName([]string{"static.example.com"}))
@@ -140,7 +140,7 @@ func TestValidateWithApache(t *testing.T) {
 
 	// 冒烟站点用高位端口，可在本机启动后用 curl 验证
 	smokeDir := newSite("smoke")
-	smoke, err := newProxyVhost(smokeDir)
+	smoke, err := newBaseVhost(smokeDir)
 	must.NoError(t, err)
 	must.NoError(t, smoke.SetListen([]types.Listen{{Address: "18080"}, {Address: "18443", Args: []string{"ssl"}}}))
 	must.NoError(t, smoke.SetServerName([]string{"localhost"}))

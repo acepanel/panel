@@ -185,15 +185,11 @@ func (r *websiteRepo) loadSetting(website *biz.Website, vhost webservertypes.Vho
 	}
 
 	// 反向代理
-	if proxyVhost, ok := vhost.(webservertypes.VhostProxy); ok {
-		setting.Upstreams = proxyVhost.Upstreams()
-		setting.Proxies = proxyVhost.Proxies()
-	}
+	setting.Upstreams = vhost.Upstreams()
+	setting.Proxies = vhost.Proxies()
 
 	// 重定向配置
-	if redirectVhost, ok := vhost.(webservertypes.VhostRedirect); ok {
-		setting.Redirects = redirectVhost.Redirects()
-	}
+	setting.Redirects = vhost.Redirects()
 
 	// 高级设置（限流限速、真实 IP、基本认证）
 	setting.RateLimit = vhost.RateLimit()
@@ -367,8 +363,8 @@ func (r *websiteRepo) Create(ctx context.Context, req *request.WebsiteCreate) (*
 	}
 
 	// 反代站点的整站根规则
-	if proxyVhost, ok := vhost.(webservertypes.VhostProxy); ok && w.Type == biz.WebsiteTypeProxy {
-		if err = proxyVhost.SetProxies([]webservertypes.Proxy{
+	if w.Type == biz.WebsiteTypeProxy {
+		if err = vhost.SetProxies([]webservertypes.Proxy{
 			{
 				Location: "^~ /",
 				Pass:     req.Proxy,
@@ -663,20 +659,16 @@ func (r *websiteRepo) applyUpdate(ctx context.Context, req *request.WebsiteUpdat
 	}
 
 	// 反向代理
-	if proxyVhost, ok := vhost.(webservertypes.VhostProxy); ok {
-		if err = proxyVhost.SetUpstreams(req.Upstreams); err != nil {
-			return err
-		}
-		if err = proxyVhost.SetProxies(req.Proxies); err != nil {
-			return err
-		}
+	if err = vhost.SetUpstreams(req.Upstreams); err != nil {
+		return err
+	}
+	if err = vhost.SetProxies(req.Proxies); err != nil {
+		return err
 	}
 
 	// 重定向配置
-	if redirectVhost, ok := vhost.(webservertypes.VhostRedirect); ok {
-		if err = redirectVhost.SetRedirects(req.Redirects); err != nil {
-			return err
-		}
+	if err = vhost.SetRedirects(req.Redirects); err != nil {
+		return err
 	}
 
 	// 高级设置（日志路径、限流限速、真实 IP、基本认证）

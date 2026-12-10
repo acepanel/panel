@@ -457,7 +457,7 @@ func (s *WebsiteService) dialect() (webserver.Dialect, error) {
 func (s *WebsiteService) filterDefaultHolders(d webserver.Dialect, websites []*biz.Website) []*biz.Website {
 	var holders []*biz.Website
 	for _, website := range websites {
-		if vhost, err := d.NewStaticVhost(filepath.Join(app.Root, "sites", website.Name, "config")); err == nil && vhost.Default() {
+		if vhost, err := d.NewVhost(filepath.Join(app.Root, "sites", website.Name, "config")); err == nil && vhost.Default() {
 			holders = append(holders, website)
 		}
 	}
@@ -466,7 +466,7 @@ func (s *WebsiteService) filterDefaultHolders(d webserver.Dialect, websites []*b
 
 // setWebsiteDefault 增删网站的默认站点标志
 func (s *WebsiteService) setWebsiteDefault(d webserver.Dialect, name string, isDefault bool) error {
-	vhost, err := d.NewStaticVhost(filepath.Join(app.Root, "sites", name, "config"))
+	vhost, err := d.NewVhost(filepath.Join(app.Root, "sites", name, "config"))
 	if err != nil {
 		return err
 	}

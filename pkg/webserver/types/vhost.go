@@ -67,6 +67,16 @@ type Vhost interface {
 	SetRealIP(realIP *RealIP) error
 	ClearRealIP() error
 
+	Redirects() []Redirect
+	SetRedirects(redirects []Redirect) error
+
+	// Proxies 反向代理规则，静态与 PHP 站点也能用它把子路径（如 /api）交给后端
+	Proxies() []Proxy
+	SetProxies(proxies []Proxy) error
+
+	Upstreams() []Upstream
+	SetUpstreams(upstreams []Upstream) error
+
 	Config(name string, scope ConfigScope) string
 	// SetConfig 设置指定名称的配置内容，自动添加生成标记注释
 	SetConfig(name string, scope ConfigScope, content string) error
@@ -75,26 +85,9 @@ type Vhost interface {
 	RemoveConfig(name string, scope ConfigScope) error
 }
 
-type StaticVhost interface {
-	Vhost
-	VhostRedirect
-	VhostProxy
-}
-
 type PHPVhost interface {
 	Vhost
-	VhostPHP
-	VhostRedirect
-	VhostProxy
-}
 
-type ProxyVhost interface {
-	Vhost
-	VhostRedirect
-	VhostProxy
-}
-
-type VhostPHP interface {
 	// PHP 取 PHP 版本，如: 84, 81, 80, 0 表示未启用 PHP
 	PHP() uint
 	SetPHP(version uint) error
@@ -102,20 +95,6 @@ type VhostPHP interface {
 	// Rewrite 取伪静态规则，存放位置各服务器不同：站点级片段，或网站根目录的 .htaccess
 	Rewrite() string
 	SetRewrite(content string) error
-}
-
-type VhostRedirect interface {
-	Redirects() []Redirect
-	SetRedirects(redirects []Redirect) error
-}
-
-// VhostProxy 反向代理规则与上游，静态与 PHP 站点也能用它把子路径（如 /api）交给后端
-type VhostProxy interface {
-	Proxies() []Proxy
-	SetProxies(proxies []Proxy) error
-
-	Upstreams() []Upstream
-	SetUpstreams(upstreams []Upstream) error
 }
 
 type Listen struct {

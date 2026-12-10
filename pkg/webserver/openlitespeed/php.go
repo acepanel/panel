@@ -94,8 +94,8 @@ func syncPHP() error {
 	versions := installedPHPVersions()
 	sites, _ := filepath.Glob(filepath.Join(sitesPath, "*", "config", vhostConfName))
 	for _, path := range sites {
-		if vhost, err := newPHPVhost(filepath.Dir(path)); err == nil && vhost.PHP() > 0 {
-			versions = append(versions, vhost.PHP())
+		if vhost, err := newBaseVhost(filepath.Dir(path)); err == nil && vhost.PHPVersion > 0 {
+			versions = append(versions, vhost.PHPVersion)
 		}
 	}
 	slices.Sort(versions)

@@ -28,15 +28,7 @@ var protocolBitTable = []struct {
 	{"TLSv1.3", 16},
 }
 
-type staticVhost struct {
-	*baseVhost
-}
-
 type phpVhost struct {
-	*baseVhost
-}
-
-type proxyVhost struct {
 	*baseVhost
 }
 
@@ -54,28 +46,12 @@ const (
 	fragmentConfig                      // 普通 vhost 级配置
 )
 
-func newStaticVhost(configDir string) (*staticVhost, error) {
-	base, err := newBaseVhost(configDir)
-	if err != nil {
-		return nil, err
-	}
-	return &staticVhost{baseVhost: base}, nil
-}
-
 func newPHPVhost(configDir string) (*phpVhost, error) {
 	base, err := newBaseVhost(configDir)
 	if err != nil {
 		return nil, err
 	}
 	return &phpVhost{baseVhost: base}, nil
-}
-
-func newProxyVhost(configDir string) (*proxyVhost, error) {
-	base, err := newBaseVhost(configDir)
-	if err != nil {
-		return nil, err
-	}
-	return &proxyVhost{baseVhost: base}, nil
 }
 
 func newBaseVhost(configDir string) (*baseVhost, error) {

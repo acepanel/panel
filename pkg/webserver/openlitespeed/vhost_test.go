@@ -88,7 +88,7 @@ func TestBasicRoundTrip(t *testing.T) {
 
 func TestEnable(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetEnable(false))
 	check.False(t, vhost.Enable())
@@ -125,7 +125,7 @@ func TestDefault(t *testing.T) {
 
 func TestSSL(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetListen([]types.Listen{{Address: "80"}, {Address: "443", Args: []string{"ssl", "quic"}}}))
 	ssl := &types.SSLConfig{
@@ -146,7 +146,7 @@ func TestSSL(t *testing.T) {
 	check.Contains(t, conf, "Strict-Transport-Security")
 	check.Contains(t, conf, "https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L]")
 
-	reloaded, err := newStaticVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.True(t, reloaded.SSL())
 	check.DeepEqual(t, reloaded.SSLConfig(), ssl)
@@ -159,7 +159,7 @@ func TestSSL(t *testing.T) {
 
 func TestProxy(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	// 权重、算法、连接保持数 OLS 都表达不了，不写进配置也不回读
 	check.NoError(t, vhost.SetUpstreams([]types.Upstream{{
@@ -231,7 +231,7 @@ func TestProxy(t *testing.T) {
 	check.Contains(t, conf, "RewriteRule              ^/ws/ - [L]")
 	check.NotContains(t, conf, "^/ - [L]")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, reloaded.Upstreams(), []types.Upstream{{
 		Name:    "backend",
@@ -261,7 +261,7 @@ func TestProxy(t *testing.T) {
 
 func TestRedirects(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	redirects := []types.Redirect{
 		{Type: types.RedirectTypeURL, From: "/old", To: "/new", StatusCode: 301},
@@ -288,7 +288,7 @@ func TestRedirects(t *testing.T) {
 	check.Contains(t, conf, "errorpage 404 {")
 	check.NotContains(t, conf, "type                     redirect")
 
-	reloaded, err := newStaticVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	// 重定向分散在不同的块里，回读靠序号还原用户定义的顺序
 	check.DeepEqual(t, reloaded.Redirects(), redirects)
@@ -326,7 +326,7 @@ rewrite {
 }
 `
 	must.NoError(t, os.WriteFile(filepath.Join(configDir, vhostConfName), []byte(legacy), 0600))
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, vhost.Redirects(), []types.Redirect{
 		{Type: types.RedirectTypeURL, From: "/old", To: "/new", StatusCode: 301},
@@ -339,7 +339,7 @@ rewrite {
 // 目标写成 https://上游名 时成员走 TLS，协议记在成员地址里
 func TestUpstreamTLS(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	upstreams := []types.Upstream{
 		{Name: "secure", Servers: map[string]string{"10.0.0.1:8443": "", "unix:/tmp/a.sock": ""}},
@@ -356,7 +356,7 @@ func TestUpstreamTLS(t *testing.T) {
 	check.Contains(t, conf, "address                  uds://tmp/a.sock")
 	check.Contains(t, conf, "address                  10.0.0.2:8080")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, reloaded.Upstreams(), upstreams, cmpopts.EquateEmpty())
 }
@@ -364,7 +364,7 @@ func TestUpstreamTLS(t *testing.T) {
 // 外部应用名里的上游名换掉了点和连字符，回读要拿回原名，否则再保存一次代理规则就对不上上游
 func TestUpstreamNameRoundTrip(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	upstreams := []types.Upstream{
 		{Name: "example.com_upstream_1", Servers: map[string]string{"10.0.0.1:8080": ""}},
@@ -378,7 +378,7 @@ func TestUpstreamNameRoundTrip(t *testing.T) {
 	must.NoError(t, vhost.Save())
 	first := readConf(t, configDir)
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, reloaded.Upstreams(), upstreams, cmpopts.EquateEmpty())
 	must.NoError(t, reloaded.SetUpstreams(reloaded.Upstreams()))
@@ -391,7 +391,7 @@ func TestUpstreamNameRoundTrip(t *testing.T) {
 
 	// 没有注释的旧配置从指向上游的代理规则取回原名，再保存一次就补上注释
 	must.NoError(t, os.WriteFile(filepath.Join(configDir, vhostConfName), []byte(strings.ReplaceAll(conf, "# ace:upstream", "#")), 0600))
-	legacy, err := newProxyVhost(configDir)
+	legacy, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, legacy.Upstreams(), upstreams, cmpopts.EquateEmpty())
 	must.NoError(t, legacy.SetUpstreams(legacy.Upstreams()))
@@ -403,7 +403,7 @@ func TestUpstreamNameRoundTrip(t *testing.T) {
 // OLS 原样转发 Host 头，$host 与 $http_host 都不用改写；其余写法靠转发规则的 Proxy-Host，变量换成重写规则认的写法
 func TestProxyHost(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	must.NoError(t, vhost.SetProxies([]types.Proxy{
 		{Location: "/a", Pass: "http://127.0.0.1:3000", Host: "$http_host"},
@@ -420,7 +420,7 @@ func TestProxyHost(t *testing.T) {
 	check.Contains(t, conf, "E=Proxy-Host:127.0.0.1:3000]")
 	check.NotContains(t, conf, "RequestHeader")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	got := reloaded.Proxies()
 	must.Len(t, got, 4)
@@ -453,7 +453,7 @@ END_extraHeaders
 }
 `
 	must.NoError(t, os.WriteFile(filepath.Join(configDir, vhostConfName), []byte(legacy), 0600))
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, vhost.Proxies(), []types.Proxy{{
 		Location: "/api", Pass: "http://127.0.0.1:3000", Host: "example.com", HTTPVersion: "1.1", Buffering: true,
@@ -475,7 +475,7 @@ func TestProxyPassPath(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.location+" "+c.pass, func(t *testing.T) {
 			configDir := newConfigDir(t)
-			vhost, err := newProxyVhost(configDir)
+			vhost, err := newBaseVhost(configDir)
 			must.NoError(t, err)
 			must.NoError(t, vhost.SetProxies([]types.Proxy{{Location: c.location, Pass: c.pass, Host: "$host"}}))
 			must.NoError(t, vhost.Save())
@@ -484,7 +484,7 @@ func TestProxyPassPath(t *testing.T) {
 			// 路径被改写的规则接不上 WebSocket
 			check.NotContains(t, conf, "websocket")
 
-			reloaded, err := newProxyVhost(configDir)
+			reloaded, err := newBaseVhost(configDir)
 			must.NoError(t, err)
 			must.Len(t, reloaded.Proxies(), 1)
 			check.Equal(t, reloaded.Proxies()[0].Pass, c.pass)
@@ -494,7 +494,7 @@ func TestProxyPassPath(t *testing.T) {
 
 	// 换成自己等于没换，仍是原样转发
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	must.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/", Pass: "http://127.0.0.1:3000/", Host: "$host"}}))
 	must.NoError(t, vhost.Save())
@@ -505,7 +505,7 @@ func TestProxyPassPath(t *testing.T) {
 
 func TestBasicAuth(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "^~ /", Pass: "http://127.0.0.1:3000"}}))
 	auths := []types.BasicAuth{
@@ -523,7 +523,7 @@ func TestBasicAuth(t *testing.T) {
 	check.Equal(t, strings.Count(conf, "context / {"), 1)
 	check.Contains(t, conf, "realm                    "+vhost.realmName(0)+"\n")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, reloaded.BasicAuth(), auths,
 		cmpopts.SortSlices(func(a, b types.BasicAuth) bool { return a.Path < b.Path }))
@@ -629,7 +629,7 @@ func TestListenerNaming(t *testing.T) {
 // 代理规则里面的认证路径要另起上下文，转发方式、头部与访问控制都照搬那条规则，静态上下文会让该路径去磁盘找文件而 404
 func TestProxyAuthContext(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	must.NoError(t, vhost.SetProxies([]types.Proxy{
 		{Location: "/", Pass: "http://127.0.0.1:8080", Host: "$host"},
@@ -665,7 +665,7 @@ func TestProxyAuthContext(t *testing.T) {
 	check.Contains(t, admin, "realm                    "+vhost.realmName(1))
 
 	// 认证上下文不能被回读成反代规则
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.Len(t, reloaded.Proxies(), 2)
 	check.DeepEqual(t, reloaded.BasicAuth(), auths)
@@ -674,7 +674,7 @@ func TestProxyAuthContext(t *testing.T) {
 // OLS 的认证挂在上下文上，整站认证要落到每个上下文，否则子路径反代就绕过了认证
 func TestAuthCoversContexts(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	must.NoError(t, vhost.SetProxies([]types.Proxy{
 		{Location: "^~ /api", Pass: "http://127.0.0.1:3000", Host: "$host"},
@@ -702,7 +702,7 @@ func TestAuthCoversContexts(t *testing.T) {
 		"/private/":             vhost.realmName(1),
 	})
 
-	reloaded, err := newStaticVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.DeepEqual(t, reloaded.BasicAuth(), auths)
 	check.Len(t, reloaded.Proxies(), 3)
@@ -723,7 +723,7 @@ func TestHtaccessAtVhostLevel(t *testing.T) {
 
 func TestProxyCustom(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newProxyVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	custom := "addDefaultCharset        off\n# 注释保留\nenableIpGeo              1"
 	check.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/api", Pass: "http://127.0.0.1:8080", Custom: custom}}))
@@ -731,7 +731,7 @@ func TestProxyCustom(t *testing.T) {
 	// 要落在该规则的 context 里才只对该规则生效
 	check.Contains(t, readConf(t, configDir), "  # ace:custom\n  addDefaultCharset        off\n")
 
-	reloaded, err := newProxyVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	got := reloaded.Proxies()
 	must.Len(t, got, 1)
@@ -742,7 +742,7 @@ func TestProxyCustom(t *testing.T) {
 
 func TestStaticProxyPassthrough(t *testing.T) {
 	configDir := newConfigDir(t)
-	vhost, err := newStaticVhost(configDir)
+	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetRawConfig("800-spa.conf", types.ScopeSite, Dialect{}.SPAConf()))
 	check.NoError(t, vhost.SetProxies([]types.Proxy{
@@ -761,7 +761,7 @@ func TestStaticProxyPassthrough(t *testing.T) {
 	must.True(t, passthrough > 0 && exact > 0 && spa > 0)
 	check.True(t, passthrough < spa && exact < spa)
 
-	reloaded, err := newStaticVhost(configDir)
+	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.Len(t, reloaded.Proxies(), 2)
 }

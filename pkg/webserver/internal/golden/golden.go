@@ -63,16 +63,12 @@ func reapply(t *testing.T, v types.Vhost, cert, key string) {
 		ssl.Cert, ssl.Key = cert, key
 		must.NoError(t, v.SetSSLConfig(ssl))
 	}
-	if php, ok := v.(types.VhostPHP); ok {
+	if php, ok := v.(types.PHPVhost); ok {
 		must.NoError(t, php.SetPHP(php.PHP()))
 	}
-	if proxy, ok := v.(types.VhostProxy); ok {
-		must.NoError(t, proxy.SetUpstreams(proxy.Upstreams()))
-		must.NoError(t, proxy.SetProxies(proxy.Proxies()))
-	}
-	if redirect, ok := v.(types.VhostRedirect); ok {
-		must.NoError(t, redirect.SetRedirects(redirect.Redirects()))
-	}
+	must.NoError(t, v.SetUpstreams(v.Upstreams()))
+	must.NoError(t, v.SetProxies(v.Proxies()))
+	must.NoError(t, v.SetRedirects(v.Redirects()))
 	must.NoError(t, v.SetAccessLog(v.AccessLog()))
 	must.NoError(t, v.SetErrorLog(v.ErrorLog()))
 	if limit := v.RateLimit(); limit != nil {
