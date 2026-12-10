@@ -101,7 +101,9 @@ watch(
 )
 
 const handleCreate = async () => {
-  const addresses = createModel.value.address.length ? createModel.value.address : ['']
+  // 列表里留着空行是常态，不能当成“所有地址”另建一条；全空才表示所有地址
+  const filled = createModel.value.address.map((item) => item.trim()).filter(Boolean)
+  const addresses = filled.length ? filled : ['']
   const promises = addresses.map(async (address) => {
     await firewall.createRule({
       family: createModel.value.family,

@@ -23,7 +23,7 @@ type FirewallRuleUpdate struct {
 type FirewallIPRule struct {
 	Family    string `json:"family" validate:"required && in:ipv4,ipv6"`
 	Protocol  string `json:"protocol" validate:"required && in:tcp,udp,tcp/udp"`
-	Address   string `json:"address" validate:"ipcidr"`
+	Address   string `json:"address" validate:"required && ipcidr"`
 	Strategy  string `json:"strategy" validate:"required && in:accept,drop,reject"`
 	Direction string `json:"direction" validate:"required && in:in,out"`
 }

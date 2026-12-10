@@ -74,11 +74,13 @@ watch(show, (value) => {
   createModel.value = newCreateModel()
 })
 
+// 列表里的空行不算地址，IP 规则至少要有一个地址
+const addresses = computed(() =>
+  createModel.value.address.map((item) => item.trim()).filter(Boolean),
+)
+
 const handleCreate = async () => {
-  if (!createModel.value.address.length) {
-    createModel.value.address.push('')
-  }
-  const promises = createModel.value.address.map(async (address) => {
+  const promises = addresses.value.map(async (address) => {
     await firewall.createIpRule({
       ...createModel.value,
       address,
@@ -113,7 +115,7 @@ const handleCreate = async () => {
         <n-select v-model:value="createModel.direction" :options="directions" />
       </n-form-item>
     </n-form>
-    <app-button type="info" block @click="handleCreate">
+    <app-button type="info" block :disabled="!addresses.length" @click="handleCreate">
       {{ $gettext('Submit') }}
     </app-button>
   </app-modal>
