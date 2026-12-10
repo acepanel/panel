@@ -2,6 +2,7 @@
 import { useGettext } from 'vue3-gettext'
 
 import firewall from '@/api/panel/firewall'
+import { familyOptions, protocolOptions, useFirewallOptions } from '@/views/firewall/shared'
 
 const { $gettext } = useGettext()
 const show = defineModel<boolean>('show', { type: Boolean, required: true })
@@ -9,57 +10,7 @@ const emit = defineEmits<{ created: [] }>()
 
 type PortMode = 'single' | 'range'
 
-const protocols = [
-  {
-    label: 'TCP',
-    value: 'tcp',
-  },
-  {
-    label: 'UDP',
-    value: 'udp',
-  },
-  {
-    label: 'TCP/UDP',
-    value: 'tcp/udp',
-  },
-]
-
-const families = [
-  {
-    label: 'IPv4',
-    value: 'ipv4',
-  },
-  {
-    label: 'IPv6',
-    value: 'ipv6',
-  },
-]
-
-const strategies = [
-  {
-    label: $gettext('Accept'),
-    value: 'accept',
-  },
-  {
-    label: $gettext('Drop'),
-    value: 'drop',
-  },
-  {
-    label: $gettext('Reject'),
-    value: 'reject',
-  },
-]
-
-const directions = [
-  {
-    label: $gettext('Inbound'),
-    value: 'in',
-  },
-  {
-    label: $gettext('Outbound'),
-    value: 'out',
-  },
-]
+const { strategyOptions, directionOptions } = useFirewallOptions()
 
 const newCreateModel = () => ({
   portMode: 'single' as PortMode,
@@ -119,9 +70,10 @@ const handleCreate = async () => {
     })
     window.$message.success($gettext('%{ address } created successfully', { address }))
   })
-  await Promise.all(promises)
+  // 部分失败时已建成的规则也要刷出来
+  const results = await Promise.allSettled(promises)
   emit('created')
-  show.value = false
+  if (results.every((result) => result.status === 'fulfilled')) show.value = false
 }
 </script>
 
@@ -129,10 +81,10 @@ const handleCreate = async () => {
   <app-modal v-model:show="show" :title="$gettext('Create Rule')">
     <n-form :model="createModel">
       <n-form-item path="protocols" :label="$gettext('Transport Protocol')">
-        <n-select v-model:value="createModel.protocol" :options="protocols" />
+        <n-select v-model:value="createModel.protocol" :options="protocolOptions" />
       </n-form-item>
       <n-form-item path="family" :label="$gettext('Network Protocol')">
-        <n-select v-model:value="createModel.family" :options="families" />
+        <n-select v-model:value="createModel.family" :options="familyOptions" />
       </n-form-item>
       <n-form-item path="portMode" :label="$gettext('Port Type')">
         <n-radio-group v-model:value="createModel.portMode" size="small">
@@ -171,7 +123,7 @@ const handleCreate = async () => {
         </n-form-item-gi>
       </n-grid>
       <n-form-item path="direction" :label="$gettext('Direction')">
-        <n-select v-model:value="createModel.direction" :options="directions" />
+        <n-select v-model:value="createModel.direction" :options="directionOptions" />
       </n-form-item>
       <n-form-item path="address" :label="addressLabel">
         <ListInput
@@ -184,7 +136,7 @@ const handleCreate = async () => {
         </template>
       </n-form-item>
       <n-form-item path="strategy" :label="$gettext('Strategy')">
-        <n-select v-model:value="createModel.strategy" :options="strategies" />
+        <n-select v-model:value="createModel.strategy" :options="strategyOptions" />
       </n-form-item>
     </n-form>
     <app-button type="info" block @click="handleCreate">

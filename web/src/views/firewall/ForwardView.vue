@@ -3,35 +3,29 @@ import { NDataTable, NTag } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
 import firewall from '@/api/panel/firewall'
-import AppButton from '@/components/system/AppButton.vue'
-import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
-import { useConfirm } from '@/components/system/composables/useConfirm'
-import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import CreateForwardModal from '@/views/firewall/CreateForwardModal.vue'
+import { useRuleTable } from '@/views/firewall/shared'
 
 const { $gettext } = useGettext()
-const { confirmDelete } = useConfirm()
 const createModalShow = ref(false)
+
+const {
+  loading,
+  data,
+  page,
+  pageSize,
+  refresh,
+  pagination,
+  selectedRowKeys,
+  rowKey,
+  batchDelete,
+  protocolColumn,
+  actionColumn,
+} = useRuleTable((page, pageSize) => firewall.forwards(page, pageSize), firewall.deleteForward)
 
 const columns: any = [
   { type: 'selection', fixed: 'left' },
-  {
-    title: $gettext('Transport Protocol'),
-    key: 'protocol',
-    width: 150,
-    resizable: true,
-    ellipsis: { tooltip: true },
-    render(row: any): any {
-      return h(NTag, null, {
-        default: () => {
-          if (row.protocol !== '') {
-            return row.protocol
-          }
-          return $gettext('None')
-        },
-      })
-    },
-  },
+  protocolColumn,
   {
     title: $gettext('Port'),
     key: 'port',
@@ -80,60 +74,8 @@ const columns: any = [
       )
     },
   },
-  {
-    title: $gettext('Actions'),
-    key: 'actions',
-    width: 200,
-    hideInExcel: true,
-    render(row: any) {
-      return h(
-        AppButton,
-        {
-          size: 'small',
-          type: 'error',
-          onClick: async () => {
-            const ok = await confirmDelete({
-              content: $gettext('Are you sure you want to delete?'),
-            })
-            if (ok) await handleDelete(row)
-          },
-        },
-        { default: () => $gettext('Delete') },
-      )
-    },
-  },
+  actionColumn,
 ]
-
-const { loading, data, page, pageSize, refresh, pagination } = usePagedTable((page, pageSize) =>
-  firewall.forwards(page, pageSize),
-)
-
-const selectedRowKeys = ref<any>([])
-
-const handleDelete = async (row: any) => {
-  await firewall.deleteForward(row)
-  refresh()
-  window.$message.success($gettext('Deleted successfully'))
-}
-
-const deleteSelected = useBulkDelete(
-  selectedRowKeys,
-  (key: string) => firewall.deleteForward(JSON.parse(key)),
-  refresh,
-)
-
-// 未勾选时同步返回，避免删除按钮闪一下加载图标
-const batchDelete = () => {
-  if (selectedRowKeys.value.length === 0) {
-    window.$message.info($gettext('Please select rules to delete'))
-    return
-  }
-  return deleteSelected()
-}
-
-watch(createModalShow, () => {
-  refresh()
-})
 </script>
 
 <template>
@@ -164,11 +106,11 @@ watch(createModalShow, () => {
       :loading="loading"
       :columns="columns"
       :data="data"
-      :row-key="(row: any) => JSON.stringify(row)"
+      :row-key="rowKey"
       :pagination="pagination"
     />
   </n-flex>
-  <create-forward-modal v-model:show="createModalShow" />
+  <create-forward-modal v-model:show="createModalShow" @created="refresh" />
 </template>
 
 <style scoped lang="scss"></style>

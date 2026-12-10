@@ -3,22 +3,29 @@ import { NDataTable, NFlex, NPopover, NRadioButton, NRadioGroup, NSpin, NTag } f
 import { useGettext } from 'vue3-gettext'
 
 import firewall from '@/api/panel/firewall'
-import AppButton from '@/components/system/AppButton.vue'
-import { useBulkDelete } from '@/components/system/composables/useBulkDelete'
-import { useConfirm } from '@/components/system/composables/useConfirm'
-import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import CreateModal from '@/views/firewall/CreateModal.vue'
+import { useFirewallOptions, useRuleTable } from '@/views/firewall/shared'
 
 const { $gettext } = useGettext()
-const { confirmDelete } = useConfirm()
+const { strategyOptions } = useFirewallOptions()
 const createModalShow = ref(false)
 const strategyUpdating = ref<Record<string, boolean>>({})
 
-const strategyOptions = [
-  { label: $gettext('Accept'), value: 'accept' },
-  { label: $gettext('Drop'), value: 'drop' },
-  { label: $gettext('Reject'), value: 'reject' },
-]
+const {
+  loading,
+  data,
+  page,
+  pageSize,
+  refresh,
+  pagination,
+  selectedRowKeys,
+  rowKey,
+  batchDelete,
+  protocolColumn,
+  familyColumn,
+  directionColumn,
+  actionColumn,
+} = useRuleTable((page, pageSize) => firewall.rules(page, pageSize), firewall.deleteRule)
 
 const handleStrategyUpdate = (row: any, strategy: string) => {
   if (row.strategy === strategy) return
@@ -145,40 +152,8 @@ const forwardTag = (forwards: any[]) =>
 
 const columns: any = [
   { type: 'selection', fixed: 'left' },
-  {
-    title: $gettext('Transport Protocol'),
-    key: 'protocol',
-    width: 150,
-    resizable: true,
-    ellipsis: { tooltip: true },
-    render(row: any): any {
-      return h(NTag, null, {
-        default: () => {
-          if (row.protocol !== '') {
-            return row.protocol
-          }
-          return $gettext('None')
-        },
-      })
-    },
-  },
-  {
-    title: $gettext('Network Protocol'),
-    key: 'family',
-    width: 150,
-    resizable: true,
-    ellipsis: { tooltip: true },
-    render(row: any): any {
-      return h(NTag, null, {
-        default: () => {
-          if (row.family !== '') {
-            return row.family
-          }
-          return $gettext('None')
-        },
-      })
-    },
-  },
+  protocolColumn,
+  familyColumn,
   {
     title: $gettext('Port'),
     key: 'port',
@@ -252,31 +227,7 @@ const columns: any = [
       )
     },
   },
-  {
-    title: $gettext('Direction'),
-    key: 'direction',
-    width: 150,
-    render(row: any): any {
-      return h(
-        NTag,
-        {
-          type: row.direction === 'in' ? 'info' : 'default',
-        },
-        {
-          default: () => {
-            switch (row.direction) {
-              case 'in':
-                return $gettext('Inbound')
-              case 'out':
-                return $gettext('Outbound')
-              default:
-                return $gettext('Unknown')
-            }
-          },
-        },
-      )
-    },
-  },
+  directionColumn,
   {
     title: $gettext('Address'),
     key: 'address',
@@ -292,35 +243,9 @@ const columns: any = [
       })
     },
   },
-  {
-    title: $gettext('Actions'),
-    key: 'actions',
-    width: 200,
-    hideInExcel: true,
-    render(row: any) {
-      return h(
-        AppButton,
-        {
-          size: 'small',
-          type: 'error',
-          onClick: async () => {
-            const ok = await confirmDelete({
-              content: $gettext('Are you sure you want to delete?'),
-            })
-            if (ok) await handleDelete(row)
-          },
-        },
-        { default: () => $gettext('Delete') },
-      )
-    },
-  },
+  actionColumn,
 ]
 
-const { loading, data, page, pageSize, refresh, pagination } = usePagedTable((page, pageSize) =>
-  firewall.rules(page, pageSize),
-)
-
-const selectedRowKeys = ref<any>([])
 const importing = ref(false)
 
 // 端口未占用不代表出站或拒绝规则无用，只勾选入站放行规则
@@ -341,7 +266,7 @@ const selectUnused = async () => {
       ),
     )
   }
-  selectedRowKeys.value = unused.map((row) => JSON.stringify(row))
+  selectedRowKeys.value = unused.map(rowKey)
   if (selectedRowKeys.value.length === 0) {
     window.$message.info($gettext('No inbound allow rules with unoccupied ports'))
   }
@@ -365,27 +290,6 @@ const handleImport = ({ file }: any) => {
     .onComplete(() => {
       importing.value = false
     })
-}
-
-const handleDelete = async (row: any) => {
-  await firewall.deleteRule(row)
-  refresh()
-  window.$message.success($gettext('Deleted successfully'))
-}
-
-const deleteSelected = useBulkDelete(
-  selectedRowKeys,
-  (key: string) => firewall.deleteRule(JSON.parse(key)),
-  refresh,
-)
-
-// 未勾选时同步返回，避免删除按钮闪一下加载图标
-const batchDelete = () => {
-  if (selectedRowKeys.value.length === 0) {
-    window.$message.info($gettext('Please select rules to delete'))
-    return
-  }
-  return deleteSelected()
 }
 </script>
 
@@ -434,7 +338,7 @@ const batchDelete = () => {
       :loading="loading"
       :columns="columns"
       :data="data"
-      :row-key="(row: any) => JSON.stringify(row)"
+      :row-key="rowKey"
       :pagination="pagination"
     />
   </n-flex>

@@ -2,24 +2,11 @@
 import { useGettext } from 'vue3-gettext'
 
 import firewall from '@/api/panel/firewall'
+import { protocolOptions } from '@/views/firewall/shared'
 
 const { $gettext } = useGettext()
 const show = defineModel<boolean>('show', { type: Boolean, required: true })
-
-const protocols = [
-  {
-    label: 'TCP',
-    value: 'tcp',
-  },
-  {
-    label: 'UDP',
-    value: 'udp',
-  },
-  {
-    label: 'TCP/UDP',
-    value: 'tcp/udp',
-  },
-]
+const emit = defineEmits<{ created: [] }>()
 
 const createModel = ref({
   protocol: 'tcp',
@@ -30,6 +17,7 @@ const createModel = ref({
 
 const handleCreate = async () => {
   await firewall.createForward(createModel.value)
+  emit('created')
   show.value = false
   createModel.value = {
     protocol: 'tcp',
@@ -45,7 +33,7 @@ const handleCreate = async () => {
   <app-modal v-model:show="show" :title="$gettext('Create Forwarding')">
     <n-form :model="createModel">
       <n-form-item path="protocols" :label="$gettext('Transport Protocol')">
-        <n-select v-model:value="createModel.protocol" :options="protocols" />
+        <n-select v-model:value="createModel.protocol" :options="protocolOptions" />
       </n-form-item>
       <n-form-item path="address" :label="$gettext('Target IP')">
         <n-input v-model:value="createModel.target_ip" placeholder="127.0.0.1" />
