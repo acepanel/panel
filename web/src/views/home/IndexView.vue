@@ -345,7 +345,7 @@ const fetchCurrent = () => {
 }
 
 const handleRestartPanel = async () => {
-  clearInterval(homeInterval)
+  pausePolling()
   window.$message.loading($gettext('Panel restarting...'))
   await home.restart()
   window.$message.success($gettext('Panel restarted successfully'))
@@ -363,7 +363,7 @@ const handleRestartServer = async () => {
     ),
   })
   if (!ok) return
-  clearInterval(homeInterval)
+  pausePolling()
   window.$message.loading($gettext('Server restarting...'))
   await home.restartServer()
 }
@@ -431,37 +431,27 @@ const clearCurrent = () => {
   timeDiskData.value = []
 }
 
-let homeInterval: any = null
-
-// 该接口在服务端有 100ms CPU 采样阻塞，后台标签页不应继续轮询
+// 该接口在服务端有 100ms CPU 采样阻塞，浏览器标签页隐藏或固定后切走时都不应继续轮询
 const homeVisibility = useDocumentVisibility()
+const {
+  isActive: polling,
+  pause: pausePolling,
+  resume: resumePolling,
+} = useIntervalFn(
+  () => {
+    if (homeVisibility.value === 'visible') fetchCurrent()
+  },
+  3000,
+  { immediateCallback: true },
+)
+onActivated(resumePolling)
+onDeactivated(pausePolling)
 
 watch(homeVisibility, (state) => {
-  if (state === 'visible') {
+  if (state === 'visible' && polling.value) {
     fetchCurrent()
   }
 })
-
-onMounted(() => {
-  fetchCurrent()
-  homeInterval = setInterval(() => {
-    if (homeVisibility.value === 'hidden') {
-      return
-    }
-    fetchCurrent()
-  }, 3000)
-})
-
-onUnmounted(() => {
-  clearInterval(homeInterval)
-})
-
-if (import.meta.hot) {
-  import.meta.hot.accept()
-  import.meta.hot.dispose(() => {
-    clearInterval(homeInterval)
-  })
-}
 </script>
 
 <template>
@@ -618,7 +608,7 @@ if (import.meta.hot) {
                     {{ realtime.cpus[0]?.modelName }}
                   </n-descriptions-item>
                   <n-descriptions-item :label="$gettext('CPU Count')">
-                    {{ realtime.cpus.length }}
+                    {{ new Set(realtime.cpus.map((item) => item.physicalId)).size }}
                   </n-descriptions-item>
                   <n-descriptions-item :label="$gettext('Cores')">
                     {{ cores }}
@@ -628,7 +618,7 @@ if (import.meta.hot) {
                   </n-descriptions-item>
                   <n-descriptions-item
                     v-for="item in realtime.cpus"
-                    :key="item.modelName"
+                    :key="item.cpu"
                     :label="'CPU-' + item.cpu"
                   >
                     {{ formatPercent(realtime.percents[item.cpu]) }}% / {{ item.mhz }} MHz
@@ -700,8 +690,9 @@ if (import.meta.hot) {
                   <n-descriptions-item :label="$gettext('SWAP Size')">
                     {{ formatBytes(realtime.mem.swapTotal) }}
                   </n-descriptions-item>
+                  <!-- 与大小同取 /proc/meminfo；swap 字段来自 sysinfo，LXC 容器里会是宿主机的值 -->
                   <n-descriptions-item :label="$gettext('SWAP Used')">
-                    {{ formatBytes(realtime.mem.swapCached) }}
+                    {{ formatBytes(realtime.mem.swapTotal - realtime.mem.swapFree) }}
                   </n-descriptions-item>
                 </n-descriptions>
                 <n-divider style="margin: 8px 0" />
