@@ -274,7 +274,7 @@ func toAccount(a swAccount, byID map[string]string) Account {
 		ID:          a.ID,
 		Name:        a.Name,
 		Email:       a.EmailAddress,
-		Description: deref(a.Description),
+		Description: lo.FromPtr(a.Description),
 		Quota:       a.Quotas["maxDiskQuota"],
 		Used:        a.UsedDiskQuota,
 		Aliases:     aliases,

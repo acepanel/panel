@@ -273,7 +273,7 @@ func (s *App) readRelay(ctx context.Context, c *client) (*Relay, error) {
 	if route != nil {
 		relay.Host = route.Host
 		relay.Port = route.Port
-		relay.Username = deref(route.AuthUsername)
+		relay.Username = lo.FromPtr(route.AuthUsername)
 		relay.ImplicitTLS = route.ImplicitTLS
 	}
 	return relay, nil

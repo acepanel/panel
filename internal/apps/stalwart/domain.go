@@ -172,7 +172,7 @@ func toDomain(d swDomain, defaultID string) Domain {
 		ID:        d.ID,
 		Name:      d.Name,
 		CreatedAt: d.CreatedAt,
-		CatchAll:  deref(d.CatchAllAddress),
+		CatchAll:  lo.FromPtr(d.CatchAllAddress),
 		Aliases:   aliases,
 		IsDefault: d.ID == defaultID,
 	}

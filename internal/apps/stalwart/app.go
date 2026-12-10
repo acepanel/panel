@@ -4,6 +4,7 @@ package stalwart
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -191,7 +192,7 @@ func (s *App) Init(w http.ResponseWriter, r *http.Request) {
 		Secret   string `json:"secret"`
 	}
 	if raw, ok := resp.Updated[singleton]; ok {
-		_ = jsonUnmarshal(raw, &admin)
+		_ = json.Unmarshal(raw, &admin)
 	}
 	if admin.Username == "" || admin.Secret == "" {
 		service.Error(w, http.StatusInternalServerError, s.t.Get("mail server did not return administrator credentials"))

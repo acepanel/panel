@@ -131,10 +131,10 @@ func toQueueMessage(m swQueuedMessage) QueueMessage {
 		if rcpt.Status.ErrorType != "" {
 			details = append(details, rcpt.Status.ErrorType)
 		}
-		if msg := deref(rcpt.Status.ErrorMessage); msg != "" {
+		if msg := lo.FromPtr(rcpt.Status.ErrorMessage); msg != "" {
 			details = append(details, msg)
 		}
-		if msg := deref(rcpt.Status.ResponseMessage); msg != "" {
+		if msg := lo.FromPtr(rcpt.Status.ResponseMessage); msg != "" {
 			details = append(details, msg)
 		}
 		return QueueRecipient{

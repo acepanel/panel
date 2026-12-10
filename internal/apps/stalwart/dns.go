@@ -2,6 +2,7 @@ package stalwart
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -305,8 +306,7 @@ func lookupRecord(ctx context.Context, resolver *net.Resolver, rec DNSRecord) (s
 
 // lookupStatus 把解析错误归为「不存在」或「无法判断」
 func lookupStatus(err error) string {
-	var dnsErr *net.DNSError
-	if ok := asDNSError(err, &dnsErr); ok && dnsErr.IsNotFound {
+	if dnsErr, ok := errors.AsType[*net.DNSError](err); ok && dnsErr.IsNotFound {
 		return "missing"
 	}
 	return "unknown"

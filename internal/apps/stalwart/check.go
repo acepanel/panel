@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/samber/lo"
+	lop "github.com/samber/lo/parallel"
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/service"
@@ -38,28 +38,15 @@ func (s *App) Check(w http.ResponseWriter, r *http.Request) {
 	}
 	ipv4 := lo.Filter(publicIPs, func(ip string, _ int) bool { parsed := net.ParseIP(ip); return parsed != nil && parsed.To4() != nil })
 
-	var items []CheckItem
-	var mu sync.Mutex
-	var wg sync.WaitGroup
-	run := func(fn func() CheckItem) {
-		wg.Go(func() {
-			item := fn()
-			mu.Lock()
-			items = append(items, item)
-			mu.Unlock()
-		})
-	}
-
-	run(func() CheckItem { return s.checkOutbound(ctx) })
-	run(func() CheckItem { return s.checkHostname(ctx, hostname, publicIPs) })
-	run(func() CheckItem { return s.checkPTR(ctx, hostname, publicIPs) })
-	run(func() CheckItem { return s.checkDNSBL(ctx, ipv4) })
-	run(func() CheckItem { return s.checkListening(ctx) })
-	run(func() CheckItem { return s.checkConflicts(ctx) })
-	wg.Wait()
-
-	order := []string{"outbound_25", "hostname", "ptr", "dnsbl", "listening", "conflicts"}
-	slices.SortFunc(items, func(a, b CheckItem) int { return slices.Index(order, a.Key) - slices.Index(order, b.Key) })
+	// 各项并发执行，结果按这里的展示顺序返回
+	items := lop.Map([]func() CheckItem{
+		func() CheckItem { return s.checkOutbound(ctx) },
+		func() CheckItem { return s.checkHostname(ctx, hostname, publicIPs) },
+		func() CheckItem { return s.checkPTR(ctx, hostname, publicIPs) },
+		func() CheckItem { return s.checkDNSBL(ctx, ipv4) },
+		func() CheckItem { return s.checkListening(ctx) },
+		func() CheckItem { return s.checkConflicts(ctx) },
+	}, func(check func() CheckItem, _ int) CheckItem { return check() })
 
 	s.log.Info(s.t.Get("mail server self check performed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", slug), slog.Any("results", lo.SliceToMap(items, func(i CheckItem) (string, string) { return i.Key, i.Status })))
 	service.Success(w, items)
