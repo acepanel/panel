@@ -325,27 +325,7 @@ func (r *WebsiteStat) cleanup() {
 		return
 	}
 
-	cutoff := time.Now().AddDate(0, 0, -days).Format(time.DateOnly)
-	if err = r.statRepo.ClearBefore(cutoff); err != nil {
+	if err = r.statRepo.ClearBefore(time.Now().AddDate(0, 0, -days)); err != nil {
 		r.log.Warn(r.t.Get("failed to clear expired website stats"), slog.Any("err", err))
-	}
-
-	errCutoff := time.Now().AddDate(0, 0, -days)
-	if err = r.statRepo.ClearErrorsBefore(errCutoff); err != nil {
-		r.log.Warn(r.t.Get("failed to clear expired website error logs"), slog.Any("err", err))
-	}
-
-	// 清理详细统计表
-	if err = r.statRepo.ClearSpidersBefore(cutoff); err != nil {
-		r.log.Warn(r.t.Get("failed to clear expired spider stats"), slog.Any("err", err))
-	}
-	if err = r.statRepo.ClearClientsBefore(cutoff); err != nil {
-		r.log.Warn(r.t.Get("failed to clear expired client stats"), slog.Any("err", err))
-	}
-	if err = r.statRepo.ClearIPsBefore(cutoff); err != nil {
-		r.log.Warn(r.t.Get("failed to clear expired ip stats"), slog.Any("err", err))
-	}
-	if err = r.statRepo.ClearURIsBefore(cutoff); err != nil {
-		r.log.Warn(r.t.Get("failed to clear expired uri stats"), slog.Any("err", err))
 	}
 }

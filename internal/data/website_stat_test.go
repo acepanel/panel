@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/go-gormigrate/gormigrate/v2"
 	"github.com/libtnb/assert/must"
@@ -130,4 +131,25 @@ func TestWebsiteStatDelete(t *testing.T) {
 
 	must.NoError(t, repo.Clear())
 	must.DeepEqual(t, counts(), []int64{0, 0, 0, 0, 0, 0})
+
+	// 截止点当天的数据保留，错误日志按记录时间比较
+	cutoff := time.Date(2026, 2, 18, 8, 0, 0, 0, time.Local)
+	for _, date := range []string{"2026-02-17", "2026-02-18"} {
+		must.NoError(t, repo.Upsert([]*biz.WebsiteStat{statRow("a", date, -1, 0)}))
+		must.NoError(t, repo.UpsertSpiders([]*biz.WebsiteStatSpider{{Site: "a", Date: date, Spider: "Googlebot", Requests: 1}}))
+		must.NoError(t, repo.UpsertClients([]*biz.WebsiteStatClient{{Site: "a", Date: date, Browser: "Chrome", OS: "Linux", Requests: 1}}))
+		must.NoError(t, repo.UpsertIPs([]*biz.WebsiteStatIP{{Site: "a", Date: date, IP: "1.2.3.4", Requests: 1}}))
+		must.NoError(t, repo.UpsertURIs([]*biz.WebsiteStatURI{{Site: "a", Date: date, URI: "/", Requests: 1}}))
+	}
+	must.NoError(t, repo.InsertErrors([]*biz.WebsiteErrorLog{
+		{Site: "a", URI: "/", Method: "GET", Status: 500, CreatedAt: cutoff.Add(-time.Minute)},
+		{Site: "a", URI: "/", Method: "GET", Status: 500, CreatedAt: cutoff.Add(time.Minute)},
+	}))
+	must.DeepEqual(t, counts(), []int64{2, 2, 2, 2, 2, 2})
+
+	must.NoError(t, repo.ClearBefore(cutoff))
+	must.DeepEqual(t, counts(), []int64{1, 1, 1, 1, 1, 1})
+	var dates []string
+	must.NoError(t, repo.db.Model(&biz.WebsiteStatURI{}).Pluck("date", &dates).Error)
+	must.DeepEqual(t, dates, []string{"2026-02-18"})
 }

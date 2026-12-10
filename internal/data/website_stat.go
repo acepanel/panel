@@ -1,6 +1,7 @@
 package data
 
 import (
+	"errors"
 	"time"
 
 	"github.com/go-gormigrate/gormigrate/v2"
@@ -83,16 +84,21 @@ func (r *websiteStatRepo) HourlySeries(date string, sites []string) ([]*biz.Webs
 	return series, err
 }
 
-func (r *websiteStatRepo) ClearBefore(date string) error {
-	return r.db.Where("date < ?", date).Delete(&biz.WebsiteStat{}).Error
+// ClearBefore 错误日志按记录时间、其余按日期清理，单表失败不影响其余
+func (r *websiteStatRepo) ClearBefore(t time.Time) error {
+	date := t.Format(time.DateOnly)
+	return errors.Join(
+		r.db.Where("date < ?", date).Delete(&biz.WebsiteStat{}).Error,
+		r.db.Where("created_at < ?", t).Delete(&biz.WebsiteErrorLog{}).Error,
+		r.db.Where("date < ?", date).Delete(&biz.WebsiteStatSpider{}).Error,
+		r.db.Where("date < ?", date).Delete(&biz.WebsiteStatClient{}).Error,
+		r.db.Where("date < ?", date).Delete(&biz.WebsiteStatIP{}).Error,
+		r.db.Where("date < ?", date).Delete(&biz.WebsiteStatURI{}).Error,
+	)
 }
 
 func (r *websiteStatRepo) InsertErrors(errors []*biz.WebsiteErrorLog) error {
 	return r.db.CreateInBatches(errors, upsertBatchSize).Error
-}
-
-func (r *websiteStatRepo) ClearErrorsBefore(t time.Time) error {
-	return r.db.Where("created_at < ?", t).Delete(&biz.WebsiteErrorLog{}).Error
 }
 
 func (r *websiteStatRepo) Clear() error {
@@ -150,10 +156,6 @@ func (r *websiteStatRepo) TopSpiders(start, end string, sites []string) ([]*biz.
 	return items, err
 }
 
-func (r *websiteStatRepo) ClearSpidersBefore(date string) error {
-	return r.db.Where("date < ?", date).Delete(&biz.WebsiteStatSpider{}).Error
-}
-
 // ========== 客户端统计 ==========
 
 func (r *websiteStatRepo) UpsertClients(stats []*biz.WebsiteStatClient) error {
@@ -179,10 +181,6 @@ func (r *websiteStatRepo) TopClients(start, end string, sites []string) ([]*biz.
 	}
 	err := q.Group("browser, os").Order("requests DESC").Scan(&items).Error
 	return items, err
-}
-
-func (r *websiteStatRepo) ClearClientsBefore(date string) error {
-	return r.db.Where("date < ?", date).Delete(&biz.WebsiteStatClient{}).Error
 }
 
 // ========== IP 统计 ==========
@@ -273,10 +271,6 @@ func (r *websiteStatRepo) TopGeos(
 	}
 	err := q.Scan(&items).Error
 	return items, err
-}
-
-func (r *websiteStatRepo) ClearIPsBefore(date string) error {
-	return r.db.Where("date < ?", date).Delete(&biz.WebsiteStatIP{}).Error
 }
 
 // ========== URI 统计 ==========
@@ -370,10 +364,6 @@ func (r *websiteStatRepo) TopSlowURIs(
 		Order("CAST(SUM(request_time_sum) AS REAL) / SUM(request_time_count) DESC").
 		Offset(int(offset)).Limit(int(limit)).Scan(&items).Error
 	return items, uint(total), err //nolint:gosec
-}
-
-func (r *websiteStatRepo) ClearURIsBefore(date string) error {
-	return r.db.Where("date < ?", date).Delete(&biz.WebsiteStatURI{}).Error
 }
 
 // ========== 错误日志查询 ==========

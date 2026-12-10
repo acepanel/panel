@@ -177,12 +177,10 @@ type WebsiteStatRepo interface {
 	DailySeries(start, end string, sites []string) ([]*WebsiteStatSeries, error)
 	// HourlySeries 按小时的时间序列（单天查询）
 	HourlySeries(date string, sites []string) ([]*WebsiteStatSeries, error)
-	// ClearBefore 清理过期数据
-	ClearBefore(date string) error
+	// ClearBefore 清理六张统计表中早于 t 的数据
+	ClearBefore(t time.Time) error
 	// InsertErrors 批量写入错误日志
 	InsertErrors(errors []*WebsiteErrorLog) error
-	// ClearErrorsBefore 清理过期错误日志
-	ClearErrorsBefore(t time.Time) error
 	// Clear 清空所有统计数据
 	Clear() error
 	// DeleteBySite 清空指定站点在六张统计表中的全部数据
@@ -192,24 +190,20 @@ type WebsiteStatRepo interface {
 	// 蜘蛛统计
 	UpsertSpiders(stats []*WebsiteStatSpider) error
 	TopSpiders(start, end string, sites []string) ([]*WebsiteStatSpiderRank, error)
-	ClearSpidersBefore(date string) error
 
 	// 客户端统计
 	UpsertClients(stats []*WebsiteStatClient) error
 	TopClients(start, end string, sites []string) ([]*WebsiteStatClientRank, error)
-	ClearClientsBefore(date string) error
 
 	// IP 统计
 	UpsertIPs(stats []*WebsiteStatIP) error
 	TopIPs(start, end string, sites []string, page, limit uint) ([]*WebsiteStatIPRank, uint, error)
 	TopGeos(start, end string, sites []string, groupBy string, country string, limit uint) ([]*WebsiteStatGeoRank, error)
-	ClearIPsBefore(date string) error
 
 	// URI 统计
 	UpsertURIs(stats []*WebsiteStatURI) error
 	TopURIs(start, end string, sites []string, page, limit uint) ([]*WebsiteStatURIRank, uint, error)
 	TopSlowURIs(start, end string, sites []string, threshold, page, limit uint) ([]*WebsiteStatURIRank, uint, error)
-	ClearURIsBefore(date string) error
 
 	// 错误日志查询
 	ListErrors(start, end string, sites []string, status int, page, limit uint) ([]*WebsiteErrorLog, uint, error)
@@ -265,16 +259,12 @@ func (uc *WebsiteStatUsecase) Overview(start, end string, sites []string) (*Webs
 	return &overview, nil
 }
 
-func (uc *WebsiteStatUsecase) ClearBefore(date string) error {
-	return uc.repo.ClearBefore(date)
+func (uc *WebsiteStatUsecase) ClearBefore(t time.Time) error {
+	return uc.repo.ClearBefore(t)
 }
 
 func (uc *WebsiteStatUsecase) InsertErrors(errors []*WebsiteErrorLog) error {
 	return uc.repo.InsertErrors(errors)
-}
-
-func (uc *WebsiteStatUsecase) ClearErrorsBefore(t time.Time) error {
-	return uc.repo.ClearErrorsBefore(t)
 }
 
 func (uc *WebsiteStatUsecase) Clear(ctx context.Context) error {
@@ -303,20 +293,12 @@ func (uc *WebsiteStatUsecase) TopSpiders(start, end string, sites []string) ([]*
 	return uc.repo.TopSpiders(start, end, sites)
 }
 
-func (uc *WebsiteStatUsecase) ClearSpidersBefore(date string) error {
-	return uc.repo.ClearSpidersBefore(date)
-}
-
 func (uc *WebsiteStatUsecase) UpsertClients(stats []*WebsiteStatClient) error {
 	return uc.repo.UpsertClients(stats)
 }
 
 func (uc *WebsiteStatUsecase) TopClients(start, end string, sites []string) ([]*WebsiteStatClientRank, error) {
 	return uc.repo.TopClients(start, end, sites)
-}
-
-func (uc *WebsiteStatUsecase) ClearClientsBefore(date string) error {
-	return uc.repo.ClearClientsBefore(date)
 }
 
 func (uc *WebsiteStatUsecase) UpsertIPs(stats []*WebsiteStatIP) error {
@@ -341,10 +323,6 @@ func (uc *WebsiteStatUsecase) TopGeos(
 	return uc.repo.TopGeos(start, end, sites, groupBy, country, limit)
 }
 
-func (uc *WebsiteStatUsecase) ClearIPsBefore(date string) error {
-	return uc.repo.ClearIPsBefore(date)
-}
-
 func (uc *WebsiteStatUsecase) UpsertURIs(stats []*WebsiteStatURI) error {
 	return uc.repo.UpsertURIs(stats)
 }
@@ -363,10 +341,6 @@ func (uc *WebsiteStatUsecase) TopSlowURIs(
 	threshold, page, limit uint,
 ) ([]*WebsiteStatURIRank, uint, error) {
 	return uc.repo.TopSlowURIs(start, end, sites, threshold, page, limit)
-}
-
-func (uc *WebsiteStatUsecase) ClearURIsBefore(date string) error {
-	return uc.repo.ClearURIsBefore(date)
 }
 
 func (uc *WebsiteStatUsecase) ListErrors(

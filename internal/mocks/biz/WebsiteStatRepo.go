@@ -24,23 +24,8 @@ var _ biz.WebsiteStatRepo = &WebsiteStatRepo{}
 //			ClearFunc: func() error {
 //				panic("mock out the Clear method")
 //			},
-//			ClearBeforeFunc: func(date string) error {
+//			ClearBeforeFunc: func(t time.Time) error {
 //				panic("mock out the ClearBefore method")
-//			},
-//			ClearClientsBeforeFunc: func(date string) error {
-//				panic("mock out the ClearClientsBefore method")
-//			},
-//			ClearErrorsBeforeFunc: func(t time.Time) error {
-//				panic("mock out the ClearErrorsBefore method")
-//			},
-//			ClearIPsBeforeFunc: func(date string) error {
-//				panic("mock out the ClearIPsBefore method")
-//			},
-//			ClearSpidersBeforeFunc: func(date string) error {
-//				panic("mock out the ClearSpidersBefore method")
-//			},
-//			ClearURIsBeforeFunc: func(date string) error {
-//				panic("mock out the ClearURIsBefore method")
 //			},
 //			DailySeriesFunc: func(start string, end string, sites []string) ([]*biz.WebsiteStatSeries, error) {
 //				panic("mock out the DailySeries method")
@@ -107,22 +92,7 @@ type WebsiteStatRepo struct {
 	ClearFunc func() error
 
 	// ClearBeforeFunc mocks the ClearBefore method.
-	ClearBeforeFunc func(date string) error
-
-	// ClearClientsBeforeFunc mocks the ClearClientsBefore method.
-	ClearClientsBeforeFunc func(date string) error
-
-	// ClearErrorsBeforeFunc mocks the ClearErrorsBefore method.
-	ClearErrorsBeforeFunc func(t time.Time) error
-
-	// ClearIPsBeforeFunc mocks the ClearIPsBefore method.
-	ClearIPsBeforeFunc func(date string) error
-
-	// ClearSpidersBeforeFunc mocks the ClearSpidersBefore method.
-	ClearSpidersBeforeFunc func(date string) error
-
-	// ClearURIsBeforeFunc mocks the ClearURIsBefore method.
-	ClearURIsBeforeFunc func(date string) error
+	ClearBeforeFunc func(t time.Time) error
 
 	// DailySeriesFunc mocks the DailySeries method.
 	DailySeriesFunc func(start string, end string, sites []string) ([]*biz.WebsiteStatSeries, error)
@@ -185,33 +155,8 @@ type WebsiteStatRepo struct {
 		}
 		// ClearBefore holds details about calls to the ClearBefore method.
 		ClearBefore []struct {
-			// Date is the date argument value.
-			Date string
-		}
-		// ClearClientsBefore holds details about calls to the ClearClientsBefore method.
-		ClearClientsBefore []struct {
-			// Date is the date argument value.
-			Date string
-		}
-		// ClearErrorsBefore holds details about calls to the ClearErrorsBefore method.
-		ClearErrorsBefore []struct {
 			// T is the t argument value.
 			T time.Time
-		}
-		// ClearIPsBefore holds details about calls to the ClearIPsBefore method.
-		ClearIPsBefore []struct {
-			// Date is the date argument value.
-			Date string
-		}
-		// ClearSpidersBefore holds details about calls to the ClearSpidersBefore method.
-		ClearSpidersBefore []struct {
-			// Date is the date argument value.
-			Date string
-		}
-		// ClearURIsBefore holds details about calls to the ClearURIsBefore method.
-		ClearURIsBefore []struct {
-			// Date is the date argument value.
-			Date string
 		}
 		// DailySeries holds details about calls to the DailySeries method.
 		DailySeries []struct {
@@ -366,31 +311,26 @@ type WebsiteStatRepo struct {
 		VacuumDB []struct {
 		}
 	}
-	lockClear              sync.RWMutex
-	lockClearBefore        sync.RWMutex
-	lockClearClientsBefore sync.RWMutex
-	lockClearErrorsBefore  sync.RWMutex
-	lockClearIPsBefore     sync.RWMutex
-	lockClearSpidersBefore sync.RWMutex
-	lockClearURIsBefore    sync.RWMutex
-	lockDailySeries        sync.RWMutex
-	lockDeleteBySite       sync.RWMutex
-	lockHourlySeries       sync.RWMutex
-	lockInsertErrors       sync.RWMutex
-	lockListErrors         sync.RWMutex
-	lockListSiteStats      sync.RWMutex
-	lockTopClients         sync.RWMutex
-	lockTopGeos            sync.RWMutex
-	lockTopIPs             sync.RWMutex
-	lockTopSlowURIs        sync.RWMutex
-	lockTopSpiders         sync.RWMutex
-	lockTopURIs            sync.RWMutex
-	lockUpsert             sync.RWMutex
-	lockUpsertClients      sync.RWMutex
-	lockUpsertIPs          sync.RWMutex
-	lockUpsertSpiders      sync.RWMutex
-	lockUpsertURIs         sync.RWMutex
-	lockVacuumDB           sync.RWMutex
+	lockClear         sync.RWMutex
+	lockClearBefore   sync.RWMutex
+	lockDailySeries   sync.RWMutex
+	lockDeleteBySite  sync.RWMutex
+	lockHourlySeries  sync.RWMutex
+	lockInsertErrors  sync.RWMutex
+	lockListErrors    sync.RWMutex
+	lockListSiteStats sync.RWMutex
+	lockTopClients    sync.RWMutex
+	lockTopGeos       sync.RWMutex
+	lockTopIPs        sync.RWMutex
+	lockTopSlowURIs   sync.RWMutex
+	lockTopSpiders    sync.RWMutex
+	lockTopURIs       sync.RWMutex
+	lockUpsert        sync.RWMutex
+	lockUpsertClients sync.RWMutex
+	lockUpsertIPs     sync.RWMutex
+	lockUpsertSpiders sync.RWMutex
+	lockUpsertURIs    sync.RWMutex
+	lockVacuumDB      sync.RWMutex
 }
 
 // Clear calls ClearFunc.
@@ -421,19 +361,19 @@ func (mock *WebsiteStatRepo) ClearCalls() []struct {
 }
 
 // ClearBefore calls ClearBeforeFunc.
-func (mock *WebsiteStatRepo) ClearBefore(date string) error {
+func (mock *WebsiteStatRepo) ClearBefore(t time.Time) error {
 	if mock.ClearBeforeFunc == nil {
 		panic("WebsiteStatRepo.ClearBeforeFunc: method is nil but WebsiteStatRepo.ClearBefore was just called")
 	}
 	callInfo := struct {
-		Date string
+		T time.Time
 	}{
-		Date: date,
+		T: t,
 	}
 	mock.lockClearBefore.Lock()
 	mock.calls.ClearBefore = append(mock.calls.ClearBefore, callInfo)
 	mock.lockClearBefore.Unlock()
-	return mock.ClearBeforeFunc(date)
+	return mock.ClearBeforeFunc(t)
 }
 
 // ClearBeforeCalls gets all the calls that were made to ClearBefore.
@@ -441,174 +381,14 @@ func (mock *WebsiteStatRepo) ClearBefore(date string) error {
 //
 //	len(mockedWebsiteStatRepo.ClearBeforeCalls())
 func (mock *WebsiteStatRepo) ClearBeforeCalls() []struct {
-	Date string
-} {
-	var calls []struct {
-		Date string
-	}
-	mock.lockClearBefore.RLock()
-	calls = mock.calls.ClearBefore
-	mock.lockClearBefore.RUnlock()
-	return calls
-}
-
-// ClearClientsBefore calls ClearClientsBeforeFunc.
-func (mock *WebsiteStatRepo) ClearClientsBefore(date string) error {
-	if mock.ClearClientsBeforeFunc == nil {
-		panic("WebsiteStatRepo.ClearClientsBeforeFunc: method is nil but WebsiteStatRepo.ClearClientsBefore was just called")
-	}
-	callInfo := struct {
-		Date string
-	}{
-		Date: date,
-	}
-	mock.lockClearClientsBefore.Lock()
-	mock.calls.ClearClientsBefore = append(mock.calls.ClearClientsBefore, callInfo)
-	mock.lockClearClientsBefore.Unlock()
-	return mock.ClearClientsBeforeFunc(date)
-}
-
-// ClearClientsBeforeCalls gets all the calls that were made to ClearClientsBefore.
-// Check the length with:
-//
-//	len(mockedWebsiteStatRepo.ClearClientsBeforeCalls())
-func (mock *WebsiteStatRepo) ClearClientsBeforeCalls() []struct {
-	Date string
-} {
-	var calls []struct {
-		Date string
-	}
-	mock.lockClearClientsBefore.RLock()
-	calls = mock.calls.ClearClientsBefore
-	mock.lockClearClientsBefore.RUnlock()
-	return calls
-}
-
-// ClearErrorsBefore calls ClearErrorsBeforeFunc.
-func (mock *WebsiteStatRepo) ClearErrorsBefore(t time.Time) error {
-	if mock.ClearErrorsBeforeFunc == nil {
-		panic("WebsiteStatRepo.ClearErrorsBeforeFunc: method is nil but WebsiteStatRepo.ClearErrorsBefore was just called")
-	}
-	callInfo := struct {
-		T time.Time
-	}{
-		T: t,
-	}
-	mock.lockClearErrorsBefore.Lock()
-	mock.calls.ClearErrorsBefore = append(mock.calls.ClearErrorsBefore, callInfo)
-	mock.lockClearErrorsBefore.Unlock()
-	return mock.ClearErrorsBeforeFunc(t)
-}
-
-// ClearErrorsBeforeCalls gets all the calls that were made to ClearErrorsBefore.
-// Check the length with:
-//
-//	len(mockedWebsiteStatRepo.ClearErrorsBeforeCalls())
-func (mock *WebsiteStatRepo) ClearErrorsBeforeCalls() []struct {
 	T time.Time
 } {
 	var calls []struct {
 		T time.Time
 	}
-	mock.lockClearErrorsBefore.RLock()
-	calls = mock.calls.ClearErrorsBefore
-	mock.lockClearErrorsBefore.RUnlock()
-	return calls
-}
-
-// ClearIPsBefore calls ClearIPsBeforeFunc.
-func (mock *WebsiteStatRepo) ClearIPsBefore(date string) error {
-	if mock.ClearIPsBeforeFunc == nil {
-		panic("WebsiteStatRepo.ClearIPsBeforeFunc: method is nil but WebsiteStatRepo.ClearIPsBefore was just called")
-	}
-	callInfo := struct {
-		Date string
-	}{
-		Date: date,
-	}
-	mock.lockClearIPsBefore.Lock()
-	mock.calls.ClearIPsBefore = append(mock.calls.ClearIPsBefore, callInfo)
-	mock.lockClearIPsBefore.Unlock()
-	return mock.ClearIPsBeforeFunc(date)
-}
-
-// ClearIPsBeforeCalls gets all the calls that were made to ClearIPsBefore.
-// Check the length with:
-//
-//	len(mockedWebsiteStatRepo.ClearIPsBeforeCalls())
-func (mock *WebsiteStatRepo) ClearIPsBeforeCalls() []struct {
-	Date string
-} {
-	var calls []struct {
-		Date string
-	}
-	mock.lockClearIPsBefore.RLock()
-	calls = mock.calls.ClearIPsBefore
-	mock.lockClearIPsBefore.RUnlock()
-	return calls
-}
-
-// ClearSpidersBefore calls ClearSpidersBeforeFunc.
-func (mock *WebsiteStatRepo) ClearSpidersBefore(date string) error {
-	if mock.ClearSpidersBeforeFunc == nil {
-		panic("WebsiteStatRepo.ClearSpidersBeforeFunc: method is nil but WebsiteStatRepo.ClearSpidersBefore was just called")
-	}
-	callInfo := struct {
-		Date string
-	}{
-		Date: date,
-	}
-	mock.lockClearSpidersBefore.Lock()
-	mock.calls.ClearSpidersBefore = append(mock.calls.ClearSpidersBefore, callInfo)
-	mock.lockClearSpidersBefore.Unlock()
-	return mock.ClearSpidersBeforeFunc(date)
-}
-
-// ClearSpidersBeforeCalls gets all the calls that were made to ClearSpidersBefore.
-// Check the length with:
-//
-//	len(mockedWebsiteStatRepo.ClearSpidersBeforeCalls())
-func (mock *WebsiteStatRepo) ClearSpidersBeforeCalls() []struct {
-	Date string
-} {
-	var calls []struct {
-		Date string
-	}
-	mock.lockClearSpidersBefore.RLock()
-	calls = mock.calls.ClearSpidersBefore
-	mock.lockClearSpidersBefore.RUnlock()
-	return calls
-}
-
-// ClearURIsBefore calls ClearURIsBeforeFunc.
-func (mock *WebsiteStatRepo) ClearURIsBefore(date string) error {
-	if mock.ClearURIsBeforeFunc == nil {
-		panic("WebsiteStatRepo.ClearURIsBeforeFunc: method is nil but WebsiteStatRepo.ClearURIsBefore was just called")
-	}
-	callInfo := struct {
-		Date string
-	}{
-		Date: date,
-	}
-	mock.lockClearURIsBefore.Lock()
-	mock.calls.ClearURIsBefore = append(mock.calls.ClearURIsBefore, callInfo)
-	mock.lockClearURIsBefore.Unlock()
-	return mock.ClearURIsBeforeFunc(date)
-}
-
-// ClearURIsBeforeCalls gets all the calls that were made to ClearURIsBefore.
-// Check the length with:
-//
-//	len(mockedWebsiteStatRepo.ClearURIsBeforeCalls())
-func (mock *WebsiteStatRepo) ClearURIsBeforeCalls() []struct {
-	Date string
-} {
-	var calls []struct {
-		Date string
-	}
-	mock.lockClearURIsBefore.RLock()
-	calls = mock.calls.ClearURIsBefore
-	mock.lockClearURIsBefore.RUnlock()
+	mock.lockClearBefore.RLock()
+	calls = mock.calls.ClearBefore
+	mock.lockClearBefore.RUnlock()
 	return calls
 }
 
