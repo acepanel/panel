@@ -321,8 +321,6 @@ type dnsSolver struct {
 	param            DNSParam
 	records          map[string][]libdns.Record // dnsName → 已写入的记录
 	alias            map[string]string          // DNS 验证别名映射
-	dnsServer        string                     // DNS 验证服务器地址
-	skipVerify       bool                       // 跳过解析验证
 	progressCallback func(string)               // 进度回调
 }
 
@@ -365,7 +363,7 @@ func (s *dnsSolver) Present(ctx context.Context, challenge acme.Challenge) error
 func (s *dnsSolver) Wait(ctx context.Context, challenge acme.Challenge) error {
 	const defaultDNSServer = "8.8.8.8"
 
-	if s.skipVerify {
+	if s.param.SkipVerify {
 		s.report("skip DNS verification, waiting 60s for propagation")
 		timer := time.NewTimer(60 * time.Second)
 		defer timer.Stop()
@@ -384,7 +382,7 @@ func (s *dnsSolver) Wait(ctx context.Context, challenge acme.Challenge) error {
 	expected := challenge.DNS01KeyAuthorization()
 
 	// 确定 DNS 服务器
-	dnsServer := s.dnsServer
+	dnsServer := s.param.DnsServer
 	if dnsServer == "" {
 		dnsServer = defaultDNSServer
 	}

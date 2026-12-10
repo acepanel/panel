@@ -426,12 +426,7 @@ func (uc *CertUsecase) reload(ctx context.Context, cert *Cert, report func(strin
 // prepareChallenge 关联了 DNS 的证书走 DNS 验证，否则借关联网站走 HTTP 验证
 func (uc *CertUsecase) prepareChallenge(client *acme.Client, cert *Cert, report func(string)) error {
 	if cert.DNS != nil {
-		client.UseDns(cert.DNS.Type, cert.DNS.Data, acme.DnsOption{
-			Alias:            cert.Alias,
-			DnsServer:        cert.DNS.Data.DnsServer,
-			SkipVerify:       cert.DNS.Data.SkipVerify,
-			ProgressCallback: report,
-		})
+		client.UseDns(cert.DNS.Type, cert.DNS.Data, cert.Alias, report)
 		return nil
 	}
 

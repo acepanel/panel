@@ -17,7 +17,7 @@ func TestObtainSSL(t *testing.T) {
 	client.UseDns(AliYun, DNSParam{
 		AK: "123456",
 		SK: "654321",
-	})
+	}, nil, nil)
 
 	/*client.UseManualDns(2)
 
