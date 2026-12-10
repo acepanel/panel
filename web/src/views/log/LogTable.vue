@@ -46,6 +46,12 @@ const {
   },
 )
 
+// clear 先于值更新触发，要先自己清空再刷新
+const handleClearKeyword = () => {
+  keyword.value = ''
+  refresh()
+}
+
 // 清理后选中的日期可能已被删掉，回到今天
 const handleCleaned = () => {
   selectedDate.value = ''
@@ -95,7 +101,7 @@ const handleCleaned = () => {
         clearable
         class="md:!w-60"
         @keyup.enter="refresh()"
-        @clear="refresh()"
+        @clear="handleClearKeyword"
       />
       <n-button type="primary" @click="refresh()">
         {{ $gettext('Refresh') }}

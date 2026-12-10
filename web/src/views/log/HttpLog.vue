@@ -97,8 +97,10 @@ const columns = [
     width: 150,
     render: (row: LogEntry) => {
       const ip = row.extra?.['client.ip'] || '-'
-      // 移除端口号
-      return typeof ip === 'string' && ip.includes(':') ? ip.split(':')[0] : ip
+      if (typeof ip !== 'string') return ip
+      // 移除端口号，IPv6 带端口时形如 [2001:db8::1]:54321
+      const match = ip.match(/^\[(.+)\]:\d+$/) ?? ip.match(/^([^:]+):\d+$/)
+      return match?.[1] ?? ip
     },
   },
 ]
