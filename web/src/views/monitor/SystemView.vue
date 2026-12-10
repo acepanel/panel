@@ -12,7 +12,7 @@ import {
   TitleComponent,
   TooltipComponent,
 } from 'echarts/components'
-import { use } from 'echarts/core'
+import { format, use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import VChart from 'vue-echarts'
 import { useGettext } from 'vue3-gettext'
@@ -239,7 +239,7 @@ function formatMemory(value: number | string): string {
   return `${num.toFixed(2)} MB`
 }
 
-// 截断字符串
+// 截断字符串；进程字段可由任意用户的进程控制，拼进 tooltip HTML 前要在截断后转义
 function truncateStr(str: string, maxLen: number): string {
   if (!str) return ''
   return str.length > maxLen ? str.slice(0, maxLen) + '...' : str
@@ -260,7 +260,7 @@ function buildProcessTable(
   let html = `<table style="${procTableStyle}">`
   html += `<tr><th style="${procThStyle}">PID</th><th style="${procThStyle}">${$gettext('Process')}</th><th style="${procThStyle}">${metricHeader}</th><th style="${procThStyle}">${$gettext('User')}</th><th style="${procThStyle}">${$gettext('Command')}</th></tr>`
   for (const proc of procs) {
-    html += `<tr><td style="${procTdStyle}">${proc.pid}</td><td style="${procTdStyle}">${truncateStr(proc.name, 16)}</td><td style="${procTdStyle}">${formatValue(proc.value)}</td><td style="${procTdStyle}">${truncateStr(proc.username, 10)}</td><td style="${procTdStyle}">${truncateStr(proc.command, 30)}</td></tr>`
+    html += `<tr><td style="${procTdStyle}">${proc.pid}</td><td style="${procTdStyle}">${format.encodeHTML(truncateStr(proc.name, 16))}</td><td style="${procTdStyle}">${formatValue(proc.value)}</td><td style="${procTdStyle}">${format.encodeHTML(truncateStr(proc.username, 10))}</td><td style="${procTdStyle}">${format.encodeHTML(truncateStr(proc.command, 30))}</td></tr>`
   }
   html += `</table>`
   return html
@@ -272,7 +272,7 @@ function buildDiskIOProcessTable(procs: ProcessStat[]): string {
   let html = `<table style="${procTableStyle}">`
   html += `<tr><th style="${procThStyle}">PID</th><th style="${procThStyle}">${$gettext('Process')}</th><th style="${procThStyle}">${$gettext('Total Read')}</th><th style="${procThStyle}">${$gettext('Total Write')}</th><th style="${procThStyle}">${$gettext('User')}</th><th style="${procThStyle}">${$gettext('Command')}</th></tr>`
   for (const proc of procs) {
-    html += `<tr><td style="${procTdStyle}">${proc.pid}</td><td style="${procTdStyle}">${truncateStr(proc.name, 16)}</td><td style="${procTdStyle}">${formatBytes(proc.read || 0)}</td><td style="${procTdStyle}">${formatBytes(proc.write || 0)}</td><td style="${procTdStyle}">${truncateStr(proc.username, 10)}</td><td style="${procTdStyle}">${truncateStr(proc.command, 30)}</td></tr>`
+    html += `<tr><td style="${procTdStyle}">${proc.pid}</td><td style="${procTdStyle}">${format.encodeHTML(truncateStr(proc.name, 16))}</td><td style="${procTdStyle}">${formatBytes(proc.read || 0)}</td><td style="${procTdStyle}">${formatBytes(proc.write || 0)}</td><td style="${procTdStyle}">${format.encodeHTML(truncateStr(proc.username, 10))}</td><td style="${procTdStyle}">${format.encodeHTML(truncateStr(proc.command, 30))}</td></tr>`
   }
   html += `</table>`
   return html
@@ -394,9 +394,9 @@ const cpuOption = computed<EChartsOption>(() => {
       formatter: (params: any) => {
         if (!Array.isArray(params) || params.length === 0) return ''
         const idx = params[0].dataIndex
-        let html = `<div style="font-size:12px"><div style="margin-bottom:4px;font-weight:bold">${params[0].name}</div>`
+        let html = `<div style="font-size:12px"><div style="margin-bottom:4px;font-weight:bold">${format.encodeHTML(params[0].name)}</div>`
         for (const p of params) {
-          html += `<div>${p.marker} ${p.seriesName}: ${p.value}%</div>`
+          html += `<div>${p.marker} ${format.encodeHTML(p.seriesName)}: ${p.value}%</div>`
         }
         const procs = cpuData.value?.top_processes?.[idx]?.cpu
         html += buildProcessTable(procs, 'CPU%', (v) => `${v.toFixed(1)}%`)
@@ -452,9 +452,9 @@ const memOption = computed<EChartsOption>(() => {
       formatter: (params: any) => {
         if (!Array.isArray(params) || params.length === 0) return ''
         const idx = params[0].dataIndex
-        let html = `<div style="font-size:12px"><div style="margin-bottom:4px;font-weight:bold">${params[0].name}</div>`
+        let html = `<div style="font-size:12px"><div style="margin-bottom:4px;font-weight:bold">${format.encodeHTML(params[0].name)}</div>`
         for (const p of params) {
-          html += `<div>${p.marker} ${p.seriesName}: ${formatMemory(p.value)}</div>`
+          html += `<div>${p.marker} ${format.encodeHTML(p.seriesName)}: ${formatMemory(p.value)}</div>`
         }
         const procs = memData.value?.top_processes?.[idx]?.memory
         html += buildProcessTable(procs, $gettext('Memory'), (v) => formatBytes(v))
@@ -591,9 +591,9 @@ const diskIOOption = computed<EChartsOption>(() => {
       formatter: (params: any) => {
         if (!Array.isArray(params) || params.length === 0) return ''
         const idx = params[0].dataIndex
-        let html = `<div style="font-size:12px"><div style="margin-bottom:4px;font-weight:bold">${params[0].name}</div>`
+        let html = `<div style="font-size:12px"><div style="margin-bottom:4px;font-weight:bold">${format.encodeHTML(params[0].name)}</div>`
         for (const p of params) {
-          html += `<div>${p.marker} ${p.seriesName}: ${formatSpeed(p.value)}</div>`
+          html += `<div>${p.marker} ${format.encodeHTML(p.seriesName)}: ${formatSpeed(p.value)}</div>`
         }
         const procs = diskIOData.value?.top_processes?.[idx]?.disk_io
         html += buildDiskIOProcessTable(procs)
