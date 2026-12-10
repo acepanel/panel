@@ -412,7 +412,7 @@ func (s *WebsiteService) UpdateExpireAt(w http.ResponseWriter, r *http.Request) 
 
 	var expireAt *time.Time
 	if req.ExpireAt != "" {
-		t, err := time.Parse(time.DateTime, req.ExpireAt)
+		t, err := time.ParseInLocation(time.DateTime, req.ExpireAt, time.Local)
 		if err != nil {
 			Error(w, http.StatusUnprocessableEntity, "%v", err)
 			return
