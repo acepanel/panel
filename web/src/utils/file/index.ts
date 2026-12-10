@@ -356,8 +356,11 @@ const lastDirectory = (path: string) => {
 // 拼接目录与名称
 const joinPath = (dir: string, name: string) => dir.replace(/\/+$/, '') + '/' + name
 
-// 取父目录
-const dirname = (path: string) => path.slice(0, path.lastIndexOf('/')) || '/'
+// 取父目录；相对路径（手输的非法路径）没有可用的上级，直接回到根目录
+const dirname = (path: string) => {
+  const i = path.lastIndexOf('/')
+  return path.startsWith('/') && i > 0 ? path.slice(0, i) : '/'
+}
 
 // 用户选择/拖入的本地文件，name 为相对路径（文件夹上传时含子目录）
 export interface PickedFile {

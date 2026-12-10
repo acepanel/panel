@@ -7,7 +7,7 @@ import { useGettext } from 'vue3-gettext'
 import file from '@/api/panel/file'
 import TheIcon from '@/components/custom/TheIcon.vue'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
-import { checkName, checkPath, getExt, getIconByExt, joinPath } from '@/utils'
+import { checkName, dirname, getExt, getIconByExt, joinPath } from '@/utils'
 
 const { $gettext } = useGettext()
 const themeVars = useThemeVars()
@@ -29,9 +29,6 @@ const sizeLoading = ref<Map<string, boolean>>(new Map())
 const sizeCache = ref<Map<string, string>>(new Map())
 
 const title = computed(() => (props.dir ? $gettext('Select Directory') : $gettext('Select File')))
-const isInput = ref(false)
-const pathInput = ref<InputInst | null>(null)
-const input = ref('')
 const sort = ref<string>('')
 const selected = ref<any[]>([])
 const tableRef = ref<DataTableInst | null>(null)
@@ -206,43 +203,8 @@ const rows = computed(() =>
     : data.value,
 )
 
-const handleInput = () => {
-  isInput.value = true
-  nextTick(() => {
-    pathInput.value?.focus()
-  })
-}
-
-// 输入框呈现完整绝对路径，复制出去可直接使用；失焦时容错补前导 / 并去掉尾部 /
-const handleBlur = () => {
-  const trimmed = input.value.trim().replace(/\/+$/, '')
-  const full = trimmed.startsWith('/') ? trimmed : '/' + trimmed
-  if (!checkPath(full.slice(1))) {
-    window.$message.error($gettext('Invalid path'))
-    return
-  }
-
-  isInput.value = false
-  currentPath.value = full
-}
-
 const handleUp = () => {
-  const count = splitPath(currentPath.value, '/').length
-  setPath(count - 2)
-}
-
-const splitPath = (str: string, delimiter: string) => {
-  if (str === delimiter || str === '') {
-    return []
-  }
-  return str.split(delimiter).slice(1)
-}
-
-const setPath = (index: number) => {
-  const newPath = splitPath(currentPath.value, '/')
-    .slice(0, index + 1)
-    .join('/')
-  currentPath.value = '/' + newPath
+  currentPath.value = dirname(currentPath.value)
 }
 
 const handleSorterChange = (sorter: {
@@ -334,16 +296,9 @@ watch(show, (val) => {
   }
 })
 
-// 面包屑放不下时横向滑动，打开或切换目录后停在末尾显示当前目录
-const crumbRef = ref<HTMLElement | null>(null)
-watch([crumbRef, currentPath], ([el]) => el?.scrollTo({ left: el.scrollWidth }), {
-  flush: 'post',
-})
-
 // 打开时、打开期间路径变化时刷新列表；并成一个 watch，打开时路径同时变了也只请求一次
 watch([show, currentPath], ([visible, value]) => {
   if (!visible || !value) return
-  input.value = value
   selected.value = []
   create.value = false
   sizeCache.value.clear()
@@ -381,31 +336,7 @@ watch(selected, (val) => {
       <n-button @click="handleUp">
         <i-mdi-arrow-up class="text-lg" />
       </n-button>
-      <n-input-group class="flex-1 min-w-0">
-        <n-tag size="large" v-if="!isInput" class="path-tag flex-1 min-w-0" @click="handleInput">
-          <div ref="crumbRef" class="path-crumb">
-            <n-breadcrumb separator=">">
-              <n-breadcrumb-item @click.stop="setPath(-1)">
-                {{ $gettext('Root Directory') }}
-              </n-breadcrumb-item>
-              <n-breadcrumb-item
-                v-for="(item, index) in splitPath(currentPath, '/')"
-                :key="index"
-                @click.stop="setPath(index)"
-              >
-                {{ item }}
-              </n-breadcrumb-item>
-            </n-breadcrumb>
-          </div>
-        </n-tag>
-        <n-input
-          ref="pathInput"
-          v-model:value="input"
-          v-if="isInput"
-          @keyup.enter="handleBlur"
-          @blur="handleBlur"
-        />
-      </n-input-group>
+      <path-breadcrumb v-model:path="currentPath" class="flex-1 min-w-0" />
       <n-button @click="reload">
         <i-mdi-refresh class="text-lg" />
       </n-button>
@@ -438,19 +369,3 @@ watch(selected, (val) => {
     </template>
   </app-modal>
 </template>
-
-<style scoped lang="scss">
-.path-tag :deep(.n-tag__content) {
-  min-width: 0;
-}
-
-// 目录很深时横向滑动而不截断，写法同编辑器状态栏
-.path-crumb {
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-</style>

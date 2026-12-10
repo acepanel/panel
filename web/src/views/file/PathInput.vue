@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import copy2clipboard from '@vavt/copy2clipboard'
-import type { InputInst } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 import draggable from 'vuedraggable'
 
 import { useResponsive } from '@/components/system/composables/useResponsive'
 import { useFileStore } from '@/stores'
-import { checkPath } from '@/utils/file'
+import { dirname } from '@/utils/file'
 import { useFileOps } from '@/views/file/composables/useFileOps'
 import type { FileFavorite } from '@/views/file/types'
 
@@ -22,40 +20,6 @@ const props = defineProps<{
 const tab = computed(() => fileStore.tabs.find((t) => t.id === props.tabId)!)
 const path = computed(() => tab.value.path)
 
-const isInput = ref(false)
-const pathInput = ref<InputInst | null>(null)
-const input = ref('')
-
-const handleInput = () => {
-  isInput.value = true
-  nextTick(() => {
-    pathInput.value?.focus()
-  })
-}
-
-// 双击地址栏复制路径
-const handlePathDoubleClick = async () => {
-  try {
-    await copy2clipboard(path.value)
-    window.$message.success($gettext('Path copied to clipboard'))
-  } catch (error) {
-    window.$message.error($gettext('Failed to copy path'))
-  }
-}
-
-// 输入框呈现完整绝对路径，方便直接全选复制；失焦时容错补前导 / 并去掉尾部 /
-const handleBlur = () => {
-  const trimmed = input.value.trim().replace(/\/+$/, '')
-  const full = trimmed.startsWith('/') ? trimmed : '/' + trimmed
-  if (!checkPath(full.slice(1))) {
-    window.$message.error($gettext('Invalid path'))
-    return
-  }
-
-  isInput.value = false
-  fileStore.updateTabPath(props.tabId, full)
-}
-
 const handleRefresh = () => {
   window.$bus.emit('file:refresh')
 }
@@ -66,8 +30,7 @@ const toggleHidden = () => {
 }
 
 const handleUp = () => {
-  const count = splitPath(path.value, '/').length
-  setPath(count - 2)
+  fileStore.updateTabPath(props.tabId, dirname(path.value))
 }
 
 const handleBack = () => {
@@ -76,20 +39,6 @@ const handleBack = () => {
 
 const handleForward = () => {
   fileStore.historyForward(props.tabId)
-}
-
-const splitPath = (str: string, delimiter: string) => {
-  if (str === delimiter || str === '') {
-    return []
-  }
-  return str.split(delimiter).slice(1)
-}
-
-const setPath = (index: number) => {
-  const newPath = splitPath(path.value, '/')
-    .slice(0, index + 1)
-    .join('/')
-  fileStore.updateTabPath(props.tabId, '/' + newPath)
 }
 
 const handleSearch = () => {
@@ -151,14 +100,6 @@ const handleSortFavorites = async () => {
     sortingFavorites.value = false
   }
 }
-
-watch(
-  path,
-  (value) => {
-    input.value = value
-  },
-  { immediate: true },
-)
 </script>
 
 <template>
@@ -283,35 +224,12 @@ watch(
         </div>
       </n-popover>
     </n-button-group>
-    <n-input-group flex-1>
-      <n-tag
-        size="large"
-        v-if="!isInput"
-        flex-1
-        @click="handleInput"
-        @dblclick="handlePathDoubleClick"
-      >
-        <n-breadcrumb separator=">">
-          <n-breadcrumb-item @click.stop="setPath(-1)">
-            {{ $gettext('Root Directory') }}
-          </n-breadcrumb-item>
-          <n-breadcrumb-item
-            v-for="(item, index) in splitPath(path, '/')"
-            :key="index"
-            @click.stop="setPath(index)"
-          >
-            {{ item }}
-          </n-breadcrumb-item>
-        </n-breadcrumb>
-      </n-tag>
-      <n-input
-        ref="pathInput"
-        v-model:value="input"
-        v-if="isInput"
-        @keyup.enter="handleBlur"
-        @blur="handleBlur"
-      />
-    </n-input-group>
+    <!-- 留出最小宽度，窄屏时整行换下去而不是挤在按钮旁 -->
+    <path-breadcrumb
+      :path="path"
+      class="flex-1 min-w-60"
+      @update:path="(value: string) => fileStore.updateTabPath(props.tabId, value)"
+    />
     <n-input-group class="md:!w-100">
       <n-input v-model:value="tab.keyword" :placeholder="$gettext('Enter search content')">
         <template #suffix>
