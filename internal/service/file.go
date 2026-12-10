@@ -407,75 +407,11 @@ func (s *FileService) Exist(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *FileService) Move(w http.ResponseWriter, r *http.Request) {
-	binder := chix.NewBind(r)
-	defer binder.Release()
-
-	var req []request.FileControl
-	if err := binder.Body(&req); err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	ctx := r.Context()
-	for item := range slices.Values(req) {
-		// 源和目标相同，跳过（同目录粘贴覆盖的情况）
-		if item.Source == item.Target {
-			continue
-		}
-
-		if io.Exists(item.Target) && !item.Force {
-			continue
-		}
-
-		if io.IsDir(item.Source) && strings.HasPrefix(item.Target, item.Source+"/") {
-			Error(w, http.StatusForbidden, s.t.Get("please don't do this"))
-			return
-		}
-
-		if err := s.moveItem(ctx, item.Source, item.Target); err != nil {
-			Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		s.log.Info(s.t.Get("file moved"), slog.String("type", biz.OperationTypeFile), slog.Uint64("operator_id", biz.OperatorID(ctx)), slog.String("source", item.Source), slog.String("target", item.Target), slog.Bool("force", item.Force))
-	}
-
-	Success(w, nil)
+	s.transfer(w, r, s.moveItem, s.t.Get("file moved"))
 }
 
 func (s *FileService) Copy(w http.ResponseWriter, r *http.Request) {
-	binder := chix.NewBind(r)
-	defer binder.Release()
-
-	var req []request.FileControl
-	if err := binder.Body(&req); err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	ctx := r.Context()
-	for item := range slices.Values(req) {
-		// 源和目标相同，跳过（同目录粘贴覆盖的情况）
-		if item.Source == item.Target {
-			continue
-		}
-
-		if io.Exists(item.Target) && !item.Force {
-			continue
-		}
-
-		if io.IsDir(item.Source) && strings.HasPrefix(item.Target, item.Source+"/") {
-			Error(w, http.StatusForbidden, s.t.Get("please don't do this"))
-			return
-		}
-
-		if err := io.Cp(ctx, item.Source, item.Target); err != nil {
-			Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
-		s.log.Info(s.t.Get("file copied"), slog.String("type", biz.OperationTypeFile), slog.Uint64("operator_id", biz.OperatorID(ctx)), slog.String("source", item.Source), slog.String("target", item.Target), slog.Bool("force", item.Force))
-	}
-
-	Success(w, nil)
+	s.transfer(w, r, io.Cp, s.t.Get("file copied"))
 }
 
 func (s *FileService) Download(w http.ResponseWriter, r *http.Request) {
@@ -667,36 +603,30 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	type fileEntry struct {
-		path string
-		info stdos.FileInfo
-	}
-
-	var entries []fileEntry
+	var entries []io.Entry
 	if req.Keyword != "" {
-		found, err := io.Search(r.Context(), req.Path, req.Keyword, req.Sub)
+		entries, err = io.Search(r.Context(), req.Path, req.Keyword, req.Sub)
 		if err != nil {
 			Error(w, http.StatusInternalServerError, "%v", err)
 			return
 		}
-		entries = lo.Map(found, func(e io.Entry, _ int) fileEntry { return fileEntry{path: e.Path, info: e.Info} })
 	} else {
 		list, err := stdos.ReadDir(req.Path)
 		if err != nil {
 			Error(w, http.StatusInternalServerError, "%v", err)
 			return
 		}
-		entries = lo.FilterMap(list, func(d stdos.DirEntry, _ int) (fileEntry, bool) {
+		entries = lo.FilterMap(list, func(d stdos.DirEntry, _ int) (io.Entry, bool) {
 			info, err := d.Info()
 			if err != nil {
-				return fileEntry{}, false
+				return io.Entry{}, false
 			}
-			return fileEntry{path: filepath.Join(req.Path, d.Name()), info: info}, true
+			return io.Entry{Path: filepath.Join(req.Path, d.Name()), Info: info}, true
 		})
 	}
 
 	if req.ExcludeHidden {
-		entries = lo.Reject(entries, func(e fileEntry, _ int) bool { return strings.HasPrefix(e.info.Name(), ".") })
+		entries = lo.Reject(entries, func(e io.Entry, _ int) bool { return strings.HasPrefix(e.Info.Name(), ".") })
 	}
 
 	// 前缀 - 表示降序
@@ -707,23 +637,23 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 		sortKey = strings.TrimPrefix(sortKey, "-")
 	}
 
-	slices.SortFunc(entries, func(a, b fileEntry) int {
+	slices.SortFunc(entries, func(a, b io.Entry) int {
 		// 目录始终在前
-		if a.info.IsDir() != b.info.IsDir() {
-			return lo.Ternary(a.info.IsDir(), -1, 1)
+		if a.Info.IsDir() != b.Info.IsDir() {
+			return lo.Ternary(a.Info.IsDir(), -1, 1)
 		}
 
 		var order int
 		switch sortKey {
 		case "size":
 			// 目录大小不参与比较
-			if !a.info.IsDir() {
-				order = cmp.Compare(a.info.Size(), b.info.Size())
+			if !a.Info.IsDir() {
+				order = cmp.Compare(a.Info.Size(), b.Info.Size())
 			}
 		case "modify":
-			order = a.info.ModTime().Compare(b.info.ModTime())
+			order = a.Info.ModTime().Compare(b.Info.ModTime())
 		}
-		order = cmp.Or(order, strings.Compare(strings.ToLower(a.info.Name()), strings.ToLower(b.info.Name())))
+		order = cmp.Or(order, strings.Compare(strings.ToLower(a.Info.Name()), strings.ToLower(b.Info.Name())))
 
 		if sortDesc {
 			order = -order
@@ -735,9 +665,9 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 	owners := newOwnerNames()
 	items := make([]any, 0, len(paged))
 	for _, e := range paged {
-		item := s.formatEntry(e.path, e.info, owners)
+		item := s.formatEntry(e.Path, e.Info, owners)
 		// 目录大小留空，由用户手动计算
-		if e.info.IsDir() {
+		if e.Info.IsDir() {
 			item["size"] = ""
 		}
 		items = append(items, item)
@@ -1066,6 +996,43 @@ func (s *FileService) replaceFile(tmp, target string) error {
 	}
 	s.setPermission(target, 0755, "www", "www")
 	return nil
+}
+
+// transfer 逐项执行移动或复制，msg 是每项成功后的日志文案
+func (s *FileService) transfer(w http.ResponseWriter, r *http.Request, do func(ctx context.Context, source, target string) error, msg string) {
+	binder := chix.NewBind(r)
+	defer binder.Release()
+
+	var req []request.FileControl
+	if err := binder.Body(&req); err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	ctx := r.Context()
+	for item := range slices.Values(req) {
+		// 源和目标相同，跳过（同目录粘贴覆盖的情况）
+		if item.Source == item.Target {
+			continue
+		}
+
+		if io.Exists(item.Target) && !item.Force {
+			continue
+		}
+
+		if io.IsDir(item.Source) && strings.HasPrefix(item.Target, item.Source+"/") {
+			Error(w, http.StatusForbidden, s.t.Get("please don't do this"))
+			return
+		}
+
+		if err := do(ctx, item.Source, item.Target); err != nil {
+			Error(w, http.StatusInternalServerError, "%v", err)
+			return
+		}
+		s.log.Info(msg, slog.String("type", biz.OperationTypeFile), slog.Uint64("operator_id", biz.OperatorID(ctx)), slog.String("source", item.Source), slog.String("target", item.Target), slog.Bool("force", item.Force))
+	}
+
+	Success(w, nil)
 }
 
 // moveItem 移动单个文件；源受防篡改保护时先解锁，结束后按最终落点重新登记
