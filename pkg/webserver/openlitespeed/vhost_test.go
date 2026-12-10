@@ -361,6 +361,45 @@ func TestUpstreamTLS(t *testing.T) {
 	check.DeepEqual(t, reloaded.Upstreams(), upstreams, cmpopts.EquateEmpty())
 }
 
+// 外部应用名里的上游名换掉了点和连字符，回读要拿回原名，否则再保存一次代理规则就对不上上游
+func TestUpstreamNameRoundTrip(t *testing.T) {
+	configDir := newConfigDir(t)
+	vhost, err := newProxyVhost(configDir)
+	must.NoError(t, err)
+	upstreams := []types.Upstream{
+		{Name: "example.com_upstream_1", Servers: map[string]string{"10.0.0.1:8080": ""}},
+		{Name: "my-backend", Servers: map[string]string{"10.0.0.2:8080": ""}},
+	}
+	must.NoError(t, vhost.SetUpstreams(upstreams))
+	must.NoError(t, vhost.SetProxies([]types.Proxy{
+		{Location: "/", Pass: "http://example.com_upstream_1"},
+		{Location: "/api", Pass: "http://my-backend"},
+	}))
+	must.NoError(t, vhost.Save())
+	first := readConf(t, configDir)
+
+	reloaded, err := newProxyVhost(configDir)
+	must.NoError(t, err)
+	check.DeepEqual(t, reloaded.Upstreams(), upstreams, cmpopts.EquateEmpty())
+	must.NoError(t, reloaded.SetUpstreams(reloaded.Upstreams()))
+	must.NoError(t, reloaded.SetProxies(reloaded.Proxies()))
+	must.NoError(t, reloaded.Save())
+	conf := readConf(t, configDir)
+	check.Equal(t, conf, first)
+	check.Equal(t, strings.Count(conf, "type                     loadbalancer"), 4)
+	check.NotContains(t, conf, "address                  example.com_upstream_1")
+
+	// 没有注释的旧配置从指向上游的代理规则取回原名，再保存一次就补上注释
+	must.NoError(t, os.WriteFile(filepath.Join(configDir, vhostConfName), []byte(strings.ReplaceAll(conf, "# ace:upstream", "#")), 0600))
+	legacy, err := newProxyVhost(configDir)
+	must.NoError(t, err)
+	check.DeepEqual(t, legacy.Upstreams(), upstreams, cmpopts.EquateEmpty())
+	must.NoError(t, legacy.SetUpstreams(legacy.Upstreams()))
+	must.NoError(t, legacy.SetProxies(legacy.Proxies()))
+	must.NoError(t, legacy.Save())
+	check.Equal(t, readConf(t, configDir), first)
+}
+
 // OLS 原样转发 Host 头，$host 与 $http_host 都不用改写；其余写法靠转发规则的 Proxy-Host，变量换成重写规则认的写法
 func TestProxyHost(t *testing.T) {
 	configDir := newConfigDir(t)

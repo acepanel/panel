@@ -1,6 +1,7 @@
 package openlitespeed
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"net"
@@ -39,13 +40,13 @@ type forward struct {
 }
 
 func (v *baseVhost) loadUpstreams(cfg *conf.Config) {
-	prefix := v.safeName + "_up_"
 	for _, lb := range cfg.Blocks("extprocessor") {
 		if !strings.EqualFold(lb.Value("type"), "loadbalancer") {
 			continue
 		}
+		// 外部应用名里的上游名经过 safeName，原名只在注释里
 		up := types.Upstream{
-			Name:     strings.TrimPrefix(lb.Arg(0), prefix),
+			Name:     cmp.Or(lb.Meta("upstream"), v.legacyUpstreamName(cfg, lb.Arg(0))),
 			Servers:  make(map[string]string),
 			Resolver: []string{},
 		}
@@ -57,6 +58,19 @@ func (v *baseVhost) loadUpstreams(cfg *conf.Config) {
 		}
 		v.UpstreamList = append(v.UpstreamList, up)
 	}
+}
+
+// legacyUpstreamName 旧配置没有原名注释，指向该负载均衡的代理规则的目标主机就是原名，没有规则指向时只能用换过字符的名字
+func (v *baseVhost) legacyUpstreamName(cfg *conf.Config, lbName string) string {
+	for _, ctx := range cfg.Blocks("context") {
+		if !strings.EqualFold(ctx.Value("type"), "loadbalancer") || ctx.Value("handler") != lbName {
+			continue
+		}
+		if u, err := url.Parse(ctx.Meta("pass")); err == nil && u.Hostname() != "" {
+			return u.Hostname()
+		}
+	}
+	return strings.TrimPrefix(lbName, v.safeName+"_up_")
 }
 
 // loadProxies 带 ace:location 的上下文才是代理规则，认证路径另起的上下文不带
@@ -159,6 +173,7 @@ func (v *baseVhost) buildUpstreams(cfg *conf.Config) {
 		lb := cfg.AddBlock("extprocessor", lbName)
 		lb.Add("type", "loadbalancer")
 		lb.Add("workers", strings.Join(workers, ", "))
+		lb.AddMeta("upstream", up.Name)
 	}
 }
 
