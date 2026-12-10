@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Project',
         icon: 'mdi:folder-multiple-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },

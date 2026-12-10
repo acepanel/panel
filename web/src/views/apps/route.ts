@@ -53,7 +53,6 @@ export default Object.entries(titles).map(([slug, title]) => ({
       component: views[`./${slug}/IndexView.vue`],
       meta: {
         title,
-        role: ['admin'],
         requireAuth: true,
       },
     },

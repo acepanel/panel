@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Backup',
         icon: 'mdi:backup-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },

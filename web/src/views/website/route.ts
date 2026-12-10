@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Website',
         icon: 'mdi:web',
-        role: ['admin'],
         requireAuth: true,
       },
     },

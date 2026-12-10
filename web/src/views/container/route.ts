@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Container',
         icon: 'mdi:layers-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },

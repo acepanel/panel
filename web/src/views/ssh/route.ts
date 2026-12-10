@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Terminal',
         icon: 'mdi:console',
-        role: ['admin'],
         requireAuth: true,
         keepAlive: true,
       },

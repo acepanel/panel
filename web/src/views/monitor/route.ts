@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Monitoring',
         icon: 'mdi:chart-line',
-        role: ['admin'],
         requireAuth: true,
       },
     },

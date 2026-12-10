@@ -4,7 +4,6 @@ interface Meta {
   title?: string
   icon?: string
   order?: number
-  role?: Array<string>
   requireAuth?: boolean
   keepAlive?: boolean
 }

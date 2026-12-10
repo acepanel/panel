@@ -18,7 +18,7 @@ async function setupApp() {
   await setupPanel()
   app.use(gettext)
 
-  await setupRouter(app)
+  setupRouter(app)
   app.mount('#app')
 }
 

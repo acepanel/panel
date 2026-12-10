@@ -5,7 +5,6 @@ import { useGettext } from 'vue3-gettext'
 import user from '@/api/panel/user'
 import bgImg from '@/assets/images/login_bg.webp'
 import logoImg from '@/assets/images/logo.svg'
-import { addDynamicRoutes } from '@/router'
 import { useThemeStore, useUserStore } from '@/stores'
 import { getLocal, removeLocal, setLocal } from '@/utils'
 import { rsaEncrypt } from '@/utils/encrypt'
@@ -58,7 +57,6 @@ const logo = computed(() => themeStore.logo || logoImg)
 // 登录成功后的跳转
 const handleLoginSuccess = async () => {
   window.$notification?.success({ title: $gettext('Login successful!'), duration: 2500 })
-  await addDynamicRoutes()
   useRequest(user.info()).onSuccess(({ data }) => {
     userStore.set(data as any)
   })
@@ -204,7 +202,6 @@ const isTwoFA = () => {
 
 watch(isLogin, async () => {
   if (isLogin.value) {
-    await addDynamicRoutes()
     useRequest(user.info()).onSuccess(({ data }) => {
       userStore.set(data as any)
     })

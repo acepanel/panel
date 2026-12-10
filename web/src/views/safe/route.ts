@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Security',
         icon: 'mdi:security',
-        role: ['admin'],
         requireAuth: true,
       },
     },

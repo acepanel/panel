@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Apps',
         icon: 'mdi:apps',
-        role: ['admin'],
         requireAuth: true,
       },
     },

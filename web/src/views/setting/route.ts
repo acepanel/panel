@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Setting',
         icon: 'mdi:settings-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },

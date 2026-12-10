@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Toolbox',
         icon: 'mdi:tools',
-        role: ['admin'],
         requireAuth: true,
       },
     },

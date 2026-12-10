@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Database',
         icon: 'mdi:database-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },

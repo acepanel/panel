@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Go',
         icon: 'mdi:language-go',
-        role: ['admin'],
         requireAuth: true,
         runtime: 'go',
       },
@@ -30,7 +29,6 @@ export default {
       meta: {
         title: 'Java',
         icon: 'mdi:language-java',
-        role: ['admin'],
         requireAuth: true,
         runtime: 'java',
       },
@@ -43,7 +41,6 @@ export default {
       meta: {
         title: 'Node.js',
         icon: 'mdi:nodejs',
-        role: ['admin'],
         requireAuth: true,
         runtime: 'nodejs',
       },
@@ -56,7 +53,6 @@ export default {
       meta: {
         title: 'PHP',
         icon: 'mdi:language-php',
-        role: ['admin'],
         requireAuth: true,
       },
     },
@@ -68,7 +64,6 @@ export default {
       meta: {
         title: 'Python',
         icon: 'mdi:language-python',
-        role: ['admin'],
         requireAuth: true,
         runtime: 'python',
       },
@@ -81,7 +76,6 @@ export default {
       meta: {
         title: '.NET',
         icon: 'mdi:dot-net',
-        role: ['admin'],
         requireAuth: true,
         runtime: 'dotnet',
       },

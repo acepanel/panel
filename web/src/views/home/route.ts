@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Home',
         icon: 'mdi:house-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },
@@ -29,7 +28,6 @@ export default {
       meta: {
         title: 'Update',
         icon: 'mdi:archive-arrow-up-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },

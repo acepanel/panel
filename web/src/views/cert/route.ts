@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Certificate',
         icon: 'mdi:certificate-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },

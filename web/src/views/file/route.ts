@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Files',
         icon: 'mdi:folder-open-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },

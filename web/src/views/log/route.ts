@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Logs',
         icon: 'mdi:file-document-outline',
-        role: ['admin'],
         requireAuth: true,
       },
     },

@@ -17,7 +17,6 @@ export default {
       meta: {
         title: 'Task',
         icon: 'mdi:timetable',
-        role: ['admin'],
         requireAuth: true,
       },
     },
