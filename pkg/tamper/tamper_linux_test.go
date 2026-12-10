@@ -354,3 +354,48 @@ func TestRelockKeepsSameInode(t *testing.T) {
 	check.Empty(t, eng.removed)
 	check.Len(t, m.entries, 1)
 }
+
+// 计数随条目增量维护：同一路径重复登记先减后加，摘除不存在的路径不动计数
+func TestManagerCount(t *testing.T) {
+	for name, isEBPF := range map[string]bool{"ebpf": true, "chattr": false} {
+		t.Run(name, func(t *testing.T) {
+			// chattr 的目录数由 fsnotify 维护，登记和摘除不应改动
+			const watchDirs = 7
+			dirs := func(n int) int {
+				if isEBPF {
+					return n
+				}
+				return watchDirs
+			}
+			m := &Manager{
+				isEBPF:     isEBPF,
+				entries:    make(map[string]fileEntry),
+				inodePath:  make(map[fileKey]string),
+				nWatchDirs: dirs(0),
+			}
+
+			m.remember([]fileEntry{
+				{path: "/www/a.php", inode: 1},
+				{path: "/www/b.php", inode: 2},
+				{path: "/www/sub", inode: 3, isDir: true},
+			})
+			check.Equal(t, m.Stats().ProtectedFiles, 2)
+			check.Equal(t, m.Stats().ProtectedDirs, dirs(1))
+
+			m.remember([]fileEntry{{path: "/www/a.php", inode: 4}, {path: "/www/a.php", inode: 5}})
+			check.Equal(t, m.Stats().ProtectedFiles, 2)
+
+			// 原本是文件的路径换成了目录
+			m.remember([]fileEntry{{path: "/www/b.php", inode: 6, isDir: true}})
+			check.Equal(t, m.Stats().ProtectedFiles, 1)
+			check.Equal(t, m.Stats().ProtectedDirs, dirs(2))
+
+			m.forget([]fileEntry{{path: "/www/a.php", inode: 5}, {path: "/www/a.php", inode: 5}, {path: "/www/none.php", inode: 8}})
+			check.Equal(t, m.Stats().ProtectedFiles, 0)
+
+			m.forget([]fileEntry{{path: "/www/sub", inode: 3, isDir: true}, {path: "/www/b.php", inode: 6, isDir: true}})
+			check.Equal(t, m.Stats().ProtectedDirs, dirs(0))
+			check.Empty(t, m.entries)
+		})
+	}
+}

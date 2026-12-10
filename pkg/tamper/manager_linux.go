@@ -121,13 +121,8 @@ func (m *Manager) Start() error {
 	refreshMountDevs() // 显式登记入口强制取最新 mountinfo
 	entries := m.scan()
 
+	m.remember(entries)
 	m.mu.Lock()
-	clear(m.entries)
-	for _, e := range entries {
-		m.entries[e.path] = e
-		m.inodePath[fileKey{e.dev, e.inode}] = e.path
-	}
-	m.recount()
 	m.running = true
 	m.mu.Unlock()
 
@@ -533,9 +528,12 @@ func (m *Manager) remember(entries []fileEntry) {
 	defer m.mu.Unlock()
 	for _, e := range entries {
 		m.inodePath[fileKey{e.dev, e.inode}] = e.path
+		if old, ok := m.entries[e.path]; ok {
+			m.count(old, -1)
+		}
 		m.entries[e.path] = e
+		m.count(e, 1)
 	}
-	m.recount()
 }
 
 func (m *Manager) forget(entries []fileEntry) {
@@ -543,24 +541,20 @@ func (m *Manager) forget(entries []fileEntry) {
 	defer m.mu.Unlock()
 	for _, e := range entries {
 		delete(m.inodePath, fileKey{e.dev, e.inode})
-		delete(m.entries, e.path)
-	}
-	m.recount()
-}
-
-// 调用方持锁;chattr 由 fsnotify 按监控口径另计
-func (m *Manager) recount() {
-	m.nFiles = 0
-	dirs := 0
-	for _, e := range m.entries {
-		if e.isDir {
-			dirs++
-		} else {
-			m.nFiles++
+		if old, ok := m.entries[e.path]; ok {
+			m.count(old, -1)
+			delete(m.entries, e.path)
 		}
 	}
-	if m.isEBPF {
-		m.nWatchDirs = dirs
+}
+
+// 调用方持锁;chattr 的目录数由 fsnotify 按监控口径另计
+func (m *Manager) count(e fileEntry, delta int) {
+	switch {
+	case !e.isDir:
+		m.nFiles += delta
+	case m.isEBPF:
+		m.nWatchDirs += delta
 	}
 }
 
