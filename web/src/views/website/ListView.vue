@@ -278,6 +278,10 @@ const columns: any = [
           {
             type: 'delete',
             countdown: 5,
+            // 删除选项整表共用，每次打开都恢复默认，免得带上一次的勾选
+            'onUpdate:show': (show: boolean) => {
+              if (show) deleteModel.value = { path: true, db: false }
+            },
             onConfirm: () => handleDelete(row.id),
           },
           {
@@ -408,7 +412,6 @@ const handleEdit = (row: any) => {
 const handleDelete = async (id: number) => {
   await website.delete(id, deleteModel.value.path, deleteModel.value.db)
   refresh()
-  deleteModel.value.path = true
   window.$message.success($gettext('Deleted successfully'))
 }
 
