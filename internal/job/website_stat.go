@@ -90,7 +90,7 @@ func (r *WebsiteStat) ensureListener() {
 		r.aggregator.BodyEnabled = v
 	}
 
-	listener, err := websitestat.NewListener("/tmp/ace_stats.sock", r.log)
+	listener, err := websitestat.NewListener("/tmp/ace_stats.sock")
 	if err != nil {
 		r.log.Warn(r.t.Get("failed to start website stat listener"), slog.Any("err", err))
 		r.started.Store(false)

@@ -2,7 +2,6 @@ package websitestat
 
 import (
 	"fmt"
-	"log/slog"
 	"net"
 	"os"
 )
@@ -11,12 +10,11 @@ import (
 type Listener struct {
 	path string
 	conn *net.UnixConn
-	log  *slog.Logger
 	buf  []byte // 读缓冲区，在 readLoop 单 goroutine 中复用
 }
 
 // NewListener 创建并绑定 Unix Datagram Socket 监听器
-func NewListener(path string, log *slog.Logger) (*Listener, error) {
+func NewListener(path string) (*Listener, error) {
 	// 清理可能残留的旧 socket 文件
 	_ = os.Remove(path)
 
@@ -35,7 +33,6 @@ func NewListener(path string, log *slog.Logger) (*Listener, error) {
 	return &Listener{
 		path: path,
 		conn: conn,
-		log:  log,
 		buf:  make([]byte, 256*1024),
 	}, nil
 }
