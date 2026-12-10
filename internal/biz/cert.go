@@ -67,6 +67,7 @@ type CertRepo interface {
 	ObtainPanel(ctx context.Context, account *CertAccount, names []string, webServer string) ([]byte, []byte, error)
 	LoadWebsites(websiteIDs []uint) ([]*Website, error)
 	BindWebsites(certID uint, websiteIDs []uint) error
+	RebindWebsite(websiteID, fromCertID, toCertID uint) error
 	HTTPConfs(cert *Cert, webServer string) (map[string]string, []string)
 	ReadCertFiles(certPath, keyPath string) (string, string, error)
 	WriteCertFiles(cert *Cert, certPath, keyPath string) error

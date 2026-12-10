@@ -366,17 +366,33 @@ func (uc *WebsiteUsecase) ObtainCert(ctx context.Context, id uint, dnsID uint) e
 		return errors.New(uc.t.Get("wildcard domains require DNS verification, please select a DNS provider"))
 	}
 
-	account, err := uc.certAccount.GetDefault(ctx, cast.ToUint(ctx.Value("user_id")))
-	if err != nil {
+	cert, err := uc.cert.GetByWebsite(website.ID)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return err
 	}
-
-	newCert, err := uc.cert.GetByWebsite(website.ID)
-	if err != nil {
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
+	// 本站原先绑定的证书，未绑定时为 0
+	var prevID uint
+	if err == nil {
+		prevID = cert.ID
+	}
+	// 共用的、上传的或没有 ACME 账户的证书改了域名会波及其它网站或无法签发，只复用专属于本站的
+	reuse := err == nil && cert.Type != "upload" && cert.Account != nil && len(cert.Websites) == 1
+	if reuse {
+		cert.Domains = website.Domains
+		// 非泛域名签发时前端不传 DNS，沿用证书原有的验证方式
+		if dnsID != 0 {
+			cert.DNSID = dnsID
+		}
+		if err = uc.cert.Save(cert); err != nil {
 			return err
 		}
-		newCert, err = uc.cert.repo.Create(&request.CertCreate{
+	} else {
+		var account *CertAccount
+		if account, err = uc.certAccount.GetDefault(ctx, cast.ToUint(ctx.Value("user_id"))); err != nil {
+			return err
+		}
+		// 新证书要先绑定本站，HTTP 验证靠它找站点配置
+		cert, err = uc.cert.repo.Create(&request.CertCreate{
 			Type:        string(acme.KeyP384),
 			Domains:     website.Domains,
 			AutoRenewal: true,
@@ -388,19 +404,35 @@ func (uc *WebsiteUsecase) ObtainCert(ctx context.Context, id uint, dnsID uint) e
 			return err
 		}
 	}
-	newCert.Domains = website.Domains
-	newCert.DNSID = dnsID
-	if err = uc.cert.Save(newCert); err != nil {
+
+	if _, err = uc.cert.ObtainAutoWithProgressCallback(ctx, cert.ID, nil); err != nil {
+		if !reuse {
+			if discardErr := uc.discardCert(website.ID, cert.ID, prevID); discardErr != nil {
+				uc.log.Warn(uc.t.Get("failed to discard unissued website cert"), slog.String("type", OperationTypeWebsite), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(website.ID)), slog.Uint64("cert_id", uint64(cert.ID)), slog.Any("err", discardErr))
+			}
+		}
 		return err
 	}
 
-	_, err = uc.cert.ObtainAutoWithProgressCallback(ctx, newCert.ID, nil)
+	_, _, err = uc.cert.deploy(ctx, cert.ID, []uint{website.ID}, true)
+	return err
+}
+
+// discardCert 撤销一键签发时新建但没签出来的证书，把网站绑回原证书
+func (uc *WebsiteUsecase) discardCert(websiteID, certID, prevID uint) error {
+	cert, err := uc.cert.repo.Get(certID)
 	if err != nil {
 		return err
 	}
-
-	_, _, err = uc.cert.deploy(ctx, newCert.ID, []uint{website.ID}, true)
-	return err
+	// 签出后部署失败时证书已落库并可能已写到网站目录，不能撤销
+	if cert.Cert != "" {
+		return nil
+	}
+	// 签发期间本站可能已被改绑到别处，只还原仍绑定新证书的情况
+	if err = uc.cert.repo.RebindWebsite(websiteID, certID, prevID); err != nil {
+		return err
+	}
+	return uc.cert.repo.Delete(certID)
 }
 
 func (uc *WebsiteUsecase) createDatabase(ctx context.Context, req *request.WebsiteCreate) error {

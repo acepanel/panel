@@ -66,6 +66,9 @@ var _ biz.CertRepo = &CertRepo{}
 //			ReadCertFilesFunc: func(certPath string, keyPath string) (string, string, error) {
 //				panic("mock out the ReadCertFiles method")
 //			},
+//			RebindWebsiteFunc: func(websiteID uint, fromCertID uint, toCertID uint) error {
+//				panic("mock out the RebindWebsite method")
+//			},
 //			ReloadWebserverFunc: func(ctx context.Context, webServer string) error {
 //				panic("mock out the ReloadWebserver method")
 //			},
@@ -129,6 +132,9 @@ type CertRepo struct {
 
 	// ReadCertFilesFunc mocks the ReadCertFiles method.
 	ReadCertFilesFunc func(certPath string, keyPath string) (string, string, error)
+
+	// RebindWebsiteFunc mocks the RebindWebsite method.
+	RebindWebsiteFunc func(websiteID uint, fromCertID uint, toCertID uint) error
 
 	// ReloadWebserverFunc mocks the ReloadWebserver method.
 	ReloadWebserverFunc func(ctx context.Context, webServer string) error
@@ -243,6 +249,15 @@ type CertRepo struct {
 			// KeyPath is the keyPath argument value.
 			KeyPath string
 		}
+		// RebindWebsite holds details about calls to the RebindWebsite method.
+		RebindWebsite []struct {
+			// WebsiteID is the websiteID argument value.
+			WebsiteID uint
+			// FromCertID is the fromCertID argument value.
+			FromCertID uint
+			// ToCertID is the toCertID argument value.
+			ToCertID uint
+		}
 		// ReloadWebserver holds details about calls to the ReloadWebserver method.
 		ReloadWebserver []struct {
 			// Ctx is the ctx argument value.
@@ -291,6 +306,7 @@ type CertRepo struct {
 	lockLoadWebsites       sync.RWMutex
 	lockObtainPanel        sync.RWMutex
 	lockReadCertFiles      sync.RWMutex
+	lockRebindWebsite      sync.RWMutex
 	lockReloadWebserver    sync.RWMutex
 	lockRunScript          sync.RWMutex
 	lockSave               sync.RWMutex
@@ -795,6 +811,46 @@ func (mock *CertRepo) ReadCertFilesCalls() []struct {
 	mock.lockReadCertFiles.RLock()
 	calls = mock.calls.ReadCertFiles
 	mock.lockReadCertFiles.RUnlock()
+	return calls
+}
+
+// RebindWebsite calls RebindWebsiteFunc.
+func (mock *CertRepo) RebindWebsite(websiteID uint, fromCertID uint, toCertID uint) error {
+	if mock.RebindWebsiteFunc == nil {
+		panic("CertRepo.RebindWebsiteFunc: method is nil but CertRepo.RebindWebsite was just called")
+	}
+	callInfo := struct {
+		WebsiteID  uint
+		FromCertID uint
+		ToCertID   uint
+	}{
+		WebsiteID:  websiteID,
+		FromCertID: fromCertID,
+		ToCertID:   toCertID,
+	}
+	mock.lockRebindWebsite.Lock()
+	mock.calls.RebindWebsite = append(mock.calls.RebindWebsite, callInfo)
+	mock.lockRebindWebsite.Unlock()
+	return mock.RebindWebsiteFunc(websiteID, fromCertID, toCertID)
+}
+
+// RebindWebsiteCalls gets all the calls that were made to RebindWebsite.
+// Check the length with:
+//
+//	len(mockedCertRepo.RebindWebsiteCalls())
+func (mock *CertRepo) RebindWebsiteCalls() []struct {
+	WebsiteID  uint
+	FromCertID uint
+	ToCertID   uint
+} {
+	var calls []struct {
+		WebsiteID  uint
+		FromCertID uint
+		ToCertID   uint
+	}
+	mock.lockRebindWebsite.RLock()
+	calls = mock.calls.RebindWebsite
+	mock.lockRebindWebsite.RUnlock()
 	return calls
 }
 

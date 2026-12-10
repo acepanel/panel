@@ -12,6 +12,7 @@ import (
 	"github.com/leonelquinteros/gotext"
 	"github.com/samber/lo"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/internal/biz"
@@ -147,8 +148,8 @@ func (r *certRepo) Delete(id uint) error {
 }
 
 func (r *certRepo) Save(cert *biz.Cert) error {
-	// 跳过关联，避免连带回写网站表
-	return r.db.Omit("Websites").Save(cert).Error
+	// 跳过关联，否则会连带回写网站表，且预加载的 Account、DNS 会把外键改回旧值
+	return r.db.Omit(clause.Associations).Save(cert).Error
 }
 
 func (r *certRepo) GetClient(ctx context.Context, cert *biz.Cert) (*acme.Client, error) {
@@ -244,6 +245,11 @@ func (r *certRepo) BindWebsites(certID uint, websiteIDs []uint) error {
 		}
 		return tx.Model(&biz.Website{}).Where("id IN ?", websiteIDs).Update("cert_id", certID).Error
 	})
+}
+
+// RebindWebsite 网站仍绑定 fromCertID 时改绑到 toCertID，已被改绑到别处则不动
+func (r *certRepo) RebindWebsite(websiteID, fromCertID, toCertID uint) error {
+	return r.db.Model(&biz.Website{}).Where("id = ? AND cert_id = ?", websiteID, fromCertID).Update("cert_id", toCertID).Error
 }
 
 // HTTPConfs 构建证书关联网站的「域名 → acme 配置文件」映射以及全部配置文件列表
