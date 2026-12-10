@@ -36,24 +36,30 @@ func decode(t *testing.T, rec *httptest.ResponseRecorder) (msg string, data any)
 func TestServeConfig(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "daemon.json")
+	var logs bytes.Buffer
+	serve := func(path string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		ServeConfig(rec, httptest.NewRequest(http.MethodGet, "/config", nil), slog.New(slog.NewJSONHandler(&logs, nil)), gotext.NewLocale("", "en"), "docker", path)
+		return rec
+	}
 
 	// 文件不存在当作空内容，docker 的 daemon.json 默认就不存在
-	rec := httptest.NewRecorder()
-	ServeConfig(rec, path)
+	rec := serve(path)
 	check.Equal(t, rec.Code, http.StatusOK)
 	_, data := decode(t, rec)
 	check.Equal(t, data, "")
 
 	must.NoError(t, os.WriteFile(path, []byte("{}\n"), 0600))
-	rec = httptest.NewRecorder()
-	ServeConfig(rec, path)
+	rec = serve(path)
 	_, data = decode(t, rec)
 	check.Equal(t, data, "{}\n")
 
 	// 其它读取错误要报出来，不能当成空配置让用户保存覆盖
-	rec = httptest.NewRecorder()
-	ServeConfig(rec, dir)
+	rec = serve(dir)
 	check.Equal(t, rec.Code, http.StatusInternalServerError)
+
+	check.Equal(t, strings.Count(logs.String(), `"msg":"app config viewed"`), 3)
+	check.Contains(t, logs.String(), `"app":"docker","path":"`+path+`"`)
 }
 
 // saveConfig 经路由调用 SaveConfig，cancel 用来在生效途中掐断请求

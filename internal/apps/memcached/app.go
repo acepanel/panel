@@ -106,8 +106,7 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "memcached"), slog.String("path", servicePath))
-	common.ServeConfig(w, servicePath)
+	common.ServeConfig(w, r, s.log, s.t, "memcached", servicePath)
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {

@@ -49,8 +49,7 @@ func (s *App) Status(ctx context.Context) string {
 }
 
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "docker"), slog.String("path", "/etc/docker/daemon.json"))
-	common.ServeConfig(w, "/etc/docker/daemon.json")
+	common.ServeConfig(w, r, s.log, s.t, "docker", "/etc/docker/daemon.json")
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {

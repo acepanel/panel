@@ -292,8 +292,7 @@ func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "phpmyadmin"), slog.String("path", s.configPath(d)))
-	common.ServeConfig(w, s.configPath(d))
+	common.ServeConfig(w, r, s.log, s.t, "phpmyadmin", s.configPath(d))
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {

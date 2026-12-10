@@ -96,8 +96,7 @@ func (s *App) Status(ctx context.Context) string {
 
 // GetConfig 获取配置
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "postgresql"), slog.String("path", s.configPath()))
-	common.ServeConfig(w, s.configPath())
+	common.ServeConfig(w, r, s.log, s.t, "postgresql", s.configPath())
 }
 
 // UpdateConfig 保存配置
@@ -110,8 +109,7 @@ func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 
 // GetUserConfig 获取用户配置
 func (s *App) GetUserConfig(w http.ResponseWriter, r *http.Request) {
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "postgresql"), slog.String("path", app.Root+"/server/postgresql/data/pg_hba.conf"))
-	common.ServeConfig(w, app.Root+"/server/postgresql/data/pg_hba.conf")
+	common.ServeConfig(w, r, s.log, s.t, "postgresql", app.Root+"/server/postgresql/data/pg_hba.conf")
 }
 
 // UpdateUserConfig 保存用户配置

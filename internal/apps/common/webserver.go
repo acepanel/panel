@@ -44,8 +44,7 @@ func NewWebServer(
 }
 
 func (s *WebServer) GetConfig(w http.ResponseWriter, r *http.Request) {
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", s.slug), slog.String("path", s.confPath))
-	ServeConfig(w, s.confPath)
+	ServeConfig(w, r, s.log, s.t, s.slug, s.confPath)
 }
 
 func (s *WebServer) SaveConfig(w http.ResponseWriter, r *http.Request) {

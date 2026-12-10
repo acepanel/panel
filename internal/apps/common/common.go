@@ -18,8 +18,16 @@ import (
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 )
 
-// ServeConfig 返回配置文件原始内容，文件不存在时视为空内容
-func ServeConfig(w http.ResponseWriter, path string) {
+// ServeConfig 记录查看日志并返回配置文件原始内容，文件不存在时视为空内容，app 是操作日志里的应用标识
+func ServeConfig(
+	w http.ResponseWriter,
+	r *http.Request,
+	log *slog.Logger,
+	t *gotext.Locale,
+	app, path string,
+) {
+	log.Info(t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", app), slog.String("path", path))
+
 	config, err := io.Read(path)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		service.Error(w, http.StatusInternalServerError, "%v", err)

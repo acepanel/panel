@@ -9,7 +9,6 @@ import (
 	"github.com/leonelquinteros/gotext"
 
 	"github.com/acepanel/panel/v3/internal/apps/common"
-	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
@@ -39,8 +38,7 @@ func (s *App) Status(ctx context.Context) string {
 }
 
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "codeserver"), slog.String("path", configPath))
-	common.ServeConfig(w, configPath)
+	common.ServeConfig(w, r, s.log, s.t, "codeserver", configPath)
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {

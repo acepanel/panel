@@ -10,7 +10,6 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/internal/apps/common"
-	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
@@ -38,9 +37,7 @@ func (s *App) Status(ctx context.Context) string {
 }
 
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
-	path := app.Root + "/server/gitea/app.ini"
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "gitea"), slog.String("path", path))
-	common.ServeConfig(w, path)
+	common.ServeConfig(w, r, s.log, s.t, "gitea", app.Root+"/server/gitea/app.ini")
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {

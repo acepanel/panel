@@ -109,9 +109,7 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
-	confPath := app.Root + "/server/prometheus/prometheus.yml"
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "prometheus"), slog.String("path", confPath))
-	common.ServeConfig(w, confPath)
+	common.ServeConfig(w, r, s.log, s.t, "prometheus", app.Root+"/server/prometheus/prometheus.yml")
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
@@ -164,9 +162,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 // GetAlertmanagerConfig 获取 Alertmanager 配置
 func (s *App) GetAlertmanagerConfig(w http.ResponseWriter, r *http.Request) {
-	confPath := app.Root + "/server/prometheus/alertmanager/alertmanager.yml"
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "prometheus"), slog.String("path", confPath))
-	common.ServeConfig(w, confPath)
+	common.ServeConfig(w, r, s.log, s.t, "prometheus", app.Root+"/server/prometheus/alertmanager/alertmanager.yml")
 }
 
 // UpdateAlertmanagerConfig 更新 Alertmanager 配置

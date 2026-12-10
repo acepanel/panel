@@ -120,8 +120,7 @@ func (s *App) Delete(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "rsync"), slog.String("path", rsyncdConf))
-	common.ServeConfig(w, rsyncdConf)
+	common.ServeConfig(w, r, s.log, s.t, "rsync", rsyncdConf)
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {

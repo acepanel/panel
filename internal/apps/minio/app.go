@@ -9,7 +9,6 @@ import (
 	"github.com/leonelquinteros/gotext"
 
 	"github.com/acepanel/panel/v3/internal/apps/common"
-	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/service"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/types"
@@ -40,8 +39,7 @@ func (s *App) Status(ctx context.Context) string {
 }
 
 func (s *App) GetEnv(w http.ResponseWriter, r *http.Request) {
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "minio"), slog.String("path", envPath))
-	common.ServeConfig(w, envPath)
+	common.ServeConfig(w, r, s.log, s.t, "minio", envPath)
 }
 
 func (s *App) UpdateEnv(w http.ResponseWriter, r *http.Request) {

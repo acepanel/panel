@@ -68,9 +68,7 @@ func (s *App) Status(ctx context.Context) string {
 
 // GetConfig 获取配置
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
-	path := s.mainConfPath()
-	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "supervisor"), slog.String("path", path))
-	common.ServeConfig(w, path)
+	common.ServeConfig(w, r, s.log, s.t, "supervisor", s.mainConfPath())
 }
 
 // UpdateConfig 保存配置
