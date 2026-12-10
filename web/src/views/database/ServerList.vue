@@ -11,10 +11,6 @@ import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import { formatDateTime } from '@/utils'
 import ServerModal from '@/views/database/ServerModal.vue'
 
-const props = defineProps<{
-  type?: string
-}>()
-
 const { $gettext } = useGettext()
 const { confirmDelete, confirmAction } = useConfirm()
 const updateModal = ref(false)
@@ -248,7 +244,7 @@ const columns: any = [
 ]
 
 const { loading, data, page, pageSize, refresh, pagination } = usePagedTable((page, pageSize) =>
-  database.serverList(page, pageSize, props.type),
+  database.serverList(page, pageSize),
 )
 
 const handleDelete = async (id: number) => {
@@ -289,7 +285,7 @@ useBus('database-server:refresh', refresh)
     :loading="loading"
     :columns="columns"
     :data="data"
-    :row-key="(row: any) => row.name"
+    :row-key="(row: any) => row.id"
     :pagination="pagination"
   />
   <server-modal v-model:show="updateModal" :edit-id="updateID" />

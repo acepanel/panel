@@ -12,8 +12,8 @@ export default {
   comment: (server_id: number, name: string, comment: string) =>
     http.Post(`/database/comment`, { server_id, name, comment }),
   // 获取数据库服务器列表
-  serverList: (page: number, limit: number, type?: string) =>
-    http.Get('/database_server', { params: { page, limit, type } }),
+  serverList: (page: number, limit: number) =>
+    http.Get('/database_server', { params: { page, limit } }),
   // 创建数据库服务器
   serverCreate: (data: any) => http.Post('/database_server', data),
   // 获取数据库服务器
@@ -28,8 +28,8 @@ export default {
   serverRemark: (id: number, remark: string) =>
     http.Put(`/database_server/${id}/remark`, { remark }),
   // 获取数据库用户列表
-  userList: (page: number, limit: number, type?: string) =>
-    http.Get('/database_user', { params: { page, limit, type } }),
+  userList: (page: number, limit: number) =>
+    http.Get('/database_user', { params: { page, limit } }),
   // 创建数据库用户
   userCreate: (data: any) => http.Post('/database_user', data),
   // 获取数据库用户

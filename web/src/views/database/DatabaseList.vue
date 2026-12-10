@@ -137,7 +137,7 @@ useBus('database:refresh', refresh)
     :loading="loading"
     :columns="columns"
     :data="data"
-    :row-key="(row: any) => row.name"
+    :row-key="(row: any) => `${row.server_id}:${row.name}`"
     v-model:page="page"
     v-model:pageSize="pageSize"
     :pagination="pagination"

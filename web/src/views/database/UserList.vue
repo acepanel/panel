@@ -11,10 +11,6 @@ import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import { formatDateTime } from '@/utils'
 import UpdateUserModal from '@/views/database/UpdateUserModal.vue'
 
-const props = defineProps<{
-  type?: string
-}>()
-
 const { $gettext } = useGettext()
 const { confirmDelete } = useConfirm()
 const updateModal = ref(false)
@@ -175,7 +171,7 @@ const columns: any = [
 ]
 
 const { loading, data, page, pageSize, refresh, pagination } = usePagedTable((page, pageSize) =>
-  database.userList(page, pageSize, props.type),
+  database.userList(page, pageSize),
 )
 
 const handleDelete = async (id: number) => {
@@ -208,7 +204,7 @@ useBus('database-user:refresh', refresh)
     :loading="loading"
     :columns="columns"
     :data="data"
-    :row-key="(row: any) => row.name"
+    :row-key="(row: any) => row.id"
     v-model:page="page"
     v-model:pageSize="pageSize"
     :pagination="pagination"
