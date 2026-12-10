@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"os"
@@ -505,6 +506,18 @@ func (r *websiteRepo) Update(ctx context.Context, req *request.WebsiteUpdate) (*
 }
 
 func (r *websiteRepo) applyUpdate(ctx context.Context, req *request.WebsiteUpdate, website *biz.Website) error {
+	// 证书要在任何落盘之前校验，否则坏证书会覆盖线上配置正在引用的文件
+	var certInfo x509.Certificate
+	if req.SSL {
+		var err error
+		if certInfo, err = cert.ParseCert([]byte(req.SSLCert)); err != nil {
+			return errors.New(r.t.Get("failed to parse certificate: %v", err))
+		}
+		if _, err = cert.ParseKey([]byte(req.SSLKey)); err != nil {
+			return errors.New(r.t.Get("failed to parse private key: %v", err))
+		}
+	}
+
 	d, err := r.dialect()
 	if err != nil {
 		return err
@@ -578,12 +591,6 @@ func (r *websiteRepo) applyUpdate(ctx context.Context, req *request.WebsiteUpdat
 	}
 	website.SSL = req.SSL
 	if req.SSL {
-		if _, err = cert.ParseCert([]byte(req.SSLCert)); err != nil {
-			return errors.New(r.t.Get("failed to parse certificate: %v", err))
-		}
-		if _, err = cert.ParseKey([]byte(req.SSLKey)); err != nil {
-			return errors.New(r.t.Get("failed to parse private key: %v", err))
-		}
 		// 检查证书是否已存在于面板的证书管理中，如果不存在则作为本地证书上传
 		existing := new(biz.Cert)
 		err = r.db.Where("TRIM(cert, char(9) || char(10) || char(13) || ' ') = ?", strings.TrimSpace(req.SSLCert)).First(existing).Error
@@ -591,7 +598,6 @@ func (r *websiteRepo) applyUpdate(ctx context.Context, req *request.WebsiteUpdat
 			if !errors.Is(err, gorm.ErrRecordNotFound) {
 				return err
 			}
-			certInfo, _ := cert.ParseCert([]byte(req.SSLCert))
 			existing = &biz.Cert{
 				Type:    "upload",
 				Domains: cert.SANs(certInfo),

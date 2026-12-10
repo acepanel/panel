@@ -16,6 +16,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
+	"github.com/acepanel/panel/v3/pkg/cert"
 	"github.com/acepanel/panel/v3/pkg/io"
 	"github.com/acepanel/panel/v3/pkg/types"
 	webservertypes "github.com/acepanel/panel/v3/pkg/webserver/types"
@@ -91,6 +92,52 @@ func TestWebsiteUpdateUserIni(t *testing.T) {
 	// 现成文件里没有 open_basedir 视为之前没有开启
 	must.NoError(t, io.Write(userIni, "upload_max_filesize=64M\n", 0644))
 	check.Equal(t, save(sitePath), generated)
+}
+
+// 证书或私钥无效时不能动正在使用的证书文件
+func TestWebsiteUpdateSSLCert(t *testing.T) {
+	repo, siteDir := newWebsiteRepoForTest(t)
+	sitePath := filepath.Join(siteDir, "public")
+	must.NoError(t, os.MkdirAll(sitePath, 0755))
+	website := &biz.Website{Name: "demo", Type: biz.WebsiteTypeStatic, Status: true, Path: sitePath}
+	must.NoError(t, repo.db.Create(website).Error)
+	certPath := filepath.Join(siteDir, "config", "fullchain.pem")
+	keyPath := filepath.Join(siteDir, "config", "private.key")
+	must.NoError(t, io.Write(certPath, "old cert", 0600))
+	must.NoError(t, io.Write(keyPath, "old key", 0600))
+
+	crt, key, err := cert.GenerateSelfSigned([]string{"demo.test"})
+	must.NoError(t, err)
+	save := func(crt, key string) error {
+		_, err := repo.Update(context.Background(), &request.WebsiteUpdate{
+			ID:      website.ID,
+			Listens: []webservertypes.Listen{{Address: "80"}},
+			Domains: []string{"demo.test"},
+			Path:    sitePath,
+			Root:    sitePath,
+			Index:   []string{"index.html"},
+			SSL:     true,
+			SSLCert: crt,
+			SSLKey:  key,
+		})
+		return err
+	}
+	read := func(path string) string {
+		content, _ := io.Read(path)
+		return content
+	}
+
+	check.Error(t, save("broken", string(key)))
+	check.Error(t, save(string(crt), "broken"))
+	check.Equal(t, read(certPath), "old cert")
+	check.Equal(t, read(keyPath), "old key")
+
+	must.NoError(t, save(string(crt), string(key)))
+	check.Equal(t, read(certPath), string(crt))
+	check.Equal(t, read(keyPath), string(key))
+	stored := new(biz.Cert)
+	must.NoError(t, repo.db.First(stored).Error)
+	check.DeepEqual(t, stored.Domains, []string{"demo.test"})
 }
 
 type apacheSetting struct{ nginxSetting }
