@@ -387,30 +387,48 @@ const handleStart = () => {
   return startMigration()
 }
 
-const connectProgress = async () => {
+const scheduleReconnect = () => {
+  if (running.value) reconnectTimer = setTimeout(() => connectProgress(true), 3000)
+}
+
+// retry 表示断线重连，重连失败不再逐次提示，只继续排下一次
+const connectProgress = async (retry = false) => {
   try {
-    progressWs = await ws.migrationProgress()
+    const conn = await ws.migrationProgress()
+    // 等待连接期间迁移已结束或页面已卸载，这条连接不再需要
+    if (!running.value) {
+      conn.close()
+      return
+    }
+    progressWs = conn
+    // 服务端每条新连接都从头推送日志，首条消息整体替换，避免重连或恢复页面后重复追加
+    let first = true
     progressWs.onmessage = (event: MessageEvent) => {
       const data = JSON.parse(event.data)
       results.value = data.results || []
       startedAt.value = data.started_at
       endedAt.value = data.ended_at
-      if (data.new_logs?.length) {
+      if (first) {
+        logs.value = data.new_logs || []
+        first = false
+      } else if (data.new_logs?.length) {
         logs.value.push(...data.new_logs)
-        if (logs.value.length > 1500) logs.value = logs.value.slice(-1500)
       }
-      if (data.step === 'done') {
+      if (logs.value.length > 1500) logs.value = logs.value.slice(-1500)
+      // 面板重启或任务已被重置时不再是 running，与进入页面时的恢复逻辑一致
+      if (data.step !== 'running') {
         running.value = false
-        step.value = 3
+        step.value = data.step === 'done' ? 3 : 0
         closeProgress()
       }
     }
     progressWs.onclose = () => {
       progressWs = null
-      if (running.value) reconnectTimer = setTimeout(connectProgress, 3000)
+      scheduleReconnect()
     }
   } catch {
-    window.$message.error($gettext('Failed to subscribe to migration progress.'))
+    if (!retry) window.$message.error($gettext('Failed to subscribe to migration progress.'))
+    scheduleReconnect()
   }
 }
 
@@ -491,6 +509,8 @@ watch(
 )
 
 onUnmounted(() => {
+  // 先置为未运行，正在建立的连接和断线重连才会就此停下
+  running.value = false
   closeProgress()
   if (clock) clearInterval(clock)
 })
