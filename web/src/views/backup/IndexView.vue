@@ -6,44 +6,27 @@ defineOptions({
 import { useGettext } from 'vue3-gettext'
 
 import app from '@/api/panel/app'
-import home from '@/api/panel/home'
 import ListView from '@/views/backup/ListView.vue'
 import StorageView from '@/views/backup/StorageView.vue'
 
 const { $gettext } = useGettext()
 const currentTab = ref('website')
 
-const { data: installedEnvironment } = useRequest(home.installedEnvironment, {
-  initialData: {
-    db: [
-      {
-        label: '',
-        value: '',
-      },
-    ],
-  },
-})
-
-const mySQLInstalled = computed(() => {
-  return installedEnvironment.value.db.find((item: any) => item.value === 'mysql')
-})
-
-const postgreSQLInstalled = computed(() => {
-  return installedEnvironment.value.db.find((item: any) => item.value === 'postgresql')
-})
-
-const clickHouseInstalled = computed(() => {
-  return installedEnvironment.value.db.find((item: any) => item.value === 'clickhouse')
-})
-
-const redisInstalled = ref(false)
-const valkeyInstalled = ref(false)
-useRequest(app.isInstalled('redis')).onSuccess(({ data }) => {
-  redisInstalled.value = !!data
-})
-useRequest(app.isInstalled('valkey')).onSuccess(({ data }) => {
-  valkeyInstalled.value = !!data
-})
+// 数据库类备份按对应应用是否安装显示，任一 slug 已安装即可，MySQL 兼容 MariaDB 和 Percona
+const databaseTypes = [
+  { name: 'mysql', label: 'MySQL', slugs: 'mysql,mariadb,percona' },
+  { name: 'postgresql', label: 'PostgreSQL', slugs: 'postgresql' },
+  { name: 'clickhouse', label: 'ClickHouse', slugs: 'clickhouse' },
+  { name: 'redis', label: 'Redis', slugs: 'redis' },
+  { name: 'valkey', label: 'Valkey', slugs: 'valkey' },
+]
+const installed = reactive(new Set<string>())
+for (const { name, slugs } of databaseTypes) {
+  useRequest(app.isInstalled(slugs)).onSuccess(({ data }) => {
+    if (data) installed.add(name)
+  })
+}
+const installedTypes = computed(() => databaseTypes.filter(({ name }) => installed.has(name)))
 </script>
 
 <template>
@@ -51,11 +34,12 @@ useRequest(app.isInstalled('valkey')).onSuccess(({ data }) => {
     <template #tabs>
       <n-tabs v-model:value="currentTab" animated>
         <n-tab name="website" :tab="$gettext('Website')" />
-        <n-tab v-if="mySQLInstalled" name="mysql" tab="MySQL" />
-        <n-tab v-if="postgreSQLInstalled" name="postgresql" tab="PostgreSQL" />
-        <n-tab v-if="clickHouseInstalled" name="clickhouse" tab="ClickHouse" />
-        <n-tab v-if="redisInstalled" name="redis" tab="Redis" />
-        <n-tab v-if="valkeyInstalled" name="valkey" tab="Valkey" />
+        <n-tab
+          v-for="item in installedTypes"
+          :key="item.name"
+          :name="item.name"
+          :tab="item.label"
+        />
         <n-tab name="storage" :tab="$gettext('Storage')" />
       </n-tabs>
     </template>

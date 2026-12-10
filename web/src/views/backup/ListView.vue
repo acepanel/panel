@@ -210,20 +210,22 @@ const bulkDelete = async () => {
   window.$message.success($gettext('Deleted successfully'))
 }
 
+// 连续切换类型时只认最后一次请求，先发后到的结果不能覆盖列表或提前结束加载态
+let databasesSeq = 0
 const loadDatabases = (dbType: string) => {
+  const current = ++databasesSeq
   databases.value = []
   databasesLoading.value = true
   useRequest(database.list(1, 10000, dbType))
     .onSuccess(({ data }: { data: any }) => {
-      for (const item of data.items) {
-        databases.value.push({
-          label: `${item.name} (${item.server_name || 'local'})`,
-          value: item.name,
-        })
-      }
+      if (current !== databasesSeq) return
+      databases.value = data.items.map((item: any) => ({
+        label: `${item.name} (${item.server_name || 'local'})`,
+        value: item.name,
+      }))
     })
     .onComplete(() => {
-      databasesLoading.value = false
+      if (current === databasesSeq) databasesLoading.value = false
     })
 }
 
@@ -253,12 +255,7 @@ onMounted(() => {
   useRequest(app.isInstalled(WEBSERVER_SLUGS)).onSuccess(({ data }) => {
     if (data) {
       useRequest(website.list('all', 1, 10000)).onSuccess(({ data }: { data: any }) => {
-        for (const item of data.items) {
-          websites.value.push({
-            label: item.name,
-            value: item.name,
-          })
-        }
+        websites.value = data.items.map((item: any) => ({ label: item.name, value: item.name }))
         if (type.value === 'website') {
           createModel.value.target = websites.value[0]?.value
           restoreModel.value.target = websites.value[0]?.value
@@ -267,12 +264,7 @@ onMounted(() => {
     }
   })
   useRequest(storage.list(1, 10000)).onSuccess(({ data }: { data: any }) => {
-    for (const item of data.items) {
-      storages.value.push({
-        label: item.name,
-        value: item.id,
-      })
-    }
+    storages.value = data.items.map((item: any) => ({ label: item.name, value: item.id }))
     createModel.value.storage = storages.value[0]?.value || 0
   })
 })
