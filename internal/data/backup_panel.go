@@ -430,7 +430,7 @@ func (r *backupRepo) finishUpdate(ctx context.Context, version string) error {
 	_, _ = shell.Execf(ctx, "systemctl daemon-reload")
 
 	// 执行后置脚本
-	_, _ = shell.Execf(ctx, "curl -sSLm 10 --fail --retry 3 https://%s/auto_update.sh | bash", r.conf.App.DownloadEndpoint)
+	_, _ = shell.Exec(ctx, shell.RemoteScript("https://"+r.conf.App.DownloadEndpoint+"/auto_update.sh"))
 
 	// 后置脚本之后再写版本号
 	if err := r.setting.Set(biz.SettingKeyVersion, version); err != nil {

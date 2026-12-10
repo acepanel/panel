@@ -888,7 +888,7 @@ func (s *App) queueExtension(w http.ResponseWriter, r *http.Request, action stri
 	task.Key = "postgresql:extension:" + req.Slug
 	task.Name = name
 	task.Status = biz.TaskStatusWaiting
-	task.Shell = fmt.Sprintf(`curl -sSLm 10 --retry 3 'https://%s/postgresql/extensions/%s.sh' | bash -s -- '%s'`, s.conf.App.DownloadEndpoint, url.PathEscape(req.Slug), action)
+	task.Shell = shell.RemoteScript(fmt.Sprintf("https://%s/postgresql/extensions/%s.sh", s.conf.App.DownloadEndpoint, url.PathEscape(req.Slug)), action)
 	if err = s.taskRepo.Push(task); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return

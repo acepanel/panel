@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -23,6 +22,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 	"github.com/acepanel/panel/v3/pkg/config"
 	"github.com/acepanel/panel/v3/pkg/io"
+	"github.com/acepanel/panel/v3/pkg/shell"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
@@ -305,7 +305,7 @@ func (s *App) queueExporter(w http.ResponseWriter, r *http.Request, action strin
 	task.Key = "prometheus:exporter:" + req.Slug
 	task.Name = name
 	task.Status = biz.TaskStatusWaiting
-	task.Shell = fmt.Sprintf(`curl -sSLm 10 --retry 3 'https://%s/prometheus/exporters/exporter.sh' | bash -s -- '%s' '%s'`, s.conf.App.DownloadEndpoint, action, url.PathEscape(req.Slug))
+	task.Shell = shell.RemoteScript("https://"+s.conf.App.DownloadEndpoint+"/prometheus/exporters/exporter.sh", action, req.Slug)
 	if err = s.taskRepo.Push(task); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return

@@ -157,7 +157,7 @@ func (r *appRepo) ResolveScript(item *api.App, matchChannel, action, execVersion
 		return "", errors.New(r.t.Get("app %s not support current panel version", item.Name))
 	}
 
-	return fmt.Sprintf(`curl -sSLm 10 --retry 3 "%s" | bash -s -- "%s" "%s"`, shellUrl, shellChannel, shellVersion), nil
+	return shell.RemoteScript(shellUrl, shellChannel, shellVersion), nil
 }
 
 // ExecScript 执行脚本

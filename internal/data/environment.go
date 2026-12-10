@@ -88,8 +88,7 @@ func (r *environmentRepo) binPath(typ, slug string) string {
 }
 
 func (r *environmentRepo) ScriptCommand(typ, action, slug, version string) string {
-	shellUrl := fmt.Sprintf("https://%s/%s/%s.sh", r.conf.App.DownloadEndpoint, typ, action)
-	return fmt.Sprintf(`curl -sSLm 10 --retry 3 "%s" | bash -s -- "%s" "%s"`, shellUrl, slug, version)
+	return shell.RemoteScript(fmt.Sprintf("https://%s/%s/%s.sh", r.conf.App.DownloadEndpoint, typ, action), slug, version)
 }
 
 func (r *environmentRepo) ExecScript(ctx context.Context, cmd string) error {

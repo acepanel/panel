@@ -3,6 +3,9 @@ package shell
 import (
 	"context"
 	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -31,6 +34,43 @@ func TestExecErrorCarriesStderr(t *testing.T) {
 	must.Error(t, err)
 	check.True(t, strings.Contains(err.Error(), "boom"), check.Msgf("错误应带 stderr: %v", err))
 	check.True(t, strings.Contains(err.Error(), "exit status 3"), check.Msgf("错误应带退出码: %v", err))
+}
+
+func TestRemoteScript(t *testing.T) {
+	if _, err := exec.LookPath("curl"); err != nil {
+		t.Skip("缺少 curl")
+	}
+	// 本地测试服务器不能走开发机上设置的代理
+	t.Setenv("no_proxy", "*")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/args.sh":
+			_, _ = io.WriteString(w, `printf '%s|' "$@"`)
+		case "/fail.sh":
+			_, _ = io.WriteString(w, "echo ran; exit 9")
+		default:
+			http.Error(w, "echo not-a-script", http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	out, err := Exec(t.Context(), RemoteScript(srv.URL+"/args.sh", "install", "it's", "$HOME", ""))
+	must.NoError(t, err)
+	check.Equal(t, out, "install|it's|$HOME||")
+
+	out, err = Exec(t.Context(), RemoteScript(srv.URL+"/fail.sh"))
+	check.Equal(t, out, "ran")
+	check.True(t, err != nil && strings.Contains(err.Error(), "exit status 9"), check.Msgf("应透传脚本的退出码: %v", err))
+
+	// 错误页正文不能被当成脚本执行
+	out, err = Exec(t.Context(), RemoteScript(srv.URL+"/missing.sh"))
+	check.Equal(t, out, "")
+	check.True(t, err != nil && strings.Contains(err.Error(), "exit status 22"), check.Msgf("HTTP 错误应以 curl 的退出码失败: %v", err))
+
+	closed := httptest.NewServer(http.NotFoundHandler())
+	closed.Close()
+	_, err = Exec(t.Context(), RemoteScript(closed.URL+"/args.sh"))
+	check.Error(t, err, check.Msgf("下载失败不应记为成功"))
 }
 
 func TestExecCancelKillsProcessGroup(t *testing.T) {

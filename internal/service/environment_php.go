@@ -597,13 +597,11 @@ func (s *EnvironmentPHPService) Composer(w http.ResponseWriter, r *http.Request)
 
 // InstallComposer 安装/更新 Composer（异步任务）
 func (s *EnvironmentPHPService) InstallComposer(w http.ResponseWriter, r *http.Request) {
-	cmd := fmt.Sprintf(`curl -sSLm 10 --retry 3 'https://%s/php/composer.sh' | bash -s -- 'install'`, s.conf.App.DownloadEndpoint)
-
 	task := new(biz.Task)
 	task.Key = "php:composer"
 	task.Name = s.t.Get("Install Composer")
 	task.Status = biz.TaskStatusWaiting
-	task.Shell = cmd
+	task.Shell = shell.RemoteScript("https://"+s.conf.App.DownloadEndpoint+"/php/composer.sh", "install")
 	if err := s.taskRepo.Push(task); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -946,9 +944,10 @@ func (s *EnvironmentPHPService) pushModuleTask(
 ) bool {
 	// 由 official.sh 统一处理的官方模块
 	officialModules := []string{"fileinfo", "exif", "imap", "pgsql", "pdo_pgsql", "zip", "bz2", "readline", "snmp", "ldap", "enchant", "pspell", "calendar", "gmp", "sysvmsg", "sysvsem", "sysvshm", "xsl", "intl", "gettext"}
-	cmd := fmt.Sprintf(`curl -sSLm 10 --retry 3 'https://%s/php/modules/%s.sh' | bash -s -- '%s' '%d'`, s.conf.App.DownloadEndpoint, url.PathEscape(req.Slug), action, req.Version)
+	version := cast.ToString(req.Version)
+	cmd := shell.RemoteScript(fmt.Sprintf("https://%s/php/modules/%s.sh", s.conf.App.DownloadEndpoint, url.PathEscape(req.Slug)), action, version)
 	if slices.Contains(officialModules, req.Slug) {
-		cmd = fmt.Sprintf(`curl -sSLm 10 --retry 3 'https://%s/php/modules/official.sh' | bash -s -- '%s' '%d' '%s'`, s.conf.App.DownloadEndpoint, action, req.Version, req.Slug)
+		cmd = shell.RemoteScript(fmt.Sprintf("https://%s/php/modules/official.sh", s.conf.App.DownloadEndpoint), action, version, req.Slug)
 	}
 
 	task := new(biz.Task)

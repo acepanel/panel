@@ -38,6 +38,19 @@ func Execf(ctx context.Context, format string, args ...any) (string, error) {
 	return Exec(ctx, buildShell(format, args...))
 }
 
+// RemoteScript 拼出下载远程脚本并交给 bash 执行的命令，args 依次作为脚本的位置参数
+func RemoteScript(url string, args ...string) string {
+	// 不用 curl | bash：管道取 bash 的退出码，下载失败时 bash 读到空脚本照样成功
+	var cmd strings.Builder
+	cmd.WriteString("script=$(curl -sSLm 10 --fail --retry 3 " + Quote(url) + ") && bash -s --")
+	for _, arg := range args {
+		cmd.WriteString(" " + Quote(arg))
+	}
+	cmd.WriteString(` <<<"$script"`)
+
+	return cmd.String()
+}
+
 func ExecfWithEnv(ctx context.Context, env []string, format string, args ...any) (string, error) {
 	shell := buildShell(format, args...)
 	cmd := newCmd(ctx, shell)
