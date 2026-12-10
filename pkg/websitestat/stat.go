@@ -15,6 +15,32 @@ type LogEntry struct {
 	RequestTime float64 // 请求耗时（秒）
 }
 
+// counters 单条日志计入的计数，UV、IP 由聚合器去重后另算
+func (e *LogEntry) counters(isSpider bool) Counters {
+	c := Counters{Requests: 1, Bandwidth: e.Bytes, BandwidthIn: e.ReqLength}
+	if isPageView(e) {
+		c.PV = 1
+	}
+	if isSpider {
+		c.Spiders = 1
+	}
+	if e.RequestTime > 0 {
+		c.RequestTimeSum = uint64(e.RequestTime * 1000)
+		c.RequestTimeCount = 1
+	}
+	switch {
+	case e.Status >= 200 && e.Status < 300:
+		c.Status2xx = 1
+	case e.Status >= 300 && e.Status < 400:
+		c.Status3xx = 1
+	case e.Status >= 400 && e.Status < 500:
+		c.Status4xx, c.Errors = 1, 1
+	case e.Status >= 500 && e.Status < 600:
+		c.Status5xx, c.Errors = 1, 1
+	}
+	return c
+}
+
 // Counters 一组流量计数
 type Counters struct {
 	PV               uint64 `json:"pv"`
@@ -49,6 +75,24 @@ func (c *Counters) Add(o Counters) {
 	c.Status3xx += o.Status3xx
 	c.Status4xx += o.Status4xx
 	c.Status5xx += o.Status5xx
+}
+
+// sub 逐项减去 o，不够减时归零
+func (c *Counters) sub(o Counters) {
+	c.PV = saturatingSub(c.PV, o.PV)
+	c.UV = saturatingSub(c.UV, o.UV)
+	c.IP = saturatingSub(c.IP, o.IP)
+	c.Bandwidth = saturatingSub(c.Bandwidth, o.Bandwidth)
+	c.BandwidthIn = saturatingSub(c.BandwidthIn, o.BandwidthIn)
+	c.Requests = saturatingSub(c.Requests, o.Requests)
+	c.Errors = saturatingSub(c.Errors, o.Errors)
+	c.Spiders = saturatingSub(c.Spiders, o.Spiders)
+	c.RequestTimeSum = saturatingSub(c.RequestTimeSum, o.RequestTimeSum)
+	c.RequestTimeCount = saturatingSub(c.RequestTimeCount, o.RequestTimeCount)
+	c.Status2xx = saturatingSub(c.Status2xx, o.Status2xx)
+	c.Status3xx = saturatingSub(c.Status3xx, o.Status3xx)
+	c.Status4xx = saturatingSub(c.Status4xx, o.Status4xx)
+	c.Status5xx = saturatingSub(c.Status5xx, o.Status5xx)
 }
 
 // HourSnapshot 小时粒度快照

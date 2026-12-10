@@ -8,6 +8,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/samber/lo"
 )
 
 // Aggregator 内存聚合器，将日志条目聚合为站点统计快照
@@ -31,49 +33,24 @@ type Aggregator struct {
 }
 
 type siteDay struct {
-	pv, requests, errors, spiders, bandwidth      uint64
-	bandwidthIn, requestTimeSum, requestTimeCount uint64
-	status2xx, status3xx, status4xx, status5xx    uint64
-	ips                                           map[uint64]struct{}
-	uvs                                           map[uint64]struct{}
-	hours                                         [24]*hourBucket
-
-	// drain 后记录 set 大小，用于计算增量
-	lastUVCount, lastIPCount uint64
+	total *bucket
+	hours [24]*bucket
 
 	// 详细统计（增量计数器，DrainDetailStats 后清空）
 	spiderCounts map[string]uint64       // spider_name → requests
-	clientCounts map[string]*clientCount // "browser|os" → count
-	ipCounts     map[string]*ipCount     // ip → count
-	uriCounts    map[string]*uriCount    // uri → count
+	clientCounts map[string]*ClientCount // "browser|os" → count
+	ipCounts     map[string]*IPCount     // ip → count
+	uriCounts    map[string]*URICount    // uri → count
 }
 
-type hourBucket struct {
-	pv, requests, errors, spiders, bandwidth      uint64
-	bandwidthIn, requestTimeSum, requestTimeCount uint64
-	status2xx, status3xx, status4xx, status5xx    uint64
-	ips                                           map[uint64]struct{}
-	uvs                                           map[uint64]struct{}
+// bucket 全天或某一小时尚未落库的计数，Counters 的 UV、IP 恒为 0，快照时由去重集合算出
+type bucket struct {
+	Counters
+	ips map[uint64]struct{}
+	uvs map[uint64]struct{}
 
-	// drain 后记录 set 大小，用于计算增量
+	// commit 后记录 set 大小，用于计算增量
 	lastUVCount, lastIPCount uint64
-}
-
-type clientCount struct {
-	requests uint64
-}
-
-type ipCount struct {
-	requests  uint64
-	bandwidth uint64
-}
-
-type uriCount struct {
-	requests         uint64
-	bandwidth        uint64
-	errors           uint64
-	requestTimeSum   uint64
-	requestTimeCount uint64
 }
 
 type rtSlot struct {
@@ -98,12 +75,18 @@ func NewAggregator() *Aggregator {
 
 func newSiteDay() *siteDay {
 	return &siteDay{
-		ips:          make(map[uint64]struct{}),
-		uvs:          make(map[uint64]struct{}),
+		total:        newBucket(),
 		spiderCounts: make(map[string]uint64),
-		clientCounts: make(map[string]*clientCount),
-		ipCounts:     make(map[string]*ipCount),
-		uriCounts:    make(map[string]*uriCount),
+		clientCounts: make(map[string]*ClientCount),
+		ipCounts:     make(map[string]*IPCount),
+		uriCounts:    make(map[string]*URICount),
+	}
+}
+
+func newBucket() *bucket {
+	return &bucket{
+		ips: make(map[uint64]struct{}),
+		uvs: make(map[uint64]struct{}),
 	}
 }
 
@@ -118,8 +101,7 @@ func (a *Aggregator) Record(entry *LogEntry) {
 	// 去重集合只存 64 位哈希，存原文时大流量站点一天要多占几十 MB
 	uvKey := maphash.Comparable(a.seed, [2]string{entry.IP, entry.UA})
 	ipKey := maphash.String(a.seed, entry.IP)
-	isErr := entry.Status >= 400 && entry.Status < 600
-	isPV := isPageView(entry)
+	delta := entry.counters(spiderName != "")
 	isStatic := isStaticResource(entry.URI)
 	clientKey := browser + "|" + os
 
@@ -140,143 +122,61 @@ func (a *Aggregator) Record(entry *LogEntry) {
 	// 确保小时桶已初始化
 	hb := sd.hours[hour]
 	if hb == nil {
-		hb = &hourBucket{
-			ips: make(map[uint64]struct{}),
-			uvs: make(map[uint64]struct{}),
-		}
+		hb = newBucket()
 		sd.hours[hour] = hb
 	}
 
-	// 更新每日总计
-	sd.requests++
-	sd.bandwidth += entry.Bytes
-	sd.bandwidthIn += entry.ReqLength
+	sd.total.record(delta, uvKey, ipKey, a.UVMaxKeys, a.IPMaxKeys)
+	hb.record(delta, uvKey, ipKey, a.UVMaxKeys, a.IPMaxKeys)
 
-	// 更新小时桶
-	hb.requests++
-	hb.bandwidth += entry.Bytes
-	hb.bandwidthIn += entry.ReqLength
-
-	// 请求耗时聚合
-	if entry.RequestTime > 0 {
-		ms := uint64(entry.RequestTime * 1000)
-		sd.requestTimeSum += ms
-		sd.requestTimeCount++
-		hb.requestTimeSum += ms
-		hb.requestTimeCount++
-	}
-
-	// 状态码分组
-	switch {
-	case entry.Status >= 200 && entry.Status < 300:
-		sd.status2xx++
-		hb.status2xx++
-	case entry.Status >= 300 && entry.Status < 400:
-		sd.status3xx++
-		hb.status3xx++
-	case entry.Status >= 400 && entry.Status < 500:
-		sd.status4xx++
-		hb.status4xx++
-	case entry.Status >= 500 && entry.Status < 600:
-		sd.status5xx++
-		hb.status5xx++
-	}
-
-	// UV: IP+UA 去重（每日 + 每小时），超限后不再插入
-	if len(sd.uvs) < a.UVMaxKeys {
-		sd.uvs[uvKey] = struct{}{}
-	}
-	if len(hb.uvs) < a.UVMaxKeys {
-		hb.uvs[uvKey] = struct{}{}
-	}
-
-	// IP 去重（每日 + 每小时），超限后不再插入
-	if len(sd.ips) < a.IPMaxKeys {
-		sd.ips[ipKey] = struct{}{}
-	}
-	if len(hb.ips) < a.IPMaxKeys {
-		hb.ips[ipKey] = struct{}{}
-	}
-
-	// PV 判定
-	if isPV {
-		sd.pv++
-		hb.pv++
-	}
-
-	// 蜘蛛检测
-	if spiderName != "" {
-		sd.spiders++
-		hb.spiders++
-		// 蜘蛛详细统计
-		if !isStatic {
+	// 详细统计只算非静态资源，客户端（浏览器/OS）只算非蜘蛛请求
+	if !isStatic {
+		if spiderName != "" {
 			sd.spiderCounts[spiderName]++
-		}
-	} else if !isStatic {
-		// 非蜘蛛请求才统计客户端（浏览器/OS）
-		if cc, exists := sd.clientCounts[clientKey]; exists {
-			cc.requests++
+		} else if cc, exists := sd.clientCounts[clientKey]; exists {
+			cc.Requests++
 		} else if len(sd.clientCounts) < a.DetailMaxKeys {
-			sd.clientCounts[clientKey] = &clientCount{requests: 1}
+			sd.clientCounts[clientKey] = &ClientCount{Requests: 1}
 		}
-	}
 
-	// IP 详细统计
-	if !isStatic {
 		if ic, exists := sd.ipCounts[entry.IP]; exists {
-			ic.requests++
-			ic.bandwidth += entry.Bytes
+			ic.Requests++
+			ic.Bandwidth += entry.Bytes
 		} else if len(sd.ipCounts) < a.DetailMaxKeys {
-			sd.ipCounts[entry.IP] = &ipCount{requests: 1, bandwidth: entry.Bytes}
+			sd.ipCounts[entry.IP] = &IPCount{Requests: 1, Bandwidth: entry.Bytes}
 		}
-	}
 
-	// URI 详细统计
-	if !isStatic {
 		if uc, exists := sd.uriCounts[entry.URI]; exists {
-			uc.requests++
-			uc.bandwidth += entry.Bytes
-			if isErr {
-				uc.errors++
-			}
-			if entry.RequestTime > 0 {
-				ms := uint64(entry.RequestTime * 1000)
-				uc.requestTimeSum += ms
-				uc.requestTimeCount++
-			}
+			uc.Requests++
+			uc.Bandwidth += entry.Bytes
+			uc.Errors += delta.Errors
+			uc.RequestTimeSum += delta.RequestTimeSum
+			uc.RequestTimeCount += delta.RequestTimeCount
 		} else if len(sd.uriCounts) < a.DetailMaxKeys {
-			uc := &uriCount{requests: 1, bandwidth: entry.Bytes}
-			if isErr {
-				uc.errors = 1
+			sd.uriCounts[entry.URI] = &URICount{
+				Requests:         1,
+				Bandwidth:        entry.Bytes,
+				Errors:           delta.Errors,
+				RequestTimeSum:   delta.RequestTimeSum,
+				RequestTimeCount: delta.RequestTimeCount,
 			}
-			if entry.RequestTime > 0 {
-				ms := uint64(entry.RequestTime * 1000)
-				uc.requestTimeSum = ms
-				uc.requestTimeCount = 1
-			}
-			sd.uriCounts[entry.URI] = uc
 		}
 	}
 
-	// 错误计数
-	if isErr {
-		sd.errors++
-		hb.errors++
-		// 错误日志详细记录
-		if !isStatic && len(a.errBuf) < a.ErrBufMaxSize {
-			errEntry := &ErrorEntry{
-				Site:   entry.Site,
-				URI:    entry.URI,
-				Method: entry.Method,
-				IP:     entry.IP,
-				UA:     entry.UA,
-				Status: entry.Status,
-			}
-			if a.BodyEnabled {
-				errEntry.Body = entry.Body
-			}
-			a.errBuf = append(a.errBuf, errEntry)
+	// 错误日志详细记录
+	if delta.Errors > 0 && !isStatic && len(a.errBuf) < a.ErrBufMaxSize {
+		errEntry := &ErrorEntry{
+			Site:   entry.Site,
+			URI:    entry.URI,
+			Method: entry.Method,
+			IP:     entry.IP,
+			UA:     entry.UA,
+			Status: entry.Status,
 		}
+		if a.BodyEnabled {
+			errEntry.Body = entry.Body
+		}
+		a.errBuf = append(a.errBuf, errEntry)
 	}
 
 	a.mu.Unlock()
@@ -329,49 +229,8 @@ func (a *Aggregator) DrainSnapshot() (snapshotsByDate map[string]map[string]*Sit
 				continue
 			}
 			for name, snap := range snapshots {
-				sd, ok := sites[name]
-				if !ok {
-					continue
-				}
-
-				// 减去已快照的增量，保留快照后新到的数据
-				sd.pv = saturatingSub(sd.pv, snap.PV)
-				sd.requests = saturatingSub(sd.requests, snap.Requests)
-				sd.errors = saturatingSub(sd.errors, snap.Errors)
-				sd.spiders = saturatingSub(sd.spiders, snap.Spiders)
-				sd.bandwidth = saturatingSub(sd.bandwidth, snap.Bandwidth)
-				sd.bandwidthIn = saturatingSub(sd.bandwidthIn, snap.BandwidthIn)
-				sd.requestTimeSum = saturatingSub(sd.requestTimeSum, snap.RequestTimeSum)
-				sd.requestTimeCount = saturatingSub(sd.requestTimeCount, snap.RequestTimeCount)
-				sd.status2xx = saturatingSub(sd.status2xx, snap.Status2xx)
-				sd.status3xx = saturatingSub(sd.status3xx, snap.Status3xx)
-				sd.status4xx = saturatingSub(sd.status4xx, snap.Status4xx)
-				sd.status5xx = saturatingSub(sd.status5xx, snap.Status5xx)
-				sd.lastUVCount = cappedAdd(sd.lastUVCount, snap.UV, uint64(len(sd.uvs)))
-				sd.lastIPCount = cappedAdd(sd.lastIPCount, snap.IP, uint64(len(sd.ips)))
-
-				for h, hs := range snap.Hours {
-					if hs == nil {
-						continue
-					}
-					hb := sd.hours[h]
-					if hb == nil {
-						continue
-					}
-					hb.pv = saturatingSub(hb.pv, hs.PV)
-					hb.requests = saturatingSub(hb.requests, hs.Requests)
-					hb.errors = saturatingSub(hb.errors, hs.Errors)
-					hb.spiders = saturatingSub(hb.spiders, hs.Spiders)
-					hb.bandwidth = saturatingSub(hb.bandwidth, hs.Bandwidth)
-					hb.bandwidthIn = saturatingSub(hb.bandwidthIn, hs.BandwidthIn)
-					hb.requestTimeSum = saturatingSub(hb.requestTimeSum, hs.RequestTimeSum)
-					hb.requestTimeCount = saturatingSub(hb.requestTimeCount, hs.RequestTimeCount)
-					hb.status2xx = saturatingSub(hb.status2xx, hs.Status2xx)
-					hb.status3xx = saturatingSub(hb.status3xx, hs.Status3xx)
-					hb.status4xx = saturatingSub(hb.status4xx, hs.Status4xx)
-					hb.status5xx = saturatingSub(hb.status5xx, hs.Status5xx)
-					hb.lastUVCount = cappedAdd(hb.lastUVCount, hs.UV, uint64(len(hb.uvs)))
-					hb.lastIPCount = cappedAdd(hb.lastIPCount, hs.IP, uint64(len(hb.ips)))
+				if sd, ok := sites[name]; ok {
+					sd.commit(snap)
 				}
 			}
 		}
@@ -392,28 +251,13 @@ func (a *Aggregator) DrainDetailStats() (detailsByDate map[string]map[string]*Si
 	for date, sites := range a.days {
 		details := make(map[string]*SiteDetailSnapshot, len(sites))
 		for name, sd := range sites {
-			// 复制 Spiders map，避免共享引用被后续写入污染
-			spiders := make(map[string]uint64, len(sd.spiderCounts))
-			maps.Copy(spiders, sd.spiderCounts)
-
-			snap := &SiteDetailSnapshot{
-				Spiders: spiders,
-				Clients: make(map[string]*ClientCount, len(sd.clientCounts)),
-				IPs:     make(map[string]*IPCount, len(sd.ipCounts)),
-				URIs:    make(map[string]*URICount, len(sd.uriCounts)),
+			// 连计数一起复制，避免共享引用被后续写入污染
+			details[name] = &SiteDetailSnapshot{
+				Spiders: maps.Clone(sd.spiderCounts),
+				Clients: lo.MapValues(sd.clientCounts, func(c *ClientCount, _ string) *ClientCount { return new(*c) }),
+				IPs:     lo.MapValues(sd.ipCounts, func(c *IPCount, _ string) *IPCount { return new(*c) }),
+				URIs:    lo.MapValues(sd.uriCounts, func(c *URICount, _ string) *URICount { return new(*c) }),
 			}
-
-			for k, v := range sd.clientCounts {
-				snap.Clients[k] = &ClientCount{Requests: v.requests}
-			}
-			for k, v := range sd.ipCounts {
-				snap.IPs[k] = &IPCount{Requests: v.requests, Bandwidth: v.bandwidth}
-			}
-			for k, v := range sd.uriCounts {
-				snap.URIs[k] = &URICount{Requests: v.requests, Bandwidth: v.bandwidth, Errors: v.errors, RequestTimeSum: v.requestTimeSum, RequestTimeCount: v.requestTimeCount}
-			}
-
-			details[name] = snap
 		}
 		detailsByDate[date] = details
 	}
@@ -440,30 +284,30 @@ func (a *Aggregator) DrainDetailStats() (detailsByDate map[string]map[string]*Si
 				}
 				for key, cc := range snap.Clients {
 					if cur, exists := sd.clientCounts[key]; exists {
-						if cur.requests <= cc.Requests {
+						if cur.Requests <= cc.Requests {
 							delete(sd.clientCounts, key)
 						} else {
-							cur.requests -= cc.Requests
+							cur.Requests -= cc.Requests
 						}
 					}
 				}
 				for ip, ic := range snap.IPs {
 					if cur, exists := sd.ipCounts[ip]; exists {
-						cur.requests = saturatingSub(cur.requests, ic.Requests)
-						cur.bandwidth = saturatingSub(cur.bandwidth, ic.Bandwidth)
-						if cur.requests == 0 && cur.bandwidth == 0 {
+						cur.Requests = saturatingSub(cur.Requests, ic.Requests)
+						cur.Bandwidth = saturatingSub(cur.Bandwidth, ic.Bandwidth)
+						if *cur == (IPCount{}) {
 							delete(sd.ipCounts, ip)
 						}
 					}
 				}
 				for uri, uc := range snap.URIs {
 					if cur, exists := sd.uriCounts[uri]; exists {
-						cur.requests = saturatingSub(cur.requests, uc.Requests)
-						cur.bandwidth = saturatingSub(cur.bandwidth, uc.Bandwidth)
-						cur.errors = saturatingSub(cur.errors, uc.Errors)
-						cur.requestTimeSum = saturatingSub(cur.requestTimeSum, uc.RequestTimeSum)
-						cur.requestTimeCount = saturatingSub(cur.requestTimeCount, uc.RequestTimeCount)
-						if cur.requests == 0 && cur.bandwidth == 0 && cur.errors == 0 && cur.requestTimeSum == 0 && cur.requestTimeCount == 0 {
+						cur.Requests = saturatingSub(cur.Requests, uc.Requests)
+						cur.Bandwidth = saturatingSub(cur.Bandwidth, uc.Bandwidth)
+						cur.Errors = saturatingSub(cur.Errors, uc.Errors)
+						cur.RequestTimeSum = saturatingSub(cur.RequestTimeSum, uc.RequestTimeSum)
+						cur.RequestTimeCount = saturatingSub(cur.RequestTimeCount, uc.RequestTimeCount)
+						if *cur == (URICount{}) {
 							delete(sd.uriCounts, uri)
 						}
 					}
@@ -616,69 +460,62 @@ func (a *Aggregator) addRealtime(sec int64, bytes, bytesIn uint64) {
 
 // snapshot 从 siteDay 生成增量快照
 func (sd *siteDay) snapshot() *SiteSnapshot {
-	snap := &SiteSnapshot{
-		PV:               sd.pv,
-		UV:               uint64(len(sd.uvs)) - sd.lastUVCount,
-		IP:               uint64(len(sd.ips)) - sd.lastIPCount,
-		Bandwidth:        sd.bandwidth,
-		BandwidthIn:      sd.bandwidthIn,
-		Requests:         sd.requests,
-		Errors:           sd.errors,
-		Spiders:          sd.spiders,
-		RequestTimeSum:   sd.requestTimeSum,
-		RequestTimeCount: sd.requestTimeCount,
-		Status2xx:        sd.status2xx,
-		Status3xx:        sd.status3xx,
-		Status4xx:        sd.status4xx,
-		Status5xx:        sd.status5xx,
-	}
-	for h := range 24 {
-		snap.Hours[h] = sd.hours[h].snapshot()
+	snap := &SiteSnapshot{Counters: sd.total.snapshot()}
+	for h, hb := range sd.hours {
+		if hb != nil {
+			snap.Hours[h] = &HourSnapshot{Counters: hb.snapshot()}
+		}
 	}
 	return snap
 }
 
+// commit 减去已落库的快照
+func (sd *siteDay) commit(snap *SiteSnapshot) {
+	sd.total.commit(snap.Counters)
+	for h, hs := range snap.Hours {
+		if hb := sd.hours[h]; hb != nil && hs != nil {
+			hb.commit(hs.Counters)
+		}
+	}
+}
+
 // hasPending 判断站点是否仍有未落库增量
 func (sd *siteDay) hasPending() bool {
-	if sd.pv > 0 || sd.requests > 0 || sd.errors > 0 || sd.spiders > 0 || sd.bandwidth > 0 ||
-		sd.bandwidthIn > 0 || sd.requestTimeSum > 0 || sd.requestTimeCount > 0 ||
-		sd.status2xx > 0 || sd.status3xx > 0 || sd.status4xx > 0 || sd.status5xx > 0 {
+	if sd.total.Counters != (Counters{}) {
 		return true
 	}
 	for _, hb := range sd.hours {
-		if hb == nil {
-			continue
-		}
-		if hb.pv > 0 || hb.requests > 0 || hb.errors > 0 || hb.spiders > 0 || hb.bandwidth > 0 ||
-			hb.bandwidthIn > 0 || hb.requestTimeSum > 0 || hb.requestTimeCount > 0 ||
-			hb.status2xx > 0 || hb.status3xx > 0 || hb.status4xx > 0 || hb.status5xx > 0 {
+		if hb != nil && hb.Counters != (Counters{}) {
 			return true
 		}
 	}
 	return len(sd.spiderCounts) > 0 || len(sd.clientCounts) > 0 || len(sd.ipCounts) > 0 || len(sd.uriCounts) > 0
 }
 
-// snapshot 从 hourBucket 生成增量快照
-func (hb *hourBucket) snapshot() *HourSnapshot {
-	if hb == nil {
-		return nil
+// record 累加一条日志的计数，UV、IP 去重集合超限后不再插入
+func (b *bucket) record(delta Counters, uvKey, ipKey uint64, uvMaxKeys, ipMaxKeys int) {
+	b.Add(delta)
+	if len(b.uvs) < uvMaxKeys {
+		b.uvs[uvKey] = struct{}{}
 	}
-	return &HourSnapshot{
-		PV:               hb.pv,
-		UV:               uint64(len(hb.uvs)) - hb.lastUVCount,
-		IP:               uint64(len(hb.ips)) - hb.lastIPCount,
-		Bandwidth:        hb.bandwidth,
-		BandwidthIn:      hb.bandwidthIn,
-		Requests:         hb.requests,
-		Errors:           hb.errors,
-		Spiders:          hb.spiders,
-		RequestTimeSum:   hb.requestTimeSum,
-		RequestTimeCount: hb.requestTimeCount,
-		Status2xx:        hb.status2xx,
-		Status3xx:        hb.status3xx,
-		Status4xx:        hb.status4xx,
-		Status5xx:        hb.status5xx,
+	if len(b.ips) < ipMaxKeys {
+		b.ips[ipKey] = struct{}{}
 	}
+}
+
+// snapshot 返回自上次 commit 以来的增量
+func (b *bucket) snapshot() Counters {
+	c := b.Counters
+	c.UV = uint64(len(b.uvs)) - b.lastUVCount
+	c.IP = uint64(len(b.ips)) - b.lastIPCount
+	return c
+}
+
+// commit 减去已快照的增量，保留快照后新到的数据
+func (b *bucket) commit(snap Counters) {
+	b.sub(snap)
+	b.lastUVCount = cappedAdd(b.lastUVCount, snap.UV, uint64(len(b.uvs)))
+	b.lastIPCount = cappedAdd(b.lastIPCount, snap.IP, uint64(len(b.ips)))
 }
 
 // saturatingSub 无符号减法（防止下溢）
