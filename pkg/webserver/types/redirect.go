@@ -1,7 +1,15 @@
 package types
 
+import "strings"
+
 // DefaultRedirectStatus 未指定状态码时的默认值
 const DefaultRedirectStatus = 308
+
+// Apache 与 OpenLiteSpeed 的重写规则里 % 与 $ 是反向引用的前缀，目标地址里的字面量（如 %20）要转义
+var (
+	rewriteTargetEscaper   = strings.NewReplacer(`%`, `\%`, `$`, `\$`)
+	rewriteTargetUnescaper = strings.NewReplacer(`\%`, `%`, `\$`, `$`)
+)
 
 type RedirectType string
 
@@ -24,4 +32,18 @@ func (r Redirect) Status() int {
 		return DefaultRedirectStatus
 	}
 	return r.StatusCode
+}
+
+// EscapeRewriteTarget 把目标地址写成重写规则替换串里的字面量
+func EscapeRewriteTarget(to string) string {
+	return rewriteTargetEscaper.Replace(to)
+}
+
+// CutRewriteTarget 从重写规则的替换串拆出目标地址与接在后面的 URI 后缀，后缀前面是转义符时它是目标自己的字面量
+func CutRewriteTarget(target, suffix string) (string, bool) {
+	to, keepURI := strings.CutSuffix(target, suffix)
+	if keepURI && strings.HasSuffix(to, `\`) {
+		to, keepURI = target, false
+	}
+	return rewriteTargetUnescaper.Replace(to), keepURI
 }

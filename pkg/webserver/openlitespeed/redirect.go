@@ -20,12 +20,6 @@ const (
 	keepURISuffix = "%{REQUEST_URI}"
 )
 
-// 重写规则的目标里 % 与 $ 是反向引用的前缀，目标地址里的字面量（如 %20）要转义
-var (
-	targetEscaper   = strings.NewReplacer(`%`, `\%`, `$`, `\$`)
-	targetUnescaper = strings.NewReplacer(`\%`, `%`, `\$`, `$`)
-)
-
 var (
 	hostCondPattern     = regexp.MustCompile(`^%\{HTTP_HOST\}\s+\^(.+)\$\s+\[NC\]$`)
 	redirectRulePattern = regexp.MustCompile(`^\^(.+)\$\s+(\S+)\s+\[R=(\d+),L(?:,QSD)?]$`)
@@ -95,11 +89,11 @@ func (v *baseVhost) loadRedirects(cfg *conf.Config) {
 				case m == nil:
 				case host != "":
 					code, _ := strconv.Atoi(m[3])
-					to, keepURI := cutKeepURI(m[2], "$1")
+					to, keepURI := types.CutRewriteTarget(m[2], "$1")
 					add(meta, types.Redirect{Type: types.RedirectTypeHost, From: host, To: to, KeepURI: keepURI, StatusCode: code})
 				case marked:
 					code, _ := strconv.Atoi(m[3])
-					to, keepURI := cutKeepURI(m[2], keepURISuffix)
+					to, keepURI := types.CutRewriteTarget(m[2], keepURISuffix)
 					add(meta, types.Redirect{Type: types.RedirectTypeURL, From: types.UnquoteMeta(m[1]), To: to, KeepURI: keepURI, StatusCode: code})
 				}
 				host, meta, marked = "", "", false
@@ -135,7 +129,7 @@ func (v *baseVhost) addRedirectRules(rw *conf.Directive) {
 				pattern, uri = "^"+regexp.QuoteMeta(r.From)+"$", keepURISuffix
 			}
 			// 与 nginx 一致：保留 URI 即接上原始路径，查询串由重写引擎自动带上；不保留时连查询串一起丢掉
-			to, flags := targetEscaper.Replace(r.To), fmt.Sprintf("[R=%d,L,QSD]", r.Status())
+			to, flags := types.EscapeRewriteTarget(r.To), fmt.Sprintf("[R=%d,L,QSD]", r.Status())
 			if r.KeepURI {
 				to, flags = to+uri, fmt.Sprintf("[R=%d,L]", r.Status())
 			}
@@ -147,13 +141,4 @@ func (v *baseVhost) addRedirectRules(rw *conf.Directive) {
 			rw.Add("RewriteRule", pattern+" "+to+" "+flags)
 		}
 	}
-}
-
-// cutKeepURI 拆出目标与接在后面的 URI 后缀，后缀前面是转义符时它是目标自己的字面量
-func cutKeepURI(target, suffix string) (string, bool) {
-	to, keepURI := strings.CutSuffix(target, suffix)
-	if keepURI && strings.HasSuffix(to, `\`) {
-		to, keepURI = target, false
-	}
-	return targetUnescaper.Replace(to), keepURI
 }

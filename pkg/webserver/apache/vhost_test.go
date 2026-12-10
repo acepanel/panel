@@ -459,12 +459,19 @@ func TestPHPVhostRedirectURL(t *testing.T) {
 	must.NoError(t, err)
 
 	// 只匹配这一个路径，不保留 URI 时连查询串一起丢掉
-	check.Contains(t, string(content), "RewriteEngine on\nRewriteRule ^/old-page$ /new-page [R=301,L,QSD]\n")
+	check.Contains(t, string(content), "RewriteEngine on\nRewriteRule ^/old-page$ /new-page [R=301,L,QSD,NE]\n")
 
-	// 保留 URI 即接上原始路径，查询串由 mod_rewrite 自动带上
+	// 保留 URI 即从请求行接上原始路径与查询串
 	redirects[0].KeepURI = true
 	check.NoError(t, vhost.SetRedirects(redirects))
-	check.Contains(t, readFile(t, filepath.Join(siteDir, "100-redirect.conf")), "RewriteRule ^/old-page$ /new-page%{REQUEST_URI} [R=301,L]\n")
+	check.Contains(t, readFile(t, filepath.Join(siteDir, "100-redirect.conf")), `RewriteEngine on
+RewriteCond %{THE_REQUEST} ^\S+\s(?:\w+://[^/?\s]*)?([^?\s]*)\??(\S*)
+RewriteRule ^/old-page$ /new-page%1?%2 [R=301,L,NE]
+`)
+	check.DeepEqual(t, vhost.Redirects(), redirects)
+
+	// 旧版保留 URI 时接的是 %{REQUEST_URI}
+	must.NoError(t, os.WriteFile(filepath.Join(siteDir, "100-redirect.conf"), []byte("RewriteEngine on\nRewriteRule ^/old-page$ /new-page%{REQUEST_URI} [R=301,L]\n"), 0600))
 	check.DeepEqual(t, vhost.Redirects(), redirects)
 
 	// 旧版用 mod_alias 写的也读得回来
@@ -491,10 +498,44 @@ func TestPHPVhostRedirectHost(t *testing.T) {
 	content, err := os.ReadFile(filepath.Join(siteDir, "100-redirect.conf"))
 	must.NoError(t, err)
 
-	check.Contains(t, string(content), "RewriteEngine")
-	check.Contains(t, string(content), "RewriteCond")
-	check.Contains(t, string(content), "old.example.com")
-	check.Contains(t, string(content), "R=308")
+	// 请求行条件排在主机名条件后面，%1、%2 才取得到它的捕获
+	check.Contains(t, string(content), `RewriteEngine on
+RewriteCond %{HTTP_HOST} ^old\.example\.com$ [NC]
+RewriteCond %{THE_REQUEST} ^\S+\s(?:\w+://[^/?\s]*)?([^?\s]*)\??(\S*)
+RewriteRule ^ https://new.example.com%1?%2 [R=308,L,NE]
+`)
+	check.DeepEqual(t, vhost.Redirects(), redirects)
+
+	// 旧版保留 URI 时接的是 $1
+	must.NoError(t, os.WriteFile(filepath.Join(siteDir, "100-redirect.conf"), []byte("RewriteEngine on\nRewriteCond %{HTTP_HOST} ^old\\.example\\.com$ [NC]\nRewriteRule ^(.*)$ https://new.example.com$1 [R=308,L]\n"), 0600))
+	check.DeepEqual(t, vhost.Redirects(), redirects)
+}
+
+// 目标里的 % 与 $ 是字面量，不能被 mod_rewrite 当成反向引用，也不能被再编码一遍
+func TestPHPVhostRedirectEscape(t *testing.T) {
+	vhost, configDir := setupPHPVhost(t)
+	redirects := []types.Redirect{
+		{Type: types.RedirectTypeURL, From: "/enc", To: "https://example.com/a%20b?x=1%262", StatusCode: 302},
+		{Type: types.RedirectTypeURL, From: "/keep", To: "https://example.com/%E4%B8%AD", KeepURI: true, StatusCode: 302},
+		{Type: types.RedirectTypeHost, From: "old.example.com", To: "https://example.com/x$1", StatusCode: 301},
+		{Type: types.RedirectType404, To: "https://example.com/p/$1/%{REQUEST_URI}", StatusCode: 302},
+	}
+	must.NoError(t, vhost.SetRedirects(redirects))
+
+	var b strings.Builder
+	for _, name := range confFiles(t, configDir, "site", "1", "-redirect.conf") {
+		b.WriteString(readFile(t, filepath.Join(configDir, "site", name)))
+	}
+	content := b.String()
+	check.Contains(t, content, `RewriteRule ^/enc$ https://example.com/a\%20b?x=1\%262 [R=302,L,QSD,NE]`)
+	check.Contains(t, content, `RewriteRule ^/keep$ https://example.com/\%E4\%B8\%AD%1?%2 [R=302,L,NE]`)
+	check.Contains(t, content, `RewriteRule ^ https://example.com/x\$1 [R=301,L,QSD,NE]`)
+	check.Contains(t, content, `RewriteRule ^/\.ace-404$ https://example.com/p/\$1/\%{REQUEST_URI} [R=302,L,QSD,NE]`)
+	check.DeepEqual(t, vhost.Redirects(), redirects)
+
+	// 空白先编码掉，带 NE 时查询串里的空白会被 Apache 拒绝
+	must.NoError(t, vhost.SetRedirects([]types.Redirect{{Type: types.RedirectTypeURL, From: "/sp", To: "https://example.com/a b?q=c\td", StatusCode: 302}}))
+	check.Contains(t, readFile(t, filepath.Join(configDir, "site", "100-redirect.conf")), `RewriteRule ^/sp$ https://example.com/a\%20b?q=c\%09d [R=302,L,QSD,NE]`)
 }
 
 func TestPHPVhostRedirect404(t *testing.T) {
@@ -505,7 +546,7 @@ func TestPHPVhostRedirect404(t *testing.T) {
 	must.NoError(t, vhost.SetRedirects([]types.Redirect{{Type: types.RedirectType404, To: "/custom-404.html"}}))
 	check.Contains(t, readFile(t, file), `ErrorDocument 404 /.ace-404
 RewriteEngine on
-RewriteRule ^/\.ace-404$ /custom-404.html [R=308,L,QSD]
+RewriteRule ^/\.ace-404$ /custom-404.html [R=308,L,QSD,NE]
 <FilesMatch \.php$>
     ProxyErrorOverride On 404
 </FilesMatch>
@@ -517,7 +558,7 @@ RewriteRule ^/\.ace-404$ /custom-404.html [R=308,L,QSD]
 	must.NoError(t, vhost.SetRedirects(redirects))
 	check.Contains(t, readFile(t, file), `ErrorDocument 404 /.ace-404
 RewriteEngine on
-RewriteCond %{THE_REQUEST} ^\S+\s([^?\s]*)\??(\S*)
+RewriteCond %{THE_REQUEST} ^\S+\s(?:\w+://[^/?\s]*)?([^?\s]*)\??(\S*)
 RewriteRule ^/\.ace-404$ https://new.example.com%1?%2 [R=302,L,NE]
 `)
 	check.DeepEqual(t, vhost.Redirects(), redirects)
