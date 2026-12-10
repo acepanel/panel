@@ -97,7 +97,8 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusInternalServerError, s.t.Get("failed to get nginx workers: %v", err))
 		return
 	}
-	mem := tools.FormatBytes(cast.ToFloat64(out))
+	// ps 的 RSS 列单位是 KB
+	mem := tools.FormatBytes(cast.ToFloat64(out) * 1024)
 	data = append(data, types.NV{
 		Name:  s.t.Get("Memory"),
 		Value: mem,
