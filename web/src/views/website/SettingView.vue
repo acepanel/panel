@@ -10,7 +10,6 @@ const { $gettext } = useGettext()
 const { isMobile } = useResponsive()
 
 const currentTab = ref('default-page')
-const saveLoading = ref(false)
 
 const { data: model } = useRequest(website.defaultConfig, {
   initialData: {
@@ -42,15 +41,17 @@ useRequest(website.statSetting()).onSuccess(({ data }: any) => {
   statSetting.value = data
 })
 
-const handleSave = () => {
-  saveLoading.value = true
-  useRequest(website.saveDefaultConfig(model.value))
-    .onSuccess(() => {
-      window.$message.success($gettext('Modified successfully'))
-    })
-    .onComplete(() => {
-      saveLoading.value = false
-    })
+// 每个标签页各有一个保存按钮，共用状态才能在切换标签页后仍禁止重复保存
+const saving = ref(false)
+
+const handleSave = async () => {
+  saving.value = true
+  try {
+    await website.saveDefaultConfig(model.value)
+    window.$message.success($gettext('Modified successfully'))
+  } finally {
+    saving.value = false
+  }
 }
 
 const handleSaveStatSetting = async () => {
@@ -89,14 +90,9 @@ const handleSaveDefaultSite = async () => {
       <n-flex vertical>
         <common-editor v-model:value="model.index" height="60vh" />
         <n-flex>
-          <n-button
-            type="primary"
-            :loading="saveLoading"
-            :disabled="saveLoading"
-            @click="handleSave"
-          >
+          <app-button type="primary" :loading="saving" @click="handleSave">
             {{ $gettext('Save Changes') }}
-          </n-button>
+          </app-button>
         </n-flex>
       </n-flex>
     </n-tab-pane>
@@ -104,14 +100,9 @@ const handleSaveDefaultSite = async () => {
       <n-flex>
         <common-editor v-model:value="model.stop" height="60vh" />
         <n-flex>
-          <n-button
-            type="primary"
-            :loading="saveLoading"
-            :disabled="saveLoading"
-            @click="handleSave"
-          >
+          <app-button type="primary" :loading="saving" @click="handleSave">
             {{ $gettext('Save Changes') }}
-          </n-button>
+          </app-button>
         </n-flex>
       </n-flex>
     </n-tab-pane>
@@ -119,14 +110,9 @@ const handleSaveDefaultSite = async () => {
       <n-flex>
         <common-editor v-model:value="model.not_found" height="60vh" />
         <n-flex>
-          <n-button
-            type="primary"
-            :loading="saveLoading"
-            :disabled="saveLoading"
-            @click="handleSave"
-          >
+          <app-button type="primary" :loading="saving" @click="handleSave">
             {{ $gettext('Save Changes') }}
-          </n-button>
+          </app-button>
         </n-flex>
       </n-flex>
     </n-tab-pane>
@@ -190,14 +176,9 @@ const handleSaveDefaultSite = async () => {
               </n-text>
             </n-flex>
           </n-form-item>
-          <n-button
-            type="primary"
-            :loading="saveLoading"
-            :disabled="saveLoading"
-            @click="handleSave"
-          >
+          <app-button type="primary" :loading="saving" @click="handleSave">
             {{ $gettext('Save Changes') }}
-          </n-button>
+          </app-button>
         </n-form>
       </n-flex>
     </n-tab-pane>

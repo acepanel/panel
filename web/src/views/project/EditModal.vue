@@ -250,18 +250,13 @@ const onCreateEnv = () => {
 
 // 保存
 const handleSave = async () => {
-  loading.value = true
-  useRequest(
-    project.update(model.value.id, { ...model.value, memory_limit: model.value.memory_limit * MB }),
-  )
-    .onSuccess(() => {
-      window.$bus.emit('project:refresh')
-      window.$message.success($gettext('Saved successfully'))
-      show.value = false
-    })
-    .onComplete(() => {
-      loading.value = false
-    })
+  await project.update(model.value.id, {
+    ...model.value,
+    memory_limit: model.value.memory_limit * MB,
+  })
+  window.$bus.emit('project:refresh')
+  window.$message.success($gettext('Saved successfully'))
+  show.value = false
 }
 </script>
 
@@ -675,9 +670,9 @@ const handleSave = async () => {
         <n-button @click="show = false">
           {{ $gettext('Cancel') }}
         </n-button>
-        <n-button type="primary" @click="handleSave" :loading="loading" :disabled="loading">
+        <app-button type="primary" :disabled="loading" @click="handleSave">
           {{ $gettext('Save') }}
-        </n-button>
+        </app-button>
       </n-flex>
     </template>
   </app-modal>

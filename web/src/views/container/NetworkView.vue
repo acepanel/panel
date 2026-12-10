@@ -11,7 +11,7 @@ import { formatDateTime } from '@/utils'
 const { $gettext } = useGettext()
 const { confirmDelete } = useConfirm()
 
-const createModel = ref({
+const defaultModel = () => ({
   name: '',
   driver: 'bridge',
   ipv4: {
@@ -29,6 +29,8 @@ const createModel = ref({
   options: [],
   labels: [],
 })
+
+const createModel = ref(defaultModel())
 
 const options = [
   { label: 'bridge', value: 'bridge' },
@@ -166,17 +168,12 @@ const handleBulkDelete = async () => {
   window.$message.success($gettext('Deleted successfully'))
 }
 
-const handleCreate = () => {
-  loading.value = true
-  useRequest(container.networkCreate(createModel.value))
-    .onSuccess(() => {
-      refresh()
-      window.$message.success($gettext('Created successfully'))
-    })
-    .onComplete(() => {
-      loading.value = false
-      createModal.value = false
-    })
+const handleCreate = async () => {
+  await container.networkCreate(createModel.value)
+  createModal.value = false
+  createModel.value = defaultModel()
+  refresh()
+  window.$message.success($gettext('Created successfully'))
 }
 </script>
 
@@ -300,8 +297,8 @@ const handleCreate = () => {
         />
       </n-form-item>
     </n-form>
-    <n-button type="info" block :loading="loading" :disabled="loading" @click="handleCreate">
+    <app-button type="info" block @click="handleCreate">
       {{ $gettext('Submit') }}
-    </n-button>
+    </app-button>
   </app-modal>
 </template>

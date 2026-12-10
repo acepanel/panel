@@ -209,40 +209,28 @@ const { loading, data, page, pageSize, refresh, pagination } = usePagedTable((pa
   container.composeList(page, pageSize),
 )
 
-const handleCreate = () => {
-  loading.value = true
-  useRequest(container.composeCreate(createModel.value))
-    .onSuccess(() => {
-      refresh()
-      window.$message.success($gettext('Created successfully'))
-    })
-    .onComplete(() => {
-      loading.value = false
-      createModal.value = false
-      createModel.value = {
-        name: '',
-        compose: '',
-        envs: [],
-      }
-    })
+const handleCreate = async () => {
+  await container.composeCreate(createModel.value)
+  createModal.value = false
+  createModel.value = {
+    name: '',
+    compose: '',
+    envs: [],
+  }
+  refresh()
+  window.$message.success($gettext('Created successfully'))
 }
 
-const handleUpdate = () => {
-  loading.value = true
-  useRequest(container.composeUpdate(updateModel.value.name, updateModel.value))
-    .onSuccess(() => {
-      refresh()
-      window.$message.success($gettext('Update successful'))
-    })
-    .onComplete(() => {
-      loading.value = false
-      updateModal.value = false
-      updateModel.value = {
-        name: '',
-        compose: '',
-        envs: [],
-      }
-    })
+const handleUpdate = async () => {
+  await container.composeUpdate(updateModel.value.name, updateModel.value)
+  updateModal.value = false
+  updateModel.value = {
+    name: '',
+    compose: '',
+    envs: [],
+  }
+  refresh()
+  window.$message.success($gettext('Update successful'))
 }
 
 const handleBatchDelete = async () => {
@@ -304,9 +292,9 @@ const handleBatchDelete = async () => {
         />
       </n-form-item>
     </n-form>
-    <n-button type="info" block :loading="loading" :disabled="loading" @click="handleCreate">
+    <app-button type="info" block @click="handleCreate">
       {{ $gettext('Submit') }}
-    </n-button>
+    </app-button>
   </app-modal>
   <app-modal v-model:show="updateModal" :title="$gettext('Edit Compose')">
     <n-form :model="updateModel">
@@ -322,9 +310,9 @@ const handleBatchDelete = async () => {
         />
       </n-form-item>
     </n-form>
-    <n-button type="info" block :loading="loading" :disabled="loading" @click="handleUpdate">
+    <app-button type="info" block @click="handleUpdate">
       {{ $gettext('Submit') }}
-    </n-button>
+    </app-button>
   </app-modal>
   <pty-terminal-modal
     v-model:show="upModal"

@@ -87,8 +87,6 @@ const pm = ref<string | null>(null)
 // OPcache
 const opcacheJit = ref<string | null>(null)
 
-// loading 状态
-const saveLoading = ref(false)
 const showPresetModal = ref(false)
 const presetScenarios = computed(() => [
   { label: $gettext('WordPress / general (~50MB per process)'), value: '50' },
@@ -212,16 +210,18 @@ const getConfigData = () => ({
   opcache_jit: opcacheJit.value ?? '',
 })
 
+// 每个标签页各有一个保存按钮，共用状态才能在切换标签页后仍禁止重复保存
+const saving = ref(false)
+
 // 保存配置
-const handleSave = () => {
-  saveLoading.value = true
-  useRequest(php.saveConfigTune(props.slug, getConfigData()))
-    .onSuccess(() => {
-      window.$message.success($gettext('Saved successfully'))
-    })
-    .onComplete(() => {
-      saveLoading.value = false
-    })
+const handleSave = async () => {
+  saving.value = true
+  try {
+    await php.saveConfigTune(props.slug, getConfigData())
+    window.$message.success($gettext('Saved successfully'))
+  } finally {
+    saving.value = false
+  }
 }
 
 // 清理 Session 文件
@@ -330,14 +330,9 @@ const sizeUnitOptions = unitOptions(['K', 'M', 'G'])
             </n-form-item>
           </n-form>
           <n-flex>
-            <n-button
-              type="primary"
-              :loading="saveLoading"
-              :disabled="saveLoading"
-              @click="handleSave"
-            >
+            <app-button type="primary" :loading="saving" @click="handleSave">
               {{ $gettext('Save') }}
-            </n-button>
+            </app-button>
             <n-button type="info" @click="showPresetModal = true">
               {{ $gettext('Generate Recommended Configuration') }}
             </n-button>
@@ -364,14 +359,9 @@ const sizeUnitOptions = unitOptions(['K', 'M', 'G'])
             </n-form-item>
           </n-form>
           <n-flex>
-            <n-button
-              type="primary"
-              :loading="saveLoading"
-              :disabled="saveLoading"
-              @click="handleSave"
-            >
+            <app-button type="primary" :loading="saving" @click="handleSave">
               {{ $gettext('Save') }}
-            </n-button>
+            </app-button>
             <n-button type="info" @click="showPresetModal = true">
               {{ $gettext('Generate Recommended Configuration') }}
             </n-button>
@@ -402,14 +392,9 @@ const sizeUnitOptions = unitOptions(['K', 'M', 'G'])
             </n-form-item>
           </n-form>
           <n-flex>
-            <n-button
-              type="primary"
-              :loading="saveLoading"
-              :disabled="saveLoading"
-              @click="handleSave"
-            >
+            <app-button type="primary" :loading="saving" @click="handleSave">
               {{ $gettext('Save') }}
-            </n-button>
+            </app-button>
             <n-button type="info" @click="showPresetModal = true">
               {{ $gettext('Generate Recommended Configuration') }}
             </n-button>
@@ -437,14 +422,9 @@ const sizeUnitOptions = unitOptions(['K', 'M', 'G'])
             </n-form-item>
           </n-form>
           <n-flex>
-            <n-button
-              type="primary"
-              :loading="saveLoading"
-              :disabled="saveLoading"
-              @click="handleSave"
-            >
+            <app-button type="primary" :loading="saving" @click="handleSave">
               {{ $gettext('Save') }}
-            </n-button>
+            </app-button>
             <n-button type="info" @click="showPresetModal = true">
               {{ $gettext('Generate Recommended Configuration') }}
             </n-button>
@@ -487,14 +467,9 @@ const sizeUnitOptions = unitOptions(['K', 'M', 'G'])
             </n-form-item>
           </n-form>
           <n-flex>
-            <n-button
-              type="primary"
-              :loading="saveLoading"
-              :disabled="saveLoading"
-              @click="handleSave"
-            >
+            <app-button type="primary" :loading="saving" @click="handleSave">
               {{ $gettext('Save') }}
-            </n-button>
+            </app-button>
             <n-button type="info" @click="showPresetModal = true">
               {{ $gettext('Generate Recommended Configuration') }}
             </n-button>
@@ -548,14 +523,9 @@ const sizeUnitOptions = unitOptions(['K', 'M', 'G'])
             </n-form-item>
           </n-form>
           <n-flex>
-            <n-button
-              type="primary"
-              :loading="saveLoading"
-              :disabled="saveLoading"
-              @click="handleSave"
-            >
+            <app-button type="primary" :loading="saving" @click="handleSave">
               {{ $gettext('Save') }}
-            </n-button>
+            </app-button>
             <n-button type="info" @click="showPresetModal = true">
               {{ $gettext('Generate Recommended Configuration') }}
             </n-button>
@@ -623,14 +593,9 @@ const sizeUnitOptions = unitOptions(['K', 'M', 'G'])
             </n-form-item>
           </n-form>
           <n-flex>
-            <n-button
-              type="primary"
-              :loading="saveLoading"
-              :disabled="saveLoading"
-              @click="handleSave"
-            >
+            <app-button type="primary" :loading="saving" @click="handleSave">
               {{ $gettext('Save') }}
-            </n-button>
+            </app-button>
             <n-button type="info" @click="showPresetModal = true">
               {{ $gettext('Generate Recommended Configuration') }}
             </n-button>
