@@ -104,26 +104,20 @@ const loadDiskList = () => {
   })
 }
 
-const parseDiskData = (devices: BlockDevice[], dfData: Record<string, DfInfo>): DiskData[] => {
-  const disks: DiskData[] = []
-  for (const device of devices) {
-    if (device.type !== 'disk') continue
-    const partitions: PartitionData[] = []
-    let isSystemDisk = false
-    if (device.children) {
-      for (const child of device.children) {
-        if (child.type === 'part' && child.mountpoint === '/') {
-          isSystemDisk = true
-          break
-        }
-      }
-    }
-    if (device.children) {
-      for (const child of device.children) {
-        if (child.type === 'part') {
-          const mountpoint = child.mountpoint
-          const dfInfo = mountpoint ? dfData[mountpoint] : null
-          partitions.push({
+// 根可能挂在分区下的 LVM、加密卷上，要递归查找
+const hasRootMount = (device: BlockDevice): boolean =>
+  device.mountpoint === '/' || (device.children ?? []).some(hasRootMount)
+
+const parseDiskData = (devices: BlockDevice[], dfData: Record<string, DfInfo>): DiskData[] =>
+  devices
+    .filter((device) => device.type === 'disk')
+    .map((device) => {
+      const isSystemDisk = hasRootMount(device)
+      const partitions = (device.children ?? [])
+        .filter((child) => child.type === 'part')
+        .map((child): PartitionData => {
+          const dfInfo = child.mountpoint ? dfData[child.mountpoint] : null
+          return {
             name: child.name,
             size: child.size,
             used: dfInfo ? parseInt(dfInfo.used) : 0,
@@ -132,21 +126,17 @@ const parseDiskData = (devices: BlockDevice[], dfData: Record<string, DfInfo>): 
             mountpoint: child.mountpoint,
             fstype: child.fstype,
             isSystemDisk,
-          })
-        }
+          }
+        })
+      return {
+        name: device.name,
+        size: device.size,
+        type: device.type,
+        model: device.model,
+        isSystemDisk,
+        partitions,
       }
-    }
-    disks.push({
-      name: device.name,
-      size: device.size,
-      type: device.type,
-      model: device.model,
-      isSystemDisk,
-      partitions,
     })
-  }
-  return disks
-}
 
 const getDiskTypeLabel = (model: string | null): string => {
   if (!model) return $gettext('Unknown')
