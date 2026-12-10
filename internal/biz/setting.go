@@ -217,22 +217,8 @@ func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingP
 	if portChanged {
 		// 放行端口与后面的保存配置、重启是一个整体，中途取消会让面板监听在被防火墙拦截的端口上，管理员直接失联
 		ctx = context.WithoutCancel(ctx)
-		fw := firewall.NewFirewall()
-		running, statusErr := fw.Status(ctx)
-		if statusErr != nil {
-			return false, statusErr
-		}
-		if running {
-			if err = fw.Port(ctx, firewall.FireInfo{
-				Type:      firewall.TypeNormal,
-				PortStart: req.Port,
-				PortEnd:   req.Port,
-				Protocol:  firewall.ProtocolTCPUDP,
-				Strategy:  firewall.StrategyAccept,
-				Direction: firewall.DirectionIn,
-			}, firewall.OperationAdd); err != nil {
-				return false, err
-			}
+		if _, err = firewall.OpenPort(ctx, req.Port, firewall.ProtocolTCPUDP); err != nil {
+			return false, err
 		}
 	}
 

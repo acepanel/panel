@@ -9,7 +9,6 @@ import (
 	"github.com/samber/lo"
 	"github.com/spf13/cast"
 
-	"github.com/acepanel/panel/v3/internal/apps/common"
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/service"
 	"github.com/acepanel/panel/v3/pkg/firewall"
@@ -163,7 +162,7 @@ func (s *App) UpdateListeners(w http.ResponseWriter, r *http.Request) {
 				service.Error(w, http.StatusInternalServerError, "%v", err)
 				return
 			}
-			if _, err = common.OpenPort(ctx, s.listenerPort(name), firewall.ProtocolTCP); err != nil {
+			if _, err = firewall.OpenPort(ctx, s.listenerPort(name), firewall.ProtocolTCP); err != nil {
 				service.Error(w, http.StatusInternalServerError, "%v", err)
 				return
 			}

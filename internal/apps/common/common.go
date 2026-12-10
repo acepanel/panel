@@ -14,7 +14,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/internal/service"
-	"github.com/acepanel/panel/v3/pkg/firewall"
 	"github.com/acepanel/panel/v3/pkg/io"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 )
@@ -86,22 +85,4 @@ func Restart(units ...string) func(context.Context) error {
 
 		return nil
 	}
-}
-
-// OpenPort 防火墙开着时放行入站端口，返回防火墙是否在运行，protocol 留空表示 TCP 与 UDP
-func OpenPort(ctx context.Context, port uint, protocol firewall.Protocol) (bool, error) {
-	fw := firewall.NewFirewall()
-	running, err := fw.Status(ctx)
-	if err != nil || !running {
-		return false, err
-	}
-
-	return true, fw.Port(ctx, firewall.FireInfo{
-		Type:      firewall.TypeNormal,
-		PortStart: port,
-		PortEnd:   port,
-		Protocol:  protocol,
-		Strategy:  firewall.StrategyAccept,
-		Direction: firewall.DirectionIn,
-	}, firewall.OperationAdd)
 }

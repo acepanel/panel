@@ -146,22 +146,8 @@ func (s *CliService) Port(ctx context.Context, cmd *cli.Command) error {
 	conf.HTTP.Port = port
 
 	// 放行端口，查询失败不能当作防火墙没运行，否则会静默跳过放行把面板关在防火墙外面
-	fw := firewall.NewFirewall()
-	running, err := fw.Status(ctx)
-	if err != nil {
+	if _, err = firewall.OpenPort(ctx, port, firewall.ProtocolTCPUDP); err != nil {
 		return err
-	}
-	if running {
-		if err = fw.Port(ctx, firewall.FireInfo{
-			Type:      firewall.TypeNormal,
-			PortStart: port,
-			PortEnd:   port,
-			Protocol:  firewall.ProtocolTCPUDP,
-			Strategy:  firewall.StrategyAccept,
-			Direction: firewall.DirectionIn,
-		}, firewall.OperationAdd); err != nil {
-			return err
-		}
 	}
 
 	if err = config.Save(conf); err != nil {

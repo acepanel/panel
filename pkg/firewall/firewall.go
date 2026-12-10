@@ -75,6 +75,24 @@ func NewFirewall() Firewall {
 	return lockedFirewall{}
 }
 
+// OpenPort 防火墙开着时放行入站端口，返回防火墙是否在运行，protocol 留空表示 TCP 与 UDP
+func OpenPort(ctx context.Context, port uint, protocol Protocol) (bool, error) {
+	fw := NewFirewall()
+	running, err := fw.Status(ctx)
+	if err != nil || !running {
+		return false, err
+	}
+
+	return true, fw.Port(ctx, FireInfo{
+		Type:      TypeNormal,
+		PortStart: port,
+		PortEnd:   port,
+		Protocol:  protocol,
+		Strategy:  StrategyAccept,
+		Direction: DirectionIn,
+	}, OperationAdd)
+}
+
 func (f lockedFirewall) Status(ctx context.Context) (bool, error) {
 	return f.detectFirewall().Status(ctx)
 }

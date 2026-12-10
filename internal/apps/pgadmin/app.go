@@ -29,6 +29,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 	"github.com/acepanel/panel/v3/pkg/clientip"
 	"github.com/acepanel/panel/v3/pkg/config"
+	"github.com/acepanel/panel/v3/pkg/firewall"
 	"github.com/acepanel/panel/v3/pkg/io"
 	"github.com/acepanel/panel/v3/pkg/shell"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
@@ -136,7 +137,7 @@ func (s *App) UpdatePort(w http.ResponseWriter, r *http.Request) {
 
 	// 端口已改写入盘，放行与重启不跟随请求取消，否则新端口不通
 	ctx := context.WithoutCancel(r.Context())
-	running, err := common.OpenPort(ctx, req.Port, "")
+	running, err := firewall.OpenPort(ctx, req.Port, "")
 	if err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
