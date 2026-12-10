@@ -98,13 +98,6 @@ const openPathSelector = (index: number) => {
   showPathSelector.value = true
 }
 
-watch(showPathSelector, (val) => {
-  if (!val && pathSelectorPath.value && editingPathIndex.value >= 0) {
-    formModel.value.targets[editingPathIndex.value] = pathSelectorPath.value
-    editingPathIndex.value = -1
-  }
-})
-
 const handleSubmit = async () => {
   // 提交前将 headerList 同步到 headers map
   const headersMap: Record<string, string> = {}
@@ -592,7 +585,12 @@ onMounted(() => {
     </app-button>
   </app-modal>
   <!-- 目录选择器 -->
-  <path-selector v-model:show="showPathSelector" v-model:path="pathSelectorPath" :dir="true" />
+  <path-selector
+    v-model:show="showPathSelector"
+    v-model:path="pathSelectorPath"
+    :dir="true"
+    @select="(path: string) => (formModel.targets[editingPathIndex] = path)"
+  />
 </template>
 
 <style scoped lang="scss"></style>

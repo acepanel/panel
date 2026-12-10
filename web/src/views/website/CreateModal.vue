@@ -112,13 +112,6 @@ const handleSelectPath = () => {
   pathSelectorPath.value = createModel.value.path || '/opt/ace'
   showPathSelector.value = true
 }
-
-// 目录选择完成
-watch(showPathSelector, (val) => {
-  if (!val && pathSelectorPath.value && pathSelectorPath.value !== '/opt/ace') {
-    createModel.value.path = pathSelectorPath.value
-  }
-})
 </script>
 
 <template>
@@ -263,7 +256,12 @@ watch(showPathSelector, (val) => {
   </app-modal>
 
   <!-- 目录选择器 -->
-  <path-selector v-model:show="showPathSelector" v-model:path="pathSelectorPath" :dir="true" />
+  <path-selector
+    v-model:show="showPathSelector"
+    v-model:path="pathSelectorPath"
+    :dir="true"
+    @select="(path: string) => (createModel.path = path)"
+  />
 </template>
 
 <style scoped lang="scss"></style>

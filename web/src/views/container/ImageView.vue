@@ -6,7 +6,7 @@ import container from '@/api/panel/container'
 import AppButton from '@/components/system/AppButton.vue'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
-import { formatDateTime } from '@/utils'
+import { dirname, formatDateTime } from '@/utils'
 
 import { useImagePull } from './composables/useImagePull'
 import ImagePullProgress from './ImagePullProgress.vue'
@@ -161,10 +161,9 @@ const handleImport = async () => {
 }
 
 const handleSelectPath = (dir: boolean) => {
-  const current = dir ? exportModel.value.path : importPath.value
   selectorDir.value = dir
   // 选择器从目录打开，已填的文件路径取其所在目录
-  selectorPath.value = (dir ? current : current.slice(0, current.lastIndexOf('/'))) || '/'
+  selectorPath.value = dir ? exportModel.value.path || '/' : dirname(importPath.value)
   showPathSelector.value = true
 }
 

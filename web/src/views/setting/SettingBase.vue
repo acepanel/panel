@@ -5,45 +5,36 @@ import { useGettext } from 'vue3-gettext'
 import { translateTitle } from '@/locales/menu'
 import { usePermissionStore } from '@/stores'
 import type { RouteType } from '@/types/router'
-import { locales as availableLocales } from '@/utils'
+import { locales as availableLocales, dirname } from '@/utils'
 
 const { $gettext } = useGettext()
 const permissionStore = usePermissionStore()
 
 const model = defineModel<any>('model', { type: Object, required: true })
 
-// 目录选择器
+// 文件/目录选择器：各按钮对应的设置字段、留空时的起始路径、选目录还是选文件
+const pathTargets = {
+  website: { field: 'website_path', fallback: '/opt/ace/sites', dir: true },
+  backup: { field: 'backup_path', fallback: '/opt/ace/backup', dir: true },
+  project: { field: 'project_path', fallback: '/opt/ace/projects', dir: true },
+  ipdb: { field: 'ipdb_path', fallback: '/opt/ace', dir: false },
+}
 const showPathSelector = ref(false)
 const pathSelectorPath = ref('/opt/ace')
-const pathSelectorTarget = ref<'website' | 'backup' | 'project' | 'ipdb'>('website')
+const pathSelectorTarget = ref<keyof typeof pathTargets>('website')
 
-const handleSelectPath = (target: 'website' | 'backup' | 'project' | 'ipdb') => {
+const handleSelectPath = (target: keyof typeof pathTargets) => {
+  const { field, fallback, dir } = pathTargets[target]
+  const current: string = model.value[field]
   pathSelectorTarget.value = target
-  if (target === 'website') {
-    pathSelectorPath.value = model.value.website_path || '/opt/ace/sites'
-  } else if (target === 'backup') {
-    pathSelectorPath.value = model.value.backup_path || '/opt/ace/backup'
-  } else if (target === 'ipdb') {
-    pathSelectorPath.value = model.value.ipdb_path || '/opt/ace'
-  } else {
-    pathSelectorPath.value = model.value.project_path || '/opt/ace/projects'
-  }
+  // 选择器从目录打开，已填的文件路径取其所在目录
+  pathSelectorPath.value = current ? (dir ? current : dirname(current)) : fallback
   showPathSelector.value = true
 }
 
-watch(showPathSelector, (val) => {
-  if (!val && pathSelectorPath.value) {
-    if (pathSelectorTarget.value === 'website') {
-      model.value.website_path = pathSelectorPath.value
-    } else if (pathSelectorTarget.value === 'backup') {
-      model.value.backup_path = pathSelectorPath.value
-    } else if (pathSelectorTarget.value === 'ipdb') {
-      model.value.ipdb_path = pathSelectorPath.value
-    } else {
-      model.value.project_path = pathSelectorPath.value
-    }
-  }
-})
+const handlePathSelected = (path: string) => {
+  model.value[pathTargets[pathSelectorTarget.value].field] = path
+}
 
 const locales = computed(() => {
   return Object.entries(availableLocales).map(([code, name]: [string, string]) => {
@@ -230,7 +221,8 @@ const menus = computed<TreeSelectOption[]>(() => {
   <path-selector
     v-model:show="showPathSelector"
     v-model:path="pathSelectorPath"
-    :dir="pathSelectorTarget !== 'ipdb'"
+    :dir="pathTargets[pathSelectorTarget].dir"
+    @select="handlePathSelected"
   />
 </template>
 

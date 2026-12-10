@@ -2,6 +2,7 @@
 import { useGettext } from 'vue3-gettext'
 
 import database from '@/api/panel/database'
+import { dirname } from '@/utils'
 
 const { $gettext } = useGettext()
 
@@ -78,12 +79,6 @@ watch(show, (val) => {
 const showPathSelector = ref(false)
 const pathSelectorPath = ref('/')
 
-watch(showPathSelector, (val) => {
-  if (!val && pathSelectorPath.value) {
-    model.value.host = pathSelectorPath.value
-  }
-})
-
 const handleSubmit = async () => {
   await (isEdit.value
     ? database.serverUpdate(props.editId!, model.value)
@@ -135,7 +130,7 @@ const handleSubmit = async () => {
                 ghost
                 @click="
                   () => {
-                    pathSelectorPath = model.host || '/'
+                    pathSelectorPath = dirname(model.host)
                     showPathSelector = true
                   }
                 "
@@ -197,5 +192,10 @@ const handleSubmit = async () => {
       {{ $gettext('Submit') }}
     </app-button>
   </app-modal>
-  <path-selector v-model:show="showPathSelector" v-model:path="pathSelectorPath" :dir="false" />
+  <path-selector
+    v-model:show="showPathSelector"
+    v-model:path="pathSelectorPath"
+    :dir="false"
+    @select="(path: string) => (model.host = path)"
+  />
 </template>

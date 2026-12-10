@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useGettext } from 'vue3-gettext'
 
+import { dirname } from '@/utils'
+
 const { $gettext } = useGettext()
 
 type PathField = 'cert_path' | 'key_path'
@@ -33,10 +35,9 @@ const selectorPath = ref('/')
 const selectorTarget = ref<PathField>('cert_path')
 
 const handleSelectPath = (target: PathField) => {
-  const current: string = model.value[target] || ''
   selectorTarget.value = target
   // 选择器从目录打开，已填的文件路径取其所在目录
-  selectorPath.value = current.slice(0, current.lastIndexOf('/')) || '/'
+  selectorPath.value = dirname(model.value[target] || '')
   showPathSelector.value = true
 }
 </script>
