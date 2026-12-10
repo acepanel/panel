@@ -1,6 +1,8 @@
 package data
 
 import (
+	"archive/tar"
+	"compress/gzip"
 	"os"
 	"path/filepath"
 	"testing"
@@ -10,6 +12,11 @@ import (
 	"github.com/libtnb/assert/check"
 	"github.com/libtnb/assert/must"
 	"github.com/samber/lo"
+
+	"github.com/acepanel/panel/v3/internal/biz"
+	mocks "github.com/acepanel/panel/v3/internal/mocks/biz"
+	"github.com/acepanel/panel/v3/pkg/io"
+	"github.com/acepanel/panel/v3/pkg/types"
 )
 
 func TestClearExpiredKeepsNewest(t *testing.T) {
@@ -49,4 +56,33 @@ func TestClearExpiredKeepsNewest(t *testing.T) {
 	// 备份名称为空时目录内所有备份一起计份
 	must.NoError(t, repo.ClearExpired(dir, "", 1))
 	check.DeepEqual(t, remaining(), []string{"site_20260101000001.tar.gz", "site_20260101000004.txt"})
+}
+
+// 当前目录下的相对路径要先转成绝对路径，解压只接受绝对路径
+func TestRestoreWebsiteFromRelativePath(t *testing.T) {
+	sitePath := filepath.Join(t.TempDir(), "site")
+	must.NoError(t, os.MkdirAll(sitePath, 0755))
+	must.NoError(t, os.WriteFile(filepath.Join(sitePath, "old.html"), []byte("old"), 0644))
+
+	backupDir := t.TempDir()
+	archive, err := os.Create(filepath.Join(backupDir, "site.tar.gz"))
+	must.NoError(t, err)
+	gz := gzip.NewWriter(archive)
+	tw := tar.NewWriter(gz)
+	must.NoError(t, tw.WriteHeader(&tar.Header{Name: "index.html", Mode: 0644, Size: 3}))
+	_, err = tw.Write([]byte("new"))
+	must.NoError(t, err)
+	must.NoError(t, tw.Close())
+	must.NoError(t, gz.Close())
+	must.NoError(t, archive.Close())
+	t.Chdir(backupDir)
+
+	repo := &backupRepo{t: gotext.NewLocale("", "en"), website: &mocks.WebsiteRepo{
+		GetByNameFunc: func(string) (*types.WebsiteSetting, error) { return &types.WebsiteSetting{Path: sitePath}, nil },
+	}}
+	must.NoError(t, repo.Restore(t.Context(), biz.BackupTypeWebsite, "site.tar.gz", "site"))
+	content, err := os.ReadFile(filepath.Join(sitePath, "index.html"))
+	must.NoError(t, err)
+	check.Equal(t, string(content), "new")
+	check.False(t, io.Exists(filepath.Join(sitePath, "old.html")))
 }

@@ -306,6 +306,10 @@ func (r *backupRepo) Restore(ctx context.Context, typ biz.BackupType, backup, ta
 	if !io.Exists(backup) {
 		return errors.New(r.t.Get("backup file not exists"))
 	}
+	backup, err := filepath.Abs(backup)
+	if err != nil {
+		return err
+	}
 
 	start := time.Now()
 	if app.IsCli {
@@ -317,7 +321,6 @@ func (r *backupRepo) Restore(ctx context.Context, typ biz.BackupType, backup, ta
 		fmt.Println(r.t.Get("|-Backup file: %s", filepath.Base(backup)))
 	}
 
-	var err error
 	switch typ {
 	case biz.BackupTypeWebsite:
 		err = r.restoreWebsite(ctx, backup, target)
