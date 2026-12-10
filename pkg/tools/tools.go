@@ -3,7 +3,6 @@ package tools
 
 import (
 	"context"
-	"crypto/tls"
 	"errors"
 	"fmt"
 	stdnet "net"
@@ -271,7 +270,6 @@ func publicIP(network string) (string, error) {
 	client.SetLoggerWarnLevel(true)
 	client.SetTimeout(3 * time.Second)
 	client.SetRetryCount(3)
-	client.SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true}) //nolint:gosec
 	client.SetTransport(&http.Transport{
 		DialContext: func(ctx context.Context, _ string, addr string) (stdnet.Conn, error) {
 			return (&stdnet.Dialer{}).DialContext(ctx, network, addr)
