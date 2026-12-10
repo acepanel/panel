@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
+
+	"golang.org/x/sys/unix"
 
 	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/internal/biz"
@@ -13,7 +16,14 @@ import (
 )
 
 type environmentRepo struct {
-	conf *config.Config
+	conf     *config.Config
+	versions sync.Map // 可执行文件路径 -> probedVersion
+}
+
+// probedVersion 探测到的运行时版本，可执行文件的 ctime 变了就作废
+type probedVersion struct {
+	ctime   unix.Timespec
+	version string
 }
 
 func NewEnvironmentRepo(conf *config.Config) biz.EnvironmentRepo {
@@ -31,11 +41,18 @@ func (r *environmentRepo) IsInstalled(typ, slug string) bool {
 }
 
 func (r *environmentRepo) InstalledVersion(ctx context.Context, typ, slug string) string {
-	if !r.IsInstalled(typ, slug) {
+	bin := r.binPath(typ, slug)
+	// 安装和更新脚本删掉旧文件后重新解包，tar 会还原归档里的 mtime，只有 ctime 一定会变
+	var st unix.Stat_t
+	if unix.Stat(bin, &st) != nil {
 		return ""
 	}
+	if cached, ok := r.versions.Load(bin); ok {
+		if probed, ok := cached.(probedVersion); ok && probed.ctime == st.Ctim {
+			return probed.version
+		}
+	}
 
-	bin := r.binPath(typ, slug)
 	var version string
 	var err error
 
@@ -60,9 +77,11 @@ func (r *environmentRepo) InstalledVersion(ctx context.Context, typ, slug string
 		version, err = shell.Execf(ctx, "%s --version", bin)
 	}
 
-	if err != nil {
+	if err != nil || version == "" {
 		return ""
 	}
+
+	r.versions.Store(bin, probedVersion{ctime: st.Ctim, version: version})
 	return version
 }
 
