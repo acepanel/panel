@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -97,108 +98,31 @@ func (s *ContainerService) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *ContainerService) Remove(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.ContainerID](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.containerRepo.Remove(r.Context(), req.ID); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	Success(w, nil)
+	s.act(w, r, s.containerRepo.Remove)
 }
 
 func (s *ContainerService) Start(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.ContainerID](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.containerRepo.Start(r.Context(), req.ID); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	Success(w, nil)
+	s.act(w, r, s.containerRepo.Start)
 }
 
 func (s *ContainerService) Stop(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.ContainerID](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.containerRepo.Stop(r.Context(), req.ID); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	Success(w, nil)
+	s.act(w, r, s.containerRepo.Stop)
 }
 
 func (s *ContainerService) Restart(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.ContainerID](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.containerRepo.Restart(r.Context(), req.ID); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	Success(w, nil)
+	s.act(w, r, s.containerRepo.Restart)
 }
 
 func (s *ContainerService) Pause(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.ContainerID](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.containerRepo.Pause(r.Context(), req.ID); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	Success(w, nil)
+	s.act(w, r, s.containerRepo.Pause)
 }
 
 func (s *ContainerService) Unpause(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.ContainerID](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.containerRepo.Unpause(r.Context(), req.ID); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	Success(w, nil)
+	s.act(w, r, s.containerRepo.Unpause)
 }
 
 func (s *ContainerService) Kill(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.ContainerID](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	if err = s.containerRepo.Kill(r.Context(), req.ID); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	Success(w, nil)
+	s.act(w, r, s.containerRepo.Kill)
 }
 
 func (s *ContainerService) Rename(w http.ResponseWriter, r *http.Request) {
@@ -218,6 +142,22 @@ func (s *ContainerService) Rename(w http.ResponseWriter, r *http.Request) {
 
 func (s *ContainerService) Prune(w http.ResponseWriter, r *http.Request) {
 	if err := s.containerRepo.Prune(r.Context()); err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
+
+	Success(w, nil)
+}
+
+// act 处理只带容器 ID 的单个容器动作
+func (s *ContainerService) act(w http.ResponseWriter, r *http.Request, action func(ctx context.Context, id string) error) {
+	req, err := Bind[request.ContainerID](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	if err = action(r.Context(), req.ID); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
