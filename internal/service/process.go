@@ -1,10 +1,10 @@
 package service
 
 import (
+	"cmp"
 	"log/slog"
 	"net/http"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"syscall"
@@ -217,31 +217,28 @@ func (s *ProcessService) processProcessFull(proc *process.Process) types.Process
 	return data
 }
 
-// sortProcesses 对进程列表进行排序
+// sortProcesses 对进程列表进行排序，主键相同时按 PID 排，否则并列的进程翻页时会重复或遗漏
 func (s *ProcessService) sortProcesses(data []types.ProcessData, sortBy, order string) {
-	sort.Slice(data, func(i, j int) bool {
-		var less bool
+	slices.SortFunc(data, func(a, b types.ProcessData) int {
+		var c int
 		switch sortBy {
-		case "pid":
-			less = data[i].PID < data[j].PID
 		case "name":
-			less = strings.ToLower(data[i].Name) < strings.ToLower(data[j].Name)
+			c = strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
 		case "cpu":
-			less = data[i].CPU < data[j].CPU
+			c = cmp.Compare(a.CPU, b.CPU)
 		case "rss":
-			less = data[i].RSS < data[j].RSS
+			c = cmp.Compare(a.RSS, b.RSS)
 		case "start_time":
-			less = data[i].StartTime < data[j].StartTime
+			c = strings.Compare(a.StartTime, b.StartTime)
 		case "ppid":
-			less = data[i].PPID < data[j].PPID
+			c = cmp.Compare(a.PPID, b.PPID)
 		case "num_threads":
-			less = data[i].NumThreads < data[j].NumThreads
-		default:
-			less = data[i].PID < data[j].PID
+			c = cmp.Compare(a.NumThreads, b.NumThreads)
 		}
+		c = cmp.Or(c, cmp.Compare(a.PID, b.PID))
 		if order == "desc" {
-			return !less
+			return -c
 		}
-		return less
+		return c
 	})
 }

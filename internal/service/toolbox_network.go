@@ -1,12 +1,12 @@
 package service
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -240,23 +240,20 @@ func (s *ToolboxNetworkService) resolveConnType(family, typ uint32) string {
 	}
 }
 
-// sortConnections 对连接列表排序
+// sortConnections 对连接列表排序，主键相同时依次按 PID、类型、地址排，否则并列的连接翻页时会重复或遗漏
 func (s *ToolboxNetworkService) sortConnections(data []networkConnection, sortBy, order string) {
-	sort.Slice(data, func(i, j int) bool {
-		var less bool
+	slices.SortFunc(data, func(a, b networkConnection) int {
+		var c int
 		switch sortBy {
 		case "type":
-			less = data[i].Type < data[j].Type
-		case "pid":
-			less = data[i].PID < data[j].PID
+			c = strings.Compare(a.Type, b.Type)
 		case "process":
-			less = strings.ToLower(data[i].Process) < strings.ToLower(data[j].Process)
-		default:
-			less = data[i].PID < data[j].PID
+			c = strings.Compare(strings.ToLower(a.Process), strings.ToLower(b.Process))
 		}
+		c = cmp.Or(c, cmp.Compare(a.PID, b.PID), strings.Compare(a.Type, b.Type), strings.Compare(a.Local, b.Local), strings.Compare(a.Remote, b.Remote))
 		if order == "desc" {
-			return !less
+			return -c
 		}
-		return less
+		return c
 	})
 }
