@@ -619,6 +619,7 @@ func TestUFWBuildCmd(t *testing.T) {
 	fw := newUFW()
 	ip := FireInfo{Family: "ipv4", Address: "203.0.113.4", Direction: DirectionIn}
 	port := FireInfo{PortStart: 8000, PortEnd: 8000, Direction: DirectionIn}
+	outPort := FireInfo{PortStart: 443, PortEnd: 443, Direction: DirectionOut}
 	tests := []struct {
 		name string
 		got  string
@@ -632,12 +633,21 @@ func TestUFWBuildCmd(t *testing.T) {
 		{"丢弃端口", fw.buildSimplePortCmd(withStrategy(port, StrategyDrop), "tcp", OperationAdd), "ufw prepend deny 8000/tcp"},
 		{"删除放行端口", fw.buildSimplePortCmd(withStrategy(port, StrategyAccept), "tcp", OperationRemove), "ufw delete allow 8000/tcp"},
 		{"删除无协议端口", fw.buildSimplePortCmd(withStrategy(port, StrategyDrop), "", OperationRemove), "ufw delete deny 8000"},
+		{"删除扩展语法端口", fw.buildDeletePortCmd(withStrategy(port, StrategyAccept), "tcp"), "ufw delete allow in proto tcp to any port 8000"},
+		{"删除无地址出站端口", fw.buildRichCmd(withStrategy(outPort, StrategyAccept), "tcp", OperationRemove), "ufw delete allow out proto tcp to any port 443"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			check.Equal(t, tt.got, tt.want)
 		})
 	}
+}
+
+// 简单语法不带方向，无地址的出站端口规则不能落到简单语法上变成入站规则
+func TestUFWPortOutboundWithoutAddress(t *testing.T) {
+	rule := FireInfo{PortStart: 25, PortEnd: 25, Protocol: ProtocolTCP, Strategy: StrategyDrop, Direction: DirectionOut}
+	err := newUFW().Port(t.Context(), rule, OperationAdd)
+	check.ErrorContains(t, err, "outbound rules must specify an address")
 }
 
 func withStrategy(rule FireInfo, strategy Strategy) FireInfo {

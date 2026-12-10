@@ -119,8 +119,8 @@ func (r *ufw) Port(ctx context.Context, rule FireInfo, operation Operation) erro
 		return fmt.Errorf("invalid port range: %d-%d", rule.PortStart, rule.PortEnd)
 	}
 
-	// 有地址或非默认策略，使用 RichRules
-	if rule.Address != "" || rule.Type == TypeRich {
+	// 简单语法不带方向和地址
+	if rule.Address != "" || rule.Type == TypeRich || rule.Direction == DirectionOut {
 		return r.RichRules(ctx, rule, operation)
 	}
 
@@ -145,8 +145,8 @@ func (r *ufw) Port(ctx context.Context, rule FireInfo, operation Operation) erro
 }
 
 func (r *ufw) RichRules(ctx context.Context, rule FireInfo, operation Operation) error {
-	// 出站规则下，必须指定具体的地址
-	if rule.Direction == "out" && rule.Address == "" {
+	// 新增出站规则必须指定地址，命令行建的无地址出站规则仍允许删除
+	if operation == OperationAdd && rule.Direction == DirectionOut && rule.Address == "" {
 		return errors.New("outbound rules must specify an address")
 	}
 
@@ -424,14 +424,9 @@ func (r *ufw) buildSimplePortCmd(rule FireInfo, protocol string, operation Opera
 	return fmt.Sprintf("%s %s %s", prefix, r.strategyToUFW(rule.Strategy), r.formatPort(rule))
 }
 
-// buildDeletePortCmd 构建扩展语法的删除命令（带协议、方向）
+// buildDeletePortCmd 构建入站端口规则的扩展语法删除命令
 func (r *ufw) buildDeletePortCmd(rule FireInfo, protocol string) string {
-	direction := "in"
-	if strings.ToLower(string(rule.Direction)) == "out" {
-		direction = "out"
-	}
-
-	return fmt.Sprintf("ufw delete %s %s proto %s to any port %s", r.strategyToUFW(rule.Strategy), direction, protocol, r.formatPort(rule))
+	return fmt.Sprintf("ufw delete %s in proto %s to any port %s", r.strategyToUFW(rule.Strategy), protocol, r.formatPort(rule))
 }
 
 // buildRichCmd 构建 ufw 富规则命令
