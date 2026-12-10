@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"github.com/libtnb/assert/check"
-	"github.com/libtnb/assert/must"
 )
 
 func TestParseMdstat(t *testing.T) {
@@ -194,16 +193,40 @@ func TestParseHPSA(t *testing.T) {
 Smart Array P440ar in Slot 0 (Embedded)
    Bus Interface: PCI
    Slot: 0
+   Serial Number: PDNLH0BRH8B1XX
+   Cache Serial Number: PDNLH0BRH8B1YY
+   Controller Status: OK
    Firmware Version: 6.60
    Total Cache Size: 2.0
+
+   Port Name: 1I
+         Port ID: 0
+         SAS Address: 5001438037D24990
+
+   Internal Drive Cage at Port 1I, Box 1, OK
+      Drive Bays: 4
+      Port: 1I
+      Box: 1
+
+   Physical Drives
+      physicaldrive 1I:1:1 (port 1I:box 1:bay 1, SAS HDD, 300 GB, OK)
+      physicaldrive 1I:1:2 (port 1I:box 1:bay 2, SAS HDD, 300 GB, Predictive Failure)
+      physicaldrive 1I:1:3 (port 1I:box 1:bay 3, SAS HDD, 600 GB, OK)
 
    Array: A
       Interface Type: SAS
       Status: OK
 
       Logical Drive: 1
+         Size: 279.37 GB
          Fault Tolerance: 1
          Strip Size: 256 KB
+         Status: OK
+         Mirror Group 1:
+            physicaldrive 1I:1:1 (port 1I:box 1:bay 1, SAS HDD, 300 GB, OK)
+         Mirror Group 2:
+            physicaldrive 1I:1:2 (port 1I:box 1:bay 2, SAS HDD, 300 GB, Predictive Failure)
+         Drive Type: Data
 
       physicaldrive 1I:1:1
          Port: 1I
@@ -220,18 +243,121 @@ Smart Array P440ar in Slot 0 (Embedded)
          Size: 300 GB
          Serial Number: S0K1C3D4
          Model: HP      EG0300FBDBR
-`)
-	must.Len(t, controllers, 1)
-	check.Equal(t, controllers[0].Model, "Smart Array P440ar in Slot 0 (Embedded)")
-	check.Equal(t, controllers[0].Firmware, "6.60")
-	check.Equal(t, controllers[0].Cache, "2.0")
 
-	must.Len(t, arrays, 1)
-	check.Equal(t, arrays[0].Name, "Array: A")
-	check.Equal(t, arrays[0].RaidLevel, "1")
-	check.Equal(t, arrays[0].StripSize, "256 KB")
-	check.DeepEqual(t, arrays[0].Devices, []RAIDDevice{
-		{Name: "physicaldrive 1I:1:1", Slot: "1I", Size: "300 GB", State: "OK", Model: "HP      EG0300FBDBR", Serial: "S0K1A1B2"},
-		{Name: "physicaldrive 1I:1:2", Slot: "1I", Size: "300 GB", State: "Predictive Failure", Model: "HP      EG0300FBDBR", Serial: "S0K1C3D4"},
+   Unassigned
+
+      physicaldrive 1I:1:3
+         Port: 1I
+         Status: OK
+         Size: 600 GB
+         Serial Number: S0K1E5F6
+         Model: HP      EG0600FBVFP
+
+   SEP (Vendor ID PMCSIERA, Model SRCv8x6G) 380
+      Device Number: 380
+      Firmware Version: RevB
+      Model: SRCv8x6G
+
+Smart Array P410 in Slot 1
+   Serial Number: PACCRID10331H80
+   Firmware Version: 6.64
+
+   Array: A
+      Status: OK
+
+      Logical Drive: 1
+         Size: 1.6 TB
+         Fault Tolerance: 5
+         Status: Interim Recovery Mode
+
+      physicaldrive 2E:1:1
+         Port: 2E
+         Status: Failed
+         Size: 600 GB
+         Serial Number: 6SL1ABCD
+         Model: HP      EG0600FBDSR
+
+   SEP (Vendor ID PMCSIERA, Model  SRC 8x6G) 250
+      Device Number: 250
+      Firmware Version: RevC
+      Model: SRC 8x6G
+`)
+	check.DeepEqual(t, controllers, []RAIDController{
+		{Model: "Smart Array P440ar in Slot 0 (Embedded)", Serial: "PDNLH0BRH8B1XX", Firmware: "6.60", Cache: "2.0"},
+		{Model: "Smart Array P410 in Slot 1", Serial: "PACCRID10331H80", Firmware: "6.64"},
 	})
+
+	// 阵列的容量和状态来自逻辑盘，不能被物理盘覆盖；Mirror Group 摘要和未分配的盘都不是阵列成员
+	check.DeepEqual(t, arrays, []RAIDArray{
+		{
+			Name: "Array: A", RaidLevel: "1", Size: "279.37 GB", State: "OK", StripSize: "256 KB",
+			Devices: []RAIDDevice{
+				{Name: "physicaldrive 1I:1:1", Slot: "1I", Size: "300 GB", State: "OK", Model: "HP      EG0300FBDBR", Serial: "S0K1A1B2"},
+				{Name: "physicaldrive 1I:1:2", Slot: "1I", Size: "300 GB", State: "Predictive Failure", Model: "HP      EG0300FBDBR", Serial: "S0K1C3D4"},
+			},
+		},
+		{
+			Name: "Array: A", RaidLevel: "5", Size: "1.6 TB", State: "Interim Recovery Mode",
+			Devices: []RAIDDevice{
+				{Name: "physicaldrive 2E:1:1", Slot: "2E", Size: "600 GB", State: "Failed", Model: "HP      EG0600FBDSR", Serial: "6SL1ABCD"},
+			},
+		},
+	})
+}
+
+func TestParseAdaptec(t *testing.T) {
+	controllers, arrays := parseAdaptec(`
+Controllers found: 1
+----------------------------------------------------------------------
+Controller information
+----------------------------------------------------------------------
+   Controller Status                        : Optimal
+   Controller Model                         : Adaptec ASR8405
+   Controller Serial Number                 : 7A4113B5D51
+----------------------------------------------------------------------
+Logical device information
+----------------------------------------------------------------------
+Logical Device number 0
+   Logical Device name                      : RAID1
+   Block Size of member drives              : 512 Bytes
+   RAID level                               : 1
+   Status of Logical Device                 : Optimal
+   Size                                     : 285686 MB
+   Stripe-unit size                         : 256 KB
+   --------------------------------------------------------
+   Array Physical Device Information
+   --------------------------------------------------------
+   Device 0                                 : Present (286102MB, SAS, HDD, Connector:0, Device:0) 6XN0ABCD
+   Device 1                                 : Present (286102MB, SAS, HDD, Connector:0, Device:1) 6XN0EFGH
+
+----------------------------------------------------------------------
+Physical Device information
+----------------------------------------------------------------------
+      Device #0
+         Device is a Hard drive
+         State                              : Online
+         Block Size                         : 512 Bytes
+         Reported Channel,Device(T:L)       : 0,6(6:0)
+         Model                              : ST300MM0006
+         Serial number                      : 6XN0ABCD
+         Size                               : 286102 MB
+      Device #1
+         Device is a Hard drive
+         State                              : Rebuilding
+         Block Size                         : 512 Bytes
+         Reported Channel,Device(T:L)       : 0,7(7:0)
+         Model                              : ST300MM0006
+         Serial number                      : 6XN0EFGH
+         Size                               : 286102 MB
+`)
+	check.DeepEqual(t, controllers, []RAIDController{{Model: "Adaptec ASR8405", Serial: "7A4113B5D51"}})
+
+	// 物理盘段的 Size 不能覆盖逻辑盘容量，段落标题不是一块盘，槽位字段名自带冒号
+	check.DeepEqual(t, arrays, []RAIDArray{{
+		Name: "Logical Device number 0", RaidLevel: "1", Size: "285686 MB", State: "Optimal", StripSize: "256 KB",
+		Devices: []RAIDDevice{
+			{Name: "Device #0", Slot: "0,6(6:0)", Size: "286102 MB", State: "Online", Model: "ST300MM0006", Serial: "6XN0ABCD"},
+			{Name: "Device #1", Slot: "0,7(7:0)", Size: "286102 MB", State: "Rebuilding", Model: "ST300MM0006", Serial: "6XN0EFGH"},
+		},
+	}})
 }

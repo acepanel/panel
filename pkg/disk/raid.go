@@ -261,7 +261,7 @@ func detectHPSA(ctx context.Context) *RAID {
 	}
 }
 
-// parseHPSA 解析 ssacli 文本输出
+// parseHPSA 解析 ssacli 文本输出，各层字段同名，只能按缩进划分段落：缩进不深于段首行就离开了该段
 func parseHPSA(output string) ([]RAIDController, []RAIDArray) {
 	var controllers []RAIDController
 	var arrays []RAIDArray
@@ -269,41 +269,66 @@ func parseHPSA(output string) ([]RAIDController, []RAIDArray) {
 	var currentCtrl *RAIDController
 	var currentArray *RAIDArray
 	var currentDev *RAIDDevice
+	// 控制器自身字段的缩进，Port Name、SEP 等同级段落的字段比它深
+	ctrlFieldIndent, arrayIndent, devIndent := -1, 0, 0
+
+	closeDev := func() {
+		if currentDev != nil {
+			currentArray.Devices = append(currentArray.Devices, *currentDev)
+			currentDev = nil
+		}
+	}
+	closeArray := func() {
+		closeDev()
+		if currentArray != nil {
+			arrays = append(arrays, *currentArray)
+			currentArray = nil
+		}
+	}
 
 	for line := range strings.SplitSeq(output, "\n") {
 		trimmed := strings.TrimSpace(line)
+		if trimmed == "" {
+			continue
+		}
+		indent := len(line) - len(strings.TrimLeft(line, " \t"))
+		if currentDev != nil && indent <= devIndent {
+			closeDev()
+		}
+		if currentArray != nil && indent <= arrayIndent {
+			closeArray()
+		}
 
-		// 控制器
-		if strings.Contains(trimmed, "Smart Array") || strings.Contains(trimmed, "Smart HBA") {
+		switch {
+		case strings.Contains(trimmed, "Smart Array") || strings.Contains(trimmed, "Smart HBA"):
+			closeArray()
 			if currentCtrl != nil {
 				controllers = append(controllers, *currentCtrl)
 			}
 			currentCtrl = &RAIDController{Model: trimmed}
-		}
-
-		if currentCtrl != nil {
-			if after, ok := strings.CutPrefix(trimmed, "Serial Number:"); ok {
-				currentCtrl.Serial = strings.TrimSpace(after)
-			} else if after, ok := strings.CutPrefix(trimmed, "Firmware Version:"); ok {
-				currentCtrl.Firmware = strings.TrimSpace(after)
-			} else if strings.HasPrefix(trimmed, "Cache Board Present:") || strings.HasPrefix(trimmed, "Total Cache Size:") {
-				currentCtrl.Cache = colonValue(trimmed)
-			}
-		}
-
-		// 阵列
-		if strings.HasPrefix(trimmed, "Array:") || (strings.HasPrefix(trimmed, "array") && strings.Contains(trimmed, "Array")) {
-			if currentArray != nil {
-				if currentDev != nil {
-					currentArray.Devices = append(currentArray.Devices, *currentDev)
-					currentDev = nil
-				}
-				arrays = append(arrays, *currentArray)
-			}
+			ctrlFieldIndent = -1
+		case strings.HasPrefix(trimmed, "Array:") || (strings.HasPrefix(trimmed, "array") && strings.Contains(trimmed, "Array")):
+			closeArray()
 			currentArray = &RAIDArray{Name: trimmed}
-		}
-
-		if currentArray != nil {
+			arrayIndent = indent
+		// 逻辑盘 Mirror Group 下带括号的是成员摘要，物理盘详情段的首行只有盘号
+		case currentArray != nil && strings.HasPrefix(trimmed, "physicaldrive") && !strings.Contains(trimmed, "("):
+			closeDev()
+			currentDev = &RAIDDevice{Name: trimmed}
+			devIndent = indent
+		case currentDev != nil:
+			if strings.HasPrefix(trimmed, "Port:") || strings.HasPrefix(trimmed, "Bay:") {
+				currentDev.Slot = colonValue(trimmed)
+			} else if after, ok := strings.CutPrefix(trimmed, "Size:"); ok {
+				currentDev.Size = strings.TrimSpace(after)
+			} else if after, ok := strings.CutPrefix(trimmed, "Status:"); ok {
+				currentDev.State = strings.TrimSpace(after)
+			} else if after, ok := strings.CutPrefix(trimmed, "Model:"); ok {
+				currentDev.Model = strings.TrimSpace(after)
+			} else if after, ok := strings.CutPrefix(trimmed, "Serial Number:"); ok {
+				currentDev.Serial = strings.TrimSpace(after)
+			}
+		case currentArray != nil:
 			if after, ok := strings.CutPrefix(trimmed, "Fault Tolerance:"); ok {
 				currentArray.RaidLevel = strings.TrimSpace(after)
 			} else if after, ok := strings.CutPrefix(trimmed, "Size:"); ok {
@@ -313,37 +338,23 @@ func parseHPSA(output string) ([]RAIDController, []RAIDArray) {
 			} else if after, ok := strings.CutPrefix(trimmed, "Strip Size:"); ok {
 				currentArray.StripSize = strings.TrimSpace(after)
 			}
-
-			// 物理磁盘
-			if strings.HasPrefix(trimmed, "physicaldrive") {
-				if currentDev != nil {
-					currentArray.Devices = append(currentArray.Devices, *currentDev)
-				}
-				currentDev = &RAIDDevice{Name: trimmed}
+		case currentCtrl != nil:
+			if ctrlFieldIndent < 0 {
+				ctrlFieldIndent = indent
 			}
-			if currentDev != nil {
-				if strings.HasPrefix(trimmed, "Port:") || strings.HasPrefix(trimmed, "Bay:") {
-					currentDev.Slot = colonValue(trimmed)
-				} else if after, ok := strings.CutPrefix(trimmed, "Size:"); ok {
-					currentDev.Size = strings.TrimSpace(after)
-				} else if after, ok := strings.CutPrefix(trimmed, "Status:"); ok {
-					currentDev.State = strings.TrimSpace(after)
-				} else if after, ok := strings.CutPrefix(trimmed, "Model:"); ok {
-					currentDev.Model = strings.TrimSpace(after)
-				} else if after, ok := strings.CutPrefix(trimmed, "Serial Number:"); ok {
-					currentDev.Serial = strings.TrimSpace(after)
+			if indent == ctrlFieldIndent {
+				if after, ok := strings.CutPrefix(trimmed, "Serial Number:"); ok {
+					currentCtrl.Serial = strings.TrimSpace(after)
+				} else if after, ok := strings.CutPrefix(trimmed, "Firmware Version:"); ok {
+					currentCtrl.Firmware = strings.TrimSpace(after)
+				} else if strings.HasPrefix(trimmed, "Cache Board Present:") || strings.HasPrefix(trimmed, "Total Cache Size:") {
+					currentCtrl.Cache = colonValue(trimmed)
 				}
 			}
 		}
 	}
 
-	// 收尾
-	if currentDev != nil && currentArray != nil {
-		currentArray.Devices = append(currentArray.Devices, *currentDev)
-	}
-	if currentArray != nil {
-		arrays = append(arrays, *currentArray)
-	}
+	closeArray()
 	if currentCtrl != nil {
 		controllers = append(controllers, *currentCtrl)
 	}
@@ -422,17 +433,18 @@ func parseAdaptec(output string) ([]RAIDController, []RAIDArray) {
 				currentArray.Size = colonValue(trimmed)
 			case strings.HasPrefix(trimmed, "Status of Logical Device"), strings.HasPrefix(trimmed, "Status of logical device"):
 				currentArray.State = colonValue(trimmed)
-			case strings.HasPrefix(trimmed, "Stripe-size"), strings.HasPrefix(trimmed, "Strip Size"):
+			case strings.HasPrefix(trimmed, "Stripe-unit size"), strings.HasPrefix(trimmed, "Stripe-size"), strings.HasPrefix(trimmed, "Strip Size"):
 				currentArray.StripSize = colonValue(trimmed)
 			}
 		}
 
-		// 物理设备段
-		if strings.Contains(trimmed, "Device #") || strings.HasPrefix(trimmed, "Physical Device") {
+		// 物理设备段，"Physical Device information" 只是段落标题
+		if strings.Contains(trimmed, "Device #") {
 			if currentDev != nil && currentArray != nil {
 				currentArray.Devices = append(currentArray.Devices, *currentDev)
 			}
 			currentDev = &RAIDDevice{Name: trimmed}
+			inLogicalDev = false
 			inPhysicalDev = true
 		}
 
@@ -447,7 +459,9 @@ func parseAdaptec(output string) ([]RAIDController, []RAIDArray) {
 			case strings.HasPrefix(trimmed, "Serial number"), strings.HasPrefix(trimmed, "Serial Number"):
 				currentDev.Serial = colonValue(trimmed)
 			case strings.HasPrefix(trimmed, "Reported Channel,Device"):
-				currentDev.Slot = colonValue(trimmed)
+				// 字段名 "Reported Channel,Device(T:L)" 自带冒号，按 " : " 分隔
+				_, slot, _ := strings.Cut(trimmed, " : ")
+				currentDev.Slot = strings.TrimSpace(slot)
 			}
 		}
 	}
