@@ -199,7 +199,7 @@ func (r *cronRepo) AddToSystem(ctx context.Context, cron *biz.Cron) error {
 	if err := io.Write(wrapperPath, r.generateWrapper(cron.ID, cmd, cron.Log, seconds), 0700); err != nil {
 		return err
 	}
-	if _, err := shell.Execf(ctx, `( crontab -l; echo "%s %s" ) | sort - | uniq - | crontab -`, spec, wrapperPath); err != nil {
+	if _, err := shell.Execf(ctx, `( crontab -l | grep -v -F "%s"; echo "%s %s" ) | crontab -`, wrapperPath, spec, wrapperPath); err != nil {
 		return err
 	}
 
@@ -208,7 +208,7 @@ func (r *cronRepo) AddToSystem(ctx context.Context, cron *biz.Cron) error {
 
 // DeleteFromSystem 从系统中删除
 func (r *cronRepo) DeleteFromSystem(ctx context.Context, cron *biz.Cron) error {
-	// 清理秒级任务的 wrapper 条目和脚本
+	// 清理 wrapper 条目和脚本
 	wrapperPath := strings.TrimSuffix(cron.Shell, ".sh") + "_wrapper.sh"
 	_, _ = shell.Execf(ctx, `( crontab -l | grep -v -F "%s" ) | crontab -`, wrapperPath)
 	_ = io.Remove(wrapperPath)
