@@ -85,4 +85,11 @@ func TestCertRunScript(t *testing.T) {
 	entries, err := os.ReadDir(dir)
 	must.NoError(t, err)
 	check.Equal(t, len(entries), 1)
+
+	// 运行期间也只有属主可读
+	cert.Script = `ls -l "$0" | cut -c1-10 > ` + out
+	must.NoError(t, new(certRepo).RunScript(t.Context(), cert))
+	got, err = os.ReadFile(out)
+	must.NoError(t, err)
+	check.Equal(t, string(got), "-rw-------\n")
 }

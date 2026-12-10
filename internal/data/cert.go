@@ -180,7 +180,6 @@ func (r *certRepo) RunScript(ctx context.Context, cert *biz.Cert) error {
 	script = strings.ReplaceAll(script, "{key}", cert.Key)
 
 	_, err = f.WriteString(script)
-	_ = f.Chmod(0755)
 	_ = f.Close()
 	if err != nil {
 		return err
