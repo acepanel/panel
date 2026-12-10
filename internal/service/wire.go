@@ -26,12 +26,7 @@ var Module = wire.New().
 	Provide(NewDatabaseServerService).
 	Provide(NewDatabaseUserService).
 	Provide(NewEnvironmentService).
-	Provide(NewEnvironmentGoService).
-	Provide(NewEnvironmentJavaService).
-	Provide(NewEnvironmentNodejsService).
 	Provide(NewEnvironmentPHPService).
-	Provide(NewEnvironmentPythonService).
-	Provide(NewEnvironmentDotnetService).
 	Provide(NewFileService).
 	Provide(NewFileShareService).
 	Provide(NewFileFavoriteService).
@@ -85,12 +80,7 @@ var Module = wire.New().
 	Export[*DatabaseServerService]().
 	Export[*DatabaseUserService]().
 	Export[*EnvironmentService]().
-	Export[*EnvironmentGoService]().
-	Export[*EnvironmentJavaService]().
-	Export[*EnvironmentNodejsService]().
 	Export[*EnvironmentPHPService]().
-	Export[*EnvironmentPythonService]().
-	Export[*EnvironmentDotnetService]().
 	Export[*FileService]().
 	Export[*FileShareService]().
 	Export[*FileFavoriteService]().

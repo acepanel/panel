@@ -35,12 +35,7 @@ type Services struct {
 	DatabaseServer        *service.DatabaseServerService
 	DatabaseUser          *service.DatabaseUserService
 	Environment           *service.EnvironmentService
-	EnvironmentDotnet     *service.EnvironmentDotnetService
-	EnvironmentGo         *service.EnvironmentGoService
-	EnvironmentJava       *service.EnvironmentJavaService
-	EnvironmentNodejs     *service.EnvironmentNodejsService
 	EnvironmentPHP        *service.EnvironmentPHPService
-	EnvironmentPython     *service.EnvironmentPythonService
 	File                  *service.FileService
 	FileShare             *service.FileShareService
 	FileFavorite          *service.FileFavoriteService
@@ -96,15 +91,7 @@ func NewEndpoints(s *Services) []Endpoints {
 		BackupRoutes(s.Backup),
 		BackupStorageRoutes(s.BackupStorage),
 		AppRoutes(s.App),
-		EnvironmentRoutes(
-			s.EnvironmentDotnet,
-			s.EnvironmentGo,
-			s.EnvironmentJava,
-			s.EnvironmentNodejs,
-			s.EnvironmentPHP,
-			s.EnvironmentPython,
-			s.Environment,
-		),
+		EnvironmentRoutes(s.EnvironmentPHP, s.Environment),
 		ContainerRoutes(s.ContainerCompose, s.ContainerImage, s.ContainerNetwork, s.Container, s.ContainerVolume),
 		FileRoutes(s.File),
 		FileShareRoutes(s.FileShare),

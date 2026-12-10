@@ -169,14 +169,69 @@ func (s *EnvironmentService) IsInstalled(w http.ResponseWriter, r *http.Request)
 	Success(w, installed)
 }
 
-// environmentBase 是各语言环境服务共用的依赖与处理器
-type environmentBase struct {
-	t               *gotext.Locale
-	log             *slog.Logger
-	environmentRepo *biz.EnvironmentUsecase
+func (s *EnvironmentService) SetGoCli(w http.ResponseWriter, r *http.Request) {
+	s.setCli(w, r, "go")
 }
 
-func (s *environmentBase) setCli(w http.ResponseWriter, r *http.Request, typ string) {
+func (s *EnvironmentService) GetGoProxy(w http.ResponseWriter, r *http.Request) {
+	s.getMirror(w, r, "go", s.t.Get("go proxy viewed"))
+}
+
+func (s *EnvironmentService) SetGoProxy(w http.ResponseWriter, r *http.Request) {
+	req, err := Bind[request.EnvironmentProxy](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	s.setMirror(w, r, "go", req.Slug, req.Proxy, s.t.Get("go proxy set"))
+}
+
+func (s *EnvironmentService) SetJavaCli(w http.ResponseWriter, r *http.Request) {
+	s.setCli(w, r, "java")
+}
+
+func (s *EnvironmentService) SetNodejsCli(w http.ResponseWriter, r *http.Request) {
+	s.setCli(w, r, "nodejs")
+}
+
+func (s *EnvironmentService) GetNodejsRegistry(w http.ResponseWriter, r *http.Request) {
+	s.getMirror(w, r, "nodejs", s.t.Get("nodejs registry viewed"))
+}
+
+func (s *EnvironmentService) SetNodejsRegistry(w http.ResponseWriter, r *http.Request) {
+	req, err := Bind[request.EnvironmentRegistry](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	s.setMirror(w, r, "nodejs", req.Slug, req.Registry, s.t.Get("nodejs registry set"))
+}
+
+func (s *EnvironmentService) SetPythonCli(w http.ResponseWriter, r *http.Request) {
+	s.setCli(w, r, "python")
+}
+
+func (s *EnvironmentService) GetPythonMirror(w http.ResponseWriter, r *http.Request) {
+	s.getMirror(w, r, "python", s.t.Get("python mirror viewed"))
+}
+
+func (s *EnvironmentService) SetPythonMirror(w http.ResponseWriter, r *http.Request) {
+	req, err := Bind[request.EnvironmentMirror](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	s.setMirror(w, r, "python", req.Slug, req.Mirror, s.t.Get("python mirror set"))
+}
+
+func (s *EnvironmentService) SetDotnetCli(w http.ResponseWriter, r *http.Request) {
+	s.setCli(w, r, "dotnet")
+}
+
+func (s *EnvironmentService) setCli(w http.ResponseWriter, r *http.Request, typ string) {
 	slug, ok := s.installedSlug(w, r, typ)
 	if !ok {
 		return
@@ -194,7 +249,7 @@ func (s *environmentBase) setCli(w http.ResponseWriter, r *http.Request, typ str
 }
 
 // getMirror 读取包管理器的镜像源，logMsg 是已翻译的操作日志文案
-func (s *environmentBase) getMirror(w http.ResponseWriter, r *http.Request, typ, logMsg string) {
+func (s *EnvironmentService) getMirror(w http.ResponseWriter, r *http.Request, typ, logMsg string) {
 	slug, ok := s.installedSlug(w, r, typ)
 	if !ok {
 		return
@@ -211,7 +266,7 @@ func (s *environmentBase) getMirror(w http.ResponseWriter, r *http.Request, typ,
 	Success(w, strings.TrimSpace(value))
 }
 
-func (s *environmentBase) setMirror(w http.ResponseWriter, r *http.Request, typ, slug, value, logMsg string) {
+func (s *EnvironmentService) setMirror(w http.ResponseWriter, r *http.Request, typ, slug, value, logMsg string) {
 	if !s.installed(w, typ, slug) {
 		return
 	}
@@ -228,7 +283,7 @@ func (s *environmentBase) setMirror(w http.ResponseWriter, r *http.Request, typ,
 }
 
 // installedSlug 绑定路径里的版本并确认已安装，失败时响应已写入
-func (s *environmentBase) installedSlug(w http.ResponseWriter, r *http.Request, typ string) (string, bool) {
+func (s *EnvironmentService) installedSlug(w http.ResponseWriter, r *http.Request, typ string) (string, bool) {
 	req, err := Bind[request.EnvironmentSlug](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
@@ -239,7 +294,7 @@ func (s *environmentBase) installedSlug(w http.ResponseWriter, r *http.Request, 
 }
 
 // installed 版本未安装时写入错误响应；提示语的 msgid 必须是字面量，放不进表里
-func (s *environmentBase) installed(w http.ResponseWriter, typ, slug string) bool {
+func (s *EnvironmentService) installed(w http.ResponseWriter, typ, slug string) bool {
 	if s.environmentRepo.IsInstalled(typ, slug) {
 		return true
 	}

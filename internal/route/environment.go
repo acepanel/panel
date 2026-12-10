@@ -9,22 +9,9 @@ import (
 
 // EnvironmentRoutes 运行环境路由
 func EnvironmentRoutes(
-	environmentDotnetService *service.EnvironmentDotnetService,
-	environmentGoService *service.EnvironmentGoService,
-	environmentJavaService *service.EnvironmentJavaService,
-	environmentNodejsService *service.EnvironmentNodejsService,
-	environmentPHPService *service.EnvironmentPHPService,
-	environmentPythonService *service.EnvironmentPythonService,
-	environmentService *service.EnvironmentService,
+	environmentPHP *service.EnvironmentPHPService,
+	environment *service.EnvironmentService,
 ) Endpoints {
-	environment := environmentService
-	environmentGo := environmentGoService
-	environmentJava := environmentJavaService
-	environmentNodejs := environmentNodejsService
-	environmentPHP := environmentPHPService
-	environmentPython := environmentPythonService
-	environmentDotnet := environmentDotnetService
-
 	tags := []string{"运行环境"}
 
 	return Endpoints{
@@ -43,23 +30,23 @@ func EnvironmentRoutes(
 			Summary: "检查运行环境是否已安装", Tags: tags, Document: DescribeReq[request.EnvironmentAction]()},
 
 		// Go
-		{Method: http.MethodPost, Path: "/api/environment/go/{slug}/set_cli", Handler: environmentGo.SetCli,
+		{Method: http.MethodPost, Path: "/api/environment/go/{slug}/set_cli", Handler: environment.SetGoCli,
 			Summary: "设置 Go 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
-		{Method: http.MethodGet, Path: "/api/environment/go/{slug}/proxy", Handler: environmentGo.GetProxy,
+		{Method: http.MethodGet, Path: "/api/environment/go/{slug}/proxy", Handler: environment.GetGoProxy,
 			Summary: "获取 Go 代理", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
-		{Method: http.MethodPost, Path: "/api/environment/go/{slug}/proxy", Handler: environmentGo.SetProxy,
+		{Method: http.MethodPost, Path: "/api/environment/go/{slug}/proxy", Handler: environment.SetGoProxy,
 			Summary: "设置 Go 代理", Tags: tags, Document: DescribeReq[request.EnvironmentProxy]()},
 
 		// Java
-		{Method: http.MethodPost, Path: "/api/environment/java/{slug}/set_cli", Handler: environmentJava.SetCli,
+		{Method: http.MethodPost, Path: "/api/environment/java/{slug}/set_cli", Handler: environment.SetJavaCli,
 			Summary: "设置 Java 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
 
 		// Node.js
-		{Method: http.MethodPost, Path: "/api/environment/nodejs/{slug}/set_cli", Handler: environmentNodejs.SetCli,
+		{Method: http.MethodPost, Path: "/api/environment/nodejs/{slug}/set_cli", Handler: environment.SetNodejsCli,
 			Summary: "设置 Node.js 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
-		{Method: http.MethodGet, Path: "/api/environment/nodejs/{slug}/registry", Handler: environmentNodejs.GetRegistry,
+		{Method: http.MethodGet, Path: "/api/environment/nodejs/{slug}/registry", Handler: environment.GetNodejsRegistry,
 			Summary: "获取 Node.js 镜像源", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
-		{Method: http.MethodPost, Path: "/api/environment/nodejs/{slug}/registry", Handler: environmentNodejs.SetRegistry,
+		{Method: http.MethodPost, Path: "/api/environment/nodejs/{slug}/registry", Handler: environment.SetNodejsRegistry,
 			Summary: "设置 Node.js 镜像源", Tags: tags, Document: DescribeReq[request.EnvironmentRegistry]()},
 
 		// PHP
@@ -107,15 +94,15 @@ func EnvironmentRoutes(
 			Summary: "设置 Composer 镜像源", Tags: tags, Document: DescribeReq[request.EnvironmentPHPComposerMirror]()},
 
 		// Python
-		{Method: http.MethodPost, Path: "/api/environment/python/{slug}/set_cli", Handler: environmentPython.SetCli,
+		{Method: http.MethodPost, Path: "/api/environment/python/{slug}/set_cli", Handler: environment.SetPythonCli,
 			Summary: "设置 Python 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
-		{Method: http.MethodGet, Path: "/api/environment/python/{slug}/mirror", Handler: environmentPython.GetMirror,
+		{Method: http.MethodGet, Path: "/api/environment/python/{slug}/mirror", Handler: environment.GetPythonMirror,
 			Summary: "获取 Python 镜像源", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
-		{Method: http.MethodPost, Path: "/api/environment/python/{slug}/mirror", Handler: environmentPython.SetMirror,
+		{Method: http.MethodPost, Path: "/api/environment/python/{slug}/mirror", Handler: environment.SetPythonMirror,
 			Summary: "设置 Python 镜像源", Tags: tags, Document: DescribeReq[request.EnvironmentMirror]()},
 
 		// .NET
-		{Method: http.MethodPost, Path: "/api/environment/dotnet/{slug}/set_cli", Handler: environmentDotnet.SetCli,
+		{Method: http.MethodPost, Path: "/api/environment/dotnet/{slug}/set_cli", Handler: environment.SetDotnetCli,
 			Summary: "设置 .NET 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
 	}
 }

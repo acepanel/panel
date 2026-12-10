@@ -154,11 +154,11 @@ func initCli() (*app.Cli, func() error, error) {
 
 	wireValue6_0 := bootstrap.NewMigrate(wireValue5_0)
 
-	wireValue164_0 := app.NewCli(wireValue15_0, wireValue1_0, wireValue6_0)
+	wireValue159_0 := app.NewCli(wireValue15_0, wireValue1_0, wireValue6_0)
 
 	wireCommitted = true
 
-	return wireValue164_0, wireCleanup.close, nil
+	return wireValue159_0, wireCleanup.close, nil
 }
 
 func wireRunCleanup(cleanup func() error) (err error, panicValue any) {
