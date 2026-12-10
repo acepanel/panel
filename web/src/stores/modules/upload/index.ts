@@ -221,6 +221,8 @@ export const useUploadStore = defineStore('upload', () => {
     }
 
     const uploadChunk = async (index: number) => {
+      // 中止后 p-limit 仍会逐个放出排队的分块，须在读盘算哈希前退出
+      if (task.aborted) throw new Error('aborted')
       const start = index * CHUNK_SIZE
       const blob = item.file.slice(start, start + chunkLength(index))
       const form = new FormData()
