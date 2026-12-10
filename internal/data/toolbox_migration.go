@@ -34,11 +34,18 @@ type migrationAdapter interface {
 }
 
 type migrationSourceRepo struct {
-	t *gotext.Locale
+	t      *gotext.Locale
+	client *resty.Client
 }
 
 func NewMigrationSourceRepo(t *gotext.Locale) biz.MigrationSourceRepo {
-	return &migrationSourceRepo{t: t}
+	return &migrationSourceRepo{
+		t: t,
+		// 不保存 cookie，来源面板下发的会话 cookie 不能带进后续的接口请求
+		client: resty.New().
+			SetCookieJar(nil).
+			SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true}), //nolint:gosec
+	}
 }
 
 func (r *migrationSourceRepo) Probe(
@@ -116,9 +123,9 @@ func (r *migrationSourceRepo) Download(
 func (r *migrationSourceRepo) adapter(conn *request.ToolboxMigrationConnection) (migrationAdapter, error) {
 	switch conn.SourcePanel {
 	case "baota":
-		return &baotaAdapter{t: r.t, migrationClient: newBaotaClient(conn)}, nil
+		return &baotaAdapter{t: r.t, migrationClient: newBaotaClient(conn, r.client)}, nil
 	case "onepanel":
-		return &onePanelAdapter{t: r.t, migrationClient: newOnePanelClient(conn)}, nil
+		return &onePanelAdapter{t: r.t, migrationClient: newOnePanelClient(conn, r.client)}, nil
 	default:
 		return nil, errors.New(r.t.Get("unsupported source panel: %s", conn.SourcePanel))
 	}
@@ -126,7 +133,8 @@ func (r *migrationSourceRepo) adapter(conn *request.ToolboxMigrationConnection) 
 
 // migrationClient 来源面板 HTTP 客户端，屏蔽两家面板的认证与响应格式差异
 type migrationClient struct {
-	url string
+	client *resty.Client
+	url    string
 	// sign 为每个请求注入认证信息
 	sign func(*resty.Request)
 	// form 为真时以表单提交，否则提交 JSON
@@ -150,10 +158,7 @@ func (c *migrationClient) callTimeout(
 	body map[string]any,
 	timeout time.Duration,
 ) (any, error) {
-	client := c.client(timeout)
-	defer func() { _ = client.Close() }()
-
-	req := client.R().SetContext(ctx)
+	req := c.client.R().SetContext(ctx).SetTimeout(timeout)
 	c.sign(req)
 	switch {
 	case method == http.MethodGet:
@@ -164,7 +169,7 @@ func (c *migrationClient) callTimeout(
 		req.SetBody(body)
 	}
 
-	resp, err := req.Execute(method, path)
+	resp, err := req.Execute(method, c.origin()+path)
 	if err != nil {
 		return nil, err
 	}
@@ -176,12 +181,9 @@ func (c *migrationClient) callTimeout(
 
 // download 下载来源面板上的文件
 func (c *migrationClient) download(ctx context.Context, remote, local string, progress types.MigrationProgress) error {
-	client := c.client(6 * time.Hour)
-	defer func() { _ = client.Close() }()
-
-	req := client.R().SetContext(ctx).SetResponseDoNotParse(true).SetQueryParam(c.downloadParam, remote)
+	req := c.client.R().SetContext(ctx).SetTimeout(6*time.Hour).SetResponseDoNotParse(true).SetQueryParam(c.downloadParam, remote)
 	c.sign(req)
-	resp, err := req.Get(c.downloadPath)
+	resp, err := req.Get(c.origin() + c.downloadPath)
 	if err != nil {
 		return err
 	}
@@ -207,13 +209,6 @@ func (c *migrationClient) download(ctx context.Context, remote, local string, pr
 	_, err = io.Copy(file, body)
 
 	return err
-}
-
-func (c *migrationClient) client(timeout time.Duration) *resty.Client {
-	return resty.New().
-		SetBaseURL(c.origin()).
-		SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true}). //nolint:gosec
-		SetTimeout(timeout)
 }
 
 // origin 去掉地址中的路径，两家面板的安全入口只拦登录页，接口都挂在根路径上

@@ -104,6 +104,9 @@ func (r *migrationRemoteRepo) Upload(
 	}
 	uploaded := r.uploadedChunks(body)
 
+	client := r.client(conn, 30*time.Minute)
+	defer func() { _ = client.Close() }()
+
 	// ReadFull 保证除末片外读满分片大小，避免短读导致分片错位
 	var transferred int64
 	buffer := make([]byte, migrationChunkSize)
@@ -119,7 +122,7 @@ func (r *migrationRemoteRepo) Upload(
 		}
 		chunk := buffer[:n]
 		sum := sha256.Sum256(chunk)
-		if err = r.uploadChunk(ctx, conn, meta, index, hex.EncodeToString(sum[:]), chunk); err != nil {
+		if err = r.uploadChunk(ctx, client, meta, index, hex.EncodeToString(sum[:]), chunk); err != nil {
 			return fmt.Errorf("upload chunk %d: %w", index, err)
 		}
 		if progress != nil {
@@ -228,15 +231,12 @@ func (r *migrationRemoteRepo) uploadedChunks(body []byte) []int {
 // uploadChunk 以 multipart 提交单个分片
 func (r *migrationRemoteRepo) uploadChunk(
 	ctx context.Context,
-	conn *request.ToolboxMigrationConnection,
+	client *resty.Client,
 	meta map[string]any,
 	index int,
 	hash string,
 	chunk []byte,
 ) error {
-	client := r.client(conn, 30*time.Minute)
-	defer func() { _ = client.Close() }()
-
 	name := cast.ToString(meta["file_name"])
 	resp, err := client.R().
 		SetContext(ctx).

@@ -30,10 +30,11 @@ type baotaAdapter struct {
 }
 
 // newBaotaClient 宝塔以表单提交，认证为 md5(时间戳 + md5(接口密钥))
-func newBaotaClient(conn *request.ToolboxMigrationConnection) *migrationClient {
+func newBaotaClient(conn *request.ToolboxMigrationConnection, client *resty.Client) *migrationClient {
 	return &migrationClient{
-		url:  conn.URL,
-		form: true,
+		client: client,
+		url:    conn.URL,
+		form:   true,
 		// 认证一律走 query，resty 在签名时还未确定请求方法，无法按方法分流
 		sign: func(req *resty.Request) {
 			timestamp := strconv.FormatInt(time.Now().Unix(), 10)

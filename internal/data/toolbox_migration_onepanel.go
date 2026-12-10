@@ -36,9 +36,10 @@ type onePanelDatabaseServer struct {
 }
 
 // newOnePanelClient 1Panel 以 JSON 提交，认证为请求头中的 md5("1panel" + 接口密钥 + 时间戳)
-func newOnePanelClient(conn *request.ToolboxMigrationConnection) *migrationClient {
+func newOnePanelClient(conn *request.ToolboxMigrationConnection, client *resty.Client) *migrationClient {
 	return &migrationClient{
-		url: conn.URL,
+		client: client,
+		url:    conn.URL,
 		sign: func(req *resty.Request) {
 			timestamp := strconv.FormatInt(time.Now().Unix(), 10)
 			token := md5.Sum([]byte("1panel" + conn.APIKey + timestamp)) //nolint:gosec
