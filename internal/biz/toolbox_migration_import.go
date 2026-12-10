@@ -50,10 +50,6 @@ func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []t
 				}
 			}
 		case "database":
-			server := "local_" + item.Subtype
-			if item.Subtype == "mariadb" {
-				server = "local_mysql"
-			}
 			nameRegex := uc.postgresName
 			if item.Subtype != "postgresql" {
 				nameRegex = uc.mysqlName
@@ -61,7 +57,7 @@ func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []t
 			if !nameRegex.MatchString(item.TargetName) {
 				item.Blockers = append(item.Blockers, uc.t.Get("the name contains characters not allowed by AcePanel"))
 			}
-			target, err := uc.databaseServer.FindByName(server)
+			target, err := uc.localDatabaseServer(item.Subtype)
 			if err != nil {
 				item.Blockers = append(item.Blockers, uc.t.Get("the target server does not have a compatible %s database server", item.Subtype))
 				continue
@@ -93,6 +89,14 @@ func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []t
 	}
 }
 
+// localDatabaseServer 取与来源数据库类型对应的内置数据库服务器，MariaDB 归到 MySQL
+func (uc *ToolboxMigrationUsecase) localDatabaseServer(typ string) (*DatabaseServer, error) {
+	if typ == "mariadb" {
+		typ = string(DatabaseTypeMysql)
+	}
+	return uc.databaseServer.FindByName("local_" + typ)
+}
+
 // importDatabase 创建目标数据库并导入备份
 func (uc *ToolboxMigrationUsecase) importDatabase(
 	ctx context.Context,
@@ -100,17 +104,13 @@ func (uc *ToolboxMigrationUsecase) importDatabase(
 	archive string,
 ) ([]string, error) {
 	database := detail.Database
-	targetType := database.Type
-	if targetType == "mariadb" {
-		targetType = "mysql"
-	}
-	server, err := uc.databaseServer.FindByName("local_" + targetType)
+	server, err := uc.localDatabaseServer(database.Type)
 	if err != nil {
 		return nil, errors.New(uc.t.Get("no compatible database server is installed on the target"))
 	}
 
 	// PostgreSQL 不支持从高版本导入低版本
-	if targetType == "postgresql" {
+	if server.Type == DatabaseTypePostgresql {
 		if installed, installErr := uc.app.GetInstalled("postgresql"); installErr == nil {
 			if cast.ToInt(uc.version.FindString(database.Version)) > cast.ToInt(uc.version.FindString(installed.Version)) {
 				return nil, errors.New(uc.t.Get("the source PostgreSQL major version is newer than the target version"))
@@ -122,7 +122,8 @@ func (uc *ToolboxMigrationUsecase) importDatabase(
 	warnings := make([]string, 0)
 	switch {
 	case database.Username != "" && database.Password != "":
-		create.CreateUser = !uc.databaseUserExists(ctx, server.ID, database.Username)
+		exists, _ := uc.databaseUser.Exists(server.ID, database.Username)
+		create.CreateUser = !exists
 		create.Username = database.Username
 		create.Password = database.Password
 		create.Host = lo.CoalesceOrEmpty(database.Host, "localhost")
@@ -139,7 +140,7 @@ func (uc *ToolboxMigrationUsecase) importDatabase(
 	}
 
 	backupType := BackupTypeMySQL
-	if targetType == "postgresql" {
+	if server.Type == DatabaseTypePostgresql {
 		backupType = BackupTypePostgres
 	}
 	if err = uc.backup.Restore(ctx, backupType, archive, database.Name); err != nil {
@@ -148,23 +149,13 @@ func (uc *ToolboxMigrationUsecase) importDatabase(
 	return warnings, nil
 }
 
-// databaseUserExists 目标该数据库服务上是否已有同名用户
-func (uc *ToolboxMigrationUsecase) databaseUserExists(_ context.Context, serverID uint, username string) bool {
-	exists, _ := uc.databaseUser.Exists(serverID, username)
-	return exists
-}
-
 // importDatabaseUser 在目标创建数据库用户
 func (uc *ToolboxMigrationUsecase) importDatabaseUser(
 	ctx context.Context,
 	detail *types.MigrationDetail,
 ) ([]string, error) {
 	user := detail.DatabaseUser
-	targetType := user.Type
-	if targetType == "mariadb" {
-		targetType = "mysql"
-	}
-	server, err := uc.databaseServer.FindByName("local_" + targetType)
+	server, err := uc.localDatabaseServer(user.Type)
 	if err != nil {
 		return nil, errors.New(uc.t.Get("no compatible database server is installed on the target"))
 	}

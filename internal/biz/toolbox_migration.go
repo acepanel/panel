@@ -175,15 +175,7 @@ func (uc *ToolboxMigrationUsecase) Items(ctx context.Context) ([]types.Migration
 		return nil, err
 	}
 
-	var items []types.MigrationItem
-	if conn.SourcePanel == "acepanel" {
-		items, err = uc.localItems(ctx)
-	} else {
-		items, err = uc.source.Items(ctx, conn)
-		if err == nil {
-			uc.checkConflicts(ctx, items)
-		}
-	}
+	items, err := uc.catalog(ctx, conn)
 	if err != nil {
 		return nil, err
 	}
@@ -196,6 +188,19 @@ func (uc *ToolboxMigrationUsecase) Items(ctx context.Context) ([]types.Migration
 
 	uc.log.Info(uc.t.Get("migration item list viewed"), slog.String("type", OperationTypeToolbox), slog.Uint64("operator_id", OperatorID(ctx)),
 		slog.String("source_panel", conn.SourcePanel), slog.String("url", conn.URL))
+	return items, nil
+}
+
+// catalog 取来源的可迁移资源，来源是其它面板时一并标注目标侧冲突
+func (uc *ToolboxMigrationUsecase) catalog(ctx context.Context, conn *request.ToolboxMigrationConnection) ([]types.MigrationItem, error) {
+	if conn.SourcePanel == "acepanel" {
+		return uc.localItems(ctx)
+	}
+	items, err := uc.source.Items(ctx, conn)
+	if err != nil {
+		return nil, err
+	}
+	uc.checkConflicts(ctx, items)
 	return items, nil
 }
 
@@ -439,21 +444,12 @@ func (uc *ToolboxMigrationUsecase) selected(
 	conn *request.ToolboxMigrationConnection,
 	req *request.ToolboxMigrationStart,
 ) ([]types.MigrationItem, error) {
-	var catalog []types.MigrationItem
-	var err error
-	if conn.SourcePanel == "acepanel" {
-		catalog, err = uc.localItems(ctx)
-	} else {
-		catalog, err = uc.source.Items(ctx, conn)
-		if err == nil {
-			uc.checkConflicts(ctx, catalog)
-		}
-	}
+	available, err := uc.catalog(ctx, conn)
 	if err != nil {
 		return nil, err
 	}
 
-	byKey := lo.SliceToMap(catalog, func(item types.MigrationItem) (string, types.MigrationItem) { return item.Key, item })
+	byKey := lo.SliceToMap(available, func(item types.MigrationItem) (string, types.MigrationItem) { return item.Key, item })
 	items := make([]types.MigrationItem, 0, len(req.Items))
 	for _, choice := range req.Items {
 		item, ok := byKey[choice.Key]
