@@ -203,13 +203,17 @@ const handlePgAdmin = async () => {
         :type="currentTab"
         :keyword="keyword"
       />
-      <elasticsearch-data-view v-if="currentTab === 'elasticsearch'" type="elasticsearch" />
-      <redis-data-view v-if="currentTab === 'redis'" />
+      <elasticsearch-data-view v-if="currentTab === 'elasticsearch'" :servers="servers" />
+      <redis-data-view v-if="currentTab === 'redis'" :servers="servers" />
       <user-list v-if="currentTab === 'user'" />
       <server-list v-if="currentTab === 'server'" />
     </n-flex>
   </PageContainer>
-  <create-database-modal v-model:show="createDatabaseModalShow" :type="currentTab" />
-  <create-user-modal v-model:show="createUserModalShow" />
+  <create-database-modal
+    v-model:show="createDatabaseModalShow"
+    :type="currentTab"
+    :servers="servers"
+  />
+  <create-user-modal v-model:show="createUserModalShow" :servers="servers" />
   <server-modal v-model:show="createServerModalShow" />
 </template>

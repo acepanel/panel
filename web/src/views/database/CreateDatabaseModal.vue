@@ -7,6 +7,7 @@ import { generateRandomString } from '@/utils'
 
 const props = defineProps<{
   type: string
+  servers: any[]
 }>()
 
 const { $gettext } = useGettext()
@@ -21,8 +22,11 @@ const defaultModel = () => ({
 })
 const createModel = ref(defaultModel())
 
-const servers = ref<{ label: string; value: string }[]>([])
-const serversLoading = ref(false)
+const serverOptions = computed(() =>
+  props.servers
+    .filter((server) => server.type === props.type)
+    .map((server) => ({ label: server.name, value: server.id })),
+)
 
 const hostTypeOptions = [
   { label: $gettext('Local (localhost)'), value: 'localhost' },
@@ -54,20 +58,6 @@ watch(
       // 弹窗复用同一实例，重新打开时重置表单，避免残留上一种数据库类型选中的服务器
       createModel.value = defaultModel()
       hostType.value = 'localhost'
-      serversLoading.value = true
-      useRequest(database.serverList(1, 10000, props.type))
-        .onSuccess(({ data }: { data: any }) => {
-          servers.value = []
-          for (const server of data.items) {
-            servers.value.push({
-              label: server.name,
-              value: server.id,
-            })
-          }
-        })
-        .onComplete(() => {
-          serversLoading.value = false
-        })
     }
   },
 )
@@ -81,8 +71,7 @@ watch(
           v-model:value="createModel.server_id"
           @keydown.enter.prevent
           :placeholder="$gettext('Select server')"
-          :options="servers"
-          :loading="serversLoading"
+          :options="serverOptions"
         />
       </n-form-item>
       <n-form-item path="database" :label="$gettext('Database Name')">

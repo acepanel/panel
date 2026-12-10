@@ -6,7 +6,7 @@ import database from '@/api/panel/database'
 import { generateRandomString } from '@/utils'
 
 const props = defineProps<{
-  type?: string
+  servers: any[]
 }>()
 
 const { $gettext } = useGettext()
@@ -21,15 +21,18 @@ const defaultModel = () => ({
 })
 const createModel = ref(defaultModel())
 
-const servers = ref<{ label: string; value: string; type: string }[]>([])
-const serversLoading = ref(false)
-
 // 仅这些数据库类型支持用户管理
 const userSupportedTypes = ['mysql', 'postgresql', 'clickhouse']
 
+const serverOptions = computed(() =>
+  props.servers
+    .filter((server) => userSupportedTypes.includes(server.type))
+    .map((server) => ({ label: server.name, value: server.id })),
+)
+
 // 当前选中服务器的类型，用于决定是否显示 Host 字段（仅 MySQL 需要）
 const selectedServerType = computed(
-  () => servers.value.find((s) => s.value === createModel.value.server_id)?.type,
+  () => props.servers.find((server) => server.id === createModel.value.server_id)?.type,
 )
 
 const hostTypeOptions = [
@@ -62,24 +65,6 @@ watch(
       // 弹窗复用同一实例，重新打开时重置表单，避免残留上次创建的用户信息
       createModel.value = defaultModel()
       hostType.value = 'localhost'
-      serversLoading.value = true
-      useRequest(database.serverList(1, 10000, props.type))
-        .onSuccess(({ data }: { data: any }) => {
-          servers.value = []
-          for (const server of data.items) {
-            if (!userSupportedTypes.includes(server.type)) {
-              continue
-            }
-            servers.value.push({
-              label: server.name,
-              value: server.id,
-              type: server.type,
-            })
-          }
-        })
-        .onComplete(() => {
-          serversLoading.value = false
-        })
     }
   },
 )
@@ -99,8 +84,7 @@ watch(
             v-model:value="createModel.server_id"
             @keydown.enter.prevent
             :placeholder="$gettext('Select server')"
-            :options="servers"
-            :loading="serversLoading"
+            :options="serverOptions"
           />
         </n-form-item>
         <n-form-item path="username" :label="$gettext('Username')">

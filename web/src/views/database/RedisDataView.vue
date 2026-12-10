@@ -4,19 +4,28 @@ import { useGettext } from 'vue3-gettext'
 
 import database from '@/api/panel/database'
 import AppButton from '@/components/system/AppButton.vue'
-import { useBus } from '@/components/system/composables/useBus'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import { formatBytes } from '@/utils'
 import RedisKeyModal from '@/views/database/RedisKeyModal.vue'
+
+const props = defineProps<{
+  servers: any[]
+}>()
 
 const { $gettext } = useGettext()
 const { confirmDelete } = useConfirm()
 
 // 服务器选择
 const selectedServer = ref<number | null>(null)
-const serverOptions = ref<any[]>([])
-const serverLoading = ref(false)
+const serverOptions = computed(() =>
+  props.servers
+    .filter((server) => server.type === 'redis')
+    .map((server) => ({
+      label: `${server.name} (${server.host}:${server.port})`,
+      value: server.id,
+    })),
+)
 
 // DB 选择
 const selectedDB = ref(0)
@@ -58,28 +67,10 @@ const typeColorMap: Record<string, 'info' | 'success' | 'warning' | 'default' | 
   zset: 'error',
 }
 
-// 加载服务器列表
-const loadServers = () => {
-  serverLoading.value = true
-  useRequest(database.serverList(1, 10000, 'redis'))
-    .onSuccess(({ data }: { data: any }) => {
-      serverOptions.value = (data.items || []).map((s: any) => ({
-        label: `${s.name} (${s.host}:${s.port})`,
-        value: s.id,
-      }))
-      if (serverOptions.value.length > 0 && !selectedServer.value) {
-        selectedServer.value = serverOptions.value[0].value
-      }
-    })
-    .onComplete(() => {
-      serverLoading.value = false
-    })
-}
-
 // 连续切换服务器时只认最后一次请求，先发后到的结果不能覆盖 DB 数量或提前结束加载态
 let dbSeq = 0
 
-// 切换服务器时获取 DB 数量
+// 切换服务器时获取 DB 数量，key 列表由 usePagedTable 监听 selectedServer 自行加载
 watch(selectedServer, (val) => {
   if (!val) return
   const current = ++dbSeq
@@ -89,7 +80,6 @@ watch(selectedServer, (val) => {
     .onSuccess(({ data }: { data: any }) => {
       if (current !== dbSeq) return
       dbCount.value = data || 16
-      refresh()
     })
     .onComplete(() => {
       if (current === dbSeq) dbLoading.value = false
@@ -255,11 +245,14 @@ const handleClear = async () => {
   window.$message.success($gettext('Cleared successfully'))
 }
 
-onMounted(() => {
-  loadServers()
-})
-
-useBus('database-server:refresh', loadServers)
+// 须在 usePagedTable 之后：首次选中要靠它的监听加载 key 列表
+watch(
+  serverOptions,
+  (options) => {
+    if (options.length > 0 && !selectedServer.value) selectedServer.value = options[0]!.value
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -269,7 +262,6 @@ useBus('database-server:refresh', loadServers)
         <n-select
           v-model:value="selectedServer"
           :options="serverOptions"
-          :loading="serverLoading"
           :placeholder="$gettext('Select Server')"
           class="md:!w-62.5"
         />

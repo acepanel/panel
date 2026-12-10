@@ -4,7 +4,6 @@ import { useGettext } from 'vue3-gettext'
 
 import database from '@/api/panel/database'
 import AppButton from '@/components/system/AppButton.vue'
-import { useBus } from '@/components/system/composables/useBus'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import ElasticsearchDocModal from '@/views/database/ElasticsearchDocModal.vue'
@@ -12,15 +11,21 @@ import ElasticsearchDocModal from '@/views/database/ElasticsearchDocModal.vue'
 const { confirmDelete } = useConfirm()
 
 const props = defineProps<{
-  type: string
+  servers: any[]
 }>()
 
 const { $gettext } = useGettext()
 
 // 服务器选择
 const selectedServer = ref<number | null>(null)
-const serverOptions = ref<any[]>([])
-const serverLoading = ref(false)
+const serverOptions = computed(() =>
+  props.servers
+    .filter((server) => server.type === 'elasticsearch')
+    .map((server) => ({
+      label: `${server.name} (${server.host}:${server.port})`,
+      value: server.id,
+    })),
+)
 
 // 索引选择
 const selectedIndex = ref('')
@@ -46,24 +51,6 @@ const healthColorMap: Record<string, 'success' | 'warning' | 'error' | 'default'
   green: 'success',
   yellow: 'warning',
   red: 'error',
-}
-
-// 加载服务器列表
-const loadServers = () => {
-  serverLoading.value = true
-  useRequest(database.serverList(1, 10000, props.type))
-    .onSuccess(({ data }: { data: any }) => {
-      serverOptions.value = (data.items || []).map((s: any) => ({
-        label: `${s.name} (${s.host}:${s.port})`,
-        value: s.id,
-      }))
-      if (serverOptions.value.length > 0 && !selectedServer.value) {
-        selectedServer.value = serverOptions.value[0].value
-      }
-    })
-    .onComplete(() => {
-      serverLoading.value = false
-    })
 }
 
 // 加载索引列表
@@ -268,11 +255,14 @@ const openCreateDoc = () => {
   docModalShow.value = true
 }
 
-onMounted(() => {
-  loadServers()
-})
-
-useBus('database-server:refresh', loadServers)
+// 须在 watch(selectedServer) 之后：首次选中要靠它加载索引列表
+watch(
+  serverOptions,
+  (options) => {
+    if (options.length > 0 && !selectedServer.value) selectedServer.value = options[0]!.value
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -282,7 +272,6 @@ useBus('database-server:refresh', loadServers)
         <n-select
           v-model:value="selectedServer"
           :options="serverOptions"
-          :loading="serverLoading"
           :placeholder="$gettext('Select Server')"
           class="md:!w-62.5"
         />
