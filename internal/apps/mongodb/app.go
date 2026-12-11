@@ -1,11 +1,13 @@
 package mongodb
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
-	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
+	"strconv"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/leonelquinteros/gotext"
@@ -17,6 +19,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/apps/confval"
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/service"
+	"github.com/acepanel/panel/v3/pkg/db"
 	"github.com/acepanel/panel/v3/pkg/shell"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/types"
@@ -67,7 +70,7 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 	}
 
 	password, _ := s.settingRepo.Get(biz.SettingKeyMongoDBAdminPassword)
-	raw, err := shell.Execf(r.Context(), `mongosh --quiet --eval "JSON.stringify(db.serverStatus())" -u admin -p %s --authenticationDatabase admin 2>/dev/null`, shell.Quote(password))
+	raw, err := db.NewMongoDB("admin", password, s.address()).Eval(r.Context(), "db.serverStatus()")
 	if err != nil {
 		service.Success(w, []types.NV{})
 		return
@@ -93,7 +96,7 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 		} `json:"storageEngine"`
 		Version string `json:"version"`
 	}
-	if err = json.Unmarshal([]byte(raw), &status2); err != nil {
+	if err = json.Unmarshal(raw, &status2); err != nil {
 		service.Success(w, []types.NV{})
 		return
 	}
@@ -193,26 +196,20 @@ func (s *App) SetAdminPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 新密码以 JSON 字面量嵌进脚本，整段脚本再整体引用，密码里的引号与 $ 都不会被 JS 或 shell 解释
-	literal, err := json.Marshal(req.Password)
-	if err != nil {
-		service.Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
 	oldPassword, _ := s.settingRepo.Get(biz.SettingKeyMongoDBAdminPassword)
 
 	// 回退路径会临时起一个无认证 mongod，中途取消轻则服务不起，重则留下裸奔实例
 	ctx := context.WithoutCancel(r.Context())
+	admin, address := db.User{Name: "admin"}, s.address()
 
 	// 尝试用旧密码连接修改
-	_, err = shell.Execf(ctx, `mongosh --quiet -u admin -p %s --authenticationDatabase admin --eval %s`, shell.Quote(oldPassword), shell.Quote(fmt.Sprintf("db.changeUserPassword('admin', %s)", literal)))
+	err = db.NewMongoDB("admin", oldPassword, address).UserPassword(ctx, admin, req.Password)
 	fallback := err != nil
 	if fallback {
 		// 回退：停止服务，无认证模式修改
 		_ = systemctl.Stop(ctx, "mongod")
 		_, _ = shell.Execf(ctx, `su -s /bin/bash mongod -c "mongod --config %s --noauth --fork --logpath /tmp/mongod_reset.log"`, s.configPath())
-		_, resetErr := shell.Execf(ctx, `mongosh --quiet --eval %s`, shell.Quote(fmt.Sprintf("db.getSiblingDB('admin').changeUserPassword('admin', %s)", literal)))
+		resetErr := db.NewMongoDB("", "", address).UserPassword(ctx, admin, req.Password)
 		_, _ = shell.Execf(ctx, `su -s /bin/bash mongod -c "mongod --config %s --shutdown" 2>/dev/null; pkill -f 'mongod --config.*--noauth' 2>/dev/null`, s.configPath())
 		_ = systemctl.Start(ctx, "mongod")
 		if resetErr != nil {
@@ -239,16 +236,24 @@ func (s *App) apply(ctx context.Context) error {
 		return err
 	}
 
-	cfg, err := confval.LoadYAML(s.configPath())
+	port, err := s.port()
 	if err != nil {
 		return err
 	}
-	port := cast.ToUint(confval.GetYAML(cfg, "net.port"))
-	if port == 0 {
-		port = 27017
-	}
 
 	return s.databaseServerRepo.UpdatePort("local_mongodb", port)
+}
+
+// address 本机 mongod 的连接地址，配置文件读不出时按默认端口
+func (s *App) address() string {
+	port, _ := s.port()
+	return net.JoinHostPort("127.0.0.1", strconv.FormatUint(uint64(port), 10))
+}
+
+// port 配置文件里 mongod 的端口，没配或读不出时按默认的 27017，读不出时同时返回错误
+func (s *App) port() (uint, error) {
+	cfg, err := confval.LoadYAML(s.configPath())
+	return cmp.Or(cast.ToUint(confval.GetYAML(cfg, "net.port")), 27017), err
 }
 
 // configPath 返回配置文件路径
