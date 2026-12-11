@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import copy2clipboard from '@vavt/copy2clipboard'
-import { NButton, NFlex, NInput, NInputGroup, NTag } from 'naive-ui'
+import { NButton, NFlex, NInput, NInputGroup, NSpin, NTag, NTooltip } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
 import database from '@/api/panel/database'
@@ -15,7 +15,7 @@ import ServerModal from '@/views/database/ServerModal.vue'
 const { $gettext } = useGettext()
 const { confirmDelete, confirmAction } = useConfirm()
 const updateModal = ref(false)
-const updateID = ref(0)
+const updateServer = ref<any>()
 
 // 终端弹窗
 const terminalModal = ref(false)
@@ -108,7 +108,7 @@ const columns: any = [
     width: 150,
     render(row: any) {
       return h(NTag, null, {
-        default: () => `${row.host}:${row.port}`,
+        default: () => (databaseFeatures(row.type).file ? row.host : `${row.host}:${row.port}`),
       })
     },
   },
@@ -136,11 +136,13 @@ const columns: any = [
     key: 'status',
     width: 100,
     render(row: any) {
-      return h(
-        NTag,
-        { type: row.status === 'valid' ? 'success' : 'error' },
-        { default: () => (row.status === 'valid' ? $gettext('Valid') : $gettext('Invalid')) },
-      )
+      const status = statuses.get(row.id)
+      if (!status) return h(NSpin, { size: 'small' })
+      if (status.valid) return h(NTag, { type: 'success' }, { default: () => $gettext('Valid') })
+      return h(NTooltip, null, {
+        trigger: () => h(NTag, { type: 'error' }, { default: () => $gettext('Invalid') }),
+        default: () => status.error,
+      })
     },
   },
   {
@@ -186,7 +188,6 @@ const columns: any = [
                 })
                 if (!ok) return
                 await database.serverSync(row.id)
-                refresh()
                 window.$message.success($gettext('Synchronized successfully'))
               },
             },
@@ -203,7 +204,7 @@ const columns: any = [
               size: 'small',
               type: 'primary',
               onClick: () => {
-                updateID.value = row.id
+                updateServer.value = row
                 updateModal.value = true
               },
             },
@@ -241,6 +242,22 @@ const columns: any = [
 const { loading, data, page, pageSize, refresh, pagination } = usePagedTable((page, pageSize) =>
   database.serverList(page, pageSize),
 )
+
+// 列表只有记录，连通性逐行探测；每批带序号，翻页或刷新后丢弃上一批迟到的结果
+const statuses = reactive(new Map<number, { valid: boolean; error: string }>())
+let statusBatch = 0
+watch(data, (rows: any[]) => {
+  const batch = ++statusBatch
+  statuses.clear()
+  for (const row of rows) {
+    void database
+      .serverStatus(row.id)
+      .catch((error: Error) => ({ valid: false, error: error.message }))
+      .then((status: any) => {
+        if (batch === statusBatch) statuses.set(row.id, status)
+      })
+  }
+})
 
 const handleDelete = async (id: number) => {
   const ok = await confirmDelete({
@@ -283,7 +300,7 @@ useBus('database-server:refresh', refresh)
     :row-key="(row: any) => row.id"
     :pagination="pagination"
   />
-  <server-modal v-model:show="updateModal" :edit-id="updateID" />
+  <server-modal v-model:show="updateModal" :server="updateServer" />
   <!-- 终端弹窗 -->
   <pty-terminal-modal
     v-model:show="terminalModal"

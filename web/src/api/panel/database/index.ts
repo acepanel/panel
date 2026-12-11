@@ -16,8 +16,9 @@ export default {
     http.Get('/database_server', { params: { page, limit } }),
   // 创建数据库服务器
   serverCreate: (data: any) => http.Post('/database_server', data),
-  // 获取数据库服务器
-  serverGet: (id: number) => http.Get(`/database_server/${id}`),
+  // 探测数据库服务器连通性，失败原因由调用方在行内展示；不共享在途请求，以免改完地址后拿到上一次的探测结果
+  serverStatus: (id: number) =>
+    http.Get(`/database_server/${id}/status`, { meta: { noAlert: true }, shareRequest: false }),
   // 更新数据库服务器
   serverUpdate: (id: number, data: any) => http.Put(`/database_server/${id}`, data),
   // 删除数据库服务器
