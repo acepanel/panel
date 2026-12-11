@@ -9,12 +9,14 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/go-sql-driver/mysql"
 )
 
 type MySQL struct {
-	db *sql.DB
+	db             *sql.DB
+	partialRevokes *bool // 首次用到时查询，见 literal
 }
 
 func NewMySQL(ctx context.Context, username, password, address string, typ ...string) (*MySQL, error) {
@@ -104,59 +106,162 @@ func (r *MySQL) UserPassword(ctx context.Context, user User, password string) er
 func (r *MySQL) UserStates(ctx context.Context, users []User) ([]UserState, error) {
 	states := make([]UserState, 0, len(users))
 	for _, user := range users {
-		granted, err := r.granted(ctx, user)
+		lines, exists, err := r.grants(ctx, user)
 		if err != nil {
 			return nil, err
 		}
-		states = append(states, UserState{Exists: true, Granted: granted})
+		state := UserState{Exists: exists}
+		state.Granted, state.Others = mysqlUserState(lines, r.literal(ctx))
+		states = append(states, state)
 	}
 	return states, nil
 }
 
-// granted 账号持有库级 ALL PRIVILEGES 的库
-func (r *MySQL) granted(ctx context.Context, user User) ([]string, error) {
+// grants 账号的 SHOW GRANTS 各行，账号不存在时 exists 为 false
+func (r *MySQL) grants(ctx context.Context, user User) (lines []string, exists bool, err error) {
 	rows, err := r.Query(ctx, "SHOW GRANTS FOR ?@?", user.Name, user.Host)
-	if err != nil {
-		return nil, err
-	}
-	defer func(rows *sql.Rows) { _ = rows.Close() }(rows)
-
-	re := regexp.MustCompile(`GRANT\s+ALL PRIVILEGES\s+ON\s+[\x60'"]?([^\s\x60'"]+)[\x60'"]?\.\*\s+TO\s+`)
-	var databases []string
-	for rows.Next() {
-		var grant string
-		if err = rows.Scan(&grant); err != nil {
-			return nil, err
+	if err == nil {
+		defer func(rows *sql.Rows) { _ = rows.Close() }(rows)
+		for rows.Next() {
+			var line string
+			if err = rows.Scan(&line); err != nil {
+				return nil, false, err
+			}
+			lines = append(lines, line)
 		}
+		err = rows.Err()
+	}
+	// 账号不存在时报 1141（ER_NONEXISTING_GRANT）：MySQL 在执行时报，MariaDB 先发列定义、读行时才报
+	if mysqlErr, ok := errors.AsType[*mysql.MySQLError](err); ok && mysqlErr.Number == 1141 {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	return lines, true, nil
+}
 
-		// 使用正则表达式匹配
-		matches := re.FindStringSubmatch(grant)
-		if len(matches) == 2 {
-			dbName := matches[1]
-			if dbName != "*" {
-				databases = append(databases, dbName)
+// literal 授权里的库名是否按字面处理：partial_revokes 开启后 _、% 不再是通配符，\ 也不再是转义
+func (r *MySQL) literal(ctx context.Context) bool {
+	if r.partialRevokes == nil {
+		// MariaDB 和 8.0.16 之前的 MySQL 没有这个变量，查询出错按关闭处理
+		var on bool
+		_ = r.QueryRow(ctx, "SELECT @@partial_revokes").Scan(&on)
+		r.partialRevokes = &on
+	}
+	return *r.partialRevokes
+}
+
+// mysqlGrantRegexp 库级 ALL PRIVILEGES 授权行；模式由反引号或 ANSI_QUOTES 下的双引号括起、内部引号双写，不加引号的 * 是全局授权
+var mysqlGrantRegexp = regexp.MustCompile(`^GRANT\s+ALL PRIVILEGES\s+ON\s+(?:\x60((?:[^\x60]|\x60\x60)+)\x60|"((?:[^"]|"")+)"|([^\s\x60".*]+))\.\*\s+TO\s`)
+
+// mysqlGrantPattern 一行 SHOW GRANTS 是不是库级 ALL PRIVILEGES，返回引擎里的原始模式
+func mysqlGrantPattern(line string) (string, bool) {
+	matches := mysqlGrantRegexp.FindStringSubmatch(line)
+	switch {
+	case matches == nil:
+		return "", false
+	case matches[1] != "":
+		return strings.ReplaceAll(matches[1], "``", "`"), true
+	case matches[2] != "":
+		return strings.ReplaceAll(matches[2], `""`, `"`), true
+	default:
+		return matches[3], true
+	}
+}
+
+// mysqlPatternDatabase 把模式还原成库名；含未转义 % 的是通配授权，不对应某一个库，未转义的 _ 按字面保留
+func mysqlPatternDatabase(pattern string, literal bool) (string, bool) {
+	if literal {
+		return pattern, true
+	}
+	var database strings.Builder
+	for i := 0; i < len(pattern); i++ {
+		switch c := pattern[i]; {
+		case c == '\\' && i+1 < len(pattern):
+			// 引擎匹配时反斜杠转义其后的任意字符
+			i++
+			database.WriteByte(pattern[i])
+		case c == '%':
+			return "", false
+		default:
+			database.WriteByte(c)
+		}
+	}
+	return database.String(), true
+}
+
+// mysqlDatabasePattern 把库名写成只匹配它自己的模式
+func mysqlDatabasePattern(database string, literal bool) (string, error) {
+	if literal {
+		return database, nil
+	}
+	pattern := strings.NewReplacer(`\`, `\\`, `_`, `\_`, `%`, `\%`).Replace(database)
+	if utf8.RuneCountInString(pattern) > 64 {
+		// 模式和库名一样限 64 个字符（5.7 会静默截断），放不下时 _ 不转义，退回为单字符通配
+		pattern = strings.NewReplacer(`\`, `\\`, `%`, `\%`).Replace(database)
+	}
+	if utf8.RuneCountInString(pattern) > 64 {
+		return "", fmt.Errorf("cannot grant database %s: its name is longer than 64 characters once %% and \\ are escaped", database)
+	}
+	return pattern, nil
+}
+
+// mysqlUserState 从 SHOW GRANTS 的各行分出面板授权的库和其余授权
+func mysqlUserState(lines []string, literal bool) (granted, others []string) {
+	for _, line := range lines {
+		if pattern, ok := mysqlGrantPattern(line); ok {
+			if database, ok := mysqlPatternDatabase(pattern, literal); ok {
+				granted = append(granted, database)
+				continue
 			}
 		}
+		// 截掉 TO 之后的账号部分（MariaDB 在那里回显密码哈希），只留下 WITH GRANT OPTION
+		other := line
+		if i := strings.LastIndex(line, " TO "); i >= 0 {
+			other = line[:i]
+			if strings.HasSuffix(line, " WITH GRANT OPTION") {
+				other += " WITH GRANT OPTION"
+			}
+		}
+		if other != "GRANT USAGE ON *.*" {
+			others = append(others, other)
+		}
 	}
-
-	if err = rows.Err(); err != nil {
-		return nil, err
-	}
-
-	slices.Sort(databases)
-	return slices.Compact(databases), nil
+	slices.Sort(granted)
+	return slices.Compact(granted), others
 }
 
 func (r *MySQL) Grant(ctx context.Context, user User, database string) error {
-	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.Exec(ctx, fmt.Sprintf("GRANT ALL PRIVILEGES ON `%s`.* TO ?@?", database), user.Name, user.Host)
+	pattern, err := mysqlDatabasePattern(database, r.literal(ctx))
+	if err != nil {
+		return err
+	}
+	pattern = strings.ReplaceAll(pattern, "`", "``")
+	_, err = r.Exec(ctx, "GRANT ALL PRIVILEGES ON `"+pattern+"`.* TO ?@?", user.Name, user.Host)
 	return err
 }
 
+// Revoke 按 SHOW GRANTS 里的原模式逐行收回，升级前未转义的授权和新的转义授权都能撤掉
 func (r *MySQL) Revoke(ctx context.Context, user User, database string) error {
-	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.Exec(ctx, fmt.Sprintf("REVOKE ALL PRIVILEGES ON `%s`.* FROM ?@?", database), user.Name, user.Host)
-	return err
+	lines, _, err := r.grants(ctx, user)
+	if err != nil {
+		return err
+	}
+	for _, line := range lines {
+		pattern, ok := mysqlGrantPattern(line)
+		if !ok {
+			continue
+		}
+		if name, ok := mysqlPatternDatabase(pattern, r.literal(ctx)); !ok || name != database {
+			continue
+		}
+		pattern = strings.ReplaceAll(pattern, "`", "``")
+		if _, err = r.Exec(ctx, "REVOKE ALL PRIVILEGES ON `"+pattern+"`.* FROM ?@?", user.Name, user.Host); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Users 面板可管理的账号，不含系统账号、匿名账号和 MariaDB 的角色（Host 为空）
