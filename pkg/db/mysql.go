@@ -3,12 +3,14 @@ package db
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
-	_ "github.com/go-sql-driver/mysql"
+	"github.com/go-sql-driver/mysql"
 )
 
 type MySQL struct {
@@ -16,16 +18,27 @@ type MySQL struct {
 }
 
 func NewMySQL(ctx context.Context, username, password, address string, typ ...string) (*MySQL, error) {
-	// 限制建连与读写超时，避免不可达地址阻塞调用方
-	dsn := fmt.Sprintf("%s:%s@tcp(%s)/?timeout=5s&readTimeout=10s&writeTimeout=10s", username, password, address)
+	cfg := mysql.NewConfig()
+	cfg.User = username
+	cfg.Passwd = password
+	cfg.Net = "tcp"
 	if len(typ) > 0 && typ[0] == "unix" {
-		dsn = fmt.Sprintf("%s:%s@unix(%s)/?timeout=5s&readTimeout=10s&writeTimeout=10s", username, password, address)
+		cfg.Net = "unix"
 	}
-	db, err := sql.Open("mysql", dsn)
+	cfg.Addr = address
+	// 只限制建连：读写超时会让删大库这类长语句在面板侧报 invalid connection，语句的期限交给 ctx
+	cfg.Timeout = 5 * time.Second
+	// 账号、密码经 ? 占位由驱动按连接的 NO_BACKSLASH_ESCAPES 转义，CREATE USER 这类语句也不走服务端预处理
+	cfg.InterpolateParams = true
+	connector, err := mysql.NewConnector(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("init mysql connection failed: %w", err)
 	}
-	if err = db.PingContext(ctx); err != nil {
+
+	db := sql.OpenDB(connector)
+	pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	if err = db.PingContext(pingCtx); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("connect to mysql failed: %w", err)
 	}
@@ -51,51 +64,39 @@ func (r *MySQL) Exec(ctx context.Context, query string, args ...any) (sql.Result
 func (r *MySQL) DatabaseCreate(ctx context.Context, name string) error {
 	name = strings.ReplaceAll(name, "`", "``")
 	_, err := r.Exec(ctx, fmt.Sprintf("CREATE DATABASE `%s`", name))
-	r.flushPrivileges(ctx)
 	return err
 }
 
 func (r *MySQL) DatabaseDrop(ctx context.Context, name string) error {
 	name = strings.ReplaceAll(name, "`", "``")
 	_, err := r.Exec(ctx, fmt.Sprintf("DROP DATABASE IF EXISTS `%s`", name))
-	r.flushPrivileges(ctx)
 	return err
 }
 
 func (r *MySQL) DatabaseExists(ctx context.Context, name string) (bool, error) {
-	rows, err := r.Query(ctx, "SHOW DATABASES")
-	if err != nil {
+	var count int
+	if err := r.QueryRow(ctx, "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = ?", name).Scan(&count); err != nil {
 		return false, err
 	}
-	defer func(rows *sql.Rows) { _ = rows.Close() }(rows)
-
-	for rows.Next() {
-		var database string
-		if err := rows.Scan(&database); err != nil {
-			continue
-		}
-		if database == name {
-			return true, nil
-		}
-	}
-	return false, rows.Err()
+	return count > 0, nil
 }
 
 func (r *MySQL) UserCreate(ctx context.Context, user User, password string) error {
-	_, err := r.Exec(ctx, fmt.Sprintf("CREATE USER '%s'@'%s' IDENTIFIED BY '%s'", user.Name, user.Host, password))
-	r.flushPrivileges(ctx)
+	_, err := r.Exec(ctx, "CREATE USER ?@? IDENTIFIED BY ?", user.Name, user.Host, password)
+	// 1396 是 ER_CANNOT_USER，引擎原文只说操作失败，不说是因为账号已存在
+	if mysqlErr, ok := errors.AsType[*mysql.MySQLError](err); ok && mysqlErr.Number == 1396 {
+		return fmt.Errorf("user %s@%s already exists", user.Name, user.Host)
+	}
 	return err
 }
 
 func (r *MySQL) UserDrop(ctx context.Context, user User) error {
-	_, err := r.Exec(ctx, fmt.Sprintf("DROP USER IF EXISTS '%s'@'%s'", user.Name, user.Host))
-	r.flushPrivileges(ctx)
+	_, err := r.Exec(ctx, "DROP USER IF EXISTS ?@?", user.Name, user.Host)
 	return err
 }
 
 func (r *MySQL) UserPassword(ctx context.Context, user User, password string) error {
-	_, err := r.Exec(ctx, fmt.Sprintf("ALTER USER '%s'@'%s' IDENTIFIED BY '%s'", user.Name, user.Host, password))
-	r.flushPrivileges(ctx)
+	_, err := r.Exec(ctx, "ALTER USER ?@? IDENTIFIED BY ?", user.Name, user.Host, password)
 	return err
 }
 
@@ -114,7 +115,7 @@ func (r *MySQL) UserStates(ctx context.Context, users []User) ([]UserState, erro
 
 // granted 账号持有库级 ALL PRIVILEGES 的库
 func (r *MySQL) granted(ctx context.Context, user User) ([]string, error) {
-	rows, err := r.Query(ctx, fmt.Sprintf("SHOW GRANTS FOR '%s'@'%s'", user.Name, user.Host))
+	rows, err := r.Query(ctx, "SHOW GRANTS FOR ?@?", user.Name, user.Host)
 	if err != nil {
 		return nil, err
 	}
@@ -148,21 +149,19 @@ func (r *MySQL) granted(ctx context.Context, user User) ([]string, error) {
 
 func (r *MySQL) Grant(ctx context.Context, user User, database string) error {
 	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.Exec(ctx, fmt.Sprintf("GRANT ALL PRIVILEGES ON `%s`.* TO '%s'@'%s'", database, user.Name, user.Host))
-	r.flushPrivileges(ctx)
+	_, err := r.Exec(ctx, fmt.Sprintf("GRANT ALL PRIVILEGES ON `%s`.* TO ?@?", database), user.Name, user.Host)
 	return err
 }
 
 func (r *MySQL) Revoke(ctx context.Context, user User, database string) error {
 	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.Exec(ctx, fmt.Sprintf("REVOKE ALL PRIVILEGES ON `%s`.* FROM '%s'@'%s'", database, user.Name, user.Host))
-	r.flushPrivileges(ctx)
+	_, err := r.Exec(ctx, fmt.Sprintf("REVOKE ALL PRIVILEGES ON `%s`.* FROM ?@?", database), user.Name, user.Host)
 	return err
 }
 
-// Users 面板可管理的账号，不含系统账号
+// Users 面板可管理的账号，不含系统账号、匿名账号和 MariaDB 的角色（Host 为空）
 func (r *MySQL) Users(ctx context.Context) ([]User, error) {
-	rows, err := r.Query(ctx, "SELECT user, host FROM mysql.user WHERE user NOT IN ('root', 'mysql.sys', 'mysql.session', 'mysql.infoschema')")
+	rows, err := r.Query(ctx, "SELECT User, Host FROM mysql.user WHERE User NOT IN ('', 'root', 'mysql.sys', 'mysql.session', 'mysql.infoschema', 'mariadb.sys') AND Host <> ''")
 	if err != nil {
 		return nil, err
 	}
@@ -209,8 +208,4 @@ func (r *MySQL) Databases(ctx context.Context) ([]Database, error) {
 	}
 
 	return databases, nil
-}
-
-func (r *MySQL) flushPrivileges(ctx context.Context) {
-	_, _ = r.Exec(ctx, "FLUSH PRIVILEGES")
 }
