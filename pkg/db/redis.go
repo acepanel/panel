@@ -12,13 +12,13 @@ import (
 )
 
 type RedisKV struct {
-	Key       string    `json:"key"`
-	Value     string    `json:"value"`
-	Type      string    `json:"type"`
-	Size      int64     `json:"size"`
-	Length    int64     `json:"length"`
-	TTL       int64     `json:"ttl"`
-	UpdatedAt time.Time `json:"updated_at"`
+	Key       string `json:"key"`
+	Value     string `json:"value"` // 仅 Get 填充
+	Type      string `json:"type"`
+	Size      int64  `json:"size"`
+	Length    int64  `json:"length"` // 仅 Get 填充
+	TTL       int64  `json:"ttl"`
+	Truncated bool   `json:"truncated"` // 值太长没有取回，Value 为空
 }
 
 type Redis struct {
@@ -93,14 +93,12 @@ func (r *Redis) Search(pattern string, page, pageSize int) ([]RedisKV, int, erro
 	}
 	end = min(end, len(keys))
 
+	// 列表只取元信息，值留给 Get；扫描之后被删掉的 key 不再列出
 	result := make([]RedisKV, 0, end-start)
 	for _, key := range keys[start:end] {
 		kv := RedisKV{Key: key}
 		r.fillKeyMeta(&kv)
 		if kv.Type == "" || kv.Type == "none" {
-			continue
-		}
-		if err = r.fillKeyValue(&kv); err != nil {
 			continue
 		}
 		result = append(result, kv)
@@ -134,9 +132,10 @@ func (r *Redis) Del(keys ...string) error {
 	return err
 }
 
-// Expire 设置 key 的 TTL，ttl 为 -1 时移除过期时间
+// Expire 设置 key 的 TTL，ttl 小于等于 0 时移除过期时间
 func (r *Redis) Expire(key string, ttl int64) error {
-	if ttl < 0 {
+	// EXPIRE 的超时不是正数时 Redis 会直接删除 key
+	if ttl <= 0 {
 		_, err := r.conn.Do("PERSIST", key)
 		return err
 	}
@@ -254,12 +253,6 @@ func (r *Redis) fillKeyMeta(kv *RedisKV) {
 	if err == nil {
 		kv.TTL = ttl
 	}
-	idleTime, err := redis.Int64(r.conn.Do("OBJECT", "IDLETIME", kv.Key))
-	if err == nil {
-		kv.UpdatedAt = time.Now().Add(-time.Duration(idleTime) * time.Second)
-	} else {
-		kv.UpdatedAt = time.Now()
-	}
 	memory, err := redis.Int64(r.conn.Do("MEMORY", "USAGE", kv.Key))
 	if err == nil {
 		kv.Size = memory
@@ -287,7 +280,7 @@ func (r *Redis) fillKeyValue(kv *RedisKV) error {
 		return err
 	}
 	if kv.Length > 5000 {
-		kv.Value = "data is too long, can't display"
+		kv.Truncated = true
 		return nil
 	}
 

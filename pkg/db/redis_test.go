@@ -12,6 +12,9 @@ import (
 	"github.com/spf13/cast"
 )
 
+// fakeRedisType 让 TYPE 回报 string、list 以外的类型
+type fakeRedisType string
+
 // fakeRedisConn 只实现浏览 key 用到的命令，并记下执行过的命令名
 type fakeRedisConn struct {
 	keys   []string // SCAN 的返回顺序
@@ -47,7 +50,7 @@ func (c *fakeRedisConn) Do(command string, args ...any) (any, error) {
 	if command == "DBSIZE" {
 		return int64(len(c.keys)), nil
 	}
-	if command == "OBJECT" || command == "MEMORY" {
+	if command == "MEMORY" {
 		return int64(0), nil
 	}
 
@@ -56,12 +59,17 @@ func (c *fakeRedisConn) Do(command string, args ...any) (any, error) {
 	list, _ := value.([]string)
 	switch command {
 	case "TYPE":
+		if typ, ok := value.(fakeRedisType); ok {
+			return string(typ), nil
+		}
 		if isString {
 			return "string", nil
 		}
 		return "list", nil
 	case "TTL":
 		return int64(-1), nil
+	case "PERSIST", "EXPIRE":
+		return int64(1), nil
 	case "STRLEN":
 		return int64(len(str)), nil
 	case "GET":
@@ -150,6 +158,9 @@ func TestRedisSearchStopsAtPageEnd(t *testing.T) {
 	must.NoError(t, err)
 	check.Equal(t, total, 2500)
 	check.Len(t, items, 0)
+
+	check.Equal(t, conn.count("STRLEN"), 0)
+	check.Equal(t, conn.count("GET"), 0)
 }
 
 // 带过滤时总数只能靠扫完全库得到
@@ -164,6 +175,33 @@ func TestRedisSearchWithPattern(t *testing.T) {
 	check.Equal(t, items[0].Key, "user:0200")
 	check.Equal(t, conn.count("SCAN"), 3)
 	check.Equal(t, conn.count("DBSIZE"), 0)
+	check.Equal(t, conn.count("STRLEN"), 0)
+	check.Equal(t, conn.count("GET"), 0)
+}
+
+// 列表只取元信息，不取值的类型也照常列出
+func TestRedisSearchListsEveryType(t *testing.T) {
+	conn := newFakeRedisConn(map[string]any{
+		"list":   []string{"a", "b"},
+		"stream": fakeRedisType("stream"),
+		"gone":   fakeRedisType("none"),
+	}, "str", "list", "stream", "gone")
+	r := &Redis{conn: conn}
+
+	items, total, err := r.Search("*", 1, 20)
+	must.NoError(t, err)
+	check.Equal(t, total, 4)
+	must.Len(t, items, 3)
+	check.Equal(t, items[0].Type, "string")
+	check.Equal(t, items[1].Type, "list")
+	check.Equal(t, items[2].Type, "stream")
+	for _, item := range items {
+		check.Equal(t, item.Value, "")
+		check.False(t, item.Truncated)
+	}
+	check.Equal(t, conn.count("GET"), 0)
+	check.Equal(t, conn.count("LRANGE"), 0)
+	check.Equal(t, conn.count("LLEN"), 0)
 }
 
 // 超长的值只取长度，不把整个值传回来
@@ -180,7 +218,8 @@ func TestRedisLongValueNotFetched(t *testing.T) {
 		kv, err := r.Get(key)
 		must.NoError(t, err)
 		check.Equal(t, kv.Length, int64(5001))
-		check.Equal(t, kv.Value, "data is too long, can't display")
+		check.True(t, kv.Truncated)
+		check.Equal(t, kv.Value, "")
 	}
 	check.Equal(t, conn.count("LRANGE"), 0)
 	check.Equal(t, conn.count("GET"), 0)
@@ -188,10 +227,26 @@ func TestRedisLongValueNotFetched(t *testing.T) {
 	kv, err := r.Get("small-list")
 	must.NoError(t, err)
 	check.Equal(t, kv.Length, int64(2))
+	check.False(t, kv.Truncated)
 	check.Equal(t, kv.Value, `["a","b"]`)
 
 	kv, err = r.Get("small")
 	must.NoError(t, err)
 	check.Equal(t, kv.Length, int64(5))
 	check.Equal(t, kv.Value, "hello")
+}
+
+// 超时不是正数时一律移除过期时间，EXPIRE 0 或负数会直接删掉 key
+func TestRedisExpire(t *testing.T) {
+	for _, ttl := range []int64{0, -1} {
+		conn := newFakeRedisConn(nil, "k")
+		r := &Redis{conn: conn}
+		must.NoError(t, r.Expire("k", ttl))
+		check.DeepEqual(t, conn.calls, []string{"PERSIST"})
+	}
+
+	conn := newFakeRedisConn(nil, "k")
+	r := &Redis{conn: conn}
+	must.NoError(t, r.Expire("k", 60))
+	check.DeepEqual(t, conn.calls, []string{"EXPIRE"})
 }
