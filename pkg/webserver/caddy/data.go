@@ -41,14 +41,14 @@ const errorPageConf = `handle_errors 404 {
 }
 `
 
-// statConf 访问统计日志片段，%s 为站点名
+// statConf 访问统计日志片段，%s 为站点名，不加引号时 123、true 这类名字会被 Caddy 记成数字或布尔
 const statConf = `log ace_stat {
 	output net unixgram//tmp/ace_stats.sock {
 		soft_start
 	}
 	format append {
 		fields {
-			site %s
+			site "%s"
 		}
 	}
 }

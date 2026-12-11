@@ -550,7 +550,7 @@ func TestDialect(t *testing.T) {
 	shared, site := d.StatConf("demo")
 	check.Equal(t, shared, "")
 	check.Contains(t, site, "output net unixgram//tmp/ace_stats.sock")
-	check.Contains(t, site, "\t\t\tsite demo\n")
+	check.Contains(t, site, "\t\t\tsite \"demo\"\n")
 	check.Equal(t, d.DefaultSiteConf(), "")
 	check.NoError(t, d.WriteDefaultSite(true))
 	check.Equal(t, d.HTPasswdLine("admin", "secret"), "admin:{PLAIN}secret")

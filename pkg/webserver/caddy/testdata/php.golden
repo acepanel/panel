@@ -92,7 +92,7 @@ log ace_stat {
 	}
 	format append {
 		fields {
-			site php
+			site "php"
 		}
 	}
 }
