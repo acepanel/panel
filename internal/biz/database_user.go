@@ -58,7 +58,6 @@ type DatabaseUserRepo interface {
 	Save(user *DatabaseUser) error
 	UpdateRemark(req *request.DatabaseUserUpdateRemark) error
 	DeleteByID(id uint) error
-	DeleteByServerNames(serverID uint, names []string) error
 }
 
 // DatabaseUserUsecase 数据库用户业务用例
@@ -154,7 +153,6 @@ func (uc *DatabaseUserUsecase) Create(ctx context.Context, req *request.Database
 	if err != nil {
 		return err
 	}
-	req.Host = server.userHost(req.Host)
 
 	manager, err := uc.server.Manager(ctx, server)
 	if err != nil {
@@ -162,48 +160,69 @@ func (uc *DatabaseUserUsecase) Create(ctx context.Context, req *request.Database
 	}
 	defer manager.Close()
 
+	// 建账号 → 落记录 → 建库授权是一个整体，中途取消会留下没有权限的账号
+	_, err = uc.create(context.WithoutCancel(ctx), server, manager, req)
+	return err
+}
+
+// create 建账号、立刻落记录、再授权，返回规范化后的账号；建库流程与它共用同一个管理句柄
+func (uc *DatabaseUserUsecase) create(ctx context.Context, server *DatabaseServer, manager DatabaseManager, req *request.DatabaseUserCreate) (db.User, error) {
 	granter, canGrant := manager.(DatabaseGranter)
 	if len(req.Privileges) > 0 && !canGrant {
-		return errors.New(uc.t.Get("%s does not support database privileges", server.Type))
+		return db.User{}, errors.New(uc.t.Get("%s does not support database privileges", server.Type))
 	}
 
-	// 建用户 → 建库 → 授权 → 落库是一个整体，中途取消会留下没有权限的用户
-	ctx = context.WithoutCancel(ctx)
-	account := db.User{Name: req.Username, Host: req.Host}
+	account := db.User{Name: req.Username, Host: server.userHost(req.Host)}
+	if err := manager.UserCreate(ctx, account, req.Password); err != nil {
+		return db.User{}, err
+	}
 
-	// 创建用户
-	if err = manager.UserCreate(ctx, account, req.Password); err != nil {
+	// 账号已在引擎里生效，先落记录，后面授权失败时它仍在面板里可见可删
+	user := &DatabaseUser{
+		ServerID: server.ID,
+		Username: account.Name,
+		Host:     account.Host,
+		Password: req.Password,
+		Remark:   req.Remark,
+	}
+	if err := uc.repo.Upsert(user); err != nil {
+		return db.User{}, err
+	}
+
+	if err := uc.grant(ctx, manager, granter, account, req.Privileges); err != nil {
+		return db.User{}, err
+	}
+
+	uc.log.Info(uc.t.Get("database user created"), slog.String("type", OperationTypeDatabaseUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(user.ID)), slog.String("username", account.Name), slog.String("host", account.Host), slog.Uint64("server_id", uint64(server.ID)), slog.String("server", server.Name), slog.String("server_type", string(server.Type)), slog.Any("privileges", req.Privileges))
+
+	return account, nil
+}
+
+// grant 把库逐个授给账号，不在可管理的库里的先建出来；建库是严格的，系统库在这一步报错
+func (uc *DatabaseUserUsecase) grant(ctx context.Context, manager DatabaseManager, granter DatabaseGranter, account db.User, names []string) error {
+	if len(names) == 0 {
+		return nil
+	}
+
+	databases, err := manager.Databases(ctx)
+	if err != nil {
 		return err
 	}
-
-	// 创建数据库并授权
-	for name := range slices.Values(req.Privileges) {
-		if err = manager.DatabaseCreate(ctx, name); err != nil {
-			return err
+	for _, name := range lo.Uniq(names) {
+		if !slices.ContainsFunc(databases, func(database db.Database) bool { return database.Name == name }) {
+			if err = manager.DatabaseCreate(ctx, name); err != nil {
+				return err
+			}
 		}
 		if err = granter.Grant(ctx, account, name); err != nil {
 			return err
 		}
 	}
 
-	user := &DatabaseUser{
-		ServerID: req.ServerID,
-		Username: req.Username,
-		Host:     req.Host,
-		Password: req.Password,
-		Remark:   req.Remark,
-	}
-
-	if err = uc.repo.Upsert(user); err != nil {
-		return err
-	}
-
-	// 记录日志
-	uc.log.Info(uc.t.Get("database user created"), slog.String("type", OperationTypeDatabaseUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(user.ID)), slog.String("username", req.Username), slog.String("host", req.Host), slog.Uint64("server_id", uint64(req.ServerID)), slog.String("server", server.Name), slog.String("server_type", string(server.Type)), slog.Any("privileges", req.Privileges))
-
 	return nil
 }
 
+// Update 只执行请求里明确的改密、撤权与授权，不读回现状
 func (uc *DatabaseUserUsecase) Update(ctx context.Context, req *request.DatabaseUserUpdate) error {
 	user, err := uc.repo.Find(req.ID)
 	if err != nil {
@@ -217,49 +236,38 @@ func (uc *DatabaseUserUsecase) Update(ctx context.Context, req *request.Database
 	}
 	defer manager.Close()
 
-	granter, ok := manager.(DatabaseGranter)
-	if !ok {
+	granter, canGrant := manager.(DatabaseGranter)
+	if (len(req.Grant) > 0 || len(req.Revoke) > 0) && !canGrant {
 		return errors.New(uc.t.Get("%s does not support database privileges", server.Type))
 	}
 
-	// 改密码 → 撤权 → 重新授权 → 落库是一个整体，中途取消会让面板记录与实际权限不一致
+	// 改密码 → 落记录 → 撤权 → 授权是一个整体，中途取消会让面板记录与引擎不一致
 	ctx = context.WithoutCancel(ctx)
 	account := user.account()
 
-	// 更新密码
 	if req.Password != "" {
 		if err = manager.UserPassword(ctx, account, req.Password); err != nil {
 			return err
 		}
 		user.Password = req.Password
 	}
-
-	// 撤销被移除的权限，读不回现状时不撤
-	if states, statesErr := manager.UserStates(ctx, []db.User{account}); statesErr == nil {
-		for name := range slices.Values(states[0].Granted) {
-			if !slices.Contains(req.Privileges, name) {
-				_ = granter.Revoke(ctx, account, name)
-			}
-		}
-	}
-
-	// 创建数据库并授权
-	for name := range slices.Values(req.Privileges) {
-		if err = manager.DatabaseCreate(ctx, name); err != nil {
-			return err
-		}
-		if err = granter.Grant(ctx, account, name); err != nil {
-			return err
-		}
-	}
-
 	user.Remark = req.Remark
 
+	// 密码已在引擎里生效，先落记录，后面撤权或授权失败时记录里仍是新密码
 	if err = uc.repo.Save(user); err != nil {
 		return err
 	}
 
-	uc.log.Info(uc.t.Get("database user updated"), slog.String("type", OperationTypeDatabaseUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(user.ID)), slog.String("username", user.Username), slog.String("host", user.Host), slog.Uint64("server_id", uint64(user.ServerID)), slog.String("server", server.Name), slog.Bool("password_changed", req.Password != ""), slog.Any("privileges", req.Privileges))
+	for _, name := range lo.Uniq(req.Revoke) {
+		if err = granter.Revoke(ctx, account, name); err != nil {
+			return err
+		}
+	}
+	if err = uc.grant(ctx, manager, granter, account, req.Grant); err != nil {
+		return err
+	}
+
+	uc.log.Info(uc.t.Get("database user updated"), slog.String("type", OperationTypeDatabaseUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(user.ID)), slog.String("username", user.Username), slog.String("host", user.Host), slog.Uint64("server_id", uint64(user.ServerID)), slog.String("server", server.Name), slog.Bool("password_changed", req.Password != ""), slog.Any("granted", req.Grant), slog.Any("revoked", req.Revoke))
 
 	return nil
 }
@@ -279,6 +287,7 @@ func (uc *DatabaseUserUsecase) UpdateRemark(ctx context.Context, req *request.Da
 	return nil
 }
 
+// Delete 先删引擎里的账号，删掉了才删面板记录；账号本就不存在时照常删记录
 func (uc *DatabaseUserUsecase) Delete(ctx context.Context, id uint) error {
 	user, err := uc.repo.Find(id)
 	if err != nil {
@@ -292,11 +301,12 @@ func (uc *DatabaseUserUsecase) Delete(ctx context.Context, id uint) error {
 	}
 	defer manager.Close()
 
-	// 删引擎用户 → 删面板记录是一个整体，中途取消会让面板记录已删而引擎里的用户残留
+	// 删引擎账号 → 删面板记录是一个整体，中途取消会让引擎账号已删而面板记录残留
 	ctx = context.WithoutCancel(ctx)
 
-	_ = manager.UserDrop(ctx, user.account())
-
+	if err = manager.UserDrop(ctx, user.account()); err != nil {
+		return err
+	}
 	if err = uc.repo.DeleteByID(id); err != nil {
 		return err
 	}
@@ -307,42 +317,17 @@ func (uc *DatabaseUserUsecase) Delete(ctx context.Context, id uint) error {
 	return nil
 }
 
-func (uc *DatabaseUserUsecase) DeleteByNames(ctx context.Context, serverID uint, names []string) error {
-	server, err := uc.server.Find(serverID)
+// DeleteByName 删除面板在该服务器上登记的同名账号，没有登记的不动
+func (uc *DatabaseUserUsecase) DeleteByName(ctx context.Context, serverID uint, username string) error {
+	users, err := uc.repo.ListByNames(serverID, []string{username})
 	if err != nil {
 		return err
 	}
 
-	manager, err := uc.server.Manager(ctx, server)
-	if err != nil {
-		return err
-	}
-	defer manager.Close()
-
-	ctx = context.WithoutCancel(ctx)
-
-	switch server.Type {
-	case DatabaseTypeMysql:
-		users, err := uc.repo.ListByNames(serverID, names)
-		if err != nil {
-			return err
-		}
-		for name := range slices.Values(names) {
-			host := "localhost"
-			for u := range slices.Values(users) {
-				if u.Username == name {
-					host = u.Host
-					break
-				}
-			}
-			_ = manager.UserDrop(ctx, db.User{Name: name, Host: host})
-		}
-	case DatabaseTypePostgresql, DatabaseTypeClickHouse:
-		for name := range slices.Values(names) {
-			_ = manager.UserDrop(ctx, db.User{Name: name})
-		}
-	default:
+	errs := make([]error, 0, len(users))
+	for _, user := range users {
+		errs = append(errs, uc.Delete(ctx, user.ID))
 	}
 
-	return uc.repo.DeleteByServerNames(serverID, names)
+	return errors.Join(errs...)
 }

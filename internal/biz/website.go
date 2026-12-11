@@ -242,12 +242,12 @@ func (uc *WebsiteUsecase) Delete(ctx context.Context, req *request.WebsiteDelete
 	_ = uc.repo.RemoveFiles(ctx, website.Name, req.Path)
 	if req.DB {
 		if mysql, err := uc.databaseServer.FindByName("local_mysql"); err == nil {
-			_ = uc.databaseUser.DeleteByNames(ctx, mysql.ID, []string{website.Name})
 			_ = uc.database.Delete(ctx, mysql.ID, website.Name)
+			_ = uc.databaseUser.DeleteByName(ctx, mysql.ID, website.Name)
 		}
 		if postgres, err := uc.databaseServer.FindByName("local_postgresql"); err == nil {
-			_ = uc.databaseUser.DeleteByNames(ctx, postgres.ID, []string{website.Name})
 			_ = uc.database.Delete(ctx, postgres.ID, website.Name)
+			_ = uc.databaseUser.DeleteByName(ctx, postgres.ID, website.Name)
 		}
 	}
 

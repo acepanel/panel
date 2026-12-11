@@ -50,7 +50,7 @@ func (r *MySQL) Exec(ctx context.Context, query string, args ...any) (sql.Result
 
 func (r *MySQL) DatabaseCreate(ctx context.Context, name string) error {
 	name = strings.ReplaceAll(name, "`", "``")
-	_, err := r.Exec(ctx, fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s`", name))
+	_, err := r.Exec(ctx, fmt.Sprintf("CREATE DATABASE `%s`", name))
 	r.flushPrivileges(ctx)
 	return err
 }
@@ -82,7 +82,7 @@ func (r *MySQL) DatabaseExists(ctx context.Context, name string) (bool, error) {
 }
 
 func (r *MySQL) UserCreate(ctx context.Context, user User, password string) error {
-	_, err := r.Exec(ctx, fmt.Sprintf("CREATE USER IF NOT EXISTS '%s'@'%s' IDENTIFIED BY '%s'", user.Name, user.Host, password))
+	_, err := r.Exec(ctx, fmt.Sprintf("CREATE USER '%s'@'%s' IDENTIFIED BY '%s'", user.Name, user.Host, password))
 	r.flushPrivileges(ctx)
 	return err
 }

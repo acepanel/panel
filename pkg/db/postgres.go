@@ -56,16 +56,8 @@ func (r *Postgres) Exec(ctx context.Context, query string, args ...any) (sql.Res
 }
 
 func (r *Postgres) DatabaseCreate(ctx context.Context, name string) error {
-	// postgres 不支持 CREATE DATABASE IF NOT EXISTS，但是为了保持与 MySQL 一致，先检查数据库是否存在
-	exist, err := r.DatabaseExists(ctx, name)
-	if err != nil {
-		return err
-	}
-	if exist {
-		return nil
-	}
 	name = strings.ReplaceAll(name, `"`, `""`)
-	_, err = r.Exec(ctx, fmt.Sprintf(`CREATE DATABASE "%s"`, name))
+	_, err := r.Exec(ctx, fmt.Sprintf(`CREATE DATABASE "%s"`, name))
 	return err
 }
 
@@ -100,6 +92,12 @@ func (r *Postgres) UserCreate(ctx context.Context, user User, password string) e
 }
 
 func (r *Postgres) UserDrop(ctx context.Context, user User) error {
+	// 角色不存在时 REASSIGN OWNED 会报错，而删除以不存在为目标态
+	var exists bool
+	if err := r.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = $1)", user.Name).Scan(&exists); err != nil || !exists {
+		return err
+	}
+
 	// PostgreSQL 中，如果用户拥有数据库对象或权限，直接 DROP USER 会失败
 	// 必须先转移所有权并撤销权限
 	name := strings.ReplaceAll(user.Name, `"`, `""`)

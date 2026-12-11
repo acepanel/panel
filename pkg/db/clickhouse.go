@@ -42,7 +42,7 @@ func (r *ClickHouse) Close() {
 
 func (r *ClickHouse) DatabaseCreate(ctx context.Context, name string) error {
 	name = strings.ReplaceAll(name, "`", "``")
-	_, err := r.exec(ctx, fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s`", name))
+	_, err := r.exec(ctx, fmt.Sprintf("CREATE DATABASE `%s`", name))
 	return err
 }
 
@@ -54,7 +54,7 @@ func (r *ClickHouse) DatabaseDrop(ctx context.Context, name string) error {
 
 func (r *ClickHouse) UserCreate(ctx context.Context, user User, password string) error {
 	name := strings.ReplaceAll(user.Name, "`", "``")
-	_, err := r.exec(ctx, fmt.Sprintf("CREATE USER IF NOT EXISTS `%s` IDENTIFIED BY '%s'", name, password))
+	_, err := r.exec(ctx, fmt.Sprintf("CREATE USER `%s` IDENTIFIED BY '%s'", name, password))
 	return err
 }
 

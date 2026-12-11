@@ -82,13 +82,18 @@ type DatabaseServerStatus struct {
 type DatabaseManager interface {
 	Close()
 
+	// Databases 面板可管理的库，不含引擎的系统库
 	Databases(ctx context.Context) ([]db.Database, error)
+	// DatabaseCreate 库已存在（含系统库）时报错
 	DatabaseCreate(ctx context.Context, name string) error
+	// DatabaseDrop 库不存在时什么都不做
 	DatabaseDrop(ctx context.Context, name string) error
 
 	Users(ctx context.Context) ([]db.User, error)
+	// UserCreate 账号已存在时报错
 	UserCreate(ctx context.Context, user db.User, password string) error
 	UserPassword(ctx context.Context, user db.User, password string) error
+	// UserDrop 账号不存在时什么都不做，删不掉时报错
 	UserDrop(ctx context.Context, user db.User) error
 	// UserStates 读回各账号的现状，返回值与 users 等长同序
 	UserStates(ctx context.Context, users []db.User) ([]db.UserState, error)

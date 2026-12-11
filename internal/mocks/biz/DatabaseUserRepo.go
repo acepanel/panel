@@ -24,9 +24,6 @@ var _ biz.DatabaseUserRepo = &DatabaseUserRepo{}
 //			DeleteByIDFunc: func(id uint) error {
 //				panic("mock out the DeleteByID method")
 //			},
-//			DeleteByServerNamesFunc: func(serverID uint, names []string) error {
-//				panic("mock out the DeleteByServerNames method")
-//			},
 //			FindFunc: func(id uint) (*biz.DatabaseUser, error) {
 //				panic("mock out the Find method")
 //			},
@@ -55,9 +52,6 @@ type DatabaseUserRepo struct {
 	// DeleteByIDFunc mocks the DeleteByID method.
 	DeleteByIDFunc func(id uint) error
 
-	// DeleteByServerNamesFunc mocks the DeleteByServerNames method.
-	DeleteByServerNamesFunc func(serverID uint, names []string) error
-
 	// FindFunc mocks the Find method.
 	FindFunc func(id uint) (*biz.DatabaseUser, error)
 
@@ -82,13 +76,6 @@ type DatabaseUserRepo struct {
 		DeleteByID []struct {
 			// ID is the id argument value.
 			ID uint
-		}
-		// DeleteByServerNames holds details about calls to the DeleteByServerNames method.
-		DeleteByServerNames []struct {
-			// ServerID is the serverID argument value.
-			ServerID uint
-			// Names is the names argument value.
-			Names []string
 		}
 		// Find holds details about calls to the Find method.
 		Find []struct {
@@ -125,14 +112,13 @@ type DatabaseUserRepo struct {
 			User *biz.DatabaseUser
 		}
 	}
-	lockDeleteByID          sync.RWMutex
-	lockDeleteByServerNames sync.RWMutex
-	lockFind                sync.RWMutex
-	lockList                sync.RWMutex
-	lockListByNames         sync.RWMutex
-	lockSave                sync.RWMutex
-	lockUpdateRemark        sync.RWMutex
-	lockUpsert              sync.RWMutex
+	lockDeleteByID   sync.RWMutex
+	lockFind         sync.RWMutex
+	lockList         sync.RWMutex
+	lockListByNames  sync.RWMutex
+	lockSave         sync.RWMutex
+	lockUpdateRemark sync.RWMutex
+	lockUpsert       sync.RWMutex
 }
 
 // DeleteByID calls DeleteByIDFunc.
@@ -164,42 +150,6 @@ func (mock *DatabaseUserRepo) DeleteByIDCalls() []struct {
 	mock.lockDeleteByID.RLock()
 	calls = mock.calls.DeleteByID
 	mock.lockDeleteByID.RUnlock()
-	return calls
-}
-
-// DeleteByServerNames calls DeleteByServerNamesFunc.
-func (mock *DatabaseUserRepo) DeleteByServerNames(serverID uint, names []string) error {
-	if mock.DeleteByServerNamesFunc == nil {
-		panic("DatabaseUserRepo.DeleteByServerNamesFunc: method is nil but DatabaseUserRepo.DeleteByServerNames was just called")
-	}
-	callInfo := struct {
-		ServerID uint
-		Names    []string
-	}{
-		ServerID: serverID,
-		Names:    names,
-	}
-	mock.lockDeleteByServerNames.Lock()
-	mock.calls.DeleteByServerNames = append(mock.calls.DeleteByServerNames, callInfo)
-	mock.lockDeleteByServerNames.Unlock()
-	return mock.DeleteByServerNamesFunc(serverID, names)
-}
-
-// DeleteByServerNamesCalls gets all the calls that were made to DeleteByServerNames.
-// Check the length with:
-//
-//	len(mockedDatabaseUserRepo.DeleteByServerNamesCalls())
-func (mock *DatabaseUserRepo) DeleteByServerNamesCalls() []struct {
-	ServerID uint
-	Names    []string
-} {
-	var calls []struct {
-		ServerID uint
-		Names    []string
-	}
-	mock.lockDeleteByServerNames.RLock()
-	calls = mock.calls.DeleteByServerNames
-	mock.lockDeleteByServerNames.RUnlock()
 	return calls
 }
 

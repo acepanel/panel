@@ -87,8 +87,3 @@ func (r *databaseUserRepo) UpdateRemark(req *request.DatabaseUserUpdateRemark) e
 func (r *databaseUserRepo) DeleteByID(id uint) error {
 	return r.db.Where("id = ?", id).Delete(&biz.DatabaseUser{}).Error
 }
-
-// DeleteByServerNames 按服务器与用户名删除用户记录
-func (r *databaseUserRepo) DeleteByServerNames(serverID uint, names []string) error {
-	return r.db.Where("server_id = ? AND username IN ?", serverID, names).Delete(&biz.DatabaseUser{}).Error
-}

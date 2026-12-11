@@ -10,10 +10,11 @@ type DatabaseUserCreate struct {
 }
 
 type DatabaseUserUpdate struct {
-	ID         uint     `form:"id" json:"id" validate:"required && exists:database_users,id"`
-	Password   string   `form:"password" json:"password"`
-	Privileges []string `form:"privileges" json:"privileges"`
-	Remark     string   `form:"remark" json:"remark"`
+	ID       uint     `form:"id" json:"id" validate:"required && exists:database_users,id"`
+	Password string   `form:"password" json:"password"` // 空为不改
+	Grant    []string `form:"grant" json:"grant"`       // 这次要授权的库
+	Revoke   []string `form:"revoke" json:"revoke"`     // 这次要收回的库
+	Remark   string   `form:"remark" json:"remark"`
 }
 
 type DatabaseUserUpdateRemark struct {
