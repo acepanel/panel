@@ -25,3 +25,23 @@ func TestPostgresDSNEscape(t *testing.T) {
 		check.Equal(t, cfg.Host, "127.0.0.1")
 	}
 }
+
+// 角色属性和所属角色按固定顺序写成 Others，什么都没有时为空
+func TestPostgresRoleOthers(t *testing.T) {
+	cases := []struct {
+		name string
+		role postgresRole
+		want []string
+	}{
+		{"plain", postgresRole{}, nil},
+		{"superuser", postgresRole{super: true}, []string{"SUPERUSER"}},
+		{"attributes", postgresRole{createDB: true, createRole: true}, []string{"CREATEDB", "CREATEROLE"}},
+		{"member", postgresRole{memberOf: []string{"pg_read_all_data", "app,team"}}, []string{"MEMBER OF pg_read_all_data", "MEMBER OF app,team"}},
+		{"all", postgresRole{super: true, createDB: true, createRole: true, memberOf: []string{"admins"}}, []string{"SUPERUSER", "CREATEDB", "CREATEROLE", "MEMBER OF admins"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			check.DeepEqual(t, c.role.others(), c.want)
+		})
+	}
+}
