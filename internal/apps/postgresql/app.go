@@ -203,7 +203,7 @@ func (s *App) SetPostgresPassword(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		defer postgres.Close()
-		if err = postgres.UserPassword(ctx, "postgres", req.Password); err != nil {
+		if err = postgres.UserPassword(ctx, db.User{Name: "postgres"}, req.Password); err != nil {
 			service.Error(w, http.StatusInternalServerError, s.t.Get("failed to set postgres password: %v", err))
 			return
 		}
@@ -720,7 +720,7 @@ func (s *App) applyConfig(ctx context.Context, oldPort uint) error {
 }
 
 // connect 以 postgres 超级用户连接指定数据库，默认 postgres 库
-func (s *App) connect(ctx context.Context, database ...string) (db.Operator, error) {
+func (s *App) connect(ctx context.Context, database ...string) (*db.Postgres, error) {
 	password, err := s.settingRepo.Get(biz.SettingKeyPostgresPassword)
 	if err != nil {
 		return nil, err

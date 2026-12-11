@@ -52,11 +52,11 @@ func (r *databaseRepo) DatabasesOf(ctx context.Context, server *biz.DatabaseServ
 		}
 		sqlite.Close()
 	default:
-		operator, err := newOperator(ctx, server)
+		manager, err := newManager(ctx, server)
 		if err != nil {
 			return nil, err
 		}
-		if databases, err := operator.Databases(ctx); err == nil {
+		if databases, err := manager.Databases(ctx); err == nil {
 			for item := range slices.Values(databases) {
 				database = append(database, &biz.Database{
 					Type:     server.Type,
@@ -68,7 +68,7 @@ func (r *databaseRepo) DatabasesOf(ctx context.Context, server *biz.DatabaseServ
 				})
 			}
 		}
-		operator.Close()
+		manager.Close()
 	}
 	return database, nil
 }

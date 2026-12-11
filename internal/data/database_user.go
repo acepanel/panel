@@ -8,6 +8,7 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
+	"github.com/acepanel/panel/v3/pkg/db"
 )
 
 type databaseUserRepo struct {
@@ -124,20 +125,22 @@ func (r *databaseUserRepo) fillUser(ctx context.Context, user *biz.DatabaseUser)
 		}
 	}
 
-	operator, err := newOperator(ctx, server)
+	manager, err := newManager(ctx, server)
 	if err != nil {
 		user.Status = biz.DatabaseUserStatusInvalid
 		return
 	}
-	defer operator.Close()
+	defer manager.Close()
 
-	user.Privileges, _ = operator.UserPrivileges(ctx, user.Username, user.Host)
+	if states, err := manager.UserStates(ctx, []db.User{{Name: user.Username, Host: user.Host}}); err == nil {
+		user.Privileges = states[0].Granted
+	}
 
 	// 用该用户自己的账号密码登录一次，判断面板记录的密码是否还有效
 	login := *server
 	login.Username, login.Password = user.Username, user.Password
 	user.Status = biz.DatabaseUserStatusInvalid
-	if probe, err := newOperator(ctx, &login); err == nil {
+	if probe, err := newManager(ctx, &login); err == nil {
 		probe.Close()
 		user.Status = biz.DatabaseUserStatusValid
 	}

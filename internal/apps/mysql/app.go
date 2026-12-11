@@ -166,7 +166,7 @@ func (s *App) SetRootPassword(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		defer mysql.Close()
-		if err = mysql.UserPassword(ctx, "root", req.Password, "localhost"); err != nil {
+		if err = mysql.UserPassword(ctx, db.User{Name: "root", Host: "localhost"}, req.Password); err != nil {
 			service.Error(w, http.StatusInternalServerError, "%v", err)
 			return
 		}
@@ -833,7 +833,7 @@ func (s *App) tuneFields(t *ConfigTune) []confval.Field {
 }
 
 // connect 以 root 用户通过 unix socket 连接
-func (s *App) connect(ctx context.Context) (db.Operator, error) {
+func (s *App) connect(ctx context.Context) (*db.MySQL, error) {
 	rootPassword, err := s.settingRepo.Get(biz.SettingKeyMySQLRootPassword)
 	if err != nil {
 		return nil, err
@@ -843,9 +843,9 @@ func (s *App) connect(ctx context.Context) (db.Operator, error) {
 }
 
 // isMariaDB 判断当前实例是否为 MariaDB
-func (s *App) isMariaDB(ctx context.Context, op db.Operator) bool {
+func (s *App) isMariaDB(ctx context.Context, mysql *db.MySQL) bool {
 	var version string
-	if err := op.QueryRow(ctx, `SELECT VERSION()`).Scan(&version); err != nil {
+	if err := mysql.QueryRow(ctx, `SELECT VERSION()`).Scan(&version); err != nil {
 		return false
 	}
 	return strings.Contains(strings.ToLower(version), "mariadb")

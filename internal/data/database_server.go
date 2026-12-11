@@ -136,18 +136,18 @@ func (r *databaseServerRepo) CreateUser(user *biz.DatabaseUser) error {
 	return r.db.Create(user).Error
 }
 
-// Operator 获取数据库操作句柄
-func (r *databaseServerRepo) Operator(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
-	return newOperator(ctx, server)
+// Manager 获取库与账号的管理句柄
+func (r *databaseServerRepo) Manager(ctx context.Context, server *biz.DatabaseServer) (biz.DatabaseManager, error) {
+	return newManager(ctx, server)
 }
 
 // CheckServer 检查服务器连接，ctx 取消时立即放弃探测
 func (r *databaseServerRepo) CheckServer(ctx context.Context, server *biz.DatabaseServer) bool {
 	switch server.Type {
 	case biz.DatabaseTypeMysql, biz.DatabaseTypePostgresql, biz.DatabaseTypeClickHouse:
-		operator, err := newOperator(ctx, server)
+		manager, err := newManager(ctx, server)
 		if err == nil {
-			operator.Close()
+			manager.Close()
 			server.Status = biz.DatabaseServerStatusValid
 			return true
 		}
@@ -185,13 +185,38 @@ func (r *databaseServerRepo) CheckServer(ctx context.Context, server *biz.Databa
 	return false
 }
 
-// newOperator 按服务器类型构建数据库操作句柄
-func newOperator(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
+// 引擎类型与接口的对应由编译器守着
+var (
+	_ biz.DatabaseManager   = (*db.MySQL)(nil)
+	_ biz.DatabaseGranter   = (*db.MySQL)(nil)
+	_ biz.DatabaseManager   = (*db.Postgres)(nil)
+	_ biz.DatabaseGranter   = (*db.Postgres)(nil)
+	_ biz.DatabaseCommenter = (*db.Postgres)(nil)
+	_ biz.DatabaseManager   = (*db.ClickHouse)(nil)
+	_ biz.DatabaseGranter   = (*db.ClickHouse)(nil)
+)
+
+// newManager 按服务器类型构建管理句柄；每个分支先判 err，否则 nil 指针会被装进非 nil 的接口
+func newManager(ctx context.Context, server *biz.DatabaseServer) (biz.DatabaseManager, error) {
 	switch server.Type {
 	case biz.DatabaseTypeMysql:
-		return newMySQLOperator(ctx, server.Username, server.Password, server.Host, server.Port)
+		// 本地 MySQL 优先使用 unix socket 连接：开启 skip-name-resolve 后 TCP 127.0.0.1 无法反解为 localhost，默认的 root@localhost 账户会匹配失败
+		if sock := localMySQLSocket(server.Host); sock != "" {
+			if mysql, err := db.NewMySQL(ctx, server.Username, server.Password, sock, "unix"); err == nil {
+				return mysql, nil
+			}
+		}
+		mysql, err := db.NewMySQL(ctx, server.Username, server.Password, fmt.Sprintf("%s:%d", server.Host, server.Port))
+		if err != nil {
+			return nil, err
+		}
+		return mysql, nil
 	case biz.DatabaseTypePostgresql:
-		return db.NewPostgres(ctx, server.Username, server.Password, server.Host, server.Port)
+		postgres, err := db.NewPostgres(ctx, server.Username, server.Password, server.Host, server.Port)
+		if err != nil {
+			return nil, err
+		}
+		return postgres, nil
 	case biz.DatabaseTypeClickHouse:
 		clickhouse, err := db.NewClickHouse(ctx, server.Username, server.Password, fmt.Sprintf("%s:%d", server.Host, server.Port))
 		if err != nil {
@@ -201,18 +226,6 @@ func newOperator(ctx context.Context, server *biz.DatabaseServer) (db.Operator, 
 	default:
 		return nil, fmt.Errorf("unsupported database type: %s", server.Type)
 	}
-}
-
-// newMySQLOperator 构建 MySQL 操作句柄
-// 本地 MySQL 优先使用 unix socket 连接：开启 skip-name-resolve 后 TCP 127.0.0.1 无法反解为 localhost，默认的 root@localhost 账户会匹配失败
-func newMySQLOperator(ctx context.Context, username, password, host string, port uint) (db.Operator, error) {
-	if sock := localMySQLSocket(host); sock != "" {
-		if mysql, err := db.NewMySQL(ctx, username, password, sock, "unix"); err == nil {
-			return mysql, nil
-		}
-	}
-
-	return db.NewMySQL(ctx, username, password, fmt.Sprintf("%s:%d", host, port))
 }
 
 // localMySQLSocket 返回本地 MySQL 的 unix socket 路径，非本地或未探测到返回空

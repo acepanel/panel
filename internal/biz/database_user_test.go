@@ -13,7 +13,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/request"
 )
 
-// 改备注只读写面板记录，不连数据库：Get 与 Operator 没有桩，被调到就会 panic
+// 改备注只读写面板记录，不连数据库：Get 与 Manager 没有桩，被调到就会 panic
 func TestDatabaseUserUpdateRemarkWithoutConnecting(t *testing.T) {
 	repo := &mocks.DatabaseUserRepo{
 		FindFunc: func(id uint) (*biz.DatabaseUser, error) {

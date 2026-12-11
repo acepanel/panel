@@ -99,7 +99,7 @@ func (r *backupRepo) restoreMySQL(ctx context.Context, backup, target string) er
 }
 
 // openMySQL 以 root 连接本机 MySQL 并确认目标库存在，返回连接与 root 密码
-func (r *backupRepo) openMySQL(ctx context.Context, target string) (db.Operator, string, error) {
+func (r *backupRepo) openMySQL(ctx context.Context, target string) (*db.MySQL, string, error) {
 	password, err := r.setting.Get(biz.SettingKeyMySQLRootPassword)
 	if err != nil {
 		return nil, "", err

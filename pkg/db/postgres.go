@@ -20,7 +20,7 @@ func NewPostgres(
 	username, password, address string,
 	port uint,
 	database ...string,
-) (Operator, error) {
+) (*Postgres, error) {
 	dbname := "postgres"
 	if len(database) > 0 && database[0] != "" {
 		dbname = database[0]
@@ -89,9 +89,9 @@ func (r *Postgres) DatabaseComment(ctx context.Context, name, comment string) er
 	return err
 }
 
-func (r *Postgres) UserCreate(ctx context.Context, user, password string, host ...string) error {
-	user = strings.ReplaceAll(user, `"`, `""`)
-	_, err := r.Exec(ctx, fmt.Sprintf(`CREATE USER "%s" WITH PASSWORD '%s'`, user, password))
+func (r *Postgres) UserCreate(ctx context.Context, user User, password string) error {
+	name := strings.ReplaceAll(user.Name, `"`, `""`)
+	_, err := r.Exec(ctx, fmt.Sprintf(`CREATE USER "%s" WITH PASSWORD '%s'`, name, password))
 	if err != nil {
 		return err
 	}
@@ -99,18 +99,18 @@ func (r *Postgres) UserCreate(ctx context.Context, user, password string, host .
 	return nil
 }
 
-func (r *Postgres) UserDrop(ctx context.Context, user string, host ...string) error {
+func (r *Postgres) UserDrop(ctx context.Context, user User) error {
 	// PostgreSQL 中，如果用户拥有数据库对象或权限，直接 DROP USER 会失败
 	// 必须先转移所有权并撤销权限
-	user = strings.ReplaceAll(user, `"`, `""`)
+	name := strings.ReplaceAll(user.Name, `"`, `""`)
 	username := strings.ReplaceAll(r.username, `"`, `""`)
-	if _, err := r.Exec(ctx, fmt.Sprintf(`REASSIGN OWNED BY "%s" TO "%s"`, user, username)); err != nil {
+	if _, err := r.Exec(ctx, fmt.Sprintf(`REASSIGN OWNED BY "%s" TO "%s"`, name, username)); err != nil {
 		return err
 	}
-	if _, err := r.Exec(ctx, fmt.Sprintf(`DROP OWNED BY "%s"`, user)); err != nil {
+	if _, err := r.Exec(ctx, fmt.Sprintf(`DROP OWNED BY "%s"`, name)); err != nil {
 		return err
 	}
-	_, err := r.Exec(ctx, fmt.Sprintf(`DROP USER IF EXISTS "%s"`, user))
+	_, err := r.Exec(ctx, fmt.Sprintf(`DROP USER IF EXISTS "%s"`, name))
 	if err != nil {
 		return err
 	}
@@ -118,13 +118,27 @@ func (r *Postgres) UserDrop(ctx context.Context, user string, host ...string) er
 	return nil
 }
 
-func (r *Postgres) UserPassword(ctx context.Context, user, password string, host ...string) error {
-	user = strings.ReplaceAll(user, `"`, `""`)
-	_, err := r.Exec(ctx, fmt.Sprintf(`ALTER USER "%s" WITH PASSWORD '%s'`, user, password))
+func (r *Postgres) UserPassword(ctx context.Context, user User, password string) error {
+	name := strings.ReplaceAll(user.Name, `"`, `""`)
+	_, err := r.Exec(ctx, fmt.Sprintf(`ALTER USER "%s" WITH PASSWORD '%s'`, name, password))
 	return err
 }
 
-func (r *Postgres) UserPrivileges(ctx context.Context, user string, host ...string) ([]string, error) {
+// UserStates 读回各账号的现状，返回值与 users 等长同序；它是属主的库暂时也放在 Granted
+func (r *Postgres) UserStates(ctx context.Context, users []User) ([]UserState, error) {
+	states := make([]UserState, 0, len(users))
+	for _, user := range users {
+		owned, err := r.owned(ctx, user)
+		if err != nil {
+			return nil, err
+		}
+		states = append(states, UserState{Exists: true, Granted: owned})
+	}
+	return states, nil
+}
+
+// owned 账号是属主的库
+func (r *Postgres) owned(ctx context.Context, user User) ([]string, error) {
 	query := `
         SELECT d.datname
         FROM pg_catalog.pg_database d
@@ -135,7 +149,7 @@ func (r *Postgres) UserPrivileges(ctx context.Context, user string, host ...stri
         ORDER BY d.datname;
     `
 
-	rows, err := r.Query(ctx, query, user)
+	rows, err := r.Query(ctx, query, user.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -158,23 +172,23 @@ func (r *Postgres) UserPrivileges(ctx context.Context, user string, host ...stri
 	return databases, nil
 }
 
-func (r *Postgres) PrivilegesGrant(ctx context.Context, user, database string, host ...string) error {
-	user = strings.ReplaceAll(user, `"`, `""`)
+func (r *Postgres) Grant(ctx context.Context, user User, database string) error {
+	name := strings.ReplaceAll(user.Name, `"`, `""`)
 	database = strings.ReplaceAll(database, `"`, `""`)
-	if _, err := r.Exec(ctx, fmt.Sprintf(`ALTER DATABASE "%s" OWNER TO "%s"`, database, user)); err != nil {
+	if _, err := r.Exec(ctx, fmt.Sprintf(`ALTER DATABASE "%s" OWNER TO "%s"`, database, name)); err != nil {
 		return err
 	}
-	if _, err := r.Exec(ctx, fmt.Sprintf(`GRANT ALL PRIVILEGES ON DATABASE "%s" TO "%s"`, database, user)); err != nil {
+	if _, err := r.Exec(ctx, fmt.Sprintf(`GRANT ALL PRIVILEGES ON DATABASE "%s" TO "%s"`, database, name)); err != nil {
 		return err
 	}
 
 	return nil
 }
 
-func (r *Postgres) PrivilegesRevoke(ctx context.Context, user, database string, host ...string) error {
-	user = strings.ReplaceAll(user, `"`, `""`)
+func (r *Postgres) Revoke(ctx context.Context, user User, database string) error {
+	name := strings.ReplaceAll(user.Name, `"`, `""`)
 	database = strings.ReplaceAll(database, `"`, `""`)
-	_, err := r.Exec(ctx, fmt.Sprintf(`REVOKE ALL PRIVILEGES ON DATABASE "%s" FROM "%s"`, database, user))
+	_, err := r.Exec(ctx, fmt.Sprintf(`REVOKE ALL PRIVILEGES ON DATABASE "%s" FROM "%s"`, database, name))
 	return err
 }
 
@@ -188,7 +202,7 @@ func (r *Postgres) Users(ctx context.Context) ([]User, error) {
 	var users []User
 	for rows.Next() {
 		var user User
-		if err = rows.Scan(&user.User); err != nil {
+		if err = rows.Scan(&user.Name); err != nil {
 			return nil, err
 		}
 		users = append(users, user)

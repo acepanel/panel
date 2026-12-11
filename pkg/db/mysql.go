@@ -15,7 +15,7 @@ type MySQL struct {
 	db *sql.DB
 }
 
-func NewMySQL(ctx context.Context, username, password, address string, typ ...string) (Operator, error) {
+func NewMySQL(ctx context.Context, username, password, address string, typ ...string) (*MySQL, error) {
 	// 限制建连与读写超时，避免不可达地址阻塞调用方
 	dsn := fmt.Sprintf("%s:%s@tcp(%s)/?timeout=5s&readTimeout=10s&writeTimeout=10s", username, password, address)
 	if len(typ) > 0 && typ[0] == "unix" {
@@ -81,39 +81,40 @@ func (r *MySQL) DatabaseExists(ctx context.Context, name string) (bool, error) {
 	return false, rows.Err()
 }
 
-func (r *MySQL) UserCreate(ctx context.Context, user, password string, host ...string) error {
-	if len(host) == 0 || host[0] == "" {
-		host = []string{"%"}
-	}
-	_, err := r.Exec(ctx, fmt.Sprintf("CREATE USER IF NOT EXISTS '%s'@'%s' IDENTIFIED BY '%s'", user, host[0], password))
+func (r *MySQL) UserCreate(ctx context.Context, user User, password string) error {
+	_, err := r.Exec(ctx, fmt.Sprintf("CREATE USER IF NOT EXISTS '%s'@'%s' IDENTIFIED BY '%s'", user.Name, r.host(user), password))
 	r.flushPrivileges(ctx)
 	return err
 }
 
-func (r *MySQL) UserDrop(ctx context.Context, user string, host ...string) error {
-	if len(host) == 0 || host[0] == "" {
-		host = []string{"%"}
-	}
-	_, err := r.Exec(ctx, fmt.Sprintf("DROP USER IF EXISTS '%s'@'%s'", user, host[0]))
+func (r *MySQL) UserDrop(ctx context.Context, user User) error {
+	_, err := r.Exec(ctx, fmt.Sprintf("DROP USER IF EXISTS '%s'@'%s'", user.Name, r.host(user)))
 	r.flushPrivileges(ctx)
 	return err
 }
 
-func (r *MySQL) UserPassword(ctx context.Context, user, password string, host ...string) error {
-	if len(host) == 0 || host[0] == "" {
-		host = []string{"%"}
-	}
-	_, err := r.Exec(ctx, fmt.Sprintf("ALTER USER '%s'@'%s' IDENTIFIED BY '%s'", user, host[0], password))
+func (r *MySQL) UserPassword(ctx context.Context, user User, password string) error {
+	_, err := r.Exec(ctx, fmt.Sprintf("ALTER USER '%s'@'%s' IDENTIFIED BY '%s'", user.Name, r.host(user), password))
 	r.flushPrivileges(ctx)
 	return err
 }
 
-func (r *MySQL) UserPrivileges(ctx context.Context, user string, host ...string) ([]string, error) {
-	if len(host) == 0 || host[0] == "" {
-		host = []string{"%"}
+// UserStates 读回各账号的现状，返回值与 users 等长同序
+func (r *MySQL) UserStates(ctx context.Context, users []User) ([]UserState, error) {
+	states := make([]UserState, 0, len(users))
+	for _, user := range users {
+		granted, err := r.granted(ctx, user)
+		if err != nil {
+			return nil, err
+		}
+		states = append(states, UserState{Exists: true, Granted: granted})
 	}
+	return states, nil
+}
 
-	rows, err := r.Query(ctx, fmt.Sprintf("SHOW GRANTS FOR '%s'@'%s'", user, host[0]))
+// granted 账号持有库级 ALL PRIVILEGES 的库
+func (r *MySQL) granted(ctx context.Context, user User) ([]string, error) {
+	rows, err := r.Query(ctx, fmt.Sprintf("SHOW GRANTS FOR '%s'@'%s'", user.Name, r.host(user)))
 	if err != nil {
 		return nil, err
 	}
@@ -145,22 +146,16 @@ func (r *MySQL) UserPrivileges(ctx context.Context, user string, host ...string)
 	return slices.Compact(databases), nil
 }
 
-func (r *MySQL) PrivilegesGrant(ctx context.Context, user, database string, host ...string) error {
-	if len(host) == 0 || host[0] == "" {
-		host = []string{"%"}
-	}
+func (r *MySQL) Grant(ctx context.Context, user User, database string) error {
 	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.Exec(ctx, fmt.Sprintf("GRANT ALL PRIVILEGES ON `%s`.* TO '%s'@'%s'", database, user, host[0]))
+	_, err := r.Exec(ctx, fmt.Sprintf("GRANT ALL PRIVILEGES ON `%s`.* TO '%s'@'%s'", database, user.Name, r.host(user)))
 	r.flushPrivileges(ctx)
 	return err
 }
 
-func (r *MySQL) PrivilegesRevoke(ctx context.Context, user, database string, host ...string) error {
-	if len(host) == 0 || host[0] == "" {
-		host = []string{"%"}
-	}
+func (r *MySQL) Revoke(ctx context.Context, user User, database string) error {
 	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.Exec(ctx, fmt.Sprintf("REVOKE ALL PRIVILEGES ON `%s`.* FROM '%s'@'%s'", database, user, host[0]))
+	_, err := r.Exec(ctx, fmt.Sprintf("REVOKE ALL PRIVILEGES ON `%s`.* FROM '%s'@'%s'", database, user.Name, r.host(user)))
 	r.flushPrivileges(ctx)
 	return err
 }
@@ -175,7 +170,7 @@ func (r *MySQL) Users(ctx context.Context) ([]User, error) {
 	var users []User
 	for rows.Next() {
 		var user User
-		if err = rows.Scan(&user.User, &user.Host); err != nil {
+		if err = rows.Scan(&user.Name, &user.Host); err != nil {
 			return nil, err
 		}
 		users = append(users, user)
@@ -213,6 +208,14 @@ func (r *MySQL) Databases(ctx context.Context) ([]Database, error) {
 	}
 
 	return databases, nil
+}
+
+// host 账号的 host，空 host 在引擎里就是 %
+func (r *MySQL) host(user User) string {
+	if user.Host == "" {
+		return "%"
+	}
+	return user.Host
 }
 
 func (r *MySQL) flushPrivileges(ctx context.Context) {

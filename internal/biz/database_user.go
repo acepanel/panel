@@ -2,6 +2,7 @@ package biz
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"slices"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/acepanel/panel/v3/internal/request"
+	"github.com/acepanel/panel/v3/pkg/db"
 )
 
 type DatabaseUserStatus string
@@ -96,26 +98,32 @@ func (uc *DatabaseUserUsecase) Create(ctx context.Context, req *request.Database
 		return err
 	}
 
-	operator, err := uc.server.Operator(ctx, server)
+	manager, err := uc.server.Manager(ctx, server)
 	if err != nil {
 		return err
 	}
-	defer operator.Close()
+	defer manager.Close()
+
+	granter, canGrant := manager.(DatabaseGranter)
+	if len(req.Privileges) > 0 && !canGrant {
+		return errors.New(uc.t.Get("%s does not support database privileges", server.Type))
+	}
 
 	// 建用户 → 建库 → 授权 → 落库是一个整体，中途取消会留下没有权限的用户
 	ctx = context.WithoutCancel(ctx)
+	account := db.User{Name: req.Username, Host: req.Host}
 
 	// 创建用户
-	if err = operator.UserCreate(ctx, req.Username, req.Password, req.Host); err != nil {
+	if err = manager.UserCreate(ctx, account, req.Password); err != nil {
 		return err
 	}
 
 	// 创建数据库并授权
 	for name := range slices.Values(req.Privileges) {
-		if err = operator.DatabaseCreate(ctx, name); err != nil {
+		if err = manager.DatabaseCreate(ctx, name); err != nil {
 			return err
 		}
-		if err = operator.PrivilegesGrant(ctx, req.Username, name, req.Host); err != nil {
+		if err = granter.Grant(ctx, account, name); err != nil {
 			return err
 		}
 	}
@@ -149,37 +157,44 @@ func (uc *DatabaseUserUsecase) Update(ctx context.Context, req *request.Database
 		return err
 	}
 
-	operator, err := uc.server.Operator(ctx, server)
+	manager, err := uc.server.Manager(ctx, server)
 	if err != nil {
 		return err
 	}
-	defer operator.Close()
+	defer manager.Close()
+
+	granter, ok := manager.(DatabaseGranter)
+	if !ok {
+		return errors.New(uc.t.Get("%s does not support database privileges", server.Type))
+	}
 
 	// 改密码 → 撤权 → 重新授权 → 落库是一个整体，中途取消会让面板记录与实际权限不一致
 	ctx = context.WithoutCancel(ctx)
+	account := db.User{Name: user.Username, Host: user.Host}
 
 	// 更新密码
 	if req.Password != "" {
-		if err = operator.UserPassword(ctx, user.Username, req.Password, user.Host); err != nil {
+		if err = manager.UserPassword(ctx, account, req.Password); err != nil {
 			return err
 		}
 		user.Password = req.Password
 	}
 
-	// 撤销被移除的权限
-	currentPrivileges, _ := operator.UserPrivileges(ctx, user.Username, user.Host)
-	for name := range slices.Values(currentPrivileges) {
-		if !slices.Contains(req.Privileges, name) {
-			_ = operator.PrivilegesRevoke(ctx, user.Username, name, user.Host)
+	// 撤销被移除的权限，读不回现状时不撤
+	if states, statesErr := manager.UserStates(ctx, []db.User{account}); statesErr == nil {
+		for name := range slices.Values(states[0].Granted) {
+			if !slices.Contains(req.Privileges, name) {
+				_ = granter.Revoke(ctx, account, name)
+			}
 		}
 	}
 
 	// 创建数据库并授权
 	for name := range slices.Values(req.Privileges) {
-		if err = operator.DatabaseCreate(ctx, name); err != nil {
+		if err = manager.DatabaseCreate(ctx, name); err != nil {
 			return err
 		}
-		if err = operator.PrivilegesGrant(ctx, user.Username, name, user.Host); err != nil {
+		if err = granter.Grant(ctx, account, name); err != nil {
 			return err
 		}
 	}
@@ -221,16 +236,16 @@ func (uc *DatabaseUserUsecase) Delete(ctx context.Context, id uint) error {
 		return err
 	}
 
-	operator, err := uc.server.Operator(ctx, server)
+	manager, err := uc.server.Manager(ctx, server)
 	if err != nil {
 		return err
 	}
-	defer operator.Close()
+	defer manager.Close()
 
 	// 删引擎用户 → 删面板记录是一个整体，中途取消会让面板记录已删而引擎里的用户残留
 	ctx = context.WithoutCancel(ctx)
 
-	_ = operator.UserDrop(ctx, user.Username, user.Host)
+	_ = manager.UserDrop(ctx, db.User{Name: user.Username, Host: user.Host})
 
 	if err = uc.repo.DeleteByID(id); err != nil {
 		return err
@@ -248,11 +263,11 @@ func (uc *DatabaseUserUsecase) DeleteByNames(ctx context.Context, serverID uint,
 		return err
 	}
 
-	operator, err := uc.server.Operator(ctx, server)
+	manager, err := uc.server.Manager(ctx, server)
 	if err != nil {
 		return err
 	}
-	defer operator.Close()
+	defer manager.Close()
 
 	ctx = context.WithoutCancel(ctx)
 
@@ -270,11 +285,11 @@ func (uc *DatabaseUserUsecase) DeleteByNames(ctx context.Context, serverID uint,
 					break
 				}
 			}
-			_ = operator.UserDrop(ctx, name, host)
+			_ = manager.UserDrop(ctx, db.User{Name: name, Host: host})
 		}
 	case DatabaseTypePostgresql, DatabaseTypeClickHouse:
 		for name := range slices.Values(names) {
-			_ = operator.UserDrop(ctx, name)
+			_ = manager.UserDrop(ctx, db.User{Name: name})
 		}
 	default:
 	}

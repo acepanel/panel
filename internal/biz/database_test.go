@@ -9,11 +9,20 @@ import (
 	"time"
 
 	"github.com/leonelquinteros/gotext"
+	"github.com/libtnb/assert/check"
 	"github.com/libtnb/assert/must"
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	mocks "github.com/acepanel/panel/v3/internal/mocks/biz"
+	"github.com/acepanel/panel/v3/internal/request"
+	"github.com/acepanel/panel/v3/pkg/db"
 )
+
+// grantManager 同时满足 DatabaseManager 与 DatabaseGranter 的桩
+type grantManager struct {
+	*mocks.DatabaseManager
+	*mocks.DatabaseGranter
+}
 
 // 各服务器并发读取，结果仍按服务器顺序排列，连不上的服务器跳过
 func TestDatabaseList(t *testing.T) {
@@ -65,4 +74,36 @@ func TestDatabaseList(t *testing.T) {
 	got, total = names(3, 10, "")
 	must.DeepEqual(t, got, []string{})
 	must.Equal(t, total, int64(3))
+}
+
+// 建库时授权已有的 MySQL 用户，按引擎里同名账号的每个 host 各授权一次
+func TestDatabaseCreateGrantsEveryHostOfExistingMySQLUser(t *testing.T) {
+	manager := &mocks.DatabaseManager{
+		CloseFunc:          func() {},
+		DatabaseCreateFunc: func(context.Context, string) error { return nil },
+		UsersFunc: func(context.Context) ([]db.User, error) {
+			return []db.User{{Name: "app", Host: "%"}, {Name: "other", Host: "%"}, {Name: "app", Host: "localhost"}}, nil
+		},
+	}
+	granter := &mocks.DatabaseGranter{GrantFunc: func(context.Context, db.User, string) error { return nil }}
+	serverRepo := &mocks.DatabaseServerRepo{
+		FindFunc: func(id uint) (*biz.DatabaseServer, error) {
+			return &biz.DatabaseServer{ID: id, Type: biz.DatabaseTypeMysql}, nil
+		},
+		ManagerFunc: func(context.Context, *biz.DatabaseServer) (biz.DatabaseManager, error) {
+			return grantManager{manager, granter}, nil
+		},
+	}
+	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), &mocks.DatabaseRepo{}, serverRepo)
+
+	must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", Username: "app", Host: "127.0.0.1"}))
+	calls := granter.GrantCalls()
+	must.Len(t, calls, 2)
+	check.Equal(t, calls[0].User, db.User{Name: "app", Host: "%"})
+	check.Equal(t, calls[1].User, db.User{Name: "app", Host: "localhost"})
+	check.Equal(t, calls[1].Database, "shop")
+
+	err := usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", Username: "ghost"})
+	check.ErrorContains(t, err, "database user ghost does not exist")
+	check.Len(t, granter.GrantCalls(), 2)
 }

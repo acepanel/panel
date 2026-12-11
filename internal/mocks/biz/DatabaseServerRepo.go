@@ -10,7 +10,6 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
-	"github.com/acepanel/panel/v3/pkg/db"
 )
 
 // Ensure that DatabaseServerRepo does implement biz.DatabaseServerRepo.
@@ -53,8 +52,8 @@ var _ biz.DatabaseServerRepo = &DatabaseServerRepo{}
 //			ListUsersFunc: func(serverID uint) ([]*biz.DatabaseUser, error) {
 //				panic("mock out the ListUsers method")
 //			},
-//			OperatorFunc: func(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
-//				panic("mock out the Operator method")
+//			ManagerFunc: func(ctx context.Context, server *biz.DatabaseServer) (biz.DatabaseManager, error) {
+//				panic("mock out the Manager method")
 //			},
 //			SaveFunc: func(server *biz.DatabaseServer) error {
 //				panic("mock out the Save method")
@@ -105,8 +104,8 @@ type DatabaseServerRepo struct {
 	// ListUsersFunc mocks the ListUsers method.
 	ListUsersFunc func(serverID uint) ([]*biz.DatabaseUser, error)
 
-	// OperatorFunc mocks the Operator method.
-	OperatorFunc func(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error)
+	// ManagerFunc mocks the Manager method.
+	ManagerFunc func(ctx context.Context, server *biz.DatabaseServer) (biz.DatabaseManager, error)
 
 	// SaveFunc mocks the Save method.
 	SaveFunc func(server *biz.DatabaseServer) error
@@ -182,8 +181,8 @@ type DatabaseServerRepo struct {
 			// ServerID is the serverID argument value.
 			ServerID uint
 		}
-		// Operator holds details about calls to the Operator method.
-		Operator []struct {
+		// Manager holds details about calls to the Manager method.
+		Manager []struct {
 			// Ctx is the ctx argument value.
 			Ctx context.Context
 			// Server is the server argument value.
@@ -224,7 +223,7 @@ type DatabaseServerRepo struct {
 	lockGet            sync.RWMutex
 	lockList           sync.RWMutex
 	lockListUsers      sync.RWMutex
-	lockOperator       sync.RWMutex
+	lockManager        sync.RWMutex
 	lockSave           sync.RWMutex
 	lockUpdatePassword sync.RWMutex
 	lockUpdatePort     sync.RWMutex
@@ -571,10 +570,10 @@ func (mock *DatabaseServerRepo) ListUsersCalls() []struct {
 	return calls
 }
 
-// Operator calls OperatorFunc.
-func (mock *DatabaseServerRepo) Operator(ctx context.Context, server *biz.DatabaseServer) (db.Operator, error) {
-	if mock.OperatorFunc == nil {
-		panic("DatabaseServerRepo.OperatorFunc: method is nil but DatabaseServerRepo.Operator was just called")
+// Manager calls ManagerFunc.
+func (mock *DatabaseServerRepo) Manager(ctx context.Context, server *biz.DatabaseServer) (biz.DatabaseManager, error) {
+	if mock.ManagerFunc == nil {
+		panic("DatabaseServerRepo.ManagerFunc: method is nil but DatabaseServerRepo.Manager was just called")
 	}
 	callInfo := struct {
 		Ctx    context.Context
@@ -583,17 +582,17 @@ func (mock *DatabaseServerRepo) Operator(ctx context.Context, server *biz.Databa
 		Ctx:    ctx,
 		Server: server,
 	}
-	mock.lockOperator.Lock()
-	mock.calls.Operator = append(mock.calls.Operator, callInfo)
-	mock.lockOperator.Unlock()
-	return mock.OperatorFunc(ctx, server)
+	mock.lockManager.Lock()
+	mock.calls.Manager = append(mock.calls.Manager, callInfo)
+	mock.lockManager.Unlock()
+	return mock.ManagerFunc(ctx, server)
 }
 
-// OperatorCalls gets all the calls that were made to Operator.
+// ManagerCalls gets all the calls that were made to Manager.
 // Check the length with:
 //
-//	len(mockedDatabaseServerRepo.OperatorCalls())
-func (mock *DatabaseServerRepo) OperatorCalls() []struct {
+//	len(mockedDatabaseServerRepo.ManagerCalls())
+func (mock *DatabaseServerRepo) ManagerCalls() []struct {
 	Ctx    context.Context
 	Server *biz.DatabaseServer
 } {
@@ -601,9 +600,9 @@ func (mock *DatabaseServerRepo) OperatorCalls() []struct {
 		Ctx    context.Context
 		Server *biz.DatabaseServer
 	}
-	mock.lockOperator.RLock()
-	calls = mock.calls.Operator
-	mock.lockOperator.RUnlock()
+	mock.lockManager.RLock()
+	calls = mock.calls.Manager
+	mock.lockManager.RUnlock()
 	return calls
 }
 

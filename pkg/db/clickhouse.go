@@ -2,9 +2,6 @@ package db
 
 import (
 	"context"
-	"database/sql"
-	"database/sql/driver"
-	"errors"
 	"fmt"
 	"strings"
 
@@ -43,22 +40,6 @@ func (r *ClickHouse) Close() {
 	_ = r.client.Close()
 }
 
-func (r *ClickHouse) Query(ctx context.Context, query string, args ...any) (*sql.Rows, error) {
-	return nil, errors.New("clickhouse HTTP API does not support sql.Rows")
-}
-
-// QueryRow 返回 Scan 时报错的行：*sql.Row 只能由 database/sql 构造，借一个建连必失败的连接器产出
-func (r *ClickHouse) QueryRow(ctx context.Context, query string, args ...any) *sql.Row {
-	db := sql.OpenDB(noRowConnector{})
-	defer func(db *sql.DB) { _ = db.Close() }(db)
-	return db.QueryRowContext(ctx, query)
-}
-
-func (r *ClickHouse) Exec(ctx context.Context, query string, args ...any) (sql.Result, error) {
-	_, err := r.exec(ctx, query)
-	return nil, err
-}
-
 func (r *ClickHouse) DatabaseCreate(ctx context.Context, name string) error {
 	name = strings.ReplaceAll(name, "`", "``")
 	_, err := r.exec(ctx, fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s`", name))
@@ -71,35 +52,41 @@ func (r *ClickHouse) DatabaseDrop(ctx context.Context, name string) error {
 	return err
 }
 
-func (r *ClickHouse) DatabaseExists(ctx context.Context, name string) (bool, error) {
-	result, err := r.exec(ctx, fmt.Sprintf("SELECT count() FROM system.databases WHERE name = '%s'", name))
-	if err != nil {
-		return false, err
+func (r *ClickHouse) UserCreate(ctx context.Context, user User, password string) error {
+	name := strings.ReplaceAll(user.Name, "`", "``")
+	_, err := r.exec(ctx, fmt.Sprintf("CREATE USER IF NOT EXISTS `%s` IDENTIFIED BY '%s'", name, password))
+	return err
+}
+
+func (r *ClickHouse) UserDrop(ctx context.Context, user User) error {
+	name := strings.ReplaceAll(user.Name, "`", "``")
+	_, err := r.exec(ctx, fmt.Sprintf("DROP USER IF EXISTS `%s`", name))
+	return err
+}
+
+func (r *ClickHouse) UserPassword(ctx context.Context, user User, password string) error {
+	name := strings.ReplaceAll(user.Name, "`", "``")
+	_, err := r.exec(ctx, fmt.Sprintf("ALTER USER `%s` IDENTIFIED BY '%s'", name, password))
+	return err
+}
+
+// UserStates 读回各账号的现状，返回值与 users 等长同序
+func (r *ClickHouse) UserStates(ctx context.Context, users []User) ([]UserState, error) {
+	states := make([]UserState, 0, len(users))
+	for _, user := range users {
+		granted, err := r.granted(ctx, user)
+		if err != nil {
+			return nil, err
+		}
+		states = append(states, UserState{Exists: true, Granted: granted})
 	}
-	return strings.TrimSpace(result) != "0", nil
+	return states, nil
 }
 
-func (r *ClickHouse) UserCreate(ctx context.Context, user, password string, host ...string) error {
-	user = strings.ReplaceAll(user, "`", "``")
-	_, err := r.exec(ctx, fmt.Sprintf("CREATE USER IF NOT EXISTS `%s` IDENTIFIED BY '%s'", user, password))
-	return err
-}
-
-func (r *ClickHouse) UserDrop(ctx context.Context, user string, host ...string) error {
-	user = strings.ReplaceAll(user, "`", "``")
-	_, err := r.exec(ctx, fmt.Sprintf("DROP USER IF EXISTS `%s`", user))
-	return err
-}
-
-func (r *ClickHouse) UserPassword(ctx context.Context, user, password string, host ...string) error {
-	user = strings.ReplaceAll(user, "`", "``")
-	_, err := r.exec(ctx, fmt.Sprintf("ALTER USER `%s` IDENTIFIED BY '%s'", user, password))
-	return err
-}
-
-func (r *ClickHouse) UserPrivileges(ctx context.Context, user string, host ...string) ([]string, error) {
-	user = strings.ReplaceAll(user, "`", "``")
-	result, err := r.exec(ctx, fmt.Sprintf("SHOW GRANTS FOR `%s`", user))
+// granted SHOW GRANTS 里出现在 ON 子句中的库
+func (r *ClickHouse) granted(ctx context.Context, user User) ([]string, error) {
+	name := strings.ReplaceAll(user.Name, "`", "``")
+	result, err := r.exec(ctx, fmt.Sprintf("SHOW GRANTS FOR `%s`", name))
 	if err != nil {
 		return nil, err
 	}
@@ -125,17 +112,17 @@ func (r *ClickHouse) UserPrivileges(ctx context.Context, user string, host ...st
 	return databases, nil
 }
 
-func (r *ClickHouse) PrivilegesGrant(ctx context.Context, user, database string, host ...string) error {
-	user = strings.ReplaceAll(user, "`", "``")
+func (r *ClickHouse) Grant(ctx context.Context, user User, database string) error {
+	name := strings.ReplaceAll(user.Name, "`", "``")
 	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.exec(ctx, fmt.Sprintf("GRANT ALL ON `%s`.* TO `%s`", database, user))
+	_, err := r.exec(ctx, fmt.Sprintf("GRANT ALL ON `%s`.* TO `%s`", database, name))
 	return err
 }
 
-func (r *ClickHouse) PrivilegesRevoke(ctx context.Context, user, database string, host ...string) error {
-	user = strings.ReplaceAll(user, "`", "``")
+func (r *ClickHouse) Revoke(ctx context.Context, user User, database string) error {
+	name := strings.ReplaceAll(user.Name, "`", "``")
 	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.exec(ctx, fmt.Sprintf("REVOKE ALL ON `%s`.* FROM `%s`", database, user))
+	_, err := r.exec(ctx, fmt.Sprintf("REVOKE ALL ON `%s`.* FROM `%s`", database, name))
 	return err
 }
 
@@ -151,7 +138,7 @@ func (r *ClickHouse) Users(ctx context.Context) ([]User, error) {
 		if line == "" {
 			continue
 		}
-		users = append(users, User{User: line})
+		users = append(users, User{Name: line})
 	}
 
 	return users, nil
@@ -190,14 +177,4 @@ func (r *ClickHouse) exec(ctx context.Context, query string) (string, error) {
 		return "", fmt.Errorf("clickhouse query error: %s", strings.TrimSpace(resp.String()))
 	}
 	return resp.String(), nil
-}
-
-type noRowConnector struct{}
-
-func (noRowConnector) Connect(context.Context) (driver.Conn, error) {
-	return nil, errors.New("clickhouse HTTP API does not support sql.Row")
-}
-
-func (noRowConnector) Driver() driver.Driver {
-	return nil
 }

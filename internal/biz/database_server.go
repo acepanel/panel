@@ -56,6 +56,33 @@ func (r *DatabaseServer) AfterFind(tx *gorm.DB) error {
 	return decryptFields(&r.Password)
 }
 
+// DatabaseManager 一台服务器上库与账号的管理句柄；方法跟随 ctx 取消，需要整体做完的多步操作由用例在动手前断开取消链
+type DatabaseManager interface {
+	Close()
+
+	Databases(ctx context.Context) ([]db.Database, error)
+	DatabaseCreate(ctx context.Context, name string) error
+	DatabaseDrop(ctx context.Context, name string) error
+
+	Users(ctx context.Context) ([]db.User, error)
+	UserCreate(ctx context.Context, user db.User, password string) error
+	UserPassword(ctx context.Context, user db.User, password string) error
+	UserDrop(ctx context.Context, user db.User) error
+	// UserStates 读回各账号的现状，返回值与 users 等长同序
+	UserStates(ctx context.Context, users []db.User) ([]db.UserState, error)
+}
+
+// DatabaseGranter 库级全权授权，账号与库多对多
+type DatabaseGranter interface {
+	Grant(ctx context.Context, user db.User, database string) error
+	Revoke(ctx context.Context, user db.User, database string) error
+}
+
+// DatabaseCommenter 库注释，仅 PostgreSQL 实现
+type DatabaseCommenter interface {
+	DatabaseComment(ctx context.Context, database, comment string) error
+}
+
 type DatabaseServerRepo interface {
 	List(ctx context.Context, page, limit uint, typ string) ([]*DatabaseServer, int64, error)
 	// All 只查库不探测连通性，typ 为空时返回全部
@@ -71,7 +98,8 @@ type DatabaseServerRepo interface {
 	Delete(id uint) error
 	ListUsers(serverID uint) ([]*DatabaseUser, error)
 	CreateUser(user *DatabaseUser) error
-	Operator(ctx context.Context, server *DatabaseServer) (db.Operator, error)
+	// Manager 连接服务器并返回管理句柄，不支持库与账号管理的类型返回错误
+	Manager(ctx context.Context, server *DatabaseServer) (DatabaseManager, error)
 	CheckServer(ctx context.Context, server *DatabaseServer) bool
 }
 
@@ -210,7 +238,7 @@ func (uc *DatabaseServerUsecase) Sync(ctx context.Context, id uint) error {
 		return err
 	}
 
-	// 非 Operator 类型不支持用户同步
+	// 没有管理句柄的类型不支持用户同步
 	rule, ok := databaseUserSync[server.Type]
 	if !ok {
 		return fmt.Errorf("sync is not supported for %s", server.Type)
@@ -221,32 +249,32 @@ func (uc *DatabaseServerUsecase) Sync(ctx context.Context, id uint) error {
 		return err
 	}
 
-	operator, err := uc.repo.Operator(ctx, server)
+	manager, err := uc.repo.Manager(ctx, server)
 	if err != nil {
 		return err
 	}
-	defer operator.Close()
+	defer manager.Close()
 
-	allUsers, err := operator.Users(ctx)
+	allUsers, err := manager.Users(ctx)
 	if err != nil {
 		return err
 	}
 
 	synced := 0
 	for user := range slices.Values(allUsers) {
-		if slices.Contains(rule.system, user.User) || slices.ContainsFunc(users, func(a *DatabaseUser) bool {
-			return a.Username == user.User && (!rule.matchHost || a.Host == user.Host)
+		if slices.Contains(rule.system, user.Name) || slices.ContainsFunc(users, func(a *DatabaseUser) bool {
+			return a.Username == user.Name && (!rule.matchHost || a.Host == user.Host)
 		}) {
 			continue
 		}
 		newUser := &DatabaseUser{
 			ServerID: id,
-			Username: user.User,
+			Username: user.Name,
 			Host:     user.Host,
 			Remark:   uc.t.Get("sync from server %s", server.Name),
 		}
 		if err = uc.repo.CreateUser(newUser); err != nil {
-			uc.log.Warn(uc.t.Get("failed to sync database users"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(server.ID)), slog.String("name", server.Name), slog.String("server_type", string(server.Type)), slog.String("username", user.User), slog.Any("err", err))
+			uc.log.Warn(uc.t.Get("failed to sync database users"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(server.ID)), slog.String("name", server.Name), slog.String("server_type", string(server.Type)), slog.String("username", user.Name), slog.Any("err", err))
 			continue
 		}
 		synced++

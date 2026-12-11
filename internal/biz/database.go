@@ -101,7 +101,7 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 		return err
 	}
 
-	// MongoDB 独立处理，不走 Operator 接口
+	// MongoDB 独立处理，不走 DatabaseManager
 	if server.Type == DatabaseTypeMongoDB {
 		mongo, mongoErr := uc.repo.Mongo(ctx, server)
 		if mongoErr != nil {
@@ -115,11 +115,16 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 		return nil
 	}
 
-	operator, err := uc.server.Operator(ctx, server)
+	manager, err := uc.server.Manager(ctx, server)
 	if err != nil {
 		return err
 	}
-	defer operator.Close()
+	defer manager.Close()
+
+	granter, canGrant := manager.(DatabaseGranter)
+	if req.Username != "" && !canGrant {
+		return errors.New(uc.t.Get("%s does not support database privileges", server.Type))
+	}
 
 	// 建用户 → 建库 → 授权是一个整体，中途取消会留下空库或没有权限的用户
 	ctx = context.WithoutCancel(ctx)
@@ -139,25 +144,30 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 			return err
 		}
 	}
-	if err = operator.DatabaseCreate(ctx, req.Name); err != nil {
+	if err = manager.DatabaseCreate(ctx, req.Name); err != nil {
 		return err
 	}
 	if req.Username != "" {
 		// 授权已有用户时按其实际 host 授权，MySQL 8 起 GRANT 不再隐式创建用户
-		hosts := []string{req.Host}
+		accounts := []db.User{{Name: req.Username, Host: req.Host}}
 		if server.Type == DatabaseTypeMysql && !req.CreateUser {
-			if hosts = uc.mysqlUserHosts(ctx, operator, req.Username); len(hosts) == 0 {
+			users, err := manager.Users(ctx)
+			if err != nil {
+				return err
+			}
+			accounts = lo.Filter(users, func(user db.User, _ int) bool { return user.Name == req.Username })
+			if len(accounts) == 0 {
 				return errors.New(uc.t.Get("database user %s does not exist", req.Username))
 			}
 		}
-		for _, host := range hosts {
-			if err = operator.PrivilegesGrant(ctx, req.Username, req.Name, host); err != nil {
+		for _, account := range accounts {
+			if err = granter.Grant(ctx, account, req.Name); err != nil {
 				return err
 			}
 		}
 	}
-	if pg, ok := operator.(*db.Postgres); ok {
-		if err = pg.DatabaseComment(ctx, req.Name, req.Comment); err != nil {
+	if commenter, ok := manager.(DatabaseCommenter); ok {
+		if err = commenter.DatabaseComment(ctx, req.Name, req.Comment); err != nil {
 			return err
 		}
 	}
@@ -189,13 +199,13 @@ func (uc *DatabaseUsecase) Delete(ctx context.Context, serverID uint, name strin
 	case DatabaseTypeSQLite:
 		return errors.New(uc.t.Get("sqlite does not support dropping tables from here"))
 	default:
-		operator, opErr := uc.server.Operator(ctx, server)
-		if opErr != nil {
-			return opErr
+		manager, managerErr := uc.server.Manager(ctx, server)
+		if managerErr != nil {
+			return managerErr
 		}
-		defer operator.Close()
-		if opErr = operator.DatabaseDrop(ctx, name); opErr != nil {
-			return opErr
+		defer manager.Close()
+		if managerErr = manager.DatabaseDrop(ctx, name); managerErr != nil {
+			return managerErr
 		}
 	}
 
@@ -210,41 +220,21 @@ func (uc *DatabaseUsecase) Comment(ctx context.Context, req *request.DatabaseCom
 		return err
 	}
 
-	switch server.Type {
-	case DatabaseTypePostgresql:
-		operator, opErr := uc.server.Operator(ctx, server)
-		if opErr != nil {
-			return opErr
-		}
-		defer operator.Close()
-		pg, ok := operator.(*db.Postgres)
-		if !ok {
-			return errors.New(uc.t.Get("%s does not support database comment", server.Type))
-		}
-		if err = pg.DatabaseComment(ctx, req.Name, req.Comment); err != nil {
-			return err
-		}
-		uc.log.Info(uc.t.Get("database comment updated"), slog.String("type", OperationTypeDatabase), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", req.Name), slog.Uint64("server_id", uint64(req.ServerID)), slog.String("server", server.Name), slog.String("server_type", string(server.Type)), slog.String("comment", req.Comment))
-		return nil
-	default:
+	manager, err := uc.server.Manager(ctx, server)
+	if err != nil {
+		return err
+	}
+	defer manager.Close()
+
+	commenter, ok := manager.(DatabaseCommenter)
+	if !ok {
 		return errors.New(uc.t.Get("%s does not support database comment", server.Type))
 	}
-}
-
-// mysqlUserHosts 查询 MySQL 用户实际存在的 host 列表
-func (uc *DatabaseUsecase) mysqlUserHosts(ctx context.Context, operator db.Operator, user string) []string {
-	rows, err := operator.Query(ctx, "SELECT host FROM mysql.user WHERE user = ?", user)
-	if err != nil {
-		return nil
+	if err = commenter.DatabaseComment(ctx, req.Name, req.Comment); err != nil {
+		return err
 	}
-	defer func() { _ = rows.Close() }()
 
-	var hosts []string
-	for rows.Next() {
-		var host string
-		if rows.Scan(&host) == nil {
-			hosts = append(hosts, host)
-		}
-	}
-	return hosts
+	uc.log.Info(uc.t.Get("database comment updated"), slog.String("type", OperationTypeDatabase), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", req.Name), slog.Uint64("server_id", uint64(req.ServerID)), slog.String("server", server.Name), slog.String("server_type", string(server.Type)), slog.String("comment", req.Comment))
+
+	return nil
 }
