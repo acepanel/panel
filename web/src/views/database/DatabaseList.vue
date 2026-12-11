@@ -119,11 +119,18 @@ const columns: any = computed(() => {
   return cols
 })
 
+// 没读出来的服务器，列表里缺了它们的库
+const failed = ref<any[]>([])
+
 const { loading, data, page, pageSize, refresh, pagination } = usePagedTable(
   (page, pageSize) => database.list(page, pageSize, props.type, props.keyword),
   {
     watchingStates: [() => props.keyword],
     debounce: [300],
+    data: (res: any) => {
+      failed.value = res.failed ?? []
+      return res.items
+    },
   },
 )
 
@@ -171,6 +178,18 @@ useBus('database:refresh', refresh)
 </script>
 
 <template>
+  <n-alert v-if="failed.length" type="warning">
+    <n-flex vertical :size="4">
+      <span v-for="item in failed" :key="item.server_id">
+        {{
+          $gettext('Databases on server %{ server } could not be read: %{ error }', {
+            server: item.server,
+            error: item.error,
+          })
+        }}
+      </span>
+    </n-flex>
+  </n-alert>
   <n-data-table
     striped
     remote

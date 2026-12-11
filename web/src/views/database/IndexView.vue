@@ -132,9 +132,8 @@ const handlePgAdmin = async () => {
     <n-flex vertical>
       <n-flex v-if="!dataViews[currentTab]" justify="space-between">
         <n-flex>
-          <!-- 以文件登记的服务器本身就是一个库，不能再建库 -->
           <n-button
-            v-if="features.databases && !features.file"
+            v-if="features.databases"
             type="primary"
             @click="createDatabaseModalShow = true"
           >

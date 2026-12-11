@@ -63,8 +63,18 @@ const features: Record<string, DatabaseFeatures> = {
     access: 'grant',
     hint: grantHint,
   },
-  mongodb: { ...none, label: 'MongoDB', port: 27017, databases: true },
-  sqlite: { ...none, label: 'SQLite', file: true, databases: true },
+  mongodb: {
+    ...none,
+    label: 'MongoDB',
+    port: 27017,
+    databases: true,
+    access: 'grant',
+    hint: () =>
+      $gettext(
+        'Users are created in the admin database and get the dbOwner role on each database listed here, so connect with authSource=admin. Other roles are listed under Others and are not affected by adding or removing databases here.',
+      ),
+  },
+  sqlite: { ...none, label: 'SQLite', file: true },
   elasticsearch: { ...none, label: 'Elasticsearch', port: 9200 },
   redis: { ...none, label: 'Redis', port: 6379 },
 }
