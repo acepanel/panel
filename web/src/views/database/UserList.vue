@@ -9,6 +9,7 @@ import { useBus } from '@/components/system/composables/useBus'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import { formatDateTime } from '@/utils'
+import { databaseFeatures } from '@/utils/database'
 import UpdateUserModal from '@/views/database/UpdateUserModal.vue'
 
 const { $gettext } = useGettext()
@@ -63,6 +64,7 @@ const columns: any = [
     key: 'host',
     width: 150,
     render(row: any) {
+      if (!databaseFeatures(row.server.type).host) return '-'
       return h(NTag, null, {
         default: () => row.host || $gettext('None'),
       })

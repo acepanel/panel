@@ -9,6 +9,7 @@ import { useBus } from '@/components/system/composables/useBus'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import { formatDateTime } from '@/utils'
+import { databaseFeatures } from '@/utils/database'
 import ServerModal from '@/views/database/ServerModal.vue'
 
 const { $gettext } = useGettext()
@@ -24,38 +25,32 @@ const terminalCommand = ref('')
 // 打开数据库终端
 const openTerminal = (row: any) => {
   if (row.type === 'mysql') {
-    terminalTitle.value = `MySQL - ${row.name}`
     terminalCommand.value = `mysql -u'${row.username}' -p'${row.password}' -h'${row.host}' -P'${row.port}'`
   } else if (row.type === 'postgresql') {
-    terminalTitle.value = `PostgreSQL - ${row.name}`
     if (row.password) {
       terminalCommand.value = `PGPASSWORD='${row.password}' psql -U '${row.username}' -h '${row.host}' -p '${row.port}'`
     } else {
       terminalCommand.value = `su - postgres -c 'psql'`
     }
   } else if (row.type === 'redis') {
-    terminalTitle.value = `Redis - ${row.name}`
     if (row.password) {
       terminalCommand.value = `redis-cli -h '${row.host}' -p '${row.port}' -a '${row.password}'`
     } else {
       terminalCommand.value = `redis-cli -h '${row.host}' -p '${row.port}'`
     }
   } else if (row.type === 'clickhouse') {
-    terminalTitle.value = `ClickHouse - ${row.name}`
     terminalCommand.value = `clickhouse-client --host '${row.host}' --port 9000 --user '${row.username}' --password '${row.password}'`
   } else if (row.type === 'mongodb') {
-    terminalTitle.value = `MongoDB - ${row.name}`
     terminalCommand.value = `mongosh mongodb://${row.username}:${row.password}@${row.host}:${row.port}/admin`
   } else if (row.type === 'sqlite') {
-    terminalTitle.value = `SQLite - ${row.name}`
     terminalCommand.value = `sqlite3 '${row.host}'`
   } else if (row.type === 'elasticsearch') {
-    terminalTitle.value = `Elasticsearch - ${row.name}`
     terminalCommand.value = `curl -s 'http://${row.host}:${row.port}/_cat/indices?v'`
   } else {
     window.$message.error($gettext('Unsupported database type'))
     return
   }
+  terminalTitle.value = `${databaseFeatures(row.type).label} - ${row.name}`
   terminalModal.value = true
 }
 
@@ -174,7 +169,7 @@ const columns: any = [
           { default: () => $gettext('Terminal') },
         ),
       ]
-      if (!['redis', 'mongodb', 'sqlite', 'elasticsearch'].includes(row.type)) {
+      if (databaseFeatures(row.type).access !== '') {
         items.push(
           h(
             AppButton,

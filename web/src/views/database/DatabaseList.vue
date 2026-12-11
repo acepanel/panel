@@ -7,6 +7,7 @@ import AppButton from '@/components/system/AppButton.vue'
 import { useBus } from '@/components/system/composables/useBus'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
+import { databaseFeatures } from '@/utils/database'
 
 const props = defineProps<{
   type: string
@@ -16,8 +17,7 @@ const props = defineProps<{
 const { $gettext } = useGettext()
 const { confirmDelete } = useConfirm()
 
-const hasEncoding = computed(() => ['mysql', 'postgresql'].includes(props.type))
-const hasComment = computed(() => ['postgresql'].includes(props.type))
+const features = computed(() => databaseFeatures(props.type))
 
 const columns: any = computed(() => {
   const cols: any[] = [
@@ -35,7 +35,7 @@ const columns: any = computed(() => {
     },
   ]
 
-  if (hasEncoding.value) {
+  if (features.value.encoding) {
     cols.push({
       title: $gettext('Encoding'),
       key: 'encoding',
@@ -48,7 +48,7 @@ const columns: any = computed(() => {
     })
   }
 
-  if (hasComment.value) {
+  if (features.value.comment) {
     cols.push({
       title: $gettext('Comment'),
       key: 'comment',

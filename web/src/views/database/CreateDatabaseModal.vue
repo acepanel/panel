@@ -4,6 +4,7 @@ import { useGettext } from 'vue3-gettext'
 
 import database from '@/api/panel/database'
 import { generateRandomString } from '@/utils'
+import { databaseFeatures } from '@/utils/database'
 
 const props = defineProps<{
   type: string
@@ -21,6 +22,7 @@ const defaultModel = () => ({
   host: 'localhost',
 })
 const createModel = ref(defaultModel())
+const features = computed(() => databaseFeatures(props.type))
 
 const serverOptions = computed(() =>
   props.servers
@@ -120,7 +122,7 @@ watch(
         </n-input-group>
       </n-form-item>
       <n-form-item
-        v-if="createModel.create_user && props.type === 'mysql'"
+        v-if="createModel.create_user && features.host"
         path="host-select"
         :label="$gettext('Host')"
       >
@@ -132,7 +134,7 @@ watch(
         />
       </n-form-item>
       <n-form-item
-        v-if="createModel.create_user && hostType === 'specific' && props.type === 'mysql'"
+        v-if="createModel.create_user && hostType === 'specific' && features.host"
         path="host"
         :label="$gettext('Specific Host')"
       >

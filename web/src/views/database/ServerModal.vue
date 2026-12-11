@@ -3,6 +3,7 @@ import { useGettext } from 'vue3-gettext'
 
 import database from '@/api/panel/database'
 import { dirname } from '@/utils'
+import { DATABASE_TYPES, databaseFeatures } from '@/utils/database'
 
 const { $gettext } = useGettext()
 
@@ -14,48 +15,34 @@ const props = defineProps<{
 const isEdit = computed(() => !!props.editId)
 const loading = ref(false)
 
-const defaultPort = (type: string) => {
-  if (type === 'postgresql') return 5432
-  if (type === 'redis') return 6379
-  if (type === 'clickhouse') return 8123
-  if (type === 'mongodb') return 27017
-  if (type === 'sqlite') return 0
-  if (type === 'elasticsearch') return 9200
-  return 3306
-}
+const defaultType = DATABASE_TYPES[0]!
 
 const defaultModel = () => ({
   name: '',
   host: '127.0.0.1',
-  port: 3306,
+  port: databaseFeatures(defaultType).port,
   username: '',
   password: '',
   remark: '',
 })
 
 // 类型只在创建时提交，更新接口不接收
-const type = ref('mysql')
+const type = ref(defaultType)
 const model = ref(defaultModel())
+const features = computed(() => databaseFeatures(type.value))
 
-const typeOptions = [
-  { label: 'MySQL', value: 'mysql' },
-  { label: 'PostgreSQL', value: 'postgresql' },
-  { label: 'ClickHouse', value: 'clickhouse' },
-  { label: 'MongoDB', value: 'mongodb' },
-  { label: 'SQLite', value: 'sqlite' },
-  { label: 'Elasticsearch', value: 'elasticsearch' },
-  { label: 'Redis', value: 'redis' },
-]
+const typeOptions = DATABASE_TYPES.map((value) => ({ label: databaseFeatures(value).label, value }))
 
 // 切换类型时自动更新端口和主机
 const handleTypeChange = (value: string) => {
-  model.value.port = defaultPort(value)
-  model.value.host = value === 'sqlite' ? '' : '127.0.0.1'
+  const { port, file } = databaseFeatures(value)
+  model.value.port = port
+  model.value.host = file ? '' : '127.0.0.1'
 }
 
 watch(show, (val) => {
   if (!val) return
-  type.value = 'mysql'
+  type.value = defaultType
   model.value = defaultModel()
   if (!props.editId) return
   loading.value = true
@@ -116,7 +103,7 @@ const handleSubmit = async () => {
             :placeholder="$gettext('Enter database server name')"
           />
         </n-form-item>
-        <template v-if="type === 'sqlite'">
+        <template v-if="features.file">
           <n-form-item path="host" :label="$gettext('File Path')">
             <n-input-group>
               <n-input
@@ -160,7 +147,7 @@ const handleSubmit = async () => {
               />
             </n-form-item-gi>
           </n-grid>
-          <n-form-item v-if="type !== 'redis'" path="username" :label="$gettext('Username')">
+          <n-form-item path="username" :label="$gettext('Username')">
             <n-input
               v-model:value="model.username"
               type="text"

@@ -4,6 +4,7 @@ import { useGettext } from 'vue3-gettext'
 
 import database from '@/api/panel/database'
 import { generateRandomString } from '@/utils'
+import { databaseFeatures } from '@/utils/database'
 
 const props = defineProps<{
   servers: any[]
@@ -21,18 +22,17 @@ const defaultModel = () => ({
 })
 const createModel = ref(defaultModel())
 
-// 仅这些数据库类型支持用户管理
-const userSupportedTypes = ['mysql', 'postgresql', 'clickhouse']
-
 const serverOptions = computed(() =>
   props.servers
-    .filter((server) => userSupportedTypes.includes(server.type))
+    .filter((server) => databaseFeatures(server.type).access !== '')
     .map((server) => ({ label: server.name, value: server.id })),
 )
 
-// 当前选中服务器的类型，用于决定是否显示 Host 字段（仅 MySQL 需要）
-const selectedServerType = computed(
-  () => props.servers.find((server) => server.id === createModel.value.server_id)?.type,
+// 当前选中服务器的类型能力，决定是否显示 Host 字段
+const features = computed(() =>
+  databaseFeatures(
+    props.servers.find((server) => server.id === createModel.value.server_id)?.type ?? '',
+  ),
 )
 
 const hostTypeOptions = [
@@ -109,11 +109,7 @@ watch(
             </n-button>
           </n-input-group>
         </n-form-item>
-        <n-form-item
-          v-if="selectedServerType === 'mysql'"
-          path="host-select"
-          :label="$gettext('Host')"
-        >
+        <n-form-item v-if="features.host" path="host-select" :label="$gettext('Host')">
           <n-select
             v-model:value="hostType"
             @keydown.enter.prevent
@@ -122,7 +118,7 @@ watch(
           />
         </n-form-item>
         <n-form-item
-          v-if="hostType === 'specific' && selectedServerType === 'mysql'"
+          v-if="hostType === 'specific' && features.host"
           path="host"
           :label="$gettext('Specific Host')"
         >
