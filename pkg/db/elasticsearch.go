@@ -108,7 +108,8 @@ func (r *Elasticsearch) IndexCreate(ctx context.Context, name string) error {
 	resp, err := r.client.R().
 		SetContext(ctx).
 		SetHeader("Content-Type", "application/json").
-		Put("/" + name)
+		SetPathParam("index", name).
+		Put("/{index}")
 	if err != nil {
 		return fmt.Errorf("failed to create index: %w", err)
 	}
@@ -120,7 +121,7 @@ func (r *Elasticsearch) IndexCreate(ctx context.Context, name string) error {
 
 // IndexDelete 删除索引
 func (r *Elasticsearch) IndexDelete(ctx context.Context, name string) error {
-	resp, err := r.client.R().SetContext(ctx).Delete("/" + name)
+	resp, err := r.client.R().SetContext(ctx).SetPathParam("index", name).Delete("/{index}")
 	if err != nil {
 		return fmt.Errorf("failed to delete index: %w", err)
 	}
@@ -140,6 +141,8 @@ func (r *Elasticsearch) Search(
 	body := map[string]any{
 		"from": from,
 		"size": pageSize,
+		// 不开启时总数最多只数到 10000
+		"track_total_hits": true,
 	}
 	if query != "" {
 		body["query"] = map[string]any{
@@ -153,7 +156,8 @@ func (r *Elasticsearch) Search(
 		SetContext(ctx).
 		SetHeader("Content-Type", "application/json").
 		SetBody(body).
-		Post("/" + index + "/_search")
+		SetPathParam("index", index).
+		Post("/{index}/_search")
 	if err != nil {
 		return nil, 0, fmt.Errorf("failed to search: %w", err)
 	}
@@ -191,7 +195,10 @@ func (r *Elasticsearch) Search(
 
 // DocumentGet 获取文档
 func (r *Elasticsearch) DocumentGet(ctx context.Context, index, id string) (*ESDocument, error) {
-	resp, err := r.client.R().SetContext(ctx).Get("/" + index + "/_doc/" + id)
+	resp, err := r.client.R().
+		SetContext(ctx).
+		SetPathParams(map[string]string{"index": index, "id": id}).
+		Get("/{index}/_doc/{id}")
 	if err != nil {
 		return nil, fmt.Errorf("failed to get document: %w", err)
 	}
@@ -222,7 +229,8 @@ func (r *Elasticsearch) DocumentCreate(ctx context.Context, index, body string) 
 		SetHeader("Content-Type", "application/json").
 		SetQueryParam("refresh", "true").
 		SetBody(body).
-		Post("/" + index + "/_doc")
+		SetPathParam("index", index).
+		Post("/{index}/_doc")
 	if err != nil {
 		return fmt.Errorf("failed to create document: %w", err)
 	}
@@ -239,7 +247,8 @@ func (r *Elasticsearch) DocumentUpdate(ctx context.Context, index, id, body stri
 		SetHeader("Content-Type", "application/json").
 		SetQueryParam("refresh", "true").
 		SetBody(body).
-		Put("/" + index + "/_doc/" + id)
+		SetPathParams(map[string]string{"index": index, "id": id}).
+		Put("/{index}/_doc/{id}")
 	if err != nil {
 		return fmt.Errorf("failed to update document: %w", err)
 	}
@@ -254,7 +263,8 @@ func (r *Elasticsearch) DocumentDelete(ctx context.Context, index, id string) er
 	resp, err := r.client.R().
 		SetContext(ctx).
 		SetQueryParam("refresh", "true").
-		Delete("/" + index + "/_doc/" + id)
+		SetPathParams(map[string]string{"index": index, "id": id}).
+		Delete("/{index}/_doc/{id}")
 	if err != nil {
 		return fmt.Errorf("failed to delete document: %w", err)
 	}
