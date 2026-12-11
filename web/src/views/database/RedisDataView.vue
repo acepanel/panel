@@ -151,7 +151,7 @@ const columns: any = [
             type: 'warning',
             onClick: () => {
               ttlKey.value = row.key
-              ttlValue.value = row.ttl > 0 ? row.ttl : 0
+              ttlValue.value = row.ttl > 0 ? row.ttl : -1
               ttlModalShow.value = true
             },
           },

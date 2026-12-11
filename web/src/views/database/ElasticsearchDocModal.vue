@@ -23,26 +23,41 @@ const model = ref({
   body: '',
 })
 
-watch(
-  () => show.value,
-  (val) => {
-    if (val && props.mode === 'view' && props.docId) {
-      loading.value = true
-      useRequest(database.esDocumentGet(props.serverId, props.index, props.docId))
-        .onSuccess(({ data }: { data: any }) => {
-          model.value = {
-            id: data.id,
-            body: JSON.stringify(JSON.parse(data.source), null, 2),
-          }
-        })
-        .onComplete(() => {
-          loading.value = false
-        })
-    } else if (val && props.mode === 'create') {
-      model.value = { id: '', body: '{\n  \n}' }
-    }
-  },
-)
+// 每次打开加一，丢弃之前打开时还没返回的读取结果
+let seq = 0
+
+// 映射关闭了 _source 的文档原文是空串，解析不了就原样显示
+const formatSource = (source: string) => {
+  try {
+    return JSON.stringify(JSON.parse(source), null, 2)
+  } catch {
+    return source
+  }
+}
+
+// 弹窗打开时先重置，查看模式再读取文档
+watch(show, async (val) => {
+  if (!val) return
+  const current = ++seq
+  loading.value = false
+  if (props.mode === 'create') {
+    model.value = { id: '', body: '{\n  \n}' }
+    return
+  }
+  model.value = { id: '', body: '' }
+  if (!props.docId) return
+  loading.value = true
+  try {
+    const data: any = await database.esDocumentGet(props.serverId, props.index, props.docId)
+    if (current !== seq) return
+    model.value = { id: data.id, body: formatSource(data.source) }
+  } catch {
+    // 读不出来时不能留着空表单让人提交，错误已由全局提示
+    if (current === seq) show.value = false
+  } finally {
+    if (current === seq) loading.value = false
+  }
+})
 
 const handleSave = async () => {
   await database.esDocumentSet({

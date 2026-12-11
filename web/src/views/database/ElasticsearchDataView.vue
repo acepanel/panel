@@ -53,22 +53,28 @@ const healthColorMap: Record<string, 'success' | 'warning' | 'error' | 'default'
   red: 'error',
 }
 
+// 连续切换服务器时只认最后一次请求，先发后到的结果不能覆盖索引列表或提前结束加载态
+let indicesSeq = 0
+
 // 加载索引列表
 const loadIndices = () => {
   if (!selectedServer.value) return
+  const current = ++indicesSeq
   indicesLoading.value = true
   useRequest(database.esIndices(selectedServer.value))
     .onSuccess(({ data }: { data: any }) => {
+      if (current !== indicesSeq) return
       indices.value = data || []
     })
     .onComplete(() => {
-      indicesLoading.value = false
+      if (current === indicesSeq) indicesLoading.value = false
     })
 }
 
-// 切换服务器时加载索引
+// 切换服务器时清掉上一台的索引再加载，读取失败也不会留着别的服务器的列表
 watch(selectedServer, () => {
   selectedIndex.value = ''
+  indices.value = []
   loadIndices()
 })
 

@@ -55,10 +55,10 @@ export function useBackupTargets() {
     useRequest(database.list(1, 10000, type))
       .onSuccess(({ data }: { data: any }) => {
         if (current !== databasesSeq) return
-        databases.value = data.items.map((item: any) => ({
-          label: `${item.name} (${item.server_name || 'local'})`,
-          value: item.name,
-        }))
+        // 备份只对本机内置实例生效，其它服务器上的库不列出
+        databases.value = data.items
+          .filter((item: any) => item.server === `local_${type}`)
+          .map((item: any) => ({ label: item.name, value: item.name }))
       })
       .onComplete(() => {
         if (current === databasesSeq) databasesLoading.value = false
