@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"slices"
 	"strings"
 
 	"github.com/leonelquinteros/gotext"
@@ -126,43 +127,55 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 		return errors.New(uc.t.Get("%s does not support database privileges", server.Type))
 	}
 
+	databases, err := manager.Databases(ctx)
+	if err != nil {
+		return err
+	}
+	if slices.ContainsFunc(databases, func(database db.Database) bool { return database.Name == req.Name }) {
+		// 面板间推送先推用户（连带建库）再推库，所以不带用户的建库遇到已有的库按成功处理
+		if req.Username == "" {
+			return nil
+		}
+		return errors.New(uc.t.Get("database %s already exists", req.Name))
+	}
+
+	// 授权已有用户时按引擎里的账号授权，MySQL 同名用户的每个 host 都授权
+	var accounts []db.User
+	if req.Username != "" && !req.CreateUser {
+		users, err := manager.Users(ctx)
+		if err != nil {
+			return err
+		}
+		accounts = lo.Filter(users, func(user db.User, _ int) bool { return user.Name == req.Username })
+		if len(accounts) == 0 {
+			return errors.New(uc.t.Get("database user %s does not exist", req.Username))
+		}
+	}
+
 	// 建用户 → 建库 → 授权是一个整体，中途取消会留下空库或没有权限的用户
 	ctx = context.WithoutCancel(ctx)
 
 	if req.CreateUser {
-		user := &request.DatabaseUserCreate{
+		account, err := uc.user.create(ctx, server, manager, &request.DatabaseUserCreate{
 			ServerID: req.ServerID,
 			Username: req.Username,
 			Password: req.Password,
 			Host:     req.Host,
-		}
-		if err = uc.user.Create(ctx, user); err != nil {
+		})
+		if err != nil {
 			return err
 		}
+		accounts = []db.User{account}
 	}
 	if err = manager.DatabaseCreate(ctx, req.Name); err != nil {
 		return err
 	}
-	if req.Username != "" {
-		// 授权已有用户时按其实际 host 授权，MySQL 8 起 GRANT 不再隐式创建用户
-		accounts := []db.User{{Name: req.Username, Host: server.userHost(req.Host)}}
-		if server.Type == DatabaseTypeMysql && !req.CreateUser {
-			users, err := manager.Users(ctx)
-			if err != nil {
-				return err
-			}
-			accounts = lo.Filter(users, func(user db.User, _ int) bool { return user.Name == req.Username })
-			if len(accounts) == 0 {
-				return errors.New(uc.t.Get("database user %s does not exist", req.Username))
-			}
-		}
-		for _, account := range accounts {
-			if err = granter.Grant(ctx, account, req.Name); err != nil {
-				return err
-			}
+	for _, account := range accounts {
+		if err = granter.Grant(ctx, account, req.Name); err != nil {
+			return err
 		}
 	}
-	if commenter, ok := manager.(DatabaseCommenter); ok {
+	if commenter, ok := manager.(DatabaseCommenter); ok && req.Comment != "" {
 		if err = commenter.DatabaseComment(ctx, req.Name, req.Comment); err != nil {
 			return err
 		}
@@ -203,11 +216,45 @@ func (uc *DatabaseUsecase) Delete(ctx context.Context, serverID uint, name strin
 		if managerErr = manager.DatabaseDrop(ctx, name); managerErr != nil {
 			return managerErr
 		}
+		if granter, ok := manager.(DatabaseGranter); ok {
+			uc.revokeDropped(ctx, server, manager, granter, name)
+		}
 	}
 
 	uc.log.Warn(uc.t.Get("database deleted"), slog.String("type", OperationTypeDatabase), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", name), slog.Uint64("server_id", uint64(serverID)), slog.String("server", server.Name), slog.String("server_type", string(server.Type)))
 
 	return nil
+}
+
+// revokeDropped 删库不会清掉授权，收回面板登记的账号在这个库上的授权，免得以后同名的新库直接落到它们名下；失败只记警告
+func (uc *DatabaseUsecase) revokeDropped(ctx context.Context, server *DatabaseServer, manager DatabaseManager, granter DatabaseGranter, name string) {
+	warn := func(err error, account db.User) {
+		uc.log.Warn(uc.t.Get("failed to revoke privileges on the deleted database"), slog.String("type", OperationTypeDatabase), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", name), slog.Uint64("server_id", uint64(server.ID)), slog.String("server", server.Name), slog.String("username", account.Name), slog.String("host", account.Host), slog.Any("err", err))
+	}
+
+	users, err := uc.server.ListUsers(server.ID)
+	if err != nil {
+		warn(err, db.User{})
+		return
+	}
+	if len(users) == 0 {
+		return
+	}
+
+	accounts := lo.Map(users, func(user *DatabaseUser, _ int) db.User { return user.account() })
+	states, err := manager.UserStates(ctx, accounts)
+	if err != nil {
+		warn(err, db.User{})
+		return
+	}
+	for i, state := range states {
+		if !slices.Contains(state.Granted, name) {
+			continue
+		}
+		if err = granter.Revoke(ctx, accounts[i], name); err != nil {
+			warn(err, accounts[i])
+		}
+	}
 }
 
 func (uc *DatabaseUsecase) Comment(ctx context.Context, req *request.DatabaseComment) error {
