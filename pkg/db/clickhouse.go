@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 
+	"github.com/samber/lo"
 	"resty.dev/v3"
 )
 
@@ -71,46 +73,174 @@ func (r *ClickHouse) UserPassword(ctx context.Context, user User, password strin
 	return err
 }
 
-// UserStates 读回各账号的现状，返回值与 users 等长同序
-func (r *ClickHouse) UserStates(ctx context.Context, users []User) ([]UserState, error) {
-	states := make([]UserState, 0, len(users))
-	for _, user := range users {
-		granted, err := r.granted(ctx, user)
-		if err != nil {
-			return nil, err
-		}
-		states = append(states, UserState{Exists: true, Granted: granted})
-	}
-	return states, nil
+// clickhouseGrant system.grants 的一行；老版本没有 access_object、is_wildcard 列，解码后为零值
+type clickhouseGrant struct {
+	UserName        string  `json:"user_name"`
+	AccessType      string  `json:"access_type"`
+	AccessObject    string  `json:"access_object"`
+	Database        *string `json:"database"`
+	Table           *string `json:"table"`
+	Column          *string `json:"column"`
+	IsPartialRevoke uint8   `json:"is_partial_revoke"`
+	GrantOption     uint8   `json:"grant_option"`
+	IsWildcard      uint8   `json:"is_wildcard"` // 没有这一列的版本上，通配授权 db*.* 与对库 db 的授权分不开
 }
 
-// granted SHOW GRANTS 里出现在 ON 子句中的库
-func (r *ClickHouse) granted(ctx context.Context, user User) ([]string, error) {
-	name := strings.ReplaceAll(user.Name, "`", "``")
-	result, err := r.exec(ctx, fmt.Sprintf("SHOW GRANTS FOR `%s`", name))
-	if err != nil {
+// level 库级直授的行返回它的库，全局、表级、列级、撤销和通配的行返回 false
+func (g clickhouseGrant) level() (string, bool) {
+	if g.Database == nil || g.Table != nil || g.IsPartialRevoke == 1 || g.IsWildcard == 1 {
+		return "", false
+	}
+	return *g.Database, true
+}
+
+// target 授权对象，写成 GRANT 语句里 ON 之后的样子
+func (g clickhouseGrant) target() string {
+	if g.AccessObject != "" {
+		return g.AccessObject
+	}
+	database, table := lo.FromPtrOr(g.Database, "*"), lo.FromPtrOr(g.Table, "*")
+	if g.IsWildcard == 1 {
+		if g.Table != nil {
+			table += "*"
+		} else {
+			database += "*"
+		}
+	}
+	return database + "." + table
+}
+
+// clickhouseUserState 从一个账号直授的 system.grants 行和它的角色里分出面板授权的库与其余授权
+func clickhouseUserState(grants []clickhouseGrant, roles []string) (granted, others []string) {
+	global := make(map[string]bool)
+	levels := make(map[string]map[string]bool)
+	revoked := make(map[string]bool)
+	var databases []string
+	for _, grant := range grants {
+		if grant.IsPartialRevoke == 1 {
+			revoked[lo.FromPtr(grant.Database)] = true
+			continue
+		}
+		// 全局已有的权限不会在库级再出现一遍，判定时要算上
+		if grant.Database == nil {
+			global[grant.AccessType] = true
+			continue
+		}
+		if database, ok := grant.level(); ok {
+			if levels[database] == nil {
+				levels[database] = make(map[string]bool)
+				databases = append(databases, database)
+			}
+			levels[database][grant.AccessType] = true
+		}
+	}
+	// 引擎不保存 ALL，库级 ALL 读回的是随版本增减的清单，只认各版本都有的几项；全局授的 CREATE、DROP 读回是上级节点
+	for _, database := range databases {
+		has := func(types ...string) bool {
+			return lo.SomeBy(types, func(typ string) bool { return levels[database][typ] || global[typ] })
+		}
+		// TRUNCATE、OPTIMIZE 让全局已有前四项时库上零星的直授不算面板授权，六项全在全局时仍会误判
+		if !revoked[database] && has("SELECT") && has("INSERT") && has("CREATE TABLE", "CREATE") && has("DROP TABLE", "DROP") && has("TRUNCATE") && has("OPTIMIZE") {
+			granted = append(granted, database)
+		}
+	}
+
+	// 其余各行按对象和授撤合并，写成 SHOW GRANTS 的说法
+	type group struct {
+		revoke, grantOption bool
+		target              string
+	}
+	type privilege struct {
+		access  string
+		columns []string
+	}
+	var order []group
+	privileges := make(map[group][]privilege)
+	for _, grant := range grants {
+		if database, ok := grant.level(); ok && slices.Contains(granted, database) {
+			continue
+		}
+		key := group{revoke: grant.IsPartialRevoke == 1, grantOption: grant.GrantOption == 1, target: grant.target()}
+		list, ok := privileges[key]
+		if !ok {
+			order = append(order, key)
+		}
+		// 同一权限的各列是相邻的几行，并成一项
+		if last := len(list) - 1; grant.Column != nil && last >= 0 && list[last].access == grant.AccessType && list[last].columns != nil {
+			list[last].columns = append(list[last].columns, *grant.Column)
+			continue
+		}
+		item := privilege{access: grant.AccessType}
+		if grant.Column != nil {
+			item.columns = []string{*grant.Column}
+		}
+		privileges[key] = append(list, item)
+	}
+	for _, key := range order {
+		text := strings.Join(lo.Map(privileges[key], func(item privilege, _ int) string {
+			if item.columns == nil {
+				return item.access
+			}
+			return item.access + "(" + strings.Join(item.columns, ", ") + ")"
+		}), ", ") + " ON " + key.target
+		switch {
+		case key.revoke && key.grantOption:
+			text = "REVOKE GRANT OPTION FOR " + text
+		case key.revoke:
+			text = "REVOKE " + text
+		case key.grantOption:
+			text += " WITH GRANT OPTION"
+		}
+		others = append(others, text)
+	}
+	for _, role := range roles {
+		others = append(others, "ROLE "+role)
+	}
+
+	return granted, others
+}
+
+// UserStates 读回各账号的现状，返回值与 users 等长同序；引擎里已没有的账号 Exists 为 false
+func (r *ClickHouse) UserStates(ctx context.Context, users []User) ([]UserState, error) {
+	states := make([]UserState, len(users))
+	if len(users) == 0 {
+		return states, nil
+	}
+	names := strings.Join(lo.Uniq(lo.Map(users, func(user User, _ int) string { return r.literal(user.Name) })), ", ")
+
+	var accounts []struct {
+		Name string `json:"name"`
+	}
+	if err := r.query(ctx, "SELECT name FROM system.users WHERE name IN ("+names+")", &accounts); err != nil {
+		return nil, err
+	}
+	// 不同版本的列不一样，取全部列按名字解码
+	var grants []clickhouseGrant
+	if err := r.query(ctx, "SELECT * FROM system.grants WHERE user_name IN ("+names+")", &grants); err != nil {
+		return nil, err
+	}
+	var roles []struct {
+		UserName string `json:"user_name"`
+		Role     string `json:"granted_role_name"`
+	}
+	if err := r.query(ctx, "SELECT user_name, granted_role_name FROM system.role_grants WHERE user_name IN ("+names+")", &roles); err != nil {
 		return nil, err
 	}
 
-	var databases []string
-	for line := range strings.SplitSeq(result, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-		// 解析 GRANT ALL ON database.* TO user 格式
-		if idx := strings.Index(line, " ON "); idx != -1 {
-			rest := line[idx+4:]
-			if before, _, ok := strings.Cut(rest, "."); ok {
-				dbName := strings.Trim(before, "`")
-				if dbName != "" && dbName != "*" {
-					databases = append(databases, dbName)
-				}
-			}
-		}
+	existing := make(map[string]bool, len(accounts))
+	for _, account := range accounts {
+		existing[account.Name] = true
 	}
-
-	return databases, nil
+	rolesOf := make(map[string][]string)
+	for _, role := range roles {
+		rolesOf[role.UserName] = append(rolesOf[role.UserName], role.Role)
+	}
+	grantsOf := lo.GroupBy(grants, func(grant clickhouseGrant) string { return grant.UserName })
+	for i, user := range users {
+		granted, others := clickhouseUserState(grantsOf[user.Name], rolesOf[user.Name])
+		states[i] = UserState{Exists: existing[user.Name], Granted: granted, Others: others}
+	}
+	return states, nil
 }
 
 func (r *ClickHouse) Grant(ctx context.Context, user User, database string) error {
