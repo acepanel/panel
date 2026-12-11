@@ -35,8 +35,11 @@ export default {
   userCreate: (data: any) => http.Post('/database_user', data),
   // 获取数据库用户
   userGet: (id: number) => http.Get(`/database_user/${id}`),
-  // 更新数据库用户
-  userUpdate: (id: number, data: any) => http.Put(`/database_user/${id}`, data),
+  // 更新数据库用户：密码留空不改，只授权 grant 里的库、只收回 revoke 里的库
+  userUpdate: (
+    id: number,
+    data: { password: string; grant: string[]; revoke: string[]; remark: string },
+  ) => http.Put(`/database_user/${id}`, data),
   // 删除数据库用户
   userDelete: (id: number) => http.Delete(`/database_user/${id}`),
   // 更新用户备注

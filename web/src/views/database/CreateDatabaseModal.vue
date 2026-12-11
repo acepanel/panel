@@ -47,10 +47,18 @@ watch(hostType, (val) => {
 })
 
 const handleCreate = async () => {
-  await database.create(createModel.value)
+  try {
+    // host 只对账号身份带 host 的类型有意义
+    await database.create({
+      ...createModel.value,
+      host: features.value.host ? createModel.value.host : '',
+    })
+  } finally {
+    // 失败时用户或库可能已经建出来了，列表照样刷新
+    window.$bus.emit('database:refresh')
+  }
   show.value = false
   window.$message.success($gettext('Created successfully'))
-  window.$bus.emit('database:refresh')
 }
 
 watch(

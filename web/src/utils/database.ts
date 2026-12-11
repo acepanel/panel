@@ -1,3 +1,5 @@
+import { $gettext } from '@/utils/gettext'
+
 // 数据库页按服务器类型差异化展示的能力，新增类型时在此补一行
 export interface DatabaseFeatures {
   label: string // 显示名
@@ -22,6 +24,12 @@ const none: DatabaseFeatures = {
   comment: false,
 }
 
+// 面板授权的含义：只管整库完全访问，从这里去掉一个库会连带收回该库上的其它库级权限
+const grantHint = () =>
+  $gettext(
+    'Privileges here are full access to whole databases granted by the panel. Privileges granted in other ways are listed under Others and are not managed by the panel. Removing a database here revokes all database-level privileges of this user on it.',
+  )
+
 // 键的顺序即标签页顺序
 const features: Record<string, DatabaseFeatures> = {
   mysql: {
@@ -32,6 +40,7 @@ const features: Record<string, DatabaseFeatures> = {
     access: 'grant',
     host: true,
     encoding: true,
+    hint: grantHint,
   },
   postgresql: {
     ...none,
@@ -41,8 +50,16 @@ const features: Record<string, DatabaseFeatures> = {
     access: 'grant',
     encoding: true,
     comment: true,
+    hint: grantHint,
   },
-  clickhouse: { ...none, label: 'ClickHouse', port: 8123, databases: true, access: 'grant' },
+  clickhouse: {
+    ...none,
+    label: 'ClickHouse',
+    port: 8123,
+    databases: true,
+    access: 'grant',
+    hint: grantHint,
+  },
   mongodb: { ...none, label: 'MongoDB', port: 27017, databases: true },
   sqlite: { ...none, label: 'SQLite', file: true, databases: true },
   elasticsearch: { ...none, label: 'Elasticsearch', port: 9200 },

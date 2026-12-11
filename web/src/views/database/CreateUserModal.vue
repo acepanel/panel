@@ -17,7 +17,7 @@ const defaultModel = () => ({
   username: '',
   password: '',
   host: 'localhost',
-  privileges: [],
+  privileges: [] as string[],
   remark: '',
 })
 const createModel = ref(defaultModel())
@@ -28,7 +28,7 @@ const serverOptions = computed(() =>
     .map((server) => ({ label: server.name, value: server.id })),
 )
 
-// 当前选中服务器的类型能力，决定是否显示 Host 字段
+// 当前选中服务器的类型能力，决定是否显示 Host 与授权库
 const features = computed(() =>
   databaseFeatures(
     props.servers.find((server) => server.id === createModel.value.server_id)?.type ?? '',
@@ -52,10 +52,23 @@ watch(hostType, (val) => {
 })
 
 const handleCreate = async () => {
-  await database.userCreate(createModel.value)
+  // 隐藏的字段不提交，以免切换服务器后残留的值发给不支持它的引擎；清空的输入框不算一个库
+  const { host, privileges } = createModel.value
+  try {
+    await database.userCreate({
+      ...createModel.value,
+      host: features.value.host ? host : '',
+      privileges:
+        features.value.access === 'grant'
+          ? privileges.map((name) => name.trim()).filter(Boolean)
+          : [],
+    })
+  } finally {
+    // 失败时账号可能已经建出来并落了记录，列表照样刷新
+    window.$bus.emit('database-user:refresh')
+  }
   show.value = false
   window.$message.success($gettext('Created successfully'))
-  window.$bus.emit('database-user:refresh')
 }
 
 watch(
@@ -73,10 +86,17 @@ watch(
 <template>
   <app-modal v-model:show="show" :title="$gettext('Create User')">
     <n-flex vertical>
-      <n-alert type="info">
-        {{
-          $gettext('If the privilege databases does not exist, it will be created automatically.')
-        }}
+      <n-alert v-if="features.access === 'grant' || features.hint" type="info">
+        <n-flex vertical :size="4">
+          <span v-if="features.access === 'grant'">
+            {{
+              $gettext(
+                'If the privilege databases does not exist, it will be created automatically.',
+              )
+            }}
+          </span>
+          <span v-if="features.hint">{{ features.hint() }}</span>
+        </n-flex>
       </n-alert>
       <n-form :model="createModel">
         <n-form-item path="server_id" :label="$gettext('Server')">
@@ -129,7 +149,11 @@ watch(
             :placeholder="$gettext('Enter supported host address')"
           />
         </n-form-item>
-        <n-form-item path="privileges" :label="$gettext('Privileges')">
+        <n-form-item
+          v-if="features.access === 'grant'"
+          path="privileges"
+          :label="$gettext('Privileges')"
+        >
           <ListInput
             v-model:value="createModel.privileges"
             :placeholder="$gettext('Enter database name')"
