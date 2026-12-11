@@ -15,7 +15,7 @@ func DatabaseUserRoutes(databaseUserService *service.DatabaseUserService) Endpoi
 	return Endpoints{
 		{Method: http.MethodGet, Path: "/api/database_user", Handler: svc.List,
 			Summary: "获取用户列表", Tags: []string{"数据库用户"},
-			Document: Describe[request.DatabaseList, service.Envelope[service.Page[*biz.DatabaseUser]]]()},
+			Document: Describe[request.Paginate, service.Envelope[service.Page[*biz.DatabaseUser]]]()},
 		{Method: http.MethodPost, Path: "/api/database_user", Handler: svc.Create,
 			Summary: "创建用户", Tags: []string{"数据库用户"},
 			Document: DescribeReq[request.DatabaseUserCreate]()},

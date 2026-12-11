@@ -58,7 +58,7 @@ func (uc *ToolboxMigrationUsecase) localItems(ctx context.Context) ([]types.Migr
 	if err != nil {
 		return nil, err
 	}
-	users, _, err := uc.databaseUser.List(ctx, 1, 10000, "")
+	users, _, err := uc.databaseUser.List(ctx, 1, 10000)
 	if err != nil {
 		return nil, err
 	}
@@ -83,9 +83,6 @@ func (uc *ToolboxMigrationUsecase) localItems(ctx context.Context) ([]types.Migr
 		})
 	}
 	for _, user := range users {
-		if user.Server == nil {
-			continue
-		}
 		items = append(items, types.MigrationItem{
 			Key: MigrationItemKey("database_user", strconv.FormatUint(uint64(user.ID), 10)), Type: "database_user", Subtype: string(user.Server.Type),
 			Name: user.Username + "@" + user.Host, Status: "running", TargetName: user.Username,
@@ -173,7 +170,7 @@ func (uc *ToolboxMigrationUsecase) pushDatabaseUser(
 	item types.MigrationItem,
 ) ([]string, error) {
 	user, err := uc.databaseUser.Get(ctx, cast.ToUint(item.SourceID))
-	if err != nil || user.Server == nil {
+	if err != nil {
 		return nil, errors.New(uc.t.Get("failed to read database user detail: %v", err))
 	}
 	remoteServer, err := uc.remoteDatabaseServer(ctx, conn, user.Server)

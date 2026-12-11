@@ -5,7 +5,6 @@
 package biz
 
 import (
-	"context"
 	"sync"
 
 	"github.com/acepanel/panel/v3/internal/biz"
@@ -31,10 +30,7 @@ var _ biz.DatabaseUserRepo = &DatabaseUserRepo{}
 //			FindFunc: func(id uint) (*biz.DatabaseUser, error) {
 //				panic("mock out the Find method")
 //			},
-//			GetFunc: func(ctx context.Context, id uint) (*biz.DatabaseUser, error) {
-//				panic("mock out the Get method")
-//			},
-//			ListFunc: func(ctx context.Context, page uint, limit uint, typ string) ([]*biz.DatabaseUser, int64, error) {
+//			ListFunc: func(page uint, limit uint) ([]*biz.DatabaseUser, int64, error) {
 //				panic("mock out the List method")
 //			},
 //			ListByNamesFunc: func(serverID uint, names []string) ([]*biz.DatabaseUser, error) {
@@ -65,11 +61,8 @@ type DatabaseUserRepo struct {
 	// FindFunc mocks the Find method.
 	FindFunc func(id uint) (*biz.DatabaseUser, error)
 
-	// GetFunc mocks the Get method.
-	GetFunc func(ctx context.Context, id uint) (*biz.DatabaseUser, error)
-
 	// ListFunc mocks the List method.
-	ListFunc func(ctx context.Context, page uint, limit uint, typ string) ([]*biz.DatabaseUser, int64, error)
+	ListFunc func(page uint, limit uint) ([]*biz.DatabaseUser, int64, error)
 
 	// ListByNamesFunc mocks the ListByNames method.
 	ListByNamesFunc func(serverID uint, names []string) ([]*biz.DatabaseUser, error)
@@ -102,23 +95,12 @@ type DatabaseUserRepo struct {
 			// ID is the id argument value.
 			ID uint
 		}
-		// Get holds details about calls to the Get method.
-		Get []struct {
-			// Ctx is the ctx argument value.
-			Ctx context.Context
-			// ID is the id argument value.
-			ID uint
-		}
 		// List holds details about calls to the List method.
 		List []struct {
-			// Ctx is the ctx argument value.
-			Ctx context.Context
 			// Page is the page argument value.
 			Page uint
 			// Limit is the limit argument value.
 			Limit uint
-			// Typ is the typ argument value.
-			Typ string
 		}
 		// ListByNames holds details about calls to the ListByNames method.
 		ListByNames []struct {
@@ -146,7 +128,6 @@ type DatabaseUserRepo struct {
 	lockDeleteByID          sync.RWMutex
 	lockDeleteByServerNames sync.RWMutex
 	lockFind                sync.RWMutex
-	lockGet                 sync.RWMutex
 	lockList                sync.RWMutex
 	lockListByNames         sync.RWMutex
 	lockSave                sync.RWMutex
@@ -254,62 +235,22 @@ func (mock *DatabaseUserRepo) FindCalls() []struct {
 	return calls
 }
 
-// Get calls GetFunc.
-func (mock *DatabaseUserRepo) Get(ctx context.Context, id uint) (*biz.DatabaseUser, error) {
-	if mock.GetFunc == nil {
-		panic("DatabaseUserRepo.GetFunc: method is nil but DatabaseUserRepo.Get was just called")
-	}
-	callInfo := struct {
-		Ctx context.Context
-		ID  uint
-	}{
-		Ctx: ctx,
-		ID:  id,
-	}
-	mock.lockGet.Lock()
-	mock.calls.Get = append(mock.calls.Get, callInfo)
-	mock.lockGet.Unlock()
-	return mock.GetFunc(ctx, id)
-}
-
-// GetCalls gets all the calls that were made to Get.
-// Check the length with:
-//
-//	len(mockedDatabaseUserRepo.GetCalls())
-func (mock *DatabaseUserRepo) GetCalls() []struct {
-	Ctx context.Context
-	ID  uint
-} {
-	var calls []struct {
-		Ctx context.Context
-		ID  uint
-	}
-	mock.lockGet.RLock()
-	calls = mock.calls.Get
-	mock.lockGet.RUnlock()
-	return calls
-}
-
 // List calls ListFunc.
-func (mock *DatabaseUserRepo) List(ctx context.Context, page uint, limit uint, typ string) ([]*biz.DatabaseUser, int64, error) {
+func (mock *DatabaseUserRepo) List(page uint, limit uint) ([]*biz.DatabaseUser, int64, error) {
 	if mock.ListFunc == nil {
 		panic("DatabaseUserRepo.ListFunc: method is nil but DatabaseUserRepo.List was just called")
 	}
 	callInfo := struct {
-		Ctx   context.Context
 		Page  uint
 		Limit uint
-		Typ   string
 	}{
-		Ctx:   ctx,
 		Page:  page,
 		Limit: limit,
-		Typ:   typ,
 	}
 	mock.lockList.Lock()
 	mock.calls.List = append(mock.calls.List, callInfo)
 	mock.lockList.Unlock()
-	return mock.ListFunc(ctx, page, limit, typ)
+	return mock.ListFunc(page, limit)
 }
 
 // ListCalls gets all the calls that were made to List.
@@ -317,16 +258,12 @@ func (mock *DatabaseUserRepo) List(ctx context.Context, page uint, limit uint, t
 //
 //	len(mockedDatabaseUserRepo.ListCalls())
 func (mock *DatabaseUserRepo) ListCalls() []struct {
-	Ctx   context.Context
 	Page  uint
 	Limit uint
-	Typ   string
 } {
 	var calls []struct {
-		Ctx   context.Context
 		Page  uint
 		Limit uint
-		Typ   string
 	}
 	mock.lockList.RLock()
 	calls = mock.calls.List

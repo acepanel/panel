@@ -30,19 +30,19 @@ func NewDatabaseUserService(
 }
 
 func (s *DatabaseUserService) List(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.DatabaseList](r)
+	req, err := Bind[request.Paginate](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
 		return
 	}
 
-	users, total, err := s.databaseUserRepo.List(r.Context(), req.Page, req.Limit, req.Type)
+	users, total, err := s.databaseUserRepo.List(r.Context(), req.Page, req.Limit)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
-	s.log.Info(s.t.Get("database user list viewed"), slog.String("type", biz.OperationTypeDatabaseUser), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("server_type", req.Type), slog.Uint64("page", uint64(req.Page)), slog.Uint64("limit", uint64(req.Limit)))
+	s.log.Info(s.t.Get("database user list viewed"), slog.String("type", biz.OperationTypeDatabaseUser), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("page", uint64(req.Page)), slog.Uint64("limit", uint64(req.Limit)))
 
 	Success(w, chix.M{
 		"total": total,

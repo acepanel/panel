@@ -8,30 +8,29 @@ import (
 	"time"
 
 	"github.com/leonelquinteros/gotext"
+	"github.com/samber/lo"
+	lop "github.com/samber/lo/parallel"
 	"gorm.io/gorm"
 
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/pkg/db"
 )
 
-type DatabaseUserStatus string
-
-const (
-	DatabaseUserStatusValid   DatabaseUserStatus = "valid"
-	DatabaseUserStatusInvalid DatabaseUserStatus = "invalid"
-)
-
 type DatabaseUser struct {
-	ID         uint               `gorm:"primaryKey" json:"id"`
-	ServerID   uint               `gorm:"not null;default:0;uniqueIndex:idx_database_users_account" json:"server_id"`
-	Username   string             `gorm:"not null;default:'';uniqueIndex:idx_database_users_account" json:"username"`
-	Password   string             `gorm:"not null;default:''" json:"password"`
-	Host       string             `gorm:"not null;default:'';uniqueIndex:idx_database_users_account" json:"host"` // 仅 MySQL，见 DatabaseServer.userHost
-	Status     DatabaseUserStatus `gorm:"-:all" json:"status"`                                                    // 仅显示
-	Privileges []string           `gorm:"-:all" json:"privileges"`                                                // 仅显示
-	Remark     string             `gorm:"not null;default:''" json:"remark"`
-	CreatedAt  time.Time          `json:"created_at"`
-	UpdatedAt  time.Time          `json:"updated_at"`
+	ID       uint   `gorm:"primaryKey" json:"id"`
+	ServerID uint   `gorm:"not null;default:0;uniqueIndex:idx_database_users_account" json:"server_id"`
+	Username string `gorm:"not null;default:'';uniqueIndex:idx_database_users_account" json:"username"`
+	Password string `gorm:"not null;default:''" json:"password"`
+	Host     string `gorm:"not null;default:'';uniqueIndex:idx_database_users_account" json:"host"` // 仅 MySQL，见 DatabaseServer.userHost
+	Remark   string `gorm:"not null;default:''" json:"remark"`
+	// 以下读自引擎，仅 List、Get 填充
+	Missing    bool      `gorm:"-:all" json:"missing"`    // 引擎里没有这个账号
+	Privileges []string  `gorm:"-:all" json:"privileges"` // 面板授权的库
+	Owned      []string  `gorm:"-:all" json:"owned"`      // 它是属主的库
+	Others     []string  `gorm:"-:all" json:"others"`     // 面板不管理的其余授权，引擎原文
+	Error      string    `gorm:"-:all" json:"error"`      // 现状没读出来的原因
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 
 	Server *DatabaseServer `gorm:"foreignKey:ServerID;references:ID" json:"server"`
 }
@@ -50,8 +49,9 @@ func (r *DatabaseUser) account() db.User {
 }
 
 type DatabaseUserRepo interface {
-	List(ctx context.Context, page, limit uint, typ string) ([]*DatabaseUser, int64, error)
-	Get(ctx context.Context, id uint) (*DatabaseUser, error)
+	// List 只读记录并预加载 Server，服务器已不存在的记录不返回
+	List(page, limit uint) ([]*DatabaseUser, int64, error)
+	// Find 预加载 Server，服务器已不存在时视为记录不存在
 	Find(id uint) (*DatabaseUser, error)
 	ListByNames(serverID uint, names []string) ([]*DatabaseUser, error)
 	Upsert(user *DatabaseUser) error
@@ -83,12 +83,64 @@ func NewDatabaseUserUsecase(
 	}
 }
 
-func (uc *DatabaseUserUsecase) List(ctx context.Context, page, limit uint, typ string) ([]*DatabaseUser, int64, error) {
-	return uc.repo.List(ctx, page, limit, typ)
+// List 读回这一页用户的现状，某台服务器读不出来时它的用户带上原因，不让整页失败
+func (uc *DatabaseUserUsecase) List(ctx context.Context, page, limit uint) ([]*DatabaseUser, int64, error) {
+	users, total, err := uc.repo.List(page, limit)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	for _, user := range users {
+		user.Privileges, user.Owned, user.Others = []string{}, []string{}, []string{}
+	}
+	// 每台服务器一条连接读完它的一批用户，各服务器并发，连不上的服务器只拖慢自己那一组
+	groups := lo.Values(lo.GroupBy(users, func(user *DatabaseUser) uint { return user.ServerID }))
+	lop.ForEach(groups, func(group []*DatabaseUser, _ int) {
+		if err := uc.fill(ctx, group[0].Server, group); err != nil {
+			for _, user := range group {
+				user.Error = err.Error()
+			}
+		}
+	})
+
+	return users, total, nil
 }
 
+// Get 读回单个用户的现状，读不出来时返回错误
 func (uc *DatabaseUserUsecase) Get(ctx context.Context, id uint) (*DatabaseUser, error) {
-	return uc.repo.Get(ctx, id)
+	user, err := uc.repo.Find(id)
+	if err != nil {
+		return nil, err
+	}
+	if err = uc.fill(ctx, user.Server, []*DatabaseUser{user}); err != nil {
+		return nil, err
+	}
+
+	return user, nil
+}
+
+// fill 用一条管理连接读回同一台服务器上一批用户的现状
+func (uc *DatabaseUserUsecase) fill(ctx context.Context, server *DatabaseServer, users []*DatabaseUser) error {
+	manager, err := uc.server.Manager(ctx, server)
+	if err != nil {
+		return err
+	}
+	defer manager.Close()
+
+	states, err := manager.UserStates(ctx, lo.Map(users, func(user *DatabaseUser, _ int) db.User { return user.account() }))
+	if err != nil {
+		return err
+	}
+	for i, user := range users {
+		state := states[i]
+		user.Missing = !state.Exists
+		// nil 换成空切片，响应里是 [] 而不是 null
+		user.Privileges = append([]string{}, state.Granted...)
+		user.Owned = append([]string{}, state.Owned...)
+		user.Others = append([]string{}, state.Others...)
+	}
+
+	return nil
 }
 
 // Exists 面板里是否已有该服务器下的同名用户记录
@@ -157,11 +209,7 @@ func (uc *DatabaseUserUsecase) Update(ctx context.Context, req *request.Database
 	if err != nil {
 		return err
 	}
-
-	server, err := uc.server.Find(user.ServerID)
-	if err != nil {
-		return err
-	}
+	server := user.Server
 
 	manager, err := uc.server.Manager(ctx, server)
 	if err != nil {
@@ -236,11 +284,7 @@ func (uc *DatabaseUserUsecase) Delete(ctx context.Context, id uint) error {
 	if err != nil {
 		return err
 	}
-
-	server, err := uc.server.Find(user.ServerID)
-	if err != nil {
-		return err
-	}
+	server := user.Server
 
 	manager, err := uc.server.Manager(ctx, server)
 	if err != nil {
