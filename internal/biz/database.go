@@ -37,14 +37,15 @@ type Database struct {
 	Owner    string       `json:"owner"` // 仅 PostgreSQL
 }
 
-type DatabaseRepo interface {
-	DatabasesOf(ctx context.Context, server *DatabaseServer) ([]*Database, error)
-	Mongo(ctx context.Context, server *DatabaseServer) (*db.MongoDB, error)
+// DatabaseFailure 列库时没读出来的服务器
+type DatabaseFailure struct {
+	ServerID uint   `json:"server_id"`
+	Server   string `json:"server"`
+	Error    string `json:"error"`
 }
 
 // DatabaseUsecase 数据库业务用例
 type DatabaseUsecase struct {
-	repo   DatabaseRepo
 	server DatabaseServerRepo
 	user   *DatabaseUserUsecase
 	t      *gotext.Locale
@@ -55,11 +56,9 @@ func NewDatabaseUsecase(
 	databaseUserUsecase *DatabaseUserUsecase,
 	t *gotext.Locale,
 	log *slog.Logger,
-	databaseRepo DatabaseRepo,
 	databaseServerRepo DatabaseServerRepo,
 ) *DatabaseUsecase {
 	return &DatabaseUsecase{
-		repo:   databaseRepo,
 		server: databaseServerRepo,
 		user:   databaseUserUsecase,
 		t:      t,
@@ -67,25 +66,33 @@ func NewDatabaseUsecase(
 	}
 }
 
-// List 按名称、备注或属主关键字筛选数据库，关键字为空时返回全部
+// List 按名称、备注或属主关键字筛选数据库，关键字为空时返回全部；没读出来的服务器连同原因单独返回
 func (uc *DatabaseUsecase) List(
 	ctx context.Context,
 	page, limit uint,
 	typ, keyword string,
-) ([]*Database, int64, error) {
+) ([]*Database, int64, []*DatabaseFailure, error) {
 	servers, err := uc.server.All(typ)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, nil, err
 	}
 
-	// 各服务器独立建连，并发取避免不可达的服务器逐台累加连接超时；连不上的跳过
-	databases := lo.Flatten(lop.Map(servers, func(server *DatabaseServer, _ int) []*Database {
-		items, err := uc.repo.DatabasesOf(ctx, server)
-		if err != nil {
-			return nil
+	// 各服务器独立建连，并发取避免不可达的服务器逐台累加连接超时
+	results := lop.Map(servers, func(server *DatabaseServer, _ int) lo.Tuple2[[]*Database, error] {
+		return lo.T2(uc.databasesOf(ctx, server))
+	})
+	databases := make([]*Database, 0)
+	failed := make([]*DatabaseFailure, 0)
+	for i, result := range results {
+		switch {
+		case result.B == nil:
+			databases = append(databases, result.A...)
+		case errors.Is(result.B, errors.ErrUnsupported):
+			// 不管理库的类型没有库可列
+		default:
+			failed = append(failed, &DatabaseFailure{ServerID: servers[i].ID, Server: servers[i].Name, Error: result.B.Error()})
 		}
-		return items
-	}))
+	}
 
 	keyword = strings.ToLower(keyword)
 	database := lo.Filter(databases, func(item *Database, _ int) bool {
@@ -94,27 +101,39 @@ func (uc *DatabaseUsecase) List(
 
 	start := min(int((page-1)*limit), len(database))
 	end := min(start+int(limit), len(database))
-	return database[start:end], int64(len(database)), nil
+	return database[start:end], int64(len(database)), failed, nil
+}
+
+// databasesOf 列出一台服务器上的库
+func (uc *DatabaseUsecase) databasesOf(ctx context.Context, server *DatabaseServer) ([]*Database, error) {
+	manager, err := uc.server.Manager(ctx, server)
+	if err != nil {
+		return nil, err
+	}
+	defer manager.Close()
+
+	databases, err := manager.Databases(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return lo.Map(databases, func(item db.Database, _ int) *Database {
+		return &Database{
+			Type:     server.Type,
+			Name:     item.Name,
+			Server:   server.Name,
+			ServerID: server.ID,
+			Encoding: item.CharSet,
+			Comment:  item.Comment,
+			Owner:    item.Owner,
+		}
+	}), nil
 }
 
 func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCreate) error {
 	server, err := uc.server.Find(req.ServerID)
 	if err != nil {
 		return err
-	}
-
-	// MongoDB 独立处理，不走 DatabaseManager
-	if server.Type == DatabaseTypeMongoDB {
-		mongo, mongoErr := uc.repo.Mongo(ctx, server)
-		if mongoErr != nil {
-			return mongoErr
-		}
-		defer mongo.Close()
-		if mongoErr = mongo.DatabaseCreate(ctx, req.Name); mongoErr != nil {
-			return mongoErr
-		}
-		uc.log.Info(uc.t.Get("database created"), slog.String("type", OperationTypeDatabase), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", req.Name), slog.Uint64("server_id", uint64(req.ServerID)), slog.String("server", server.Name), slog.String("server_type", string(server.Type)))
-		return nil
 	}
 
 	manager, err := uc.server.Manager(ctx, server)
@@ -204,30 +223,17 @@ func (uc *DatabaseUsecase) Delete(ctx context.Context, serverID uint, name strin
 	// 删库是逐表进行的，中途取消会留下半删的 schema，而面板已经把它当作已删除
 	ctx = context.WithoutCancel(ctx)
 
-	switch server.Type {
-	case DatabaseTypeMongoDB:
-		mongo, mongoErr := uc.repo.Mongo(ctx, server)
-		if mongoErr != nil {
-			return mongoErr
-		}
-		defer mongo.Close()
-		if mongoErr = mongo.DatabaseDrop(ctx, name); mongoErr != nil {
-			return mongoErr
-		}
-	case DatabaseTypeSQLite:
-		return errors.New(uc.t.Get("sqlite does not support dropping tables from here"))
-	default:
-		manager, managerErr := uc.server.Manager(ctx, server)
-		if managerErr != nil {
-			return managerErr
-		}
-		defer manager.Close()
-		if managerErr = manager.DatabaseDrop(ctx, name); managerErr != nil {
-			return managerErr
-		}
-		if granter, ok := manager.(DatabaseGranter); ok {
-			uc.revokeDropped(ctx, server, manager, granter, name)
-		}
+	manager, err := uc.server.Manager(ctx, server)
+	if err != nil {
+		return err
+	}
+	defer manager.Close()
+
+	if err = manager.DatabaseDrop(ctx, name); err != nil {
+		return err
+	}
+	if granter, ok := manager.(DatabaseGranter); ok {
+		uc.revokeDropped(ctx, server, manager, granter, name)
 	}
 
 	uc.log.Warn(uc.t.Get("database deleted"), slog.String("type", OperationTypeDatabase), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", name), slog.Uint64("server_id", uint64(serverID)), slog.String("server", server.Name), slog.String("server_type", string(server.Type)))

@@ -130,7 +130,7 @@ type DatabaseServerRepo interface {
 	Delete(id uint) error
 	ListUsers(serverID uint) ([]*DatabaseUser, error)
 	CreateUser(user *DatabaseUser) error
-	// Manager 连接服务器并返回管理句柄，不支持库与账号管理的类型返回错误
+	// Manager 连接服务器并返回管理句柄，不支持库与账号管理的类型不建连，返回包着 errors.ErrUnsupported 的错误
 	Manager(ctx context.Context, server *DatabaseServer) (DatabaseManager, error)
 	// CheckServer 建一次连接探测连通性，连不上时返回原因
 	CheckServer(ctx context.Context, server *DatabaseServer) error

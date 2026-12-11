@@ -3,7 +3,6 @@ package route
 import (
 	"net/http"
 
-	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/internal/service"
 )
@@ -15,7 +14,7 @@ func DatabaseRoutes(databaseService *service.DatabaseService) Endpoints {
 	return Endpoints{
 		{Method: http.MethodGet, Path: "/api/database", Handler: svc.List,
 			Summary: "获取数据库列表", Tags: []string{"数据库"},
-			Document: Describe[request.DatabaseList, service.Envelope[service.Page[*biz.Database]]]()},
+			Document: Describe[request.DatabaseList, service.Envelope[service.DatabasePage]]()},
 		{Method: http.MethodPost, Path: "/api/database", Handler: svc.Create,
 			Summary: "创建数据库", Tags: []string{"数据库"},
 			Document: DescribeReq[request.DatabaseCreate]()},

@@ -27,7 +27,7 @@ func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []t
 	websitePath, _ := uc.setting.Get(SettingKeyWebsitePath, filepath.Join(app.Root, "sites"))
 	projectPath, _ := uc.setting.Get(SettingKeyProjectPath, filepath.Join(app.Root, "projects"))
 	projects, _, _ := uc.project.List(ctx, "", "", 1, 10000)
-	databases, _, _ := uc.database.List(ctx, 1, 10000, "", "")
+	databases, _, _, _ := uc.database.List(ctx, 1, 10000, "", "")
 
 	for i := range items {
 		item := &items[i]

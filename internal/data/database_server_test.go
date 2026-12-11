@@ -1,7 +1,11 @@
 package data
 
 import (
+	"errors"
+	"io/fs"
 	"net"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/libtnb/assert/check"
@@ -46,5 +50,24 @@ func TestDatabaseServerCheckServer(t *testing.T) {
 	check.ErrorContains(t, err, "connection refused")
 
 	err = repo.CheckServer(t.Context(), &biz.DatabaseServer{Type: "unknown"})
-	check.ErrorContains(t, err, "unsupported database type")
+	check.ErrorIs(t, err, errors.ErrUnsupported)
+}
+
+// SQLite 只认已存在的普通文件，路径写错时不会建出空文件
+func TestDatabaseServerCheckSQLite(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "app.db")
+	must.NoError(t, os.WriteFile(file, nil, 0600))
+	repo := &databaseServerRepo{}
+
+	must.NoError(t, repo.CheckServer(t.Context(), &biz.DatabaseServer{Type: biz.DatabaseTypeSQLite, Host: file}))
+
+	missing := filepath.Join(dir, "missing.db")
+	err := repo.CheckServer(t.Context(), &biz.DatabaseServer{Type: biz.DatabaseTypeSQLite, Host: missing})
+	check.ErrorIs(t, err, fs.ErrNotExist)
+	_, err = os.Stat(missing)
+	check.ErrorIs(t, err, fs.ErrNotExist)
+
+	err = repo.CheckServer(t.Context(), &biz.DatabaseServer{Type: biz.DatabaseTypeSQLite, Host: dir})
+	check.ErrorContains(t, err, "is not a regular file")
 }

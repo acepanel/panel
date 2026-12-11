@@ -54,7 +54,7 @@ func (uc *ToolboxMigrationUsecase) localItems(ctx context.Context) ([]types.Migr
 	if err != nil {
 		return nil, err
 	}
-	databases, _, err := uc.database.List(ctx, 1, 10000, "", "")
+	databases, _, _, err := uc.database.List(ctx, 1, 10000, "", "")
 	if err != nil {
 		return nil, err
 	}

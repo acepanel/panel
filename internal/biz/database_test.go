@@ -3,6 +3,7 @@ package biz_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"sync/atomic"
 	"testing"
@@ -24,17 +25,23 @@ type grantManager struct {
 	*mocks.DatabaseGranter
 }
 
-// 各服务器并发读取，结果仍按服务器顺序排列，连不上的服务器跳过
+// 各服务器并发读取，结果仍按服务器顺序排列；连不上的服务器记进 failed，不管理库的类型略过；关键字不分大小写匹配名称、备注和属主
 func TestDatabaseList(t *testing.T) {
-	servers := []*biz.DatabaseServer{{ID: 1}, {ID: 2}, {ID: 3}}
-	databases := map[uint][]*biz.Database{
-		1: {{Name: "app", ServerID: 1}, {Name: "wp", Comment: "My Blog", ServerID: 1}},
-		3: {{Name: "shop", ServerID: 3}},
+	servers := []*biz.DatabaseServer{
+		{ID: 1, Name: "a", Type: biz.DatabaseTypeMysql},
+		{ID: 2, Name: "b", Type: biz.DatabaseTypeMysql},
+		{ID: 3, Name: "c", Type: biz.DatabaseTypeMongoDB},
+		{ID: 4, Name: "d", Type: biz.DatabaseTypeRedis},
+	}
+	databases := map[uint][]db.Database{
+		1: {{Name: "app", CharSet: "utf8mb4"}, {Name: "wp", Comment: "My Blog", Owner: "alice"}},
+		3: {{Name: "shop"}},
 	}
 	var started atomic.Int64
 	all := make(chan struct{})
-	repo := &mocks.DatabaseRepo{
-		DatabasesOfFunc: func(_ context.Context, server *biz.DatabaseServer) ([]*biz.Database, error) {
+	serverRepo := &mocks.DatabaseServerRepo{
+		AllFunc: func(string) ([]*biz.DatabaseServer, error) { return servers, nil },
+		ManagerFunc: func(_ context.Context, server *biz.DatabaseServer) (biz.DatabaseManager, error) {
 			if started.Add(1) == int64(len(servers)) {
 				close(all)
 			}
@@ -44,16 +51,21 @@ func TestDatabaseList(t *testing.T) {
 			case <-time.After(time.Second):
 				return nil, errors.New("timeout")
 			}
-			if server.ID == 2 {
+			switch server.ID {
+			case 2:
 				return nil, errors.New("connection refused")
+			case 4:
+				return nil, fmt.Errorf("database type redis: %w", errors.ErrUnsupported)
 			}
-			return databases[server.ID], nil
+			return &mocks.DatabaseManager{
+				CloseFunc:     func() {},
+				DatabasesFunc: func(context.Context) ([]db.Database, error) { return databases[server.ID], nil },
+			}, nil
 		},
 	}
-	serverRepo := &mocks.DatabaseServerRepo{AllFunc: func(string) ([]*biz.DatabaseServer, error) { return servers, nil }}
-	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, serverRepo)
+	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), serverRepo)
 	names := func(page, limit uint, keyword string) ([]string, int64) {
-		items, total, err := usecase.List(t.Context(), page, limit, "", keyword)
+		items, total, _, err := usecase.List(t.Context(), page, limit, "", keyword)
 		must.NoError(t, err)
 		result := make([]string, len(items))
 		for i, item := range items {
@@ -62,15 +74,23 @@ func TestDatabaseList(t *testing.T) {
 		return result, total
 	}
 
-	got, total := names(1, 10, "")
-	must.DeepEqual(t, got, []string{"app", "wp", "shop"})
+	items, total, failed, err := usecase.List(t.Context(), 1, 10, "", "")
+	must.NoError(t, err)
 	must.Equal(t, total, int64(3))
-	got, total = names(2, 2, "")
+	check.Equal(t, *items[0], biz.Database{Type: biz.DatabaseTypeMysql, Name: "app", Server: "a", ServerID: 1, Encoding: "utf8mb4"})
+	check.Equal(t, *items[1], biz.Database{Type: biz.DatabaseTypeMysql, Name: "wp", Server: "a", ServerID: 1, Comment: "My Blog", Owner: "alice"})
+	check.Equal(t, *items[2], biz.Database{Type: biz.DatabaseTypeMongoDB, Name: "shop", Server: "c", ServerID: 3})
+	must.Len(t, failed, 1)
+	check.Equal(t, *failed[0], biz.DatabaseFailure{ServerID: 2, Server: "b", Error: "connection refused"})
+
+	got, total := names(2, 2, "")
 	must.DeepEqual(t, got, []string{"shop"})
 	must.Equal(t, total, int64(3))
-	got, total = names(1, 10, "BLOG")
-	must.DeepEqual(t, got, []string{"wp"})
-	must.Equal(t, total, int64(1))
+	for _, keyword := range []string{"WP", "BLOG", "ALICE"} {
+		got, total = names(1, 10, keyword)
+		must.DeepEqual(t, got, []string{"wp"})
+		must.Equal(t, total, int64(1))
+	}
 	got, total = names(3, 10, "")
 	must.DeepEqual(t, got, []string{})
 	must.Equal(t, total, int64(3))
@@ -95,7 +115,7 @@ func TestDatabaseCreateGrantsEveryHostOfExistingMySQLUser(t *testing.T) {
 			return grantManager{manager, granter}, nil
 		},
 	}
-	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), &mocks.DatabaseRepo{}, serverRepo)
+	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), serverRepo)
 
 	must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", Username: "app", Host: "127.0.0.1"}))
 	calls := granter.GrantCalls()
@@ -119,6 +139,7 @@ func TestDatabaseCreateWithNewUserNormalizesHost(t *testing.T) {
 	}{
 		{biz.DatabaseTypeMysql, "", "%"},
 		{biz.DatabaseTypeClickHouse, "localhost", ""},
+		{biz.DatabaseTypeMongoDB, "localhost", ""},
 	}
 	for _, tc := range cases {
 		manager := &mocks.DatabaseManager{
@@ -139,7 +160,7 @@ func TestDatabaseCreateWithNewUserNormalizesHost(t *testing.T) {
 		userRepo := &mocks.DatabaseUserRepo{UpsertFunc: func(*biz.DatabaseUser) error { return nil }}
 		locale, log := gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler)
 		userUsecase := biz.NewDatabaseUserUsecase(locale, log, serverRepo, userRepo)
-		usecase := biz.NewDatabaseUsecase(userUsecase, locale, log, &mocks.DatabaseRepo{}, serverRepo)
+		usecase := biz.NewDatabaseUsecase(userUsecase, locale, log, serverRepo)
 
 		must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", CreateUser: true, Username: "app", Password: "p", Host: tc.host}))
 		account := db.User{Name: "app", Host: tc.want}
@@ -181,7 +202,7 @@ func TestDatabaseCreateExistingDatabase(t *testing.T) {
 	}
 	locale, log := gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler)
 	userUsecase := biz.NewDatabaseUserUsecase(locale, log, serverRepo, &mocks.DatabaseUserRepo{})
-	usecase := biz.NewDatabaseUsecase(userUsecase, locale, log, &mocks.DatabaseRepo{}, serverRepo)
+	usecase := biz.NewDatabaseUsecase(userUsecase, locale, log, serverRepo)
 
 	err := usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", CreateUser: true, Username: "app", Password: "p"})
 	check.ErrorEqual(t, err, "database shop already exists")
@@ -235,7 +256,7 @@ func TestDatabaseCreateOrder(t *testing.T) {
 		return nil
 	}}
 	locale, log := gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler)
-	usecase := biz.NewDatabaseUsecase(biz.NewDatabaseUserUsecase(locale, log, serverRepo, userRepo), locale, log, &mocks.DatabaseRepo{}, serverRepo)
+	usecase := biz.NewDatabaseUsecase(biz.NewDatabaseUserUsecase(locale, log, serverRepo, userRepo), locale, log, serverRepo)
 
 	must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", CreateUser: true, Username: "app", Password: "p", Comment: "site"}))
 	check.DeepEqual(t, calls, []string{"UserCreate app", "Upsert app", "DatabaseCreate shop", "DatabaseOwner shop app", "DatabaseComment shop site"})
@@ -267,7 +288,7 @@ func TestDatabaseOwner(t *testing.T) {
 			return ownerManager{manager, &mocks.DatabaseCommenter{}, owner}, nil
 		},
 	}
-	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), &mocks.DatabaseRepo{}, serverRepo)
+	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), serverRepo)
 
 	err := usecase.Owner(t.Context(), &request.DatabaseOwner{ServerID: 1, Name: "shop", Owner: "bob"})
 	check.ErrorEqual(t, err, "mysql does not support database owner")
@@ -316,7 +337,7 @@ func TestDatabaseDeleteRevokesHolders(t *testing.T) {
 			return []*biz.DatabaseUser{{Username: "a", Host: "%"}, {Username: "b", Host: "%"}, {Username: "c", Host: "localhost"}}, nil
 		},
 	}
-	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), &mocks.DatabaseRepo{}, serverRepo)
+	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), serverRepo)
 
 	must.NoError(t, usecase.Delete(t.Context(), 1, "shop"))
 	check.DeepEqual(t, calls, []string{"DatabaseDrop shop", "UserStates", "Revoke a@% shop", "Revoke c@localhost shop"})
@@ -326,4 +347,38 @@ func TestDatabaseDeleteRevokesHolders(t *testing.T) {
 	manager.UserStatesFunc = func(context.Context, []db.User) ([]db.UserState, error) { return nil, errors.New("read failed") }
 	must.NoError(t, usecase.Delete(t.Context(), 1, "shop"))
 	check.DeepEqual(t, calls, []string{"DatabaseDrop shop"})
+}
+
+// 删库对所有类型都走管理句柄，不管理库的类型由句柄报错
+func TestDatabaseDeleteThroughManager(t *testing.T) {
+	manager := &mocks.DatabaseManager{
+		CloseFunc:        func() {},
+		DatabaseDropFunc: func(context.Context, string) error { return nil },
+		UserStatesFunc:   func(context.Context, []db.User) ([]db.UserState, error) { return []db.UserState{{Exists: true}}, nil },
+	}
+	servers := map[uint]*biz.DatabaseServer{
+		1: {ID: 1, Type: biz.DatabaseTypeMongoDB},
+		2: {ID: 2, Type: biz.DatabaseTypeSQLite},
+	}
+	serverRepo := &mocks.DatabaseServerRepo{
+		FindFunc: func(id uint) (*biz.DatabaseServer, error) { return servers[id], nil },
+		ManagerFunc: func(_ context.Context, server *biz.DatabaseServer) (biz.DatabaseManager, error) {
+			if server.Type == biz.DatabaseTypeSQLite {
+				return nil, fmt.Errorf("database type sqlite: %w", errors.ErrUnsupported)
+			}
+			return grantManager{manager, &mocks.DatabaseGranter{}}, nil
+		},
+		ListUsersFunc: func(uint) ([]*biz.DatabaseUser, error) { return []*biz.DatabaseUser{{Username: "app"}}, nil },
+	}
+	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), serverRepo)
+
+	must.NoError(t, usecase.Delete(t.Context(), 1, "shop"))
+	must.Len(t, manager.DatabaseDropCalls(), 1)
+	check.Equal(t, manager.DatabaseDropCalls()[0].Name, "shop")
+	check.Len(t, manager.UserStatesCalls(), 1)
+	check.Len(t, manager.CloseCalls(), 1)
+
+	err := usecase.Delete(t.Context(), 2, "main")
+	check.ErrorIs(t, err, errors.ErrUnsupported)
+	check.Len(t, manager.DatabaseDropCalls(), 1)
 }

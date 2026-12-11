@@ -2,7 +2,9 @@ package data
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"os"
 
 	"gorm.io/gorm"
 
@@ -133,11 +135,14 @@ func (r *databaseServerRepo) CheckServer(ctx context.Context, server *biz.Databa
 	case biz.DatabaseTypeMongoDB:
 		return db.NewMongoDB(server.Username, server.Password, server.Address()).Ping(ctx)
 	case biz.DatabaseTypeSQLite:
-		sqlite, err := db.NewSQLite(ctx, server.Host)
+		// 只看文件，不打开：打开不存在的路径会建出一个空库
+		info, err := os.Stat(server.Host)
 		if err != nil {
 			return err
 		}
-		sqlite.Close()
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("%s is not a regular file", server.Host)
+		}
 	default:
 		manager, err := newManager(ctx, server)
 		if err != nil {
@@ -158,6 +163,8 @@ var (
 	_ biz.DatabaseCommenter = (*db.Postgres)(nil)
 	_ biz.DatabaseManager   = (*db.ClickHouse)(nil)
 	_ biz.DatabaseGranter   = (*db.ClickHouse)(nil)
+	_ biz.DatabaseManager   = (*db.MongoDB)(nil)
+	_ biz.DatabaseGranter   = (*db.MongoDB)(nil)
 )
 
 // newManager 按服务器类型构建管理句柄；每个分支先判 err，否则 nil 指针会被装进非 nil 的接口
@@ -189,7 +196,9 @@ func newManager(ctx context.Context, server *biz.DatabaseServer) (biz.DatabaseMa
 			return nil, err
 		}
 		return clickhouse, nil
+	case biz.DatabaseTypeMongoDB:
+		return db.NewMongoDB(server.Username, server.Password, server.Address()), nil
 	default:
-		return nil, fmt.Errorf("unsupported database type: %s", server.Type)
+		return nil, fmt.Errorf("database type %s: %w", server.Type, errors.ErrUnsupported)
 	}
 }

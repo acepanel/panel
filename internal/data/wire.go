@@ -24,7 +24,6 @@ var Module = wire.New().
 	Provide(NewContainerNetworkRepo).
 	Provide(NewContainerVolumeRepo).
 	Provide(NewCronRepo).
-	Provide(NewDatabaseRepo).
 	Provide(NewDatabaseRedisRepo).
 	Provide(NewDatabaseElasticsearchRepo).
 	Provide(NewDatabaseServerRepo).
@@ -69,7 +68,6 @@ var Module = wire.New().
 	Export[biz.ContainerNetworkRepo]().
 	Export[biz.ContainerVolumeRepo]().
 	Export[biz.CronRepo]().
-	Export[biz.DatabaseRepo]().
 	Export[biz.DatabaseRedisRepo]().
 	Export[biz.DatabaseElasticsearchRepo]().
 	Export[biz.DatabaseServerRepo]().

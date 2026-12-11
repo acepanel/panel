@@ -55,110 +55,108 @@ func initCli() (*app.Cli, func() error, error) {
 
 	wireValue64_0 := data.NewCacheRepo(wireValue2_0, wireValue5_0)
 
-	wireValue86_0 := data.NewNotifyChannelRepo(wireValue5_0)
+	wireValue85_0 := data.NewNotifyChannelRepo(wireValue5_0)
 
-	wireValue90_0 := data.NewSettingRepo(wireValue0_0, wireValue5_0)
+	wireValue89_0 := data.NewSettingRepo(wireValue0_0, wireValue5_0)
 
-	wireValue43_0 := biz.NewNotifyUsecase(wireValue1_0, wireValue4_0, wireValue86_0, wireValue90_0)
+	wireValue43_0 := biz.NewNotifyUsecase(wireValue1_0, wireValue4_0, wireValue85_0, wireValue89_0)
 
 	wireValue7_0 := bootstrap.NewRunner(wireValue43_0, wireValue5_0, wireValue1_0, wireValue4_0)
 
-	wireValue93_0 := data.NewTaskRepo(wireValue5_0, wireValue1_0, wireValue7_0)
+	wireValue92_0 := data.NewTaskRepo(wireValue5_0, wireValue1_0, wireValue7_0)
 
-	wireValue18_0 := biz.NewAppUsecase(wireValue1_0, wireValue4_0, wireValue61_0, wireValue64_0, wireValue93_0)
+	wireValue18_0 := biz.NewAppUsecase(wireValue1_0, wireValue4_0, wireValue61_0, wireValue64_0, wireValue92_0)
 
-	wireValue100_0 := data.NewWebsiteRepo(wireValue5_0, wireValue1_0, wireValue90_0)
+	wireValue99_0 := data.NewWebsiteRepo(wireValue5_0, wireValue1_0, wireValue89_0)
 
 	wireValue63_0 := data.NewBackupAccountRepo(wireValue5_0, wireValue1_0)
 
-	wireValue62_0 := data.NewBackupRepo(wireValue0_0, wireValue5_0, wireValue1_0, wireValue4_0, wireValue90_0, wireValue100_0, wireValue63_0)
+	wireValue62_0 := data.NewBackupRepo(wireValue0_0, wireValue5_0, wireValue1_0, wireValue4_0, wireValue89_0, wireValue99_0, wireValue63_0)
 
-	wireValue19_0 := biz.NewBackupUsecase(wireValue43_0, wireValue0_0, wireValue1_0, wireValue4_0, wireValue62_0, wireValue64_0, wireValue90_0)
+	wireValue19_0 := biz.NewBackupUsecase(wireValue43_0, wireValue0_0, wireValue1_0, wireValue4_0, wireValue62_0, wireValue64_0, wireValue89_0)
 
 	wireValue21_0 := biz.NewCacheUsecase(wireValue64_0)
 
 	wireValue66_0 := data.NewCertAccountRepo(wireValue5_0, wireValue1_0, wireValue4_0)
 
-	wireValue95_0 := data.NewUserRepo(wireValue5_0, wireValue1_0)
+	wireValue94_0 := data.NewUserRepo(wireValue5_0, wireValue1_0)
 
-	wireValue23_0 := biz.NewCertAccountUsecase(wireValue1_0, wireValue4_0, wireValue66_0, wireValue95_0)
+	wireValue23_0 := biz.NewCertAccountUsecase(wireValue1_0, wireValue4_0, wireValue66_0, wireValue94_0)
 
 	wireValue65_0 := data.NewCertRepo(wireValue5_0, wireValue1_0, wireValue4_0)
 
-	wireValue22_0 := biz.NewCertUsecase(wireValue1_0, wireValue4_0, wireValue65_0, wireValue90_0)
+	wireValue22_0 := biz.NewCertUsecase(wireValue1_0, wireValue4_0, wireValue65_0, wireValue89_0)
 
 	wireValue73_0 := data.NewCronRepo(wireValue5_0, wireValue1_0)
 
 	wireValue30_0 := biz.NewCronUsecase(wireValue73_0, wireValue1_0, wireValue4_0)
 
-	wireValue77_0 := data.NewDatabaseServerRepo(wireValue5_0)
+	wireValue76_0 := data.NewDatabaseServerRepo(wireValue5_0)
 
-	wireValue34_0 := biz.NewDatabaseServerUsecase(wireValue1_0, wireValue4_0, wireValue77_0)
+	wireValue34_0 := biz.NewDatabaseServerUsecase(wireValue1_0, wireValue4_0, wireValue76_0)
 
-	wireValue82_0 := data.NewFirewallSubscriptionRepo(wireValue5_0, wireValue1_0)
+	wireValue81_0 := data.NewFirewallSubscriptionRepo(wireValue5_0, wireValue1_0)
 
-	wireValue89_0, wireErr89 := data.NewScanEventRepo()
-	if wireErr89 != nil {
+	wireValue88_0, wireErr88 := data.NewScanEventRepo()
+	if wireErr88 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
-		return wireZero0, nil, errors.Join(wireErr89, cleanupErr)
+		return wireZero0, nil, errors.Join(wireErr88, cleanupErr)
 	}
 
-	wireValue81_0 := data.NewFirewallFilterRepo(wireValue1_0, wireValue90_0, wireValue82_0, wireValue89_0)
+	wireValue80_0 := data.NewFirewallFilterRepo(wireValue1_0, wireValue89_0, wireValue81_0, wireValue88_0)
 
-	wireValue38_0 := biz.NewFirewallFilterUsecase(wireValue1_0, wireValue4_0, wireValue81_0, wireValue90_0)
+	wireValue38_0 := biz.NewFirewallFilterUsecase(wireValue1_0, wireValue4_0, wireValue80_0, wireValue89_0)
 
-	wireValue47_0 := biz.NewSettingUsecase(wireValue1_0, wireValue4_0, wireValue90_0, wireValue93_0)
+	wireValue47_0 := biz.NewSettingUsecase(wireValue1_0, wireValue4_0, wireValue89_0, wireValue92_0)
 
-	wireValue96_0 := data.NewUserPasskeyRepo(wireValue5_0)
+	wireValue95_0 := data.NewUserPasskeyRepo(wireValue5_0)
 
-	wireValue53_0 := biz.NewUserPasskeyUsecase(wireValue1_0, wireValue4_0, wireValue96_0)
+	wireValue53_0 := biz.NewUserPasskeyUsecase(wireValue1_0, wireValue4_0, wireValue95_0)
 
-	wireValue52_0 := biz.NewUserUsecase(wireValue1_0, wireValue4_0, wireValue95_0)
+	wireValue52_0 := biz.NewUserUsecase(wireValue1_0, wireValue4_0, wireValue94_0)
 
-	wireValue78_0 := data.NewDatabaseUserRepo(wireValue5_0)
+	wireValue77_0 := data.NewDatabaseUserRepo(wireValue5_0)
 
-	wireValue35_0 := biz.NewDatabaseUserUsecase(wireValue1_0, wireValue4_0, wireValue77_0, wireValue78_0)
+	wireValue35_0 := biz.NewDatabaseUserUsecase(wireValue1_0, wireValue4_0, wireValue76_0, wireValue77_0)
 
-	wireValue74_0 := data.NewDatabaseRepo()
+	wireValue31_0 := biz.NewDatabaseUsecase(wireValue35_0, wireValue1_0, wireValue4_0, wireValue76_0)
 
-	wireValue31_0 := biz.NewDatabaseUsecase(wireValue35_0, wireValue1_0, wireValue4_0, wireValue74_0, wireValue77_0)
-
-	wireValue92_0, wireErr92 := data.NewTamperRepo(wireValue5_0)
-	if wireErr92 != nil {
+	wireValue91_0, wireErr91 := data.NewTamperRepo(wireValue5_0)
+	if wireErr91 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
-		return wireZero0, nil, errors.Join(wireErr92, cleanupErr)
+		return wireZero0, nil, errors.Join(wireErr91, cleanupErr)
 	}
 
-	wireValue49_0 := biz.NewTamperUsecase(wireValue43_0, wireValue47_0, wireValue1_0, wireValue4_0, wireValue92_0)
+	wireValue49_0 := biz.NewTamperUsecase(wireValue43_0, wireValue47_0, wireValue1_0, wireValue4_0, wireValue91_0)
 
-	wireValue101_0, wireErr101 := data.NewWebsiteStatRepo()
-	if wireErr101 != nil {
+	wireValue100_0, wireErr100 := data.NewWebsiteStatRepo()
+	if wireErr100 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
-		return wireZero0, nil, errors.Join(wireErr101, cleanupErr)
+		return wireZero0, nil, errors.Join(wireErr100, cleanupErr)
 	}
 
 	wireValue16_0 := websitestat.NewAggregator()
 
-	wireValue58_0 := biz.NewWebsiteStatUsecase(wireValue1_0, wireValue4_0, wireValue101_0, wireValue16_0)
+	wireValue58_0 := biz.NewWebsiteStatUsecase(wireValue1_0, wireValue4_0, wireValue100_0, wireValue16_0)
 
-	wireValue57_0 := biz.NewWebsiteUsecase(wireValue23_0, wireValue22_0, wireValue31_0, wireValue35_0, wireValue49_0, wireValue58_0, wireValue1_0, wireValue4_0, wireValue77_0, wireValue100_0)
+	wireValue57_0 := biz.NewWebsiteUsecase(wireValue23_0, wireValue22_0, wireValue31_0, wireValue35_0, wireValue49_0, wireValue58_0, wireValue1_0, wireValue4_0, wireValue76_0, wireValue99_0)
 
 	wireValue8_0 := bootstrap.NewValidator(wireValue0_0, wireValue5_0, wireValue1_0)
 
-	wireValue112_0 := service.NewCliService(wireValue18_0, wireValue19_0, wireValue21_0, wireValue23_0, wireValue22_0, wireValue30_0, wireValue34_0, wireValue38_0, wireValue43_0, wireValue47_0, wireValue53_0, wireValue52_0, wireValue57_0, wireValue0_0, wireValue5_0, wireValue1_0, wireValue4_0, wireValue8_0)
+	wireValue111_0 := service.NewCliService(wireValue18_0, wireValue19_0, wireValue21_0, wireValue23_0, wireValue22_0, wireValue30_0, wireValue34_0, wireValue38_0, wireValue43_0, wireValue47_0, wireValue53_0, wireValue52_0, wireValue57_0, wireValue0_0, wireValue5_0, wireValue1_0, wireValue4_0, wireValue8_0)
 
-	wireValue15_0 := bootstrap.NewCli(wireValue1_0, wireValue112_0)
+	wireValue15_0 := bootstrap.NewCli(wireValue1_0, wireValue111_0)
 
 	wireValue6_0 := bootstrap.NewMigrate(wireValue5_0)
 
-	wireValue159_0 := app.NewCli(wireValue15_0, wireValue1_0, wireValue6_0)
+	wireValue158_0 := app.NewCli(wireValue15_0, wireValue1_0, wireValue6_0)
 
 	wireCommitted = true
 
-	return wireValue159_0, wireCleanup.close, nil
+	return wireValue158_0, wireCleanup.close, nil
 }
 
 func wireRunCleanup(cleanup func() error) (err error, panicValue any) {

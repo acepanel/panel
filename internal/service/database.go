@@ -5,11 +5,17 @@ import (
 	"net/http"
 
 	"github.com/leonelquinteros/gotext"
-	"github.com/libtnb/chix/v2"
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
 )
+
+// DatabasePage 数据库列表，failed 是没读出来的服务器
+type DatabasePage struct {
+	Total  int64                  `json:"total"`
+	Items  []*biz.Database        `json:"items"`
+	Failed []*biz.DatabaseFailure `json:"failed"`
+}
 
 type DatabaseService struct {
 	t            *gotext.Locale
@@ -32,7 +38,7 @@ func (s *DatabaseService) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	databases, total, err := s.databaseRepo.List(r.Context(), req.Page, req.Limit, req.Type, req.Keyword)
+	databases, total, failed, err := s.databaseRepo.List(r.Context(), req.Page, req.Limit, req.Type, req.Keyword)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -40,9 +46,10 @@ func (s *DatabaseService) List(w http.ResponseWriter, r *http.Request) {
 
 	s.log.Info(s.t.Get("database list viewed"), slog.String("type", biz.OperationTypeDatabase), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("server_type", req.Type), slog.String("keyword", req.Keyword), slog.Uint64("page", uint64(req.Page)), slog.Uint64("limit", uint64(req.Limit)))
 
-	Success(w, chix.M{
-		"total": total,
-		"items": databases,
+	Success(w, DatabasePage{
+		Total:  total,
+		Items:  databases,
+		Failed: failed,
 	})
 }
 
