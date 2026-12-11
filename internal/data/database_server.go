@@ -131,11 +131,7 @@ func (r *databaseServerRepo) CheckServer(ctx context.Context, server *biz.Databa
 		}
 		es.Close()
 	case biz.DatabaseTypeMongoDB:
-		mongo, err := db.NewMongoDB(ctx, server.Username, server.Password, server.Address())
-		if err != nil {
-			return err
-		}
-		mongo.Close()
+		return db.NewMongoDB(server.Username, server.Password, server.Address()).Ping(ctx)
 	case biz.DatabaseTypeSQLite:
 		sqlite, err := db.NewSQLite(ctx, server.Host)
 		if err != nil {

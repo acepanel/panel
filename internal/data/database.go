@@ -19,10 +19,7 @@ func (r *databaseRepo) DatabasesOf(ctx context.Context, server *biz.DatabaseServ
 	database := make([]*biz.Database, 0)
 	switch server.Type {
 	case biz.DatabaseTypeMongoDB:
-		mongo, err := db.NewMongoDB(ctx, server.Username, server.Password, server.Address())
-		if err != nil {
-			return nil, err
-		}
+		mongo := db.NewMongoDB(server.Username, server.Password, server.Address())
 		if databases, err := mongo.Databases(ctx); err == nil {
 			for item := range slices.Values(databases) {
 				database = append(database, &biz.Database{
@@ -75,5 +72,5 @@ func (r *databaseRepo) DatabasesOf(ctx context.Context, server *biz.DatabaseServ
 
 // Mongo 构建 MongoDB 客户端
 func (r *databaseRepo) Mongo(ctx context.Context, server *biz.DatabaseServer) (*db.MongoDB, error) {
-	return db.NewMongoDB(ctx, server.Username, server.Password, server.Address())
+	return db.NewMongoDB(server.Username, server.Password, server.Address()), nil
 }
