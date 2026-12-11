@@ -47,10 +47,13 @@ const features: Record<string, DatabaseFeatures> = {
     label: 'PostgreSQL',
     port: 5432,
     databases: true,
-    access: 'grant',
+    access: 'owner',
     encoding: true,
     comment: true,
-    hint: grantHint,
+    hint: () =>
+      $gettext(
+        'PostgreSQL has no full access to a whole database; a database is used by its owner. Set the owner when creating a database, or change it in the database list. Every user can connect to any database, whether it owns one or not.',
+      ),
   },
   clickhouse: {
     ...none,

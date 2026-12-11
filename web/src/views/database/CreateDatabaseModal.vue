@@ -98,13 +98,17 @@ watch(
       <n-form-item
         v-if="!createModel.create_user"
         path="username"
-        :label="$gettext('Authorized User')"
+        :label="features.access === 'owner' ? $gettext('Owner') : $gettext('Authorized User')"
       >
         <n-input
           v-model:value="createModel.username"
           type="text"
           @keydown.enter.prevent
-          :placeholder="$gettext('Enter authorized username (leave empty for no authorization)')"
+          :placeholder="
+            features.access === 'owner'
+              ? $gettext('Enter owner username (leave empty to keep it with the server account)')
+              : $gettext('Enter authorized username (leave empty for no authorization)')
+          "
         />
       </n-form-item>
       <n-form-item v-if="createModel.create_user" path="username" :label="$gettext('Username')">

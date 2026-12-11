@@ -8,6 +8,9 @@ export default {
   create: (data: any) => http.Post(`/database`, data),
   // 删除数据库
   delete: (server_id: number, name: string) => http.Delete(`/database`, { server_id, name }),
+  // 修改数据库属主，仅 PostgreSQL
+  owner: (server_id: number, name: string, owner: string) =>
+    http.Post(`/database/owner`, { server_id, name, owner }),
   // 更新评论
   comment: (server_id: number, name: string, comment: string) =>
     http.Post(`/database/comment`, { server_id, name, comment }),

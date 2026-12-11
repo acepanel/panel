@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NInput, NTag } from 'naive-ui'
+import { NButton, NFlex, NInput, NTag } from 'naive-ui'
 import { useGettext } from 'vue3-gettext'
 
 import database from '@/api/panel/database'
@@ -34,6 +34,15 @@ const columns: any = computed(() => {
       width: 150,
     },
   ]
+
+  if (features.value.access === 'owner') {
+    cols.push({
+      title: $gettext('Owner'),
+      key: 'owner',
+      width: 150,
+      ellipsis: { tooltip: true },
+    })
+  }
 
   if (features.value.encoding) {
     cols.push({
@@ -74,24 +83,36 @@ const columns: any = computed(() => {
   cols.push({
     title: $gettext('Actions'),
     key: 'actions',
-    width: 200,
+    width: features.value.access === 'owner' ? 240 : 200,
     hideInExcel: true,
     render(row: any) {
-      return h(
-        AppButton,
-        {
-          size: 'small',
-          type: 'error',
-          onClick: async () => {
-            const ok = await confirmDelete({
-              content: $gettext('Are you sure you want to delete this database?'),
-              countdown: 5,
-            })
-            if (ok) await handleDelete(row.server_id, row.name)
+      return h(NFlex, { size: 'small', align: 'center' }, () => [
+        features.value.access === 'owner' &&
+          h(
+            NButton,
+            {
+              size: 'small',
+              type: 'primary',
+              onClick: () => openOwner(row),
+            },
+            { default: () => $gettext('Change Owner') },
+          ),
+        h(
+          AppButton,
+          {
+            size: 'small',
+            type: 'error',
+            onClick: async () => {
+              const ok = await confirmDelete({
+                content: $gettext('Are you sure you want to delete this database?'),
+                countdown: 5,
+              })
+              if (ok) await handleDelete(row.server_id, row.name)
+            },
           },
-        },
-        { default: () => $gettext('Delete') },
-      )
+          { default: () => $gettext('Delete') },
+        ),
+      ])
     },
   })
 
@@ -126,6 +147,26 @@ const handleComment = async (row: any) => {
   }
 }
 
+// 改属主弹窗
+const ownerModalShow = ref(false)
+const ownerModel = ref({ server_id: 0, name: '', owner: '' })
+
+const openOwner = (row: any) => {
+  ownerModel.value = { server_id: row.server_id, name: row.name, owner: row.owner }
+  ownerModalShow.value = true
+}
+
+const handleOwner = async () => {
+  const { server_id, name, owner } = ownerModel.value
+  try {
+    await database.owner(server_id, name, owner)
+  } finally {
+    refresh()
+  }
+  ownerModalShow.value = false
+  window.$message.success($gettext('Modified successfully'))
+}
+
 useBus('database:refresh', refresh)
 </script>
 
@@ -142,6 +183,32 @@ useBus('database:refresh', refresh)
     v-model:pageSize="pageSize"
     :pagination="pagination"
   />
+  <app-modal size="sm" v-model:show="ownerModalShow" :title="$gettext('Change Owner')">
+    <n-flex vertical>
+      <n-alert type="warning">
+        {{
+          $gettext(
+            'Only the owner of the database itself is changed. Tables already in it still belong to their previous owners, and the new owner cannot read them by default.',
+          )
+        }}
+      </n-alert>
+      <n-form>
+        <n-form-item :label="$gettext('Database Name')">
+          <n-input :value="ownerModel.name" disabled />
+        </n-form-item>
+        <n-form-item :label="$gettext('Owner')">
+          <n-input
+            v-model:value="ownerModel.owner"
+            @keydown.enter.prevent
+            :placeholder="$gettext('Enter username')"
+          />
+        </n-form-item>
+      </n-form>
+      <app-button type="info" block @click="handleOwner">
+        {{ $gettext('Submit') }}
+      </app-button>
+    </n-flex>
+  </app-modal>
 </template>
 
 <style scoped lang="scss"></style>
