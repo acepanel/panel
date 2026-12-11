@@ -34,6 +34,7 @@ type Database struct {
 	ServerID uint         `json:"server_id"`
 	Encoding string       `json:"encoding"`
 	Comment  string       `json:"comment"`
+	Owner    string       `json:"owner"` // 仅 PostgreSQL
 }
 
 type DatabaseRepo interface {
@@ -66,7 +67,7 @@ func NewDatabaseUsecase(
 	}
 }
 
-// List 按名称或备注关键字筛选数据库，关键字为空时返回全部
+// List 按名称、备注或属主关键字筛选数据库，关键字为空时返回全部
 func (uc *DatabaseUsecase) List(
 	ctx context.Context,
 	page, limit uint,
@@ -88,7 +89,7 @@ func (uc *DatabaseUsecase) List(
 
 	keyword = strings.ToLower(keyword)
 	database := lo.Filter(databases, func(item *Database, _ int) bool {
-		return strings.Contains(strings.ToLower(item.Name), keyword) || strings.Contains(strings.ToLower(item.Comment), keyword)
+		return strings.Contains(strings.ToLower(item.Name), keyword) || strings.Contains(strings.ToLower(item.Comment), keyword) || strings.Contains(strings.ToLower(item.Owner), keyword)
 	})
 
 	start := min(int((page-1)*limit), len(database))
@@ -123,7 +124,8 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 	defer manager.Close()
 
 	granter, canGrant := manager.(DatabaseGranter)
-	if req.Username != "" && !canGrant {
+	owner, canOwn := manager.(DatabaseOwner)
+	if req.Username != "" && !canGrant && !canOwn {
 		return errors.New(uc.t.Get("%s does not support database privileges", server.Type))
 	}
 
@@ -139,7 +141,7 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 		return errors.New(uc.t.Get("database %s already exists", req.Name))
 	}
 
-	// 授权已有用户时按引擎里的账号授权，MySQL 同名用户的每个 host 都授权
+	// 交给已有用户时按引擎里的账号，MySQL 同名用户的每个 host 都授权
 	var accounts []db.User
 	if req.Username != "" && !req.CreateUser {
 		users, err := manager.Users(ctx)
@@ -152,7 +154,7 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 		}
 	}
 
-	// 建用户 → 建库 → 授权是一个整体，中途取消会留下空库或没有权限的用户
+	// 建用户 → 建库 → 授权或设属主是一个整体，中途取消会留下空库或用不了库的用户
 	ctx = context.WithoutCancel(ctx)
 
 	if req.CreateUser {
@@ -170,8 +172,15 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 	if err = manager.DatabaseCreate(ctx, req.Name); err != nil {
 		return err
 	}
-	for _, account := range accounts {
-		if err = granter.Grant(ctx, account, req.Name); err != nil {
+	// 授权的引擎把库授给每个账号，属主的引擎把库交给这个账号
+	if canGrant {
+		for _, account := range accounts {
+			if err = granter.Grant(ctx, account, req.Name); err != nil {
+				return err
+			}
+		}
+	} else if len(accounts) > 0 {
+		if err = owner.DatabaseOwner(ctx, req.Name, accounts[0].Name); err != nil {
 			return err
 		}
 	}
@@ -255,6 +264,32 @@ func (uc *DatabaseUsecase) revokeDropped(ctx context.Context, server *DatabaseSe
 			warn(err, accounts[i])
 		}
 	}
+}
+
+// Owner 把库交给另一个账号，只改库本身的属主
+func (uc *DatabaseUsecase) Owner(ctx context.Context, req *request.DatabaseOwner) error {
+	server, err := uc.server.Find(req.ServerID)
+	if err != nil {
+		return err
+	}
+
+	manager, err := uc.server.Manager(ctx, server)
+	if err != nil {
+		return err
+	}
+	defer manager.Close()
+
+	owner, ok := manager.(DatabaseOwner)
+	if !ok {
+		return errors.New(uc.t.Get("%s does not support database owner", server.Type))
+	}
+	if err = owner.DatabaseOwner(ctx, req.Name, req.Owner); err != nil {
+		return err
+	}
+
+	uc.log.Info(uc.t.Get("database owner updated"), slog.String("type", OperationTypeDatabase), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", req.Name), slog.Uint64("server_id", uint64(req.ServerID)), slog.String("server", server.Name), slog.String("server_type", string(server.Type)), slog.String("owner", req.Owner))
+
+	return nil
 }
 
 func (uc *DatabaseUsecase) Comment(ctx context.Context, req *request.DatabaseComment) error {

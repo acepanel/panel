@@ -153,11 +153,16 @@ func TestDatabaseCreateWithNewUserNormalizesHost(t *testing.T) {
 	}
 }
 
-// commentManager 同时满足 DatabaseManager、DatabaseGranter 与 DatabaseCommenter 的桩
-type commentManager struct {
+// ownerManager 同时满足 DatabaseManager、DatabaseOwner 与 DatabaseCommenter 的桩，即 PostgreSQL
+type ownerManager struct {
 	*mocks.DatabaseManager
-	*mocks.DatabaseGranter
 	*mocks.DatabaseCommenter
+	owner *mocks.DatabaseOwner
+}
+
+// DatabaseOwner 内嵌的字段名与方法同名会遮住方法，只能显式转发
+func (m ownerManager) DatabaseOwner(ctx context.Context, database, owner string) error {
+	return m.owner.DatabaseOwner(ctx, database, owner)
 }
 
 // 库已存在时：带用户报错，不带用户按成功处理，两种情况都没有任何写操作
@@ -186,7 +191,7 @@ func TestDatabaseCreateExistingDatabase(t *testing.T) {
 	check.Len(t, manager.DatabasesCalls(), 3)
 }
 
-// 建库同时建用户：先建用户并落记录，再建库、授权，最后写注释
+// 属主模型下建库同时建用户：先建用户并落记录，再建库、设属主，最后写注释；交给已有用户时同样设属主
 func TestDatabaseCreateOrder(t *testing.T) {
 	var calls []string
 	record := func(call string) {
@@ -203,10 +208,11 @@ func TestDatabaseCreateOrder(t *testing.T) {
 			record("DatabaseCreate " + name)
 			return nil
 		},
+		UsersFunc: func(context.Context) ([]db.User, error) { return []db.User{{Name: "app"}}, nil },
 	}
-	granter := &mocks.DatabaseGranter{
-		GrantFunc: func(_ context.Context, user db.User, name string) error {
-			record("Grant " + user.Name + " " + name)
+	owner := &mocks.DatabaseOwner{
+		DatabaseOwnerFunc: func(_ context.Context, name, owner string) error {
+			record("DatabaseOwner " + name + " " + owner)
 			return nil
 		},
 	}
@@ -221,7 +227,7 @@ func TestDatabaseCreateOrder(t *testing.T) {
 			return &biz.DatabaseServer{ID: id, Type: biz.DatabaseTypePostgresql}, nil
 		},
 		ManagerFunc: func(context.Context, *biz.DatabaseServer) (biz.DatabaseManager, error) {
-			return commentManager{manager, granter, commenter}, nil
+			return ownerManager{manager, commenter, owner}, nil
 		},
 	}
 	userRepo := &mocks.DatabaseUserRepo{UpsertFunc: func(user *biz.DatabaseUser) error {
@@ -232,12 +238,44 @@ func TestDatabaseCreateOrder(t *testing.T) {
 	usecase := biz.NewDatabaseUsecase(biz.NewDatabaseUserUsecase(locale, log, serverRepo, userRepo), locale, log, &mocks.DatabaseRepo{}, serverRepo)
 
 	must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", CreateUser: true, Username: "app", Password: "p", Comment: "site"}))
-	check.DeepEqual(t, calls, []string{"UserCreate app", "Upsert app", "DatabaseCreate shop", "Grant app shop", "DatabaseComment shop site"})
+	check.DeepEqual(t, calls, []string{"UserCreate app", "Upsert app", "DatabaseCreate shop", "DatabaseOwner shop app", "DatabaseComment shop site"})
 
-	// 不带注释时不写注释
+	calls = nil
+	must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "wiki", Username: "app"}))
+	check.DeepEqual(t, calls, []string{"DatabaseCreate wiki", "DatabaseOwner wiki app"})
+
+	// 不带用户时库归服务器账号，不带注释时不写注释
 	calls = nil
 	must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "news"}))
 	check.DeepEqual(t, calls, []string{"DatabaseCreate news"})
+}
+
+// 只有属主模型的引擎能改属主
+func TestDatabaseOwner(t *testing.T) {
+	manager := &mocks.DatabaseManager{CloseFunc: func() {}}
+	owner := &mocks.DatabaseOwner{DatabaseOwnerFunc: func(context.Context, string, string) error { return nil }}
+	servers := map[uint]*biz.DatabaseServer{
+		1: {ID: 1, Type: biz.DatabaseTypeMysql},
+		2: {ID: 2, Type: biz.DatabaseTypePostgresql},
+	}
+	serverRepo := &mocks.DatabaseServerRepo{
+		FindFunc: func(id uint) (*biz.DatabaseServer, error) { return servers[id], nil },
+		ManagerFunc: func(_ context.Context, server *biz.DatabaseServer) (biz.DatabaseManager, error) {
+			if server.Type == biz.DatabaseTypeMysql {
+				return grantManager{manager, &mocks.DatabaseGranter{}}, nil
+			}
+			return ownerManager{manager, &mocks.DatabaseCommenter{}, owner}, nil
+		},
+	}
+	usecase := biz.NewDatabaseUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), &mocks.DatabaseRepo{}, serverRepo)
+
+	err := usecase.Owner(t.Context(), &request.DatabaseOwner{ServerID: 1, Name: "shop", Owner: "bob"})
+	check.ErrorEqual(t, err, "mysql does not support database owner")
+	must.NoError(t, usecase.Owner(t.Context(), &request.DatabaseOwner{ServerID: 2, Name: "shop", Owner: "bob"}))
+	must.Len(t, owner.DatabaseOwnerCalls(), 1)
+	check.Equal(t, owner.DatabaseOwnerCalls()[0].Database, "shop")
+	check.Equal(t, owner.DatabaseOwnerCalls()[0].Owner, "bob")
+	check.Len(t, manager.CloseCalls(), 2)
 }
 
 // 删库后只对仍持有该库授权的面板账号收回授权，读回或收回失败不影响删库

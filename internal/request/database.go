@@ -21,6 +21,12 @@ type DatabaseDelete struct {
 	Name     string `form:"name" json:"name" validate:"required && regex:\"^[A-Za-z0-9_.-]{1,64}$\""`
 }
 
+type DatabaseOwner struct {
+	ServerID uint   `form:"server_id" json:"server_id" validate:"required && exists:database_servers,id"`
+	Name     string `form:"name" json:"name" validate:"required && regex:\"^[A-Za-z0-9_.-]{1,64}$\""`
+	Owner    string `form:"owner" json:"owner" validate:"required && regex:\"^[A-Za-z0-9_.-]{1,63}$\""`
+}
+
 type DatabaseComment struct {
 	ServerID uint   `form:"server_id" json:"server_id" validate:"required && exists:database_servers,id"`
 	Name     string `form:"name" json:"name" validate:"required && regex:\"^[A-Za-z0-9_.-]{1,64}$\""`

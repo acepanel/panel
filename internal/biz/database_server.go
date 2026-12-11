@@ -105,6 +105,11 @@ type DatabaseGranter interface {
 	Revoke(ctx context.Context, user db.User, database string) error
 }
 
+// DatabaseOwner 库属主，每库恰好一个，仅 PostgreSQL 实现
+type DatabaseOwner interface {
+	DatabaseOwner(ctx context.Context, database, owner string) error
+}
+
 // DatabaseCommenter 库注释，仅 PostgreSQL 实现
 type DatabaseCommenter interface {
 	DatabaseComment(ctx context.Context, database, comment string) error

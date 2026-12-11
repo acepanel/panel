@@ -64,6 +64,7 @@ func (r *databaseRepo) DatabasesOf(ctx context.Context, server *biz.DatabaseServ
 					ServerID: server.ID,
 					Encoding: item.CharSet,
 					Comment:  item.Comment,
+					Owner:    item.Owner,
 				})
 			}
 		}

@@ -67,6 +67,7 @@ type MigrationItem struct {
 	SourcePath  string `json:"-"` // 来源目录
 	SourceGroup string `json:"-"` // 来源分组：项目或网站所属的模块名 / 数据库服务名
 	Version     string `json:"-"` // 运行时版本
+	Owner       string `json:"-"` // 库属主，仅本机 PostgreSQL 的库
 }
 
 // MigrationDetail 迁移执行前重新读取的资源详情

@@ -158,6 +158,7 @@ var (
 	_ biz.DatabaseManager   = (*db.MySQL)(nil)
 	_ biz.DatabaseGranter   = (*db.MySQL)(nil)
 	_ biz.DatabaseManager   = (*db.Postgres)(nil)
+	_ biz.DatabaseOwner     = (*db.Postgres)(nil)
 	_ biz.DatabaseCommenter = (*db.Postgres)(nil)
 	_ biz.DatabaseManager   = (*db.ClickHouse)(nil)
 	_ biz.DatabaseGranter   = (*db.ClickHouse)(nil)

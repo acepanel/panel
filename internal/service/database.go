@@ -76,6 +76,21 @@ func (s *DatabaseService) Delete(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
+func (s *DatabaseService) Owner(w http.ResponseWriter, r *http.Request) {
+	req, err := Bind[request.DatabaseOwner](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	if err = s.databaseRepo.Owner(r.Context(), req); err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
+
+	Success(w, nil)
+}
+
 func (s *DatabaseService) Comment(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.DatabaseComment](r)
 	if err != nil {
