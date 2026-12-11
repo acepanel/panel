@@ -1,6 +1,8 @@
 package db
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -188,4 +190,16 @@ func TestMySQLUserState(t *testing.T) {
 			check.DeepEqual(t, others, c.others)
 		})
 	}
+}
+
+// 读面板自己的 my.cnf，注释掉的 socket 和 mysqlx_socket 不算
+func TestMySQLSocket(t *testing.T) {
+	if _, err := os.Stat("/tmp/mysql.sock"); err == nil {
+		t.Skip("本机存在 /tmp/mysql.sock，探测会直接返回它")
+	}
+	root := t.TempDir()
+	must.NoError(t, os.MkdirAll(filepath.Join(root, "server/mysql/conf"), 0o755))
+	conf := "[client]\n# socket = /tmp/commented.sock\nmysqlx_socket = /run/mysqld/mysqlx.sock\n\n[mysqld]\n  socket = '/run/mysqld/mysqld.sock'\n"
+	must.NoError(t, os.WriteFile(filepath.Join(root, "server/mysql/conf/my.cnf"), []byte(conf), 0o644))
+	check.Equal(t, MySQLSocket(root), "/run/mysqld/mysqld.sock")
 }

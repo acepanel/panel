@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 
 	"github.com/acepanel/panel/v3/pkg/shell"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
@@ -41,14 +42,12 @@ func MySQLResetRootPassword(ctx context.Context, password, root string) (err err
 	// 此刻实例刚以安全模式起来，socket 已按配置重建
 	socket := ""
 	if sock := MySQLSocket(root); sock != "" {
-		socket = "--socket=" + sock
+		socket = "--socket=" + shell.Quote(sock)
 	}
-	// FLUSH PRIVILEGES 让跳过校验启动的实例重新加载权限表，之后 ALTER USER 才可用
-	if _, err = shell.Execf(
-		ctx, `mysql -uroot %s -e "FLUSH PRIVILEGES;ALTER USER 'root'@'localhost' IDENTIFIED BY '%s';FLUSH PRIVILEGES;"`,
-		socket,
-		password,
-	); err != nil {
+	// FLUSH PRIVILEGES 让跳过校验启动的实例加载权限表，之后 ALTER USER 才可用，所以两条必须在同一个会话里
+	// 先清掉会话的 sql_mode：全局开着 NO_BACKSLASH_ESCAPES 时密码里的反斜杠转义不生效
+	statement := "SET SESSION sql_mode=''; FLUSH PRIVILEGES; ALTER USER 'root'@'localhost' IDENTIFIED BY '" + strings.NewReplacer(`\`, `\\`, `'`, `\'`).Replace(password) + "';"
+	if _, err = shell.Execf(ctx, "mysql -uroot %s -e %s", socket, shell.Quote(statement)); err != nil {
 		return fmt.Errorf("failed to reset MySQL root password: %w", err)
 	}
 
@@ -60,8 +59,9 @@ func MySQLSocket(root string) string {
 	if _, err := os.Stat("/tmp/mysql.sock"); err == nil {
 		return "/tmp/mysql.sock"
 	}
-	re := regexp.MustCompile(`socket\s*=\s*['"]?([^'"\s]+)`)
-	for _, conf := range []string{filepath.Join(root, "server/mysql/config/my.cnf"), "/etc/my.cnf"} {
+	// 只认行首的 socket，注释掉的行和 mysqlx_socket 不算
+	re := regexp.MustCompile(`(?m)^\s*socket\s*=\s*['"]?([^'"\s]+)`)
+	for _, conf := range []string{filepath.Join(root, "server/mysql/conf/my.cnf"), "/etc/my.cnf"} {
 		content, err := os.ReadFile(conf)
 		if err != nil {
 			continue
