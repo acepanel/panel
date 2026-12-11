@@ -179,6 +179,52 @@ func TestSSHDropConnSilentPeer(t *testing.T) {
 	}
 }
 
+// 浏览静默失联的主机时探活要超时、重连失败即返回,不能一直占着缓存锁让删除别的主机跟着卡住
+func TestSSHProbeSilentPeer(t *testing.T) {
+	db := newDBForTest(t)
+	must.NoError(t, db.AutoMigrate(&biz.SSH{}))
+	repo := &sshRepo{t: gotext.NewLocale("", "en"), db: db, conns: make(map[uint]*sftpConn)}
+
+	var silent atomic.Bool
+	portA := newSilentProxyForTest(t, newSFTPServerForTest(t, t.TempDir()), &silent)
+	portB := newSFTPServerForTest(t, t.TempDir())
+	must.NoError(t, repo.Create(&request.SSHCreate{Name: "a", Host: "127.0.0.1", Port: portA, AuthMethod: "password", User: "root", Password: "secret"}))
+	must.NoError(t, repo.Create(&request.SSHCreate{Name: "b", Host: "127.0.0.1", Port: portB, AuthMethod: "password", User: "root", Password: "secret"}))
+	hosts, _, err := repo.List(1, 10)
+	must.NoError(t, err)
+	must.Len(t, hosts, 2)
+	// 列表按 id 倒序
+	a, b := hosts[1].ID, hosts[0].ID
+	_, err = repo.ListFiles(a, ".")
+	must.NoError(t, err)
+
+	silent.Store(true)
+	listed := make(chan error, 1)
+	go func() {
+		_, err := repo.ListFiles(a, ".")
+		listed <- err
+	}()
+	// 等浏览请求卡在探活上、占住缓存锁
+	for repo.mu.TryLock() {
+		repo.mu.Unlock()
+		select {
+		case err = <-listed:
+			t.Fatalf("ListFiles returned without blocking on the probe: %v", err)
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+	deleted := make(chan error, 1)
+	go func() { deleted <- repo.Delete(b) }()
+	select {
+	case err = <-deleted:
+		must.NoError(t, err)
+		check.ErrorContains(t, <-listed, "failed to connect to a")
+		check.MapNotContainsKey(t, repo.conns, a)
+	case <-time.After(10 * time.Second):
+		t.Fatal("Delete blocked behind a probe on a silent peer")
+	}
+}
+
 // newSFTPServerForTest 在本机起一个只提供 sftp 子系统、接受任意密码的 SSH 服务,返回监听端口
 func newSFTPServerForTest(t *testing.T, root string) uint {
 	t.Helper()
@@ -207,7 +253,7 @@ func newSFTPServerForTest(t *testing.T, root string) uint {
 	return uint(netip.MustParseAddrPort(ln.Addr().String()).Port())
 }
 
-// newSilentProxyForTest 转发到本机 target 端口,silent 置位后双向丢弃数据但不断开,任一端关闭时两端一起关
+// newSilentProxyForTest 转发到本机 target 端口,silent 置位后已有连接双向丢弃数据但不断开、新连接直接关闭,任一端关闭时两端一起关
 func newSilentProxyForTest(t *testing.T, target uint, silent *atomic.Bool) uint {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -232,6 +278,10 @@ func newSilentProxyForTest(t *testing.T, target uint, silent *atomic.Bool) uint 
 			client, err := ln.Accept()
 			if err != nil {
 				return
+			}
+			if silent.Load() {
+				_ = client.Close()
+				continue
 			}
 			server, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", target))
 			if err != nil {

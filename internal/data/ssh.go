@@ -30,6 +30,21 @@ type sftpConn struct {
 	lastUsed time.Time
 }
 
+// alive 限时探活,对端静默失联时 Getwd 会卡到内核放弃重传,期间一直占着缓存锁
+func (c *sftpConn) alive() bool {
+	done := make(chan error, 1)
+	go func() {
+		_, err := c.sftp.Getwd()
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		return err == nil
+	case <-time.After(5 * time.Second):
+		return false
+	}
+}
+
 type sshRepo struct {
 	t     *gotext.Locale
 	db    *gorm.DB
@@ -332,10 +347,11 @@ func (r *sshRepo) getSftp(hostID uint) (*sftp.Client, error) {
 	}
 
 	if conn, ok := r.conns[hostID]; ok {
-		if _, err := conn.sftp.Getwd(); err == nil {
+		if conn.alive() {
 			conn.lastUsed = time.Now()
 			return conn.sftp, nil
 		}
+		// 探活超时时 Getwd 还卡着,断开连接后它才会返回
 		r.closeConn(hostID)
 	}
 
