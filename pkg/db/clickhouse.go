@@ -126,8 +126,9 @@ func (r *ClickHouse) Revoke(ctx context.Context, user User, database string) err
 	return err
 }
 
+// Users 面板可管理的账号，不含系统账号
 func (r *ClickHouse) Users(ctx context.Context) ([]User, error) {
-	result, err := r.exec(ctx, "SELECT name FROM system.users FORMAT TabSeparated")
+	result, err := r.exec(ctx, "SELECT name FROM system.users WHERE name <> 'default' FORMAT TabSeparated")
 	if err != nil {
 		return nil, err
 	}

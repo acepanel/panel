@@ -2,6 +2,7 @@ package migration
 
 import (
 	"github.com/go-gormigrate/gormigrate/v2"
+	"github.com/samber/lo"
 	"gorm.io/gorm"
 
 	"github.com/acepanel/panel/v3/internal/biz"
@@ -227,4 +228,56 @@ func init() {
 			return tx.Exec("UPDATE certs SET type = '3072' WHERE type = '2048'").Error
 		},
 	})
+	Migrations = append(Migrations, &gormigrate.Migration{
+		ID:      "20261210-normalize-database-users",
+		Migrate: normalizeDatabaseUsers,
+	})
+}
+
+// normalizeDatabaseUsers 规范用户记录的 host、合并指向同一账号的重复记录，再建账号唯一索引
+func normalizeDatabaseUsers(tx *gorm.DB) error {
+	// 面板库是单连接，事务里只能用回调传入的句柄
+	err := tx.Transaction(func(tx *gorm.DB) error {
+		// 只有 MySQL 的账号带 host，空 host 在引擎里就是 %
+		if err := tx.Exec("UPDATE database_users SET host = '' WHERE host <> '' AND server_id NOT IN (SELECT id FROM database_servers WHERE type = 'mysql')").Error; err != nil {
+			return err
+		}
+		if err := tx.Exec("UPDATE database_users SET host = '%' WHERE host = '' AND server_id IN (SELECT id FROM database_servers WHERE type = 'mysql')").Error; err != nil {
+			return err
+		}
+
+		// 空密码落库后也是密文，要经模型解密才知道有没有密码
+		var users []*biz.DatabaseUser
+		if err := tx.Order("id").Find(&users).Error; err != nil {
+			return err
+		}
+		type account struct {
+			serverID uint
+			username string
+			host     string
+		}
+		groups := lo.GroupBy(users, func(user *biz.DatabaseUser) account {
+			return account{serverID: user.ServerID, username: user.Username, host: user.Host}
+		})
+		var duplicates []uint
+		for _, group := range groups {
+			// 留有密码的里 id 最小的一条，都没有密码就留 id 最小的
+			keep := lo.FindOrElse(group, group[0], func(user *biz.DatabaseUser) bool { return user.Password != "" })
+			for _, user := range group {
+				if user != keep {
+					duplicates = append(duplicates, user.ID)
+				}
+			}
+		}
+		if len(duplicates) == 0 {
+			return nil
+		}
+		return tx.Delete(&biz.DatabaseUser{}, duplicates).Error
+	})
+	if err != nil {
+		return err
+	}
+
+	// 先合并重复再建索引，否则建索引失败面板起不来
+	return tx.AutoMigrate(&biz.DatabaseUser{})
 }

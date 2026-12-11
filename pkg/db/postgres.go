@@ -192,8 +192,9 @@ func (r *Postgres) Revoke(ctx context.Context, user User, database string) error
 	return err
 }
 
+// Users 面板可管理的账号，不含系统账号
 func (r *Postgres) Users(ctx context.Context) ([]User, error) {
-	rows, err := r.Query(ctx, "SELECT rolname FROM pg_roles WHERE rolcanlogin")
+	rows, err := r.Query(ctx, "SELECT rolname FROM pg_roles WHERE rolcanlogin AND rolname <> 'postgres'")
 	if err != nil {
 		return nil, err
 	}

@@ -14,6 +14,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 	mocks "github.com/acepanel/panel/v3/internal/mocks/biz"
 	"github.com/acepanel/panel/v3/internal/request"
+	"github.com/acepanel/panel/v3/pkg/db"
 )
 
 func newDatabaseServerUsecase(repo *mocks.DatabaseServerRepo) *biz.DatabaseServerUsecase {
@@ -105,6 +106,36 @@ func TestDatabaseServerDeleteBuiltIn(t *testing.T) {
 	asCli(t)
 	must.NoError(t, usecase.Delete(t.Context(), 1))
 	check.Len(t, repo.DeleteCalls(), 1)
+}
+
+// 同步按（用户名，host）与已有记录精确比较，跳过服务器记录自己的连接账号
+func TestDatabaseServerSync(t *testing.T) {
+	manager := &mocks.DatabaseManager{
+		CloseFunc: func() {},
+		UsersFunc: func(context.Context) ([]db.User, error) {
+			return []db.User{{Name: "admin", Host: "localhost"}, {Name: "admin", Host: "%"}, {Name: "app", Host: "%"}, {Name: "app", Host: "localhost"}, {Name: "new", Host: "%"}}, nil
+		},
+	}
+	repo := &mocks.DatabaseServerRepo{
+		FindFunc: func(id uint) (*biz.DatabaseServer, error) {
+			return &biz.DatabaseServer{ID: id, Name: "remote", Type: biz.DatabaseTypeMysql, Username: "admin"}, nil
+		},
+		ListUsersFunc: func(serverID uint) ([]*biz.DatabaseUser, error) {
+			return []*biz.DatabaseUser{{ServerID: serverID, Username: "app", Host: "%"}}, nil
+		},
+		ManagerFunc: func(context.Context, *biz.DatabaseServer) (biz.DatabaseManager, error) {
+			return manager, nil
+		},
+		CreateUserFunc: func(*biz.DatabaseUser) error { return nil },
+	}
+
+	must.NoError(t, newDatabaseServerUsecase(repo).Sync(t.Context(), 1))
+	var created []db.User
+	for _, call := range repo.CreateUserCalls() {
+		check.Equal(t, call.User.ServerID, uint(1))
+		created = append(created, db.User{Name: call.User.Username, Host: call.User.Host})
+	}
+	check.DeepEqual(t, created, []db.User{{Name: "app", Host: "localhost"}, {Name: "new", Host: "%"}})
 }
 
 // 状态探测把连不上的原因原样带回，记录不存在时报错

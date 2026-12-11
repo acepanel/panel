@@ -82,19 +82,19 @@ func (r *MySQL) DatabaseExists(ctx context.Context, name string) (bool, error) {
 }
 
 func (r *MySQL) UserCreate(ctx context.Context, user User, password string) error {
-	_, err := r.Exec(ctx, fmt.Sprintf("CREATE USER IF NOT EXISTS '%s'@'%s' IDENTIFIED BY '%s'", user.Name, r.host(user), password))
+	_, err := r.Exec(ctx, fmt.Sprintf("CREATE USER IF NOT EXISTS '%s'@'%s' IDENTIFIED BY '%s'", user.Name, user.Host, password))
 	r.flushPrivileges(ctx)
 	return err
 }
 
 func (r *MySQL) UserDrop(ctx context.Context, user User) error {
-	_, err := r.Exec(ctx, fmt.Sprintf("DROP USER IF EXISTS '%s'@'%s'", user.Name, r.host(user)))
+	_, err := r.Exec(ctx, fmt.Sprintf("DROP USER IF EXISTS '%s'@'%s'", user.Name, user.Host))
 	r.flushPrivileges(ctx)
 	return err
 }
 
 func (r *MySQL) UserPassword(ctx context.Context, user User, password string) error {
-	_, err := r.Exec(ctx, fmt.Sprintf("ALTER USER '%s'@'%s' IDENTIFIED BY '%s'", user.Name, r.host(user), password))
+	_, err := r.Exec(ctx, fmt.Sprintf("ALTER USER '%s'@'%s' IDENTIFIED BY '%s'", user.Name, user.Host, password))
 	r.flushPrivileges(ctx)
 	return err
 }
@@ -114,7 +114,7 @@ func (r *MySQL) UserStates(ctx context.Context, users []User) ([]UserState, erro
 
 // granted 账号持有库级 ALL PRIVILEGES 的库
 func (r *MySQL) granted(ctx context.Context, user User) ([]string, error) {
-	rows, err := r.Query(ctx, fmt.Sprintf("SHOW GRANTS FOR '%s'@'%s'", user.Name, r.host(user)))
+	rows, err := r.Query(ctx, fmt.Sprintf("SHOW GRANTS FOR '%s'@'%s'", user.Name, user.Host))
 	if err != nil {
 		return nil, err
 	}
@@ -148,20 +148,21 @@ func (r *MySQL) granted(ctx context.Context, user User) ([]string, error) {
 
 func (r *MySQL) Grant(ctx context.Context, user User, database string) error {
 	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.Exec(ctx, fmt.Sprintf("GRANT ALL PRIVILEGES ON `%s`.* TO '%s'@'%s'", database, user.Name, r.host(user)))
+	_, err := r.Exec(ctx, fmt.Sprintf("GRANT ALL PRIVILEGES ON `%s`.* TO '%s'@'%s'", database, user.Name, user.Host))
 	r.flushPrivileges(ctx)
 	return err
 }
 
 func (r *MySQL) Revoke(ctx context.Context, user User, database string) error {
 	database = strings.ReplaceAll(database, "`", "``")
-	_, err := r.Exec(ctx, fmt.Sprintf("REVOKE ALL PRIVILEGES ON `%s`.* FROM '%s'@'%s'", database, user.Name, r.host(user)))
+	_, err := r.Exec(ctx, fmt.Sprintf("REVOKE ALL PRIVILEGES ON `%s`.* FROM '%s'@'%s'", database, user.Name, user.Host))
 	r.flushPrivileges(ctx)
 	return err
 }
 
+// Users 面板可管理的账号，不含系统账号
 func (r *MySQL) Users(ctx context.Context) ([]User, error) {
-	rows, err := r.Query(ctx, "SELECT user, host FROM mysql.user")
+	rows, err := r.Query(ctx, "SELECT user, host FROM mysql.user WHERE user NOT IN ('root', 'mysql.sys', 'mysql.session', 'mysql.infoschema')")
 	if err != nil {
 		return nil, err
 	}
@@ -208,14 +209,6 @@ func (r *MySQL) Databases(ctx context.Context) ([]Database, error) {
 	}
 
 	return databases, nil
-}
-
-// host 账号的 host，空 host 在引擎里就是 %
-func (r *MySQL) host(user User) string {
-	if user.Host == "" {
-		return "%"
-	}
-	return user.Host
 }
 
 func (r *MySQL) flushPrivileges(ctx context.Context) {

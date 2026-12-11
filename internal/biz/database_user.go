@@ -23,12 +23,12 @@ const (
 
 type DatabaseUser struct {
 	ID         uint               `gorm:"primaryKey" json:"id"`
-	ServerID   uint               `gorm:"not null;default:0" json:"server_id"`
-	Username   string             `gorm:"not null;default:''" json:"username"`
+	ServerID   uint               `gorm:"not null;default:0;uniqueIndex:idx_database_users_account" json:"server_id"`
+	Username   string             `gorm:"not null;default:'';uniqueIndex:idx_database_users_account" json:"username"`
 	Password   string             `gorm:"not null;default:''" json:"password"`
-	Host       string             `gorm:"not null;default:''" json:"host"` // 仅 mysql
-	Status     DatabaseUserStatus `gorm:"-:all" json:"status"`             // 仅显示
-	Privileges []string           `gorm:"-:all" json:"privileges"`         // 仅显示
+	Host       string             `gorm:"not null;default:'';uniqueIndex:idx_database_users_account" json:"host"` // 仅 MySQL，见 DatabaseServer.userHost
+	Status     DatabaseUserStatus `gorm:"-:all" json:"status"`                                                    // 仅显示
+	Privileges []string           `gorm:"-:all" json:"privileges"`                                                // 仅显示
 	Remark     string             `gorm:"not null;default:''" json:"remark"`
 	CreatedAt  time.Time          `json:"created_at"`
 	UpdatedAt  time.Time          `json:"updated_at"`
@@ -42,6 +42,11 @@ func (r *DatabaseUser) BeforeSave(tx *gorm.DB) error {
 
 func (r *DatabaseUser) AfterFind(tx *gorm.DB) error {
 	return decryptFields(&r.Password)
+}
+
+// account 记录对应的引擎账号
+func (r *DatabaseUser) account() db.User {
+	return db.User{Name: r.Username, Host: r.Host}
 }
 
 type DatabaseUserRepo interface {
@@ -97,6 +102,7 @@ func (uc *DatabaseUserUsecase) Create(ctx context.Context, req *request.Database
 	if err != nil {
 		return err
 	}
+	req.Host = server.userHost(req.Host)
 
 	manager, err := uc.server.Manager(ctx, server)
 	if err != nil {
@@ -170,7 +176,7 @@ func (uc *DatabaseUserUsecase) Update(ctx context.Context, req *request.Database
 
 	// 改密码 → 撤权 → 重新授权 → 落库是一个整体，中途取消会让面板记录与实际权限不一致
 	ctx = context.WithoutCancel(ctx)
-	account := db.User{Name: user.Username, Host: user.Host}
+	account := user.account()
 
 	// 更新密码
 	if req.Password != "" {
@@ -245,7 +251,7 @@ func (uc *DatabaseUserUsecase) Delete(ctx context.Context, id uint) error {
 	// 删引擎用户 → 删面板记录是一个整体，中途取消会让面板记录已删而引擎里的用户残留
 	ctx = context.WithoutCancel(ctx)
 
-	_ = manager.UserDrop(ctx, db.User{Name: user.Username, Host: user.Host})
+	_ = manager.UserDrop(ctx, user.account())
 
 	if err = uc.repo.DeleteByID(id); err != nil {
 		return err

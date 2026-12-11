@@ -136,10 +136,6 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 			Password: req.Password,
 			Host:     req.Host,
 		}
-		// ClickHouse 建库附带创建的用户不记 host
-		if server.Type == DatabaseTypeClickHouse {
-			user.Host = ""
-		}
 		if err = uc.user.Create(ctx, user); err != nil {
 			return err
 		}
@@ -149,7 +145,7 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 	}
 	if req.Username != "" {
 		// 授权已有用户时按其实际 host 授权，MySQL 8 起 GRANT 不再隐式创建用户
-		accounts := []db.User{{Name: req.Username, Host: req.Host}}
+		accounts := []db.User{{Name: req.Username, Host: server.userHost(req.Host)}}
 		if server.Type == DatabaseTypeMysql && !req.CreateUser {
 			users, err := manager.Users(ctx)
 			if err != nil {

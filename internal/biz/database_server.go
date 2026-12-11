@@ -61,6 +61,17 @@ func (r *DatabaseServer) Address() string {
 	return net.JoinHostPort(host, strconv.FormatUint(uint64(r.Port), 10))
 }
 
+// userHost 该服务器上账号身份里的 host：只有 MySQL 的账号带 host，空 host 在引擎里就是 %
+func (r *DatabaseServer) userHost(host string) string {
+	if r.Type != DatabaseTypeMysql {
+		return ""
+	}
+	if host == "" {
+		return "%"
+	}
+	return host
+}
+
 // DatabaseServerStatus 连通性探测结果
 type DatabaseServerStatus struct {
 	Valid bool   `json:"valid"`
@@ -251,25 +262,9 @@ func (uc *DatabaseServerUsecase) Delete(ctx context.Context, id uint) error {
 }
 
 func (uc *DatabaseServerUsecase) Sync(ctx context.Context, id uint) error {
-	// databaseUserSync 各类型同步用户时跳过的内置用户，以及是否按 host 区分用户
-	databaseUserSync := map[DatabaseType]struct {
-		system    []string
-		matchHost bool
-	}{
-		DatabaseTypeMysql:      {system: []string{"root", "mysql.sys", "mysql.session", "mysql.infoschema"}, matchHost: true},
-		DatabaseTypePostgresql: {system: []string{"postgres"}, matchHost: false},
-		DatabaseTypeClickHouse: {system: []string{"default"}, matchHost: false},
-	}
-
 	server, err := uc.repo.Find(id)
 	if err != nil {
 		return err
-	}
-
-	// 没有管理句柄的类型不支持用户同步
-	rule, ok := databaseUserSync[server.Type]
-	if !ok {
-		return fmt.Errorf("sync is not supported for %s", server.Type)
 	}
 
 	users, err := uc.repo.ListUsers(id)
@@ -290,8 +285,9 @@ func (uc *DatabaseServerUsecase) Sync(ctx context.Context, id uint) error {
 
 	synced := 0
 	for user := range slices.Values(allUsers) {
-		if slices.Contains(rule.system, user.Name) || slices.ContainsFunc(users, func(a *DatabaseUser) bool {
-			return a.Username == user.Name && (!rule.matchHost || a.Host == user.Host)
+		// 服务器记录自己的连接账号不登记为用户
+		if user.Name == server.Username || slices.ContainsFunc(users, func(a *DatabaseUser) bool {
+			return a.account() == user
 		}) {
 			continue
 		}

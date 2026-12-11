@@ -107,3 +107,42 @@ func TestDatabaseCreateGrantsEveryHostOfExistingMySQLUser(t *testing.T) {
 	check.ErrorContains(t, err, "database user ghost does not exist")
 	check.Len(t, granter.GrantCalls(), 2)
 }
+
+// 建库同时建用户，建用户和授权用的是同一个规范化后的账号
+func TestDatabaseCreateWithNewUserNormalizesHost(t *testing.T) {
+	cases := []struct {
+		typ  biz.DatabaseType
+		host string
+		want string
+	}{
+		{biz.DatabaseTypeMysql, "", "%"},
+		{biz.DatabaseTypeClickHouse, "localhost", ""},
+	}
+	for _, tc := range cases {
+		manager := &mocks.DatabaseManager{
+			CloseFunc:          func() {},
+			UserCreateFunc:     func(context.Context, db.User, string) error { return nil },
+			DatabaseCreateFunc: func(context.Context, string) error { return nil },
+		}
+		granter := &mocks.DatabaseGranter{GrantFunc: func(context.Context, db.User, string) error { return nil }}
+		serverRepo := &mocks.DatabaseServerRepo{
+			FindFunc: func(id uint) (*biz.DatabaseServer, error) {
+				return &biz.DatabaseServer{ID: id, Type: tc.typ}, nil
+			},
+			ManagerFunc: func(context.Context, *biz.DatabaseServer) (biz.DatabaseManager, error) {
+				return grantManager{manager, granter}, nil
+			},
+		}
+		userRepo := &mocks.DatabaseUserRepo{UpsertFunc: func(*biz.DatabaseUser) error { return nil }}
+		locale, log := gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler)
+		userUsecase := biz.NewDatabaseUserUsecase(locale, log, serverRepo, userRepo)
+		usecase := biz.NewDatabaseUsecase(userUsecase, locale, log, &mocks.DatabaseRepo{}, serverRepo)
+
+		must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", CreateUser: true, Username: "app", Password: "p", Host: tc.host}))
+		account := db.User{Name: "app", Host: tc.want}
+		must.Len(t, manager.UserCreateCalls(), 1)
+		check.Equal(t, manager.UserCreateCalls()[0].User, account)
+		must.Len(t, granter.GrantCalls(), 1)
+		check.Equal(t, granter.GrantCalls()[0].User, account)
+	}
+}
