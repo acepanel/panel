@@ -1,8 +1,10 @@
 package db
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -93,12 +95,20 @@ func (r *MongoDB) mongosh(ctx context.Context, format string, args ...string) (s
 		Path:     "/admin",
 		RawQuery: "serverSelectionTimeoutMS=10000",
 	}
-	raw, err := shell.Execf(ctx, "mongosh --quiet --eval %s %s 2>/dev/null", shell.Quote(eval), shell.Quote(uri.String()))
-	if err != nil {
-		return "", fmt.Errorf("mongosh error: %w", err)
+	var stdout, stderr bytes.Buffer
+	cmd := shell.Command(ctx, "mongosh", "--quiet", "--eval", eval, uri.String())
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if err = cmd.Run(); err != nil {
+		// 命令行里带着密码，报错只取 mongosh 写到 stderr 的原因
+		reason := strings.TrimSpace(stderr.String())
+		if reason == "" {
+			reason = err.Error()
+		}
+		return "", errors.New("mongosh error: " + reason)
 	}
 
-	return strings.TrimSpace(raw), nil
+	return strings.TrimSpace(stdout.String()), nil
 }
 
 // script 把 args 按 JS 字符串字面量填进 format，名字与密码里的引号、反斜杠不会把脚本截断
