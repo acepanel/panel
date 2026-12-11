@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -54,7 +55,7 @@ func (r *ClickHouse) DatabaseDrop(ctx context.Context, name string) error {
 
 func (r *ClickHouse) UserCreate(ctx context.Context, user User, password string) error {
 	name := strings.ReplaceAll(user.Name, "`", "``")
-	_, err := r.exec(ctx, fmt.Sprintf("CREATE USER `%s` IDENTIFIED BY '%s'", name, password))
+	_, err := r.exec(ctx, fmt.Sprintf("CREATE USER `%s` IDENTIFIED BY %s", name, r.literal(password)))
 	return err
 }
 
@@ -66,7 +67,7 @@ func (r *ClickHouse) UserDrop(ctx context.Context, user User) error {
 
 func (r *ClickHouse) UserPassword(ctx context.Context, user User, password string) error {
 	name := strings.ReplaceAll(user.Name, "`", "``")
-	_, err := r.exec(ctx, fmt.Sprintf("ALTER USER `%s` IDENTIFIED BY '%s'", name, password))
+	_, err := r.exec(ctx, fmt.Sprintf("ALTER USER `%s` IDENTIFIED BY %s", name, r.literal(password)))
 	return err
 }
 
@@ -126,41 +127,52 @@ func (r *ClickHouse) Revoke(ctx context.Context, user User, database string) err
 	return err
 }
 
-// Users 面板可管理的账号，不含系统账号
+// Users 面板可管理的账号，不含只读存储（配置文件、LDAP）里改不了也删不掉的账号
 func (r *ClickHouse) Users(ctx context.Context) ([]User, error) {
-	result, err := r.exec(ctx, "SELECT name FROM system.users WHERE name <> 'default' FORMAT TabSeparated")
-	if err != nil {
+	var rows []struct {
+		Name string `json:"name"`
+	}
+	if err := r.query(ctx, "SELECT name FROM system.users WHERE storage NOT IN ('users_xml', 'users.xml', 'ldap')", &rows); err != nil {
 		return nil, err
 	}
 
-	var users []User
-	for line := range strings.SplitSeq(result, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-		users = append(users, User{Name: line})
+	users := make([]User, 0, len(rows))
+	for _, row := range rows {
+		users = append(users, User{Name: row.Name})
 	}
-
 	return users, nil
 }
 
 func (r *ClickHouse) Databases(ctx context.Context) ([]Database, error) {
-	result, err := r.exec(ctx, "SELECT name FROM system.databases WHERE name NOT IN ('system', 'INFORMATION_SCHEMA', 'information_schema') FORMAT TabSeparated")
-	if err != nil {
+	var rows []struct {
+		Name string `json:"name"`
+	}
+	if err := r.query(ctx, "SELECT name FROM system.databases WHERE name NOT IN ('system', 'INFORMATION_SCHEMA', 'information_schema')", &rows); err != nil {
 		return nil, err
 	}
 
-	var databases []Database
-	for line := range strings.SplitSeq(result, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-		databases = append(databases, Database{Name: line})
+	databases := make([]Database, 0, len(rows))
+	for _, row := range rows {
+		databases = append(databases, Database{Name: row.Name})
 	}
-
 	return databases, nil
+}
+
+// query 执行只读语句，结果按 JSON 解码进 rows 指向的切片
+func (r *ClickHouse) query(ctx context.Context, query string, rows any) error {
+	// 不用 SETTINGS 把 JSONEachRow 改成数组：readonly=1 的账号不能改任何设置
+	result, err := r.exec(ctx, query+" FORMAT JSON")
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal([]byte(result), &struct {
+		Data any `json:"data"`
+	}{rows})
+}
+
+// literal 写成字符串字面量，引擎按反斜杠转义解析
+func (r *ClickHouse) literal(value string) string {
+	return "'" + strings.NewReplacer(`\`, `\\`, `'`, `\'`).Replace(value) + "'"
 }
 
 // exec 通过 HTTP API 执行 SQL
