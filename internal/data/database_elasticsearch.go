@@ -3,7 +3,6 @@ package data
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/leonelquinteros/gotext"
 	"gorm.io/gorm"
@@ -114,7 +113,7 @@ func (r *databaseElasticsearchRepo) getClient(ctx context.Context, serverID uint
 		return nil, errors.New(r.t.Get("server is not Elasticsearch type"))
 	}
 
-	client, err := db.NewElasticsearch(ctx, fmt.Sprintf("%s:%d", server.Host, server.Port), server.Username, server.Password)
+	client, err := db.NewElasticsearch(ctx, server.Address(), server.Username, server.Password)
 	if err != nil {
 		return nil, errors.New(r.t.Get("failed to connect to Elasticsearch: %v", err))
 	}

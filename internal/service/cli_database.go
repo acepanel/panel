@@ -48,7 +48,7 @@ func (s *CliService) DatabaseDeleteServer(ctx context.Context, cmd *cli.Command)
 }
 
 func (s *CliService) DatabaseListServer(ctx context.Context, cmd *cli.Command) error {
-	servers, _, err := s.databaseServerRepo.List(ctx, 1, math.MaxUint32, "")
+	servers, _, err := s.databaseServerRepo.List(1, math.MaxUint32)
 	if err != nil {
 		return err
 	}

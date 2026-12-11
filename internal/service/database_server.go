@@ -30,19 +30,19 @@ func NewDatabaseServerService(
 }
 
 func (s *DatabaseServerService) List(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.DatabaseList](r)
+	req, err := Bind[request.Paginate](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
 		return
 	}
 
-	servers, total, err := s.databaseServerRepo.List(r.Context(), req.Page, req.Limit, req.Type)
+	servers, total, err := s.databaseServerRepo.List(req.Page, req.Limit)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
-	s.log.Info(s.t.Get("database server list viewed"), slog.String("type", biz.OperationTypeDatabaseServer), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("server_type", req.Type), slog.Uint64("page", uint64(req.Page)))
+	s.log.Info(s.t.Get("database server list viewed"), slog.String("type", biz.OperationTypeDatabaseServer), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("page", uint64(req.Page)))
 
 	Success(w, chix.M{
 		"total": total,
@@ -65,22 +65,21 @@ func (s *DatabaseServerService) Create(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-func (s *DatabaseServerService) Get(w http.ResponseWriter, r *http.Request) {
+// Status 探测一次连通性，不记操作日志
+func (s *DatabaseServerService) Status(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ID](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
 		return
 	}
 
-	server, err := s.databaseServerRepo.Get(r.Context(), req.ID)
+	status, err := s.databaseServerRepo.Status(r.Context(), req.ID)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
-	s.log.Info(s.t.Get("database server viewed"), slog.String("type", biz.OperationTypeDatabaseServer), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("id", uint64(server.ID)), slog.String("name", server.Name))
-
-	Success(w, server)
+	Success(w, status)
 }
 
 func (s *DatabaseServerService) Update(w http.ResponseWriter, r *http.Request) {

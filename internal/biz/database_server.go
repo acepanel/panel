@@ -5,36 +5,44 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
 	"gorm.io/gorm"
 
+	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/pkg/db"
 )
 
-type DatabaseServerStatus string
-
-const (
-	DatabaseServerStatusValid   DatabaseServerStatus = "valid"
-	DatabaseServerStatusInvalid DatabaseServerStatus = "invalid"
-)
+// builtInDatabaseServers 数据库应用安装时经命令行登记的服务器名，凭据和端口随应用设置同步
+var builtInDatabaseServers = []string{
+	"local_mysql",
+	"local_postgresql",
+	"local_redis",
+	"local_valkey",
+	"local_clickhouse",
+	"local_mongodb",
+	"local_elasticsearch",
+	"local_opensearch",
+}
 
 type DatabaseServer struct {
-	ID        uint                 `gorm:"primaryKey" json:"id"`
-	Name      string               `gorm:"not null;default:'';unique" json:"name"`
-	Type      DatabaseType         `gorm:"not null;default:''" json:"type"`
-	Host      string               `gorm:"not null;default:''" json:"host"`
-	Port      uint                 `gorm:"not null;default:0" json:"port"`
-	Username  string               `gorm:"not null;default:''" json:"username"`
-	Password  string               `gorm:"not null;default:''" json:"password"`
-	Status    DatabaseServerStatus `gorm:"-:all" json:"status"`
-	BuiltIn   bool                 `gorm:"-:all" json:"built_in"`
-	Remark    string               `gorm:"not null;default:''" json:"remark"`
-	CreatedAt time.Time            `json:"created_at"`
-	UpdatedAt time.Time            `json:"updated_at"`
+	ID        uint         `gorm:"primaryKey" json:"id"`
+	Name      string       `gorm:"not null;default:'';unique" json:"name"`
+	Type      DatabaseType `gorm:"not null;default:''" json:"type"`
+	Host      string       `gorm:"not null;default:''" json:"host"`
+	Port      uint         `gorm:"not null;default:0" json:"port"`
+	Username  string       `gorm:"not null;default:''" json:"username"`
+	Password  string       `gorm:"not null;default:''" json:"password"`
+	BuiltIn   bool         `gorm:"-:all" json:"built_in"`
+	Remark    string       `gorm:"not null;default:''" json:"remark"`
+	CreatedAt time.Time    `json:"created_at"`
+	UpdatedAt time.Time    `json:"updated_at"`
 }
 
 func (r *DatabaseServer) BeforeSave(tx *gorm.DB) error {
@@ -42,18 +50,21 @@ func (r *DatabaseServer) BeforeSave(tx *gorm.DB) error {
 }
 
 func (r *DatabaseServer) AfterFind(tx *gorm.DB) error {
-	// 数据库应用安装时登记，凭据和端口随应用设置同步
-	r.BuiltIn = slices.Contains([]string{
-		"local_mysql",
-		"local_postgresql",
-		"local_redis",
-		"local_valkey",
-		"local_clickhouse",
-		"local_mongodb",
-		"local_elasticsearch",
-		"local_opensearch",
-	}, r.Name)
+	r.BuiltIn = slices.Contains(builtInDatabaseServers, r.Name)
 	return decryptFields(&r.Password)
+}
+
+// Address 主机加端口的连接地址，IPv6 主机带方括号
+func (r *DatabaseServer) Address() string {
+	// 主机可能已按 URL 习惯写成 [::1]，JoinHostPort 不识别已有的方括号
+	host := strings.TrimSuffix(strings.TrimPrefix(r.Host, "["), "]")
+	return net.JoinHostPort(host, strconv.FormatUint(uint64(r.Port), 10))
+}
+
+// DatabaseServerStatus 连通性探测结果
+type DatabaseServerStatus struct {
+	Valid bool   `json:"valid"`
+	Error string `json:"error"` // 连不上的原因
 }
 
 // DatabaseManager 一台服务器上库与账号的管理句柄；方法跟随 ctx 取消，需要整体做完的多步操作由用例在动手前断开取消链
@@ -84,10 +95,9 @@ type DatabaseCommenter interface {
 }
 
 type DatabaseServerRepo interface {
-	List(ctx context.Context, page, limit uint, typ string) ([]*DatabaseServer, int64, error)
-	// All 只查库不探测连通性，typ 为空时返回全部
+	List(page, limit uint) ([]*DatabaseServer, int64, error)
+	// All typ 为空时返回全部
 	All(typ string) ([]*DatabaseServer, error)
-	Get(ctx context.Context, id uint) (*DatabaseServer, error)
 	Find(id uint) (*DatabaseServer, error)
 	FindByName(name string) (*DatabaseServer, error)
 	Create(server *DatabaseServer) error
@@ -95,12 +105,14 @@ type DatabaseServerRepo interface {
 	UpdateRemark(req *request.DatabaseServerUpdateRemark) error
 	UpdatePassword(name string, password string) error
 	UpdatePort(name string, port uint) error
+	// Delete 连同该服务器的用户记录一起删除，不动引擎里的账号
 	Delete(id uint) error
 	ListUsers(serverID uint) ([]*DatabaseUser, error)
 	CreateUser(user *DatabaseUser) error
 	// Manager 连接服务器并返回管理句柄，不支持库与账号管理的类型返回错误
 	Manager(ctx context.Context, server *DatabaseServer) (DatabaseManager, error)
-	CheckServer(ctx context.Context, server *DatabaseServer) bool
+	// CheckServer 建一次连接探测连通性，连不上时返回原因
+	CheckServer(ctx context.Context, server *DatabaseServer) error
 }
 
 // DatabaseServerUsecase 数据库服务器业务用例
@@ -122,24 +134,37 @@ func NewDatabaseServerUsecase(
 	}
 }
 
-func (uc *DatabaseServerUsecase) List(
-	ctx context.Context,
-	page, limit uint,
-	typ string,
-) ([]*DatabaseServer, int64, error) {
-	return uc.repo.List(ctx, page, limit, typ)
+func (uc *DatabaseServerUsecase) List(page, limit uint) ([]*DatabaseServer, int64, error) {
+	return uc.repo.List(page, limit)
 }
 
-func (uc *DatabaseServerUsecase) Get(ctx context.Context, id uint) (*DatabaseServer, error) {
-	return uc.repo.Get(ctx, id)
+// Status 探测一次服务器的连通性
+func (uc *DatabaseServerUsecase) Status(ctx context.Context, id uint) (*DatabaseServerStatus, error) {
+	server, err := uc.repo.Find(id)
+	if err != nil {
+		return nil, err
+	}
+
+	// 连不上是探测结果而不是请求失败
+	status := new(DatabaseServerStatus)
+	if err = uc.repo.CheckServer(ctx, server); err != nil {
+		status.Error = err.Error()
+	}
+	status.Valid = err == nil
+
+	return status, nil
 }
 
-// FindByName 只读记录不探测连通性，Status 为空
 func (uc *DatabaseServerUsecase) FindByName(name string) (*DatabaseServer, error) {
 	return uc.repo.FindByName(name)
 }
 
 func (uc *DatabaseServerUsecase) Create(ctx context.Context, req *request.DatabaseServerCreate) error {
+	// 内置名只留给数据库应用的安装脚本经命令行登记
+	if !app.IsCli && slices.Contains(builtInDatabaseServers, req.Name) {
+		return errors.New(uc.t.Get("the name is reserved by AcePanel"))
+	}
+
 	databaseServer := &DatabaseServer{
 		Name:     req.Name,
 		Type:     DatabaseType(req.Type),
@@ -150,8 +175,8 @@ func (uc *DatabaseServerUsecase) Create(ctx context.Context, req *request.Databa
 		Remark:   req.Remark,
 	}
 
-	if !uc.repo.CheckServer(ctx, databaseServer) {
-		return errors.New(uc.t.Get("check server connection failed"))
+	if err := uc.repo.CheckServer(ctx, databaseServer); err != nil {
+		return fmt.Errorf("%s: %w", uc.t.Get("check server connection failed"), err)
 	}
 
 	if err := uc.repo.Create(databaseServer); err != nil {
@@ -172,15 +197,14 @@ func (uc *DatabaseServerUsecase) Update(ctx context.Context, req *request.Databa
 		return errors.New(uc.t.Get("built-in servers are managed by the panel, please modify them in the corresponding app"))
 	}
 
-	server.Name = req.Name
 	server.Host = req.Host
 	server.Port = req.Port
 	server.Username = req.Username
 	server.Password = req.Password
 	server.Remark = req.Remark
 
-	if !uc.repo.CheckServer(ctx, server) {
-		return errors.New(uc.t.Get("check server connection failed"))
+	if err = uc.repo.CheckServer(ctx, server); err != nil {
+		return fmt.Errorf("%s: %w", uc.t.Get("check server connection failed"), err)
 	}
 
 	if err = uc.repo.Save(server); err != nil {
@@ -211,6 +235,10 @@ func (uc *DatabaseServerUsecase) Delete(ctx context.Context, id uint) error {
 	server, err := uc.repo.Find(id)
 	if err != nil {
 		return err
+	}
+	// 内置服务器由数据库应用的卸载脚本经命令行删除
+	if !app.IsCli && server.BuiltIn {
+		return errors.New(uc.t.Get("built-in servers are managed by the panel, please uninstall the corresponding app to remove them"))
 	}
 
 	if err = uc.repo.Delete(id); err != nil {

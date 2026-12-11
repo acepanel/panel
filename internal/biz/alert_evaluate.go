@@ -310,7 +310,7 @@ func (uc *AlertUsecase) collect(ctx context.Context, rule *AlertRule, info types
 		}
 		// 并发探测连通性，单台耗时上限由 pkg/db 各驱动的连接超时保证（5~10 秒）
 		return lop.Map(servers, func(item *DatabaseServer, _ int) *AlertMetric {
-			return &AlertMetric{Target: item.Name, Value: uc.statusValue(uc.database.CheckServer(ctx, item))}
+			return &AlertMetric{Target: item.Name, Value: uc.statusValue(uc.database.CheckServer(ctx, item) == nil)}
 		}), nil
 
 	case AlertTypeCertExpire:

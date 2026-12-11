@@ -2,7 +2,6 @@ package data
 
 import (
 	"context"
-	"fmt"
 	"slices"
 
 	"github.com/acepanel/panel/v3/internal/biz"
@@ -20,7 +19,7 @@ func (r *databaseRepo) DatabasesOf(ctx context.Context, server *biz.DatabaseServ
 	database := make([]*biz.Database, 0)
 	switch server.Type {
 	case biz.DatabaseTypeMongoDB:
-		mongo, err := db.NewMongoDB(ctx, server.Username, server.Password, fmt.Sprintf("%s:%d", server.Host, server.Port))
+		mongo, err := db.NewMongoDB(ctx, server.Username, server.Password, server.Address())
 		if err != nil {
 			return nil, err
 		}
@@ -75,5 +74,5 @@ func (r *databaseRepo) DatabasesOf(ctx context.Context, server *biz.DatabaseServ
 
 // Mongo 构建 MongoDB 客户端
 func (r *databaseRepo) Mongo(ctx context.Context, server *biz.DatabaseServer) (*db.MongoDB, error) {
-	return db.NewMongoDB(ctx, server.Username, server.Password, fmt.Sprintf("%s:%d", server.Host, server.Port))
+	return db.NewMongoDB(ctx, server.Username, server.Password, server.Address())
 }

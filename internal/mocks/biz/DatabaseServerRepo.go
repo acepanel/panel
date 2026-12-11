@@ -25,7 +25,7 @@ var _ biz.DatabaseServerRepo = &DatabaseServerRepo{}
 //			AllFunc: func(typ string) ([]*biz.DatabaseServer, error) {
 //				panic("mock out the All method")
 //			},
-//			CheckServerFunc: func(ctx context.Context, server *biz.DatabaseServer) bool {
+//			CheckServerFunc: func(ctx context.Context, server *biz.DatabaseServer) error {
 //				panic("mock out the CheckServer method")
 //			},
 //			CreateFunc: func(server *biz.DatabaseServer) error {
@@ -43,10 +43,7 @@ var _ biz.DatabaseServerRepo = &DatabaseServerRepo{}
 //			FindByNameFunc: func(name string) (*biz.DatabaseServer, error) {
 //				panic("mock out the FindByName method")
 //			},
-//			GetFunc: func(ctx context.Context, id uint) (*biz.DatabaseServer, error) {
-//				panic("mock out the Get method")
-//			},
-//			ListFunc: func(ctx context.Context, page uint, limit uint, typ string) ([]*biz.DatabaseServer, int64, error) {
+//			ListFunc: func(page uint, limit uint) ([]*biz.DatabaseServer, int64, error) {
 //				panic("mock out the List method")
 //			},
 //			ListUsersFunc: func(serverID uint) ([]*biz.DatabaseUser, error) {
@@ -78,7 +75,7 @@ type DatabaseServerRepo struct {
 	AllFunc func(typ string) ([]*biz.DatabaseServer, error)
 
 	// CheckServerFunc mocks the CheckServer method.
-	CheckServerFunc func(ctx context.Context, server *biz.DatabaseServer) bool
+	CheckServerFunc func(ctx context.Context, server *biz.DatabaseServer) error
 
 	// CreateFunc mocks the Create method.
 	CreateFunc func(server *biz.DatabaseServer) error
@@ -95,11 +92,8 @@ type DatabaseServerRepo struct {
 	// FindByNameFunc mocks the FindByName method.
 	FindByNameFunc func(name string) (*biz.DatabaseServer, error)
 
-	// GetFunc mocks the Get method.
-	GetFunc func(ctx context.Context, id uint) (*biz.DatabaseServer, error)
-
 	// ListFunc mocks the List method.
-	ListFunc func(ctx context.Context, page uint, limit uint, typ string) ([]*biz.DatabaseServer, int64, error)
+	ListFunc func(page uint, limit uint) ([]*biz.DatabaseServer, int64, error)
 
 	// ListUsersFunc mocks the ListUsers method.
 	ListUsersFunc func(serverID uint) ([]*biz.DatabaseUser, error)
@@ -158,23 +152,12 @@ type DatabaseServerRepo struct {
 			// Name is the name argument value.
 			Name string
 		}
-		// Get holds details about calls to the Get method.
-		Get []struct {
-			// Ctx is the ctx argument value.
-			Ctx context.Context
-			// ID is the id argument value.
-			ID uint
-		}
 		// List holds details about calls to the List method.
 		List []struct {
-			// Ctx is the ctx argument value.
-			Ctx context.Context
 			// Page is the page argument value.
 			Page uint
 			// Limit is the limit argument value.
 			Limit uint
-			// Typ is the typ argument value.
-			Typ string
 		}
 		// ListUsers holds details about calls to the ListUsers method.
 		ListUsers []struct {
@@ -220,7 +203,6 @@ type DatabaseServerRepo struct {
 	lockDelete         sync.RWMutex
 	lockFind           sync.RWMutex
 	lockFindByName     sync.RWMutex
-	lockGet            sync.RWMutex
 	lockList           sync.RWMutex
 	lockListUsers      sync.RWMutex
 	lockManager        sync.RWMutex
@@ -263,7 +245,7 @@ func (mock *DatabaseServerRepo) AllCalls() []struct {
 }
 
 // CheckServer calls CheckServerFunc.
-func (mock *DatabaseServerRepo) CheckServer(ctx context.Context, server *biz.DatabaseServer) bool {
+func (mock *DatabaseServerRepo) CheckServer(ctx context.Context, server *biz.DatabaseServer) error {
 	if mock.CheckServerFunc == nil {
 		panic("DatabaseServerRepo.CheckServerFunc: method is nil but DatabaseServerRepo.CheckServer was just called")
 	}
@@ -458,62 +440,22 @@ func (mock *DatabaseServerRepo) FindByNameCalls() []struct {
 	return calls
 }
 
-// Get calls GetFunc.
-func (mock *DatabaseServerRepo) Get(ctx context.Context, id uint) (*biz.DatabaseServer, error) {
-	if mock.GetFunc == nil {
-		panic("DatabaseServerRepo.GetFunc: method is nil but DatabaseServerRepo.Get was just called")
-	}
-	callInfo := struct {
-		Ctx context.Context
-		ID  uint
-	}{
-		Ctx: ctx,
-		ID:  id,
-	}
-	mock.lockGet.Lock()
-	mock.calls.Get = append(mock.calls.Get, callInfo)
-	mock.lockGet.Unlock()
-	return mock.GetFunc(ctx, id)
-}
-
-// GetCalls gets all the calls that were made to Get.
-// Check the length with:
-//
-//	len(mockedDatabaseServerRepo.GetCalls())
-func (mock *DatabaseServerRepo) GetCalls() []struct {
-	Ctx context.Context
-	ID  uint
-} {
-	var calls []struct {
-		Ctx context.Context
-		ID  uint
-	}
-	mock.lockGet.RLock()
-	calls = mock.calls.Get
-	mock.lockGet.RUnlock()
-	return calls
-}
-
 // List calls ListFunc.
-func (mock *DatabaseServerRepo) List(ctx context.Context, page uint, limit uint, typ string) ([]*biz.DatabaseServer, int64, error) {
+func (mock *DatabaseServerRepo) List(page uint, limit uint) ([]*biz.DatabaseServer, int64, error) {
 	if mock.ListFunc == nil {
 		panic("DatabaseServerRepo.ListFunc: method is nil but DatabaseServerRepo.List was just called")
 	}
 	callInfo := struct {
-		Ctx   context.Context
 		Page  uint
 		Limit uint
-		Typ   string
 	}{
-		Ctx:   ctx,
 		Page:  page,
 		Limit: limit,
-		Typ:   typ,
 	}
 	mock.lockList.Lock()
 	mock.calls.List = append(mock.calls.List, callInfo)
 	mock.lockList.Unlock()
-	return mock.ListFunc(ctx, page, limit, typ)
+	return mock.ListFunc(page, limit)
 }
 
 // ListCalls gets all the calls that were made to List.
@@ -521,16 +463,12 @@ func (mock *DatabaseServerRepo) List(ctx context.Context, page uint, limit uint,
 //
 //	len(mockedDatabaseServerRepo.ListCalls())
 func (mock *DatabaseServerRepo) ListCalls() []struct {
-	Ctx   context.Context
 	Page  uint
 	Limit uint
-	Typ   string
 } {
 	var calls []struct {
-		Ctx   context.Context
 		Page  uint
 		Limit uint
-		Typ   string
 	}
 	mock.lockList.RLock()
 	calls = mock.calls.List

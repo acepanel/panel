@@ -474,7 +474,7 @@ func (s *App) certConf(conf, certPath, keyPath string, enabled bool) string {
 // syncServers 将面板中全部 PostgreSQL 服务器合并注册到 pgAdmin,凭据写入 pgpass 实现免密
 // 仅追加 pgAdmin 中缺失的服务器,不影响用户在 pgAdmin 中手动添加的内容
 func (s *App) syncServers(ctx context.Context, email string) error {
-	servers, _, err := s.databaseServerRepo.List(ctx, 1, 10000, string(biz.DatabaseTypePostgresql))
+	servers, err := s.databaseServerRepo.All(string(biz.DatabaseTypePostgresql))
 	if err != nil {
 		return err
 	}

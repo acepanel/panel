@@ -3,7 +3,6 @@ package data
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/leonelquinteros/gotext"
 	"gorm.io/gorm"
@@ -120,7 +119,7 @@ func (r *databaseRedisRepo) getClient(ctx context.Context, serverID uint, dbInde
 		return nil, errors.New(r.t.Get("server is not Redis type"))
 	}
 
-	client, err := db.NewRedis(ctx, server.Username, server.Password, fmt.Sprintf("%s:%d", server.Host, server.Port))
+	client, err := db.NewRedis(ctx, server.Username, server.Password, server.Address())
 	if err != nil {
 		return nil, errors.New(r.t.Get("failed to connect to Redis: %v", err))
 	}
