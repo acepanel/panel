@@ -51,7 +51,7 @@
     "pinia": "4.1.0",
     "pinia-plugin-persistedstate": "4.7.1",
     "vue": "3.5.47",
-    "vue-echarts": "8.3.2",
+    "vue-echarts": "8.4.0",
     "vue-router": "5.7.1",
     "vue3-gettext": "4.0.1",
     "vuedraggable": "4.1.0"
@@ -81,7 +81,7 @@
     "typescript": "6.0.3",
     "unocss": "66.14.0",
     "unplugin-auto-import": "21.1.0",
-    "unplugin-icons": "24.0.0",
+    "unplugin-icons": "24.0.1",
     "unplugin-vue-components": "32.1.0",
     "vite": "8.4.2",
     "vite-plugin-compression2": "2.5.4",
