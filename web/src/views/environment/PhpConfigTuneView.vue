@@ -167,6 +167,14 @@ const composeSavePath = () => {
   return sessionSavePath.value
 }
 
+// 切换 handler 时清空原 save_path
+const handleSessionHandlerChange = (handler: string) => {
+  if (handler === sessionSaveHandler.value) return
+  sessionSaveHandler.value = handler
+  sessionPathRaw.value = false
+  sessionSavePath.value = ''
+}
+
 // 加载配置
 useRequest(php.configTune(props.slug)).onSuccess(({ data }) => {
   shortOpenTag.value = data.short_open_tag || null
@@ -566,9 +574,9 @@ const sizeUnitOptions = unitOptions(['K', 'M', 'G'])
           <n-form>
             <n-form-item :label="$gettext('Save Handler (session.save_handler)')">
               <n-select
-                v-model:value="sessionSaveHandler"
+                :value="sessionSaveHandler"
                 :options="sessionHandlerOptions"
-                @update:value="sessionPathRaw = false"
+                @update:value="handleSessionHandlerChange"
               />
             </n-form-item>
             <!-- redis 模式：显示主机、端口、密码 -->

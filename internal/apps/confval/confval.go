@@ -56,6 +56,8 @@ var (
 	SectionINI = Codec{Delim: "=", Assign: " = ", Comments: []string{"#", ";"}, Sections: true}
 	// PHPINI PHP 的 ini，注释优先使用 ";"
 	PHPINI = Codec{Delim: "=", Assign: " = ", Comments: []string{";", "#"}}
+	// PHPINIString PHP ini 的字符串项，值用双引号包裹
+	PHPINIString = Codec{Delim: "=", Assign: " = ", Quote: `"`, Comments: []string{";", "#"}}
 	// Supervisor 「键=值」，注释同时支持 ";" 与 "#"
 	Supervisor = Codec{Delim: "=", Assign: "=", Comments: []string{";", "#"}}
 )
@@ -236,13 +238,16 @@ func (c Codec) cutComment(body string) (string, string) {
 	return body, ""
 }
 
-// unquote 去除值两端的引号
+// unquote 去除值两端成对的引号
 func (c Codec) unquote(value string) string {
-	if c.Quote == "" {
+	if c.Quote == "" || len(value) < 2 {
 		return value
 	}
+	if quote := value[0]; (quote == '\'' || quote == '"') && value[len(value)-1] == quote {
+		return value[1 : len(value)-1]
+	}
 
-	return strings.Trim(value, `'"`)
+	return value
 }
 
 // format 拼出一条完整的配置行

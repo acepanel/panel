@@ -147,6 +147,18 @@ func TestPHPINICommentsWithSemicolon(t *testing.T) {
 	check.Equal(t, PHPINI.Set("memory_limit = 128M", "memory_limit", ""), "; memory_limit = 128M")
 }
 
+func TestPHPINIStringQuotesValue(t *testing.T) {
+	// 未加引号的值里 "=" 会让 PHP 报语法错误
+	conf := "session.save_path = tcp://127.0.0.1:6379?auth=a=b\n"
+	check.Equal(t, PHPINIString.Get(conf, "session.save_path"), "tcp://127.0.0.1:6379?auth=a=b")
+
+	got := PHPINIString.Set(conf, "session.save_path", "tcp://127.0.0.1:6379?auth=it's'")
+	check.Equal(t, got, "session.save_path = \"tcp://127.0.0.1:6379?auth=it's'\"\n")
+	// 只去掉成对包裹的引号，值末尾的引号是数据
+	check.Equal(t, PHPINIString.Get(got, "session.save_path"), "tcp://127.0.0.1:6379?auth=it's'")
+	check.Equal(t, PHPINIString.Get("session.save_path = '5;/tmp'\n", "session.save_path"), "5;/tmp")
+}
+
 func TestGetYAMLFlatAndNested(t *testing.T) {
 	check.Equal(t, GetYAML(map[string]any{"discovery.type": "single-node"}, "discovery.type"), "single-node")
 	check.Equal(t, GetYAML(map[string]any{"discovery": map[string]any{"type": "single-node"}}, "discovery.type"), "single-node")

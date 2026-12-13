@@ -47,6 +47,7 @@ type EnvironmentPHPService struct {
 type phpTuneField struct {
 	key   string
 	value *string
+	codec confval.Codec
 }
 
 func NewEnvironmentPHPService(
@@ -339,10 +340,10 @@ func (s *EnvironmentPHPService) GetConfigTune(w http.ResponseWriter, r *http.Req
 	var tune request.EnvironmentPHPConfigTune
 	iniFields, fpmFields := s.tuneFields(&tune)
 	for _, field := range iniFields {
-		*field.value = confval.PHPINI.Get(ini, field.key)
+		*field.value = field.codec.Get(ini, field.key)
 	}
 	for _, field := range fpmFields {
-		*field.value = confval.PHPINI.Get(fpm, field.key)
+		*field.value = field.codec.Get(fpm, field.key)
 	}
 
 	s.log.Info(s.t.Get("php config tune viewed"), slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(version)), slog.String("ini_path", iniPath), slog.String("fpm_path", fpmPath))
@@ -377,10 +378,10 @@ func (s *EnvironmentPHPService) UpdateConfigTune(w http.ResponseWriter, r *http.
 
 	iniFields, fpmFields := s.tuneFields(req)
 	for _, field := range iniFields {
-		ini = confval.PHPINI.Set(ini, field.key, *field.value)
+		ini = field.codec.Set(ini, field.key, *field.value)
 	}
 	for _, field := range fpmFields {
-		fpm = confval.PHPINI.Set(fpm, field.key, *field.value)
+		fpm = field.codec.Set(fpm, field.key, *field.value)
 	}
 
 	if err = io.Write(iniPath, ini, 0644); err != nil {
@@ -421,7 +422,7 @@ func (s *EnvironmentPHPService) CleanSession(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	savePath := confval.PHPINI.Get(ini, "session.save_path")
+	savePath := confval.PHPINIString.Get(ini, "session.save_path")
 	if savePath == "" {
 		savePath = "/tmp"
 	}
@@ -966,35 +967,35 @@ func (s *EnvironmentPHPService) pushModuleTask(
 // tuneFields 列出 php.ini 与 php-fpm.conf 的调优项，顺序即写入顺序
 func (s *EnvironmentPHPService) tuneFields(tune *request.EnvironmentPHPConfigTune) (ini, fpm []phpTuneField) {
 	ini = []phpTuneField{
-		{"short_open_tag", &tune.ShortOpenTag},
-		{"date.timezone", &tune.DateTimezone},
-		{"display_errors", &tune.DisplayErrors},
-		{"error_reporting", &tune.ErrorReporting},
-		{"disable_functions", &tune.DisableFunctions},
-		{"upload_max_filesize", &tune.UploadMaxFilesize},
-		{"post_max_size", &tune.PostMaxSize},
-		{"max_execution_time", &tune.MaxExecutionTime},
-		{"max_input_time", &tune.MaxInputTime},
-		{"memory_limit", &tune.MemoryLimit},
-		{"max_input_vars", &tune.MaxInputVars},
-		{"max_file_uploads", &tune.MaxFileUploads},
-		{"session.save_handler", &tune.SessionSaveHandler},
-		{"session.save_path", &tune.SessionSavePath},
-		{"session.gc_maxlifetime", &tune.SessionGcMaxlifetime},
-		{"session.cookie_lifetime", &tune.SessionCookieLifetime},
-		{"opcache.memory_consumption", &tune.OpcacheMemoryConsumption},
-		{"opcache.interned_strings_buffer", &tune.OpcacheInternedStringsBuffer},
-		{"opcache.max_accelerated_files", &tune.OpcacheMaxAcceleratedFiles},
-		{"opcache.revalidate_freq", &tune.OpcacheRevalidateFreq},
-		{"opcache.jit", &tune.OpcacheJit},
-		{"opcache.jit_buffer_size", &tune.OpcacheJitBufferSize},
+		{"short_open_tag", &tune.ShortOpenTag, confval.PHPINI},
+		{"date.timezone", &tune.DateTimezone, confval.PHPINI},
+		{"display_errors", &tune.DisplayErrors, confval.PHPINI},
+		{"error_reporting", &tune.ErrorReporting, confval.PHPINI},
+		{"disable_functions", &tune.DisableFunctions, confval.PHPINI},
+		{"upload_max_filesize", &tune.UploadMaxFilesize, confval.PHPINI},
+		{"post_max_size", &tune.PostMaxSize, confval.PHPINI},
+		{"max_execution_time", &tune.MaxExecutionTime, confval.PHPINI},
+		{"max_input_time", &tune.MaxInputTime, confval.PHPINI},
+		{"memory_limit", &tune.MemoryLimit, confval.PHPINI},
+		{"max_input_vars", &tune.MaxInputVars, confval.PHPINI},
+		{"max_file_uploads", &tune.MaxFileUploads, confval.PHPINI},
+		{"session.save_handler", &tune.SessionSaveHandler, confval.PHPINI},
+		{"session.save_path", &tune.SessionSavePath, confval.PHPINIString},
+		{"session.gc_maxlifetime", &tune.SessionGcMaxlifetime, confval.PHPINI},
+		{"session.cookie_lifetime", &tune.SessionCookieLifetime, confval.PHPINI},
+		{"opcache.memory_consumption", &tune.OpcacheMemoryConsumption, confval.PHPINI},
+		{"opcache.interned_strings_buffer", &tune.OpcacheInternedStringsBuffer, confval.PHPINI},
+		{"opcache.max_accelerated_files", &tune.OpcacheMaxAcceleratedFiles, confval.PHPINI},
+		{"opcache.revalidate_freq", &tune.OpcacheRevalidateFreq, confval.PHPINI},
+		{"opcache.jit", &tune.OpcacheJit, confval.PHPINI},
+		{"opcache.jit_buffer_size", &tune.OpcacheJitBufferSize, confval.PHPINI},
 	}
 	fpm = []phpTuneField{
-		{"pm", &tune.Pm},
-		{"pm.max_children", &tune.PmMaxChildren},
-		{"pm.start_servers", &tune.PmStartServers},
-		{"pm.min_spare_servers", &tune.PmMinSpareServers},
-		{"pm.max_spare_servers", &tune.PmMaxSpareServers},
+		{"pm", &tune.Pm, confval.PHPINI},
+		{"pm.max_children", &tune.PmMaxChildren, confval.PHPINI},
+		{"pm.start_servers", &tune.PmStartServers, confval.PHPINI},
+		{"pm.min_spare_servers", &tune.PmMinSpareServers, confval.PHPINI},
+		{"pm.max_spare_servers", &tune.PmMaxSpareServers, confval.PHPINI},
 	}
 
 	return ini, fpm
