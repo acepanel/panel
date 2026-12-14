@@ -46,7 +46,7 @@
     "mitt": "3.0.1",
     "monaco-editor": "0.58.0",
     "monaco-editor-nginx": "2.0.2",
-    "node-forge": "1.4.4",
+    "node-forge": "1.4.5",
     "p-limit": "7.3.3",
     "pinia": "4.1.0",
     "pinia-plugin-persistedstate": "4.7.1",
