@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
-"PO-Revision-Date: 2026-12-08 14:52\n"
+"PO-Revision-Date: 2026-12-15 14:32\n"
 
 #: src/components/common/AppCertCard.vue:17
 msgid "Follow Panel Certificate"
@@ -54,7 +54,7 @@ msgstr "自訂憑證"
 #: src/views/apps/supervisor/IndexView.vue:282
 #: src/views/database/ElasticsearchDocModal.vue:55
 #: src/views/database/RedisKeyModal.vue:71
-#: src/views/environment/PhpConfigTuneView.vue:212
+#: src/views/environment/PhpConfigTuneView.vue:220
 #: src/views/environment/PHPView.vue:218
 #: src/views/environment/PHPView.vue:223
 #: src/views/environment/PHPView.vue:269
@@ -135,13 +135,13 @@ msgstr "私鑰"
 #: src/views/apps/supervisor/IndexView.vue:454
 #: src/views/apps/supervisor/IndexView.vue:462
 #: src/views/container/ContainerCreate.vue:1103
-#: src/views/environment/PhpConfigTuneView.vue:331
-#: src/views/environment/PhpConfigTuneView.vue:365
-#: src/views/environment/PhpConfigTuneView.vue:403
-#: src/views/environment/PhpConfigTuneView.vue:438
-#: src/views/environment/PhpConfigTuneView.vue:488
-#: src/views/environment/PhpConfigTuneView.vue:549
-#: src/views/environment/PhpConfigTuneView.vue:624
+#: src/views/environment/PhpConfigTuneView.vue:339
+#: src/views/environment/PhpConfigTuneView.vue:373
+#: src/views/environment/PhpConfigTuneView.vue:411
+#: src/views/environment/PhpConfigTuneView.vue:446
+#: src/views/environment/PhpConfigTuneView.vue:496
+#: src/views/environment/PhpConfigTuneView.vue:557
+#: src/views/environment/PhpConfigTuneView.vue:632
 #: src/views/environment/PHPView.vue:334
 #: src/views/environment/PHPView.vue:354
 #: src/views/environment/PHPView.vue:498
@@ -170,7 +170,7 @@ msgid "Save"
 msgstr "儲存"
 
 #: src/components/common/AppFooter.vue:18
-#: src/views/home/IndexView.vue:524
+#: src/views/home/IndexView.vue:521
 msgid "AcePanel"
 msgstr "AcePanel"
 
@@ -245,13 +245,13 @@ msgstr "已產生，請檢查數值並儲存"
 
 #: src/components/common/ConfigTuneForm.vue:172
 #: src/components/common/TunePresetModal.vue:89
-#: src/views/environment/PhpConfigTuneView.vue:334
-#: src/views/environment/PhpConfigTuneView.vue:368
-#: src/views/environment/PhpConfigTuneView.vue:406
-#: src/views/environment/PhpConfigTuneView.vue:441
-#: src/views/environment/PhpConfigTuneView.vue:491
-#: src/views/environment/PhpConfigTuneView.vue:552
-#: src/views/environment/PhpConfigTuneView.vue:627
+#: src/views/environment/PhpConfigTuneView.vue:342
+#: src/views/environment/PhpConfigTuneView.vue:376
+#: src/views/environment/PhpConfigTuneView.vue:414
+#: src/views/environment/PhpConfigTuneView.vue:449
+#: src/views/environment/PhpConfigTuneView.vue:499
+#: src/views/environment/PhpConfigTuneView.vue:560
+#: src/views/environment/PhpConfigTuneView.vue:635
 msgid "Generate Recommended Configuration"
 msgstr "產生建議配置"
 
@@ -967,12 +967,12 @@ msgid "Are you sure you want to clear the log?"
 msgstr "您確定要清除日誌嗎？"
 
 #: src/components/common/ServiceStatus.vue:28
-#: src/views/home/IndexView.vue:832
-#: src/views/home/IndexView.vue:840
-#: src/views/home/IndexView.vue:847
-#: src/views/home/IndexView.vue:853
-#: src/views/home/IndexView.vue:864
-#: src/views/home/IndexView.vue:876
+#: src/views/home/IndexView.vue:829
+#: src/views/home/IndexView.vue:837
+#: src/views/home/IndexView.vue:844
+#: src/views/home/IndexView.vue:850
+#: src/views/home/IndexView.vue:861
+#: src/views/home/IndexView.vue:873
 msgid "Loading..."
 msgstr "載入中……"
 
@@ -1133,7 +1133,7 @@ msgstr "停止"
 #: src/views/apps/prometheus/PrometheusExportersView.vue:103
 #: src/views/apps/supervisor/IndexView.vue:180
 #: src/views/container/ContainerView.vue:256
-#: src/views/home/IndexView.vue:536
+#: src/views/home/IndexView.vue:533
 #: src/views/project/ListView.vue:155
 msgid "Restart"
 msgstr "重啟"
@@ -2072,7 +2072,7 @@ msgstr "工具箱"
 #: src/views/app/TemplateDeployModal.vue:648
 #: src/views/environment/PHPView.vue:473
 #: src/views/firewall/SubscriptionView.vue:106
-#: src/views/home/IndexView.vue:540
+#: src/views/home/IndexView.vue:537
 #: src/views/setting/TokenModal.vue:226
 msgid "Update"
 msgstr "更新"
@@ -2711,7 +2711,7 @@ msgstr "啟動伺服器數量（StartServers）"
 #: src/views/apps/frp/FrpProxyModal.vue:439
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:64
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:270
-#: src/views/environment/PhpConfigTuneView.vue:472
+#: src/views/environment/PhpConfigTuneView.vue:480
 msgid "e.g. 3"
 msgstr "例如 3"
 
@@ -2771,7 +2771,7 @@ msgstr "逾時（Timeout）"
 
 #: src/views/apps/apache/ApacheConfigTuneView.vue:73
 #: src/views/apps/nginx/NginxConfigTuneView.vue:50
-#: src/views/environment/PhpConfigTuneView.vue:425
+#: src/views/environment/PhpConfigTuneView.vue:433
 msgid "e.g. 60"
 msgstr "例如 60"
 
@@ -2788,7 +2788,7 @@ msgid "Keep Alive Timeout (KeepAliveTimeout)"
 msgstr "KeepAlive 逾時（KeepAliveTimeout）"
 
 #: src/views/apps/apache/ApacheConfigTuneView.vue:93
-#: src/views/environment/PhpConfigTuneView.vue:466
+#: src/views/environment/PhpConfigTuneView.vue:474
 msgid "e.g. 5"
 msgstr "例如 5"
 
@@ -2845,7 +2845,7 @@ msgstr "參數調優"
 #: src/views/apps/redis/RedisIndex.vue:40
 #: src/views/apps/rocketmq/IndexView.vue:36
 #: src/views/environment/PHPView.vue:359
-#: src/views/home/IndexView.vue:560
+#: src/views/home/IndexView.vue:557
 msgid "Load Status"
 msgstr "負載狀態"
 
@@ -2893,7 +2893,7 @@ msgstr "錯誤日誌"
 #: src/views/container/ContainerCreate.vue:512
 #: src/views/container/ContainerInfoModal.vue:130
 #: src/views/home/IndexView.vue:173
-#: src/views/home/IndexView.vue:891
+#: src/views/home/IndexView.vue:888
 #: src/views/monitor/SystemView.vue:702
 #: src/views/toolbox/IndexView.vue:28
 msgid "Network"
@@ -3538,7 +3538,7 @@ msgstr "封禁列表"
 #: src/views/apps/prometheus/PrometheusConfigTuneView.vue:16
 #: src/views/apps/pureftpd/PureftpdConfigTuneView.vue:18
 #: src/views/apps/redis/RedisConfigTuneView.vue:23
-#: src/views/environment/PhpConfigTuneView.vue:305
+#: src/views/environment/PhpConfigTuneView.vue:313
 #: src/views/project/IndexView.vue:22
 #: src/views/project/ListView.vue:33
 msgid "General"
@@ -3917,7 +3917,7 @@ msgstr "間隔秒數（healthCheck.intervalSeconds）"
 
 #: src/views/apps/frp/FrpProxyModal.vue:447
 #: src/views/apps/nginx/NginxConfigTuneView.vue:62
-#: src/views/environment/PhpConfigTuneView.vue:478
+#: src/views/environment/PhpConfigTuneView.vue:486
 msgid "e.g. 10"
 msgstr "例如 10"
 
@@ -4002,7 +4002,7 @@ msgstr "新增註解"
 #: src/views/apps/frp/FrpProxyView.vue:44
 #: src/views/apps/frp/FrpVisitorView.vue:44
 #: src/views/apps/frp/options.ts:14
-#: src/views/environment/PhpConfigTuneView.vue:246
+#: src/views/environment/PhpConfigTuneView.vue:254
 #: src/views/monitor/AlertView.vue:98
 #: src/views/monitor/SettingView.vue:110
 #: src/views/project/EditModal.vue:81
@@ -4712,8 +4712,8 @@ msgstr "最大連接數（max_connections）"
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:48
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:184
 #: src/views/apps/pureftpd/PureftpdConfigTuneView.vue:25
-#: src/views/environment/PhpConfigTuneView.vue:384
-#: src/views/environment/PhpConfigTuneView.vue:387
+#: src/views/environment/PhpConfigTuneView.vue:392
+#: src/views/environment/PhpConfigTuneView.vue:395
 msgid "e.g. 50"
 msgstr "例如 50"
 
@@ -4758,7 +4758,7 @@ msgid "e.g. 65535"
 msgstr "例如 65535"
 
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:91
-#: src/views/environment/PhpConfigTuneView.vue:446
+#: src/views/environment/PhpConfigTuneView.vue:454
 msgid "Performance Tuning"
 msgstr "性能調優"
 
@@ -4780,8 +4780,8 @@ msgstr "排序緩衝區大小（sort_buffer_size）"
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:86
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:276
 #: src/views/apps/redis/RedisConfigTuneView.vue:83
-#: src/views/environment/PhpConfigTuneView.vue:393
-#: src/views/environment/PhpConfigTuneView.vue:505
+#: src/views/environment/PhpConfigTuneView.vue:401
+#: src/views/environment/PhpConfigTuneView.vue:513
 msgid "e.g. 256"
 msgstr "例如 256"
 
@@ -4798,7 +4798,7 @@ msgid "Join Buffer Size (join_buffer_size)"
 msgstr "連接緩衝區大小（join_buffer_size）"
 
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:121
-#: src/views/environment/PhpConfigTuneView.vue:539
+#: src/views/environment/PhpConfigTuneView.vue:547
 msgid "e.g. 128"
 msgstr "例如 128"
 
@@ -4879,7 +4879,7 @@ msgid "Long Query Time (long_query_time)"
 msgstr "長查詢時間（long_query_time）"
 
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:229
-#: src/views/environment/PhpConfigTuneView.vue:527
+#: src/views/environment/PhpConfigTuneView.vue:535
 msgid "e.g. 3 (seconds)"
 msgstr "例如 3（秒）"
 
@@ -5271,7 +5271,7 @@ msgid "Client Header Buffer Size (client_header_buffer_size)"
 msgstr "客戶端請求頭緩衝區大小（client_header_buffer_size）"
 
 #: src/views/apps/nginx/NginxConfigTuneView.vue:68
-#: src/views/environment/PhpConfigTuneView.vue:514
+#: src/views/environment/PhpConfigTuneView.vue:522
 msgid "e.g. 32"
 msgstr "例如 32"
 
@@ -5760,7 +5760,7 @@ msgstr "例如 10，0 表示禁用超時"
 #: src/views/container/ContainerCreate.vue:800
 #: src/views/environment/PHPView.vue:116
 #: src/views/environment/PHPView.vue:428
-#: src/views/home/IndexView.vue:655
+#: src/views/home/IndexView.vue:652
 #: src/views/home/TopProcesses.vue:23
 #: src/views/monitor/SystemView.vue:460
 #: src/views/monitor/SystemView.vue:467
@@ -6010,7 +6010,7 @@ msgid "Log Timezone (log_timezone)"
 msgstr "日誌時區（log_timezone）"
 
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:342
-#: src/views/environment/PhpConfigTuneView.vue:315
+#: src/views/environment/PhpConfigTuneView.vue:323
 msgid "e.g. Asia/Shanghai"
 msgstr "例如 Asia/Shanghai"
 
@@ -6129,7 +6129,7 @@ msgstr "槽名稱"
 
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.vue:228
 #: src/views/apps/stalwart/DomainView.vue:160
-#: src/views/home/IndexView.vue:684
+#: src/views/home/IndexView.vue:681
 msgid "Active"
 msgstr "活躍"
 
@@ -8872,7 +8872,7 @@ msgid "Option Value"
 msgstr "選項值"
 
 #: src/views/container/VolumeView.vue:51
-#: src/views/home/IndexView.vue:744
+#: src/views/home/IndexView.vue:741
 #: src/views/toolbox/DiskView.vue:234
 #: src/views/toolbox/DiskView.vue:395
 msgid "Mount Point"
@@ -9232,226 +9232,226 @@ msgstr "框架應用程式（每個處理程序約 80MB）"
 msgid "Heavy application (~128MB per process)"
 msgstr "大型應用程式（每個處理程序約 128MB）"
 
-#: src/views/environment/PhpConfigTuneView.vue:222
+#: src/views/environment/PhpConfigTuneView.vue:230
 #: src/views/log/CleanPopover.vue:23
 msgid "Cleaned successfully"
 msgstr "清理成功"
 
-#: src/views/environment/PhpConfigTuneView.vue:308
+#: src/views/environment/PhpConfigTuneView.vue:316
 msgid "Common PHP general settings."
 msgstr "PHP 通用設定。"
 
-#: src/views/environment/PhpConfigTuneView.vue:311
+#: src/views/environment/PhpConfigTuneView.vue:319
 msgid "Short Tag (short_open_tag)"
 msgstr "短標籤（short_open_tag）"
 
-#: src/views/environment/PhpConfigTuneView.vue:314
+#: src/views/environment/PhpConfigTuneView.vue:322
 msgid "Timezone (date.timezone)"
 msgstr "時區（date.timezone）"
 
-#: src/views/environment/PhpConfigTuneView.vue:317
+#: src/views/environment/PhpConfigTuneView.vue:325
 msgid "Display Errors (display_errors)"
 msgstr "顯示錯誤（display_errors）"
 
-#: src/views/environment/PhpConfigTuneView.vue:320
+#: src/views/environment/PhpConfigTuneView.vue:328
 msgid "Error Reporting (error_reporting)"
 msgstr "錯誤報告（error_reporting）"
 
-#: src/views/environment/PhpConfigTuneView.vue:321
+#: src/views/environment/PhpConfigTuneView.vue:329
 msgid "e.g. E_ALL"
 msgstr "例如 E_ALL"
 
-#: src/views/environment/PhpConfigTuneView.vue:339
-#: src/views/environment/PhpConfigTuneView.vue:349
+#: src/views/environment/PhpConfigTuneView.vue:347
+#: src/views/environment/PhpConfigTuneView.vue:357
 msgid "Disabled Functions"
 msgstr "停用函式"
 
-#: src/views/environment/PhpConfigTuneView.vue:343
+#: src/views/environment/PhpConfigTuneView.vue:351
 msgid "Enter the PHP functions to disable, separated by commas. Common dangerous functions include: exec, shell_exec, system, passthru, proc_open, popen, etc."
 msgstr "輸入要停用的 PHP 函式，用逗號分隔。常見的危險函式包括：exec、shell_exec、system、passthru、proc_open、popen 等。"
 
-#: src/views/environment/PhpConfigTuneView.vue:354
+#: src/views/environment/PhpConfigTuneView.vue:362
 msgid "e.g. exec,shell_exec,system,passthru"
 msgstr "例如 exec,shell_exec,system,passthru"
 
-#: src/views/environment/PhpConfigTuneView.vue:373
+#: src/views/environment/PhpConfigTuneView.vue:381
 msgid "Upload Limits"
 msgstr "上傳限制"
 
-#: src/views/environment/PhpConfigTuneView.vue:377
+#: src/views/environment/PhpConfigTuneView.vue:385
 msgid "Adjust PHP file upload limits. post_max_size should be greater than upload_max_filesize."
 msgstr "調整 PHP 檔案上傳限制。post_max_size 應大於 upload_max_filesize。"
 
-#: src/views/environment/PhpConfigTuneView.vue:383
+#: src/views/environment/PhpConfigTuneView.vue:391
 msgid "Max Upload Size (upload_max_filesize)"
 msgstr "最大上傳大小（upload_max_filesize）"
 
-#: src/views/environment/PhpConfigTuneView.vue:386
+#: src/views/environment/PhpConfigTuneView.vue:394
 msgid "Max POST Size (post_max_size)"
 msgstr "最大 POST 大小（post_max_size）"
 
-#: src/views/environment/PhpConfigTuneView.vue:389
+#: src/views/environment/PhpConfigTuneView.vue:397
 msgid "Max File Uploads (max_file_uploads)"
 msgstr "最大檔案上傳數（max_file_uploads）"
 
-#: src/views/environment/PhpConfigTuneView.vue:390
+#: src/views/environment/PhpConfigTuneView.vue:398
 msgid "e.g. 20"
 msgstr "例如 20"
 
-#: src/views/environment/PhpConfigTuneView.vue:392
+#: src/views/environment/PhpConfigTuneView.vue:400
 msgid "Memory Limit (memory_limit)"
 msgstr "記憶體限制（memory_limit）"
 
-#: src/views/environment/PhpConfigTuneView.vue:411
+#: src/views/environment/PhpConfigTuneView.vue:419
 msgid "Timeout Limits"
 msgstr "超時限制"
 
-#: src/views/environment/PhpConfigTuneView.vue:415
+#: src/views/environment/PhpConfigTuneView.vue:423
 msgid "Adjust PHP script timeout limits. Values are in seconds, -1 means no limit."
 msgstr "調整 PHP 腳本超時限制。值以秒為單位，-1 表示無限制。"
 
-#: src/views/environment/PhpConfigTuneView.vue:421
+#: src/views/environment/PhpConfigTuneView.vue:429
 msgid "Max Execution Time (max_execution_time)"
 msgstr "最大執行時間（max_execution_time）"
 
-#: src/views/environment/PhpConfigTuneView.vue:422
-#: src/views/environment/PhpConfigTuneView.vue:460
+#: src/views/environment/PhpConfigTuneView.vue:430
+#: src/views/environment/PhpConfigTuneView.vue:468
 msgid "e.g. 30"
 msgstr "例如 30"
 
-#: src/views/environment/PhpConfigTuneView.vue:424
+#: src/views/environment/PhpConfigTuneView.vue:432
 msgid "Max Input Time (max_input_time)"
 msgstr "最大輸入時間（max_input_time）"
 
-#: src/views/environment/PhpConfigTuneView.vue:427
+#: src/views/environment/PhpConfigTuneView.vue:435
 msgid "Max Input Vars (max_input_vars)"
 msgstr "最大輸入變數數（max_input_vars）"
 
-#: src/views/environment/PhpConfigTuneView.vue:428
+#: src/views/environment/PhpConfigTuneView.vue:436
 msgid "e.g. 1000"
 msgstr "例如 1000"
 
-#: src/views/environment/PhpConfigTuneView.vue:450
+#: src/views/environment/PhpConfigTuneView.vue:458
 msgid "Adjust PHP-FPM process manager settings. These settings are in php-fpm.conf."
 msgstr "調整 PHP-FPM 處理程序管理設定。這些設定位於 php-fpm.conf 中。"
 
-#: src/views/environment/PhpConfigTuneView.vue:456
+#: src/views/environment/PhpConfigTuneView.vue:464
 msgid "Process Manager (pm)"
 msgstr "處理程序管理方式（pm）"
 
-#: src/views/environment/PhpConfigTuneView.vue:459
+#: src/views/environment/PhpConfigTuneView.vue:467
 msgid "Max Children (pm.max_children)"
 msgstr "最大子處理程序數（pm.max_children）"
 
-#: src/views/environment/PhpConfigTuneView.vue:464
+#: src/views/environment/PhpConfigTuneView.vue:472
 msgid "Start Servers (pm.start_servers)"
 msgstr "啟動處理程序數（pm.start_servers）"
 
-#: src/views/environment/PhpConfigTuneView.vue:470
+#: src/views/environment/PhpConfigTuneView.vue:478
 msgid "Min Spare Servers (pm.min_spare_servers)"
 msgstr "最小閒置處理程序數（pm.min_spare_servers）"
 
-#: src/views/environment/PhpConfigTuneView.vue:476
+#: src/views/environment/PhpConfigTuneView.vue:484
 msgid "Max Spare Servers (pm.max_spare_servers)"
 msgstr "最大閒置處理程序數（pm.max_spare_servers）"
 
-#: src/views/environment/PhpConfigTuneView.vue:499
+#: src/views/environment/PhpConfigTuneView.vue:507
 msgid "Adjust OPcache and JIT settings. The tracing JIT mode is recommended."
 msgstr "調整 OPcache 與 JIT 設定。建議使用 tracing JIT 模式。"
 
-#: src/views/environment/PhpConfigTuneView.vue:502
+#: src/views/environment/PhpConfigTuneView.vue:510
 msgid "Memory Size (opcache.memory_consumption)"
 msgstr "記憶體大小（opcache.memory_consumption）"
 
-#: src/views/environment/PhpConfigTuneView.vue:510
+#: src/views/environment/PhpConfigTuneView.vue:518
 msgid "Interned Strings Buffer (opcache.interned_strings_buffer)"
 msgstr "駐留字串緩衝區（opcache.interned_strings_buffer）"
 
-#: src/views/environment/PhpConfigTuneView.vue:518
+#: src/views/environment/PhpConfigTuneView.vue:526
 msgid "Max Cached Files (opcache.max_accelerated_files)"
 msgstr "最大快取檔案數（opcache.max_accelerated_files）"
 
-#: src/views/environment/PhpConfigTuneView.vue:521
+#: src/views/environment/PhpConfigTuneView.vue:529
 msgid "e.g. 100000"
 msgstr "例如 100000"
 
-#: src/views/environment/PhpConfigTuneView.vue:524
+#: src/views/environment/PhpConfigTuneView.vue:532
 msgid "Revalidate Frequency (opcache.revalidate_freq)"
 msgstr "重新驗證頻率（opcache.revalidate_freq）"
 
-#: src/views/environment/PhpConfigTuneView.vue:530
+#: src/views/environment/PhpConfigTuneView.vue:538
 msgid "JIT Mode (opcache.jit)"
 msgstr "JIT 模式（opcache.jit）"
 
-#: src/views/environment/PhpConfigTuneView.vue:538
+#: src/views/environment/PhpConfigTuneView.vue:546
 msgid "JIT Buffer Size (opcache.jit_buffer_size)"
 msgstr "JIT 緩衝區大小（opcache.jit_buffer_size）"
 
-#: src/views/environment/PhpConfigTuneView.vue:561
+#: src/views/environment/PhpConfigTuneView.vue:569
 msgid "Adjust PHP session settings. When using redis or memcached, make sure the corresponding extension is installed and the service is running."
 msgstr "調整 PHP 工作階段設定。使用 redis 或 memcached 時，請確保已安裝相應擴充功能且服務正在執行。"
 
-#: src/views/environment/PhpConfigTuneView.vue:567
+#: src/views/environment/PhpConfigTuneView.vue:575
 msgid "Save Handler (session.save_handler)"
 msgstr "儲存處理器（session.save_handler）"
 
-#: src/views/environment/PhpConfigTuneView.vue:576
+#: src/views/environment/PhpConfigTuneView.vue:584
 msgid "Redis Host"
 msgstr "Redis 主機"
 
-#: src/views/environment/PhpConfigTuneView.vue:579
+#: src/views/environment/PhpConfigTuneView.vue:587
 msgid "Redis Port"
 msgstr "Redis 連接埠"
 
-#: src/views/environment/PhpConfigTuneView.vue:582
+#: src/views/environment/PhpConfigTuneView.vue:590
 msgid "Redis Password"
 msgstr "Redis 密碼"
 
-#: src/views/environment/PhpConfigTuneView.vue:587
+#: src/views/environment/PhpConfigTuneView.vue:595
 msgid "Leave empty if no password"
 msgstr "無密碼則留空"
 
-#: src/views/environment/PhpConfigTuneView.vue:593
+#: src/views/environment/PhpConfigTuneView.vue:601
 msgid "Memcached Host"
 msgstr "Memcached 主機"
 
-#: src/views/environment/PhpConfigTuneView.vue:596
+#: src/views/environment/PhpConfigTuneView.vue:604
 msgid "Memcached Port"
 msgstr "Memcached 連接埠"
 
-#: src/views/environment/PhpConfigTuneView.vue:601
+#: src/views/environment/PhpConfigTuneView.vue:609
 msgid "Save Path (session.save_path)"
 msgstr "儲存路徑（session.save_path）"
 
-#: src/views/environment/PhpConfigTuneView.vue:602
+#: src/views/environment/PhpConfigTuneView.vue:610
 msgid "e.g. /tmp"
 msgstr "例如 /tmp"
 
-#: src/views/environment/PhpConfigTuneView.vue:604
+#: src/views/environment/PhpConfigTuneView.vue:612
 msgid "GC Max Lifetime (session.gc_maxlifetime)"
 msgstr "GC 最大生命週期（session.gc_maxlifetime）"
 
-#: src/views/environment/PhpConfigTuneView.vue:607
+#: src/views/environment/PhpConfigTuneView.vue:615
 msgid "e.g. 1440 (seconds)"
 msgstr "例如 1440（秒）"
 
-#: src/views/environment/PhpConfigTuneView.vue:610
+#: src/views/environment/PhpConfigTuneView.vue:618
 msgid "Cookie Lifetime (session.cookie_lifetime)"
 msgstr "Cookie 生命週期（session.cookie_lifetime）"
 
-#: src/views/environment/PhpConfigTuneView.vue:613
+#: src/views/environment/PhpConfigTuneView.vue:621
 msgid "e.g. 0 (until browser closes)"
 msgstr "例如 0（直到瀏覽器關閉）"
 
-#: src/views/environment/PhpConfigTuneView.vue:632
+#: src/views/environment/PhpConfigTuneView.vue:640
 msgid "Are you sure you want to clean all session files?"
 msgstr "您確定要清理所有工作階段檔案嗎？"
 
-#: src/views/environment/PhpConfigTuneView.vue:637
+#: src/views/environment/PhpConfigTuneView.vue:645
 msgid "Clean Session Files"
 msgstr "清理工作階段檔案"
 
-#: src/views/environment/PhpConfigTuneView.vue:649
+#: src/views/environment/PhpConfigTuneView.vue:657
 msgid "Application Profile"
 msgstr "應用程式設定"
 
@@ -9578,7 +9578,7 @@ msgid "Used"
 msgstr "已用"
 
 #: src/views/environment/PHPView.vue:433
-#: src/views/home/IndexView.vue:681
+#: src/views/home/IndexView.vue:678
 #: src/views/toolbox/disk/LvmView.vue:70
 #: src/views/toolbox/disk/LvmView.vue:86
 msgid "Free"
@@ -10024,7 +10024,7 @@ msgstr "擁有者"
 #: src/views/file/PermissionModal.vue:137
 #: src/views/home/IndexView.vue:197
 #: src/views/home/IndexView.vue:213
-#: src/views/home/IndexView.vue:936
+#: src/views/home/IndexView.vue:933
 #: src/views/monitor/SystemView.vue:567
 msgid "Read"
 msgstr "讀取"
@@ -10034,7 +10034,7 @@ msgstr "讀取"
 #: src/views/file/PermissionModal.vue:138
 #: src/views/home/IndexView.vue:197
 #: src/views/home/IndexView.vue:237
-#: src/views/home/IndexView.vue:937
+#: src/views/home/IndexView.vue:934
 #: src/views/monitor/SystemView.vue:576
 msgid "Write"
 msgstr "寫入"
@@ -10942,8 +10942,8 @@ msgid "Running smoothly"
 msgstr "執行流暢"
 
 #: src/views/home/IndexView.vue:173
-#: src/views/home/IndexView.vue:892
-#: src/views/home/IndexView.vue:912
+#: src/views/home/IndexView.vue:889
+#: src/views/home/IndexView.vue:909
 #: src/views/toolbox/BenchmarkView.vue:34
 #: src/views/toolbox/BenchmarkView.vue:97
 #: src/views/toolbox/BenchmarkView.vue:311
@@ -10990,213 +10990,213 @@ msgstr "最小值"
 msgid "Average"
 msgstr "平均值"
 
-#: src/views/home/IndexView.vue:352
+#: src/views/home/IndexView.vue:349
 msgid "Panel restarting..."
 msgstr "面板重啟中……"
 
-#: src/views/home/IndexView.vue:354
+#: src/views/home/IndexView.vue:351
 msgid "Panel restarted successfully"
 msgstr "面板重啟成功"
 
-#: src/views/home/IndexView.vue:363
-#: src/views/home/IndexView.vue:380
+#: src/views/home/IndexView.vue:360
+#: src/views/home/IndexView.vue:377
 msgid "Restart Server"
 msgstr "重啟伺服器"
 
-#: src/views/home/IndexView.vue:364
+#: src/views/home/IndexView.vue:361
 msgid "Are you sure you want to restart the server? This will disconnect all connections."
 msgstr "您確定要重新啟動伺服器嗎？這將斷開所有連接。"
 
-#: src/views/home/IndexView.vue:370
+#: src/views/home/IndexView.vue:367
 msgid "Server restarting..."
 msgstr "伺服器重新啟動中……"
 
-#: src/views/home/IndexView.vue:376
+#: src/views/home/IndexView.vue:373
 msgid "Restart Panel"
 msgstr "重新啟動面板"
 
-#: src/views/home/IndexView.vue:478
+#: src/views/home/IndexView.vue:475
 msgid "You are accessing the panel over unencrypted HTTP. Passwords, sessions and everything you do here can be intercepted or tampered with on the network. HTTP access will be removed in an upcoming release, please enable HTTPS in the panel settings as soon as possible."
 msgstr "您正在透過未加密的 HTTP 存取面板。密碼、工作階段以及您在此進行的所有操作都可能在網路上被攔截或竄改。HTTP 存取將在後續版本中移除，請盡快在面板設定中啟用 HTTPS。"
 
-#: src/views/home/IndexView.vue:487
+#: src/views/home/IndexView.vue:484
 msgid "Your operating system %{ os_name } has reached its end-of-life. Please consider upgrading to a supported version to ensure optimal performance and security."
 msgstr "您的作業系統 %{ os_name } 已終止支援。請考慮升級到受支援的版本，以確保最佳的效能與安全性。"
 
-#: src/views/home/IndexView.vue:498
+#: src/views/home/IndexView.vue:495
 msgid "Your operating system %{ os_name } is not officially supported. Some features may not work as expected. Please consider using a supported operating system for the best experience."
 msgstr "您的作業系統 %{ os_name } 不受官方支援。某些功能可能無法如預期運作。請考慮使用受支援的作業系統以獲得最佳體驗。"
 
-#: src/views/home/IndexView.vue:528
+#: src/views/home/IndexView.vue:525
 msgid "Sponsor Support"
 msgstr "贊助支持"
 
-#: src/views/home/IndexView.vue:547
+#: src/views/home/IndexView.vue:544
 msgid "Resource Overview"
 msgstr "資源概覽"
 
-#: src/views/home/IndexView.vue:577
+#: src/views/home/IndexView.vue:574
 msgid "Last 1 minute"
 msgstr "最近 1 分鐘"
 
-#: src/views/home/IndexView.vue:581
+#: src/views/home/IndexView.vue:578
 msgid "Last 5 minutes"
 msgstr "最近 5 分鐘"
 
-#: src/views/home/IndexView.vue:585
+#: src/views/home/IndexView.vue:582
 msgid "Last 15 minutes"
 msgstr "最近 15 分鐘"
 
-#: src/views/home/IndexView.vue:610
+#: src/views/home/IndexView.vue:607
 msgid "cores"
 msgstr "核心"
 
-#: src/views/home/IndexView.vue:620
+#: src/views/home/IndexView.vue:617
 #: src/views/toolbox/disk/RaidView.vue:116
 #: src/views/toolbox/disk/RaidView.vue:147
 #: src/views/toolbox/disk/SmartView.vue:113
 msgid "Model"
 msgstr "型號"
 
-#: src/views/home/IndexView.vue:623
+#: src/views/home/IndexView.vue:620
 msgid "CPU Count"
 msgstr "CPU 數量"
 
-#: src/views/home/IndexView.vue:626
+#: src/views/home/IndexView.vue:623
 #: src/views/toolbox/BenchmarkView.vue:188
 msgid "Cores"
 msgstr "核心"
 
-#: src/views/home/IndexView.vue:629
+#: src/views/home/IndexView.vue:626
 msgid "Cache"
 msgstr "快取"
 
-#: src/views/home/IndexView.vue:672
+#: src/views/home/IndexView.vue:669
 msgid "Physical Memory Size"
 msgstr "物理記憶體大小"
 
-#: src/views/home/IndexView.vue:675
+#: src/views/home/IndexView.vue:672
 msgid "Physical Memory Used"
 msgstr "已用物理記憶體"
 
-#: src/views/home/IndexView.vue:678
+#: src/views/home/IndexView.vue:675
 msgid "Physical Memory Available"
 msgstr "可用實體記憶體"
 
-#: src/views/home/IndexView.vue:687
+#: src/views/home/IndexView.vue:684
 msgid "Inactive"
 msgstr "非活躍"
 
-#: src/views/home/IndexView.vue:690
+#: src/views/home/IndexView.vue:687
 msgid "Shared"
 msgstr "共享"
 
-#: src/views/home/IndexView.vue:697
+#: src/views/home/IndexView.vue:694
 msgid "Committed"
 msgstr "已提交"
 
-#: src/views/home/IndexView.vue:700
+#: src/views/home/IndexView.vue:697
 msgid "Commit Limit"
 msgstr "提交限制"
 
-#: src/views/home/IndexView.vue:703
+#: src/views/home/IndexView.vue:700
 msgid "SWAP Size"
 msgstr "SWAP 大小"
 
-#: src/views/home/IndexView.vue:706
+#: src/views/home/IndexView.vue:703
 msgid "SWAP Used"
 msgstr "已用 SWAP"
 
-#: src/views/home/IndexView.vue:747
+#: src/views/home/IndexView.vue:744
 msgid "File System"
 msgstr "檔案系統"
 
-#: src/views/home/IndexView.vue:750
+#: src/views/home/IndexView.vue:747
 msgid "Inodes Usage"
 msgstr "Inodes 使用率"
 
-#: src/views/home/IndexView.vue:753
+#: src/views/home/IndexView.vue:750
 msgid "Inodes Total"
 msgstr "Inodes 總數"
 
-#: src/views/home/IndexView.vue:756
+#: src/views/home/IndexView.vue:753
 msgid "Inodes Used"
 msgstr "已用 Inodes"
 
-#: src/views/home/IndexView.vue:759
+#: src/views/home/IndexView.vue:756
 msgid "Inodes Available"
 msgstr "可用 Inodes"
 
-#: src/views/home/IndexView.vue:777
+#: src/views/home/IndexView.vue:774
 msgid "Quick Apps"
 msgstr "快速應用"
 
-#: src/views/home/IndexView.vue:823
+#: src/views/home/IndexView.vue:820
 msgid "You have not set any apps to display here!"
 msgstr "您尚未設定任何要在此處顯示的應用！"
 
-#: src/views/home/IndexView.vue:827
+#: src/views/home/IndexView.vue:824
 msgid "Environment Information"
 msgstr "環境資訊"
 
-#: src/views/home/IndexView.vue:830
+#: src/views/home/IndexView.vue:827
 #: src/views/toolbox/SystemView.vue:140
 msgid "System Hostname"
 msgstr "系統主機名"
 
-#: src/views/home/IndexView.vue:836
+#: src/views/home/IndexView.vue:833
 msgid "System Version"
 msgstr "系統版本"
 
-#: src/views/home/IndexView.vue:845
+#: src/views/home/IndexView.vue:842
 msgid "System Kernel Version"
 msgstr "系統核心版本"
 
-#: src/views/home/IndexView.vue:851
+#: src/views/home/IndexView.vue:848
 msgid "System Uptime"
 msgstr "系統運作時間"
 
-#: src/views/home/IndexView.vue:857
+#: src/views/home/IndexView.vue:854
 msgid "Panel Internal Version"
 msgstr "面板內部版本"
 
-#: src/views/home/IndexView.vue:869
+#: src/views/home/IndexView.vue:866
 msgid "Panel Compile Information"
 msgstr "面板編譯資訊"
 
-#: src/views/home/IndexView.vue:886
+#: src/views/home/IndexView.vue:883
 msgid "Real-time Monitoring"
 msgstr "即時監控"
 
-#: src/views/home/IndexView.vue:895
+#: src/views/home/IndexView.vue:892
 msgid "Unit"
 msgstr "單位"
 
-#: src/views/home/IndexView.vue:903
+#: src/views/home/IndexView.vue:900
 msgid "Network Card"
 msgstr "網卡"
 
-#: src/views/home/IndexView.vue:923
+#: src/views/home/IndexView.vue:920
 msgid "Total Sent"
 msgstr "總發送量"
 
-#: src/views/home/IndexView.vue:925
+#: src/views/home/IndexView.vue:922
 msgid "Total Received"
 msgstr "總接收量"
 
-#: src/views/home/IndexView.vue:928
+#: src/views/home/IndexView.vue:925
 msgid "Real-time Sent"
 msgstr "實時發送"
 
-#: src/views/home/IndexView.vue:932
+#: src/views/home/IndexView.vue:929
 msgid "Real-time Received"
 msgstr "實時接收"
 
-#: src/views/home/IndexView.vue:939
+#: src/views/home/IndexView.vue:936
 msgid "Real-time Read/Write"
 msgstr "實時讀/寫"
 
-#: src/views/home/IndexView.vue:942
+#: src/views/home/IndexView.vue:939
 msgid "Read/Write Latency"
 msgstr "讀/寫延遲"
 

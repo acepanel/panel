@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
-"PO-Revision-Date: 2026-12-08 14:38\n"
+"PO-Revision-Date: 2026-12-15 14:32\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -96,7 +96,7 @@ msgstr "两步验证 URL： %s"
 msgid "5 minutes load"
 msgstr "5 分钟负载"
 
-#: internal/service/environment_php.go:721
+#: internal/service/environment_php.go:722
 msgid "APCu is a user-level cache for PHP, providing fast in-memory key-value storage"
 msgstr "APCu 是 PHP 的用户级缓存，提供快速的内存键值存储"
 
@@ -104,7 +104,7 @@ msgstr "APCu 是 PHP 的用户级缓存，提供快速的内存键值存储"
 msgid "AUTHOR"
 msgstr "作者"
 
-#: internal/service/environment_php.go:207
+#: internal/service/environment_php.go:208
 msgid "Accepted Connections"
 msgstr "已接受连接"
 
@@ -148,7 +148,7 @@ msgstr "活动连接"
 msgid "Active Primary Shards"
 msgstr "活跃主分片"
 
-#: internal/service/environment_php.go:212
+#: internal/service/environment_php.go:213
 msgid "Active Processes"
 msgstr "活动进程"
 
@@ -212,7 +212,7 @@ msgstr "已经初始化过了"
 msgid "Anonymous Only"
 msgstr "仅匿名"
 
-#: internal/data/app.go:199
+#: internal/data/app.go:203
 msgid "App %s %s"
 msgstr "应用 %s %s"
 
@@ -240,7 +240,7 @@ msgstr "应用卸载失败：%v"
 msgid "App update failed: %v"
 msgstr "应用更新失败：%v"
 
-#: internal/service/environment_php.go:204
+#: internal/service/environment_php.go:205
 msgid "Application Pool"
 msgstr "应用程序池"
 
@@ -414,7 +414,7 @@ msgstr "已发送字节"
 msgid "Bytes/sec"
 msgstr "每秒字节"
 
-#: internal/service/environment_php.go:766
+#: internal/service/environment_php.go:767
 msgid "Bzip2 is a library for compressing and decompressing files"
 msgstr "Bzip2 是一个压缩和解压文件的库"
 
@@ -438,7 +438,7 @@ msgstr "版权"
 msgid "CPU usage"
 msgstr "CPU 使用率"
 
-#: internal/service/environment_php.go:806
+#: internal/service/environment_php.go:807
 msgid "Calendar is a library for handling dates"
 msgstr "Calendar 是一个用于处理日期的库"
 
@@ -556,7 +556,7 @@ msgstr "每秒执行命令数"
 msgid "Compose"
 msgstr "编排"
 
-#: internal/service/environment_php.go:624
+#: internal/service/environment_php.go:625
 msgid "Composer is not installed"
 msgstr "未安装 Composer"
 
@@ -658,7 +658,7 @@ msgstr "计划任务脚本 %s 不存在"
 msgid "Current Connections"
 msgstr "当前连接数"
 
-#: internal/biz/alert_evaluate.go:410
+#: internal/biz/alert_evaluate.go:407
 msgid "Current Value"
 msgstr "当前值"
 
@@ -927,7 +927,7 @@ msgstr "启用防火墙"
 msgid "Enable or disable a cron task"
 msgstr "启用或禁用计划任务"
 
-#: internal/service/environment_php.go:796
+#: internal/service/environment_php.go:797
 msgid "Enchant is a spell-checking library"
 msgstr "Enchant 是一个拼写检查库"
 
@@ -990,11 +990,11 @@ msgstr "错误页类型（418、nginx、close）"
 msgid "Error page type must be one of 418, nginx, close"
 msgstr "错误页类型必须是 418、nginx、close 之一"
 
-#: internal/service/environment_php.go:776
+#: internal/service/environment_php.go:777
 msgid "Event is a library for handling events"
 msgstr "Event 是一个用于处理事件的库"
 
-#: internal/service/environment_php.go:731
+#: internal/service/environment_php.go:732
 msgid "Exif is a library for reading and writing image metadata"
 msgstr "Exif 是一个用于读取和写入图像元数据的库"
 
@@ -1226,7 +1226,7 @@ msgstr "文件哈希"
 msgid "File Name"
 msgstr "文件名"
 
-#: internal/service/environment_php.go:696
+#: internal/service/environment_php.go:697
 msgid "Fileinfo is a library used to identify file types"
 msgstr "Fileinfo 是一个用于识别文件类型的库"
 
@@ -1302,7 +1302,7 @@ msgstr "没有使用索引的范围 Join"
 msgid "GLOBAL OPTIONS"
 msgstr "全局选项"
 
-#: internal/service/environment_php.go:811
+#: internal/service/environment_php.go:812
 msgid "GMP is a library for handling large integers"
 msgstr "GMP 是一个用于处理大整数的库"
 
@@ -1322,7 +1322,7 @@ msgstr "查看防火墙状态"
 msgid "Get panel setting (use only under guidance)"
 msgstr "读取面板设置（仅在指导下使用）"
 
-#: internal/service/environment_php.go:831
+#: internal/service/environment_php.go:832
 msgid "Gettext is a library for handling multilingual support"
 msgstr "Gettext 是一个处理多语言支持的库"
 
@@ -1406,7 +1406,7 @@ msgstr "ID：%d，名称：%s，类型：%s，状态：%s，路径：%s"
 msgid "ID: %d, Username: %s, Email: %s, Created At: %s"
 msgstr "ID: %d, 用户名: %s, 邮箱: %s, 创建时间: %s"
 
-#: internal/service/environment_php.go:756
+#: internal/service/environment_php.go:757
 msgid "IMAP module allows PHP to read, search, delete, download, and manage emails"
 msgstr "IMAP 模块允许 PHP 读取、搜索、删除、下载和管理邮件"
 
@@ -1436,7 +1436,7 @@ msgstr "IP 键最大值"
 msgid "IP blacklists"
 msgstr "IP 黑名单"
 
-#: internal/service/environment_php.go:211
+#: internal/service/environment_php.go:212
 msgid "Idle Processes"
 msgstr "空闲进程"
 
@@ -1452,7 +1452,7 @@ msgstr "如果您无法访问，请检查服务器的安全组和防火墙是否
 msgid "If you still cannot access, try running `acepanel https off` to turn off panel HTTPS"
 msgstr "如果您仍然无法访问，请尝试运行 `acepanel https off` 关闭面板 HTTPS"
 
-#: internal/service/environment_php.go:706
+#: internal/service/environment_php.go:707
 msgid "Igbinary is a library for serializing and deserializing data"
 msgstr "Igbinary 是一个用于序列化和反序列化数据的库"
 
@@ -1460,7 +1460,7 @@ msgstr "Igbinary 是一个用于序列化和反序列化数据的库"
 msgid "Image"
 msgstr "镜像"
 
-#: internal/service/environment_php.go:726
+#: internal/service/environment_php.go:727
 msgid "ImageMagick is free software for creating, editing, and composing images"
 msgstr "ImageMagick 是一个创建、编辑、合成图片的免费软件"
 
@@ -1498,11 +1498,11 @@ msgstr "Innodb 索引命中率"
 msgid "Insert Operations"
 msgstr "插入操作"
 
-#: internal/service/environment_php.go:603
+#: internal/service/environment_php.go:604
 msgid "Install Composer"
 msgstr "安装 Composer"
 
-#: internal/service/environment_php.go:295
+#: internal/service/environment_php.go:296
 msgid "Install PHP-%d %s module"
 msgstr "安装 PHP-%d %s 模块"
 
@@ -1514,7 +1514,7 @@ msgstr "安装 PostgreSQL 扩展 %s"
 msgid "Install Prometheus exporter %s"
 msgstr "安装 Prometheus exporter %s"
 
-#: internal/biz/app.go:247
+#: internal/biz/app.go:248
 msgid "Install app %s"
 msgstr "安装应用 %s"
 
@@ -1534,7 +1534,7 @@ msgstr "网络接口"
 msgid "Interval"
 msgstr "间隔"
 
-#: internal/service/environment_php.go:826
+#: internal/service/environment_php.go:827
 msgid "Intl is a library for handling internationalization and localization"
 msgstr "Intl 是一个处理国际化和本地化的库"
 
@@ -1585,7 +1585,7 @@ msgstr "查找数据库键成功次数"
 msgid "Keyspace Misses"
 msgstr "查找数据库键失败次数"
 
-#: internal/service/environment_php.go:791
+#: internal/service/environment_php.go:792
 msgid "LDAP is a protocol for accessing directory services"
 msgstr "LDAP 是一种用于访问目录服务的协议"
 
@@ -1666,11 +1666,11 @@ msgstr "监听地址"
 msgid "Listen Port"
 msgstr "监听端口"
 
-#: internal/service/environment_php.go:208
+#: internal/service/environment_php.go:209
 msgid "Listen Queue"
 msgstr "监听队列"
 
-#: internal/service/environment_php.go:210
+#: internal/service/environment_php.go:211
 msgid "Listen Queue Length"
 msgstr "监听队列长度"
 
@@ -1732,7 +1732,7 @@ msgstr "邮件端口"
 msgid "Mail server is not initialized"
 msgstr "邮件服务器尚未初始化"
 
-#: internal/service/environment_php.go:214
+#: internal/service/environment_php.go:215
 msgid "Max Active Processes"
 msgstr "最大活跃进程数量"
 
@@ -1740,7 +1740,7 @@ msgstr "最大活跃进程数量"
 msgid "Max Children"
 msgstr "最大子进程数"
 
-#: internal/service/environment_php.go:215
+#: internal/service/environment_php.go:216
 msgid "Max Children Reached"
 msgstr "达到进程上限次数"
 
@@ -1780,7 +1780,7 @@ msgstr "最大输入时间"
 msgid "Max Input Vars"
 msgstr "最大输入变量数"
 
-#: internal/service/environment_php.go:209
+#: internal/service/environment_php.go:210
 msgid "Max Listen Queue"
 msgstr "最大监听队列"
 
@@ -1800,7 +1800,7 @@ msgstr "最大重试次数"
 msgid "Max Spare Servers"
 msgstr "最大空闲服务器数"
 
-#: internal/service/environment_php.go:716
+#: internal/service/environment_php.go:717
 msgid "Memcached is a driver for connecting to Memcached servers"
 msgstr "Memcached 是一个用于连接 Memcached 服务器的驱动程序"
 
@@ -1831,7 +1831,7 @@ msgstr "内存使用（字节）"
 msgid "Method"
 msgstr "方式"
 
-#: internal/biz/alert_evaluate.go:409
+#: internal/biz/alert_evaluate.go:406
 msgid "Metric"
 msgstr "指标"
 
@@ -1999,15 +1999,15 @@ msgstr "保留的日志数量"
 msgid "OPTIONS"
 msgstr "选项"
 
-#: internal/service/environment_php.go:540
+#: internal/service/environment_php.go:541
 msgid "OPcache is loaded but not running, check the opcache settings in php.ini and the PHP error log"
 msgstr "OPcache 已加载但未运行，请检查 php.ini 中的 opcache 设置和 PHP 错误日志"
 
-#: internal/service/environment_php.go:507
+#: internal/service/environment_php.go:508
 msgid "OPcache is not enabled. Install the Zend OPcache module in Module Management to significantly improve PHP performance."
 msgstr "未启用 OPcache。请在模块管理中安装 Zend OPcache 模块，可显著提升 PHP 性能。"
 
-#: internal/service/environment_php.go:701
+#: internal/service/environment_php.go:702
 msgid "OPcache stores precompiled PHP script bytecode in shared memory to improve PHP performance"
 msgstr "OPcache 将 PHP 脚本预编译的字节码存储到共享内存中来提升 PHP 的性能"
 
@@ -2100,15 +2100,15 @@ msgstr "未安装 PHP"
 msgid "PHP version used by the website (not used if not filled, php type only)"
 msgstr "网站使用的 PHP 版本（不填则不使用，仅 php 类型）"
 
-#: internal/service/environment_php.go:555
+#: internal/service/environment_php.go:556
 msgid "PHP-%d backend is not running"
 msgstr "PHP-%d 后端未运行"
 
-#: internal/service/environment_php.go:495
+#: internal/service/environment_php.go:496
 msgid "PHP-%d backend is not running, unable to get OPcache status"
 msgstr "PHP-%d 后端未运行，无法获取 OPcache 状态"
 
-#: internal/service/environment_php.go:669
+#: internal/service/environment_php.go:670
 msgid "PHP-%d is not installed"
 msgstr "PHP-%d 未安装"
 
@@ -2196,7 +2196,7 @@ msgstr "峰值连接数"
 msgid "Peak Memory Usage"
 msgstr "占用内存峰值"
 
-#: internal/service/environment_php.go:711
+#: internal/service/environment_php.go:712
 msgid "PhpRedis connects to and operates on data in Redis databases (requires the igbinary module installed above)"
 msgstr "PhpRedis 连接并操作 Redis 数据库上的数据（需先安装上面 igbinary 模块）"
 
@@ -2327,7 +2327,7 @@ msgid "Process Count"
 msgstr "进程数"
 
 #: internal/request/attributes.go:121
-#: internal/service/environment_php.go:205
+#: internal/service/environment_php.go:206
 msgid "Process Manager"
 msgstr "进程管理方式"
 
@@ -2355,7 +2355,7 @@ msgstr "代理"
 msgid "Proxy Pass"
 msgstr "代理目标"
 
-#: internal/service/environment_php.go:801
+#: internal/service/environment_php.go:802
 msgid "Pspell is a spell-checking library"
 msgstr "Pspell 是一个拼写检查库"
 
@@ -2403,7 +2403,7 @@ msgstr "查询操作"
 msgid "Reading"
 msgstr "正在读取请求"
 
-#: internal/service/environment_php.go:781
+#: internal/service/environment_php.go:782
 msgid "Readline is a library for processing text"
 msgstr "Readline 是一个处理文本的库"
 
@@ -2519,7 +2519,7 @@ msgstr "根目录"
 msgid "Rotation type (website, container)"
 msgstr "轮转类型（website、container）"
 
-#: internal/biz/alert_evaluate.go:408
+#: internal/biz/alert_evaluate.go:405
 msgid "Rule"
 msgstr "规则"
 
@@ -2539,7 +2539,7 @@ msgstr "立即运行计划任务"
 msgid "Run periodic jobs inside the database, requires restarting PostgreSQL after installation"
 msgstr "在数据库内运行定时任务，安装后需要重启 PostgreSQL"
 
-#: internal/service/environment_php.go:786
+#: internal/service/environment_php.go:787
 msgid "SNMP is a protocol for network management"
 msgstr "SNMP 是一种用于网络管理的协议"
 
@@ -2551,7 +2551,7 @@ msgstr "未找到 SSH 日志文件"
 msgid "SSH login succeeded"
 msgstr "SSH 登录成功"
 
-#: internal/service/environment_php.go:771
+#: internal/service/environment_php.go:772
 msgid "SSH2 is a library for connecting to SSH servers"
 msgstr "SSH2 是一个用于连接 SSH 服务器的库"
 
@@ -2640,7 +2640,7 @@ msgstr "GC 最大生命周期"
 msgid "Session and object audit logging, requires restarting PostgreSQL after installation"
 msgstr "会话和对象审计日志记录，安装后需要重启 PostgreSQL"
 
-#: internal/service/environment_php.go:420
+#: internal/service/environment_php.go:421
 msgid "Session save handler is not files, cannot clean"
 msgstr "Session 保存处理程序不是 files，无法清理"
 
@@ -2672,7 +2672,7 @@ msgstr "静默期"
 msgid "Size"
 msgstr "大小"
 
-#: internal/service/environment_php.go:216
+#: internal/service/environment_php.go:217
 msgid "Slow Requests"
 msgstr "慢请求"
 
@@ -2735,7 +2735,7 @@ msgstr "启动服务器数"
 
 #: internal/apps/postgresql/app.go:151
 #: internal/apps/prometheus/app.go:101
-#: internal/service/environment_php.go:206
+#: internal/service/environment_php.go:207
 msgid "Start Time"
 msgstr "启动时间"
 
@@ -2801,11 +2801,11 @@ msgstr "没有索引的子查询"
 msgid "Successfully obtained panel certificate via ACME"
 msgstr "成功通过 ACME 获取面板证书"
 
-#: internal/service/environment_php.go:891
+#: internal/service/environment_php.go:892
 msgid "Swoole is a PHP module for building high-performance asynchronous concurrent servers"
 msgstr "Swoole 是构建高性能异步并发服务器的 PHP 模块"
 
-#: internal/service/environment_php.go:900
+#: internal/service/environment_php.go:901
 msgid "Swow is a PHP module for building high-performance asynchronous concurrent servers"
 msgstr "Swow 是构建高性能异步并发服务器的 PHP 模块"
 
@@ -2821,15 +2821,15 @@ msgstr "通过 NTP 同步服务器时间"
 msgid "System Log Path"
 msgstr "系统日志路径"
 
-#: internal/service/environment_php.go:871
+#: internal/service/environment_php.go:872
 msgid "Sysvmsg is a library for handling System V message queues"
 msgstr "Sysvmsg 是一个处理系统 V 消息队列的库"
 
-#: internal/service/environment_php.go:876
+#: internal/service/environment_php.go:877
 msgid "Sysvsem is a library for handling System V semaphores"
 msgstr "Sysvsem 是一个处理系统 V 信号的库"
 
-#: internal/service/environment_php.go:881
+#: internal/service/environment_php.go:882
 msgid "Sysvshm is a library for handling System V shared memory"
 msgstr "Sysvshm 是一个处理 V 共享内存的库"
 
@@ -2916,12 +2916,12 @@ msgstr "这是一条来自 AcePanel 的测试通知，收到即表示该渠道�
 msgid "Threads"
 msgstr "线程"
 
-#: internal/biz/alert_evaluate.go:411
+#: internal/biz/alert_evaluate.go:408
 msgid "Threshold"
 msgstr "阈值"
 
 #: internal/biz/alert_evaluate.go:135
-#: internal/biz/alert_evaluate.go:412
+#: internal/biz/alert_evaluate.go:409
 #: internal/biz/alert_ssh.go:64
 #: internal/biz/alert_ssh.go:78
 #: internal/biz/backup.go:296
@@ -2998,7 +2998,7 @@ msgstr "收到的连接总数"
 msgid "Total Memory Usage"
 msgstr "内存使用总数"
 
-#: internal/service/environment_php.go:213
+#: internal/service/environment_php.go:214
 msgid "Total Processes"
 msgstr "总进程数"
 
@@ -3063,7 +3063,7 @@ msgstr "未分配的分片"
 msgid "Uncompress %v"
 msgstr "解压 %v"
 
-#: internal/service/environment_php.go:309
+#: internal/service/environment_php.go:310
 msgid "Uninstall PHP-%d %s module"
 msgstr "卸载 PHP-%d %s 模块"
 
@@ -3075,7 +3075,7 @@ msgstr "卸载 PostgreSQL 扩展 %s"
 msgid "Uninstall Prometheus exporter %s"
 msgstr "卸载 Prometheus exporter %s"
 
-#: internal/biz/app.go:249
+#: internal/biz/app.go:250
 msgid "Uninstall app %s"
 msgstr "卸载应用 %s"
 
@@ -3127,7 +3127,7 @@ msgstr "更新操作"
 msgid "Update Schedule"
 msgstr "更新周期"
 
-#: internal/biz/app.go:252
+#: internal/biz/app.go:253
 msgid "Update app %s"
 msgstr "更新应用 %s"
 
@@ -3376,11 +3376,11 @@ msgstr "仅将网站数据写入面板数据库，不创建目录和配置文件
 msgid "Writing"
 msgstr "正在写入响应"
 
-#: internal/service/environment_php.go:816
+#: internal/service/environment_php.go:817
 msgid "XLSWriter is a high-performance library for reading and writing Excel files"
 msgstr "XLSWriter 是一个高性能读写 Excel 文件的库"
 
-#: internal/service/environment_php.go:821
+#: internal/service/environment_php.go:822
 msgid "XSL is a library for processing XML documents"
 msgstr "XSL 是用于处理 XML 文档的库"
 
@@ -3388,7 +3388,7 @@ msgstr "XSL 是用于处理 XML 文档的库"
 msgid "Yes"
 msgstr "是"
 
-#: internal/service/environment_php.go:761
+#: internal/service/environment_php.go:762
 msgid "Zip is a library for handling ZIP files"
 msgstr "Zip 是一个用于处理 ZIP 文件的库"
 
@@ -3408,7 +3408,7 @@ msgstr "[%s] 迁移失败：%v"
 msgid "[%s] start migrating"
 msgstr "[%s] 开始迁移"
 
-#: internal/biz/alert_evaluate.go:407
+#: internal/biz/alert_evaluate.go:404
 msgid "[AcePanel] Alert: %s"
 msgstr "[AcePanel] 告警：%s"
 
@@ -3521,7 +3521,7 @@ msgstr "别名 %s 必须是完整的邮箱地址"
 msgid "alias domain %s is not managed by this mail server"
 msgstr "别名域名 %s 不由本邮件服务器管理"
 
-#: internal/biz/app.go:233
+#: internal/biz/app.go:234
 msgid "app %s already installed"
 msgstr "应用 %s 已安装"
 
@@ -3529,20 +3529,20 @@ msgstr "应用 %s 已安装"
 msgid "app %s is not running"
 msgstr "应用 %s 未运行"
 
-#: internal/biz/app.go:114
+#: internal/biz/app.go:115
 msgid "app %s not found"
 msgstr "找不到应用 %s"
 
-#: internal/biz/app.go:237
+#: internal/biz/app.go:238
 #: internal/middleware/must_install.go:30
 msgid "app %s not installed"
 msgstr "应用 %s 未安装"
 
-#: internal/data/app.go:156
+#: internal/data/app.go:157
 msgid "app %s not support current panel version"
 msgstr "应用 %s 不支持当前面板版本"
 
-#: internal/data/app.go:135
+#: internal/data/app.go:136
 msgid "app %s requires panel version %s, current version %s"
 msgstr "应用 %s 需要面板版本 %s，当前版本 %s"
 
@@ -3643,7 +3643,7 @@ msgstr "应用参数调优已保存"
 msgid "app config viewed"
 msgstr "已查看应用配置"
 
-#: internal/biz/app.go:211
+#: internal/biz/app.go:212
 msgid "app custom compile saved"
 msgstr "应用自定义编译参数已保存"
 
@@ -3655,11 +3655,11 @@ msgstr "已查看应用自定义编译参数"
 msgid "app error log cleared"
 msgstr "应用错误日志已清除"
 
-#: internal/biz/app.go:160
+#: internal/biz/app.go:161
 msgid "app home show updated"
 msgstr "应用首页显示已更新"
 
-#: internal/biz/app.go:175
+#: internal/biz/app.go:176
 msgid "app installed"
 msgstr "应用已安装"
 
@@ -3732,11 +3732,11 @@ msgstr "应用 Top SQL 已重置"
 msgid "app top sql viewed"
 msgstr "已查看应用 Top SQL"
 
-#: internal/biz/app.go:186
+#: internal/biz/app.go:187
 msgid "app uninstalled"
 msgstr "应用已卸载"
 
-#: internal/biz/app.go:197
+#: internal/biz/app.go:198
 msgid "app updated"
 msgstr "应用已更新"
 
@@ -4056,12 +4056,12 @@ msgstr "编排已更新"
 msgid "compose viewed"
 msgstr "已查看编排"
 
-#: internal/service/environment_php.go:611
+#: internal/service/environment_php.go:612
 msgid "composer installed"
 msgstr "Composer 已安装"
 
-#: internal/service/environment_php.go:633
-#: internal/service/environment_php.go:647
+#: internal/service/environment_php.go:634
+#: internal/service/environment_php.go:648
 msgid "composer mirror set"
 msgstr "Composer 镜像源已设置"
 
@@ -4346,7 +4346,7 @@ msgstr "域名 %s 已被网站 %s 使用"
 msgid "domain not found"
 msgstr "域名不存在"
 
-#: internal/data/app.go:110
+#: internal/data/app.go:111
 msgid "download callback failed"
 msgstr "下载回调失败"
 
@@ -4420,7 +4420,7 @@ msgid "environment %s-%s not installed"
 msgstr "环境 %s-%s 未安装"
 
 #: internal/service/environment.go:191
-#: internal/service/environment_php.go:80
+#: internal/service/environment_php.go:81
 msgid "environment cli set"
 msgstr "运行环境 CLI 默认版本已设置"
 
@@ -4845,11 +4845,11 @@ msgstr "获取 MySQL 状态失败： %v"
 msgid "failed to get NTP configuration: %v"
 msgstr "获取 NTP 配置失败：%v"
 
-#: internal/service/environment_php.go:513
+#: internal/service/environment_php.go:514
 msgid "failed to get OPcache status: %s"
 msgstr "获取 OPcache 状态失败：%s"
 
-#: internal/service/environment_php.go:501
+#: internal/service/environment_php.go:502
 msgid "failed to get OPcache status: %v"
 msgstr "获取 OPcache 状态失败：%v"
 
@@ -5000,7 +5000,7 @@ msgstr "获取更新信息失败： %v"
 msgid "failed to get timezone: %v"
 msgstr "获取时区失败： %v"
 
-#: internal/data/app.go:154
+#: internal/data/app.go:155
 msgid "failed to get uninstall script for app %s"
 msgstr "获取应用 %s 的卸载脚本失败"
 
@@ -5292,11 +5292,11 @@ msgstr "请求 pgAdmin 失败：%v"
 msgid "failed to request phpMyAdmin: %v"
 msgstr "请求 phpMyAdmin 失败：%v"
 
-#: internal/service/environment_php.go:567
+#: internal/service/environment_php.go:568
 msgid "failed to reset OPcache, it may not be enabled"
 msgstr "重置 OPcache 失败，可能尚未启用"
 
-#: internal/service/environment_php.go:561
+#: internal/service/environment_php.go:562
 msgid "failed to reset OPcache: %v"
 msgstr "重置 OPcache 失败：%v"
 
@@ -5346,7 +5346,7 @@ msgstr "保存 ClickHouse 默认密码失败：%v"
 msgid "failed to save MongoDB admin password: %v"
 msgstr "保存 MongoDB 管理员密码失败：%v"
 
-#: internal/biz/alert_evaluate.go:427
+#: internal/biz/alert_evaluate.go:424
 msgid "failed to save alert record"
 msgstr "保存告警记录失败"
 
@@ -5359,7 +5359,7 @@ msgstr "保存扫描屏蔽记录失败"
 msgid "failed to select database: %v"
 msgstr "选择数据库失败：%v"
 
-#: internal/biz/alert_evaluate.go:415
+#: internal/biz/alert_evaluate.go:412
 msgid "failed to send alert notification"
 msgstr "发送告警通知失败"
 
@@ -5835,7 +5835,7 @@ msgstr "已查看 FTP 用户列表"
 msgid "ftp user password updated"
 msgstr "FTP 用户密码已更新"
 
-#: internal/service/environment_php.go:836
+#: internal/service/environment_php.go:837
 msgid "gRPC is a high-performance, open-source, and general-purpose RPC framework"
 msgstr "gRPC 是一个高性能、开源和通用的 RPC 框架"
 
@@ -5959,7 +5959,7 @@ msgstr "无效的密钥，请刷新页面"
 msgid "invalid logical volume size"
 msgstr "无效的逻辑卷大小"
 
-#: internal/service/environment_php.go:639
+#: internal/service/environment_php.go:640
 msgid "invalid mirror url"
 msgstr "镜像源 URL 无效"
 
@@ -6015,7 +6015,7 @@ msgstr "更新周期无效：%v"
 msgid "invalid user id, please login again"
 msgstr "无效的用户ID，请重新登录"
 
-#: internal/service/environment_php.go:886
+#: internal/service/environment_php.go:887
 msgid "ionCube is a professional-grade PHP encryption and decryption tool (must be installed after OPcache)"
 msgstr "ionCube 是一个专业级的 PHP 加密解密工具（需在 OPcache 之后安装）"
 
@@ -6243,19 +6243,19 @@ msgid "module %s already exists"
 msgstr "模块 %s 已存在"
 
 #: internal/apps/rsync/app.go:87
-#: internal/service/environment_php.go:933
+#: internal/service/environment_php.go:934
 msgid "module %s does not exist"
 msgstr "模块 %s 不存在"
 
-#: internal/biz/monitor.go:106
+#: internal/biz/monitor.go:107
 msgid "monitor data cleared"
 msgstr "监控数据已清除"
 
-#: internal/biz/monitor.go:88
+#: internal/biz/monitor.go:89
 msgid "monitor setting updated"
 msgstr "监控设置已更新"
 
-#: internal/biz/monitor.go:68
+#: internal/biz/monitor.go:69
 msgid "monitor setting viewed"
 msgstr "已查看监控设置"
 
@@ -6636,11 +6636,11 @@ msgstr "路径不是目录：%s"
 msgid "path, service or container is required"
 msgstr "路径、服务或容器是必填项"
 
-#: internal/service/environment_php.go:741
+#: internal/service/environment_php.go:742
 msgid "pdo_pgsql is a PDO driver for connecting to PostgreSQL (requires PostgreSQL installed)"
 msgstr "pdo_pgsql 是一个用于连接 PostgreSQL 的 PDO 驱动程序（需先安装 PostgreSQL）"
 
-#: internal/service/environment_php.go:751
+#: internal/service/environment_php.go:752
 msgid "pdo_sqlsrv is a PDO driver for connecting to SQL Server"
 msgstr "pdo_sqlsrv 是一个用于连接 SQL Server 的 PDO 驱动程序"
 
@@ -6666,51 +6666,51 @@ msgstr "未安装 pg_repack，请先在扩展标签页中安装"
 msgid "pgadmin username updated"
 msgstr "pgAdmin 用户名已更新"
 
-#: internal/service/environment_php.go:736
+#: internal/service/environment_php.go:737
 msgid "pgsql is a driver for connecting to PostgreSQL (requires PostgreSQL installed)"
 msgstr "pgsql 是一个用于连接 PostgreSQL 的驱动程序（需先安装 PostgreSQL）"
 
-#: internal/service/environment_php.go:141
+#: internal/service/environment_php.go:142
 msgid "php config saved"
 msgstr "PHP 配置已保存"
 
-#: internal/service/environment_php.go:399
+#: internal/service/environment_php.go:400
 msgid "php config tune saved"
 msgstr "PHP 参数调优已保存"
 
-#: internal/service/environment_php.go:348
+#: internal/service/environment_php.go:349
 msgid "php config tune viewed"
 msgstr "已查看 PHP 参数调优"
 
-#: internal/service/environment_php.go:116
+#: internal/service/environment_php.go:117
 msgid "php config viewed"
 msgstr "已查看 PHP 配置"
 
-#: internal/service/environment_php.go:299
+#: internal/service/environment_php.go:300
 msgid "php module installed"
 msgstr "PHP 模块已安装"
 
-#: internal/service/environment_php.go:285
+#: internal/service/environment_php.go:286
 msgid "php module list viewed"
 msgstr "已查看 PHP 模块列表"
 
-#: internal/service/environment_php.go:313
+#: internal/service/environment_php.go:314
 msgid "php module uninstalled"
 msgstr "PHP 模块已卸载"
 
-#: internal/service/environment_php.go:571
+#: internal/service/environment_php.go:572
 msgid "php opcache reset"
 msgstr "PHP OPcache 已重置"
 
-#: internal/service/environment_php.go:434
+#: internal/service/environment_php.go:435
 msgid "php sessions cleaned"
 msgstr "PHP 会话文件已清理"
 
-#: internal/service/environment_php.go:184
+#: internal/service/environment_php.go:185
 msgid "php-fpm config saved"
 msgstr "PHP-FPM 配置已保存"
 
-#: internal/service/environment_php.go:159
+#: internal/service/environment_php.go:160
 msgid "php-fpm config viewed"
 msgstr "已查看 PHP-FPM 配置"
 
@@ -6723,7 +6723,7 @@ msgstr "没有找到 phpMyAdmin 目录"
 msgid "phpMyAdmin port not found"
 msgstr "没有找到 phpMyAdmin 端口"
 
-#: internal/service/environment_php.go:98
+#: internal/service/environment_php.go:99
 msgid "phpinfo viewed"
 msgstr "已查看 PHPInfo"
 
@@ -6892,7 +6892,7 @@ msgstr "Prometheus exporter 已停止"
 msgid "prometheus exporter uninstalled"
 msgstr "Prometheus exporter 已卸载"
 
-#: internal/service/environment_php.go:841
+#: internal/service/environment_php.go:842
 msgid "protobuf is a library for serializing and deserializing data"
 msgstr "protobuf 是一个用于序列化和反序列化数据的库"
 
@@ -6917,7 +6917,7 @@ msgstr "已查看 Python 镜像源"
 msgid "raid info viewed"
 msgstr "已查看 RAID 信息"
 
-#: internal/service/environment_php.go:846
+#: internal/service/environment_php.go:847
 msgid "rdkafka is a library for connecting to Apache Kafka"
 msgstr "rdkafka 是一个用于连接 Apache Kafka 的库"
 
@@ -7208,7 +7208,7 @@ msgstr "源路径与目标路径不能为空"
 msgid "sqlite does not support dropping tables from here"
 msgstr "sqlite 不支持从此处删除表"
 
-#: internal/service/environment_php.go:746
+#: internal/service/environment_php.go:747
 msgid "sqlsrv is a driver for connecting to SQL Server"
 msgstr "sqlsrv 是一个用于连接 SQL Server 的驱动程序"
 
@@ -8104,7 +8104,7 @@ msgstr "写入镜像拉取进度错误"
 msgid "ws not allowed"
 msgstr "不允许 ws"
 
-#: internal/service/environment_php.go:856
+#: internal/service/environment_php.go:857
 msgid "xdebug is a library for debugging and profiling PHP code"
 msgstr "xdebug 是一个用于调试和分析 PHP 代码的库"
 
@@ -8112,15 +8112,15 @@ msgstr "xdebug 是一个用于调试和分析 PHP 代码的库"
 msgid "xfs filesystem is not mounted, logical volume has been extended but filesystem was not resized"
 msgstr "xfs 文件系统未挂载，逻辑卷已扩展但文件系统未调整大小"
 
-#: internal/service/environment_php.go:851
+#: internal/service/environment_php.go:852
 msgid "xhprof is a library for performance profiling"
 msgstr "xhprof 是一个用于性能分析的库"
 
-#: internal/service/environment_php.go:861
+#: internal/service/environment_php.go:862
 msgid "yaml is a library for handling YAML"
 msgstr "yaml 是一个用于处理 YAML 的库"
 
-#: internal/service/environment_php.go:866
+#: internal/service/environment_php.go:867
 msgid "zstd is a library for compressing and decompressing files"
 msgstr "zstd 是一个压缩和解压文件的库"
 
