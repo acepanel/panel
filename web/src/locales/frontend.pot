@@ -44,7 +44,7 @@ msgstr ""
 #: src/views/apps/supervisor/IndexView.vue:282
 #: src/views/database/ElasticsearchDocModal.vue:55
 #: src/views/database/RedisKeyModal.vue:71
-#: src/views/environment/PhpConfigTuneView.vue:212
+#: src/views/environment/PhpConfigTuneView.vue:220
 #: src/views/environment/PHPView.vue:218
 #: src/views/environment/PHPView.vue:223
 #: src/views/environment/PHPView.vue:269
@@ -125,13 +125,13 @@ msgstr ""
 #: src/views/apps/supervisor/IndexView.vue:454
 #: src/views/apps/supervisor/IndexView.vue:462
 #: src/views/container/ContainerCreate.vue:1103
-#: src/views/environment/PhpConfigTuneView.vue:331
-#: src/views/environment/PhpConfigTuneView.vue:365
-#: src/views/environment/PhpConfigTuneView.vue:403
-#: src/views/environment/PhpConfigTuneView.vue:438
-#: src/views/environment/PhpConfigTuneView.vue:488
-#: src/views/environment/PhpConfigTuneView.vue:549
-#: src/views/environment/PhpConfigTuneView.vue:624
+#: src/views/environment/PhpConfigTuneView.vue:339
+#: src/views/environment/PhpConfigTuneView.vue:373
+#: src/views/environment/PhpConfigTuneView.vue:411
+#: src/views/environment/PhpConfigTuneView.vue:446
+#: src/views/environment/PhpConfigTuneView.vue:496
+#: src/views/environment/PhpConfigTuneView.vue:557
+#: src/views/environment/PhpConfigTuneView.vue:632
 #: src/views/environment/PHPView.vue:334
 #: src/views/environment/PHPView.vue:354
 #: src/views/environment/PHPView.vue:498
@@ -160,7 +160,7 @@ msgid "Save"
 msgstr ""
 
 #: src/components/common/AppFooter.vue:18
-#: src/views/home/IndexView.vue:524
+#: src/views/home/IndexView.vue:521
 msgid "AcePanel"
 msgstr ""
 
@@ -235,13 +235,13 @@ msgstr ""
 
 #: src/components/common/ConfigTuneForm.vue:172
 #: src/components/common/TunePresetModal.vue:89
-#: src/views/environment/PhpConfigTuneView.vue:334
-#: src/views/environment/PhpConfigTuneView.vue:368
-#: src/views/environment/PhpConfigTuneView.vue:406
-#: src/views/environment/PhpConfigTuneView.vue:441
-#: src/views/environment/PhpConfigTuneView.vue:491
-#: src/views/environment/PhpConfigTuneView.vue:552
-#: src/views/environment/PhpConfigTuneView.vue:627
+#: src/views/environment/PhpConfigTuneView.vue:342
+#: src/views/environment/PhpConfigTuneView.vue:376
+#: src/views/environment/PhpConfigTuneView.vue:414
+#: src/views/environment/PhpConfigTuneView.vue:449
+#: src/views/environment/PhpConfigTuneView.vue:499
+#: src/views/environment/PhpConfigTuneView.vue:560
+#: src/views/environment/PhpConfigTuneView.vue:635
 msgid "Generate Recommended Configuration"
 msgstr ""
 
@@ -958,12 +958,12 @@ msgid "Are you sure you want to clear the log?"
 msgstr ""
 
 #: src/components/common/ServiceStatus.vue:28
-#: src/views/home/IndexView.vue:832
-#: src/views/home/IndexView.vue:840
-#: src/views/home/IndexView.vue:847
-#: src/views/home/IndexView.vue:853
-#: src/views/home/IndexView.vue:864
-#: src/views/home/IndexView.vue:876
+#: src/views/home/IndexView.vue:829
+#: src/views/home/IndexView.vue:837
+#: src/views/home/IndexView.vue:844
+#: src/views/home/IndexView.vue:850
+#: src/views/home/IndexView.vue:861
+#: src/views/home/IndexView.vue:873
 msgid "Loading..."
 msgstr ""
 
@@ -1124,7 +1124,7 @@ msgstr ""
 #: src/views/apps/prometheus/PrometheusExportersView.vue:103
 #: src/views/apps/supervisor/IndexView.vue:180
 #: src/views/container/ContainerView.vue:256
-#: src/views/home/IndexView.vue:536
+#: src/views/home/IndexView.vue:533
 #: src/views/project/ListView.vue:155
 msgid "Restart"
 msgstr ""
@@ -2063,7 +2063,7 @@ msgstr ""
 #: src/views/app/TemplateDeployModal.vue:648
 #: src/views/environment/PHPView.vue:473
 #: src/views/firewall/SubscriptionView.vue:106
-#: src/views/home/IndexView.vue:540
+#: src/views/home/IndexView.vue:537
 #: src/views/setting/TokenModal.vue:226
 msgid "Update"
 msgstr ""
@@ -2702,7 +2702,7 @@ msgstr ""
 #: src/views/apps/frp/FrpProxyModal.vue:439
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:64
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:270
-#: src/views/environment/PhpConfigTuneView.vue:472
+#: src/views/environment/PhpConfigTuneView.vue:480
 msgid "e.g. 3"
 msgstr ""
 
@@ -2762,7 +2762,7 @@ msgstr ""
 
 #: src/views/apps/apache/ApacheConfigTuneView.vue:73
 #: src/views/apps/nginx/NginxConfigTuneView.vue:50
-#: src/views/environment/PhpConfigTuneView.vue:425
+#: src/views/environment/PhpConfigTuneView.vue:433
 msgid "e.g. 60"
 msgstr ""
 
@@ -2779,7 +2779,7 @@ msgid "Keep Alive Timeout (KeepAliveTimeout)"
 msgstr ""
 
 #: src/views/apps/apache/ApacheConfigTuneView.vue:93
-#: src/views/environment/PhpConfigTuneView.vue:466
+#: src/views/environment/PhpConfigTuneView.vue:474
 msgid "e.g. 5"
 msgstr ""
 
@@ -2836,7 +2836,7 @@ msgstr ""
 #: src/views/apps/redis/RedisIndex.vue:40
 #: src/views/apps/rocketmq/IndexView.vue:36
 #: src/views/environment/PHPView.vue:359
-#: src/views/home/IndexView.vue:560
+#: src/views/home/IndexView.vue:557
 msgid "Load Status"
 msgstr ""
 
@@ -2884,7 +2884,7 @@ msgstr ""
 #: src/views/container/ContainerCreate.vue:512
 #: src/views/container/ContainerInfoModal.vue:130
 #: src/views/home/IndexView.vue:173
-#: src/views/home/IndexView.vue:891
+#: src/views/home/IndexView.vue:888
 #: src/views/monitor/SystemView.vue:702
 #: src/views/toolbox/IndexView.vue:28
 msgid "Network"
@@ -3529,7 +3529,7 @@ msgstr ""
 #: src/views/apps/prometheus/PrometheusConfigTuneView.vue:16
 #: src/views/apps/pureftpd/PureftpdConfigTuneView.vue:18
 #: src/views/apps/redis/RedisConfigTuneView.vue:23
-#: src/views/environment/PhpConfigTuneView.vue:305
+#: src/views/environment/PhpConfigTuneView.vue:313
 #: src/views/project/IndexView.vue:22
 #: src/views/project/ListView.vue:33
 msgid "General"
@@ -3908,7 +3908,7 @@ msgstr ""
 
 #: src/views/apps/frp/FrpProxyModal.vue:447
 #: src/views/apps/nginx/NginxConfigTuneView.vue:62
-#: src/views/environment/PhpConfigTuneView.vue:478
+#: src/views/environment/PhpConfigTuneView.vue:486
 msgid "e.g. 10"
 msgstr ""
 
@@ -3993,7 +3993,7 @@ msgstr ""
 #: src/views/apps/frp/FrpProxyView.vue:44
 #: src/views/apps/frp/FrpVisitorView.vue:44
 #: src/views/apps/frp/options.ts:14
-#: src/views/environment/PhpConfigTuneView.vue:246
+#: src/views/environment/PhpConfigTuneView.vue:254
 #: src/views/monitor/AlertView.vue:98
 #: src/views/monitor/SettingView.vue:110
 #: src/views/project/EditModal.vue:81
@@ -4703,8 +4703,8 @@ msgstr ""
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:48
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:184
 #: src/views/apps/pureftpd/PureftpdConfigTuneView.vue:25
-#: src/views/environment/PhpConfigTuneView.vue:384
-#: src/views/environment/PhpConfigTuneView.vue:387
+#: src/views/environment/PhpConfigTuneView.vue:392
+#: src/views/environment/PhpConfigTuneView.vue:395
 msgid "e.g. 50"
 msgstr ""
 
@@ -4749,7 +4749,7 @@ msgid "e.g. 65535"
 msgstr ""
 
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:91
-#: src/views/environment/PhpConfigTuneView.vue:446
+#: src/views/environment/PhpConfigTuneView.vue:454
 msgid "Performance Tuning"
 msgstr ""
 
@@ -4771,8 +4771,8 @@ msgstr ""
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:86
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:276
 #: src/views/apps/redis/RedisConfigTuneView.vue:83
-#: src/views/environment/PhpConfigTuneView.vue:393
-#: src/views/environment/PhpConfigTuneView.vue:505
+#: src/views/environment/PhpConfigTuneView.vue:401
+#: src/views/environment/PhpConfigTuneView.vue:513
 msgid "e.g. 256"
 msgstr ""
 
@@ -4789,7 +4789,7 @@ msgid "Join Buffer Size (join_buffer_size)"
 msgstr ""
 
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:121
-#: src/views/environment/PhpConfigTuneView.vue:539
+#: src/views/environment/PhpConfigTuneView.vue:547
 msgid "e.g. 128"
 msgstr ""
 
@@ -4870,7 +4870,7 @@ msgid "Long Query Time (long_query_time)"
 msgstr ""
 
 #: src/views/apps/mysql/MysqlConfigTuneView.vue:229
-#: src/views/environment/PhpConfigTuneView.vue:527
+#: src/views/environment/PhpConfigTuneView.vue:535
 msgid "e.g. 3 (seconds)"
 msgstr ""
 
@@ -5262,7 +5262,7 @@ msgid "Client Header Buffer Size (client_header_buffer_size)"
 msgstr ""
 
 #: src/views/apps/nginx/NginxConfigTuneView.vue:68
-#: src/views/environment/PhpConfigTuneView.vue:514
+#: src/views/environment/PhpConfigTuneView.vue:522
 msgid "e.g. 32"
 msgstr ""
 
@@ -5751,7 +5751,7 @@ msgstr ""
 #: src/views/container/ContainerCreate.vue:800
 #: src/views/environment/PHPView.vue:116
 #: src/views/environment/PHPView.vue:428
-#: src/views/home/IndexView.vue:655
+#: src/views/home/IndexView.vue:652
 #: src/views/home/TopProcesses.vue:23
 #: src/views/monitor/SystemView.vue:460
 #: src/views/monitor/SystemView.vue:467
@@ -6001,7 +6001,7 @@ msgid "Log Timezone (log_timezone)"
 msgstr ""
 
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.vue:342
-#: src/views/environment/PhpConfigTuneView.vue:315
+#: src/views/environment/PhpConfigTuneView.vue:323
 msgid "e.g. Asia/Shanghai"
 msgstr ""
 
@@ -6120,7 +6120,7 @@ msgstr ""
 
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.vue:228
 #: src/views/apps/stalwart/DomainView.vue:160
-#: src/views/home/IndexView.vue:684
+#: src/views/home/IndexView.vue:681
 msgid "Active"
 msgstr ""
 
@@ -8863,7 +8863,7 @@ msgid "Option Value"
 msgstr ""
 
 #: src/views/container/VolumeView.vue:51
-#: src/views/home/IndexView.vue:744
+#: src/views/home/IndexView.vue:741
 #: src/views/toolbox/DiskView.vue:234
 #: src/views/toolbox/DiskView.vue:395
 msgid "Mount Point"
@@ -9223,226 +9223,226 @@ msgstr ""
 msgid "Heavy application (~128MB per process)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:222
+#: src/views/environment/PhpConfigTuneView.vue:230
 #: src/views/log/CleanPopover.vue:23
 msgid "Cleaned successfully"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:308
+#: src/views/environment/PhpConfigTuneView.vue:316
 msgid "Common PHP general settings."
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:311
+#: src/views/environment/PhpConfigTuneView.vue:319
 msgid "Short Tag (short_open_tag)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:314
+#: src/views/environment/PhpConfigTuneView.vue:322
 msgid "Timezone (date.timezone)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:317
+#: src/views/environment/PhpConfigTuneView.vue:325
 msgid "Display Errors (display_errors)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:320
+#: src/views/environment/PhpConfigTuneView.vue:328
 msgid "Error Reporting (error_reporting)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:321
+#: src/views/environment/PhpConfigTuneView.vue:329
 msgid "e.g. E_ALL"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:339
-#: src/views/environment/PhpConfigTuneView.vue:349
+#: src/views/environment/PhpConfigTuneView.vue:347
+#: src/views/environment/PhpConfigTuneView.vue:357
 msgid "Disabled Functions"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:343
+#: src/views/environment/PhpConfigTuneView.vue:351
 msgid "Enter the PHP functions to disable, separated by commas. Common dangerous functions include: exec, shell_exec, system, passthru, proc_open, popen, etc."
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:354
+#: src/views/environment/PhpConfigTuneView.vue:362
 msgid "e.g. exec,shell_exec,system,passthru"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:373
+#: src/views/environment/PhpConfigTuneView.vue:381
 msgid "Upload Limits"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:377
+#: src/views/environment/PhpConfigTuneView.vue:385
 msgid "Adjust PHP file upload limits. post_max_size should be greater than upload_max_filesize."
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:383
+#: src/views/environment/PhpConfigTuneView.vue:391
 msgid "Max Upload Size (upload_max_filesize)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:386
+#: src/views/environment/PhpConfigTuneView.vue:394
 msgid "Max POST Size (post_max_size)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:389
+#: src/views/environment/PhpConfigTuneView.vue:397
 msgid "Max File Uploads (max_file_uploads)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:390
+#: src/views/environment/PhpConfigTuneView.vue:398
 msgid "e.g. 20"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:392
+#: src/views/environment/PhpConfigTuneView.vue:400
 msgid "Memory Limit (memory_limit)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:411
+#: src/views/environment/PhpConfigTuneView.vue:419
 msgid "Timeout Limits"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:415
+#: src/views/environment/PhpConfigTuneView.vue:423
 msgid "Adjust PHP script timeout limits. Values are in seconds, -1 means no limit."
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:421
+#: src/views/environment/PhpConfigTuneView.vue:429
 msgid "Max Execution Time (max_execution_time)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:422
-#: src/views/environment/PhpConfigTuneView.vue:460
+#: src/views/environment/PhpConfigTuneView.vue:430
+#: src/views/environment/PhpConfigTuneView.vue:468
 msgid "e.g. 30"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:424
+#: src/views/environment/PhpConfigTuneView.vue:432
 msgid "Max Input Time (max_input_time)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:427
+#: src/views/environment/PhpConfigTuneView.vue:435
 msgid "Max Input Vars (max_input_vars)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:428
+#: src/views/environment/PhpConfigTuneView.vue:436
 msgid "e.g. 1000"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:450
+#: src/views/environment/PhpConfigTuneView.vue:458
 msgid "Adjust PHP-FPM process manager settings. These settings are in php-fpm.conf."
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:456
+#: src/views/environment/PhpConfigTuneView.vue:464
 msgid "Process Manager (pm)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:459
+#: src/views/environment/PhpConfigTuneView.vue:467
 msgid "Max Children (pm.max_children)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:464
+#: src/views/environment/PhpConfigTuneView.vue:472
 msgid "Start Servers (pm.start_servers)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:470
+#: src/views/environment/PhpConfigTuneView.vue:478
 msgid "Min Spare Servers (pm.min_spare_servers)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:476
+#: src/views/environment/PhpConfigTuneView.vue:484
 msgid "Max Spare Servers (pm.max_spare_servers)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:499
+#: src/views/environment/PhpConfigTuneView.vue:507
 msgid "Adjust OPcache and JIT settings. The tracing JIT mode is recommended."
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:502
+#: src/views/environment/PhpConfigTuneView.vue:510
 msgid "Memory Size (opcache.memory_consumption)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:510
+#: src/views/environment/PhpConfigTuneView.vue:518
 msgid "Interned Strings Buffer (opcache.interned_strings_buffer)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:518
+#: src/views/environment/PhpConfigTuneView.vue:526
 msgid "Max Cached Files (opcache.max_accelerated_files)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:521
+#: src/views/environment/PhpConfigTuneView.vue:529
 msgid "e.g. 100000"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:524
+#: src/views/environment/PhpConfigTuneView.vue:532
 msgid "Revalidate Frequency (opcache.revalidate_freq)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:530
+#: src/views/environment/PhpConfigTuneView.vue:538
 msgid "JIT Mode (opcache.jit)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:538
+#: src/views/environment/PhpConfigTuneView.vue:546
 msgid "JIT Buffer Size (opcache.jit_buffer_size)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:561
+#: src/views/environment/PhpConfigTuneView.vue:569
 msgid "Adjust PHP session settings. When using redis or memcached, make sure the corresponding extension is installed and the service is running."
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:567
+#: src/views/environment/PhpConfigTuneView.vue:575
 msgid "Save Handler (session.save_handler)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:576
+#: src/views/environment/PhpConfigTuneView.vue:584
 msgid "Redis Host"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:579
+#: src/views/environment/PhpConfigTuneView.vue:587
 msgid "Redis Port"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:582
+#: src/views/environment/PhpConfigTuneView.vue:590
 msgid "Redis Password"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:587
+#: src/views/environment/PhpConfigTuneView.vue:595
 msgid "Leave empty if no password"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:593
+#: src/views/environment/PhpConfigTuneView.vue:601
 msgid "Memcached Host"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:596
+#: src/views/environment/PhpConfigTuneView.vue:604
 msgid "Memcached Port"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:601
+#: src/views/environment/PhpConfigTuneView.vue:609
 msgid "Save Path (session.save_path)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:602
+#: src/views/environment/PhpConfigTuneView.vue:610
 msgid "e.g. /tmp"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:604
+#: src/views/environment/PhpConfigTuneView.vue:612
 msgid "GC Max Lifetime (session.gc_maxlifetime)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:607
+#: src/views/environment/PhpConfigTuneView.vue:615
 msgid "e.g. 1440 (seconds)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:610
+#: src/views/environment/PhpConfigTuneView.vue:618
 msgid "Cookie Lifetime (session.cookie_lifetime)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:613
+#: src/views/environment/PhpConfigTuneView.vue:621
 msgid "e.g. 0 (until browser closes)"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:632
+#: src/views/environment/PhpConfigTuneView.vue:640
 msgid "Are you sure you want to clean all session files?"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:637
+#: src/views/environment/PhpConfigTuneView.vue:645
 msgid "Clean Session Files"
 msgstr ""
 
-#: src/views/environment/PhpConfigTuneView.vue:649
+#: src/views/environment/PhpConfigTuneView.vue:657
 msgid "Application Profile"
 msgstr ""
 
@@ -9569,7 +9569,7 @@ msgid "Used"
 msgstr ""
 
 #: src/views/environment/PHPView.vue:433
-#: src/views/home/IndexView.vue:681
+#: src/views/home/IndexView.vue:678
 #: src/views/toolbox/disk/LvmView.vue:70
 #: src/views/toolbox/disk/LvmView.vue:86
 msgid "Free"
@@ -10015,7 +10015,7 @@ msgstr ""
 #: src/views/file/PermissionModal.vue:137
 #: src/views/home/IndexView.vue:197
 #: src/views/home/IndexView.vue:213
-#: src/views/home/IndexView.vue:936
+#: src/views/home/IndexView.vue:933
 #: src/views/monitor/SystemView.vue:567
 msgid "Read"
 msgstr ""
@@ -10025,7 +10025,7 @@ msgstr ""
 #: src/views/file/PermissionModal.vue:138
 #: src/views/home/IndexView.vue:197
 #: src/views/home/IndexView.vue:237
-#: src/views/home/IndexView.vue:937
+#: src/views/home/IndexView.vue:934
 #: src/views/monitor/SystemView.vue:576
 msgid "Write"
 msgstr ""
@@ -10934,8 +10934,8 @@ msgid "Running smoothly"
 msgstr ""
 
 #: src/views/home/IndexView.vue:173
-#: src/views/home/IndexView.vue:892
-#: src/views/home/IndexView.vue:912
+#: src/views/home/IndexView.vue:889
+#: src/views/home/IndexView.vue:909
 #: src/views/toolbox/BenchmarkView.vue:34
 #: src/views/toolbox/BenchmarkView.vue:97
 #: src/views/toolbox/BenchmarkView.vue:311
@@ -10982,213 +10982,213 @@ msgstr ""
 msgid "Average"
 msgstr ""
 
-#: src/views/home/IndexView.vue:352
+#: src/views/home/IndexView.vue:349
 msgid "Panel restarting..."
 msgstr ""
 
-#: src/views/home/IndexView.vue:354
+#: src/views/home/IndexView.vue:351
 msgid "Panel restarted successfully"
 msgstr ""
 
-#: src/views/home/IndexView.vue:363
-#: src/views/home/IndexView.vue:380
+#: src/views/home/IndexView.vue:360
+#: src/views/home/IndexView.vue:377
 msgid "Restart Server"
 msgstr ""
 
-#: src/views/home/IndexView.vue:364
+#: src/views/home/IndexView.vue:361
 msgid "Are you sure you want to restart the server? This will disconnect all connections."
 msgstr ""
 
-#: src/views/home/IndexView.vue:370
+#: src/views/home/IndexView.vue:367
 msgid "Server restarting..."
 msgstr ""
 
-#: src/views/home/IndexView.vue:376
+#: src/views/home/IndexView.vue:373
 msgid "Restart Panel"
 msgstr ""
 
-#: src/views/home/IndexView.vue:478
+#: src/views/home/IndexView.vue:475
 msgid "You are accessing the panel over unencrypted HTTP. Passwords, sessions and everything you do here can be intercepted or tampered with on the network. HTTP access will be removed in an upcoming release, please enable HTTPS in the panel settings as soon as possible."
 msgstr ""
 
-#: src/views/home/IndexView.vue:487
+#: src/views/home/IndexView.vue:484
 msgid "Your operating system %{ os_name } has reached its end-of-life. Please consider upgrading to a supported version to ensure optimal performance and security."
 msgstr ""
 
-#: src/views/home/IndexView.vue:498
+#: src/views/home/IndexView.vue:495
 msgid "Your operating system %{ os_name } is not officially supported. Some features may not work as expected. Please consider using a supported operating system for the best experience."
 msgstr ""
 
-#: src/views/home/IndexView.vue:528
+#: src/views/home/IndexView.vue:525
 msgid "Sponsor Support"
 msgstr ""
 
-#: src/views/home/IndexView.vue:547
+#: src/views/home/IndexView.vue:544
 msgid "Resource Overview"
 msgstr ""
 
-#: src/views/home/IndexView.vue:577
+#: src/views/home/IndexView.vue:574
 msgid "Last 1 minute"
 msgstr ""
 
-#: src/views/home/IndexView.vue:581
+#: src/views/home/IndexView.vue:578
 msgid "Last 5 minutes"
 msgstr ""
 
-#: src/views/home/IndexView.vue:585
+#: src/views/home/IndexView.vue:582
 msgid "Last 15 minutes"
 msgstr ""
 
-#: src/views/home/IndexView.vue:610
+#: src/views/home/IndexView.vue:607
 msgid "cores"
 msgstr ""
 
-#: src/views/home/IndexView.vue:620
+#: src/views/home/IndexView.vue:617
 #: src/views/toolbox/disk/RaidView.vue:116
 #: src/views/toolbox/disk/RaidView.vue:147
 #: src/views/toolbox/disk/SmartView.vue:113
 msgid "Model"
 msgstr ""
 
-#: src/views/home/IndexView.vue:623
+#: src/views/home/IndexView.vue:620
 msgid "CPU Count"
 msgstr ""
 
-#: src/views/home/IndexView.vue:626
+#: src/views/home/IndexView.vue:623
 #: src/views/toolbox/BenchmarkView.vue:188
 msgid "Cores"
 msgstr ""
 
-#: src/views/home/IndexView.vue:629
+#: src/views/home/IndexView.vue:626
 msgid "Cache"
 msgstr ""
 
-#: src/views/home/IndexView.vue:672
+#: src/views/home/IndexView.vue:669
 msgid "Physical Memory Size"
 msgstr ""
 
-#: src/views/home/IndexView.vue:675
+#: src/views/home/IndexView.vue:672
 msgid "Physical Memory Used"
 msgstr ""
 
-#: src/views/home/IndexView.vue:678
+#: src/views/home/IndexView.vue:675
 msgid "Physical Memory Available"
 msgstr ""
 
-#: src/views/home/IndexView.vue:687
+#: src/views/home/IndexView.vue:684
 msgid "Inactive"
 msgstr ""
 
-#: src/views/home/IndexView.vue:690
+#: src/views/home/IndexView.vue:687
 msgid "Shared"
 msgstr ""
 
-#: src/views/home/IndexView.vue:697
+#: src/views/home/IndexView.vue:694
 msgid "Committed"
 msgstr ""
 
-#: src/views/home/IndexView.vue:700
+#: src/views/home/IndexView.vue:697
 msgid "Commit Limit"
 msgstr ""
 
-#: src/views/home/IndexView.vue:703
+#: src/views/home/IndexView.vue:700
 msgid "SWAP Size"
 msgstr ""
 
-#: src/views/home/IndexView.vue:706
+#: src/views/home/IndexView.vue:703
 msgid "SWAP Used"
 msgstr ""
 
-#: src/views/home/IndexView.vue:747
+#: src/views/home/IndexView.vue:744
 msgid "File System"
 msgstr ""
 
-#: src/views/home/IndexView.vue:750
+#: src/views/home/IndexView.vue:747
 msgid "Inodes Usage"
 msgstr ""
 
-#: src/views/home/IndexView.vue:753
+#: src/views/home/IndexView.vue:750
 msgid "Inodes Total"
 msgstr ""
 
-#: src/views/home/IndexView.vue:756
+#: src/views/home/IndexView.vue:753
 msgid "Inodes Used"
 msgstr ""
 
-#: src/views/home/IndexView.vue:759
+#: src/views/home/IndexView.vue:756
 msgid "Inodes Available"
 msgstr ""
 
-#: src/views/home/IndexView.vue:777
+#: src/views/home/IndexView.vue:774
 msgid "Quick Apps"
 msgstr ""
 
-#: src/views/home/IndexView.vue:823
+#: src/views/home/IndexView.vue:820
 msgid "You have not set any apps to display here!"
 msgstr ""
 
-#: src/views/home/IndexView.vue:827
+#: src/views/home/IndexView.vue:824
 msgid "Environment Information"
 msgstr ""
 
-#: src/views/home/IndexView.vue:830
+#: src/views/home/IndexView.vue:827
 #: src/views/toolbox/SystemView.vue:140
 msgid "System Hostname"
 msgstr ""
 
-#: src/views/home/IndexView.vue:836
+#: src/views/home/IndexView.vue:833
 msgid "System Version"
 msgstr ""
 
-#: src/views/home/IndexView.vue:845
+#: src/views/home/IndexView.vue:842
 msgid "System Kernel Version"
 msgstr ""
 
-#: src/views/home/IndexView.vue:851
+#: src/views/home/IndexView.vue:848
 msgid "System Uptime"
 msgstr ""
 
-#: src/views/home/IndexView.vue:857
+#: src/views/home/IndexView.vue:854
 msgid "Panel Internal Version"
 msgstr ""
 
-#: src/views/home/IndexView.vue:869
+#: src/views/home/IndexView.vue:866
 msgid "Panel Compile Information"
 msgstr ""
 
-#: src/views/home/IndexView.vue:886
+#: src/views/home/IndexView.vue:883
 msgid "Real-time Monitoring"
 msgstr ""
 
-#: src/views/home/IndexView.vue:895
+#: src/views/home/IndexView.vue:892
 msgid "Unit"
 msgstr ""
 
-#: src/views/home/IndexView.vue:903
+#: src/views/home/IndexView.vue:900
 msgid "Network Card"
 msgstr ""
 
-#: src/views/home/IndexView.vue:923
+#: src/views/home/IndexView.vue:920
 msgid "Total Sent"
 msgstr ""
 
-#: src/views/home/IndexView.vue:925
+#: src/views/home/IndexView.vue:922
 msgid "Total Received"
 msgstr ""
 
-#: src/views/home/IndexView.vue:928
+#: src/views/home/IndexView.vue:925
 msgid "Real-time Sent"
 msgstr ""
 
-#: src/views/home/IndexView.vue:932
+#: src/views/home/IndexView.vue:929
 msgid "Real-time Received"
 msgstr ""
 
-#: src/views/home/IndexView.vue:939
+#: src/views/home/IndexView.vue:936
 msgid "Real-time Read/Write"
 msgstr ""
 
-#: src/views/home/IndexView.vue:942
+#: src/views/home/IndexView.vue:939
 msgid "Read/Write Latency"
 msgstr ""
 

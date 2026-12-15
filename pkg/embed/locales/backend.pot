@@ -88,7 +88,7 @@ msgstr ""
 msgid "5 minutes load"
 msgstr ""
 
-#: internal/service/environment_php.go:721
+#: internal/service/environment_php.go:722
 msgid "APCu is a user-level cache for PHP, providing fast in-memory key-value storage"
 msgstr ""
 
@@ -96,7 +96,7 @@ msgstr ""
 msgid "AUTHOR"
 msgstr ""
 
-#: internal/service/environment_php.go:207
+#: internal/service/environment_php.go:208
 msgid "Accepted Connections"
 msgstr ""
 
@@ -140,7 +140,7 @@ msgstr ""
 msgid "Active Primary Shards"
 msgstr ""
 
-#: internal/service/environment_php.go:212
+#: internal/service/environment_php.go:213
 msgid "Active Processes"
 msgstr ""
 
@@ -204,7 +204,7 @@ msgstr ""
 msgid "Anonymous Only"
 msgstr ""
 
-#: internal/data/app.go:199
+#: internal/data/app.go:203
 msgid "App %s %s"
 msgstr ""
 
@@ -232,7 +232,7 @@ msgstr ""
 msgid "App update failed: %v"
 msgstr ""
 
-#: internal/service/environment_php.go:204
+#: internal/service/environment_php.go:205
 msgid "Application Pool"
 msgstr ""
 
@@ -406,7 +406,7 @@ msgstr ""
 msgid "Bytes/sec"
 msgstr ""
 
-#: internal/service/environment_php.go:766
+#: internal/service/environment_php.go:767
 msgid "Bzip2 is a library for compressing and decompressing files"
 msgstr ""
 
@@ -430,7 +430,7 @@ msgstr ""
 msgid "CPU usage"
 msgstr ""
 
-#: internal/service/environment_php.go:806
+#: internal/service/environment_php.go:807
 msgid "Calendar is a library for handling dates"
 msgstr ""
 
@@ -548,7 +548,7 @@ msgstr ""
 msgid "Compose"
 msgstr ""
 
-#: internal/service/environment_php.go:624
+#: internal/service/environment_php.go:625
 msgid "Composer is not installed"
 msgstr ""
 
@@ -650,7 +650,7 @@ msgstr ""
 msgid "Current Connections"
 msgstr ""
 
-#: internal/biz/alert_evaluate.go:410
+#: internal/biz/alert_evaluate.go:407
 msgid "Current Value"
 msgstr ""
 
@@ -919,7 +919,7 @@ msgstr ""
 msgid "Enable or disable a cron task"
 msgstr ""
 
-#: internal/service/environment_php.go:796
+#: internal/service/environment_php.go:797
 msgid "Enchant is a spell-checking library"
 msgstr ""
 
@@ -982,11 +982,11 @@ msgstr ""
 msgid "Error page type must be one of 418, nginx, close"
 msgstr ""
 
-#: internal/service/environment_php.go:776
+#: internal/service/environment_php.go:777
 msgid "Event is a library for handling events"
 msgstr ""
 
-#: internal/service/environment_php.go:731
+#: internal/service/environment_php.go:732
 msgid "Exif is a library for reading and writing image metadata"
 msgstr ""
 
@@ -1218,7 +1218,7 @@ msgstr ""
 msgid "File Name"
 msgstr ""
 
-#: internal/service/environment_php.go:696
+#: internal/service/environment_php.go:697
 msgid "Fileinfo is a library used to identify file types"
 msgstr ""
 
@@ -1294,7 +1294,7 @@ msgstr ""
 msgid "GLOBAL OPTIONS"
 msgstr ""
 
-#: internal/service/environment_php.go:811
+#: internal/service/environment_php.go:812
 msgid "GMP is a library for handling large integers"
 msgstr ""
 
@@ -1314,7 +1314,7 @@ msgstr ""
 msgid "Get panel setting (use only under guidance)"
 msgstr ""
 
-#: internal/service/environment_php.go:831
+#: internal/service/environment_php.go:832
 msgid "Gettext is a library for handling multilingual support"
 msgstr ""
 
@@ -1398,7 +1398,7 @@ msgstr ""
 msgid "ID: %d, Username: %s, Email: %s, Created At: %s"
 msgstr ""
 
-#: internal/service/environment_php.go:756
+#: internal/service/environment_php.go:757
 msgid "IMAP module allows PHP to read, search, delete, download, and manage emails"
 msgstr ""
 
@@ -1428,7 +1428,7 @@ msgstr ""
 msgid "IP blacklists"
 msgstr ""
 
-#: internal/service/environment_php.go:211
+#: internal/service/environment_php.go:212
 msgid "Idle Processes"
 msgstr ""
 
@@ -1444,7 +1444,7 @@ msgstr ""
 msgid "If you still cannot access, try running `acepanel https off` to turn off panel HTTPS"
 msgstr ""
 
-#: internal/service/environment_php.go:706
+#: internal/service/environment_php.go:707
 msgid "Igbinary is a library for serializing and deserializing data"
 msgstr ""
 
@@ -1452,7 +1452,7 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: internal/service/environment_php.go:726
+#: internal/service/environment_php.go:727
 msgid "ImageMagick is free software for creating, editing, and composing images"
 msgstr ""
 
@@ -1490,11 +1490,11 @@ msgstr ""
 msgid "Insert Operations"
 msgstr ""
 
-#: internal/service/environment_php.go:603
+#: internal/service/environment_php.go:604
 msgid "Install Composer"
 msgstr ""
 
-#: internal/service/environment_php.go:295
+#: internal/service/environment_php.go:296
 msgid "Install PHP-%d %s module"
 msgstr ""
 
@@ -1506,7 +1506,7 @@ msgstr ""
 msgid "Install Prometheus exporter %s"
 msgstr ""
 
-#: internal/biz/app.go:247
+#: internal/biz/app.go:248
 msgid "Install app %s"
 msgstr ""
 
@@ -1526,7 +1526,7 @@ msgstr ""
 msgid "Interval"
 msgstr ""
 
-#: internal/service/environment_php.go:826
+#: internal/service/environment_php.go:827
 msgid "Intl is a library for handling internationalization and localization"
 msgstr ""
 
@@ -1577,7 +1577,7 @@ msgstr ""
 msgid "Keyspace Misses"
 msgstr ""
 
-#: internal/service/environment_php.go:791
+#: internal/service/environment_php.go:792
 msgid "LDAP is a protocol for accessing directory services"
 msgstr ""
 
@@ -1658,11 +1658,11 @@ msgstr ""
 msgid "Listen Port"
 msgstr ""
 
-#: internal/service/environment_php.go:208
+#: internal/service/environment_php.go:209
 msgid "Listen Queue"
 msgstr ""
 
-#: internal/service/environment_php.go:210
+#: internal/service/environment_php.go:211
 msgid "Listen Queue Length"
 msgstr ""
 
@@ -1724,7 +1724,7 @@ msgstr ""
 msgid "Mail server is not initialized"
 msgstr ""
 
-#: internal/service/environment_php.go:214
+#: internal/service/environment_php.go:215
 msgid "Max Active Processes"
 msgstr ""
 
@@ -1732,7 +1732,7 @@ msgstr ""
 msgid "Max Children"
 msgstr ""
 
-#: internal/service/environment_php.go:215
+#: internal/service/environment_php.go:216
 msgid "Max Children Reached"
 msgstr ""
 
@@ -1772,7 +1772,7 @@ msgstr ""
 msgid "Max Input Vars"
 msgstr ""
 
-#: internal/service/environment_php.go:209
+#: internal/service/environment_php.go:210
 msgid "Max Listen Queue"
 msgstr ""
 
@@ -1792,7 +1792,7 @@ msgstr ""
 msgid "Max Spare Servers"
 msgstr ""
 
-#: internal/service/environment_php.go:716
+#: internal/service/environment_php.go:717
 msgid "Memcached is a driver for connecting to Memcached servers"
 msgstr ""
 
@@ -1823,7 +1823,7 @@ msgstr ""
 msgid "Method"
 msgstr ""
 
-#: internal/biz/alert_evaluate.go:409
+#: internal/biz/alert_evaluate.go:406
 msgid "Metric"
 msgstr ""
 
@@ -1991,15 +1991,15 @@ msgstr ""
 msgid "OPTIONS"
 msgstr ""
 
-#: internal/service/environment_php.go:540
+#: internal/service/environment_php.go:541
 msgid "OPcache is loaded but not running, check the opcache settings in php.ini and the PHP error log"
 msgstr ""
 
-#: internal/service/environment_php.go:507
+#: internal/service/environment_php.go:508
 msgid "OPcache is not enabled. Install the Zend OPcache module in Module Management to significantly improve PHP performance."
 msgstr ""
 
-#: internal/service/environment_php.go:701
+#: internal/service/environment_php.go:702
 msgid "OPcache stores precompiled PHP script bytecode in shared memory to improve PHP performance"
 msgstr ""
 
@@ -2092,15 +2092,15 @@ msgstr ""
 msgid "PHP version used by the website (not used if not filled, php type only)"
 msgstr ""
 
-#: internal/service/environment_php.go:555
+#: internal/service/environment_php.go:556
 msgid "PHP-%d backend is not running"
 msgstr ""
 
-#: internal/service/environment_php.go:495
+#: internal/service/environment_php.go:496
 msgid "PHP-%d backend is not running, unable to get OPcache status"
 msgstr ""
 
-#: internal/service/environment_php.go:669
+#: internal/service/environment_php.go:670
 msgid "PHP-%d is not installed"
 msgstr ""
 
@@ -2188,7 +2188,7 @@ msgstr ""
 msgid "Peak Memory Usage"
 msgstr ""
 
-#: internal/service/environment_php.go:711
+#: internal/service/environment_php.go:712
 msgid "PhpRedis connects to and operates on data in Redis databases (requires the igbinary module installed above)"
 msgstr ""
 
@@ -2319,7 +2319,7 @@ msgid "Process Count"
 msgstr ""
 
 #: internal/request/attributes.go:121
-#: internal/service/environment_php.go:205
+#: internal/service/environment_php.go:206
 msgid "Process Manager"
 msgstr ""
 
@@ -2347,7 +2347,7 @@ msgstr ""
 msgid "Proxy Pass"
 msgstr ""
 
-#: internal/service/environment_php.go:801
+#: internal/service/environment_php.go:802
 msgid "Pspell is a spell-checking library"
 msgstr ""
 
@@ -2395,7 +2395,7 @@ msgstr ""
 msgid "Reading"
 msgstr ""
 
-#: internal/service/environment_php.go:781
+#: internal/service/environment_php.go:782
 msgid "Readline is a library for processing text"
 msgstr ""
 
@@ -2511,7 +2511,7 @@ msgstr ""
 msgid "Rotation type (website, container)"
 msgstr ""
 
-#: internal/biz/alert_evaluate.go:408
+#: internal/biz/alert_evaluate.go:405
 msgid "Rule"
 msgstr ""
 
@@ -2531,7 +2531,7 @@ msgstr ""
 msgid "Run periodic jobs inside the database, requires restarting PostgreSQL after installation"
 msgstr ""
 
-#: internal/service/environment_php.go:786
+#: internal/service/environment_php.go:787
 msgid "SNMP is a protocol for network management"
 msgstr ""
 
@@ -2543,7 +2543,7 @@ msgstr ""
 msgid "SSH login succeeded"
 msgstr ""
 
-#: internal/service/environment_php.go:771
+#: internal/service/environment_php.go:772
 msgid "SSH2 is a library for connecting to SSH servers"
 msgstr ""
 
@@ -2632,7 +2632,7 @@ msgstr ""
 msgid "Session and object audit logging, requires restarting PostgreSQL after installation"
 msgstr ""
 
-#: internal/service/environment_php.go:420
+#: internal/service/environment_php.go:421
 msgid "Session save handler is not files, cannot clean"
 msgstr ""
 
@@ -2664,7 +2664,7 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
-#: internal/service/environment_php.go:216
+#: internal/service/environment_php.go:217
 msgid "Slow Requests"
 msgstr ""
 
@@ -2727,7 +2727,7 @@ msgstr ""
 
 #: internal/apps/postgresql/app.go:151
 #: internal/apps/prometheus/app.go:101
-#: internal/service/environment_php.go:206
+#: internal/service/environment_php.go:207
 msgid "Start Time"
 msgstr ""
 
@@ -2793,11 +2793,11 @@ msgstr ""
 msgid "Successfully obtained panel certificate via ACME"
 msgstr ""
 
-#: internal/service/environment_php.go:891
+#: internal/service/environment_php.go:892
 msgid "Swoole is a PHP module for building high-performance asynchronous concurrent servers"
 msgstr ""
 
-#: internal/service/environment_php.go:900
+#: internal/service/environment_php.go:901
 msgid "Swow is a PHP module for building high-performance asynchronous concurrent servers"
 msgstr ""
 
@@ -2813,15 +2813,15 @@ msgstr ""
 msgid "System Log Path"
 msgstr ""
 
-#: internal/service/environment_php.go:871
+#: internal/service/environment_php.go:872
 msgid "Sysvmsg is a library for handling System V message queues"
 msgstr ""
 
-#: internal/service/environment_php.go:876
+#: internal/service/environment_php.go:877
 msgid "Sysvsem is a library for handling System V semaphores"
 msgstr ""
 
-#: internal/service/environment_php.go:881
+#: internal/service/environment_php.go:882
 msgid "Sysvshm is a library for handling System V shared memory"
 msgstr ""
 
@@ -2908,12 +2908,12 @@ msgstr ""
 msgid "Threads"
 msgstr ""
 
-#: internal/biz/alert_evaluate.go:411
+#: internal/biz/alert_evaluate.go:408
 msgid "Threshold"
 msgstr ""
 
 #: internal/biz/alert_evaluate.go:135
-#: internal/biz/alert_evaluate.go:412
+#: internal/biz/alert_evaluate.go:409
 #: internal/biz/alert_ssh.go:64
 #: internal/biz/alert_ssh.go:78
 #: internal/biz/backup.go:296
@@ -2990,7 +2990,7 @@ msgstr ""
 msgid "Total Memory Usage"
 msgstr ""
 
-#: internal/service/environment_php.go:213
+#: internal/service/environment_php.go:214
 msgid "Total Processes"
 msgstr ""
 
@@ -3055,7 +3055,7 @@ msgstr ""
 msgid "Uncompress %v"
 msgstr ""
 
-#: internal/service/environment_php.go:309
+#: internal/service/environment_php.go:310
 msgid "Uninstall PHP-%d %s module"
 msgstr ""
 
@@ -3067,7 +3067,7 @@ msgstr ""
 msgid "Uninstall Prometheus exporter %s"
 msgstr ""
 
-#: internal/biz/app.go:249
+#: internal/biz/app.go:250
 msgid "Uninstall app %s"
 msgstr ""
 
@@ -3119,7 +3119,7 @@ msgstr ""
 msgid "Update Schedule"
 msgstr ""
 
-#: internal/biz/app.go:252
+#: internal/biz/app.go:253
 msgid "Update app %s"
 msgstr ""
 
@@ -3368,11 +3368,11 @@ msgstr ""
 msgid "Writing"
 msgstr ""
 
-#: internal/service/environment_php.go:816
+#: internal/service/environment_php.go:817
 msgid "XLSWriter is a high-performance library for reading and writing Excel files"
 msgstr ""
 
-#: internal/service/environment_php.go:821
+#: internal/service/environment_php.go:822
 msgid "XSL is a library for processing XML documents"
 msgstr ""
 
@@ -3380,7 +3380,7 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
-#: internal/service/environment_php.go:761
+#: internal/service/environment_php.go:762
 msgid "Zip is a library for handling ZIP files"
 msgstr ""
 
@@ -3400,7 +3400,7 @@ msgstr ""
 msgid "[%s] start migrating"
 msgstr ""
 
-#: internal/biz/alert_evaluate.go:407
+#: internal/biz/alert_evaluate.go:404
 msgid "[AcePanel] Alert: %s"
 msgstr ""
 
@@ -3513,7 +3513,7 @@ msgstr ""
 msgid "alias domain %s is not managed by this mail server"
 msgstr ""
 
-#: internal/biz/app.go:233
+#: internal/biz/app.go:234
 msgid "app %s already installed"
 msgstr ""
 
@@ -3521,20 +3521,20 @@ msgstr ""
 msgid "app %s is not running"
 msgstr ""
 
-#: internal/biz/app.go:114
+#: internal/biz/app.go:115
 msgid "app %s not found"
 msgstr ""
 
-#: internal/biz/app.go:237
+#: internal/biz/app.go:238
 #: internal/middleware/must_install.go:30
 msgid "app %s not installed"
 msgstr ""
 
-#: internal/data/app.go:156
+#: internal/data/app.go:157
 msgid "app %s not support current panel version"
 msgstr ""
 
-#: internal/data/app.go:135
+#: internal/data/app.go:136
 msgid "app %s requires panel version %s, current version %s"
 msgstr ""
 
@@ -3635,7 +3635,7 @@ msgstr ""
 msgid "app config viewed"
 msgstr ""
 
-#: internal/biz/app.go:211
+#: internal/biz/app.go:212
 msgid "app custom compile saved"
 msgstr ""
 
@@ -3647,11 +3647,11 @@ msgstr ""
 msgid "app error log cleared"
 msgstr ""
 
-#: internal/biz/app.go:160
+#: internal/biz/app.go:161
 msgid "app home show updated"
 msgstr ""
 
-#: internal/biz/app.go:175
+#: internal/biz/app.go:176
 msgid "app installed"
 msgstr ""
 
@@ -3724,11 +3724,11 @@ msgstr ""
 msgid "app top sql viewed"
 msgstr ""
 
-#: internal/biz/app.go:186
+#: internal/biz/app.go:187
 msgid "app uninstalled"
 msgstr ""
 
-#: internal/biz/app.go:197
+#: internal/biz/app.go:198
 msgid "app updated"
 msgstr ""
 
@@ -4048,12 +4048,12 @@ msgstr ""
 msgid "compose viewed"
 msgstr ""
 
-#: internal/service/environment_php.go:611
+#: internal/service/environment_php.go:612
 msgid "composer installed"
 msgstr ""
 
-#: internal/service/environment_php.go:633
-#: internal/service/environment_php.go:647
+#: internal/service/environment_php.go:634
+#: internal/service/environment_php.go:648
 msgid "composer mirror set"
 msgstr ""
 
@@ -4338,7 +4338,7 @@ msgstr ""
 msgid "domain not found"
 msgstr ""
 
-#: internal/data/app.go:110
+#: internal/data/app.go:111
 msgid "download callback failed"
 msgstr ""
 
@@ -4412,7 +4412,7 @@ msgid "environment %s-%s not installed"
 msgstr ""
 
 #: internal/service/environment.go:191
-#: internal/service/environment_php.go:80
+#: internal/service/environment_php.go:81
 msgid "environment cli set"
 msgstr ""
 
@@ -4837,11 +4837,11 @@ msgstr ""
 msgid "failed to get NTP configuration: %v"
 msgstr ""
 
-#: internal/service/environment_php.go:513
+#: internal/service/environment_php.go:514
 msgid "failed to get OPcache status: %s"
 msgstr ""
 
-#: internal/service/environment_php.go:501
+#: internal/service/environment_php.go:502
 msgid "failed to get OPcache status: %v"
 msgstr ""
 
@@ -4992,7 +4992,7 @@ msgstr ""
 msgid "failed to get timezone: %v"
 msgstr ""
 
-#: internal/data/app.go:154
+#: internal/data/app.go:155
 msgid "failed to get uninstall script for app %s"
 msgstr ""
 
@@ -5284,11 +5284,11 @@ msgstr ""
 msgid "failed to request phpMyAdmin: %v"
 msgstr ""
 
-#: internal/service/environment_php.go:567
+#: internal/service/environment_php.go:568
 msgid "failed to reset OPcache, it may not be enabled"
 msgstr ""
 
-#: internal/service/environment_php.go:561
+#: internal/service/environment_php.go:562
 msgid "failed to reset OPcache: %v"
 msgstr ""
 
@@ -5338,7 +5338,7 @@ msgstr ""
 msgid "failed to save MongoDB admin password: %v"
 msgstr ""
 
-#: internal/biz/alert_evaluate.go:427
+#: internal/biz/alert_evaluate.go:424
 msgid "failed to save alert record"
 msgstr ""
 
@@ -5351,7 +5351,7 @@ msgstr ""
 msgid "failed to select database: %v"
 msgstr ""
 
-#: internal/biz/alert_evaluate.go:415
+#: internal/biz/alert_evaluate.go:412
 msgid "failed to send alert notification"
 msgstr ""
 
@@ -5827,7 +5827,7 @@ msgstr ""
 msgid "ftp user password updated"
 msgstr ""
 
-#: internal/service/environment_php.go:836
+#: internal/service/environment_php.go:837
 msgid "gRPC is a high-performance, open-source, and general-purpose RPC framework"
 msgstr ""
 
@@ -5951,7 +5951,7 @@ msgstr ""
 msgid "invalid logical volume size"
 msgstr ""
 
-#: internal/service/environment_php.go:639
+#: internal/service/environment_php.go:640
 msgid "invalid mirror url"
 msgstr ""
 
@@ -6007,7 +6007,7 @@ msgstr ""
 msgid "invalid user id, please login again"
 msgstr ""
 
-#: internal/service/environment_php.go:886
+#: internal/service/environment_php.go:887
 msgid "ionCube is a professional-grade PHP encryption and decryption tool (must be installed after OPcache)"
 msgstr ""
 
@@ -6235,19 +6235,19 @@ msgid "module %s already exists"
 msgstr ""
 
 #: internal/apps/rsync/app.go:87
-#: internal/service/environment_php.go:933
+#: internal/service/environment_php.go:934
 msgid "module %s does not exist"
 msgstr ""
 
-#: internal/biz/monitor.go:106
+#: internal/biz/monitor.go:107
 msgid "monitor data cleared"
 msgstr ""
 
-#: internal/biz/monitor.go:88
+#: internal/biz/monitor.go:89
 msgid "monitor setting updated"
 msgstr ""
 
-#: internal/biz/monitor.go:68
+#: internal/biz/monitor.go:69
 msgid "monitor setting viewed"
 msgstr ""
 
@@ -6628,11 +6628,11 @@ msgstr ""
 msgid "path, service or container is required"
 msgstr ""
 
-#: internal/service/environment_php.go:741
+#: internal/service/environment_php.go:742
 msgid "pdo_pgsql is a PDO driver for connecting to PostgreSQL (requires PostgreSQL installed)"
 msgstr ""
 
-#: internal/service/environment_php.go:751
+#: internal/service/environment_php.go:752
 msgid "pdo_sqlsrv is a PDO driver for connecting to SQL Server"
 msgstr ""
 
@@ -6658,51 +6658,51 @@ msgstr ""
 msgid "pgadmin username updated"
 msgstr ""
 
-#: internal/service/environment_php.go:736
+#: internal/service/environment_php.go:737
 msgid "pgsql is a driver for connecting to PostgreSQL (requires PostgreSQL installed)"
 msgstr ""
 
-#: internal/service/environment_php.go:141
+#: internal/service/environment_php.go:142
 msgid "php config saved"
 msgstr ""
 
-#: internal/service/environment_php.go:399
+#: internal/service/environment_php.go:400
 msgid "php config tune saved"
 msgstr ""
 
-#: internal/service/environment_php.go:348
+#: internal/service/environment_php.go:349
 msgid "php config tune viewed"
 msgstr ""
 
-#: internal/service/environment_php.go:116
+#: internal/service/environment_php.go:117
 msgid "php config viewed"
 msgstr ""
 
-#: internal/service/environment_php.go:299
+#: internal/service/environment_php.go:300
 msgid "php module installed"
 msgstr ""
 
-#: internal/service/environment_php.go:285
+#: internal/service/environment_php.go:286
 msgid "php module list viewed"
 msgstr ""
 
-#: internal/service/environment_php.go:313
+#: internal/service/environment_php.go:314
 msgid "php module uninstalled"
 msgstr ""
 
-#: internal/service/environment_php.go:571
+#: internal/service/environment_php.go:572
 msgid "php opcache reset"
 msgstr ""
 
-#: internal/service/environment_php.go:434
+#: internal/service/environment_php.go:435
 msgid "php sessions cleaned"
 msgstr ""
 
-#: internal/service/environment_php.go:184
+#: internal/service/environment_php.go:185
 msgid "php-fpm config saved"
 msgstr ""
 
-#: internal/service/environment_php.go:159
+#: internal/service/environment_php.go:160
 msgid "php-fpm config viewed"
 msgstr ""
 
@@ -6715,7 +6715,7 @@ msgstr ""
 msgid "phpMyAdmin port not found"
 msgstr ""
 
-#: internal/service/environment_php.go:98
+#: internal/service/environment_php.go:99
 msgid "phpinfo viewed"
 msgstr ""
 
@@ -6884,7 +6884,7 @@ msgstr ""
 msgid "prometheus exporter uninstalled"
 msgstr ""
 
-#: internal/service/environment_php.go:841
+#: internal/service/environment_php.go:842
 msgid "protobuf is a library for serializing and deserializing data"
 msgstr ""
 
@@ -6909,7 +6909,7 @@ msgstr ""
 msgid "raid info viewed"
 msgstr ""
 
-#: internal/service/environment_php.go:846
+#: internal/service/environment_php.go:847
 msgid "rdkafka is a library for connecting to Apache Kafka"
 msgstr ""
 
@@ -7200,7 +7200,7 @@ msgstr ""
 msgid "sqlite does not support dropping tables from here"
 msgstr ""
 
-#: internal/service/environment_php.go:746
+#: internal/service/environment_php.go:747
 msgid "sqlsrv is a driver for connecting to SQL Server"
 msgstr ""
 
@@ -8096,7 +8096,7 @@ msgstr ""
 msgid "ws not allowed"
 msgstr ""
 
-#: internal/service/environment_php.go:856
+#: internal/service/environment_php.go:857
 msgid "xdebug is a library for debugging and profiling PHP code"
 msgstr ""
 
@@ -8104,15 +8104,15 @@ msgstr ""
 msgid "xfs filesystem is not mounted, logical volume has been extended but filesystem was not resized"
 msgstr ""
 
-#: internal/service/environment_php.go:851
+#: internal/service/environment_php.go:852
 msgid "xhprof is a library for performance profiling"
 msgstr ""
 
-#: internal/service/environment_php.go:861
+#: internal/service/environment_php.go:862
 msgid "yaml is a library for handling YAML"
 msgstr ""
 
-#: internal/service/environment_php.go:866
+#: internal/service/environment_php.go:867
 msgid "zstd is a library for compressing and decompressing files"
 msgstr ""
 
