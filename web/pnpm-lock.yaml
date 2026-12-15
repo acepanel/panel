@@ -310,8 +310,8 @@ importers:
         specifier: 10.2.0
         version: 10.2.0(eslint@10.17.0(jiti@2.7.0))
       eslint-plugin-oxlint:
-        specifier: 1.97.0
-        version: 1.97.0(oxlint@1.98.0)
+        specifier: 1.98.0
+        version: 1.98.0(oxlint@1.98.0)
       eslint-plugin-vue:
         specifier: 10.13.0
         version: 10.13.0(@typescript-eslint/parser@8.74.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)))
@@ -2010,10 +2010,10 @@ packages:
     peerDependencies:
       eslint: '>=7.0.0'
 
-  eslint-plugin-oxlint@1.97.0:
-    resolution: {integrity: sha512-43CalA8yUdOVjmhW1eFlwfdUiYGGGB/nD46XeAkNGZ5lVqzP+7oOajpXFu9R9c6vx2oT+LjjWhwJyU5EfiQd3g==}
+  eslint-plugin-oxlint@1.98.0:
+    resolution: {integrity: sha512-Vz4J5MtRBs/xBwb65Ovtl9COhjoW8SPfusUVPgmSRewMurLHNc9kMkgDwXVpizW7G2eVZEDY6XEdeZkrQ25aVQ==}
     peerDependencies:
-      oxlint: ~1.97.0
+      oxlint: ~1.98.0
 
   eslint-plugin-vue@10.13.0:
     resolution: {integrity: sha512-6WJaRHDEhGw+aklA2byYXtlA4Nq6JpZXRfw9OZp8lSGDcNtWcQztNSmJk11/4WyoTj9qL2/gqNZMQPL9t1lbsA==}
@@ -4722,7 +4722,7 @@ snapshots:
     dependencies:
       eslint: 10.17.0(jiti@2.7.0)
 
-  eslint-plugin-oxlint@1.97.0(oxlint@1.98.0):
+  eslint-plugin-oxlint@1.98.0(oxlint@1.98.0):
     dependencies:
       jsonc-parser: 3.3.1
       oxlint: 1.98.0
