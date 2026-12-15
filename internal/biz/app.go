@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
@@ -44,7 +45,7 @@ type AppRepo interface {
 	CheckPanelVersion() error
 	ResolveScript(item *api.App, matchChannel, action, execVersion string) (string, error)
 	ExecScript(ctx context.Context, script string) error
-	PreCheck(item *api.App, catalog api.Apps) error
+	PreCheck(item *api.App, catalog api.Apps, pending []string) error
 	GetCustom(slug string) (*AppCustom, error)
 	SaveCustom(ctx context.Context, slug string, custom *AppCustom) error
 }
@@ -257,11 +258,15 @@ func (uc *AppUsecase) do(ctx context.Context, slug, action, channel string) (*ap
 		return nil, nil, err
 	}
 
-	if err = uc.repo.PreCheck(item, uc.All()); err != nil {
-		return nil, nil, err
-	}
-
+	// 卸载不受依赖和互斥约束
 	if action != "uninstall" {
+		var pending []string
+		if pending, err = uc.pending(); err != nil {
+			return nil, nil, err
+		}
+		if err = uc.repo.PreCheck(item, uc.All(), pending); err != nil {
+			return nil, nil, err
+		}
 		uc.repo.DownloadCallback(slug)
 	}
 
@@ -280,6 +285,18 @@ func (uc *AppUsecase) do(ctx context.Context, slug, action, channel string) (*ap
 	}
 
 	return item, installed, nil
+}
+
+// pending 排队和执行中的应用任务对应的 slug
+func (uc *AppUsecase) pending() ([]string, error) {
+	tasks, err := uc.task.ListActive()
+	if err != nil {
+		return nil, err
+	}
+
+	return lo.FilterMap(tasks, func(task *Task, _ int) (string, bool) {
+		return strings.CutPrefix(task.Key, "app:")
+	}), nil
 }
 
 func (uc *AppUsecase) channelVersion(item *api.App, channel string) string {

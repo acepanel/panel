@@ -46,7 +46,7 @@ var _ biz.AppRepo = &AppRepo{}
 //			ListHomeShowFunc: func() ([]*biz.App, error) {
 //				panic("mock out the ListHomeShow method")
 //			},
-//			PreCheckFunc: func(item *api.App, catalog api.Apps) error {
+//			PreCheckFunc: func(item *api.App, catalog api.Apps, pending []string) error {
 //				panic("mock out the PreCheck method")
 //			},
 //			ResolveScriptFunc: func(item *api.App, matchChannel string, action string, execVersion string) (string, error) {
@@ -93,7 +93,7 @@ type AppRepo struct {
 	ListHomeShowFunc func() ([]*biz.App, error)
 
 	// PreCheckFunc mocks the PreCheck method.
-	PreCheckFunc func(item *api.App, catalog api.Apps) error
+	PreCheckFunc func(item *api.App, catalog api.Apps, pending []string) error
 
 	// ResolveScriptFunc mocks the ResolveScript method.
 	ResolveScriptFunc func(item *api.App, matchChannel string, action string, execVersion string) (string, error)
@@ -153,6 +153,8 @@ type AppRepo struct {
 			Item *api.App
 			// Catalog is the catalog argument value.
 			Catalog api.Apps
+			// Pending is the pending argument value.
+			Pending []string
 		}
 		// ResolveScript holds details about calls to the ResolveScript method.
 		ResolveScript []struct {
@@ -452,21 +454,23 @@ func (mock *AppRepo) ListHomeShowCalls() []struct {
 }
 
 // PreCheck calls PreCheckFunc.
-func (mock *AppRepo) PreCheck(item *api.App, catalog api.Apps) error {
+func (mock *AppRepo) PreCheck(item *api.App, catalog api.Apps, pending []string) error {
 	if mock.PreCheckFunc == nil {
 		panic("AppRepo.PreCheckFunc: method is nil but AppRepo.PreCheck was just called")
 	}
 	callInfo := struct {
 		Item    *api.App
 		Catalog api.Apps
+		Pending []string
 	}{
 		Item:    item,
 		Catalog: catalog,
+		Pending: pending,
 	}
 	mock.lockPreCheck.Lock()
 	mock.calls.PreCheck = append(mock.calls.PreCheck, callInfo)
 	mock.lockPreCheck.Unlock()
-	return mock.PreCheckFunc(item, catalog)
+	return mock.PreCheckFunc(item, catalog, pending)
 }
 
 // PreCheckCalls gets all the calls that were made to PreCheck.
@@ -476,10 +480,12 @@ func (mock *AppRepo) PreCheck(item *api.App, catalog api.Apps) error {
 func (mock *AppRepo) PreCheckCalls() []struct {
 	Item    *api.App
 	Catalog api.Apps
+	Pending []string
 } {
 	var calls []struct {
 		Item    *api.App
 		Catalog api.Apps
+		Pending []string
 	}
 	mock.lockPreCheck.RLock()
 	calls = mock.calls.PreCheck

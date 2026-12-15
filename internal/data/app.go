@@ -13,6 +13,7 @@ import (
 	"github.com/expr-lang/expr"
 	"github.com/hashicorp/go-version"
 	"github.com/leonelquinteros/gotext"
+	"github.com/samber/lo"
 	"github.com/spf13/cast"
 	"gorm.io/gorm"
 
@@ -164,7 +165,8 @@ func (r *appRepo) ExecScript(ctx context.Context, script string) error {
 	return shell.ExecWithOutput(ctx, script)
 }
 
-func (r *appRepo) PreCheck(app *api.App, catalog api.Apps) error {
+// PreCheck 校验依赖表达式，pending 为有排队任务的应用
+func (r *appRepo) PreCheck(app *api.App, catalog api.Apps, pending []string) error {
 	if strings.TrimSpace(app.Depends) == "" {
 		return nil
 	}
@@ -184,19 +186,22 @@ func (r *appRepo) PreCheck(app *api.App, catalog api.Apps) error {
 		installed = append(installed, item.Slug)
 	}
 
-	env := map[string]any{
-		"apps":      apps,
-		"installed": installed,
-		"self":      app.Slug, // 让同一互斥组的应用共用一条表达式
-	}
-	output, err := expr.Eval(app.Depends, env)
-	if err != nil {
-		return err
-	}
+	// 现状和排队任务完成后的状态都要通过
+	for state := range slices.Values([][]string{installed, lo.Union(installed, pending)}) {
+		env := map[string]any{
+			"apps":      apps,
+			"installed": state,
+			"self":      app.Slug, // 让同一互斥组的应用共用一条表达式
+		}
+		output, err := expr.Eval(app.Depends, env)
+		if err != nil {
+			return err
+		}
 
-	result := cast.ToString(output)
-	if result != "ok" {
-		return errors.New(r.t.Get("App %s %s", app.Name, result))
+		result := cast.ToString(output)
+		if result != "ok" {
+			return errors.New(r.t.Get("App %s %s", app.Name, result))
+		}
 	}
 
 	return nil
