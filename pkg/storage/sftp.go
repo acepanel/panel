@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -53,7 +54,7 @@ func (s *sftpStorage) Delete(ctx context.Context, files ...string) error {
 
 	for _, file := range files {
 		remotePath := joinPath(s.config.BasePath, file)
-		if err = client.Remove(remotePath); err != nil {
+		if err = client.Remove(remotePath); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
 	}
