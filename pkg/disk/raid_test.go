@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/libtnb/assert/check"
+	"github.com/samber/lo"
 )
 
 func TestParseMdstat(t *testing.T) {
@@ -182,6 +183,30 @@ func TestParseMegaRAID(t *testing.T) {
 			Devices: []RAIDDevice{{Slot: "32:2", Size: "837.843 GB", State: "Onln", Model: "ST900MM0168", Serial: "W4E0C3D4"}},
 		},
 	})
+
+	_, arrays = parseMegaRAID(`{
+"Controllers":[
+{"Response Data" : {
+	"VD LIST" : [{"DG/VD" : "0/0", "TYPE" : "RAID1", "State" : "Optl", "Size" : "1 TB"}],
+	"PD LIST" : [{"EID:Slt" : "8:0", "State" : "Onln", "DG" : 0, "Size" : "1 TB", "Model" : "A", "SN" : "A0"}]
+}},
+{"Response Data" : {
+	"VD LIST" : [
+		{"DG/VD" : "0/0", "TYPE" : "RAID1", "State" : "Optl", "Size" : "1 TB"},
+		{"DG/VD" : "0/1", "TYPE" : "RAID1", "State" : "Optl", "Size" : "1 TB"},
+		{"DG/VD" : "2/2", "TYPE" : "RAID0", "State" : "Optl", "Size" : "2 TB"}
+	],
+	"PD LIST" : [
+		{"EID:Slt" : "9:0", "State" : "Onln", "DG" : 0, "Size" : "2 TB", "Model" : "B", "SN" : "B0"},
+		{"EID:Slt" : "9:1", "State" : "Onln", "DG" : 2, "Size" : "2 TB", "Model" : "B", "SN" : "B1"}
+	]
+}}
+]
+}`)
+	slots := lo.Map(arrays, func(a RAIDArray, _ int) []string {
+		return lo.Map(a.Devices, func(d RAIDDevice, _ int) string { return d.Slot })
+	})
+	check.DeepEqual(t, slots, [][]string{{"8:0"}, {"9:0"}, {"9:0"}, {"9:1"}})
 
 	controllers, arrays = parseMegaRAID("storcli: not json")
 	check.Len(t, controllers, 0)

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"time"
 
@@ -192,6 +193,7 @@ func parseMegaRAID(output string) ([]RAIDController, []RAIDArray) {
 			})
 		}
 
+		first := len(arrays)
 		if vdList, ok := respData["VD LIST"].([]any); ok {
 			for _, vd := range vdList {
 				vdMap, _ := vd.(map[string]any)
@@ -220,8 +222,15 @@ func parseMegaRAID(output string) ([]RAIDController, []RAIDArray) {
 					Model:  fmt.Sprintf("%v", pdMap["Model"]),
 					Serial: fmt.Sprintf("%v", pdMap["SN"]),
 				}
-				if dg, ok := pdMap["DG"].(float64); ok && int(dg) < len(arrays) {
-					arrays[int(dg)].Devices = append(arrays[int(dg)].Devices, dev)
+				dg, ok := pdMap["DG"].(float64)
+				if !ok {
+					continue
+				}
+				// 物理盘按 DG 归入本控制器的阵列，同一 DG 可有多个 VD
+				for i := first; i < len(arrays); i++ {
+					if group, _, _ := strings.Cut(arrays[i].Name, "/"); group == strconv.Itoa(int(dg)) {
+						arrays[i].Devices = append(arrays[i].Devices, dev)
+					}
 				}
 			}
 		}
