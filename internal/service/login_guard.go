@@ -14,7 +14,7 @@ const (
 	bruteforceThreshold = 5
 	// bruteforceSilence 同一来源两次告警的最小间隔
 	bruteforceSilence = 30 * time.Minute
-	// bruteforceMaxEntries 计数条目上限，防伪造来源耗尽内存
+	// bruteforceMaxEntries 计数条目上限
 	bruteforceMaxEntries = 10000
 )
 
@@ -24,7 +24,7 @@ type loginFailEntry struct {
 	notified time.Time
 }
 
-// loginGuard 按来源 IP 统计登录失败，用于验证码判定与爆破告警
+// loginGuard 按来源 IP 统计登录失败次数
 type loginGuard struct {
 	mu      sync.Mutex
 	entries map[string]*loginFailEntry
@@ -53,7 +53,6 @@ func (g *loginGuard) Fail(ip string) (uint, bool) {
 		return 1, false
 	}
 
-	// 超出窗口重新计数
 	if now.Sub(entry.since) > bruteforceWindow {
 		entry.count, entry.since = 1, now
 		return 1, false
@@ -84,7 +83,7 @@ func (g *loginGuard) Count(ip string) uint {
 	return entry.count
 }
 
-// Reset 登录成功后清除该来源的失败计数
+// Reset 清除该来源的失败计数
 func (g *loginGuard) Reset(ip string) {
 	g.mu.Lock()
 	defer g.mu.Unlock()

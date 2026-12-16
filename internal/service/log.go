@@ -27,7 +27,6 @@ func NewLogService(logUsecase *biz.LogUsecase, t *gotext.Locale, log *slog.Logge
 	}
 }
 
-// List 获取日志列表
 func (s *LogService) List(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.LogList](r)
 	if err != nil {
@@ -35,7 +34,6 @@ func (s *LogService) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 默认限制
 	if req.Limit == 0 {
 		req.Limit = 100
 	}
@@ -46,7 +44,7 @@ func (s *LogService) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 操作日志就在 app.log 中，查看时再记会不断自我记录
+	// 查看 app.log 时不记操作日志，避免自我记录
 	if req.Type != biz.LogTypeApp {
 		s.log.Info(s.t.Get("panel log viewed"), slog.String("type", biz.OperationTypePanel), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("log_type", req.Type), slog.String("date", req.Date), slog.String("log_level", req.Level), slog.String("keyword", req.Keyword))
 	}

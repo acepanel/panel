@@ -25,7 +25,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/rsacrypto"
 )
 
-// 登录失败次数阈值，超过此次数需要验证码
+// loginFailThreshold 失败达到该次数后需要验证码
 const loginFailThreshold = 3
 
 type UserService struct {
@@ -36,7 +36,7 @@ type UserService struct {
 	userSessionRepo *biz.UserSessionUsecase
 	notifyRepo      *biz.NotifyUsecase
 	guard           *loginGuard
-	key             func() (*rsa.PrivateKey, error) // 登录加密用的密钥，进程内只生成一把
+	key             func() (*rsa.PrivateKey, error) // 登录加密密钥，进程内只生成一次
 	nonces          *pendingStore[struct{}]         // 已签发、尚未使用的登录随机数
 }
 
@@ -86,7 +86,6 @@ func (s *UserService) GetKey(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// GetCaptcha 获取登录验证码
 func (s *UserService) GetCaptcha(w http.ResponseWriter, r *http.Request) {
 	if !s.conf.HTTP.LoginCaptcha || s.guard.Count(clientIP(r, s.conf)) < loginFailThreshold {
 		Success(w, chix.M{
@@ -132,7 +131,7 @@ func (s *UserService) Login(w http.ResponseWriter, r *http.Request) {
 	decryptedUsername, _ := rsacrypto.DecryptData(key, req.Username)
 	decryptedPassword, _ := rsacrypto.DecryptData(key, req.Password)
 
-	// 密码密文里带着一次性随机数，截获的登录请求不能重放
+	// 密码密文带一次性随机数，防止登录请求重放
 	nonce, password, _ := strings.Cut(string(decryptedPassword), ":")
 	if _, ok := s.nonces.Take(nonce); !ok {
 		Error(w, http.StatusForbidden, s.t.Get("invalid key, please refresh the page"))
@@ -146,7 +145,7 @@ func (s *UserService) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 2FA 失败同样计入，否则已知密码者可无限尝试验证码而不触发告警
+	// 2FA 失败同样计入失败次数
 	if user.TwoFA != "" {
 		if valid := totp.Validate(req.PassCode, user.TwoFA); !valid {
 			s.loginFailed(r, ip, string(decryptedUsername))
@@ -157,7 +156,7 @@ func (s *UserService) Login(w http.ResponseWriter, r *http.Request) {
 
 	s.guard.Reset(ip)
 
-	// 安全登录把会话绑定到当前 IP，只在未启用面板 HTTPS 时生效
+	// 安全登录绑定会话 IP，仅在未启用 HTTPS 时生效
 	token, err := s.userSessionRepo.Create(user.ID, ip, r.UserAgent(), req.SafeLogin && !s.conf.HTTP.IsHTTPS())
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -369,7 +368,7 @@ func (s *UserService) Delete(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// loginFailed 记录一次登录失败，同来源短时间内失败过多时告警
+// loginFailed 记录登录失败，失败过多时发送告警
 func (s *UserService) loginFailed(r *http.Request, ip, username string) {
 	s.log.Warn(s.t.Get("user login failed"), slog.String("type", biz.OperationTypeUser), slog.Uint64("operator_id", 0), slog.String("username", username), slog.String("ip", ip))
 

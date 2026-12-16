@@ -106,7 +106,7 @@ func (s *SystemctlService) Stop(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// operate 对服务执行 action，失败时返回 failed 生成的提示，成功后记录 done
+// operate 对服务执行 action 并记录操作日志
 func (s *SystemctlService) operate(w http.ResponseWriter, r *http.Request, action func(context.Context, string) error, done string, failed func(service string, err error) string) {
 	req, err := Bind[request.SystemctlService](r)
 	if err != nil {
@@ -123,8 +123,7 @@ func (s *SystemctlService) operate(w http.ResponseWriter, r *http.Request, actio
 	Success(w, nil)
 }
 
-// ClearLog 清空服务的运行日志。journald 的日志不按服务分开存，删不掉单个服务的：--rotate 与 --vacuum-time
-// 带上 -u 清的也是整机的（252 上实测过）。所以只记下清空的时刻，读日志时不再返回早于它的
+// ClearLog 记录清空时刻，journald 无法按服务删除
 func (s *SystemctlService) ClearLog(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.SystemctlService](r)
 	if err != nil {

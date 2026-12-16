@@ -18,7 +18,6 @@ import (
 // defaultValidator Bind 使用的校验器
 var defaultValidator = validator.Default()
 
-// errorResponse 通用错误响应
 type errorResponse struct {
 	Msg string `json:"msg"`
 }
@@ -47,7 +46,7 @@ func Success(w http.ResponseWriter, data any) {
 func Error(w http.ResponseWriter, code int, format string, args ...any) {
 	render := chix.NewRender(w)
 	defer render.Release()
-	render.Header(chix.HeaderContentType, chix.MIMEApplicationJSONCharsetUTF8) // must before Status()
+	render.Header(chix.HeaderContentType, chix.MIMEApplicationJSONCharsetUTF8) // 须在 Status() 之前设置
 	render.Status(code)
 	if len(args) > 0 {
 		format = fmt.Sprintf(format, args...)
@@ -61,7 +60,7 @@ func Error(w http.ResponseWriter, code int, format string, args ...any) {
 func ErrorSystem(w http.ResponseWriter) {
 	render := chix.NewRender(w)
 	defer render.Release()
-	render.Header(chix.HeaderContentType, chix.MIMEApplicationJSONCharsetUTF8) // must before Status()
+	render.Header(chix.HeaderContentType, chix.MIMEApplicationJSONCharsetUTF8) // 须在 Status() 之前设置
 	render.Status(http.StatusInternalServerError)
 	render.JSON(&errorResponse{
 		Msg: http.StatusText(http.StatusInternalServerError),
@@ -72,7 +71,6 @@ func ErrorSystem(w http.ResponseWriter) {
 func Bind[T any](r *http.Request) (*T, error) {
 	req := new(T)
 
-	// 绑定参数
 	binder := chix.NewBind(r)
 	defer binder.Release()
 	if slices.Contains([]string{"POST", "PUT", "PATCH", "DELETE"}, strings.ToUpper(r.Method)) {
@@ -89,7 +87,6 @@ func Bind[T any](r *http.Request) (*T, error) {
 		return nil, err
 	}
 
-	// 准备验证
 	if reqWithPrepare, ok := any(req).(request.WithPrepare); ok {
 		if err := reqWithPrepare.Prepare(r); err != nil {
 			return nil, err
@@ -101,7 +98,6 @@ func Bind[T any](r *http.Request) (*T, error) {
 		return nil, err
 	}
 
-	// 开始验证
 	if err = vd.Validate(r.Context()); err != nil {
 		if errs, ok := validator.AsErrors(err); ok {
 			return nil, errors.New(errs.One())
@@ -138,7 +134,6 @@ func Paginate[T any](r *http.Request, items []T) (pagedItems []T, total uint) {
 	return items[start:end], total
 }
 
-// clientIP 提取客户端 IP
 func clientIP(r *http.Request, conf *config.Config) string {
 	return clientip.FromRequest(r, conf.HTTP.IPHeader, conf.HTTP.TrustedProxies)
 }

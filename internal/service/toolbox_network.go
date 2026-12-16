@@ -26,15 +26,6 @@ type ToolboxNetworkService struct {
 	network *panelnetwork.Service
 }
 
-type networkConnection struct {
-	Type    string `json:"type"` // tcp, tcp6, udp, udp6
-	PID     int32  `json:"pid"`
-	Process string `json:"process"` // 进程名称
-	Local   string `json:"local"`   // 本地地址:端口
-	Remote  string `json:"remote"`  // 远程地址:端口
-	State   string `json:"state"`   // LISTEN, ESTABLISHED 等
-}
-
 func NewToolboxNetworkService(t *gotext.Locale, log *slog.Logger) *ToolboxNetworkService {
 	return &ToolboxNetworkService{
 		t:   t,
@@ -61,7 +52,7 @@ func (s *ToolboxNetworkService) Interfaces(w http.ResponseWriter, r *http.Reques
 	Success(w, result)
 }
 
-// UpdateInterface 更新网卡配置，变更后需在超时前确认，否则自动回滚
+// UpdateInterface 更新网卡配置，超时未确认则自动回滚
 func (s *ToolboxNetworkService) UpdateInterface(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[panelnetwork.Config](r)
 	if err != nil {
@@ -107,7 +98,6 @@ func (s *ToolboxNetworkService) RollbackInterface(w http.ResponseWriter, r *http
 	Success(w, nil)
 }
 
-// List 获取网络连接列表
 func (s *ToolboxNetworkService) List(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxNetworkList](r)
 	if err != nil {
@@ -125,7 +115,6 @@ func (s *ToolboxNetworkService) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 缓存 PID → 进程名
 	nameCache := make(map[int32]string)
 	getName := func(pid int32) string {
 		if pid <= 0 {
@@ -148,7 +137,6 @@ func (s *ToolboxNetworkService) List(w http.ResponseWriter, r *http.Request) {
 		return name
 	}
 
-	// 状态过滤集合
 	stateSet := make(map[string]struct{})
 	if req.State != "" {
 		for st := range strings.SplitSeq(req.State, ",") {
@@ -171,14 +159,12 @@ func (s *ToolboxNetworkService) List(w http.ResponseWriter, r *http.Request) {
 		local := fmt.Sprintf("%s:%d", conn.Laddr.IP, conn.Laddr.Port)
 		remote := fmt.Sprintf("%s:%d", conn.Raddr.IP, conn.Raddr.Port)
 
-		// 状态过滤
 		if len(stateSet) > 0 {
 			if _, ok := stateSet[state]; !ok {
 				continue
 			}
 		}
 
-		// PID 搜索
 		if req.PID != "" {
 			pidStr := strconv.FormatInt(int64(conn.Pid), 10)
 			if !strings.Contains(pidStr, req.PID) {
@@ -186,14 +172,12 @@ func (s *ToolboxNetworkService) List(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		// 进程名称搜索
 		if req.Process != "" {
 			if !strings.Contains(strings.ToLower(procName), strings.ToLower(req.Process)) {
 				continue
 			}
 		}
 
-		// 端口搜索
 		if req.Port != "" {
 			localPort := strconv.FormatUint(uint64(conn.Laddr.Port), 10)
 			remotePort := strconv.FormatUint(uint64(conn.Raddr.Port), 10)
@@ -212,7 +196,6 @@ func (s *ToolboxNetworkService) List(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
-	// 排序
 	s.sortConnections(data, req.Sort, req.Order)
 
 	paged, total := Paginate(r, data)
@@ -224,7 +207,7 @@ func (s *ToolboxNetworkService) List(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// resolveConnType 将 Family + Type 转为可读字符串
+// resolveConnType 将地址族与套接字类型转为协议名
 func (s *ToolboxNetworkService) resolveConnType(family, typ uint32) string {
 	switch {
 	case family == 2 && typ == 1:
@@ -240,7 +223,7 @@ func (s *ToolboxNetworkService) resolveConnType(family, typ uint32) string {
 	}
 }
 
-// sortConnections 对连接列表排序，主键相同时依次按 PID、类型、地址排，否则并列的连接翻页时会重复或遗漏
+// sortConnections 排序连接列表，PID 与地址兜底保证翻页稳定
 func (s *ToolboxNetworkService) sortConnections(data []networkConnection, sortBy, order string) {
 	slices.SortFunc(data, func(a, b networkConnection) int {
 		var c int
@@ -256,4 +239,13 @@ func (s *ToolboxNetworkService) sortConnections(data []networkConnection, sortBy
 		}
 		return c
 	})
+}
+
+type networkConnection struct {
+	Type    string `json:"type"` // tcp、tcp6、udp、udp6
+	PID     int32  `json:"pid"`
+	Process string `json:"process"`
+	Local   string `json:"local"`  // 地址:端口
+	Remote  string `json:"remote"` // 地址:端口
+	State   string `json:"state"`  // LISTEN、ESTABLISHED 等
 }

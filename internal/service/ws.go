@@ -70,7 +70,6 @@ func (s *WsService) Exec(w http.ResponseWriter, r *http.Request) {
 	}
 	defer func(ws *websocket.Conn) { _ = ws.CloseNow() }(ws)
 
-	// 第一条消息是命令
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
 
@@ -85,7 +84,7 @@ func (s *WsService) Exec(w http.ResponseWriter, r *http.Request) {
 		_ = ws.Close(websocket.StatusNormalClosure, s.t.Get("failed to run command: %v", err))
 		return
 	}
-	// 关闭读端让上游拷贝协程拿到错误退出，否则命令派生的孙子进程持有写端时会一直阻塞
+	// 关闭读端，避免子孙进程持有写端时拷贝协程阻塞
 	defer func() { _ = out.Close() }()
 	s.log.Info(s.t.Get("exec session opened"), slog.String("type", biz.OperationTypePanel), slog.Uint64("operator_id", biz.OperatorID(r.Context())))
 
@@ -96,7 +95,7 @@ func (s *WsService) Exec(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
-		// 输出结束后主动关闭连接，否则 readLoop 一直挂着等前端先关
+		// 输出结束后主动关闭连接以结束 readLoop
 		if serr := scanner.Err(); serr != nil {
 			_ = ws.Close(websocket.StatusNormalClosure, s.t.Get("failed to read command output: %v", serr))
 			return
@@ -108,8 +107,7 @@ func (s *WsService) Exec(w http.ResponseWriter, r *http.Request) {
 	s.readLoop(ctx, ws)
 }
 
-// Follow 文件或 systemd 服务实时跟踪
-// path 给定时用 tail -F；service 给定时用 journalctl -f
+// Follow 实时跟踪文件、systemd 服务或容器日志
 func (s *WsService) Follow(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.FileFollow](r)
 	if err != nil {
@@ -141,7 +139,7 @@ func (s *WsService) Follow(w http.ResponseWriter, r *http.Request) {
 	case req.Service != "":
 		cmd = shell.Command(ctx, "journalctl", "--no-pager", "-n", "0", "-f", "-u", req.Service)
 	case req.Offset > 0:
-		// 从首屏锚点接着跟踪，补上首屏读取到建立连接之间写入的日志（-c 的字节偏移从 1 开始）
+		// 从首屏末尾续读，tail -c 的偏移从 1 开始
 		cmd = shell.Command(ctx, "tail", "-c", fmt.Sprintf("+%d", req.Offset+1), "-F", req.Path)
 	default:
 		cmd = shell.Command(ctx, "tail", "-n", "0", "-F", req.Path)
@@ -159,7 +157,7 @@ func (s *WsService) Follow(w http.ResponseWriter, r *http.Request) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		defer cancel() // 进程输出结束时取消，促使下方读取循环退出
+		defer cancel() // 输出结束时退出下方读取循环
 		buf := make([]byte, 4096)
 		for {
 			n, rerr := stdout.Read(buf)
@@ -174,7 +172,7 @@ func (s *WsService) Follow(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
-	// 连接结束时取消 ctx 杀掉进程，待输出读取完成后 Wait 回收，避免残留僵尸进程
+	// 取消后等输出读完再 Wait，避免僵尸进程
 	defer func() {
 		cancel()
 		<-done
@@ -190,8 +188,7 @@ func (s *WsService) Follow(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// PTY 通用 PTY 命令执行
-// 前端发送第一条消息为要执行的命令，后端通过 PTY 执行并实时返回输出
+// PTY 以首条消息为命令，在 PTY 中执行并实时返回输出
 func (s *WsService) PTY(w http.ResponseWriter, r *http.Request) {
 	ws, err := upgradeWS(w, r, s.conf)
 	if err != nil {
@@ -203,7 +200,6 @@ func (s *WsService) PTY(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
 
-	// 要执行的命令
 	_, message, err := ws.Read(ctx)
 	if err != nil {
 		_ = ws.Close(websocket.StatusNormalClosure, s.t.Get("failed to read command: %v", err))
@@ -215,7 +211,6 @@ func (s *WsService) PTY(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// PTY 执行命令
 	turn, err := shell.NewPTYTurn(ctx, ws, command)
 	if err != nil {
 		_ = ws.Write(ctx, websocket.MessageBinary, []byte("\r\n"+s.t.Get("Failed to start command: %v", err)+"\r\n"))
@@ -270,7 +265,7 @@ func (s *WsService) Session(w http.ResponseWriter, r *http.Request) {
 	s.log.Info(s.t.Get("ssh session opened"), slog.String("type", biz.OperationTypeSSH), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("id", uint64(info.ID)), slog.String("name", info.Name), slog.String("host", info.Host), slog.Uint64("port", uint64(info.Port)))
 
 	go func() {
-		defer turn.Close() // Handle 退出后关闭 SSH 连接，以结束 Wait 阶段
+		defer turn.Close() // 关闭连接以结束 Wait
 		_ = turn.Handle(ctx)
 	}()
 
@@ -278,8 +273,7 @@ func (s *WsService) Session(w http.ResponseWriter, r *http.Request) {
 	turn.Wait()
 }
 
-// SSHTransfer 通过 WebSocket 在主机间传输文件并实时推送进度
-// 连接后发送 JSON 参数,断开连接即取消传输
+// SSHTransfer 在主机间传输文件并推送进度，断开连接即取消
 func (s *WsService) SSHTransfer(w http.ResponseWriter, r *http.Request) {
 	ws, err := upgradeWS(w, r, s.conf)
 	if err != nil {
@@ -291,7 +285,6 @@ func (s *WsService) SSHTransfer(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
 
-	// 读取参数,10 秒超时防止连接后不发消息
 	req, err := readJSON[request.SSHTransfer](ctx, ws, 10*time.Second)
 	if err != nil {
 		_ = ws.Close(websocket.StatusNormalClosure, s.t.Get("failed to read params: %v", err))
@@ -316,7 +309,7 @@ func (s *WsService) SSHTransfer(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
-	// 进度节流推送,完成时必推
+	// 节流推送进度，完成时必推
 	var lastPush time.Time
 	progress := func(transferred, total int64) {
 		if transferred != total && time.Since(lastPush) < 500*time.Millisecond {
@@ -343,7 +336,6 @@ func (s *WsService) SSHTransfer(w http.ResponseWriter, r *http.Request) {
 	_ = ws.Close(websocket.StatusNormalClosure, "")
 }
 
-// ContainerTerminal 容器终端
 func (s *WsService) ContainerTerminal(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ContainerID](r)
 	if err != nil {
@@ -361,7 +353,7 @@ func (s *WsService) ContainerTerminal(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
 
-	// 通过 /bin/sh 启动，优先切换到 bash 并强制交互模式；只对存在性探测静默 stderr，不影响实际运行的 Shell
+	// 优先使用 bash，stderr 仅在探测时静默
 	turn, err := docker.NewTurn(ctx, ws, req.ID, []string{"/bin/sh", "-c", "if command -v bash >/dev/null 2>&1; then exec bash -i; else exec sh -i; fi"}, biz.ContainerSock(s.settingRepo))
 	if err != nil {
 		_ = ws.Close(websocket.StatusNormalClosure, s.t.Get("failed to start container terminal: %v", err))
@@ -379,7 +371,6 @@ func (s *WsService) ContainerTerminal(w http.ResponseWriter, r *http.Request) {
 	turn.Wait()
 }
 
-// ContainerImagePull 镜像拉取
 func (s *WsService) ContainerImagePull(w http.ResponseWriter, r *http.Request) {
 	ws, err := upgradeWS(w, r, s.conf)
 	if err != nil {
@@ -397,10 +388,9 @@ func (s *WsService) ContainerImagePull(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 拉取镜像
 	stream, err := s.containerImageRepo.PullStream(ctx, &req)
 	if err != nil {
-		// 关闭原因前端读不到，且超长时关闭帧发不出去，所以走消息
+		// 错误经消息发送，关闭帧原因前端读不到且有长度限制
 		_ = s.writeJSON(ctx, ws, map[string]any{
 			"status": "error",
 			"error":  s.t.Get("failed to pull image: %v", err),
@@ -409,7 +399,6 @@ func (s *WsService) ContainerImagePull(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 迭代进度
 	for msg, err := range stream {
 		if err != nil {
 			s.log.Warn(s.t.Get("image pull error"), slog.Any("err", err))
@@ -420,7 +409,6 @@ func (s *WsService) ContainerImagePull(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// 如果有错误，发送错误消息
 		if msg.Error != nil {
 			_ = s.writeJSON(ctx, ws, map[string]any{
 				"status": "error",
@@ -429,7 +417,6 @@ func (s *WsService) ContainerImagePull(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// 转发进度信息
 		if err = s.writeJSON(ctx, ws, msg); err != nil {
 			s.log.Warn(s.t.Get("write image pull progress error"), slog.Any("err", err))
 			return
@@ -437,7 +424,6 @@ func (s *WsService) ContainerImagePull(w http.ResponseWriter, r *http.Request) {
 	}
 	s.log.Info(s.t.Get("image pulled"), slog.String("type", biz.OperationTypeContainer), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("name", req.Name))
 
-	// 拉取完成
 	_ = s.writeJSON(ctx, ws, map[string]any{
 		"status":   "complete",
 		"complete": true,
@@ -445,7 +431,7 @@ func (s *WsService) ContainerImagePull(w http.ResponseWriter, r *http.Request) {
 	_ = ws.Close(websocket.StatusNormalClosure, "")
 }
 
-// CertObtain 通过 WebSocket 签发证书并实时推送进度
+// CertObtain 签发证书并实时推送进度
 func (s *WsService) CertObtain(w http.ResponseWriter, r *http.Request) {
 	s.handleCertWs(w, r, "obtain", func(ctx context.Context, id uint, cb func(string)) error {
 		_, err := s.certRepo.ObtainAutoWithProgressCallback(ctx, id, cb)
@@ -453,7 +439,7 @@ func (s *WsService) CertObtain(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// CertRenew 通过 WebSocket 续签证书并实时推送进度
+// CertRenew 续签证书并实时推送进度
 func (s *WsService) CertRenew(w http.ResponseWriter, r *http.Request) {
 	s.handleCertWs(w, r, "renew", func(ctx context.Context, id uint, cb func(string)) error {
 		_, err := s.certRepo.RenewWithProgressCallback(ctx, id, cb)
@@ -461,9 +447,9 @@ func (s *WsService) CertRenew(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// PanelUpdate 通过 WebSocket 升级面板并实时推送进度
+// PanelUpdate 升级面板并实时推送进度
 func (s *WsService) PanelUpdate(w http.ResponseWriter, r *http.Request) {
-	// 前置检查在建连前完成（此时 app.Status 仍为 Normal，握手可过状态中间件）
+	// 前置检查与建连须在 app.Status 变更前完成
 	if offline, _ := s.settingRepo.GetBool(biz.SettingKeyOfflineMode); offline {
 		Error(w, http.StatusForbidden, s.t.Get("unable to update in offline mode"))
 		return
@@ -489,7 +475,7 @@ func (s *WsService) PanelUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	defer func(ws *websocket.Conn) { _ = ws.CloseNow() }(ws)
 
-	// 写入用独立 context，请求取消后仍能把最后的状态发出去
+	// 独立 context 写入，请求取消后仍能发出最终状态
 	//nolint:contextcheck
 	write := func(status, msg string) {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -506,11 +492,10 @@ func (s *WsService) PanelUpdate(w http.ResponseWriter, r *http.Request) {
 	write("success", "success")
 	_ = ws.Close(websocket.StatusNormalClosure, "")
 
-	// 升级成功，由本入口负责重启面板（唯一一次重启）
 	tools.RestartPanel(r.Context())
 }
 
-// followContainer 实时跟踪容器日志并转发到 WebSocket
+// followContainer 跟踪容器日志并转发到 WebSocket
 func (s *WsService) followContainer(ctx context.Context, ws *websocket.Conn, id string) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -526,13 +511,13 @@ func (s *WsService) followContainer(ctx context.Context, ws *websocket.Conn, id 
 	}()
 	s.keepalive(ctx, ws, cancel)
 
-	// 历史日志由 HTTP /file/tail 反向分页加载，这里只推送新增部分；日志流结束(如容器停止)即返回断开
+	// 只推送新增日志，历史日志由 /file/tail 加载
 	if err := s.containerRepo.FollowLogs(ctx, id, &wsBinaryWriter{ctx: ctx, ws: ws}); err != nil {
 		_ = ws.Close(websocket.StatusNormalClosure, err.Error())
 	}
 }
 
-// handleCertWs 证书操作的公共 WebSocket 处理逻辑
+// handleCertWs 处理证书操作的 WebSocket 会话
 func (s *WsService) handleCertWs(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -546,18 +531,16 @@ func (s *WsService) handleCertWs(
 	}
 	defer func() { _ = ws.CloseNow() }()
 
-	// 签发中途中止会白白烧掉 CA 的速率限制额度，因此本路径刻意不随页面关闭中断，
-	// 断开取消链让这一点显式成立，而不是依赖「本函数没有 ws.Read 循环」这一巧合
+	// 签发中止会浪费 CA 速率限制额度，不随页面关闭取消
 	ctx := context.WithoutCancel(r.Context())
 
-	// 读取参数，10 秒超时防止连接后不发消息
 	req, err := readJSON[request.ID](ctx, ws, 10*time.Second)
 	if err != nil {
 		_ = ws.Close(websocket.StatusNormalClosure, s.t.Get("failed to read params: %v", err))
 		return
 	}
 
-	// 页面关掉后连接已死，首次写失败即停止后续推送，否则每条进度都会刷一行 warn
+	// 首次写失败后停止推送，避免重复记录 warn
 	writeFailed := false
 	progressCallback := func(msg string) {
 		if writeFailed {
@@ -599,9 +582,7 @@ func (s *WsService) writeJSON(ctx context.Context, c *websocket.Conn, v any) err
 	return c.Write(ctx, websocket.MessageText, data)
 }
 
-// keepalive 定时 ping 对端，ping 失败即取消 ctx
-// 连接被 hijack 后请求 ctx 不随客户端断开取消，长连接的退出只依赖 ws.Read 出错，
-// 而合盖、NAT 老化这类半开连接不会让 Read 返回，没有心跳就会永久残留进程和协程
+// keepalive 定时 ping 对端检测半开连接，失败即取消 ctx
 func (s *WsService) keepalive(ctx context.Context, c *websocket.Conn, cancel context.CancelFunc) {
 	go func() {
 		ticker := time.NewTicker(30 * time.Second)
@@ -652,7 +633,7 @@ func upgradeWS(w http.ResponseWriter, r *http.Request, conf *config.Config) (*we
 		CompressionMode: websocket.CompressionContextTakeover,
 	}
 
-	// debug 模式下不校验 origin，方便 vite 代理调试
+	// debug 模式不校验 origin，便于 vite 代理调试
 	if conf.App.Debug {
 		opts.InsecureSkipVerify = true
 	}

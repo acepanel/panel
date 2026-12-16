@@ -18,7 +18,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// environmentRuntime 是一种语言环境的命令行入口，binDir 相对版本目录
+// environmentRuntime 语言环境的命令行入口
 type environmentRuntime struct {
 	binDir string
 	bins   []string
@@ -33,7 +33,7 @@ var environmentRuntimes = map[string]environmentRuntime{
 	"php":    {binDir: "bin", bins: []string{"php"}},
 }
 
-// environmentMirror 是包管理器读写镜像源的方式，写入时地址直接接在 set 之后
+// environmentMirror 包管理器读写镜像源的命令，地址直接拼在 set 后
 type environmentMirror struct {
 	bin      string
 	get      string
@@ -90,7 +90,6 @@ func (s *EnvironmentService) List(w http.ResponseWriter, r *http.Request) {
 		if onlyInstalled && !installed {
 			continue
 		}
-		// 性能优化，避免重复探测版本
 		var installedVersion string
 		if installed {
 			installedVersion = s.environmentRepo.InstalledVersion(r.Context(), item.Type, item.Slug)
@@ -248,7 +247,7 @@ func (s *EnvironmentService) setCli(w http.ResponseWriter, r *http.Request, typ 
 	Success(w, nil)
 }
 
-// getMirror 读取包管理器的镜像源，logMsg 是已翻译的操作日志文案
+// getMirror 读取镜像源，logMsg 须已翻译
 func (s *EnvironmentService) getMirror(w http.ResponseWriter, r *http.Request, typ, logMsg string) {
 	slug, ok := s.installedSlug(w, r, typ)
 	if !ok {
@@ -282,7 +281,7 @@ func (s *EnvironmentService) setMirror(w http.ResponseWriter, r *http.Request, t
 	Success(w, nil)
 }
 
-// installedSlug 绑定路径里的版本并确认已安装，失败时响应已写入
+// installedSlug 返回已安装的版本，失败时已写入响应
 func (s *EnvironmentService) installedSlug(w http.ResponseWriter, r *http.Request, typ string) (string, bool) {
 	req, err := Bind[request.EnvironmentSlug](r)
 	if err != nil {
@@ -293,7 +292,7 @@ func (s *EnvironmentService) installedSlug(w http.ResponseWriter, r *http.Reques
 	return req.Slug, s.installed(w, typ, req.Slug)
 }
 
-// installed 版本未安装时写入错误响应；提示语的 msgid 必须是字面量，放不进表里
+// installed 版本未安装时写入错误响应
 func (s *EnvironmentService) installed(w http.ResponseWriter, typ, slug string) bool {
 	if s.environmentRepo.IsInstalled(typ, slug) {
 		return true
@@ -320,7 +319,7 @@ func environmentBinPath(typ, slug string) string {
 	return filepath.Join(app.Root, "server", typ, slug, environmentRuntimes[typ].binDir)
 }
 
-// linkEnvironmentCLI 把指定版本的可执行文件链接到 /usr/local/bin，返回它们所在的目录
+// linkEnvironmentCLI 把可执行文件链接到 /usr/local/bin
 func linkEnvironmentCLI(typ, slug string) (string, error) {
 	binPath := environmentBinPath(typ, slug)
 	for _, name := range environmentRuntimes[typ].bins {
@@ -333,7 +332,7 @@ func linkEnvironmentCLI(typ, slug string) (string, error) {
 	return binPath, nil
 }
 
-// redactURL 去掉 URL 中的账号密码，解析失败返回空串
+// redactURL 去掉 URL 中的账号密码
 func redactURL(raw string) string {
 	u, err := url.Parse(raw)
 	if err != nil {
@@ -343,7 +342,7 @@ func redactURL(raw string) string {
 	return u.String()
 }
 
-// redactProxyList GOPROXY 可以是逗号或竖线分隔的多个地址，逐个脱敏
+// redactProxyList 逐个脱敏 GOPROXY 中的地址
 func redactProxyList(raw string) string {
 	return regexp.MustCompile(`[^,|]+`).ReplaceAllStringFunc(raw, redactURL)
 }

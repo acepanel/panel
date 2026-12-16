@@ -28,7 +28,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/cookie"
 )
 
-// passkeyCookie 存放进行中的通行密钥流程句柄的 Cookie 名
+// passkeyCookie 通行密钥流程句柄的 Cookie 名
 const passkeyCookie = "ace_passkey"
 
 type UserPasskeyService struct {
@@ -39,8 +39,8 @@ type UserPasskeyService struct {
 	userSessionRepo *biz.UserSessionUsecase
 	userRepo        *biz.UserUsecase
 	notifyRepo      *biz.NotifyUsecase
-	registers       *pendingStore[webauthn.SessionData] // 进行中的注册流程
-	logins          *pendingStore[webauthn.SessionData] // 进行中的登录流程
+	registers       *pendingStore[webauthn.SessionData]
+	logins          *pendingStore[webauthn.SessionData]
 }
 
 func NewUserPasskeyService(
@@ -77,12 +77,10 @@ func (s *UserPasskeyService) Enabled(w http.ResponseWriter, r *http.Request) {
 
 // Supported 检查面板是否满足通行密钥条件
 func (s *UserPasskeyService) Supported(w http.ResponseWriter, r *http.Request) {
-	// 面板自身开启 TLS 且证书可信，或者反代已做 TLS 终止
 	if s.isCertTrusted() {
 		Success(w, true)
 		return
 	}
-	// 反代场景：面板本身可能是 HTTP，但客户端通过 HTTPS 访问
 	if r.Header.Get("X-Forwarded-Proto") == "https" {
 		Success(w, true)
 		return
@@ -90,7 +88,6 @@ func (s *UserPasskeyService) Supported(w http.ResponseWriter, r *http.Request) {
 	Success(w, false)
 }
 
-// BeginRegister 开始注册通行密钥
 func (s *UserPasskeyService) BeginRegister(w http.ResponseWriter, r *http.Request) {
 	userID := uint(biz.OperatorID(r.Context()))
 	if userID == 0 {
@@ -118,7 +115,6 @@ func (s *UserPasskeyService) BeginRegister(w http.ResponseWriter, r *http.Reques
 
 	wUser := &passkeyUser{Inner: u, Passkeys: passkeys}
 
-	// 排除已有凭据
 	var excludeCredentials []protocol.CredentialDescriptor
 	for _, cred := range wUser.WebAuthnCredentials() {
 		excludeCredentials = append(excludeCredentials, cred.Descriptor())
@@ -144,7 +140,6 @@ func (s *UserPasskeyService) BeginRegister(w http.ResponseWriter, r *http.Reques
 	Success(w, creation)
 }
 
-// FinishRegister 完成注册通行密钥
 func (s *UserPasskeyService) FinishRegister(w http.ResponseWriter, r *http.Request) {
 	userID := uint(biz.OperatorID(r.Context()))
 	if userID == 0 {
@@ -184,13 +179,12 @@ func (s *UserPasskeyService) FinishRegister(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	// 从 query 参数提取 name（FinishRegistration 已消费 body）
+	// body 已被 FinishRegistration 读取
 	name := r.URL.Query().Get("name")
 	if name == "" {
 		name = s.t.Get("Passkey")
 	}
 
-	// 序列化 transports
 	transports, err := json.Marshal(credential.Transport)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -217,7 +211,6 @@ func (s *UserPasskeyService) FinishRegister(w http.ResponseWriter, r *http.Reque
 	Success(w, pk)
 }
 
-// BeginLogin 开始通行密钥登录
 func (s *UserPasskeyService) BeginLogin(w http.ResponseWriter, r *http.Request) {
 	wa, err := s.newWebAuthn(r)
 	if err != nil {
@@ -239,7 +232,6 @@ func (s *UserPasskeyService) BeginLogin(w http.ResponseWriter, r *http.Request) 
 	Success(w, assertion)
 }
 
-// FinishLogin 完成通行密钥登录
 func (s *UserPasskeyService) FinishLogin(w http.ResponseWriter, r *http.Request) {
 	sessionData, ok := s.logins.Take(cookie.Get(r, passkeyCookie))
 	cookie.Clear(w, r, passkeyCookie)
@@ -254,7 +246,6 @@ func (s *UserPasskeyService) FinishLogin(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// discoverable login handler：根据 userHandle 找到用户
 	handler := func(rawID, userHandle []byte) (webauthn.User, error) {
 		userID, err := s.parsePasskeyUserID(userHandle)
 		if err != nil {
@@ -277,7 +268,6 @@ func (s *UserPasskeyService) FinishLogin(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// 更新 sign count 和最后使用时间
 	_ = s.userPasskeyRepo.UpdateSignCount(credential.ID, credential.Authenticator.SignCount)
 	_ = s.userPasskeyRepo.UpdateLastUsed(credential.ID)
 
@@ -287,7 +277,7 @@ func (s *UserPasskeyService) FinishLogin(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// 通行密钥登录已经过设备验证，不需要安全登录的 IP 绑定
+	// 通行密钥已验证设备，不绑定会话 IP
 	ip := clientIP(r, s.conf)
 	token, err := s.userSessionRepo.Create(wUser.Inner.ID, ip, r.UserAgent(), false)
 	if err != nil {
@@ -317,7 +307,6 @@ func (s *UserPasskeyService) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 未指定 user_id 时默认查当前用户
 	userID := req.UserID
 	if userID == 0 {
 		userID = uint(biz.OperatorID(r.Context()))
@@ -340,7 +329,6 @@ func (s *UserPasskeyService) List(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Delete 删除指定通行密钥
 func (s *UserPasskeyService) Delete(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.UserPasskeyDelete](r)
 	if err != nil {
@@ -348,7 +336,6 @@ func (s *UserPasskeyService) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 未指定 user_id 时默认为当前用户
 	userID := req.UserID
 	if userID == 0 {
 		userID = uint(biz.OperatorID(r.Context()))
@@ -366,7 +353,7 @@ func (s *UserPasskeyService) Delete(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// begin 暂存挑战数据并把句柄写进 Cookie，暂存区已满时返回 false
+// begin 暂存挑战数据并写入句柄 Cookie，暂存区满时返回 false
 func (s *UserPasskeyService) begin(w http.ResponseWriter, r *http.Request, store *pendingStore[webauthn.SessionData], data *webauthn.SessionData) bool {
 	id, ok := store.Put(*data)
 	if !ok {
@@ -378,8 +365,7 @@ func (s *UserPasskeyService) begin(w http.ResponseWriter, r *http.Request, store
 	return true
 }
 
-// isCertTrusted 检查面板证书是否由 CA 签发（非自签名）
-// 用证书自身公钥验签自身签名，成功说明是自签名证书
+// isCertTrusted 判断面板证书是否非自签名
 func (s *UserPasskeyService) isCertTrusted() bool {
 	if !s.conf.HTTP.IsHTTPS() {
 		return false
@@ -401,11 +387,11 @@ func (s *UserPasskeyService) isCertTrusted() bool {
 		return false
 	}
 
-	// 用自身公钥验证自身签名：成功 = 自签名，失败 = CA 签发
+	// 自身公钥能验证签名即为自签名
 	return cert.CheckSignature(cert.SignatureAlgorithm, cert.RawTBSCertificate, cert.Signature) != nil
 }
 
-// newWebAuthn 根据 HTTP 请求动态创建 WebAuthn 实例
+// newWebAuthn 按请求来源创建 WebAuthn 实例
 func (s *UserPasskeyService) newWebAuthn(r *http.Request) (*webauthn.WebAuthn, error) {
 	host := r.Host
 	hostname, _, err := net.SplitHostPort(host)
@@ -431,7 +417,6 @@ func (s *UserPasskeyService) newWebAuthn(r *http.Request) (*webauthn.WebAuthn, e
 	})
 }
 
-// parsePasskeyUserID 从 WebAuthnID 字节还原 user ID
 func (s *UserPasskeyService) parsePasskeyUserID(userHandle []byte) (uint, error) {
 	if len(userHandle) != 8 {
 		return 0, errors.New("invalid user handle")

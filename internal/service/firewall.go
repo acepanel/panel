@@ -112,7 +112,7 @@ func (s *FirewallService) GetRules(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rules = lo.Reject(rules, func(rule firewall.FireInfo, _ int) bool {
-		// 去除IP规则
+		// 去除 IP 规则
 		return rule.PortStart == 1 && rule.PortEnd == 65535
 	})
 	paged, total := Paginate(r, rules)
@@ -122,7 +122,7 @@ func (s *FirewallService) GetRules(w http.ResponseWriter, r *http.Request) {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	// 转发走的端口没有进程监听，只看监听会显示成未使用
+	// 转发的端口没有监听进程，需单独列出
 	forwards, err := s.firewall.ListForward(r.Context())
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -184,7 +184,7 @@ func (s *FirewallService) DeleteRule(w http.ResponseWriter, r *http.Request) {
 	s.applyRule(w, r, firewall.OperationRemove, s.log.Warn, s.t.Get("firewall rule deleted"))
 }
 
-// applyRule 添加或删除端口规则，成功后用 logf 记录 msg
+// applyRule 添加或删除端口规则
 func (s *FirewallService) applyRule(w http.ResponseWriter, r *http.Request, op firewall.Operation, logf func(string, ...any), msg string) {
 	req, err := Bind[request.FirewallRule](r)
 	if err != nil {
@@ -230,7 +230,7 @@ func (s *FirewallService) ExportRules(w http.ResponseWriter, r *http.Request) {
 	_ = f.SetSheetRow(sheet, "A1", &[]any{"type", "family", "protocol", "port_start", "port_end", "address", "strategy", "direction"})
 	row := 2
 	for rule := range slices.Values(rules) {
-		// 去除IP规则
+		// 去除 IP 规则
 		if rule.PortStart == 1 && rule.PortEnd == 65535 {
 			continue
 		}
@@ -336,7 +336,7 @@ func (s *FirewallService) GetIPRules(w http.ResponseWriter, r *http.Request) {
 	}
 
 	filledRules := lo.FilterMap(rules, func(rule firewall.FireInfo, _ int) (map[string]any, bool) {
-		// 保留IP规则
+		// 保留 IP 规则
 		if rule.PortStart != 1 || rule.PortEnd != 65535 || rule.Address == "" {
 			return nil, false
 		}
@@ -366,7 +366,7 @@ func (s *FirewallService) DeleteIPRule(w http.ResponseWriter, r *http.Request) {
 	s.applyIPRule(w, r, firewall.OperationRemove, s.log.Warn, s.t.Get("firewall ip rule deleted"))
 }
 
-// applyIPRule 添加或删除 IP 规则，成功后用 logf 记录 msg
+// applyIPRule 添加或删除 IP 规则
 func (s *FirewallService) applyIPRule(w http.ResponseWriter, r *http.Request, op firewall.Operation, logf func(string, ...any), msg string) {
 	req, err := Bind[request.FirewallIPRule](r)
 	if err != nil {
@@ -410,7 +410,7 @@ func (s *FirewallService) DeleteForward(w http.ResponseWriter, r *http.Request) 
 	s.applyForward(w, r, firewall.OperationRemove, s.log.Warn, s.t.Get("firewall forward deleted"))
 }
 
-// applyForward 添加或删除端口转发，成功后用 logf 记录 msg
+// applyForward 添加或删除端口转发
 func (s *FirewallService) applyForward(w http.ResponseWriter, r *http.Request, op firewall.Operation, logf func(string, ...any), msg string) {
 	req, err := Bind[request.FirewallForward](r)
 	if err != nil {
@@ -455,14 +455,14 @@ func (s *FirewallService) portRangeInUse(rule firewall.FireInfo, tcp, udp os.Por
 	}
 }
 
-// syncFilter 过滤表的内容取决于自定义规则和防火墙状态，它们变了就重新下发
+// syncFilter 重新下发防火墙过滤规则
 func (s *FirewallService) syncFilter(ctx context.Context) {
 	if err := s.filter.Sync(ctx); err != nil {
 		s.log.Warn(s.t.Get("failed to apply firewall filter rules"), slog.String("type", biz.OperationTypeFirewall), slog.Uint64("operator_id", biz.OperatorID(ctx)), slog.Any("err", err))
 	}
 }
 
-// forwardsInRange 端口落在规则范围内、协议有交集的转发
+// forwardsInRange 返回与规则重叠的转发
 func (s *FirewallService) forwardsInRange(
 	rule firewall.FireInfo,
 	forwards []firewall.FireForwardInfo,
@@ -480,7 +480,7 @@ func (s *FirewallService) forwardsInRange(
 }
 
 func (s *FirewallService) replaceRule(ctx context.Context, oldRule, newRule firewall.FireInfo) error {
-	// 加新 + 删旧是一个整体，中途取消会让该端口既没有新规则也没有旧规则
+	// 加新与删旧须整体完成，不随请求取消
 	ctx = context.WithoutCancel(ctx)
 
 	if err := s.firewall.Port(ctx, newRule, firewall.OperationAdd); err != nil {
@@ -489,7 +489,7 @@ func (s *FirewallService) replaceRule(ctx context.Context, oldRule, newRule fire
 
 	if err := s.firewall.Port(ctx, oldRule, firewall.OperationRemove); err != nil {
 		removeErr := fmt.Errorf("removing original firewall rule: %w", err)
-		// 删旧可能已部分生效，回滚要撤掉新规则并补回旧规则，只撤新规则会让该端口一条规则都不剩
+		// 删旧可能已部分生效，回滚时需补回旧规则
 		if rollbackErr := errors.Join(
 			s.firewall.Port(ctx, newRule, firewall.OperationRemove),
 			s.firewall.Port(ctx, oldRule, firewall.OperationAdd),

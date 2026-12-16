@@ -31,7 +31,6 @@ func NewFirewallScanService(
 	}
 }
 
-// GetSetting 获取扫描感知设置
 func (s *FirewallScanService) GetSetting(w http.ResponseWriter, r *http.Request) {
 	setting, err := s.scanRepo.GetSetting()
 	if err != nil {
@@ -42,7 +41,6 @@ func (s *FirewallScanService) GetSetting(w http.ResponseWriter, r *http.Request)
 	Success(w, setting)
 }
 
-// UpdateSetting 更新扫描感知设置
 func (s *FirewallScanService) UpdateSetting(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.FirewallScanSetting](r)
 	if err != nil {
@@ -78,7 +76,6 @@ func (s *FirewallScanService) GetInterfaces(w http.ResponseWriter, r *http.Reque
 	Success(w, ifaces)
 }
 
-// GetSummary 获取扫描汇总
 func (s *FirewallScanService) GetSummary(w http.ResponseWriter, r *http.Request) {
 	start := r.URL.Query().Get("start")
 	end := r.URL.Query().Get("end")
@@ -91,7 +88,6 @@ func (s *FirewallScanService) GetSummary(w http.ResponseWriter, r *http.Request)
 	Success(w, summary)
 }
 
-// GetTrend 获取扫描趋势
 func (s *FirewallScanService) GetTrend(w http.ResponseWriter, r *http.Request) {
 	start := r.URL.Query().Get("start")
 	end := r.URL.Query().Get("end")
@@ -104,7 +100,6 @@ func (s *FirewallScanService) GetTrend(w http.ResponseWriter, r *http.Request) {
 	Success(w, trends)
 }
 
-// GetTopSourceIPs 获取 Top 扫描源 IP
 func (s *FirewallScanService) GetTopSourceIPs(w http.ResponseWriter, r *http.Request) {
 	start := r.URL.Query().Get("start")
 	end := r.URL.Query().Get("end")
@@ -121,7 +116,6 @@ func (s *FirewallScanService) GetTopSourceIPs(w http.ResponseWriter, r *http.Req
 	Success(w, ranks)
 }
 
-// GetTopPorts 获取 Top 被扫描端口
 func (s *FirewallScanService) GetTopPorts(w http.ResponseWriter, r *http.Request) {
 	start := r.URL.Query().Get("start")
 	end := r.URL.Query().Get("end")
@@ -138,7 +132,6 @@ func (s *FirewallScanService) GetTopPorts(w http.ResponseWriter, r *http.Request
 	Success(w, ranks)
 }
 
-// ListEvents 获取事件列表
 func (s *FirewallScanService) ListEvents(w http.ResponseWriter, r *http.Request) {
 	start := r.URL.Query().Get("start")
 	end := r.URL.Query().Get("end")

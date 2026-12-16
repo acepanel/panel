@@ -40,7 +40,6 @@ func (s *CliService) CutoffWebsite(ctx context.Context, cmd *cli.Command) error 
 	}
 	files = append(files, zipPath)
 
-	// 上传到远程存储
 	if cmd.Uint("storage") != 0 {
 		if err = s.backupRepo.CutoffUpload(ctx, cmd.Uint("storage"), biz.BackupTypeWebsite, website.Name, files); err != nil {
 			return err
@@ -56,7 +55,6 @@ func (s *CliService) CutoffWebsite(ctx context.Context, cmd *cli.Command) error 
 func (s *CliService) CutoffContainer(ctx context.Context, cmd *cli.Command) error {
 	name := cmd.String("name")
 
-	// 获取容器日志路径
 	logPath, err := shell.Execf(ctx, "docker inspect --format='{{.LogPath}}' '%s'", name)
 	if err != nil {
 		return errors.New(s.t.Get("Failed to get container log path: %v", err))
@@ -79,7 +77,6 @@ func (s *CliService) CutoffContainer(ctx context.Context, cmd *cli.Command) erro
 		return err
 	}
 
-	// 上传到远程存储
 	if cmd.Uint("storage") != 0 {
 		if err = s.backupRepo.CutoffUpload(ctx, cmd.Uint("storage"), "container", name, []string{zipPath}); err != nil {
 			return err
@@ -105,7 +102,7 @@ func (s *CliService) CutoffClear(ctx context.Context, cmd *cli.Command) error {
 	fmt.Println(s.t.Get("|-Cleaning target: %s", name))
 	fmt.Println(s.t.Get("|-Keep count: %d", keep))
 
-	// 本地切割目录与各自的备份名称，访问日志和错误日志分别计份
+	// 访问日志和错误日志分别计算保留份数
 	var path string
 	var names []string
 	switch typ {
@@ -127,7 +124,7 @@ func (s *CliService) CutoffClear(ctx context.Context, cmd *cli.Command) error {
 		if err := s.backupRepo.ClearExpired(path, logName, keep); err != nil {
 			return err
 		}
-		// 清理远程存储过期日志，切割日志上传在 cutoff/<类型>/<目标> 下
+		// 路径与 CutoffUpload 的上传目录一致
 		if storageID != 0 {
 			if err := s.backupRepo.ClearStorageExpired(ctx, storageID, filepath.Join("cutoff", typ, name), logName, keep); err != nil {
 				return err

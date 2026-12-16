@@ -17,7 +17,6 @@ func (s *CliService) AppInstall(ctx context.Context, cmd *cli.Command) error {
 	if slug == "" {
 		return errors.New(s.t.Get("Parameters cannot be empty"))
 	}
-	// 未指定通道时跟随面板通道
 	channel := cmd.StringArg("channel")
 	if channel == "" {
 		channel, _ = s.settingRepo.Get(biz.SettingKeyChannel)

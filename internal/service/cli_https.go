@@ -39,7 +39,7 @@ func (s *CliService) HTTPSGenerate(ctx context.Context, cmd *cli.Command) error 
 	var crt, key []byte
 	var err error
 
-	// ACME 模式任一环节失败（含注册账户）都回退到自签，保证面板能启动
+	// ACME 任一环节失败都回退到自签证书
 	switch s.conf.HTTP.TLS {
 	case "self-signed", "off", "custom":
 	default:

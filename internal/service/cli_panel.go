@@ -58,7 +58,6 @@ func (s *CliService) Fix(ctx context.Context, cmd *cli.Command) error {
 }
 
 func (s *CliService) Info(ctx context.Context, cmd *cli.Command) error {
-	// 未指定用户名时取第一个用户，兼容单用户场景
 	var user *biz.User
 	var err error
 	if username := cmd.String("username"); username != "" {
@@ -73,7 +72,6 @@ func (s *CliService) Info(ctx context.Context, cmd *cli.Command) error {
 		return errors.New(s.t.Get("Failed to get user info: %v", err))
 	}
 
-	// 判断是否首次运行或使用了 -f 参数
 	force := cmd.Bool("force")
 	infoRan, _ := s.settingRepo.Get(biz.SettingKeyInfoRan)
 	isFirstRun := infoRan == ""
@@ -89,7 +87,6 @@ func (s *CliService) Info(ctx context.Context, cmd *cli.Command) error {
 			return errors.New(s.t.Get("Failed to save user info: %v", err))
 		}
 
-		// 标记 info 命令已运行过
 		if err = s.settingRepo.Set(biz.SettingKeyInfoRan, "1"); err != nil {
 			return errors.New(s.t.Get("Failed to save setting: %v", err))
 		}
@@ -145,7 +142,7 @@ func (s *CliService) Port(ctx context.Context, cmd *cli.Command) error {
 
 	conf.HTTP.Port = port
 
-	// 放行端口，查询失败不能当作防火墙没运行，否则会静默跳过放行把面板关在防火墙外面
+	// 状态查询失败时须中止，不能跳过放行
 	if _, err = firewall.OpenPort(ctx, port, firewall.ProtocolTCPUDP); err != nil {
 		return err
 	}
@@ -173,7 +170,7 @@ func (s *CliService) SyncTime(ctx context.Context, cmd *cli.Command) error {
 }
 
 func (s *CliService) ClearTask(ctx context.Context, cmd *cli.Command) error {
-	// 运行中的任务由面板里的运行器发现状态变化后杀掉进程
+	// 面板的任务运行器会终止已取消的运行中任务
 	if err := s.db.Model(&biz.Task{}).
 		Where("status", biz.TaskStatusRunning).Or("status", biz.TaskStatusWaiting).
 		Update("status", biz.TaskStatusCanceled).
@@ -257,9 +254,7 @@ func (s *CliService) Init(ctx context.Context, cmd *cli.Command) error {
 		conf.HTTP.TLS = "acme"
 	}
 
-	// 随机默认端口
 checkPort:
-	// 10000-60000
 	port := uint(rand.IntN(50000) + 10000) //nolint:gosec
 	//nolint:contextcheck
 	if os.TCPPortInUse(port) {
@@ -267,7 +262,6 @@ checkPort:
 	}
 	conf.HTTP.Port = port
 
-	// 放行端口
 	fw := firewall.NewFirewall()
 	_ = fw.Port(ctx, firewall.FireInfo{
 		Type:      firewall.TypeNormal,
@@ -282,7 +276,7 @@ checkPort:
 		return err
 	}
 
-	s.conf = conf // 更新配置，否则后续签发证书不会使用ACME
+	s.conf = conf // HTTPSGenerate 按 s.conf 选择证书来源
 
 	if err = s.HTTPSGenerate(ctx, cmd); err != nil {
 		return errors.New(s.t.Get("Initialization failed: %v", err))

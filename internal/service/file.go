@@ -40,7 +40,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/tools"
 )
 
-// 分块上传的位图文件：前 8 字节是分块大小(uint64 小端)，之后每个分块 1 字节完成标记
+// chunkMapHeader 位图头部长度，存放分块大小
 const chunkMapHeader = 8
 
 type FileService struct {
@@ -144,10 +144,7 @@ func (s *FileService) Content(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Tail 反向分页读取文件或 systemd 服务日志
-// offset: 从末尾起跳过的行数（0 表示从最末尾开始）
-// limit: 读取的行数（最多 5000）
-// 返回: lines 当前块的行（按文件正序），has_more 是否还有更早的内容，size 文件总字节
+// Tail 从末尾反向分页读取文件、服务或容器日志
 func (s *FileService) Tail(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.FileTail](r)
 	if err != nil {
@@ -160,7 +157,7 @@ func (s *FileService) Tail(w http.ResponseWriter, r *http.Request) {
 	if req.Limit > 5000 {
 		req.Limit = 5000
 	}
-	// 限制回溯深度，三种日志源共用；再深的历史交给下载原始日志
+	// 回溯深度上限，更早的内容需下载原始日志
 	req.Offset = min(max(req.Offset, 0), 10000)
 
 	if req.Path == "" && req.Service == "" && req.Container == "" {
@@ -190,7 +187,7 @@ func (s *FileService) Tail(w http.ResponseWriter, r *http.Request) {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	// 只记首屏，向上翻页不重复记
+	// 仅首屏记录操作日志
 	if req.Offset == 0 {
 		s.log.Info(s.t.Get("file log viewed"), slog.String("type", biz.OperationTypeFile), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("path", req.Path))
 	}
@@ -199,14 +196,13 @@ func (s *FileService) Tail(w http.ResponseWriter, r *http.Request) {
 		Success(w, chix.M{"lines": []string{}, "has_more": false, "size": size})
 		return
 	}
-	// 以首屏返回的大小为锚点反向分页，否则跟踪期间写入的新行会顶掉偏移量导致翻页重复
+	// 以首屏的文件大小为锚点，新写入的行不影响翻页偏移
 	anchor := size
 	if req.Size > 0 {
 		anchor = min(req.Size, size)
 	}
 
-	// 从锚点反向读取，直到攒够 offset+limit+1 个换行符（多 1 是为了避免读到不完整的首行）
-	// 首块按预估行长一次读足，绝大多数请求一两次系统调用即可完成；maxScan 兜住超长行
+	// 多读 1 行用于丢弃不完整的首行
 	const maxScan = int64(64 << 20)
 	needLines := req.Offset + req.Limit + 1
 	readSize := min(int64(needLines)*256, maxScan)
@@ -227,11 +223,11 @@ func (s *FileService) Tail(w http.ResponseWriter, r *http.Request) {
 	slices.Reverse(chunks)
 	data := bytes.Join(chunks, nil)
 
-	// 按字节切分，只把真正返回的那一页转成 string，避免整个扫描窗口再复制一份
+	// 按字节切分，只把返回的那一页转成 string
 	all := bytes.Split(bytes.TrimRight(data, "\n"), []byte{'\n'})
 	totalLoaded := len(all)
 
-	// 当 pos > 0 时第一行可能不完整，丢弃以避免半行被显示
+	// pos > 0 时首行可能不完整，需丢弃
 	startBoundary := 0
 	if pos > 0 {
 		startBoundary = 1
@@ -260,7 +256,7 @@ func (s *FileService) Tail(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Truncate 截断文件至 0 长度（保留文件本身和元数据）
+// Truncate 清空文件内容，保留文件本身
 func (s *FileService) Truncate(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.FilePath](r)
 	if err != nil {
@@ -325,7 +321,6 @@ func (s *FileService) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 解除防篡改保护后再删除
 	unlocked := s.tamperRepo.Unlock(req.Path)
 	if err = io.Remove(req.Path); err != nil {
 		if unlocked {
@@ -356,7 +351,7 @@ func (s *FileService) Upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 先写同目录临时文件再 rename 替换，中途失败不留半截文件；替换成功后临时文件已不存在，Remove 无害
+	// 先写临时文件再 rename，失败不留半截文件
 	tmp, err := stdos.CreateTemp(dir, "."+filepath.Base(req.Path)+".*.part")
 	if err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("open file error: %v", err))
@@ -456,7 +451,7 @@ func (s *FileService) RemoteDownload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// query 与 userinfo 里可能带签名令牌，不能入日志
+	// query 与 userinfo 可能含令牌，不入日志
 	downloadURL := ""
 	if u, err := url.Parse(req.URL); err == nil {
 		u.User, u.RawQuery = nil, ""
@@ -482,7 +477,6 @@ func (s *FileService) Info(w http.ResponseWriter, r *http.Request) {
 	Success(w, s.formatEntry(req.Path, info, newOwnerNames()))
 }
 
-// Size 计算大小
 func (s *FileService) Size(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.FilePath](r)
 	if err != nil {
@@ -513,7 +507,6 @@ func (s *FileService) Permission(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 解析成8进制
 	mode, err := strconv.ParseUint(req.Mode, 8, 32)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -629,7 +622,6 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 		entries = lo.Reject(entries, func(e io.Entry, _ int) bool { return strings.HasPrefix(e.Info.Name(), ".") })
 	}
 
-	// 前缀 - 表示降序
 	sortKey := req.Sort
 	sortDesc := false
 	if strings.HasPrefix(sortKey, "-") {
@@ -638,7 +630,6 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slices.SortFunc(entries, func(a, b io.Entry) int {
-		// 目录始终在前
 		if a.Info.IsDir() != b.Info.IsDir() {
 			return lo.Ternary(a.Info.IsDir(), -1, 1)
 		}
@@ -646,7 +637,6 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 		var order int
 		switch sortKey {
 		case "size":
-			// 目录大小不参与比较
 			if !a.Info.IsDir() {
 				order = cmp.Compare(a.Info.Size(), b.Info.Size())
 			}
@@ -666,7 +656,7 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 	items := make([]any, 0, len(paged))
 	for _, e := range paged {
 		item := s.formatEntry(e.Path, e.Info, owners)
-		// 目录大小留空，由用户手动计算
+		// 目录大小由用户手动计算
 		if e.Info.IsDir() {
 			item["size"] = ""
 		}
@@ -680,7 +670,7 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ChunkUploadStart 开始分块上传，返回已完成的分块供续传
+// ChunkUploadStart 开始分块上传并返回已传分块
 func (s *FileService) ChunkUploadStart(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ChunkUploadStart](r)
 	if err != nil {
@@ -698,7 +688,7 @@ func (s *FileService) ChunkUploadStart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 分块数或分块大小对不上（换了分块参数或不是同一次上传），从头开始
+	// 分块数或分块大小不一致时从头开始
 	part, mapPath := s.chunkTempPaths(req.Path, req.FileName, req.FileHash)
 	bitmap, _ := stdos.ReadFile(mapPath)
 	//nolint:gosec
@@ -725,7 +715,7 @@ func (s *FileService) ChunkUploadStart(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ChunkUploadChunk 上传单个分块，流式写入数据文件的对应偏移
+// ChunkUploadChunk 把分块写入数据文件的对应偏移
 func (s *FileService) ChunkUploadChunk(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ChunkUpload](r)
 	if err != nil {
@@ -733,7 +723,6 @@ func (s *FileService) ChunkUploadChunk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 位图由 start 创建，同时提供分块总数和分块大小
 	part, mapPath := s.chunkTempPaths(req.Path, req.FileName, req.FileHash)
 	bitmap, err := stdos.ReadFile(mapPath)
 	if err != nil || len(bitmap) <= chunkMapHeader || binary.LittleEndian.Uint64(bitmap) == 0 {
@@ -761,7 +750,7 @@ func (s *FileService) ChunkUploadChunk(w http.ResponseWriter, r *http.Request) {
 	}
 	defer func() { _ = file.Close() }()
 
-	// 边写边算 hash；LimitReader 保证不会写到本块范围之外
+	// LimitReader 保证不写出本块范围
 	hasher := sha256.New()
 	writer := stdio.MultiWriter(stdio.NewOffsetWriter(file, int64(req.ChunkIndex)*chunkSize), hasher)
 	n, err := stdio.Copy(writer, stdio.LimitReader(src, chunkSize))
@@ -770,7 +759,7 @@ func (s *FileService) ChunkUploadChunk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 非末块必须是整块，末块不能超过分块大小，有多余数据说明分块大小对不上
+	// 非末块须为整块，任何块都不能超出分块大小
 	extra := make([]byte, 1)
 	if m, _ := src.Read(extra); m > 0 || n == 0 || (req.ChunkIndex < chunkCount-1 && n != chunkSize) {
 		Error(w, http.StatusBadRequest, s.t.Get("chunk size mismatch"))
@@ -781,7 +770,7 @@ func (s *FileService) ChunkUploadChunk(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 标记完成：不同分块写不同字节，无需加锁
+	// 各分块写不同字节，无需加锁
 	mapFile, err := stdos.OpenFile(mapPath, stdos.O_WRONLY, 0644)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("save chunk error: %v", err))
@@ -798,7 +787,7 @@ func (s *FileService) ChunkUploadChunk(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ChunkUploadFinish 完成分块上传：校验位图后把数据文件 rename 成目标文件
+// ChunkUploadFinish 校验分块完整后生成目标文件
 func (s *FileService) ChunkUploadFinish(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ChunkUploadFinish](r)
 	if err != nil {
@@ -851,15 +840,14 @@ func (s *FileService) ChunkUploadCancel(w http.ResponseWriter, r *http.Request) 
 	Success(w, nil)
 }
 
-// setPermission 设置权限
 func (s *FileService) setPermission(path string, mode stdos.FileMode, owner, group string) {
 	_ = io.Chmod(path, mode)
 	_ = io.Chown(path, owner, group)
 }
 
-// tailService 用 journalctl cursor 反向分页读取 systemd 服务日志
+// tailService 反向分页读取 systemd 服务日志
 func (s *FileService) tailService(ctx context.Context, w http.ResponseWriter, req *request.FileTail) {
-	// journalctl 没有 --before-cursor，倒序时 --after-cursor 取的才是游标之前的条目
+	// 倒序时 --after-cursor 取游标之前的条目
 	cmd := fmt.Sprintf("journalctl --no-pager -o json -u %s -r -n %d", req.Service, req.Limit)
 	if req.Cursor != "" {
 		cmd += fmt.Sprintf(" --after-cursor %q", req.Cursor)
@@ -880,8 +868,7 @@ func (s *FileService) tailService(ctx context.Context, w http.ResponseWriter, re
 		Message   string `json:"MESSAGE"`
 	}
 
-	// 清空运行日志只是记下时刻（见 SystemctlService.ClearLog），早于它的不返回；
-	// 丢掉任何一条都会让条数不足一页，has_more 随之为假，不会再往前翻
+	// 清空日志只记录时刻，早于它的条目不返回
 	cleared, _ := s.settingRepo.Get(biz.SettingKeyServiceLogCleared + ":" + biz.SettingKey(req.Service))
 	clearedAt, _ := strconv.ParseInt(cleared, 10, 64)
 
@@ -905,7 +892,7 @@ func (s *FileService) tailService(ctx context.Context, w http.ResponseWriter, re
 		lines = append(lines, s.formatJournalLine(e.Timestamp, e.Hostname, e.Ident, e.Comm, e.PID, e.Message))
 	}
 
-	// next_cursor 是本次结果中最早那条的 cursor，供下一页继续往前翻
+	// next_cursor 取本页最早一条的 cursor
 	nextCursor := ""
 	if len(entries) > 0 {
 		nextCursor = entries[0].Cursor
@@ -952,7 +939,7 @@ func (s *FileService) formatJournalLine(ts, hostname, ident, comm, pid, message 
 
 // tailContainer 反向读取容器末尾日志
 func (s *FileService) tailContainer(ctx context.Context, w http.ResponseWriter, req *request.FileTail) {
-	// 容器日志只能整段拉取再切片，回溯深度由 Tail 顶部统一钳制
+	// 只能整段拉取，回溯深度已由 Tail 限制
 	total := req.Offset + req.Limit
 	out, err := s.containerRepo.Logs(ctx, req.Container, total)
 	if err != nil {
@@ -973,7 +960,6 @@ func (s *FileService) tailContainer(ctx context.Context, w http.ResponseWriter, 
 	if startIdx < endIdx {
 		result = all[startIdx:endIdx]
 	}
-	// 取到的行数达到请求总数，说明可能还有更早的日志
 	hasMore := totalLoaded >= total
 	if req.Offset == 0 {
 		s.log.Info(s.t.Get("container log viewed"), slog.String("type", biz.OperationTypeContainer), slog.Uint64("operator_id", biz.OperatorID(ctx)), slog.String("container", req.Container))
@@ -985,8 +971,7 @@ func (s *FileService) tailContainer(ctx context.Context, w http.ResponseWriter, 
 	})
 }
 
-// replaceFile 用临时文件原子替换目标文件；目标受防篡改保护时先解锁，替换后重新登记
-// rename 不会打开目标文件，覆盖运行中的二进制也不会遇到 ETXTBSY
+// replaceFile 以 rename 原子替换目标文件，可覆盖运行中的二进制
 func (s *FileService) replaceFile(tmp, target string) error {
 	if io.Exists(target) && s.tamperRepo.Unlock(target) {
 		defer s.tamperRepo.Relock(target)
@@ -998,7 +983,7 @@ func (s *FileService) replaceFile(tmp, target string) error {
 	return nil
 }
 
-// transfer 逐项执行移动或复制，msg 是每项成功后的日志文案
+// transfer 逐项执行移动或复制
 func (s *FileService) transfer(w http.ResponseWriter, r *http.Request, do func(ctx context.Context, source, target string) error, msg string) {
 	binder := chix.NewBind(r)
 	defer binder.Release()
@@ -1011,7 +996,6 @@ func (s *FileService) transfer(w http.ResponseWriter, r *http.Request, do func(c
 
 	ctx := r.Context()
 	for item := range slices.Values(req) {
-		// 源和目标相同，跳过（同目录粘贴覆盖的情况）
 		if item.Source == item.Target {
 			continue
 		}
@@ -1035,8 +1019,7 @@ func (s *FileService) transfer(w http.ResponseWriter, r *http.Request, do func(c
 	Success(w, nil)
 }
 
-// moveItem 移动单个文件；源受防篡改保护时先解锁，结束后按最终落点重新登记
-// mv 失败（如请求取消导致 SIGKILL）时源仍在原地，不按源路径补登记会让该文件永久失去保护
+// moveItem 移动文件并按最终位置重新登记防篡改保护
 func (s *FileService) moveItem(ctx context.Context, source, target string) (err error) {
 	if s.tamperRepo.Unlock(source) {
 		defer func() {
@@ -1063,7 +1046,7 @@ func (s *FileService) formatEntry(path string, info stdos.FileInfo, owners *owne
 	if !ok {
 		stat = &syscall.Stat_t{}
 	}
-	// 只打开普通文件和目录：没有写端的 FIFO 会让 open 永久阻塞
+	// 没有写端的 FIFO 会让 open 永久阻塞
 	immutable := false
 	if info.Mode().IsRegular() || info.IsDir() {
 		if f, err := stdos.OpenFile(path, stdos.O_RDONLY, 0); err == nil {
@@ -1105,13 +1088,13 @@ func (s *FileService) readlink(path string) string {
 	return link
 }
 
-// chunkTempPaths 分块上传的临时文件：同目录下的稀疏数据文件和位图文件
+// chunkTempPaths 返回分块数据文件和位图文件路径
 func (s *FileService) chunkTempPaths(dir, fileName, fileHash string) (string, string) {
 	part := filepath.Join(dir, fmt.Sprintf(".%s.%s.part", fileName, fileHash[:16]))
 	return part, part + ".map"
 }
 
-// ownerNames 在一次请求内记住 uid、gid 对应的名字
+// ownerNames 缓存单次请求的 uid、gid 名字
 type ownerNames struct {
 	users, groups map[uint32]string
 }
@@ -1120,7 +1103,7 @@ func newOwnerNames() *ownerNames {
 	return &ownerNames{users: make(map[uint32]string), groups: make(map[uint32]string)}
 }
 
-// protectedPath 面板所在路径及其祖先
+// protectedPath 判断路径是否为面板目录或其祖先
 func protectedPath(path string) bool {
 	path = filepath.Clean(path)
 	for _, p := range []string{app.Root, filepath.Join(app.Root, "server"), filepath.Join(app.Root, "panel")} {

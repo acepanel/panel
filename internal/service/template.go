@@ -30,17 +30,14 @@ func NewTemplateService(
 	}
 }
 
-// List 获取所有模版
 func (s *TemplateService) List(w http.ResponseWriter, r *http.Request) {
 	category := r.URL.Query().Get("category")
 	query := r.URL.Query().Get("query")
 	templates := s.templateRepo.List()
 
-	// 按分类过滤
 	if category != "" {
 		templates = templates.FilterByCategory(category)
 	}
-	// 按关键词过滤
 	if query != "" {
 		templates = templates.FilterByQuery(query)
 	}
@@ -53,7 +50,6 @@ func (s *TemplateService) List(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Get 获取模版详情
 func (s *TemplateService) Get(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.TemplateSlug](r)
 	if err != nil {
@@ -79,27 +75,23 @@ func (s *TemplateService) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 获取模版
 	template, err := s.templateRepo.Get(req.Slug)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
-	// 使用用户自定义的 compose 内容，如果没有则使用模版默认内容
 	compose := req.Compose
 	if compose == "" {
 		compose = template.Compose
 	}
 
-	// 创建编排
 	dir, err := s.templateRepo.CreateCompose(r.Context(), req.Slug, req.Name, compose, req.Envs)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
-	// 本地模板无需回调
 	if !template.Local {
 		_ = s.templateRepo.Callback(req.Slug)
 	}

@@ -36,7 +36,7 @@ func (s *CliService) WebsiteCreate(ctx context.Context, cmd *cli.Command) error 
 		DBPassword: cmd.String("db-password"),
 	}
 
-	// 未指定目录时使用默认目录，与面板端行为保持一致
+	// 默认路径与面板端一致
 	if req.Path == "" {
 		root, err := s.settingRepo.Get(biz.SettingKeyWebsitePath)
 		if err != nil {
@@ -44,7 +44,6 @@ func (s *CliService) WebsiteCreate(ctx context.Context, cmd *cli.Command) error 
 		}
 		req.Path = filepath.Join(root, req.Name, "public")
 	}
-	// 数据库参数缺省时按网站名生成，密码随机
 	if req.DB {
 		req.DBName = cmp.Or(req.DBName, req.Name)
 		req.DBUser = cmp.Or(req.DBUser, req.Name)
@@ -71,14 +70,14 @@ func (s *CliService) WebsiteCreate(ctx context.Context, cmd *cli.Command) error 
 	return nil
 }
 
-// WebsiteRebuild 按当前 Web 服务器重建全部站点配置，供切换 Web 服务器的安装脚本调用
+// WebsiteRebuild 按当前 Web 服务器重建站点配置
 func (s *CliService) WebsiteRebuild(ctx context.Context, cmd *cli.Command) error {
 	websites, err := s.websiteRepo.All()
 	if err != nil {
 		return err
 	}
 
-	// 换用别的 Web 服务器时要把 php-fpm 拉回来
+	// 切换到其他 Web 服务器时恢复 php-fpm
 	webServer, _ := s.settingRepo.Get(biz.SettingKeyWebserver)
 	if err = openlitespeed.SyncFPM(ctx, webServer == "openlitespeed"); err != nil {
 		fmt.Printf("[WARN] php-fpm: %v\n", err)
@@ -161,7 +160,7 @@ func (s *CliService) WebsiteList(ctx context.Context, cmd *cli.Command) error {
 	})
 }
 
-// WebsiteCert 从文件写入网站证书，供外部签发工具对接
+// WebsiteCert 从文件更新网站证书
 func (s *CliService) WebsiteCert(ctx context.Context, cmd *cli.Command) error {
 	certPEM, err := stdos.ReadFile(cmd.String("cert"))
 	if err != nil {
@@ -189,7 +188,7 @@ func (s *CliService) WebsiteCert(ctx context.Context, cmd *cli.Command) error {
 	return nil
 }
 
-// WebsiteWrite 仅写入网站数据到面板数据库，不创建网站目录和配置文件
+// WebsiteWrite 只写入网站记录，不创建目录和配置
 func (s *CliService) WebsiteWrite(ctx context.Context, cmd *cli.Command) error {
 	name := cmd.String("name")
 	typ := biz.WebsiteType(cmd.String("type"))
@@ -209,7 +208,6 @@ func (s *CliService) WebsiteWrite(ctx context.Context, cmd *cli.Command) error {
 		return errors.New(s.t.Get("Website path must be an absolute path"))
 	}
 
-	// 已存在则覆盖，用于修复错误的网站数据
 	website := new(biz.Website)
 	if err := s.db.Where("name", name).First(website).Error; err != nil {
 		if !errors.Is(err, gorm.ErrRecordNotFound) {

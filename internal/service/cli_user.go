@@ -18,7 +18,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 )
 
-// passwordEnv 交互输入前回退读取的密码环境变量
+// passwordEnv 未传参数时读取的密码环境变量
 const passwordEnv = "ACEPANEL_PASSWORD"
 
 func (s *CliService) UserList(ctx context.Context, cmd *cli.Command) error {
@@ -49,7 +49,6 @@ func (s *CliService) UserCreate(ctx context.Context, cmd *cli.Command) error {
 		return errors.New(s.t.Get("Password length cannot be less than 6"))
 	}
 
-	// 邮箱仅用于占位，面板不强制校验可达性
 	email := cmd.String("email")
 	if email == "" {
 		email = username + "@example.com"
@@ -144,7 +143,6 @@ func (s *CliService) UserTwoFA(ctx context.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	// 已开启，关闭2FA
 	if user.TwoFA != "" {
 		if err = s.userRepo.UpdateTwoFA(ctx, user.ID, "", ""); err != nil {
 			return errors.New(s.t.Get("Failed to change 2FA status: %v", err))
@@ -152,7 +150,6 @@ func (s *CliService) UserTwoFA(ctx context.Context, cmd *cli.Command) error {
 		fmt.Println(s.t.Get("2FA disabled for user %s", username))
 		return nil
 	}
-	// 未开启，开启2FA
 	_, url, secret, err := s.userRepo.GenerateTwoFA(user.ID)
 	if err != nil {
 		return errors.New(s.t.Get("Failed to generate 2FA: %v", err))
@@ -191,7 +188,7 @@ func (s *CliService) UserPasskey(ctx context.Context, cmd *cli.Command) error {
 	return nil
 }
 
-// getUser 按用户名取用户，不存在时给出明确提示
+// getUser 按用户名获取用户
 func (s *CliService) getUser(username string) (*biz.User, error) {
 	user, err := s.userRepo.GetByUsername(username)
 	if err != nil {

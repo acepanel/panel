@@ -71,7 +71,6 @@ func (s *BackupService) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 备份可能耗时较长（大库），提交到后台任务队列异步执行
 	var backupCmd string
 	if req.Type == "website" {
 		backupCmd = fmt.Sprintf("acepanel backup website -n '%s' -s '%d'", req.Target, req.Storage)
@@ -115,7 +114,6 @@ func (s *BackupService) Upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 只允许上传 .sql .zip .tar .gz .tgz .bz2 .xz .zst .7z
 	if !slices.Contains([]string{".sql", ".zip", ".tar", ".gz", ".tgz", ".bz2", ".xz", ".zst", ".7z"}, filepath.Ext(req.File.Filename)) {
 		Error(w, http.StatusForbidden, s.t.Get("unsupported file type"))
 		return
@@ -185,7 +183,6 @@ func (s *BackupService) Restore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 恢复可能耗时较长（大库/大站），提交到后台任务队列异步执行
 	var restoreCmd string
 	if req.Type == "website" {
 		restoreCmd = fmt.Sprintf("acepanel restore website -n '%s' -f '%s'", req.Target, req.File)
@@ -211,7 +208,7 @@ func (s *BackupService) Restore(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// saveUpload 先写同目录临时文件再 rename，中途失败不留半截文件
+// saveUpload 把上传文件原子写入 target
 func (s *BackupService) saveUpload(file *multipart.FileHeader, target string) error {
 	src, err := file.Open()
 	if err != nil {
@@ -223,7 +220,7 @@ func (s *BackupService) saveUpload(file *multipart.FileHeader, target string) er
 	if err != nil {
 		return err
 	}
-	// 改名成功后临时文件已不存在，Remove 无害
+	// 改名成功后 Remove 为空操作
 	defer func() {
 		_ = tmp.Close()
 		_ = os.Remove(tmp.Name())
@@ -235,7 +232,7 @@ func (s *BackupService) saveUpload(file *multipart.FileHeader, target string) er
 	if err = tmp.Chmod(0644); err != nil {
 		return err
 	}
-	// 写入错误可能要到 Close 才暴露（如磁盘写满），这里不能吞
+	// 写入错误可能到 Close 才暴露，不能忽略
 	if err = tmp.Close(); err != nil {
 		return err
 	}
@@ -243,10 +240,9 @@ func (s *BackupService) saveUpload(file *multipart.FileHeader, target string) er
 	return os.Rename(tmp.Name(), target)
 }
 
-// taskScript 给任务命令补上 PATH 与独享的 TMPDIR，返回任务脚本和取消时的清理脚本
-// 进程被杀后无法自清临时目录，独享目录供取消时精确清理，不误伤并发的其他任务
-// 放在面板目录下，避免大文件撑爆 /tmp（常为内存盘）
+// taskScript 生成任务脚本和取消时的清理脚本
 func (s *BackupService) taskScript(kind, command string) (string, string) {
+	// /tmp 常为内存盘，不用于存放大文件
 	tmpDir := filepath.Join(app.Root, "tmp", "ace-"+kind+"-task-"+str.Random(16))
 	script := fmt.Sprintf(`export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin:$PATH
 export TMPDIR="%s"

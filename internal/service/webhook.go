@@ -107,7 +107,6 @@ func (s *WebHookService) Delete(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// Call 处理 webhook 调用请求
 func (s *WebHookService) Call(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebHookKey](r)
 	if err != nil {
@@ -115,7 +114,6 @@ func (s *WebHookService) Call(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 获取 webhook 信息以判断返回格式
 	webhook, err := s.webhookRepo.GetByKey(req.Key)
 	if err != nil {
 		middleware.AbortEntrance(w, r, s.conf)
@@ -127,7 +125,7 @@ func (s *WebHookService) Call(w http.ResponseWriter, r *http.Request) {
 		if webhook.Raw {
 			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 			w.WriteHeader(http.StatusInternalServerError)
-			_, _ = w.Write([]byte(output)) //nolint:gosec // 脚本输出按纯文本返回，不会被当作 HTML 渲染
+			_, _ = w.Write([]byte(output)) //nolint:gosec
 			return
 		}
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -136,7 +134,7 @@ func (s *WebHookService) Call(w http.ResponseWriter, r *http.Request) {
 
 	if webhook.Raw {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		_, _ = w.Write([]byte(output)) //nolint:gosec // 脚本输出按纯文本返回，不会被当作 HTML 渲染
+		_, _ = w.Write([]byte(output)) //nolint:gosec
 		return
 	}
 

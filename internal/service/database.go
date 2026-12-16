@@ -10,7 +10,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/request"
 )
 
-// DatabasePage 数据库列表，failed 是没读出来的服务器
+// DatabasePage 数据库列表及读取失败的服务器
 type DatabasePage struct {
 	Total  int64                  `json:"total"`
 	Items  []*biz.Database        `json:"items"`

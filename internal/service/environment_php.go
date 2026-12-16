@@ -43,13 +43,6 @@ type EnvironmentPHPService struct {
 	taskRepo        *biz.TaskUsecase
 }
 
-// phpTuneField 把配置键对应到调优请求的字段
-type phpTuneField struct {
-	key   string
-	value *string
-	codec confval.Codec
-}
-
 func NewEnvironmentPHPService(
 	environmentUsecase *biz.EnvironmentUsecase,
 	taskUsecase *biz.TaskUsecase,
@@ -89,7 +82,7 @@ func (s *EnvironmentPHPService) PHPInfo(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// 使用 php-cgi 执行 phpinfo() 获取 HTML 格式输出
+	// php-cgi 才输出 HTML 格式的 phpinfo
 	output, err := shell.Execf(r.Context(), "echo '<?php phpinfo();' | %s -q", s.phpPath(version, "bin/php-cgi"))
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -276,7 +269,6 @@ func (s *EnvironmentPHPService) ModuleList(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	// 已加载的模块在 php -m 的输出里各占一行
 	loaded := strings.Split(raw, "\n")
 	modules := s.modules(version)
 	for i := range modules {
@@ -544,7 +536,6 @@ func (s *EnvironmentPHPService) Opcache(w http.ResponseWriter, r *http.Request) 
 	Success(w, result)
 }
 
-// ResetOpcache 重置 OPcache
 func (s *EnvironmentPHPService) ResetOpcache(w http.ResponseWriter, r *http.Request) {
 	version, ok := s.bindVersion(w, r)
 	if !ok {
@@ -595,7 +586,7 @@ func (s *EnvironmentPHPService) Composer(w http.ResponseWriter, r *http.Request)
 	Success(w, composer)
 }
 
-// InstallComposer 安装/更新 Composer（异步任务）
+// InstallComposer 后台安装或更新 Composer
 func (s *EnvironmentPHPService) InstallComposer(w http.ResponseWriter, r *http.Request) {
 	task := new(biz.Task)
 	task.Key = "php:composer"
@@ -627,7 +618,7 @@ func (s *EnvironmentPHPService) SetComposerMirror(w http.ResponseWriter, r *http
 	php := s.phpPath(req.Version, "bin/php")
 	env := []string{"COMPOSER_ALLOW_SUPERUSER=1"}
 	if req.Mirror == "" {
-		// 恢复官方源，未设置过镜像时报错可忽略
+		// 未设置过镜像时 unset 报错，可忽略
 		_, _ = shell.ExecfWithEnv(r.Context(), env, "%s /usr/local/bin/composer config -g --unset repos.packagist", php)
 		s.log.Info(s.t.Get("composer mirror set"), slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(req.Version)), slog.String("mirror", redactURL(req.Mirror)))
 		Success(w, nil)
@@ -648,7 +639,7 @@ func (s *EnvironmentPHPService) SetComposerMirror(w http.ResponseWriter, r *http
 	Success(w, nil)
 }
 
-// bindVersion 绑定路径里的版本并确认已安装，失败时响应已写入
+// bindVersion 返回已安装的版本，失败时已写入响应
 func (s *EnvironmentPHPService) bindVersion(w http.ResponseWriter, r *http.Request) (uint, bool) {
 	req, err := Bind[request.EnvironmentPHPVersion](r)
 	if err != nil {
@@ -673,7 +664,7 @@ func (s *EnvironmentPHPService) phpPath(version uint, rel string) string {
 	return fmt.Sprintf("%s/server/php/%d/%s", app.Root, version, rel)
 }
 
-// applyLSAPI LSAPI 下 lsphp 是 OLS 的子进程，重载 OLS 会同步外部应用参数并重启 lsphp
+// applyLSAPI 重载 OpenLiteSpeed 以重启 lsphp
 func (s *EnvironmentPHPService) applyLSAPI(ctx context.Context, version uint) error {
 	if !openlitespeed.LSAPIEnabled(version) {
 		return nil
@@ -899,13 +890,13 @@ func (s *EnvironmentPHPService) modules(version uint) []types.EnvironmentPHPModu
 			Description: s.t.Get("Swow is a PHP module for building high-performance asynchronous concurrent servers"),
 		})
 	}
-	// PHP 8.4 移除了 pspell 和 imap 并且不再建议使用
+	// PHP 8.4 移除了 pspell 和 imap
 	if version >= 84 {
 		modules = slices.DeleteFunc(modules, func(module types.EnvironmentPHPModule) bool {
 			return module.Slug == "pspell" || module.Slug == "imap"
 		})
 	}
-	// PHP 8.5 原生支持 OPcache，不再作为扩展提供安装
+	// PHP 8.5 内置 OPcache
 	if version >= 85 {
 		modules = slices.DeleteFunc(modules, func(module types.EnvironmentPHPModule) bool {
 			return module.Slug == "Zend OPcache"
@@ -915,7 +906,7 @@ func (s *EnvironmentPHPService) modules(version uint) []types.EnvironmentPHPModu
 	return modules
 }
 
-// bindModule 绑定模块请求并确认版本已安装、模块在目录内，失败时响应已写入
+// bindModule 绑定并校验模块请求，失败时已写入响应
 func (s *EnvironmentPHPService) bindModule(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -936,7 +927,7 @@ func (s *EnvironmentPHPService) bindModule(
 	return req, true
 }
 
-// pushModuleTask 提交模块的安装或卸载任务，失败时响应已写入
+// pushModuleTask 提交模块任务，失败时已写入响应
 func (s *EnvironmentPHPService) pushModuleTask(
 	w http.ResponseWriter,
 	req *request.EnvironmentPHPModule,
@@ -963,7 +954,7 @@ func (s *EnvironmentPHPService) pushModuleTask(
 	return true
 }
 
-// tuneFields 列出 php.ini 与 php-fpm.conf 的调优项，顺序即写入顺序
+// tuneFields 返回 php.ini 与 php-fpm.conf 的调优项
 func (s *EnvironmentPHPService) tuneFields(tune *request.EnvironmentPHPConfigTune) (ini, fpm []phpTuneField) {
 	ini = []phpTuneField{
 		{"short_open_tag", &tune.ShortOpenTag, confval.PHPINI},
@@ -1000,7 +991,7 @@ func (s *EnvironmentPHPService) tuneFields(tune *request.EnvironmentPHPConfigTun
 	return ini, fpm
 }
 
-// probeSocket 探针要连的套接字
+// probeSocket 返回探针套接字及是否走 LSAPI
 func (s *EnvironmentPHPService) probeSocket(version uint) (string, bool) {
 	if openlitespeed.LSAPIEnabled(version) {
 		return openlitespeed.LSAPISocket(version), true
@@ -1012,7 +1003,7 @@ func (s *EnvironmentPHPService) phpFPMSocket(version uint) string {
 	return fmt.Sprintf("/tmp/php-cgi-%d.sock", version)
 }
 
-// opcacheProbe 通过 FastCGI 请求 PHP-FPM 执行 OPcache 探针脚本
+// opcacheProbe 在 PHP 后端执行 OPcache 探针脚本
 func (s *EnvironmentPHPService) opcacheProbe(ctx context.Context, version uint, query string) ([]byte, error) {
 	probePath := "/tmp/acepanel_opcache_probe.php"
 	probe := `<?php
@@ -1071,7 +1062,7 @@ func (s *EnvironmentPHPService) composerMirror() string {
 		if json.Unmarshal([]byte(content), &cfg) != nil {
 			continue
 		}
-		// Composer 2.9 起写成带 name 的数组，旧版本写的是以名字为键的对象
+		// Composer 2.9 起为数组，旧版为以名字为键的对象
 		var repos []repository
 		if json.Unmarshal(cfg.Repositories, &repos) != nil {
 			var named map[string]repository
@@ -1089,4 +1080,11 @@ func (s *EnvironmentPHPService) composerMirror() string {
 	}
 
 	return ""
+}
+
+// phpTuneField 把配置键对应到调优请求的字段
+type phpTuneField struct {
+	key   string
+	value *string
+	codec confval.Codec
 }

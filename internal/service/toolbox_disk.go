@@ -31,7 +31,6 @@ func NewToolboxDiskService(t *gotext.Locale, log *slog.Logger) *ToolboxDiskServi
 	}
 }
 
-// List 获取磁盘列表
 func (s *ToolboxDiskService) List(w http.ResponseWriter, r *http.Request) {
 	disks, err := disk.BlockDevices(r.Context())
 	if err != nil {
@@ -47,7 +46,6 @@ func (s *ToolboxDiskService) List(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// GetPartitions 获取分区列表
 func (s *ToolboxDiskService) GetPartitions(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskDevice](r)
 	if err != nil {
@@ -65,7 +63,6 @@ func (s *ToolboxDiskService) GetPartitions(w http.ResponseWriter, r *http.Reques
 	Success(w, output)
 }
 
-// Mount 挂载分区
 func (s *ToolboxDiskService) Mount(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskMount](r)
 	if err != nil {
@@ -78,7 +75,7 @@ func (s *ToolboxDiskService) Mount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 挂载成功后必须把 fstab 写完，否则重复挂载会直接失败
+	// 挂载与写入 fstab 须整体完成，不随请求取消
 	ctx := context.WithoutCancel(r.Context())
 
 	if _, err = shell.Execf(ctx, "test -d '%s' || mkdir -p '%s'", req.Path, req.Path); err != nil {
@@ -91,9 +88,7 @@ func (s *ToolboxDiskService) Mount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 如果需要写入 fstab
 	if req.WriteFstab {
-		// 获取分区的 UUID
 		uuid, err := shell.Execf(ctx, "blkid -s UUID -o value '/dev/%s'", req.Device)
 		if err != nil {
 			Error(w, http.StatusInternalServerError, s.t.Get("failed to get partition UUID: %v", err))
@@ -105,7 +100,6 @@ func (s *ToolboxDiskService) Mount(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// 获取文件系统类型
 		fsType, err := shell.Execf(ctx, "blkid -s TYPE -o value '/dev/%s'", req.Device)
 		if err != nil {
 			Error(w, http.StatusInternalServerError, s.t.Get("failed to get filesystem type: %v", err))
@@ -116,13 +110,11 @@ func (s *ToolboxDiskService) Mount(w http.ResponseWriter, r *http.Request) {
 			fsType = "auto"
 		}
 
-		// 挂载选项
 		mountOption := req.MountOption
 		if mountOption == "" {
 			mountOption = "defaults"
 		}
 
-		// 写入 fstab
 		fstabEntry := fmt.Sprintf("UUID=%s %s %s %s 0 2", uuid, req.Path, fsType, mountOption)
 		if _, err = shell.Execf(ctx, "echo '%s' >> /etc/fstab", fstabEntry); err != nil {
 			Error(w, http.StatusInternalServerError, s.t.Get("failed to write fstab: %v", err))
@@ -134,7 +126,6 @@ func (s *ToolboxDiskService) Mount(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// Umount 卸载分区
 func (s *ToolboxDiskService) Umount(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskUmount](r)
 	if err != nil {
@@ -151,7 +142,6 @@ func (s *ToolboxDiskService) Umount(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// Format 格式化分区
 func (s *ToolboxDiskService) Format(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskFormat](r)
 	if err != nil {
@@ -165,7 +155,7 @@ func (s *ToolboxDiskService) Format(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// mkfs 写到一半被杀会留下无法挂载的分区，同 Init 一样不跟随请求取消
+	// mkfs 中断会损坏分区，不随请求取消
 	if _, err = shell.Exec(context.WithoutCancel(r.Context()), formatCmd); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to format partition: %v", err))
 		return
@@ -175,7 +165,7 @@ func (s *ToolboxDiskService) Format(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// Init 初始化磁盘（删除所有分区，创建单个分区并格式化）
+// Init 清空磁盘分区，创建单个分区并格式化
 func (s *ToolboxDiskService) Init(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskInit](r)
 	if err != nil {
@@ -192,32 +182,28 @@ func (s *ToolboxDiskService) Init(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 擦除、分区、格式化是一条链，中途取消会留下无法使用的裸盘
+	// 擦除、分区、格式化须整体完成，不随请求取消
 	ctx := context.WithoutCancel(r.Context())
 
-	// 检查设备是否存在
 	if _, err = shell.Execf(ctx, "test -b '%s'", device); err != nil {
 		Error(w, http.StatusBadRequest, s.t.Get("device not found: %s", device))
 		return
 	}
 
-	// 检查是否为系统盘（检查是否有分区挂载在 /）
 	mountInfo, _ := shell.Execf(ctx, "lsblk -no MOUNTPOINT '%s' 2>/dev/null", device)
 	if slices.Contains(strings.Fields(mountInfo), "/") {
 		Error(w, http.StatusBadRequest, s.t.Get("cannot initialize system disk"))
 		return
 	}
 
-	// 卸载该磁盘的所有分区
 	_, _ = shell.Execf(ctx, "umount '%s'* 2>/dev/null || true", device)
 
-	// 先清除分区表
 	if _, err = shell.Execf(ctx, "wipefs -a '%s'", device); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to wipe disk: %v", err))
 		return
 	}
 
-	// sfdisk 创建 GPT 分区表和单个分区
+	// sfdisk 创建占满磁盘的单个 Linux 分区
 	if _, err = shell.Execf(ctx, "echo 'type=linux' | sfdisk '%s'", device); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to create partition: %v", err))
 		return
@@ -236,7 +222,6 @@ func (s *ToolboxDiskService) Init(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// GetLVMInfo 获取LVM信息
 func (s *ToolboxDiskService) GetLVMInfo(w http.ResponseWriter, r *http.Request) {
 	info := disk.LVM(r.Context())
 
@@ -244,7 +229,6 @@ func (s *ToolboxDiskService) GetLVMInfo(w http.ResponseWriter, r *http.Request) 
 	Success(w, info)
 }
 
-// CreatePV 创建物理卷
 func (s *ToolboxDiskService) CreatePV(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskDevice](r)
 	if err != nil {
@@ -261,7 +245,6 @@ func (s *ToolboxDiskService) CreatePV(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// CreateVG 创建卷组
 func (s *ToolboxDiskService) CreateVG(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskVG](r)
 	if err != nil {
@@ -269,7 +252,6 @@ func (s *ToolboxDiskService) CreateVG(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 构建设备列表，每个设备单独引用
 	var deviceArgs []string
 	for _, dev := range req.Devices {
 		deviceArgs = append(deviceArgs, fmt.Sprintf("'%s'", dev))
@@ -284,7 +266,6 @@ func (s *ToolboxDiskService) CreateVG(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// CreateLV 创建逻辑卷
 func (s *ToolboxDiskService) CreateLV(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskLV](r)
 	if err != nil {
@@ -292,13 +273,11 @@ func (s *ToolboxDiskService) CreateLV(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 验证逻辑卷大小（必须为正数）
 	if req.Size <= 0 {
 		Error(w, http.StatusUnprocessableEntity, s.t.Get("invalid logical volume size"))
 		return
 	}
 
-	// 创建逻辑卷
 	if _, err = shell.Execf(r.Context(), "lvcreate -L '%dG' -n '%s' '%s'", req.Size, req.Name, req.VGName); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to create logical volume: %v", err))
 		return
@@ -308,7 +287,6 @@ func (s *ToolboxDiskService) CreateLV(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// RemovePV 删除物理卷
 func (s *ToolboxDiskService) RemovePV(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskDevice](r)
 	if err != nil {
@@ -325,7 +303,6 @@ func (s *ToolboxDiskService) RemovePV(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// RemoveVG 删除卷组
 func (s *ToolboxDiskService) RemoveVG(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskVGName](r)
 	if err != nil {
@@ -342,7 +319,6 @@ func (s *ToolboxDiskService) RemoveVG(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// RemoveLV 删除逻辑卷
 func (s *ToolboxDiskService) RemoveLV(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskLVPath](r)
 	if err != nil {
@@ -359,7 +335,6 @@ func (s *ToolboxDiskService) RemoveLV(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// ExtendLV 扩容逻辑卷
 func (s *ToolboxDiskService) ExtendLV(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskExtendLV](r)
 	if err != nil {
@@ -367,24 +342,20 @@ func (s *ToolboxDiskService) ExtendLV(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 验证扩容大小为正整数
 	if req.Size <= 0 {
 		Error(w, http.StatusUnprocessableEntity, s.t.Get("invalid size"))
 		return
 	}
 
-	// 逻辑卷扩容后必须接着扩展文件系统，中断会让新增空间不可用
+	// 扩容与扩展文件系统须整体完成，不随请求取消
 	ctx := context.WithoutCancel(r.Context())
 
-	// 扩容逻辑卷
 	if _, err = shell.Execf(ctx, "lvextend -L +%dG '%s'", req.Size, req.Path); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to extend logical volume: %v", err))
 		return
 	}
 
-	// 扩展文件系统
 	if req.Resize {
-		// 检测文件系统类型并扩展
 		fsType, _ := shell.Execf(ctx, "blkid -o value -s TYPE '%s'", req.Path)
 		fsType = strings.TrimSpace(fsType)
 
@@ -395,11 +366,10 @@ func (s *ToolboxDiskService) ExtendLV(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		case "xfs":
-			// XFS需要挂载后才能扩展
+			// XFS 须挂载后才能扩展
 			mountPoint, _ := shell.Execf(ctx, "findmnt -n -o TARGET '%s'", req.Path)
 			mountPoint = strings.TrimSpace(mountPoint)
 			if mountPoint == "" {
-				// XFS未挂载时，返回错误信息
 				Error(w, http.StatusInternalServerError, s.t.Get("xfs filesystem is not mounted, logical volume has been extended but filesystem was not resized"))
 				return
 			}
@@ -408,15 +378,13 @@ func (s *ToolboxDiskService) ExtendLV(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		case "btrfs":
-			// btrfs需要挂载后才能扩展
+			// btrfs 须挂载后才能扩展
 			mountPoint, _ := shell.Execf(ctx, "findmnt -n -o TARGET '%s'", req.Path)
 			mountPoint = strings.TrimSpace(mountPoint)
 			if mountPoint == "" {
-				// btrfs未挂载时，返回错误信息
 				Error(w, http.StatusInternalServerError, s.t.Get("btrfs filesystem is not mounted, logical volume has been extended but filesystem was not resized"))
 				return
 			}
-			// 扩展到当前可用的最大空间
 			if _, err = shell.Execf(ctx, "btrfs filesystem resize max '%s'", mountPoint); err != nil {
 				Error(w, http.StatusInternalServerError, s.t.Get("failed to resize filesystem: %v", err))
 				return
@@ -428,7 +396,6 @@ func (s *ToolboxDiskService) ExtendLV(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// GetFstab 获取 fstab 列表
 func (s *ToolboxDiskService) GetFstab(w http.ResponseWriter, r *http.Request) {
 	entries, err := disk.Fstab()
 	if err != nil {
@@ -440,7 +407,6 @@ func (s *ToolboxDiskService) GetFstab(w http.ResponseWriter, r *http.Request) {
 	Success(w, entries)
 }
 
-// DeleteFstab 删除 fstab 条目
 func (s *ToolboxDiskService) DeleteFstab(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskFstabDelete](r)
 	if err != nil {
@@ -448,13 +414,12 @@ func (s *ToolboxDiskService) DeleteFstab(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// 不允许删除根目录挂载
 	if req.MountPoint == "/" {
 		Error(w, http.StatusBadRequest, s.t.Get("cannot delete root mount point"))
 		return
 	}
 
-	// 改完 fstab 必须接着 mount -a 生效，中断会让挂载状态和 fstab 对不上
+	// 修改 fstab 与 mount -a 不随请求取消
 	ctx := context.WithoutCancel(r.Context())
 
 	if _, err = shell.Execf(ctx, `sed -E -i 's@^[^#].*\s%s\s.*$@@g' /etc/fstab`, regexp.QuoteMeta(req.MountPoint)); err != nil {
@@ -495,7 +460,6 @@ func (s *ToolboxDiskService) GetSmartDisks(w http.ResponseWriter, r *http.Reques
 	})
 }
 
-// GetSmartInfo 获取指定磁盘的 SMART 详细信息
 func (s *ToolboxDiskService) GetSmartInfo(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxDiskDevice](r)
 	if err != nil {
@@ -513,7 +477,6 @@ func (s *ToolboxDiskService) GetSmartInfo(w http.ResponseWriter, r *http.Request
 	Success(w, info)
 }
 
-// GetRaidInfo 获取 RAID 阵列状态
 func (s *ToolboxDiskService) GetRaidInfo(w http.ResponseWriter, r *http.Request) {
 	info := chix.M{
 		"available":   false,

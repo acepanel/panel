@@ -9,7 +9,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// 主键并列时按 PID 定序，降序整体取反，翻页时才不会重复或遗漏
 func TestSortProcesses(t *testing.T) {
 	data := []types.ProcessData{{PID: 3}, {PID: 1, CPU: 5}, {PID: 4}, {PID: 2}}
 	pids := func() []int32 {

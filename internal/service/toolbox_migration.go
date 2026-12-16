@@ -22,7 +22,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// ToolboxMigrationService 面板迁移服务
 type ToolboxMigrationService struct {
 	t             *gotext.Locale
 	conf          *config.Config
@@ -69,7 +68,6 @@ func (s *ToolboxMigrationService) GetItems(w http.ResponseWriter, r *http.Reques
 	Success(w, chix.M{"items": items})
 }
 
-// Start 开始迁移
 func (s *ToolboxMigrationService) Start(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxMigrationStart](r)
 	if err != nil {
@@ -85,7 +83,6 @@ func (s *ToolboxMigrationService) Start(w http.ResponseWriter, r *http.Request) 
 	Success(w, nil)
 }
 
-// GetStatus 获取迁移状态与结果
 func (s *ToolboxMigrationService) GetStatus(w http.ResponseWriter, r *http.Request) {
 	step, results, logs, startedAt, endedAt := s.migrationRepo.Status(0)
 
@@ -95,7 +92,6 @@ func (s *ToolboxMigrationService) GetStatus(w http.ResponseWriter, r *http.Reque
 	})
 }
 
-// Reset 重置迁移状态
 func (s *ToolboxMigrationService) Reset(w http.ResponseWriter, r *http.Request) {
 	if err := s.migrationRepo.Reset(r.Context()); err != nil {
 		Error(w, http.StatusConflict, "%v", err)
@@ -105,7 +101,6 @@ func (s *ToolboxMigrationService) Reset(w http.ResponseWriter, r *http.Request) 
 	Success(w, nil)
 }
 
-// DownloadLog 下载迁移日志
 func (s *ToolboxMigrationService) DownloadLog(w http.ResponseWriter, r *http.Request) {
 	logs := s.migrationRepo.Logs()
 	if len(logs) == 0 {
@@ -161,7 +156,7 @@ func (s *ToolboxMigrationService) Progress(w http.ResponseWriter, r *http.Reques
 	}
 }
 
-// Exec SSE 实时执行命令，供来源面板推送迁移时调用
+// Exec 执行命令并通过 SSE 实时返回输出
 func (s *ToolboxMigrationService) Exec(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxMigrationExec](r)
 	if err != nil {
@@ -190,14 +185,13 @@ func (s *ToolboxMigrationService) Exec(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 等待命令结束后关闭 pipe writer
 	waitCh := make(chan error, 1)
 	go func() {
 		waitCh <- cmd.Wait()
 		_ = pw.Close()
 	}()
 
-	// 命令报错时单行输出可能很长（如数据库导入错误附带语句内容），加大行缓冲
+	// 单行输出可能很长，需加大行缓冲
 	scanner := bufio.NewScanner(pr)
 	scanner.Buffer(make([]byte, 64<<10), 1<<20)
 	for scanner.Scan() {

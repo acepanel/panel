@@ -65,7 +65,7 @@ func (s *UserTokenService) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 手动组装响应，因为 Token 设置了 json:"-"
+	// Token 字段带 json:"-"，需手动组装响应
 	Success(w, chix.M{
 		"id":         userToken.ID,
 		"user_id":    userToken.UserID,

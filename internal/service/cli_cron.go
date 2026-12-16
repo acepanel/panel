@@ -32,7 +32,7 @@ func (s *CliService) CronList(ctx context.Context, cmd *cli.Command) error {
 	})
 }
 
-// CronRun 立即执行一次计划任务，直接跑任务脚本，不经 wrapper 上报失败
+// CronRun 立即执行计划任务脚本，失败不发通知
 func (s *CliService) CronRun(ctx context.Context, cmd *cli.Command) error {
 	cron, err := s.cronRepo.Get(cmd.Uint("id"))
 	if err != nil {
@@ -70,14 +70,13 @@ func (s *CliService) CronStatus(ctx context.Context, cmd *cli.Command) error {
 	return nil
 }
 
-// CronFailed 上报计划任务执行失败，由任务 wrapper 脚本调用
+// CronFailed 发送计划任务失败通知
 func (s *CliService) CronFailed(ctx context.Context, cmd *cli.Command) error {
 	cron, err := s.cronRepo.Get(cmd.Uint("id"))
 	if err != nil {
 		return err
 	}
 
-	// 附带日志尾部，便于直接定位问题
 	tail, _ := shell.Execf(ctx, "tail -n 20 %s", cron.Log)
 
 	return s.notifyRepo.SendEventSync(ctx, biz.NotifyEventCronFailed, s.t.Get("[AcePanel] Cron Task Failed"),

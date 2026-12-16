@@ -51,7 +51,6 @@ func TestFormatEntryDoesNotOpenFIFO(t *testing.T) {
 	link := filepath.Join(dir, "link")
 	must.NoError(t, stdos.Symlink(fifo, link))
 
-	// 没有写端的 FIFO 一旦被 open 就永久阻塞；List 用 Lstat，Info 用 Stat
 	done := make(chan struct{})
 	go func() {
 		defer close(done)

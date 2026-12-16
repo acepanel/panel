@@ -37,9 +37,8 @@ func NewToolboxSystemService(t *gotext.Locale, log *slog.Logger) *ToolboxSystemS
 	}
 }
 
-// GetSWAP 获取 SWAP 信息
 func (s *ToolboxSystemService) GetSWAP(w http.ResponseWriter, r *http.Request) {
-	// total, used, free 系统给出的值，size 面板 swap 文件大小
+	// size 为面板 swap 文件大小，单位 MB
 	total, used, free := "0.00 B", "0.00 B", "0.00 B"
 	size := int64(0)
 	if io.Exists(filepath.Join(app.Root, "swap")) {
@@ -71,7 +70,6 @@ func (s *ToolboxSystemService) GetSWAP(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// UpdateSWAP 设置 SWAP 信息
 func (s *ToolboxSystemService) UpdateSWAP(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSystemSWAP](r)
 	if err != nil {
@@ -79,7 +77,7 @@ func (s *ToolboxSystemService) UpdateSWAP(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	// swapoff 到 swapon 之间中断会留下半成品 swap 文件，下次 swapoff 失败后再也改不回来
+	// swapoff 到 swapon 须整体完成，不随请求取消
 	ctx := context.WithoutCancel(r.Context())
 
 	if io.Exists(filepath.Join(app.Root, "swap")) {
@@ -144,7 +142,6 @@ func (s *ToolboxSystemService) UpdateSWAP(w http.ResponseWriter, r *http.Request
 	Success(w, nil)
 }
 
-// GetTimezone 获取时区
 func (s *ToolboxSystemService) GetTimezone(w http.ResponseWriter, r *http.Request) {
 	raw, err := shell.Execf(r.Context(), "timedatectl | grep zone")
 	if err != nil {
@@ -173,7 +170,6 @@ func (s *ToolboxSystemService) GetTimezone(w http.ResponseWriter, r *http.Reques
 	})
 }
 
-// UpdateTimezone 设置时区
 func (s *ToolboxSystemService) UpdateTimezone(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSystemTimezone](r)
 	if err != nil {
@@ -190,7 +186,6 @@ func (s *ToolboxSystemService) UpdateTimezone(w http.ResponseWriter, r *http.Req
 	Success(w, nil)
 }
 
-// UpdateTime 设置时间
 func (s *ToolboxSystemService) UpdateTime(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSystemTime](r)
 	if err != nil {
@@ -207,7 +202,6 @@ func (s *ToolboxSystemService) UpdateTime(w http.ResponseWriter, r *http.Request
 	Success(w, nil)
 }
 
-// SyncTime 同步时间
 func (s *ToolboxSystemService) SyncTime(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSystemSyncTime](r)
 	if err != nil {
@@ -235,7 +229,6 @@ func (s *ToolboxSystemService) SyncTime(w http.ResponseWriter, r *http.Request) 
 	Success(w, nil)
 }
 
-// GetNTPServers 获取系统 NTP 服务器配置
 func (s *ToolboxSystemService) GetNTPServers(w http.ResponseWriter, r *http.Request) {
 	config, err := ntp.GetSystemNTPConfig(r.Context())
 	if err != nil {
@@ -251,7 +244,6 @@ func (s *ToolboxSystemService) GetNTPServers(w http.ResponseWriter, r *http.Requ
 	})
 }
 
-// UpdateNTPServers 更新系统 NTP 服务器配置
 func (s *ToolboxSystemService) UpdateNTPServers(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSystemNTPServers](r)
 	if err != nil {
@@ -268,7 +260,6 @@ func (s *ToolboxSystemService) UpdateNTPServers(w http.ResponseWriter, r *http.R
 	Success(w, nil)
 }
 
-// GetHostname 获取主机名
 func (s *ToolboxSystemService) GetHostname(w http.ResponseWriter, r *http.Request) {
 	hostname, err := shell.Execf(r.Context(), "hostnamectl hostname")
 	if err != nil {
@@ -278,7 +269,6 @@ func (s *ToolboxSystemService) GetHostname(w http.ResponseWriter, r *http.Reques
 	Success(w, strings.TrimSpace(hostname))
 }
 
-// UpdateHostname 设置主机名
 func (s *ToolboxSystemService) UpdateHostname(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSystemHostname](r)
 	if err != nil {
@@ -287,7 +277,6 @@ func (s *ToolboxSystemService) UpdateHostname(w http.ResponseWriter, r *http.Req
 	}
 
 	if _, err = shell.Execf(r.Context(), "hostnamectl hostname '%s'", req.Hostname); err != nil {
-		// 直接写 /etc/hostname
 		if err = io.Write("/etc/hostname", req.Hostname, 0644); err != nil {
 			Error(w, http.StatusInternalServerError, s.t.Get("failed to set hostname: %v", err))
 			return
@@ -298,14 +287,12 @@ func (s *ToolboxSystemService) UpdateHostname(w http.ResponseWriter, r *http.Req
 	Success(w, nil)
 }
 
-// GetHosts 获取 hosts 信息
 func (s *ToolboxSystemService) GetHosts(w http.ResponseWriter, r *http.Request) {
 	hosts, _ := io.Read("/etc/hosts")
 	s.log.Info(s.t.Get("hosts file viewed"), slog.String("type", biz.OperationTypeToolbox), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("path", "/etc/hosts"))
 	Success(w, hosts)
 }
 
-// UpdateHosts 设置 hosts 信息
 func (s *ToolboxSystemService) UpdateHosts(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSystemHosts](r)
 	if err != nil {

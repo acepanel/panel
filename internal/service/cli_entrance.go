@@ -14,7 +14,6 @@ import (
 )
 
 func (s *CliService) EntranceOn(ctx context.Context, cmd *cli.Command) error {
-	// 支持自定义入口，未指定时随机生成
 	entrance := strings.Trim(cmd.StringArg("entrance"), "/")
 	if entrance == "" {
 		entrance = str.Random(6)

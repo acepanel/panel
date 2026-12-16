@@ -45,7 +45,6 @@ func TestPendingStoreLimit(t *testing.T) {
 	_, ok := store.Put(struct{}{})
 	check.False(t, ok)
 
-	// 过期项在下次存入时清掉，腾出位置
 	for id, entry := range store.entries {
 		entry.expires = time.Now().Add(-time.Second)
 		store.entries[id] = entry

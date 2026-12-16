@@ -64,7 +64,7 @@ func (s *CliService) FirewallList(ctx context.Context, cmd *cli.Command) error {
 	})
 }
 
-// FirewallPort 放行或移除端口，端口支持 8888 与 8000-9000 两种写法
+// FirewallPort 放行或移除单个端口或端口范围
 func (s *CliService) FirewallPort(ctx context.Context, cmd *cli.Command) error {
 	value := cmd.StringArg("port")
 	start, end, found := strings.Cut(value, "-")
@@ -114,8 +114,7 @@ func (s *CliService) FirewallPort(ctx context.Context, cmd *cli.Command) error {
 	return s.syncFirewallFilter(ctx)
 }
 
-// syncFirewallFilter 过滤表随防火墙启停，面板没在运行时也要立刻跟上
-// 关掉防火墙是被订阅或容器端口管控误拦之后的自救手段，表不能留着
+// syncFirewallFilter 按防火墙状态同步过滤表
 func (s *CliService) syncFirewallFilter(ctx context.Context) error {
 	if err := s.firewallFilterRepo.Sync(ctx); err != nil {
 		return errors.New(s.t.Get("failed to apply firewall filter rules: %v", err))

@@ -129,7 +129,6 @@ func (s *SettingService) UpdateCert(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// GetMemo 获取便签内容
 func (s *SettingService) GetMemo(w http.ResponseWriter, r *http.Request) {
 	memo, err := s.settingRepo.Get(biz.SettingKeyMemo)
 	if err != nil {
@@ -142,7 +141,6 @@ func (s *SettingService) GetMemo(w http.ResponseWriter, r *http.Request) {
 	Success(w, memo)
 }
 
-// UpdateMemo 更新便签内容
 func (s *SettingService) UpdateMemo(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.SettingMemo](r)
 	if err != nil {

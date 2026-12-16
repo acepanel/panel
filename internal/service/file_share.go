@@ -97,7 +97,7 @@ func (s *FileShareService) Download(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 多连接下载时仅首块请求计数，续传分块请求只校验有效性
+	// 多连接下载只对首块请求计数
 	rangeHeader := r.Header.Get("Range")
 	count := rangeHeader == "" || strings.HasPrefix(rangeHeader, "bytes=0-")
 	share, err := s.fileShareRepo.Consume(req.Token, count)

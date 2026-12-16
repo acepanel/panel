@@ -25,7 +25,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// rotatedLog 文件名带日期的是已轮转的旧日志
+// rotatedLog 匹配已轮转日志文件名中的日期
 var rotatedLog = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`)
 
 type ToolboxLogService struct {
@@ -34,16 +34,6 @@ type ToolboxLogService struct {
 	db                 *gorm.DB
 	containerImageRepo *biz.ContainerImageUsecase
 	settingRepo        *biz.SettingUsecase
-}
-
-// logItem 日志项信息
-type logItem struct {
-	Name string `json:"name"` // 日志名称
-	Path string `json:"path"` // 日志路径，也是勾选清理时的标识
-	Size string `json:"size"` // 日志大小
-
-	bytes int64
-	clean func(ctx context.Context) error
 }
 
 func NewToolboxLogService(
@@ -62,7 +52,6 @@ func NewToolboxLogService(
 	}
 }
 
-// Scan 扫描日志
 func (s *ToolboxLogService) Scan(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxLogScan](r)
 	if err != nil {
@@ -84,7 +73,7 @@ func (s *ToolboxLogService) Clean(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 以重新扫描的结果为准，只清理其中被勾选的项
+	// 以重新扫描的结果为准
 	var cleaned int64
 	var errs []error
 	var names []string
@@ -99,7 +88,7 @@ func (s *ToolboxLogService) Clean(w http.ResponseWriter, r *http.Request) {
 		cleaned += item.bytes
 		names = append(names, item.Name)
 	}
-	// 部分失败时已清理的项也要留痕
+	// 部分失败时也记录已清理的项
 	if len(names) > 0 {
 		s.log.Warn(s.t.Get("logs cleaned"), slog.String("type", biz.OperationTypeToolbox), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("log_type", req.Type), slog.Any("items", names), slog.String("cleaned", tools.FormatBytes(float64(cleaned))), slog.Int("failed", len(errs)))
 	}
@@ -131,7 +120,6 @@ func (s *ToolboxLogService) scan(ctx context.Context, typ string) []logItem {
 	return nil
 }
 
-// scanCronLogs 扫描计划任务日志
 func (s *ToolboxLogService) scanCronLogs() []logItem {
 	var crons []*biz.Cron
 	_ = s.db.Find(&crons).Error
@@ -148,7 +136,7 @@ func (s *ToolboxLogService) scanCronLogs() []logItem {
 		}
 	}
 
-	// 剩下的属于已删除的任务，没有进程再写，直接删掉
+	// 剩余日志属于已删除的任务，可直接删除
 	if len(logs) > 0 {
 		deleted := make([]logItem, 0, len(logs))
 		for path, item := range logs {
@@ -161,7 +149,6 @@ func (s *ToolboxLogService) scanCronLogs() []logItem {
 	return items
 }
 
-// scanWebsiteLogs 扫描网站日志
 func (s *ToolboxLogService) scanWebsiteLogs() []logItem {
 	var websites []*biz.Website
 	_ = s.db.Find(&websites).Error
@@ -174,12 +161,11 @@ func (s *ToolboxLogService) scanWebsiteLogs() []logItem {
 	return items
 }
 
-// scanMySQLLogs 扫描 MySQL 日志
 func (s *ToolboxLogService) scanMySQLLogs() []logItem {
 	mysqlPath := filepath.Join(app.Root, "server/mysql")
 	items := s.fileItems("", filepath.Join(mysqlPath, "mysql-slow.log"))
 
-	// binlog 只能按顺序清理且最后一个正在写入，合并为一项交给 MySQL 清理
+	// binlog 须由 MySQL 按序清理，最后一个正在写入
 	if binlogs := s.fileItems("", filepath.Join(mysqlPath, "data/mysql-bin.[0-9]*")); len(binlogs) > 1 {
 		item := s.mergeItems(s.t.Get("Binary logs: %d files", len(binlogs)-1), "mysql:binlog", binlogs[:len(binlogs)-1])
 		item.clean = s.purgeBinlogs
@@ -204,7 +190,7 @@ func (s *ToolboxLogService) purgeBinlogs(ctx context.Context) error {
 	return err
 }
 
-// scanDockerLogs 扫描 Docker/Podman 相关内容
+// scanDockerLogs 扫描 Docker 与 Podman
 func (s *ToolboxLogService) scanDockerLogs(ctx context.Context) []logItem {
 	items := make([]logItem, 0)
 
@@ -231,7 +217,6 @@ func (s *ToolboxLogService) scanDockerLogs(ctx context.Context) []logItem {
 	return items
 }
 
-// scanSystemLogs 扫描系统日志
 func (s *ToolboxLogService) scanSystemLogs(ctx context.Context) []logItem {
 	items := s.fileItems("",
 		"/var/log/syslog", "/var/log/messages", "/var/log/auth.log", "/var/log/secure",
@@ -254,7 +239,7 @@ func (s *ToolboxLogService) scanSystemLogs(ctx context.Context) []logItem {
 	return items
 }
 
-// fileItems 列出匹配的日志文件，未轮转的可能仍被进程写着，只能清空不能删
+// fileItems 列出匹配的日志文件，未轮转的只清空不删除
 func (s *ToolboxLogService) fileItems(prefix string, patterns ...string) []logItem {
 	var paths []string
 	for _, pattern := range patterns {
@@ -300,4 +285,13 @@ func (s *ToolboxLogService) mergeItems(name, path string, items []logItem) logIt
 			return errors.Join(errs...)
 		},
 	}
+}
+
+type logItem struct {
+	Name string `json:"name"`
+	Path string `json:"path"` // 也作勾选清理时的标识
+	Size string `json:"size"`
+
+	bytes int64
+	clean func(ctx context.Context) error
 }

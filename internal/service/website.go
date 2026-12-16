@@ -82,7 +82,7 @@ func (s *WebsiteService) GetDefaultSite(w http.ResponseWriter, r *http.Request) 
 	Success(w, chix.M{"id": id})
 }
 
-// UpdateDefaultSite 切换默认站点，ID 为 0 表示恢复内置默认页
+// UpdateDefaultSite 切换默认站点，ID 为 0 表示内置默认页
 func (s *WebsiteService) UpdateDefaultSite(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteDefaultSite](r)
 	if err != nil {
@@ -114,7 +114,6 @@ func (s *WebsiteService) UpdateCert(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// List 网站列表
 func (s *WebsiteService) List(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteList](r)
 	if err != nil {

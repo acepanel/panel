@@ -31,7 +31,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// goroutineHeaderRe 匹配 goroutine 头部行
 var goroutineHeaderRe = regexp.MustCompile(`^goroutine (\d+) \[([^\]]+)\]:$`)
 
 type HomeService struct {
@@ -125,18 +124,15 @@ func (s *HomeService) SystemInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 所有网卡名称
 	netInterfaces, _ := net.Interfaces()
 	nets := lo.FilterMap(netInterfaces, func(v net.Interface, _ int) (types.LV, bool) {
 		return types.LV{Value: v.Name, Label: v.Name}, !tools.IgnoredNIC(v.Name)
 	})
-	// 所有硬盘名称
 	partitions, _ := disk.Partitions(false)
 	disks := lo.Map(partitions, func(v disk.PartitionStat, _ int) types.LV {
 		return types.LV{Value: v.Device, Label: fmt.Sprintf("%s (%s)", v.Device, v.Mountpoint)}
 	})
 
-	// 系统是否支持
 	osSupported := true
 	if os.IsRHEL() {
 		minVer := version.Must(version.NewVersion("9.0"))
@@ -250,37 +246,30 @@ func (s *HomeService) InstalledEnvironment(w http.ResponseWriter, r *http.Reques
 	allEnvs := s.environmentRepo.All()
 	ctx := r.Context()
 
-	// Go 版本
 	goData := lop.Map(s.installedSlugs(allEnvs, "go"), func(slug string, _ int) types.LV {
 		return types.LV{Value: slug, Label: "Go " + s.environmentRepo.InstalledVersion(ctx, "go", slug)}
 	})
 
-	// Java 版本
 	javaData := lop.Map(s.installedSlugs(allEnvs, "java"), func(slug string, _ int) types.LV {
 		return types.LV{Value: slug, Label: "Java " + s.environmentRepo.InstalledVersion(ctx, "java", slug)}
 	})
 
-	// Node.js 版本
 	nodejsData := lop.Map(s.installedSlugs(allEnvs, "nodejs"), func(slug string, _ int) types.LV {
 		return types.LV{Value: slug, Label: "Node.js " + s.environmentRepo.InstalledVersion(ctx, "nodejs", slug)}
 	})
 
-	// PHP 版本
 	phpData := lop.Map(s.installedSlugs(allEnvs, "php"), func(slug string, _ int) types.LVInt {
 		return types.LVInt{Value: cast.ToInt(slug), Label: "PHP " + s.environmentRepo.InstalledVersion(ctx, "php", slug)}
 	})
 
-	// Python 版本
 	pythonData := lop.Map(s.installedSlugs(allEnvs, "python"), func(slug string, _ int) types.LV {
 		return types.LV{Value: slug, Label: "Python " + s.environmentRepo.InstalledVersion(ctx, "python", slug)}
 	})
 
-	// .NET 版本
 	dotnetData := lop.Map(s.installedSlugs(allEnvs, "dotnet"), func(slug string, _ int) types.LV {
 		return types.LV{Value: slug, Label: ".NET " + s.environmentRepo.InstalledVersion(ctx, "dotnet", slug)}
 	})
 
-	// 数据库
 	var dbData []types.LV
 	dbData = append(dbData, types.LV{Value: "0", Label: s.t.Get("Not used")})
 	if mysqlInstalled {
@@ -346,7 +335,6 @@ func (s *HomeService) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 有更新时列出待更新的各个版本，已是最新时给出运行中版本自身的更新日志
 	changelog := s.backupRepo.CurrentPanelChangelog
 	if newer {
 		changelog = s.backupRepo.PanelChangelog
@@ -386,7 +374,7 @@ func (s *HomeService) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// UpdatePanel 内部管理升级锁与 app.Status（失败自动恢复 Normal，不锁死 UI）
+	// UpdatePanel 自行管理升级锁与 app.Status
 	if err = s.backupRepo.UpdatePanel(r.Context(), release, nil); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -488,7 +476,7 @@ func (s *HomeService) Goroutines(w http.ResponseWriter, r *http.Request) {
 		Stack string `json:"stack"`
 	}
 
-	buf := make([]byte, 1<<16) // 64KB 起步
+	buf := make([]byte, 1<<16)
 	for {
 		n := runtime.Stack(buf, true)
 		if n < len(buf) {
@@ -521,12 +509,11 @@ func (s *HomeService) Goroutines(w http.ResponseWriter, r *http.Request) {
 	Success(w, goroutines)
 }
 
-// Health 返回当前所有健康问题，供前端全局横幅展示
+// Health 返回当前所有健康问题
 func (s *HomeService) Health(w http.ResponseWriter, r *http.Request) {
 	Success(w, app.Health.Snapshot())
 }
 
-// installedSlugs 从已加载的环境目录中筛出指定类型且已安装的 slug
 func (s *HomeService) installedSlugs(all api.Environments, typ string) []string {
 	slugs := make([]string, 0)
 	for _, env := range all {

@@ -27,7 +27,7 @@ func (s *CliService) CertList(ctx context.Context, cmd *cli.Command) error {
 	})
 }
 
-// CertRenew 续签证书，--all 时续签全部开启自动续签的证书
+// CertRenew 续签指定证书或全部自动续签证书
 func (s *CliService) CertRenew(ctx context.Context, cmd *cli.Command) error {
 	ids := []uint{}
 	switch {

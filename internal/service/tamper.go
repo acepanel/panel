@@ -30,7 +30,7 @@ func NewTamperService(tamperUsecase *biz.TamperUsecase, t *gotext.Locale, log *s
 	}
 }
 
-// Status 防篡改运行状态与环境检测
+// Status 返回防篡改运行状态与环境检测结果
 func (s *TamperService) Status(w http.ResponseWriter, r *http.Request) {
 	setting, err := s.tamperRepo.GetSetting()
 	if err != nil {
@@ -45,7 +45,6 @@ func (s *TamperService) Status(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// GetSetting 获取全局设置
 func (s *TamperService) GetSetting(w http.ResponseWriter, r *http.Request) {
 	setting, err := s.tamperRepo.GetSetting()
 	if err != nil {
@@ -58,7 +57,7 @@ func (s *TamperService) GetSetting(w http.ResponseWriter, r *http.Request) {
 	Success(w, setting)
 }
 
-// SaveSetting 保存全局设置(含开关,立即生效)
+// SaveSetting 保存全局设置并立即生效
 func (s *TamperService) SaveSetting(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.TamperSetting](r)
 	if err != nil {
@@ -69,7 +68,6 @@ func (s *TamperService) SaveSetting(w http.ResponseWriter, r *http.Request) {
 		Error(w, http.StatusUnprocessableEntity, s.t.Get("tamper protection is only supported on Linux"))
 		return
 	}
-	// 启用 eBPF 模式前校验可用性
 	if req.Enabled && req.Mode == "ebpf" {
 		if st := s.tamperRepo.DetectEBPF(); !st.Available {
 			Error(w, http.StatusUnprocessableEntity, s.t.Get("eBPF mode unavailable: %s", st.Reason))
@@ -89,7 +87,7 @@ func (s *TamperService) SaveSetting(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// CheckPaths 批量查询路径保护状态(供文件管理器展示)
+// CheckPaths 批量查询路径的保护状态
 func (s *TamperService) CheckPaths(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.TamperCheckPaths](r)
 	if err != nil {
@@ -107,7 +105,7 @@ func (s *TamperService) CheckPaths(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Protect 切换路径保护状态(供文件管理器右键操作)
+// Protect 切换路径的保护状态
 func (s *TamperService) Protect(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.TamperProtect](r)
 	if err != nil {
@@ -121,7 +119,6 @@ func (s *TamperService) Protect(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// ListRules 保护规则列表
 func (s *TamperService) ListRules(w http.ResponseWriter, r *http.Request) {
 	rules, err := s.tamperRepo.ListRules()
 	if err != nil {
@@ -135,7 +132,6 @@ func (s *TamperService) ListRules(w http.ResponseWriter, r *http.Request) {
 	Success(w, chix.M{"total": total, "items": paged})
 }
 
-// CreateRule 新增保护规则
 func (s *TamperService) CreateRule(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.TamperRuleCreate](r)
 	if err != nil {
@@ -155,7 +151,6 @@ func (s *TamperService) CreateRule(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// UpdateRule 更新保护规则
 func (s *TamperService) UpdateRule(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.TamperRuleUpdate](r)
 	if err != nil {
@@ -178,7 +173,6 @@ func (s *TamperService) UpdateRule(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// DeleteRule 删除保护规则
 func (s *TamperService) DeleteRule(w http.ResponseWriter, r *http.Request) {
 	id := cast.ToUint(chi.URLParam(r, "id"))
 	if err := s.tamperRepo.DeleteRule(r.Context(), id); err != nil {
@@ -188,7 +182,7 @@ func (s *TamperService) DeleteRule(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// ListLogs 拦截日志
+// ListLogs 列出拦截日志
 func (s *TamperService) ListLogs(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.Paginate](r)
 	if err != nil {

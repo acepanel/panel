@@ -85,7 +85,7 @@ func NewCliService(
 	}
 }
 
-// validate 校验请求结构体，CLI 不走 HTTP 绑定，需要单独调用
+// validate 校验请求结构体
 func (s *CliService) validate(ctx context.Context, req any) error {
 	vd, err := s.validator.Struct(req)
 	if err != nil {
@@ -101,7 +101,7 @@ func (s *CliService) validate(ctx context.Context, req any) error {
 	return nil
 }
 
-// printList 输出列表，--json 时输出原始数据，否则交给 plain 打印
+// printList 以纯文本或 JSON 输出列表
 func (s *CliService) printList(cmd *cli.Command, data any, plain func()) error {
 	if !cmd.Bool("json") {
 		plain()
@@ -117,7 +117,7 @@ func (s *CliService) printList(cmd *cli.Command, data any, plain func()) error {
 	return nil
 }
 
-// readSecret 按参数 > 环境变量 > 交互输入的优先级取密码，交互输入不回显
+// readSecret 依次从参数、环境变量、终端读取密码
 func (s *CliService) readSecret(value, env, prompt string) (string, error) {
 	if value != "" {
 		return value, nil
@@ -126,7 +126,6 @@ func (s *CliService) readSecret(value, env, prompt string) (string, error) {
 		return fromEnv, nil
 	}
 
-	// 非终端环境无法交互输入，直接提示改用参数或环境变量
 	fd := int(stdos.Stdin.Fd())
 	if !term.IsTerminal(fd) {
 		return "", errors.New(s.t.Get("Password not provided, pass it as an argument or set the %s environment variable", env))
@@ -142,7 +141,7 @@ func (s *CliService) readSecret(value, env, prompt string) (string, error) {
 	return strings.TrimSpace(string(secret)), nil
 }
 
-// printAccessAddresses 输出面板的本机与公网访问地址
+// printAccessAddresses 输出面板访问地址
 func (s *CliService) printAccessAddresses() {
 	protocol := "http"
 	if s.conf.HTTP.IsHTTPS() {
@@ -168,7 +167,7 @@ func (s *CliService) printAccessAddresses() {
 	}
 }
 
-// updateConfig 读取配置文件，修改后写回并同步到 s.conf
+// updateConfig 修改配置文件并同步到 s.conf
 func (s *CliService) updateConfig(update func(conf *config.Config)) error {
 	conf, err := config.Load()
 	if err != nil {

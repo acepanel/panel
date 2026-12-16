@@ -65,7 +65,7 @@ func (s *DatabaseServerService) Create(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// Status 探测一次连通性，不记操作日志
+// Status 探测连通性，不记操作日志
 func (s *DatabaseServerService) Status(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ID](r)
 	if err != nil {

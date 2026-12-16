@@ -43,7 +43,7 @@ func NewWebsiteStatService(
 	}
 }
 
-// Overview 概览数据（汇总 + 时间序列 + 对比 + 站点列表）
+// Overview 返回统计汇总、时间序列、上期对比与站点列表
 func (s *WebsiteStatService) Overview(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatDateRange](r)
 	if err != nil {
@@ -57,7 +57,6 @@ func (s *WebsiteStatService) Overview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 获取所有网站列表（用于站点选择器）
 	websites, err := s.websiteRepo.All()
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -79,13 +78,13 @@ func (s *WebsiteStatService) Overview(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Realtime 实时流量/RPS
+// Realtime 返回实时流量与 RPS
 func (s *WebsiteStatService) Realtime(w http.ResponseWriter, r *http.Request) {
 	rt := s.aggregator.Realtime()
 	Success(w, rt)
 }
 
-// SiteStats 网站维度汇总（每站 PV/UV/IP/带宽/请求/错误/蜘蛛）
+// SiteStats 按网站汇总统计数据
 func (s *WebsiteStatService) SiteStats(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatDateRange](r)
 	if err != nil {
@@ -106,7 +105,7 @@ func (s *WebsiteStatService) SiteStats(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// SpiderStats 蜘蛛统计排名
+// SpiderStats 返回蜘蛛请求排名
 func (s *WebsiteStatService) SpiderStats(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatDateRange](r)
 	if err != nil {
@@ -120,7 +119,6 @@ func (s *WebsiteStatService) SpiderStats(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// 计算总请求数和百分比
 	var total uint64
 	for _, item := range items {
 		total += item.Requests
@@ -139,7 +137,6 @@ func (s *WebsiteStatService) SpiderStats(w http.ResponseWriter, r *http.Request)
 	})
 }
 
-// ClientStats 客户端统计
 func (s *WebsiteStatService) ClientStats(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatDateRange](r)
 	if err != nil {
@@ -153,7 +150,6 @@ func (s *WebsiteStatService) ClientStats(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// 按浏览器聚合
 	browserMap := make(map[string]uint64)
 	osMap := make(map[string]uint64)
 	for _, item := range items {
@@ -172,7 +168,6 @@ func (s *WebsiteStatService) ClientStats(w http.ResponseWriter, r *http.Request)
 		return rankItem{Name: name, Requests: reqs}
 	})
 
-	// 按请求数排序
 	slices.SortFunc(browsers, func(a, b rankItem) int { return cmp.Compare(b.Requests, a.Requests) })
 	slices.SortFunc(oss, func(a, b rankItem) int { return cmp.Compare(b.Requests, a.Requests) })
 
@@ -185,7 +180,6 @@ func (s *WebsiteStatService) ClientStats(w http.ResponseWriter, r *http.Request)
 	})
 }
 
-// IPStats IP 统计（分页）
 func (s *WebsiteStatService) IPStats(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatPaginate](r)
 	if err != nil {
@@ -207,7 +201,6 @@ func (s *WebsiteStatService) IPStats(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// GeoStats 地理位置归类统计
 func (s *WebsiteStatService) GeoStats(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatGeo](r)
 	if err != nil {
@@ -228,7 +221,6 @@ func (s *WebsiteStatService) GeoStats(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// URIStats URI 统计（分页）
 func (s *WebsiteStatService) URIStats(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatPaginate](r)
 	if err != nil {
@@ -250,7 +242,7 @@ func (s *WebsiteStatService) URIStats(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// SlowURIStats 慢请求 URI 统计（按平均响应时间排序，分页）
+// SlowURIStats 按平均响应时间排序的慢请求 URI
 func (s *WebsiteStatService) SlowURIStats(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatSlowURIs](r)
 	if err != nil {
@@ -272,7 +264,7 @@ func (s *WebsiteStatService) SlowURIStats(w http.ResponseWriter, r *http.Request
 	})
 }
 
-// ErrorStats 错误日志（分页 + 状态码过滤）
+// ErrorStats 按状态码分页查询错误日志
 func (s *WebsiteStatService) ErrorStats(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatErrors](r)
 	if err != nil {
@@ -303,7 +295,6 @@ func (s *WebsiteStatService) Clear(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// GetSetting 获取统计设置
 func (s *WebsiteStatService) GetSetting(w http.ResponseWriter, r *http.Request) {
 	days, _ := s.setting.GetInt(biz.SettingKeyWebsiteStatDays, 30)
 	errBufMax, _ := s.setting.GetInt(biz.SettingKeyWebsiteStatErrBufMax, 10000)
@@ -324,7 +315,6 @@ func (s *WebsiteStatService) GetSetting(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
-// UpdateSetting 更新统计设置
 func (s *WebsiteStatService) UpdateSetting(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.WebsiteStatSetting](r)
 	if err != nil {

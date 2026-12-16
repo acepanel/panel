@@ -28,7 +28,7 @@ type ToolboxSSHService struct {
 }
 
 func NewToolboxSSHService(t *gotext.Locale, log *slog.Logger) *ToolboxSSHService {
-	// 沟槽的大便和乌班图喜欢搞特殊
+	// Debian 与 Ubuntu 的服务名为 ssh
 	service := "sshd"
 	if os.IsDebian() || os.IsUbuntu() {
 		service = "ssh"
@@ -41,7 +41,6 @@ func NewToolboxSSHService(t *gotext.Locale, log *slog.Logger) *ToolboxSSHService
 	}
 }
 
-// GetInfo 获取 SSH 信息
 func (s *ToolboxSSHService) GetInfo(w http.ResponseWriter, r *http.Request) {
 	config, err := ssh.ReadServerConfig()
 	if err != nil {
@@ -59,7 +58,6 @@ func (s *ToolboxSSHService) GetInfo(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// UpdatePort 修改 SSH 端口
 func (s *ToolboxSSHService) UpdatePort(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSSHPort](r)
 	if err != nil {
@@ -67,7 +65,7 @@ func (s *ToolboxSSHService) UpdatePort(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 先放行再改端口
+	// 修改端口前须先放行新端口
 	running, err := s.firewall.Status(r.Context())
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -101,7 +99,6 @@ func (s *ToolboxSSHService) UpdatePort(w http.ResponseWriter, r *http.Request) {
 	Success(w, nil)
 }
 
-// UpdatePasswordAuth 设置密码认证
 func (s *ToolboxSSHService) UpdatePasswordAuth(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSSHPasswordAuth](r)
 	if err != nil {
@@ -128,7 +125,6 @@ func (s *ToolboxSSHService) UpdatePasswordAuth(w http.ResponseWriter, r *http.Re
 	Success(w, nil)
 }
 
-// UpdatePubKeyAuth 设置密钥认证
 func (s *ToolboxSSHService) UpdatePubKeyAuth(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSSHPubKeyAuth](r)
 	if err != nil {
@@ -155,7 +151,6 @@ func (s *ToolboxSSHService) UpdatePubKeyAuth(w http.ResponseWriter, r *http.Requ
 	Success(w, nil)
 }
 
-// UpdateRootLogin 设置 Root 登录
 func (s *ToolboxSSHService) UpdateRootLogin(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSSHRootLogin](r)
 	if err != nil {
@@ -177,7 +172,6 @@ func (s *ToolboxSSHService) UpdateRootLogin(w http.ResponseWriter, r *http.Reque
 	Success(w, nil)
 }
 
-// UpdateRootPassword 修改 Root 密码
 func (s *ToolboxSSHService) UpdateRootPassword(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSSHRootPassword](r)
 	if err != nil {
@@ -185,7 +179,7 @@ func (s *ToolboxSSHService) UpdateRootPassword(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	// 密码走标准输入，不经过 shell 也不进命令行，内容是什么都不影响执行
+	// 密码经标准输入传递，不经过 shell
 	cmd := shell.Command(r.Context(), "chpasswd")
 	cmd.Stdin = strings.NewReader("root:" + req.Password + "\n")
 	if output, err := cmd.CombinedOutput(); err != nil {
@@ -201,7 +195,6 @@ func (s *ToolboxSSHService) UpdateRootPassword(w http.ResponseWriter, r *http.Re
 func (s *ToolboxSSHService) GetRootKey(w http.ResponseWriter, r *http.Request) {
 	var privateKey string
 
-	// 优先尝试 ed25519 密钥
 	if io.Exists("/root/.ssh/id_ed25519") {
 		privateKey, _ = io.Read("/root/.ssh/id_ed25519")
 	} else if io.Exists("/root/.ssh/id_rsa") {
@@ -212,18 +205,14 @@ func (s *ToolboxSSHService) GetRootKey(w http.ResponseWriter, r *http.Request) {
 	Success(w, strings.TrimSpace(privateKey))
 }
 
-// GenerateRootKey 生成 Root 密钥对
 func (s *ToolboxSSHService) GenerateRootKey(w http.ResponseWriter, r *http.Request) {
-	// 确保 .ssh 目录存在
 	if _, err := shell.Execf(r.Context(), "mkdir -p /root/.ssh && chmod 700 /root/.ssh"); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to create .ssh directory: %v", err))
 		return
 	}
 
-	// 优先生成 ED25519 密钥对
 	keyType := "ed25519"
 	if _, err := shell.Execf(r.Context(), `yes 'y' | ssh-keygen -t ed25519 -f /root/.ssh/id_ed25519 -N ""`); err != nil {
-		// 不行再生成 RSA 密钥
 		keyType = "rsa"
 		if _, err = shell.Execf(r.Context(), `yes 'y' | ssh-keygen -t rsa -b 4096 -f /root/.ssh/id_rsa -N ""`); err != nil {
 			Error(w, http.StatusInternalServerError, s.t.Get("failed to generate SSH key: %v", err))
@@ -231,7 +220,6 @@ func (s *ToolboxSSHService) GenerateRootKey(w http.ResponseWriter, r *http.Reque
 		}
 	}
 
-	// 读取生成的密钥
 	var pubKey, privateKey string
 	var err error
 	if keyType == "ed25519" {
@@ -251,13 +239,11 @@ func (s *ToolboxSSHService) GenerateRootKey(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	// 将公钥添加到 authorized_keys
 	pubKey = strings.TrimSpace(pubKey)
 	privateKey = strings.TrimSpace(privateKey)
 	authorizedKeysPath := "/root/.ssh/authorized_keys"
 	authorizedKeys, _ := io.Read(authorizedKeysPath)
 
-	// 检查公钥是否已存在
 	if !strings.Contains(authorizedKeys, pubKey) {
 		if authorizedKeys != "" && !strings.HasSuffix(authorizedKeys, "\n") {
 			authorizedKeys += "\n"

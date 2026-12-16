@@ -21,12 +21,11 @@ func NewToolboxBenchmarkService(t *gotext.Locale) *ToolboxBenchmarkService {
 	}
 }
 
-// Machine 被测机器的概况
+// Machine 返回被测机器的概况
 func (s *ToolboxBenchmarkService) Machine(w http.ResponseWriter, r *http.Request) {
 	Success(w, benchmark.Machine(r.Context()))
 }
 
-// Test 运行测试
 func (s *ToolboxBenchmarkService) Test(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxBenchmarkTest](r)
 	if err != nil {
@@ -39,7 +38,7 @@ func (s *ToolboxBenchmarkService) Test(w http.ResponseWriter, r *http.Request) {
 	case "memory":
 		result, err = benchmark.Memory(r.Context())
 	case "disk":
-		// 测面板所在的盘，系统临时目录可能是 tmpfs
+		// 测试面板所在磁盘，系统临时目录可能是 tmpfs
 		result, err = benchmark.Disk(r.Context(), app.Root)
 	default:
 		result, err = benchmark.CPU(r.Context(), req.Name)
@@ -56,7 +55,7 @@ func (s *ToolboxBenchmarkService) Test(w http.ResponseWriter, r *http.Request) {
 	Success(w, result)
 }
 
-// unsupported 环境不具备测试条件时给出原因，其它错误返回空串
+// unsupported 返回环境不支持测试的原因，其它错误返回空串
 func (s *ToolboxBenchmarkService) unsupported(err error) string {
 	switch {
 	case errors.Is(err, benchmark.ErrUnknownTest):

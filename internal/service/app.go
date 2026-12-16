@@ -79,7 +79,7 @@ func (s *AppService) List(w http.ResponseWriter, r *http.Request) {
 	})
 	paged, total := Paginate(r, matched)
 
-	// 每个应用的状态都要起 systemctl，只探测当前页里已安装的
+	// 状态探测开销大，仅探测当前页的已安装应用
 	statusMap := s.collectStatuses(r.Context(), lo.FilterMap(paged, func(item *api.App, _ int) (*biz.App, bool) {
 		inst, ok := installedAppMap[item.Slug]
 		return inst, ok
@@ -99,7 +99,7 @@ func (s *AppService) List(w http.ResponseWriter, r *http.Request) {
 			app.InstalledVersion = inst.Version
 			app.Show = inst.Show
 			app.Status = statusMap[item.Slug]
-			// 直接用已加载的目录与安装记录比对，避免每个应用都重新查库并反序列化整个应用目录
+			// 直接比对已加载的目录，不逐个查库
 			for _, channel := range item.Channels {
 				if channel.Slug == inst.Channel && channel.Version != inst.Version {
 					app.UpdateExist = true

@@ -9,7 +9,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver"
 )
 
-// ReloadWebserver 重载当前 Web 服务器，未运行时忽略，供安装脚本调用
+// ReloadWebserver 重载运行中的 Web 服务器
 func (s *CliService) ReloadWebserver(ctx context.Context, cmd *cli.Command) error {
 	webServer, err := s.settingRepo.Get(biz.SettingKeyWebserver)
 	if err != nil {

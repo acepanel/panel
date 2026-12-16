@@ -61,7 +61,6 @@ func TestBackupSaveUpload(t *testing.T) {
 	must.NoError(t, err)
 	check.Len(t, entries, 1, check.Msgf("不应留下临时文件"))
 
-	// 目标目录不存在时失败，且不留下任何文件
 	missing := filepath.Join(dir, "missing", file.Filename)
 	check.Error(t, new(BackupService).saveUpload(file, missing))
 	entries, err = os.ReadDir(dir)

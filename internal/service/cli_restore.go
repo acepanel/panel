@@ -16,7 +16,7 @@ func (s *CliService) RestoreDatabase(ctx context.Context, cmd *cli.Command) erro
 	return s.backupRepo.Restore(ctx, biz.BackupType(cmd.String("type")), cmd.String("file"), cmd.String("name"))
 }
 
-// RestorePanel 从面板备份恢复，恢复完成后面板会自行重启
+// RestorePanel 恢复面板备份，完成后面板自行重启
 func (s *CliService) RestorePanel(ctx context.Context, cmd *cli.Command) error {
 	return s.backupRepo.Restore(ctx, biz.BackupTypePanel, cmd.String("file"), "")
 }

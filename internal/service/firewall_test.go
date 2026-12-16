@@ -17,7 +17,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/firewall"
 )
 
-// 端口落在规则范围内、协议有交集的转发才算这条规则的
 func TestFirewallForwardsInRange(t *testing.T) {
 	s := &FirewallService{}
 	forwards := []firewall.FireForwardInfo{
@@ -37,7 +36,6 @@ func TestFirewallForwardsInRange(t *testing.T) {
 	check.NotNil(t, none)
 }
 
-// IP 规则不带地址会对所有来源生效，且面板的规则列表里看不到，必须拒绝
 func TestFirewallIPRuleRequiresAddress(t *testing.T) {
 	prev := defaultValidator
 	SetValidator(validator.MustNew(validator.WithStrictRequired(), validator.WithRules(rule.Rules(gotext.NewLocale("", "en"))...)))

@@ -7,7 +7,6 @@ import (
 	"github.com/libtnb/assert/check"
 )
 
-// 主键并列时依次按 PID、类型、地址定序，降序整体取反
 func TestSortConnections(t *testing.T) {
 	sorted := []networkConnection{
 		{Type: "tcp", PID: 1, Local: "0.0.0.0:22"},

@@ -27,7 +27,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/config"
 )
 
-// loginClient 模拟登录页：取公钥和随机数、加密、提交
+// loginClient 模拟登录页的加密提交流程
 type loginClient struct {
 	t   *testing.T
 	svc *UserService
@@ -63,7 +63,7 @@ func newLoginClient(t *testing.T) (*loginClient, *mocks.UserSessionRepo) {
 			return nil
 		},
 	}
-	// 没有订阅任何事件，登录通知静默跳过
+	// 未订阅任何事件，登录通知不发送
 	settings := &mocks.SettingRepo{
 		GetSliceFunc: func(biz.SettingKey, ...[]string) ([]string, error) { return nil, nil },
 		GetFunc:      func(biz.SettingKey, ...string) (string, error) { return "", nil },
@@ -80,7 +80,7 @@ func newLoginClient(t *testing.T) (*loginClient, *mocks.UserSessionRepo) {
 	return &loginClient{t: t, svc: svc}, sessions
 }
 
-// credentials 取公钥和随机数，返回加密后的用户名与密码
+// credentials 返回加密后的用户名与密码
 func (c *loginClient) credentials(username, password string) (string, string) {
 	c.t.Helper()
 	rec := httptest.NewRecorder()
@@ -139,7 +139,6 @@ func TestUserLogin(t *testing.T) {
 	check.Equal(t, len(sessions.CreateCalls()), 1)
 }
 
-// 随机数只能用一次，截获的登录请求不能重放
 func TestUserLoginRejectsReplay(t *testing.T) {
 	client, sessions := newLoginClient(t)
 	username, password := client.credentials("admin", "secret-1")
@@ -149,7 +148,6 @@ func TestUserLoginRejectsReplay(t *testing.T) {
 	check.Equal(t, len(sessions.CreateCalls()), 1)
 }
 
-// 密码密文里必须带服务端签发的随机数
 func TestUserLoginRequiresNonce(t *testing.T) {
 	client, sessions := newLoginClient(t)
 	key, err := client.svc.key()
