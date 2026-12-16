@@ -324,14 +324,8 @@ func (s *App) datasourcePath() string {
 
 func (s *App) readDatasources() map[string]any {
 	raw, _ := io.Read(s.datasourcePath())
-	if raw == "" {
-		return map[string]any{
-			"apiVersion":  1,
-			"datasources": []any{},
-		}
-	}
 	var cfg map[string]any
-	if err := yaml.Unmarshal([]byte(raw), &cfg); err != nil {
+	if err := yaml.Unmarshal([]byte(raw), &cfg); err != nil || cfg == nil {
 		return map[string]any{
 			"apiVersion":  1,
 			"datasources": []any{},
@@ -349,7 +343,7 @@ func (s *App) writeDatasources(ctx context.Context, cfg map[string]any) error {
 	if err = io.Write(s.datasourcePath(), string(data), 0644); err != nil {
 		return err
 	}
-	return systemctl.Restart(ctx, "grafana")
+	return systemctl.Restart(context.WithoutCancel(ctx), "grafana")
 }
 
 func (s *App) getDatasourceList(cfg map[string]any) []any {
