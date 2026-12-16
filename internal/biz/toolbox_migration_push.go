@@ -85,7 +85,7 @@ func (uc *ToolboxMigrationUsecase) localItems(ctx context.Context) ([]types.Migr
 	for _, user := range users {
 		items = append(items, types.MigrationItem{
 			Key: MigrationItemKey("database_user", strconv.FormatUint(uint64(user.ID), 10)), Type: "database_user", Subtype: string(user.Server.Type),
-			Name: user.Username + "@" + user.Host, Status: "running", TargetName: user.Username,
+			Name: lo.Ternary(user.Host == "", user.Username, user.Username+"@"+user.Host), Status: "running", TargetName: user.Username,
 			SourceID: strconv.FormatUint(uint64(user.ID), 10), SourceGroup: user.Server.Name,
 		})
 	}
@@ -144,19 +144,21 @@ func (uc *ToolboxMigrationUsecase) pushDatabase(
 		return nil, errors.New(uc.t.Get("database export failed: %v", err))
 	}
 
-	create := &request.DatabaseCreate{ServerID: remoteServer, Name: item.TargetName}
-	// 属主是面板登记的用户时，对端的角色已随用户先建好，建库时直接交给它
+	// 不带用户的建库在对端是幂等的，推送失败后可以原样重试
+	if _, err = uc.remote.Request(ctx, conn, "POST", "/api/database", &request.DatabaseCreate{ServerID: remoteServer, Name: item.TargetName}); err != nil {
+		return nil, errors.New(uc.t.Get("failed to create database on target: %v", err))
+	}
+	// 属主是面板登记的用户时，对端的角色已随用户先建好，把库交给它
 	if item.Owner != "" {
 		registered, err := uc.databaseUser.Exists(server.ID, item.Owner)
 		if err != nil {
 			return nil, err
 		}
 		if registered {
-			create.Username = item.Owner
+			if _, err = uc.remote.Request(ctx, conn, "POST", "/api/database/owner", &request.DatabaseOwner{ServerID: remoteServer, Name: item.TargetName, Owner: item.Owner}); err != nil {
+				return nil, errors.New(uc.t.Get("failed to set database owner on target: %v", err))
+			}
 		}
-	}
-	if _, err = uc.remote.Request(ctx, conn, "POST", "/api/database", create); err != nil {
-		return nil, errors.New(uc.t.Get("failed to create database on target: %v", err))
 	}
 	uc.setStage(item.Key, types.MigrationStageTransfer)
 	if err = uc.remote.Upload(ctx, conn, backup, backup, uc.transferProgress(item.Name, uc.t.Get("uploading"))); err != nil {
