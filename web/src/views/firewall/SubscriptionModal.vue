@@ -13,7 +13,7 @@ const show = defineModel<boolean>('show', { type: Boolean, required: true })
 const props = defineProps<{
   subscription?: any
 }>()
-const emit = defineEmits(['saved'])
+const emit = defineEmits(['refresh'])
 
 const isEdit = computed(() => !!props.subscription)
 
@@ -89,14 +89,18 @@ const handlePreset = (url: string, option: SelectOption) => {
 }
 
 const handleSubmit = async () => {
-  if (isEdit.value) {
-    await firewall.updateSubscription(props.subscription.id, model.value)
-  } else {
-    await firewall.createSubscription(model.value)
+  try {
+    if (isEdit.value) {
+      await firewall.updateSubscription(props.subscription.id, model.value)
+    } else {
+      await firewall.createSubscription(model.value)
+    }
+    window.$message.success($gettext('Saved successfully'))
+    show.value = false
+  } finally {
+    // 应用失败时订阅可能已保存
+    emit('refresh')
   }
-  window.$message.success($gettext('Saved successfully'))
-  show.value = false
-  emit('saved')
 }
 </script>
 

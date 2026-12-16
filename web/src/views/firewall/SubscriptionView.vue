@@ -152,7 +152,10 @@ const handleStatusChange = (row: any) => {
       row.status = !row.status
       window.$message.success($gettext('Modified successfully'))
     })
-    .onComplete(() => switching.delete(row.id))
+    .onComplete(() => {
+      switching.delete(row.id)
+      refresh()
+    })
 }
 
 const handleRefresh = async (row: any) => {
@@ -166,9 +169,12 @@ const handleRefresh = async (row: any) => {
 }
 
 const handleDelete = async (row: any) => {
-  await firewall.deleteSubscription(row.id)
-  refresh()
-  window.$message.success($gettext('Deleted successfully'))
+  try {
+    await firewall.deleteSubscription(row.id)
+    window.$message.success($gettext('Deleted successfully'))
+  } finally {
+    refresh()
+  }
 }
 
 const handleCreate = () => {
@@ -204,5 +210,5 @@ const handleCreate = () => {
       :pagination="pagination"
     />
   </n-flex>
-  <subscription-modal v-model:show="modalShow" :subscription="editing" @saved="refresh" />
+  <subscription-modal v-model:show="modalShow" :subscription="editing" @refresh="refresh" />
 </template>
