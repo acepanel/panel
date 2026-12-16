@@ -40,15 +40,12 @@ func TestGeomean(t *testing.T) {
 	check.True(t, near(geomean(3), 3))
 	check.True(t, near(geomean(2, 8), 4))
 	check.True(t, near(geomean(1, 1, 1, 1), 1))
-	// 一项高出一百倍，七项的合成结果也只到两倍左右
 	check.True(t, near(geomean(1, 1, 1, 1, 1, 1, 100), math.Pow(100, 1.0/7)))
 	check.Less(t, geomean(1, 1, 1, 1, 1, 1, 100), 2.0)
-	// 有一项没测出来，整体就不该有分
 	check.Equal(t, score(geomean(1, 0, 1)), 0)
 }
 
 func TestMeasure(t *testing.T) {
-	// 每次 op 固定睡 2ms，速率应接近每线程 500 次/秒
 	sleeper := func(calls *atomic.Int64) op {
 		return func() uint64 {
 			calls.Add(1)
@@ -64,13 +61,11 @@ func TestMeasure(t *testing.T) {
 	check.LessOrEqual(t, single, 500.0)
 	check.Greater(t, calls.Load(), int64(0))
 
-	// 四个线程同时跑，总速率是各线程之和
 	quad := measure(t.Context(), plan, []op{sleeper(&calls), sleeper(&calls), sleeper(&calls), sleeper(&calls)})
 	check.Greater(t, quad, single*2)
 	check.LessOrEqual(t, quad, 2000.0)
 }
 
-// op 比时间窗口还长时，每一轮也要完整跑完一次再算速率
 func TestMeasureSlowOp(t *testing.T) {
 	var calls atomic.Int64
 	rate := measure(t.Context(), timing{window: time.Millisecond, rounds: 3}, []op{func() uint64 {

@@ -8,11 +8,11 @@ import (
 type MigrationStep string
 
 const (
-	MigrationStepIdle     MigrationStep = "idle"     // 空闲
+	MigrationStepIdle     MigrationStep = "idle"
 	MigrationStepPreCheck MigrationStep = "precheck" // 已连接来源
-	MigrationStepSelect   MigrationStep = "select"   // 选择迁移项
-	MigrationStepRunning  MigrationStep = "running"  // 迁移中
-	MigrationStepDone     MigrationStep = "done"     // 迁移结束
+	MigrationStepSelect   MigrationStep = "select"
+	MigrationStepRunning  MigrationStep = "running"
+	MigrationStepDone     MigrationStep = "done"
 )
 
 // MigrationStatus 单个迁移项的状态
@@ -31,9 +31,9 @@ const (
 type MigrationStage string
 
 const (
-	MigrationStageBackup   MigrationStage = "backup"   // 在来源侧生成备份
-	MigrationStageTransfer MigrationStage = "transfer" // 传输备份
-	MigrationStageImport   MigrationStage = "import"   // 导入到目标
+	MigrationStageBackup   MigrationStage = "backup" // 在来源侧生成备份
+	MigrationStageTransfer MigrationStage = "transfer"
+	MigrationStageImport   MigrationStage = "import"
 	MigrationStageDone     MigrationStage = "done"
 )
 
@@ -53,7 +53,7 @@ type MigrationItem struct {
 	Subtype   string   `json:"subtype"`  // 网站为 static/php/proxy，数据库为 mysql/postgresql 等
 	Name      string   `json:"name"`     // 来源名称
 	Status    string   `json:"status"`   // running / stopped
-	Size      int64    `json:"size"`     // 占用空间，0 为未知
+	Size      int64    `json:"size"`     // 0 表示未知
 	Blockers  []string `json:"blockers"` // 非空则该项无法迁移
 	Warnings  []string `json:"warnings"` // 迁移前提示
 	DependsOn []string `json:"depends_on"`
@@ -63,9 +63,9 @@ type MigrationItem struct {
 	TargetUser string `json:"-"` // 项目运行用户，由前端指定
 
 	// 以下字段仅服务端内部使用
-	SourceID    string `json:"-"` // 来源主键
-	SourcePath  string `json:"-"` // 来源目录
-	SourceGroup string `json:"-"` // 来源分组：项目或网站所属的模块名 / 数据库服务名
+	SourceID    string `json:"-"`
+	SourcePath  string `json:"-"`
+	SourceGroup string `json:"-"` // 项目或网站的模块名，或数据库服务名
 	Version     string `json:"-"` // 运行时版本
 	Owner       string `json:"-"` // 库属主，仅本机 PostgreSQL 的库
 }
@@ -79,7 +79,6 @@ type MigrationDetail struct {
 	Project      *MigrationProject
 }
 
-// MigrationWebsite 网站详情
 type MigrationWebsite struct {
 	Type         string // static / php / proxy
 	Path         string // 来源网站根目录
@@ -105,7 +104,6 @@ type MigrationWebsite struct {
 	Redirects    []MigrationRedirect
 }
 
-// MigrationProxy 网站反向代理规则
 type MigrationProxy struct {
 	Location string
 	Pass     string
@@ -113,7 +111,6 @@ type MigrationProxy struct {
 	Replaces map[string]string
 }
 
-// MigrationRedirect 网站重定向规则
 type MigrationRedirect struct {
 	Type       string // host / url
 	From       string
@@ -122,7 +119,6 @@ type MigrationRedirect struct {
 	StatusCode int
 }
 
-// MigrationDatabase 数据库详情
 type MigrationDatabase struct {
 	Type     string // mysql / postgresql
 	Version  string
@@ -132,7 +128,6 @@ type MigrationDatabase struct {
 	Host     string
 }
 
-// MigrationDatabaseUser 数据库用户详情
 type MigrationDatabaseUser struct {
 	Type     string // mysql / postgresql
 	Username string
@@ -140,7 +135,6 @@ type MigrationDatabaseUser struct {
 	Host     string
 }
 
-// MigrationProject 项目详情
 type MigrationProject struct {
 	Type         ProjectType
 	Version      string
@@ -167,5 +161,5 @@ type MigrationResult struct {
 	Warnings  []string        `json:"warnings"`
 	StartedAt *time.Time      `json:"started_at"`
 	EndedAt   *time.Time      `json:"ended_at"`
-	Duration  float64         `json:"duration"` // 耗时（秒）
+	Duration  float64         `json:"duration"` // 秒
 }

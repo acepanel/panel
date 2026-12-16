@@ -10,7 +10,6 @@ type Environment struct {
 
 type Environments []*Environment
 
-// Environments 返回所有环境
 func (r *API) Environments() (*Environments, error) {
 	return get[Environments](r, "/environments", nil)
 }

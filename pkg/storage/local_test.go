@@ -49,7 +49,7 @@ func TestLocalList(t *testing.T) {
 	check.False(t, files[0].ModTime.IsZero(), check.Msgf("应带上修改时间"))
 }
 
-// sizedReader 冒充一个大小已知的文件
+// sizedReader 模拟大小已知的文件
 type sizedReader struct {
 	*strings.Reader
 	size int64
@@ -69,7 +69,6 @@ func TestLocalPutChecksFreeSpace(t *testing.T) {
 	local, err := NewLocal(dir)
 	must.NoError(t, err)
 
-	// 装不下的在动笔之前就拒绝，不留半截文件
 	err = local.Put(t.Context(), "website/huge.tar.xz", sizedReader{Reader: strings.NewReader("x"), size: 1 << 62})
 	check.ErrorContains(t, err, "insufficient backup directory space")
 	_, statErr := os.Stat(filepath.Join(dir, "website", "huge.tar.xz"))
@@ -80,6 +79,5 @@ func TestLocalPutChecksFreeSpace(t *testing.T) {
 	must.NoError(t, err)
 	check.Equal(t, string(content), "data")
 
-	// 大小未知的照常写
 	must.NoError(t, local.Put(t.Context(), "website/stream.tar.xz", strings.NewReader("data")))
 }

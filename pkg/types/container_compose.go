@@ -2,7 +2,7 @@ package types
 
 import "time"
 
-// ContainerComposeRaw docker compose ls 命令原始输出
+// ContainerComposeRaw docker compose ls 的输出
 type ContainerComposeRaw struct {
 	Name        string `json:"Name"`
 	Status      string `json:"Status"`

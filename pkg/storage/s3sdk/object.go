@@ -11,7 +11,7 @@ import (
 	"slices"
 )
 
-// Delete 删除一个或多个对象，自动按每批 1000 个分批请求
+// Delete 删除对象，每批最多 1000 个
 func (c *S3) Delete(ctx context.Context, keys ...string) error {
 	for batch := range slices.Chunk(keys, 1000) {
 		if err := c.deleteBatch(ctx, batch); err != nil {

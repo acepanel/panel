@@ -15,22 +15,10 @@ import (
 	"github.com/acepanel/panel/v3/pkg/io"
 )
 
-// ifaceStanzaPattern 匹配 iface <name> <inet|inet6> <method> 声明
+// ifaceStanzaPattern 匹配 iface 行
 var ifaceStanzaPattern = regexp.MustCompile(`^\s*iface\s+(\S+)\s+(inet6?)\s+(\S+)`)
 
 type ifupdownBackend struct{}
-
-type interfacesFile struct {
-	path    string
-	lines   []string
-	stanzas []interfacesStanza
-}
-
-type interfacesStanza struct {
-	name, family, method string
-	start, end           int
-	options              []string
-}
 
 func (b *ifupdownBackend) Name() string { return "ifupdown" }
 
@@ -120,7 +108,7 @@ func (b *ifupdownBackend) read() ([]interfacesFile, error) {
 	return files, nil
 }
 
-// parse 按 iface 声明切分出各段落，保留原始行以便原样回写未改动的部分
+// parse 按 iface 声明切分段落并保留原始行
 func (b *ifupdownBackend) parse(path, content string) interfacesFile {
 	lines := strings.SplitAfter(content, "\n")
 	if len(lines) > 0 && lines[len(lines)-1] == "" {
@@ -235,7 +223,7 @@ func (b *ifupdownBackend) renderFamily(name, family string, config FamilyConfig,
 
 	lines := []string{fmt.Sprintf("iface %s %s %s\n", name, family, method)}
 	addresses := config.Addresses
-	// 一个段落只能声明一个地址，多余的地址各起一个 static 段落
+	// 每段只写一个地址，其余地址各起 static 段落
 	if config.Mode == modeManual && len(addresses) > 0 {
 		lines = append(lines, "    address "+addresses[0]+"\n")
 		addresses = addresses[1:]
@@ -271,7 +259,6 @@ func (b *ifupdownBackend) renderFamily(name, family string, config FamilyConfig,
 
 // unmanaged 提取面板不生成的选项，改写时原样保留
 func (b *ifupdownBackend) unmanaged(stanzas []interfacesStanza, family string) []string {
-	// managed 由面板生成的选项，其余选项原样保留
 	managed := []string{"address", "netmask", "gateway", "dns-nameservers", "mtu", "accept_ra", "autoconf", "dhcp"}
 
 	var result []string
@@ -288,7 +275,7 @@ func (b *ifupdownBackend) unmanaged(stanzas []interfacesStanza, family string) [
 	return result
 }
 
-// write 先在同目录落临时文件并用 ifquery 校验语法，通过后原子替换
+// write 用 ifquery 校验临时文件后原子替换
 func (b *ifupdownBackend) write(ctx context.Context, path, name, content string) error {
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".acepanel-interfaces-*")
 	if err != nil {
@@ -323,6 +310,18 @@ func (b *ifupdownBackend) reload(ctx context.Context, name string) error {
 	return err
 }
 
+type interfacesFile struct {
+	path    string
+	lines   []string
+	stanzas []interfacesStanza
+}
+
+type interfacesStanza struct {
+	name, family, method string
+	start, end           int
+	options              []string
+}
+
 func (s interfacesStanza) value(key string) string {
 	for _, line := range s.options {
 		if fields := strings.Fields(line); len(fields) > 1 && fields[0] == key {
@@ -332,7 +331,7 @@ func (s interfacesStanza) value(key string) string {
 	return ""
 }
 
-// address 把 address 与 netmask 合并为 CIDR
+// address 返回 CIDR 形式的地址
 func (s interfacesStanza) address() string {
 	address, mask := s.value("address"), s.value("netmask")
 	if address == "" || mask == "" || strings.Contains(address, "/") {

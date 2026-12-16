@@ -14,7 +14,7 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-// Run 交互式驱动命令树：逐级选择命令、填写参数后交给 exec 执行，Esc 返回上一级，Ctrl+C 退出
+// Run 以交互方式选择命令、填写参数并交给 exec 执行
 func Run(
 	ctx context.Context,
 	t *gotext.Locale,
@@ -24,11 +24,11 @@ func Run(
 	fmt.Println(color.Bold.Sprint(root.Usage + " " + root.Version))
 	err := newPrompt(t).loop(ctx, root, exec)
 
-	// Esc 与 Ctrl+C 是正常退出，不当作错误
+	// Esc 与 Ctrl+C 属于正常退出
 	return lo.Ternary(errors.Is(err, errBack) || errors.Is(err, errAbort), nil, err)
 }
 
-// loop 反复执行“选命令、填参数、运行、回显结果”，直到用户退出或上下文结束
+// loop 循环选择并执行命令，直到用户退出或上下文结束
 func (p *prompt) loop(ctx context.Context, root *cli.Command, exec func(context.Context, []string) error) error {
 	for {
 		leaf, path, err := p.pickCommand(ctx, root)
@@ -89,7 +89,7 @@ func (p *prompt) pickCommand(ctx context.Context, root *cli.Command) (*cli.Comma
 	}
 }
 
-// fill 先问位置参数再问标志，返回命令行参数以及密码打码后的回显文本
+// fill 询问参数与标志，返回命令行参数和打码后的回显
 func (p *prompt) fill(ctx context.Context, cmd *cli.Command) ([]string, []string, error) {
 	var posArgs, posShown []string
 	for _, a := range cmd.Arguments {
@@ -128,7 +128,7 @@ func (p *prompt) fill(ctx context.Context, cmd *cli.Command) ([]string, []string
 	return slices.Concat(flags, posArgs), slices.Concat(flagsShown, posShown), nil
 }
 
-// askArg 位置参数：用法文本以 < 开头即必填，多值参数逐个输入、留空结束
+// askArg 询问位置参数，用法以 < 开头为必填，多值参数留空结束
 func (p *prompt) askArg(ctx context.Context, a cli.Argument) ([]string, bool, error) {
 	usage := a.Usage()
 	required := strings.HasPrefix(usage, "<")
@@ -245,7 +245,7 @@ func (p *prompt) notEmpty(required bool) func(string) error {
 	}
 }
 
-// integer 十进制整数校验，留空时沿用默认值；禁止前导零，否则命令行解析时会按八进制处理
+// integer 十进制整数校验，禁止前导零以免按八进制解析
 func (p *prompt) integer(required, signed bool) func(string) error {
 	return func(v string) error {
 		if v == "" {
@@ -264,7 +264,7 @@ func (p *prompt) integer(required, signed bool) func(string) error {
 	}
 }
 
-// flagLabel 标志的提问文本，尖括号表示必填，方括号表示可选，与位置参数的写法一致
+// flagLabel 生成标志的提问文本，尖括号为必填，方括号为可选
 func flagLabel(usage string, required bool) string {
 	if required {
 		return "<" + usage + ">"

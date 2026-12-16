@@ -24,8 +24,7 @@ func (s PortSet) Overlaps(start, end uint) bool {
 	return i < len(s) && s[i] <= end
 }
 
-// ListeningPorts 一次性列出本机被占用的端口
-// TCP 只算 LISTEN 状态；UDP 没有监听状态，已绑定即算
+// ListeningPorts 列出 LISTEN 状态的 TCP 端口和已绑定的 UDP 端口
 func ListeningPorts(ctx context.Context) (tcp, udp PortSet, err error) {
 	conns, err := psnet.ConnectionsWithoutUidsWithContext(ctx, "inet")
 	if err != nil {
@@ -53,7 +52,6 @@ type PortProcess struct {
 	Command string `json:"command"`
 }
 
-// GetPortProcess 获取占用指定端口的进程信息
 func GetPortProcess(ctx context.Context, port uint, protocol string) []PortProcess {
 	var flag string
 	switch protocol {

@@ -7,22 +7,22 @@ import (
 	"time"
 )
 
-// IsDebian 判断是否是 Debian 系统
+// IsDebian 判断是否为 Debian 或其衍生版
 func IsDebian() bool {
 	return isDebian(readOSRelease())
 }
 
-// IsRHEL 判断是否是 RHEL 系统
+// IsRHEL 判断是否为 RHEL 系发行版
 func IsRHEL() bool {
 	return isRHEL(readOSRelease())
 }
 
-// IsUbuntu 判断是否是 Ubuntu 系统
+// IsUbuntu 判断是否为 Ubuntu 或其衍生版
 func IsUbuntu() bool {
 	return isUbuntu(readOSRelease())
 }
 
-// IsEOL 判断系统是否已到达生命周期终点
+// IsEOL 判断系统版本是否已停止维护
 func IsEOL() bool {
 	return isEOL(readOSRelease(), time.Now())
 }
@@ -57,9 +57,7 @@ func isDebian(osRelease map[string]string) bool {
 }
 
 func isRHEL(osRelease map[string]string) bool {
-	// alinux Alibaba Cloud Linux
-	// hce Huawei Cloud EulerOS
-	// openEuler 欧拉
+	// alinux 为 Alibaba Cloud Linux
 	id, idLike := osRelease["ID"], osRelease["ID_LIKE"]
 	return id == "rhel" || id == "almalinux" || id == "rocky" || id == "alinux" || id == "tencentos" || id == "opencloudos" || strings.Contains(idLike, "rhel")
 }
@@ -86,7 +84,7 @@ func isEOL(osRelease map[string]string, now time.Time) bool {
 		},
 	}
 
-	// Ubuntu 以 年.月 为大版本，其余取第一段；衍生版的 VERSION_ID 可能不含点
+	// Ubuntu 按 年.月 取大版本，其余取第一段
 	parts := strings.SplitN(osRelease["VERSION_ID"], ".", 3)
 	major, majorMinor := parts[0], strings.Join(parts[:min(len(parts), 2)], ".")
 

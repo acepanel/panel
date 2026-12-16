@@ -17,16 +17,15 @@ type controlMessage struct {
 	Rows    uint `json:"rows"`
 }
 
-// RelayInput 把 WebSocket 消息写入终端输入，ping 与 resize 控制消息就地处理
+// RelayInput 把 WebSocket 消息写入终端，就地处理 ping 和 resize
 func RelayInput(ctx context.Context, ws *websocket.Conn, stdin io.Writer, resize func(rows, cols uint16) error) error {
 	for {
 		_, data, err := ws.Read(ctx)
 		if err != nil {
-			// 通常是客户端关闭连接
 			return fmt.Errorf("failed to read ws message: %w", err)
 		}
 
-		// Unmarshal 不清零 JSON 里没出现的字段，复用变量会让上一条消息的标志残留
+		// 每条消息用新变量，Unmarshal 不清零缺失字段
 		var msg controlMessage
 		if json.Unmarshal(data, &msg) == nil && (msg.Ping || msg.Resize) {
 			if msg.Ping {

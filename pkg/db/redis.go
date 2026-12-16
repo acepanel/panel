@@ -11,22 +11,11 @@ import (
 	"github.com/samber/lo"
 )
 
-type RedisKV struct {
-	Key       string `json:"key"`
-	Value     string `json:"value"` // 仅 Get 填充
-	Type      string `json:"type"`
-	Size      int64  `json:"size"`
-	Length    int64  `json:"length"` // 仅 Get 填充
-	TTL       int64  `json:"ttl"`
-	Truncated bool   `json:"truncated"` // 值太长没有取回，Value 为空
-}
-
 type Redis struct {
 	conn redis.Conn
 }
 
 func NewRedis(ctx context.Context, username, password, address string) (*Redis, error) {
-	// 限制建连与读写超时，避免不可达地址阻塞调用方
 	conn, err := redis.DialContext(ctx, "tcp", address,
 		redis.DialUsername(username),
 		redis.DialPassword(password),
@@ -49,7 +38,7 @@ func (r *Redis) Exec(command string, args ...any) (any, error) {
 	return r.conn.Do(command, args...)
 }
 
-// Database 获取数据库数量
+// Database 返回数据库数量
 func (r *Redis) Database() (int, error) {
 	values, err := redis.Strings(r.conn.Do("CONFIG", "GET", "databases"))
 	if err != nil {
@@ -70,12 +59,12 @@ func (r *Redis) Select(db int) error {
 	return err
 }
 
-// Search 搜索匹配的 key，支持分页
+// Search 分页搜索匹配的 key
 func (r *Redis) Search(pattern string, page, pageSize int) ([]RedisKV, int, error) {
 	start := (page - 1) * pageSize
 	end := start + pageSize
 
-	// 不过滤时总数直接取 DBSIZE，只需扫到当前页末尾；带过滤时总数只能靠扫完全库得到
+	// 不过滤时总数取 DBSIZE，只扫到当前页末尾
 	matchAll := pattern == "" || pattern == "*"
 	keys, err := r.scanKeys(pattern, lo.Ternary(matchAll, end, 0))
 	if err != nil {
@@ -93,7 +82,7 @@ func (r *Redis) Search(pattern string, page, pageSize int) ([]RedisKV, int, erro
 	}
 	end = min(end, len(keys))
 
-	// 列表只取元信息，值留给 Get；扫描之后被删掉的 key 不再列出
+	// 只取元信息，跳过扫描后已删除的 key
 	result := make([]RedisKV, 0, end-start)
 	for _, key := range keys[start:end] {
 		kv := RedisKV{Key: key}
@@ -107,7 +96,7 @@ func (r *Redis) Search(pattern string, page, pageSize int) ([]RedisKV, int, erro
 	return result, total, nil
 }
 
-// Get 获取单个 key 的完整信息
+// Get 返回单个 key 的元信息和值
 func (r *Redis) Get(key string) (*RedisKV, error) {
 	keyType, err := redis.String(r.conn.Do("TYPE", key))
 	if err != nil {
@@ -125,14 +114,13 @@ func (r *Redis) Get(key string) (*RedisKV, error) {
 	return kv, nil
 }
 
-// Del 删除 key
 func (r *Redis) Del(keys ...string) error {
 	args := lo.Map(keys, func(key string, _ int) any { return key })
 	_, err := r.conn.Do("DEL", args...)
 	return err
 }
 
-// Expire 设置 key 的 TTL，ttl 小于等于 0 时移除过期时间
+// Expire 设置 key 的 TTL，ttl <= 0 时移除过期时间
 func (r *Redis) Expire(key string, ttl int64) error {
 	// EXPIRE 的超时不是正数时 Redis 会直接删除 key
 	if ttl <= 0 {
@@ -143,13 +131,12 @@ func (r *Redis) Expire(key string, ttl int64) error {
 	return err
 }
 
-// Rename 重命名 key
 func (r *Redis) Rename(oldKey, newKey string) error {
 	_, err := r.conn.Do("RENAME", oldKey, newKey)
 	return err
 }
 
-// SetKey 根据类型创建或设置 key
+// SetKey 按类型创建或覆盖 key
 func (r *Redis) SetKey(key, value, keyType string, ttl int64) error {
 	switch keyType {
 	case "string":
@@ -218,7 +205,7 @@ func (r *Redis) Clear() error {
 	return err
 }
 
-// scanKeys 用 SCAN 遍历匹配的 key，limit 大于 0 时扫够即停
+// scanKeys 用 SCAN 遍历 key，limit > 0 时扫够即停
 func (r *Redis) scanKeys(pattern string, limit int) ([]string, error) {
 	var keys []string
 	cursor := 0
@@ -244,7 +231,7 @@ func (r *Redis) scanKeys(pattern string, limit int) ([]string, error) {
 	return keys, nil
 }
 
-// fillKeyMeta 填充 key 的元信息（类型、TTL、大小）
+// fillKeyMeta 填充 key 的类型、TTL 和大小
 func (r *Redis) fillKeyMeta(kv *RedisKV) {
 	if kv.Type == "" {
 		kv.Type, _ = redis.String(r.conn.Do("TYPE", kv.Key))
@@ -259,9 +246,8 @@ func (r *Redis) fillKeyMeta(kv *RedisKV) {
 	}
 }
 
-// fillKeyValue 填充 key 的长度和值，先取长度，超长的值不取回
+// fillKeyValue 填充 key 的长度和值，超长的值不取回
 func (r *Redis) fillKeyValue(kv *RedisKV) error {
-	// redisLengthCommands 各类型取长度的命令
 	redisLengthCommands := map[string]string{
 		"string": "STRLEN",
 		"list":   "LLEN",
@@ -307,4 +293,14 @@ func (r *Redis) fillKeyValue(kv *RedisKV) error {
 	}
 	kv.Value = string(encoded)
 	return nil
+}
+
+type RedisKV struct {
+	Key       string `json:"key"`
+	Value     string `json:"value"` // 仅 Get 填充
+	Type      string `json:"type"`
+	Size      int64  `json:"size"`
+	Length    int64  `json:"length"` // 仅 Get 填充
+	TTL       int64  `json:"ttl"`
+	Truncated bool   `json:"truncated"` // 值过长未取回，Value 为空
 }

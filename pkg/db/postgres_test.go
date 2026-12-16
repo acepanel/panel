@@ -8,7 +8,6 @@ import (
 	"github.com/libtnb/assert/must"
 )
 
-// 用户名、密码、库名里的反斜杠和单引号要原样到达驱动
 func TestPostgresDSNEscape(t *testing.T) {
 	cases := []struct{ username, password, dbname string }{
 		{`postgres`, `plain`, `postgres`},
@@ -26,7 +25,6 @@ func TestPostgresDSNEscape(t *testing.T) {
 	}
 }
 
-// 角色属性和所属角色按固定顺序写成 Others，什么都没有时为空
 func TestPostgresRoleOthers(t *testing.T) {
 	cases := []struct {
 		name string

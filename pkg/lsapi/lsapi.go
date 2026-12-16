@@ -27,22 +27,20 @@ const (
 
 	maxPacketLen = 16 << 20
 
-	// 超过 lsphp readReq 的上限，自己先拦住才能给出像样的错误
+	// lsphp readReq 的请求长度上限
 	maxRequestLen = 256 << 10
-	// 异常的 lsphp 可能一直吐数据
-	maxBodyLen = 32 << 20
-	// 调用方没给期限时的兜底，否则读循环会一直等
+	maxBodyLen    = 32 << 20
+	// ctx 未设期限时的读写超时
 	defaultTimeout = 30 * time.Second
 
-	// 环境变量的键值长度各用两字节表示，含结尾的 0；数量上限取自 lsphp 的 parseEnv
-	maxEnvLen   = 65534
-	maxEnvCount = 8192
+	maxEnvLen   = 65534 // 长度字段为含结尾 0 的 uint16
+	maxEnvCount = 8192  // 取自 lsphp parseEnv
 )
 
-// fixedKeys 这四项的值会被请求头的偏移字段引用，必须存在且排在最前
+// fixedKeys 由请求头偏移字段引用，必须存在且排在最前
 var fixedKeys = []string{"SCRIPT_FILENAME", "SCRIPT_NAME", "QUERY_STRING", "REQUEST_METHOD"}
 
-// endianFlag lsapidef.h 的字节序判断只认 x86，其它架构一律标成大端；两端一致时都不转换，各自按本机顺序读写
+// endianFlag 同 lsapidef.h，仅 x86 标为小端
 var endianFlag = func() byte {
 	if runtime.GOARCH == "amd64" || runtime.GOARCH == "386" {
 		return 0
@@ -78,7 +76,7 @@ func Request(ctx context.Context, network, address string, params map[string]str
 	header := make([]byte, packetHeaderLen)
 	for {
 		if _, err = io.ReadFull(conn, header); err != nil {
-			// 正常收尾一定有 RESP_END，走到这里多半是子进程挂了，stderr 里有线索
+			// 连接提前断开时优先返回 stderr
 			if stderr.Len() > 0 {
 				return nil, fmt.Errorf("lsapi stderr: %s", stderr.String())
 			}
@@ -105,7 +103,7 @@ func Request(ctx context.Context, network, address string, params map[string]str
 			}
 			body.Write(payload)
 		case typeStderrStream:
-			// prefork 出来的子进程借 stderr 通道上报自己的 pid，不是错误输出
+			// prefork 子进程经 stderr 上报 pid，不是错误输出
 			if bytes.HasPrefix(payload, []byte("\x00PID")) {
 				continue
 			}
@@ -129,12 +127,12 @@ func Request(ctx context.Context, network, address string, params map[string]str
 	}
 }
 
-// buildRequest 定长头 + 环境变量区 + 8 字节对齐后的已知头索引表
+// buildRequest 构造定长头、环境变量区和 8 字节对齐的已知头索引表
 func buildRequest(params map[string]string) ([]byte, error) {
 	keys := make([]string, len(fixedKeys), len(params)+len(fixedKeys))
 	copy(keys, fixedKeys)
 	for _, name := range slices.Sorted(maps.Keys(params)) {
-		// 超长的写进去会让包错位
+		// 超长键值会导致包错位
 		if slices.Contains(fixedKeys, name) || len(name) > maxEnvLen || len(params[name]) > maxEnvLen {
 			continue
 		}
@@ -171,7 +169,7 @@ func buildRequest(params map[string]string) ([]byte, error) {
 	offsets := make([]uint32, 4)
 	for i, name := range keys {
 		value := params[name]
-		// 固定项超长时退化成空值
+		// 固定项超长时置空
 		if len(value) > maxEnvLen {
 			value = ""
 		}
@@ -186,9 +184,9 @@ func buildRequest(params map[string]string) ([]byte, error) {
 		pos += copy(buf[pos:], value)
 		pos++
 	}
-	// 环境变量区结束符与对齐填充都是零值，不用再写
+	// 结束符与对齐填充为零值，无需写入
 
-	// 请求头余下的字段：正文长度、请求体长度、四个偏移、三个计数
+	// 请求头余下字段依次为正文长度、请求体长度、四个偏移、三个计数
 	fields := []uint32{
 		0, 0,
 		offsets[0], offsets[1], offsets[2], offsets[3],

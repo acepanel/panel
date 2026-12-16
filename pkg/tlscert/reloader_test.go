@@ -23,7 +23,7 @@ func TestReloader(t *testing.T) {
 	selfSignedCert, selfSignedKey, err := pkgcert.GenerateSelfSigned([]string{"haozi.dev"})
 	must.NoError(t, err)
 
-	// OpenSSL 默认导出的 ML-DSA 私钥同时带种子和展开密钥，标准库的 tls.X509KeyPair 读不了
+	// 模拟 OpenSSL 导出的带展开密钥的 ML-DSA 私钥
 	mldsaKey, err := mldsa.GenerateKey(mldsa.MLDSA65())
 	must.NoError(t, err)
 	tmpl := &x509.Certificate{
@@ -70,7 +70,6 @@ func TestReloader(t *testing.T) {
 		})
 	}
 
-	// 私钥与证书不成对时拒绝加载
 	dir := t.TempDir()
 	certFile, keyFile := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "cert.key")
 	must.NoError(t, os.WriteFile(certFile, selfSignedCert, 0600))
@@ -79,7 +78,6 @@ func TestReloader(t *testing.T) {
 	check.Error(t, err)
 }
 
-// 证书文件被换掉后要通知跟随方，证书与私钥先后落盘、中途不成对时不通知
 func TestReloaderOnReload(t *testing.T) {
 	cert, key, err := pkgcert.GenerateSelfSigned([]string{"haozi.dev"})
 	must.NoError(t, err)
@@ -105,7 +103,6 @@ func TestReloaderOnReload(t *testing.T) {
 		}
 	}
 
-	// 初次加载不算变化
 	check.False(t, wait(200*time.Millisecond))
 
 	must.NoError(t, os.WriteFile(certFile, renewed, 0600))

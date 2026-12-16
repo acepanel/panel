@@ -20,7 +20,7 @@ func (b *networkManagerBackend) available(ctx context.Context) bool {
 }
 
 func (b *networkManagerBackend) Load(ctx context.Context, items []Interface) error {
-	// profileFields 一次取回的全部属性，逐个查询每张网卡要启动十几次 nmcli
+	// profileFields 一次取回的全部属性
 	const profileFields = "ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns,ipv4.ignore-auto-dns," +
 		"ipv6.method,ipv6.addresses,ipv6.gateway,ipv6.dns,ipv6.ignore-auto-dns,"
 
@@ -51,7 +51,7 @@ func (b *networkManagerBackend) Apply(
 		return nil, fmt.Errorf("%w: no active NetworkManager connection profile", ErrValidation)
 	}
 
-	// 连接配置由 nmcli 直接改写，改回读取到的旧值即可撤销
+	// 写回读取到的旧值即可撤销
 	previous := Config{Name: item.Name, MTU: item.ConfiguredMTU, IPv4: item.IPv4, IPv6: item.IPv6}
 	rollback := func(ctx context.Context) error { return b.modify(ctx, uuid, item.Type, previous) }
 	if err = b.modify(ctx, uuid, item.Type, config); err != nil {
@@ -71,8 +71,7 @@ func (b *networkManagerBackend) uuid(ctx context.Context, name string) (string, 
 	return uuid, nil
 }
 
-// parse 解析 nmcli -t -f 的输出，每行一个「属性:值」，值内的冒号不转义。
-// 配置里没有的设置段整行不输出（如 dummy、loopback 没有 802-3-ethernet），所以按属性名而不是行序取值
+// parse 按属性名解析 nmcli -t -f 的输出
 func (b *networkManagerBackend) parse(output, kind string) (FamilyConfig, FamilyConfig, int) {
 	values := make(map[string]string)
 	for line := range strings.SplitSeq(output, "\n") {
@@ -115,7 +114,7 @@ func (b *networkManagerBackend) modify(ctx context.Context, uuid, kind string, c
 		return err
 	}
 
-	// reapply 可在不断链的情况下生效，不支持时回退到重新激活连接
+	// reapply 不断链，失败时回退为重新激活连接
 	if _, err := run(ctx, "nmcli", "device", "reapply", config.Name); err == nil {
 		return nil
 	}
@@ -137,7 +136,7 @@ func (b *networkManagerBackend) familyArgs(name string, config FamilyConfig) []s
 	}
 }
 
-// mtuProperty MTU 属于具体链路层设置，nmcli 只接受带设置名的完整属性
+// mtuProperty 返回链路层设置下的 MTU 属性名
 func (b *networkManagerBackend) mtuProperty(kind string) string {
 	if kind == "wifi" {
 		return "802-11-wireless.mtu"

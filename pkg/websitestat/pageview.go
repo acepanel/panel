@@ -5,7 +5,6 @@ import (
 	"strings"
 )
 
-// 静态资源扩展名（非页面浏览）
 var staticExts = map[string]struct{}{
 	".js": {}, ".css": {}, ".png": {}, ".jpg": {}, ".jpeg": {},
 	".gif": {}, ".svg": {}, ".ico": {}, ".woff": {}, ".woff2": {},
@@ -15,7 +14,7 @@ var staticExts = map[string]struct{}{
 	".7z": {}, ".bz2": {}, ".xz": {}, ".zst": {}, ".swf": {}, ".flv": {},
 }
 
-// isStaticResource 判定 URI 是否为静态资源（js/css/图片/字体等）
+// isStaticResource 判定是否为静态资源
 func isStaticResource(uri string) bool {
 	if i := strings.IndexByte(uri, '?'); i >= 0 {
 		uri = uri[:i]
@@ -30,11 +29,9 @@ func isStaticResource(uri string) bool {
 
 // isPageView 判定请求是否为页面浏览（PV）
 func isPageView(entry *LogEntry) bool {
-	// 优先使用 Content-Type 判定
 	if entry.ContentType != "" {
 		return strings.Contains(entry.ContentType, "text/html")
 	}
 
-	// 回退到 URI 扩展名判定，无扩展名视为页面（如 /about, /api/xxx）
 	return !isStaticResource(entry.URI)
 }

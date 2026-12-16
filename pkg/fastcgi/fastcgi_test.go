@@ -13,12 +13,12 @@ import (
 	"github.com/libtnb/assert/must"
 )
 
-// record 一条 FastCGI 记录：8 字节头加内容，不带填充
+// record 构造不带填充的 FastCGI 记录
 func record(typ byte, content []byte) []byte {
 	buf := make([]byte, 8+len(content))
 	buf[0], buf[1] = 1, typ
 	binary.BigEndian.PutUint16(buf[2:4], 1)
-	binary.BigEndian.PutUint16(buf[4:6], uint16(len(content))) //nolint:gosec // 测试数据长度可控
+	binary.BigEndian.PutUint16(buf[4:6], uint16(len(content))) //nolint:gosec
 	copy(buf[8:], content)
 	return buf
 }
@@ -27,7 +27,7 @@ func stdout(body string) []byte {
 	return record(typeStdout, []byte("Content-Type: text/html\r\n\r\n"+body))
 }
 
-// fakeFPM 起一个假 php-fpm，收完请求后按给定记录应答
+// fakeFPM 启动按给定记录应答的假 php-fpm
 func fakeFPM(t *testing.T, records ...[]byte) string {
 	t.Helper()
 	socket := filepath.Join(t.TempDir(), "s.sock")
@@ -41,7 +41,6 @@ func fakeFPM(t *testing.T, records ...[]byte) string {
 			return
 		}
 		defer func() { _ = conn.Close() }()
-		// 请求侧的内容不影响本用例，读掉即可
 		go func() { _, _ = io.Copy(io.Discard, conn) }()
 		for _, r := range records {
 			_, _ = conn.Write(r)

@@ -21,7 +21,7 @@ const (
 	GB18030 = "gb18030"
 )
 
-// UTF-16 与带 BOM 的 UTF-8 走 unicode 包，htmlindex 的同名编码不处理 BOM
+// UTF-16 与 UTF-8 BOM 用 unicode 包，htmlindex 不处理 BOM
 var encodings = map[string]encoding.Encoding{
 	"utf-8-bom":    unicode.UTF8BOM,
 	"utf-16le":     unicode.UTF16(unicode.LittleEndian, unicode.UseBOM),
@@ -47,7 +47,7 @@ func (e *UnsupportedRuneError) Error() string {
 	return fmt.Sprintf("rune %q at line %d is not supported", e.Rune, e.Line)
 }
 
-// Decode 将指定编码的字节转换为 UTF-8，编码名为空或 UTF-8 时原样返回
+// Decode 把指定编码转为 UTF-8，编码名为空时原样返回
 func Decode(data []byte, name string) ([]byte, error) {
 	if name == "" || name == UTF8 {
 		return data, nil
@@ -61,7 +61,7 @@ func Decode(data []byte, name string) ([]byte, error) {
 	return out, err
 }
 
-// Encode 将 UTF-8 字节转换为指定编码，编码名为空或 UTF-8 时原样返回
+// Encode 把 UTF-8 转为指定编码，编码名为空时原样返回
 func Encode(data []byte, name string) ([]byte, error) {
 	if name == "" || name == UTF8 {
 		return data, nil
@@ -73,7 +73,7 @@ func Encode(data []byte, name string) ([]byte, error) {
 
 	out, n, err := transform.Bytes(enc.NewEncoder(), data)
 	if err != nil {
-		// n 为转换中断处的字节偏移，换算成行号便于用户定位
+		// n 为转换中断处的字节偏移
 		r, _ := utf8.DecodeRune(data[n:])
 		return nil, &UnsupportedRuneError{Rune: r, Line: bytes.Count(data[:n], []byte("\n")) + 1}
 	}
@@ -81,7 +81,7 @@ func Encode(data []byte, name string) ([]byte, error) {
 	return out, nil
 }
 
-// Detect 检测字节的编码，依次判断 BOM 与 UTF-8 合法性，都不匹配时回退 GB18030
+// Detect 检测编码，无法识别时回退 GB18030
 func Detect(data []byte) string {
 	boms := []struct {
 		prefix []byte

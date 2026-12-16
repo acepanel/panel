@@ -21,7 +21,7 @@ func mustBuild(t *testing.T, params map[string]string) []byte {
 	return buf
 }
 
-// parsed 按 lsphp 侧 parseRequest 的步骤还原出来的请求包内容
+// parsed 按 lsphp parseRequest 还原的请求包内容
 type parsed struct {
 	total      int
 	env        map[string]string
@@ -31,8 +31,7 @@ type parsed struct {
 	method     string
 }
 
-// parseAsServer 复刻 lsapilib.c 的 parseRequest：依次是定长头、特殊环境变量区、
-// 环境变量区、8 字节对齐的已知头索引表，最后位置必须正好落在包尾
+// parseAsServer 复刻 lsapilib.c 的 parseRequest
 func parseAsServer(t *testing.T, buf []byte) parsed {
 	t.Helper()
 	must.True(t, len(buf) > packetHeaderLen)
@@ -81,7 +80,7 @@ func parseAsServer(t *testing.T, buf []byte) parsed {
 	pos += headerIndexLen
 	pos += cntUnknown * 16
 	pos += httpHeaderLen
-	// parseRequest 最后要求位置正好等于包尾，差一个字节就整包被拒
+	// parseRequest 要求位置正好落在包尾
 	must.Equal(t, pos, total)
 
 	str := func(off int) string {
@@ -122,7 +121,6 @@ func TestBuildRequest(t *testing.T) {
 	check.Equal(t, got.total%8, headerIndexLen%8)
 }
 
-// 四个固定键即使调用方没传也要占位，它们的偏移被请求头引用
 func TestBuildRequestMissingFixedKeys(t *testing.T) {
 	got := parseAsServer(t, mustBuild(t, map[string]string{"SERVER_NAME": "localhost"}))
 
@@ -138,7 +136,6 @@ func TestBuildRequestEmptyParams(t *testing.T) {
 	check.Len(t, got.env, 4)
 }
 
-// 长度字段只有两字节，超长的值必须被挡住而不是截断成错位的包
 func TestBuildRequestOversizedValue(t *testing.T) {
 	long := make([]byte, maxEnvLen+1)
 	for i := range long {
@@ -155,7 +152,6 @@ func TestBuildRequestOversizedValue(t *testing.T) {
 	check.False(t, ok)
 }
 
-// 超过 lsphp 的 readReq 上限时要自己拦下，否则只会收到一个没头没尾的 EOF
 func TestBuildRequestTooLarge(t *testing.T) {
 	params := make(map[string]string, 3000)
 	value := string(make([]byte, 100))
@@ -167,7 +163,7 @@ func TestBuildRequestTooLarge(t *testing.T) {
 	check.Error(t, err)
 }
 
-// fakeLSPHP 起一个假 lsphp，按给定的包序列应答一次请求
+// fakeLSPHP 启动按给定包序列应答的假 lsphp
 func fakeLSPHP(t *testing.T, packets [][]byte, closeEarly bool) string {
 	t.Helper()
 	socket := filepath.Join(t.TempDir(), "s.sock")
@@ -196,7 +192,7 @@ func fakeLSPHP(t *testing.T, packets [][]byte, closeEarly bool) string {
 func packet(typ byte, payload []byte) []byte {
 	buf := make([]byte, packetHeaderLen+len(payload))
 	copy(buf, []byte{'L', 'S', typ, endianFlag})
-	binary.NativeEndian.PutUint32(buf[4:8], uint32(packetHeaderLen+len(payload))) //nolint:gosec // 测试数据长度可控
+	binary.NativeEndian.PutUint32(buf[4:8], uint32(packetHeaderLen+len(payload))) //nolint:gosec
 	copy(buf[packetHeaderLen:], payload)
 	return buf
 }
@@ -207,7 +203,7 @@ func respHeader(status uint32) []byte {
 	return packet(typeRespHeader, payload)
 }
 
-// pidPacket lsphp fork 后借 stderr 通道上报 pid，客户端必须忽略它
+// pidPacket 构造 lsphp 经 stderr 上报 pid 的包
 func pidPacket() []byte {
 	return packet(typeStderrStream, append([]byte("\x00PID"), 1, 2, 3, 4))
 }
@@ -233,7 +229,6 @@ func TestRequestBody(t *testing.T) {
 	check.Equal(t, string(body), "hello world")
 }
 
-// pid 通知包不能被当成错误输出，否则每个请求的 stderr 都非空
 func TestRequestIgnoresPIDNotify(t *testing.T) {
 	socket := fakeLSPHP(t, [][]byte{pidPacket(), respHeader(200), packet(typeRespEnd, nil)}, false)
 
@@ -267,7 +262,6 @@ func TestRequestStderrWithBody(t *testing.T) {
 	check.Equal(t, string(body), "ok")
 }
 
-// 没等到 RESP_END 就断开是子进程异常，不能把半截正文当成功
 func TestRequestTruncated(t *testing.T) {
 	socket := fakeLSPHP(t, [][]byte{packet(typeRespStream, []byte("half"))}, true)
 
@@ -286,7 +280,7 @@ func TestRequestBadSignature(t *testing.T) {
 func TestRequestBadLength(t *testing.T) {
 	bad := make([]byte, packetHeaderLen)
 	copy(bad, []byte{'L', 'S', typeRespStream, endianFlag})
-	binary.NativeEndian.PutUint32(bad[4:8], 3) // 比包头还短
+	binary.NativeEndian.PutUint32(bad[4:8], 3)
 	socket := fakeLSPHP(t, [][]byte{bad}, true)
 
 	_, err := request(t, socket)
@@ -294,7 +288,6 @@ func TestRequestBadLength(t *testing.T) {
 	check.Contains(t, err.Error(), "bad packet length 3")
 }
 
-// PHP 报 500 且没有任何输出时，状态码是唯一线索
 func TestRequestErrorStatus(t *testing.T) {
 	socket := fakeLSPHP(t, [][]byte{respHeader(500), packet(typeRespEnd, nil)}, false)
 

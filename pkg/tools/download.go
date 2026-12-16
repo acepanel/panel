@@ -9,7 +9,7 @@ import (
 	"resty.dev/v3"
 )
 
-// DownloadFile 先落同目录临时文件再原子替换
+// DownloadFile 下载到同目录临时文件后原子替换 dest
 func DownloadFile(ctx context.Context, url, dest string) error {
 	if err := os.MkdirAll(filepath.Dir(dest), 0755); err != nil {
 		return fmt.Errorf("failed to create directory: %w", err)

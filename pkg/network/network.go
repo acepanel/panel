@@ -25,12 +25,11 @@ const (
 	modeManual   = "manual"
 	modeDisabled = "disabled"
 
-	// ConfirmTimeout 变更后等待确认的时长，超时未确认自动回滚，
-	// 避免配错导致远程失联后无法恢复
+	// ConfirmTimeout 等待确认的时长，超时自动回滚
 	ConfirmTimeout = 30 * time.Second
 )
 
-// ErrValidation 配置不合法，服务层据此返回 422
+// ErrValidation 配置不合法
 var ErrValidation = errors.New("invalid network configuration")
 
 type FamilyConfig struct {
@@ -48,7 +47,7 @@ type Config struct {
 	IPv6 FamilyConfig `json:"ipv6"`
 }
 
-// FamilyState 网卡当前生效的网络状态，自动获取时配置里没有这些值，用于回填表单
+// FamilyState 网卡当前生效的网络状态
 type FamilyState struct {
 	Addresses []string `json:"addresses"`
 	Gateway   string   `json:"gateway"`
@@ -87,7 +86,7 @@ type backend interface {
 	Apply(ctx context.Context, item Interface, config Config) (func(context.Context) error, error)
 }
 
-// Service 网卡配置管理，同一时间只允许一个变更处于待确认状态
+// Service 网卡配置管理，同时只允许一个待确认变更
 type Service struct {
 	apply    sync.Mutex
 	mu       sync.RWMutex
@@ -98,7 +97,7 @@ type Service struct {
 	onExpire func(name string, err error)
 }
 
-// New 创建网卡配置管理服务，onExpire 在超时自动回滚后调用，err 为回滚错误
+// New 创建服务，onExpire 在超时回滚后调用
 func New(onExpire func(name string, err error)) *Service {
 	return &Service{onExpire: onExpire}
 }
@@ -128,7 +127,7 @@ func (s *Service) Interfaces(ctx context.Context) (*Result, error) {
 	return &Result{Manager: current.Name(), Items: items, Pending: s.pending()}, nil
 }
 
-// Update 应用网卡配置，成功后进入待确认状态，超时未确认自动回滚
+// Update 应用网卡配置并进入待确认状态
 func (s *Service) Update(ctx context.Context, config Config) error {
 	if err := validate(config); err != nil {
 		return err
@@ -152,7 +151,6 @@ func (s *Service) Update(ctx context.Context, config Config) error {
 	if index < 0 {
 		return fmt.Errorf("%w: network interface does not exist", ErrValidation)
 	}
-	// 只加载目标网卡，避免为改一张网卡读遍全部配置
 	target := items[index : index+1]
 	if err = current.Load(ctx, target); err != nil {
 		return err
@@ -194,7 +192,7 @@ func (s *Service) Rollback(ctx context.Context) error {
 	return rollback(ctx)
 }
 
-// detect 探测网络管理器，结果在进程生命周期内缓存
+// detect 探测并缓存网络管理器
 func (s *Service) detect(ctx context.Context) backend {
 	s.mu.RLock()
 	cached := s.backend
@@ -242,7 +240,7 @@ func (s *Service) expire() {
 	s.onExpire(s.name, rollback(ctx))
 }
 
-// take 取出待确认的回滚函数并清空状态，返回 nil 表示没有待确认变更
+// take 取出并清空待确认的回滚函数
 func (s *Service) take() func(context.Context) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -254,7 +252,7 @@ func (s *Service) take() func(context.Context) error {
 	return rollback
 }
 
-// runtimeInterfaces 列出内核中可管理的物理网卡
+// runtimeInterfaces 列出内核中可管理的网卡
 func runtimeInterfaces() ([]Interface, error) {
 	interfaces, err := net.Interfaces()
 	if err != nil {
@@ -283,7 +281,7 @@ func runtimeInterfaces() ([]Interface, error) {
 	return items, nil
 }
 
-// interfaceType 识别网卡类型，容器与隧道等虚拟设备不纳入管理
+// interfaceType 识别网卡类型，不受管理的返回空串
 func interfaceType(name string) string {
 	base := filepath.Join("/sys/class/net", name)
 	switch {
@@ -296,7 +294,7 @@ func interfaceType(name string) string {
 	case hasVLANParent(base):
 		return "vlan"
 	case !io.Exists(filepath.Join(base, "device")):
-		// 无对应硬件设备即为虚拟网卡（docker0、veth、tun 等）
+		// 没有 device 链接的是虚拟网卡
 		return ""
 	case io.Exists(filepath.Join(base, "wireless")), io.Exists(filepath.Join(base, "phy80211")):
 		return "wifi"
@@ -305,8 +303,7 @@ func interfaceType(name string) string {
 	}
 }
 
-// hasVLANParent VLAN 在 sysfs 下有指向父设备的 lower_* 链接，
-// 而 bond 与 bridge 已在前面按各自目录识别
+// hasVLANParent 判断有无 lower_* 链接
 func hasVLANParent(base string) bool {
 	matches, _ := filepath.Glob(filepath.Join(base, "lower_*"))
 	return len(matches) > 0
@@ -364,12 +361,11 @@ func defaultGateways(ctx context.Context, ipv4 bool) map[string]string {
 	return gateways
 }
 
-// currentDNS 读取网卡当前生效的 DNS，按地址族分开返回。
-// systemd-resolved 按网卡维护 DNS，此时 resolv.conf 内只有本机 stub 地址
+// currentDNS 按地址族返回网卡当前生效的 DNS
 func currentDNS(ctx context.Context, name string) ([]string, []string) {
 	var servers []string
 	if output, err := run(ctx, "resolvectl", "dns", name); err == nil {
-		// 输出形如 Link 2 (ens5): 183.60.83.19 183.60.82.98
+		// 输出形如 Link 2 (ens5): 1.1.1.1
 		if _, values, ok := strings.Cut(output, ":"); ok {
 			servers = strings.Fields(values)
 		}
@@ -384,7 +380,7 @@ func currentDNS(ctx context.Context, name string) ([]string, []string) {
 	ipv4, ipv6 := make([]string, 0), make([]string, 0)
 	for _, server := range servers {
 		address, err := netip.ParseAddr(server)
-		// 本机 stub 解析器不是真实上游，回填无意义
+		// 跳过本机 stub 解析器
 		if err != nil || address.IsLoopback() {
 			continue
 		}
@@ -436,8 +432,7 @@ func validateFamily(name string, config FamilyConfig, ipv4 bool) error {
 		if err != nil || prefix.Addr().Is4() != ipv4 {
 			return fmt.Errorf("%w: invalid %s CIDR: %s", ErrValidation, name, value)
 		}
-		// 主机位全零的是网络地址，IPv6 下即子网路由器任播地址，由上游路由器占用，
-		// 配到本机会因重复地址检测失败而不可用。/31、/127 点对点链路与单地址前缀不受此限
+		// 主机位全零的网络地址不能配给主机
 		if prefix.Bits() < prefix.Addr().BitLen()-1 && prefix.Masked().Addr() == prefix.Addr() {
 			return fmt.Errorf("%w: %s address %s is a subnet network address and cannot be assigned to a host", ErrValidation, name, value)
 		}
@@ -466,11 +461,9 @@ func validateFamily(name string, config FamilyConfig, ipv4 bool) error {
 	return nil
 }
 
-// verify 确认配置已在网卡上生效，挡住应用命令返回成功但实际未生效的情况。
-// 网络管理器可能异步提交地址，IPv6 地址还要等重复地址检测结束，检测失败的地址挂在网卡上却无法使用，
-// 因此轮询到全部就绪、确认冲突或超时为止
+// verify 轮询确认配置已在网卡上生效
 func verify(ctx context.Context, config Config) error {
-	// verifyTimeout 等待配置生效的上限，IPv6 重复地址检测默认约需 1～2 秒
+	// verifyTimeout 等待配置生效的上限
 	const verifyTimeout = 10 * time.Second
 
 	deadline := time.Now().Add(verifyTimeout)
@@ -490,7 +483,7 @@ func verify(ctx context.Context, config Config) error {
 	}
 }
 
-// checkApplied 根据 ip -j address 的输出检查网卡已启用且手动地址都已通过重复地址检测
+// checkApplied 检查网卡已启用且手动地址可用
 func checkApplied(config Config, output string) error {
 	var links []struct {
 		Flags    []string `json:"flags"`
@@ -520,7 +513,7 @@ func checkApplied(config Config, output string) error {
 			continue
 		}
 		for _, value := range family.Addresses {
-			// 按解析结果比较，用户输入的大写或非压缩写法与内核的规范写法视为同一地址
+			// 按解析结果比较，忽略地址写法差异
 			prefix, _ := netip.ParsePrefix(value)
 			current, ok := applied[prefix]
 			switch {
@@ -552,7 +545,7 @@ func hasCommand(name string) bool {
 	return err == nil
 }
 
-// run 只返回标准输出：netplan 成功时也会往标准错误写警告（如配置文件权限过宽），混进结果会破坏解析
+// run 只返回标准输出，stderr 可能含警告
 func run(ctx context.Context, name string, args ...string) (string, error) {
 	cmd := shell.Command(ctx, name, args...)
 	var stderr bytes.Buffer

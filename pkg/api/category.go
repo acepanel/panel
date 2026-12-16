@@ -8,7 +8,6 @@ type Category struct {
 
 type Categories []*Category
 
-// Categories 返回所有分类
 func (r *API) Categories() (*Categories, error) {
 	return get[Categories](r, "/categories", nil)
 }

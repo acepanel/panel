@@ -16,7 +16,7 @@ func checkIPv4(t *testing.T, ip string) {
 	check.True(t, addr.Is4(), check.Msgf("应为 IPv4，实际 %q", ip))
 }
 
-// checkIPv6 机器未必有 IPv6：有就应是合法的 IPv6 地址，没有就应报错并返回空
+// checkIPv6 本机无 IPv6 时要求报错并返回空串
 func checkIPv6(t *testing.T, ip string, err error) {
 	t.Helper()
 	if err != nil {
@@ -36,7 +36,6 @@ func TestGetMonitoringInfo(t *testing.T) {
 }
 
 func TestCollectTopProcessesEmptyList(t *testing.T) {
-	// 首页按 data.length 渲染，没有进程上榜时必须序列化成 [] 而不是 null
 	data, err := json.Marshal(CollectTopProcesses(false).CPU)
 	must.NoError(t, err)
 	check.Equal(t, string(data), "[]")

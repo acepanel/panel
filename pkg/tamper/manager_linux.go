@@ -21,44 +21,12 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// 短 TTL 缓存，handleCreate 突发时避免每 event 都读整个 mountinfo
+// mountinfo 短期缓存，避免突发事件反复读取
 var (
 	mountsMu sync.Mutex
 	mounts   []mountDev
 	mountsAt time.Time
 )
-
-type fileEntry struct {
-	path  string
-	dev   uint64
-	inode uint64
-	isDir bool
-	exts  []string // 目录条目的规则扩展名,空=整树
-}
-
-// sameObject 指向同一个内核对象，保护集合按 (dev, inode) 下发，路径相同但 inode 变了就是另一个对象
-func (e fileEntry) sameObject(other fileEntry) bool {
-	return e.dev == other.dev && e.inode == other.inode
-}
-
-type fileKey struct {
-	dev   uint64
-	inode uint64
-}
-
-type engine interface {
-	apply(entries []fileEntry) error
-	remove(entries []fileEntry) error
-	start() error
-	events() <-chan Event
-	close() error
-}
-
-type mountDev struct {
-	point  string
-	prefix string // 带尾斜杠的挂载点，逐路径比较时不必反复拼
-	dev    uint64
-}
 
 type Manager struct {
 	cfg    Config
@@ -70,7 +38,7 @@ type Manager struct {
 	watcher *fsnotify.Watcher
 
 	mu         sync.RWMutex
-	entries    map[string]fileEntry // key=path
+	entries    map[string]fileEntry // 以路径为键
 	inodePath  map[fileKey]string   // eBPF 事件回填路径
 	nFiles     int
 	nWatchDirs int
@@ -118,7 +86,7 @@ func NewManager(cfg Config, t *gotext.Locale, log *slog.Logger) (*Manager, error
 }
 
 func (m *Manager) Start() error {
-	refreshMountDevs() // 显式登记入口强制取最新 mountinfo
+	refreshMountDevs()
 	entries := m.scan()
 
 	m.remember(entries)
@@ -137,7 +105,7 @@ func (m *Manager) Start() error {
 		go m.forwardEvents(ch)
 	}
 
-	// chattr 靠 fsnotify 补新建监控;eBPF 由创建类 LSM hook 全内核处理
+	// 仅 chattr 模式需要 fsnotify 监控新建
 	if !m.isEBPF {
 		if err := m.startWatcher(); err != nil {
 			m.log.Warn(m.t.Get("failed to start tamper file watcher, new file interception unavailable"),
@@ -196,7 +164,7 @@ func (m *Manager) Unlock(paths []string) {
 	_ = m.eng.remove(entries)
 }
 
-// Relock 移动/替换后需重新登记新路径与新 inode
+// Relock 重新登记移动或替换后的路径
 func (m *Manager) Relock(paths []string) {
 	refreshMountDevs()
 	entries := statEntries(paths)
@@ -212,7 +180,7 @@ func (m *Manager) Relock(paths []string) {
 	_ = m.eng.apply(entries)
 }
 
-// 多规则覆盖同一目录时合并扩展名:整树优先,否则并集
+// scan 扫描规则条目，同一目录合并扩展名
 func (m *Manager) scan() []fileEntry {
 	mounts := cachedMountDevs()
 	var entries []fileEntry
@@ -303,7 +271,7 @@ func (m *Manager) rescan() {
 		return
 	}
 
-	// 先摘后加：同一路径换了 inode 时，旧 inode 必须先离开集合
+	// 须先移除再添加，同一路径可能换了 inode
 	if len(removed) > 0 {
 		if err := m.eng.remove(removed); err != nil {
 			m.log.Warn(m.t.Get("failed to drop stale tamper entries"), slog.Any("err", err))
@@ -352,7 +320,7 @@ func (m *Manager) startWatcher() error {
 		}
 	}
 	if failed > 0 {
-		// 常见原因 fs.inotify.max_user_watches 耗尽
+		// 多为 max_user_watches 耗尽
 		m.log.Warn(m.t.Get("failed to watch some tamper directories, new files may be missed"),
 			slog.Int("failed", failed), slog.Int("total", len(dirs)))
 	}
@@ -386,7 +354,7 @@ func (m *Manager) watchLoop() {
 	}
 }
 
-// 新目录补扫竞态窗口内已落入的条目
+// onCreate 处理新建，新目录会补扫已落入的条目
 func (m *Manager) onCreate(path string) {
 	info, err := os.Lstat(path)
 	if err != nil {
@@ -425,7 +393,7 @@ func (m *Manager) onCreate(path string) {
 	}
 
 	if m.cfg.BlockNewFiles {
-		// chattr 整树模式下父目录带 +a,删除新文件需临时解除
+		// 整树模式父目录带 +a，删除前须临时解除
 		if err := os.Remove(path); err != nil && len(rule.Exts) == 0 {
 			if _, ok := m.eng.(*chattrEngine); ok {
 				parent := []fileEntry{{path: filepath.Dir(path), isDir: true}}
@@ -455,7 +423,7 @@ func (m *Manager) ruleOf(path string) *Rule {
 	return nil
 }
 
-// 内核已拒绝的直接上报,放行的(观察/软命中)交 handleCreate 异步纳保
+// forwardEvents 回填路径并转发引擎事件
 func (m *Manager) forwardEvents(ch <-chan Event) {
 	for {
 		select {
@@ -486,7 +454,7 @@ func (m *Manager) forwardEvents(ch <-chan Event) {
 	}
 }
 
-// hook 早于实际落盘,stat 需重试;新目录整树补扫
+// handleCreate 纳保新建，hook 早于落盘需重试
 func (m *Manager) handleCreate(ev Event) {
 	var entries []fileEntry
 	for range 5 {
@@ -499,7 +467,7 @@ func (m *Manager) handleCreate(ev Event) {
 		return
 	}
 
-	// 内核不感知排除规则,被排除路径的新建不纳保不上报
+	// 内核不感知排除规则
 	rule := m.ruleOf(ev.Path)
 	if rule == nil || isExcluded(ev.Path, rule.Excludes) {
 		return
@@ -548,7 +516,7 @@ func (m *Manager) forget(entries []fileEntry) {
 	}
 }
 
-// 调用方持锁;chattr 的目录数由 fsnotify 按监控口径另计
+// count 更新计数，调用方须持锁
 func (m *Manager) count(e fileEntry, delta int) {
 	switch {
 	case !e.isDir:
@@ -579,6 +547,38 @@ func (m *Manager) dropReplaced(entries []fileEntry) {
 	m.forget(stale)
 }
 
+type fileEntry struct {
+	path  string
+	dev   uint64
+	inode uint64
+	isDir bool
+	exts  []string // 目录的规则扩展名，为空表示整树
+}
+
+// sameObject 判断是否为同一内核对象
+func (e fileEntry) sameObject(other fileEntry) bool {
+	return e.dev == other.dev && e.inode == other.inode
+}
+
+type fileKey struct {
+	dev   uint64
+	inode uint64
+}
+
+type engine interface {
+	apply(entries []fileEntry) error
+	remove(entries []fileEntry) error
+	start() error
+	events() <-chan Event
+	close() error
+}
+
+type mountDev struct {
+	point  string
+	prefix string // 带尾斜杠的挂载点
+	dev    uint64
+}
+
 func cachedMountDevs() []mountDev {
 	const mountsTTL = time.Second
 
@@ -599,8 +599,7 @@ func refreshMountDevs() {
 	mountsMu.Unlock()
 }
 
-// loadMountDevs 从 mountinfo 第三列取内核 s_dev
-// btrfs 等文件系统的 st_dev 是每子卷匿名设备,与 eBPF 侧 i_sb->s_dev 不一致会静默漏保护
+// loadMountDevs 读取各挂载点的内核 s_dev
 func loadMountDevs() []mountDev {
 	data, err := os.ReadFile("/proc/self/mountinfo")
 	if err != nil {
@@ -629,14 +628,14 @@ func loadMountDevs() []mountDev {
 			dev:    maj<<20 | minNum&0xfffff,
 		})
 	}
-	// 按挂载点由深到浅，查找时首个命中即最深的那个；先倒序再稳定排序，同一挂载点靠后挂的排在前面
+	// 按深度降序，同一挂载点后挂载的在前
 	slices.Reverse(mounts)
 	slices.SortStableFunc(mounts, func(a, b mountDev) int { return len(b.point) - len(a.point) })
 
 	return mounts
 }
 
-// 同点位后挂载遮蔽先挂载,故最长前缀并列取靠后者
+// devOfPath 返回路径所在挂载点的设备号
 func devOfPath(mounts []mountDev, path string, st *syscall.Stat_t) uint64 {
 	for _, m := range mounts {
 		if path == m.point || strings.HasPrefix(path, m.prefix) {
@@ -654,7 +653,7 @@ func statOf(mounts []mountDev, path string) (dev, ino uint64) {
 	return devOfPath(mounts, path, &st), st.Ino
 }
 
-// 目录恒产出携带规则扩展名,文件按 rule.Exts 过滤(空=全部)
+// walkRule 遍历规则目录，文件按扩展名过滤
 func walkRule(mounts []mountDev, root string, rule *Rule, emit func(fileEntry)) {
 	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -679,7 +678,7 @@ func walkRule(mounts []mountDev, root string, rule *Rule, emit func(fileEntry)) 
 	})
 }
 
-// 现场 stat,移动/替换后 inode 可能变化
+// statEntries 实时读取路径的设备号与 inode
 func statEntries(paths []string) []fileEntry {
 	mounts := cachedMountDevs()
 	entries := make([]fileEntry, 0, len(paths))

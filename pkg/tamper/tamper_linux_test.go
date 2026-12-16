@@ -26,11 +26,11 @@ func writeFile(t *testing.T, path, content string) {
 	}
 }
 
-// tryWrite 尝试以写方式打开文件,返回是否被拒绝
+// tryWrite 以写方式打开文件，返回是否被拒绝
 func tryWrite(path string) bool {
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_TRUNC, 0644)
 	if err != nil {
-		return true // 被拒
+		return true
 	}
 	_ = f.Close()
 	return false
@@ -135,45 +135,35 @@ func TestEBPFMode(t *testing.T) {
 	}
 	defer func() { _ = m.Stop() }()
 
-	// 写拦截
 	if !tryWrite(protected) {
 		t.Fatal("受保护 .php 应写入被拒")
 	}
-	// 非保护放行
 	if tryWrite(free) {
 		t.Fatal("非保护 .txt 应可写")
 	}
-	// 删除拦截
 	if err := os.Remove(victim); err == nil {
 		t.Fatal("受保护 .php 应删除被拒")
 	}
-	// 重命名拦截
 	if err := os.Rename(protected, filepath.Join(dir, "renamed.php")); err == nil {
 		t.Fatal("受保护 .php 应重命名被拒")
 	}
-	// 改名覆盖拦截(rename 到受保护目标,经 new_dentry 检查)
 	evil := filepath.Join(dir, "evil.txt")
 	writeFile(t, evil, "evil")
 	if err := os.Rename(evil, victim); err == nil {
 		t.Fatal("改名覆盖受保护 .php 应被拒")
 	}
-	// 截断拦截(truncate 不经写打开,经 inode_setattr)
 	if err := os.Truncate(protected, 0); err == nil {
 		t.Fatal("受保护 .php 应截断被拒")
 	}
-	// 属性修改拦截
 	if err := os.Chmod(protected, 0777); err == nil {
 		t.Fatal("受保护 .php 应 chmod 被拒")
 	}
-	// xattr 修改拦截(P1-3:setxattr/removexattr 独立 hook)
 	if err := unix.Setxattr(protected, "user.evil", []byte("x"), 0); err == nil {
 		t.Fatal("受保护 .php 应 setxattr 被拒")
 	}
-	// 硬链接源拦截(P1-2:防止旁路别名)
 	if err := os.Link(protected, filepath.Join(dir, "alias.php")); err == nil {
 		t.Fatal("对受保护 .php 建硬链接应被拒")
 	}
-	// 目录对象保护:rmdir/rename/chmod 目录本身(P1-1)
 	subDir := filepath.Join(dir, "subdir")
 	if err := os.Mkdir(subDir, 0755); err != nil {
 		t.Fatal(err)
@@ -189,7 +179,6 @@ func TestEBPFMode(t *testing.T) {
 		t.Fatal("受保护目录应 chmod 被拒")
 	}
 
-	// 事件回填路径
 	select {
 	case ev := <-m.Events():
 		if ev.Path == "" {
@@ -200,7 +189,6 @@ func TestEBPFMode(t *testing.T) {
 		t.Error("应收到拦截事件")
 	}
 
-	// 解锁后可写,恢复后再拒
 	m.Unlock([]string{protected})
 	if tryWrite(protected) {
 		t.Error("解锁后应可写")
@@ -242,7 +230,6 @@ func TestScanExcludeAndExt(t *testing.T) {
 	if len(dirs) != 1 || dirs[0] != dir {
 		t.Fatalf("期望仅根目录条目(排除目录不产出),实得 %v", dirs)
 	}
-	// inode 应有效
 	var st syscall.Stat_t
 	_ = syscall.Lstat(filepath.Join(dir, "a.php"), &st)
 	for _, e := range entries {
@@ -251,7 +238,6 @@ func TestScanExcludeAndExt(t *testing.T) {
 		}
 	}
 
-	// 多规则覆盖同一目录:扩展名并集,整树优先
 	m2 := &Manager{cfg: Config{Rules: []Rule{
 		{Paths: []string{dir}, Exts: []string{"php"}},
 		{Paths: []string{dir}, Exts: []string{"html"}},
@@ -273,7 +259,7 @@ func TestScanExcludeAndExt(t *testing.T) {
 	t.Log("扫描: 后缀过滤 + 排除目录 + inode 采集 + 重叠规则合并 ✓")
 }
 
-// fakeEngine 记录下发给内核的增删，用于断言集合的同步
+// fakeEngine 记录下发给引擎的增删
 type fakeEngine struct {
 	applied []fileEntry
 	removed []fileEntry
@@ -293,7 +279,6 @@ func (e *fakeEngine) start() error         { return nil }
 func (e *fakeEngine) events() <-chan Event { return nil }
 func (e *fakeEngine) close() error         { return nil }
 
-// 同一路径换掉 inode 后旧的必须离开集合，否则它被回收复用给别的文件就会误拦
 func TestRelockDropsReplacedInode(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "index.php")
@@ -314,7 +299,7 @@ func TestRelockDropsReplacedInode(t *testing.T) {
 	old := m.entries[path]
 	check.Equal(t, m.inodePath[fileKey{old.dev, old.inode}], path)
 
-	// 写临时文件再改名，面板保存文件就是这么做的，路径不变但换了 inode
+	// 改名替换后路径不变但 inode 改变
 	tmp := path + ".tmp"
 	writeFile(t, tmp, "two")
 	must.NoError(t, os.Rename(tmp, path))
@@ -326,13 +311,11 @@ func TestRelockDropsReplacedInode(t *testing.T) {
 	must.Len(t, eng.removed, 1)
 	check.True(t, eng.removed[0].sameObject(old))
 	check.Equal(t, m.inodePath[fileKey{cur.dev, cur.inode}], path)
-	// 旧 inode 不能再留在回填表里，否则内核里的陈旧条目也无从摘除
 	_, stale := m.inodePath[fileKey{old.dev, old.inode}]
 	check.False(t, stale)
 	check.Len(t, m.entries, 1)
 }
 
-// inode 没变时不该产生多余的摘除
 func TestRelockKeepsSameInode(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "index.php")
@@ -355,11 +338,10 @@ func TestRelockKeepsSameInode(t *testing.T) {
 	check.Len(t, m.entries, 1)
 }
 
-// 计数随条目增量维护：同一路径重复登记先减后加，摘除不存在的路径不动计数
 func TestManagerCount(t *testing.T) {
 	for name, isEBPF := range map[string]bool{"ebpf": true, "chattr": false} {
 		t.Run(name, func(t *testing.T) {
-			// chattr 的目录数由 fsnotify 维护，登记和摘除不应改动
+			// chattr 的目录数由 fsnotify 维护
 			const watchDirs = 7
 			dirs := func(n int) int {
 				if isEBPF {
@@ -385,7 +367,6 @@ func TestManagerCount(t *testing.T) {
 			m.remember([]fileEntry{{path: "/www/a.php", inode: 4}, {path: "/www/a.php", inode: 5}})
 			check.Equal(t, m.Stats().ProtectedFiles, 2)
 
-			// 原本是文件的路径换成了目录
 			m.remember([]fileEntry{{path: "/www/b.php", inode: 6, isDir: true}})
 			check.Equal(t, m.Stats().ProtectedFiles, 1)
 			check.Equal(t, m.Stats().ProtectedDirs, dirs(2))

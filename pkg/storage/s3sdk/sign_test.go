@@ -39,12 +39,12 @@ func TestURIEncode(t *testing.T) {
 		want  string
 	}{
 		{"abc", true, "abc"},
-		{"a b", true, "a%20b"},   // 空格须编码为 %20 而非 +
-		{"~", true, "~"},         // 波浪号属未保留字符，不编码
-		{"a+b", true, "a%2Bb"},   // 加号须编码
-		{"a/b", false, "a/b"},    // 路径模式保留斜杠
-		{"a/b", true, "a%2Fb"},   // 查询模式编码斜杠
-		{"中", true, "%E4%B8%AD"}, // UTF-8 逐字节编码
+		{"a b", true, "a%20b"},
+		{"~", true, "~"},
+		{"a+b", true, "a%2Bb"},
+		{"a/b", false, "a/b"},
+		{"a/b", true, "a%2Fb"},
+		{"中", true, "%E4%B8%AD"},
 	}
 	for _, tc := range cases {
 		if got := uriEncode(tc.in, tc.slash); got != tc.want {

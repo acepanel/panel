@@ -13,8 +13,7 @@ import (
 )
 
 type Postgres struct {
-	db *sql.DB
-	// 建连参数，删账号时要逐库另开连接
+	db       *sql.DB
 	username string
 	password string
 	address  string
@@ -84,7 +83,7 @@ func (r *Postgres) DatabaseComment(ctx context.Context, name, comment string) er
 	return err
 }
 
-// DatabaseOwner 把库交给账号，只改库本身的属主，库里已有的对象仍归原属主
+// DatabaseOwner 修改库的属主，不改库内已有对象的属主
 func (r *Postgres) DatabaseOwner(ctx context.Context, database, owner string) error {
 	_, err := r.Exec(ctx, "ALTER DATABASE "+pq.QuoteIdentifier(database)+" OWNER TO "+pq.QuoteIdentifier(owner))
 	return err
@@ -95,15 +94,15 @@ func (r *Postgres) UserCreate(ctx context.Context, user User, password string) e
 	return err
 }
 
-// UserDrop 按官方删角色的流程，逐库移交和清理账号的对象后删除角色
+// UserDrop 逐库移交并清理账号的对象后删除角色
 func (r *Postgres) UserDrop(ctx context.Context, user User) error {
-	// 角色不存在时 REASSIGN OWNED 会报错，而删除以不存在为目标态
+	// 角色不存在时 REASSIGN OWNED 会报错
 	var exists bool
 	if err := r.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = $1)", user.Name).Scan(&exists); err != nil || !exists {
 		return err
 	}
 
-	// datconnlimit = -2 是 DROP DATABASE 中断后留下的无效库，连不上
+	// -2 表示 DROP DATABASE 中断留下的无效库
 	rows, err := r.Query(ctx, "SELECT datname FROM pg_database WHERE datallowconn AND datconnlimit <> -2")
 	if err != nil {
 		return err
@@ -121,7 +120,7 @@ func (r *Postgres) UserDrop(ctx context.Context, user User) error {
 		return err
 	}
 
-	// 连不上的库先跳过：其中若有账号的对象，DROP ROLE 会失败，届时连同连接错误一起返回
+	// 连不上的库跳过，DROP ROLE 失败时一并返回连接错误
 	var unreachable []error
 	for _, database := range databases {
 		conn, connErr := NewPostgres(ctx, r.username, r.password, r.address, r.port, database)
@@ -142,9 +141,9 @@ func (r *Postgres) UserDrop(ctx context.Context, user User) error {
 	return nil
 }
 
-// disown 在当前连接的库里把账号拥有的对象移交给管理账号，并清掉授给它的权限
+// disown 移交账号在当前库的对象并清除其权限
 func (r *Postgres) disown(ctx context.Context, user User) error {
-	// REASSIGN OWNED 和 DROP OWNED 只作用于当前连接的库（以及库、表空间这类共享对象），所以要逐库执行
+	// REASSIGN OWNED 与 DROP OWNED 只作用于当前库
 	name := pq.QuoteIdentifier(user.Name)
 	if _, err := r.Exec(ctx, "REASSIGN OWNED BY "+name+" TO CURRENT_USER"); err != nil {
 		return err
@@ -158,33 +157,7 @@ func (r *Postgres) UserPassword(ctx context.Context, user User, password string)
 	return err
 }
 
-// postgresRole pg_roles 里一个角色的属性
-type postgresRole struct {
-	super      bool
-	createDB   bool
-	createRole bool
-	memberOf   []string
-}
-
-// others 面板不管理的角色属性和所属角色，写成 CREATE ROLE、GRANT 里的说法
-func (r postgresRole) others() []string {
-	var others []string
-	if r.super {
-		others = append(others, "SUPERUSER")
-	}
-	if r.createDB {
-		others = append(others, "CREATEDB")
-	}
-	if r.createRole {
-		others = append(others, "CREATEROLE")
-	}
-	for _, role := range r.memberOf {
-		others = append(others, "MEMBER OF "+role)
-	}
-	return others
-}
-
-// UserStates 读回各账号的现状，返回值与 users 等长同序；PostgreSQL 没有面板授权，Granted 恒为空
+// UserStates 返回各账号的现状，与 users 等长同序
 func (r *Postgres) UserStates(ctx context.Context, users []User) ([]UserState, error) {
 	states := make([]UserState, len(users))
 	if len(users) == 0 {
@@ -192,7 +165,7 @@ func (r *Postgres) UserStates(ctx context.Context, users []User) ([]UserState, e
 	}
 	names := pq.Array(lo.Uniq(lo.Map(users, func(user User, _ int) string { return user.Name })))
 
-	// PostgreSQL 16 起同一对角色可以由不同的授予者各授一次，所属角色要去重
+	// PostgreSQL 16 起同一成员关系可有多个授予者，需去重
 	rows, err := r.Query(ctx, `
 		SELECT r.rolname, r.rolsuper, r.rolcreatedb, r.rolcreaterole,
 			ARRAY(SELECT DISTINCT g.rolname::text FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid WHERE m.member = r.oid ORDER BY 1)
@@ -243,9 +216,9 @@ func (r *Postgres) UserStates(ctx context.Context, users []User) ([]UserState, e
 	return states, nil
 }
 
-// Users 面板可管理的账号，不含引导超级用户
+// Users 返回可管理的账号，不含引导超级用户
 func (r *Postgres) Users(ctx context.Context) ([]User, error) {
-	// 10 是 initdb 建出的引导超级用户的固定 OID，它不一定叫 postgres
+	// 10 是引导超级用户的固定 OID，名称不一定是 postgres
 	rows, err := r.Query(ctx, "SELECT rolname FROM pg_roles WHERE rolcanlogin AND oid <> 10")
 	if err != nil {
 		return nil, err
@@ -295,11 +268,35 @@ func (r *Postgres) Databases(ctx context.Context) ([]Database, error) {
 	return databases, rows.Err()
 }
 
+// postgresRole pg_roles 中的角色属性
+type postgresRole struct {
+	super      bool
+	createDB   bool
+	createRole bool
+	memberOf   []string
+}
+
+// others 返回面板不管理的角色属性和所属角色
+func (r postgresRole) others() []string {
+	var others []string
+	if r.super {
+		others = append(others, "SUPERUSER")
+	}
+	if r.createDB {
+		others = append(others, "CREATEDB")
+	}
+	if r.createRole {
+		others = append(others, "CREATEROLE")
+	}
+	for _, role := range r.memberOf {
+		others = append(others, "MEMBER OF "+role)
+	}
+	return others
+}
+
 func postgresDSN(username, password, address string, port uint, dbname string) string {
-	// dsnEscaper 转义 DSN 引号值里的反斜杠和单引号
 	dsnEscaper := strings.NewReplacer(`\`, `\\`, `'`, `\'`)
 
-	// connect_timeout 限制建连耗时，避免不可达地址阻塞调用方
 	dsn := fmt.Sprintf(`host=%s port=%d user='%s' dbname='%s' sslmode=disable connect_timeout=5`, address, port, dsnEscaper.Replace(username), dsnEscaper.Replace(dbname))
 	if password != "" {
 		dsn += ` password='` + dsnEscaper.Replace(password) + `'`

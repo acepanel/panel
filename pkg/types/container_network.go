@@ -20,14 +20,13 @@ type ContainerNetwork struct {
 	Labels     []KV                 `json:"labels"`
 }
 
-// ContainerNetworkIPAM represents IP Address Management
 type ContainerNetworkIPAM struct {
 	Driver  string                       `json:"driver"`
 	Options []KV                         `json:"options"`
 	Config  []ContainerNetworkIPAMConfig `json:"config"`
 }
 
-// ContainerNetworkIPAMConfig represents IPAM configurations
+// ContainerNetworkIPAMConfig IPAM 子网配置
 type ContainerNetworkIPAMConfig struct {
 	Subnet     netip.Prefix          `json:"subnet"`
 	IPRange    netip.Prefix          `json:"ip_range"`

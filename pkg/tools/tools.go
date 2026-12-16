@@ -48,15 +48,13 @@ func CurrentInfo(nets, disks []string) types.CurrentInfo {
 	res.Host, _ = host.Info()
 	res.Mem, _ = mem.VirtualMemory()
 	res.Swap, _ = mem.SwapMemory()
-	// 硬盘IO
 	ioCounters, _ := disk.IOCounters(disks...)
 	for _, info := range ioCounters {
 		res.DiskIO = append(res.DiskIO, info)
 	}
-	// 硬盘使用
 	excludes := []string{"/dev", "/boot", "/sys", "/run", "/proc", "/usr", "/var", "/snap"}
-	excludes = append(excludes, "/mnt/cdrom") // CDROM
-	excludes = append(excludes, "/mnt/wsl")   // Windows WSL
+	excludes = append(excludes, "/mnt/cdrom")
+	excludes = append(excludes, "/mnt/wsl")
 	res.Disk, _ = disk.Partitions(false)
 	res.Disk = slices.DeleteFunc(res.Disk, func(d disk.PartitionStat) bool {
 		for _, exclude := range excludes {
@@ -66,16 +64,14 @@ func CurrentInfo(nets, disks []string) types.CurrentInfo {
 		}
 		return false
 	})
-	// 分区使用
 	for _, partition := range res.Disk {
-		// 挂载点在两次调用之间消失或不可读时返回 nil，直接解引用会 panic
+		// 挂载点消失或不可读时 usage 可能为 nil
 		usage, err := disk.Usage(partition.Mountpoint)
 		if err != nil || usage == nil {
 			continue
 		}
 		res.DiskUsage = append(res.DiskUsage, *usage)
 	}
-	// 网络
 	netInfo, _ := net.IOCounters(true)
 	res.Net = lo.Filter(netInfo, func(v net.IOCountersStat, _ int) bool {
 		return !IgnoredNIC(v.Name) && (len(nets) == 0 || slices.Contains(nets, v.Name))
@@ -85,16 +81,16 @@ func CurrentInfo(nets, disks []string) types.CurrentInfo {
 	return res
 }
 
-// CollectTopProcesses 采集各指标 Top 5 进程，withCPU 为 false 时跳过需要等采样窗口的 CPU 指标
+// CollectTopProcesses 采集各指标 Top 5 进程，withCPU 为 false 时跳过 CPU
 func CollectTopProcesses(withCPU bool) types.TopProcesses {
-	// 空闲时窗口内可能没有进程占用 CPU，用空切片让接口返回 [] 而不是 null
+	// 空切片使接口返回 [] 而非 null
 	result := types.TopProcesses{CPU: []types.ProcessStat{}, Memory: []types.ProcessStat{}, DiskIO: []types.ProcessStat{}}
 	procs, err := process.Processes()
 	if err != nil {
 		return result
 	}
 
-	// CPU 取窗口内两次采样的差值，CPUPercent 是进程生命周期的平均值，反映不了此刻的占用
+	// CPUPercent 是生命周期均值，改用窗口内两次采样的差值
 	if withCPU {
 		for _, p := range procs {
 			_, _ = p.Percent(0)
@@ -154,7 +150,6 @@ func CollectTopProcesses(withCPU bool) types.TopProcesses {
 		}
 	}
 
-	// CPU Top 5
 	sort.Slice(metrics, func(i, j int) bool { return metrics[i].cpu > metrics[j].cpu })
 	for i := range min(topN, len(metrics)) {
 		m := metrics[i]
@@ -164,7 +159,6 @@ func CollectTopProcesses(withCPU bool) types.TopProcesses {
 		result.CPU = append(result.CPU, statOf(m, m.cpu))
 	}
 
-	// 内存 Top 5
 	sort.Slice(metrics, func(i, j int) bool { return metrics[i].rss > metrics[j].rss })
 	for i := range min(topN, len(metrics)) {
 		m := metrics[i]
@@ -174,7 +168,6 @@ func CollectTopProcesses(withCPU bool) types.TopProcesses {
 		result.Memory = append(result.Memory, statOf(m, float64(m.rss)))
 	}
 
-	// 磁盘 IO Top 5（按累计读+写排序）
 	sort.Slice(metrics, func(i, j int) bool {
 		return (metrics[i].ioRead + metrics[i].ioWrite) > (metrics[j].ioRead + metrics[j].ioWrite)
 	})
@@ -192,35 +185,28 @@ func CollectTopProcesses(withCPU bool) types.TopProcesses {
 	return result
 }
 
-// 以下两个自杀式操作交给 systemd 的瞬态定时器延迟 1 秒执行，既熬过 HTTP 响应，
-// 又脱离面板自身的 cgroup，不会在停服务时被连带杀掉而误报命令失败
+// 以下操作经 systemd 瞬态定时器延迟执行以脱离面板的 cgroup
 
-// RestartPanel 重启面板
 func RestartPanel(ctx context.Context) {
 	_ = shell.ExecfAsync(ctx, "systemd-run --quiet --collect --on-active=1 systemctl restart acepanel")
 }
 
-// RestartServer 重启服务器
 func RestartServer(ctx context.Context) {
 	_ = shell.ExecfAsync(ctx, "systemd-run --quiet --collect --on-active=1 systemctl reboot")
 }
 
-// GetPublicIPv4 获取公网IPv4
 func GetPublicIPv4() (string, error) {
 	return publicIP("tcp4")
 }
 
-// GetPublicIPv6 获取公网IPv6
 func GetPublicIPv6() (string, error) {
 	return publicIP("tcp6")
 }
 
-// GetLocalIPv4 获取本地IPv4
 func GetLocalIPv4() (string, error) {
 	return localIPOf(context.Background(), "119.29.29.29:53")
 }
 
-// GetLocalIPv6 获取本地IPv6
 func GetLocalIPv6() (string, error) {
 	return localIPOf(context.Background(), "[2402:4e00::]:53")
 }
@@ -243,7 +229,6 @@ func CollectLocalNames() []string {
 	return names
 }
 
-// FormatBytes 格式化bytes
 func FormatBytes(size float64) string {
 	units := []string{"B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"}
 
@@ -255,8 +240,7 @@ func FormatBytes(size float64) string {
 	return fmt.Sprintf("%.2f %s", size, units[i])
 }
 
-// WrapIPv6 为裸 IPv6 地址套上方括号（如 ::1 → [::1]），用于 nginx server_name、URL 等语境
-// 非 IPv6 或已带方括号则原样返回
+// WrapIPv6 为裸 IPv6 地址加方括号，其余原样返回
 func WrapIPv6(host string) string {
 	if isIPv6(host) {
 		return "[" + host + "]"
@@ -264,7 +248,7 @@ func WrapIPv6(host string) string {
 	return host
 }
 
-// UnwrapIPv6 去除 IPv6 地址的方括号（如 [::1] → ::1），非此形式则原样返回
+// UnwrapIPv6 去除 IPv6 地址的方括号，其余原样返回
 func UnwrapIPv6(host string) string {
 	if inner, ok := strings.CutPrefix(host, "["); ok {
 		if inner, ok = strings.CutSuffix(inner, "]"); ok && isIPv6(inner) {
@@ -323,7 +307,7 @@ func localIPOf(ctx context.Context, addr string) (string, error) {
 	return local.IP.String(), nil
 }
 
-// isIPv6 判断 host 是否为 IPv6 地址（裸地址，不含方括号）
+// isIPv6 判断 host 是否为不带方括号的 IPv6 地址
 func isIPv6(host string) bool {
 	addr, err := netip.ParseAddr(host)
 	return err == nil && !addr.Is4()

@@ -35,7 +35,6 @@ func TestListeningPorts(t *testing.T) {
 	packet, err := lc.ListenPacket(t.Context(), "udp", "127.0.0.1:0")
 	must.NoError(t, err)
 	defer func() { _ = packet.Close() }()
-	// 已建立连接的本地端口不是监听端口
 	var dialer net.Dialer
 	conn, err := dialer.DialContext(t.Context(), "tcp", listener.Addr().String())
 	must.NoError(t, err)

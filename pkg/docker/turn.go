@@ -22,7 +22,6 @@ type Turn struct {
 	hijack client.ExecAttachResult
 }
 
-// NewTurn 创建容器终端转发器
 func NewTurn(
 	ctx context.Context,
 	ws *websocket.Conn,
@@ -35,7 +34,6 @@ func NewTurn(
 		return nil, fmt.Errorf("failed to create docker client: %w", err)
 	}
 
-	// 创建 exec 实例
 	execCreateResp, err := apiClient.ExecCreate(ctx, containerID, client.ExecCreateOptions{
 		Cmd:          command,
 		AttachStdin:  true,
@@ -48,7 +46,6 @@ func NewTurn(
 		return nil, fmt.Errorf("failed to create exec instance: %w", err)
 	}
 
-	// 附加到 exec 实例
 	hijack, err := apiClient.ExecAttach(ctx, execCreateResp.ID, client.ExecAttachOptions{
 		TTY: true,
 	})
@@ -68,7 +65,7 @@ func NewTurn(
 	return turn, nil
 }
 
-// Write 实现 io.Writer 接口，将容器输出写入 WebSocket
+// Write 把容器输出写入 WebSocket
 func (t *Turn) Write(p []byte) (n int, err error) {
 	if err = t.ws.Write(t.ctx, websocket.MessageBinary, p); err != nil {
 		return 0, err
@@ -76,7 +73,7 @@ func (t *Turn) Write(p []byte) (n int, err error) {
 	return len(p), nil
 }
 
-// Close 关闭连接
+// Close 关闭连接并终止 exec 进程
 func (t *Turn) Close() {
 	t.hijack.Close()
 	_ = t.hijack.CloseWrite()
@@ -89,7 +86,6 @@ func (t *Turn) Close() {
 	}
 
 	_ = syscall.Kill(resp.PID, syscall.SIGTERM)
-	// 3 秒后若仍未退出再强制杀死
 	pid := resp.PID
 	time.AfterFunc(3*time.Second, func() {
 		if r, e := t.client.ExecInspect(ctx, t.execID, client.ExecInspectOptions{}); e == nil && r.Running {
@@ -99,7 +95,6 @@ func (t *Turn) Close() {
 	})
 }
 
-// Handle 处理 WebSocket 消息
 func (t *Turn) Handle(ctx context.Context) error {
 	return shell.RelayInput(ctx, t.ws, t.hijack.Conn, func(rows, cols uint16) error {
 		_, err := t.client.ExecResize(ctx, t.execID, client.ExecResizeOptions{

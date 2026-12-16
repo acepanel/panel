@@ -37,10 +37,8 @@ func TestRelayInput(t *testing.T) {
 	for _, msg := range []string{
 		`{"resize":true,"columns":80,"rows":24}`,
 		`{"ping":true}`,
-		// ping 之后的 resize 不能被当成 ping 吞掉
 		`{"resize":true,"columns":120,"rows":40}`,
 		`{"resize":true,"columns":0,"rows":40}`,
-		// 能反序列化但不是控制消息的输入要原样进终端
 		`{"name":"acepanel"}`,
 		`null`,
 		`ls -l`,

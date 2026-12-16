@@ -13,7 +13,6 @@ import (
 	"github.com/libtnb/assert/must"
 )
 
-// 每一项在极短的时间窗口下都能跑通并给出非零的分数
 func TestCPUTests(t *testing.T) {
 	check.DeepEqual(t, slices.Sorted(maps.Keys(cpuTests)), []string{"compression", "encryption", "image", "json", "matrix", "physics", "sort"})
 
@@ -25,7 +24,6 @@ func TestCPUTests(t *testing.T) {
 			check.Greater(t, result.Multi, 0)
 			check.Equal(t, result.Threads, 3)
 
-			// 只有一个核时不再重复测量
 			result, err = test.run(t.Context(), fast, 1)
 			must.NoError(t, err)
 			check.Greater(t, result.Single, 0)
@@ -34,7 +32,6 @@ func TestCPUTests(t *testing.T) {
 	}
 }
 
-// 每个 op 的结果摘要非零，且同样的输入每次都得到同样的结果
 func TestCPUOpsDeterministic(t *testing.T) {
 	for name, test := range cpuTests {
 		t.Run(name, func(t *testing.T) {
@@ -114,7 +111,6 @@ func TestSorting(t *testing.T) {
 	check.True(t, slices.IsSorted(s.work))
 	check.DeepEqual(t, s.work, slices.Sorted(slices.Values(s.data)))
 	check.Equal(t, digest, s.work[sortingSize/2])
-	// 输入必须是乱序的，否则排序什么都不用做
 	check.False(t, slices.IsSorted(s.data))
 }
 
@@ -124,7 +120,7 @@ func TestEncryption(t *testing.T) {
 	first := e.run()
 	check.NotEqual(t, e.run(), first)
 
-	// 密文区里留着最后一块，用最后一个 nonce 能解回明文
+	// ciphertext 的底层数组里留着最后一块密文
 	sealed := e.ciphertext[:encryptionChunk+e.aead.Overhead()]
 	plaintext, err := e.aead.Open(nil, e.nonce, sealed, nil)
 	must.NoError(t, err)
@@ -139,11 +135,9 @@ func TestCompression(t *testing.T) {
 
 	check.True(t, bytes.Equal(c.unpacked.Bytes(), c.text))
 	check.Equal(t, int(digest&math.MaxUint32), len(c.text))
-	// 输入既不是随机数据也不是重复字符，压缩比应落在真实文本的范围里
 	ratio := float64(len(c.text)) / float64(digest>>32)
 	check.Greater(t, ratio, 3.0)
 	check.Less(t, ratio, 12.0)
-	// 压缩器和解压器复用后结果不变
 	check.Equal(t, c.run(), digest)
 }
 
@@ -163,7 +157,6 @@ func TestAdvance(t *testing.T) {
 	for range 10 {
 		advance(p.bodies, physicsDelta)
 	}
-	// 质点间的作用力成对抵消，总动量守恒
 	qx, qy, qz := momentum(p.bodies)
 	check.Less(t, math.Abs(qx-px)+math.Abs(qy-py)+math.Abs(qz-pz), 1e-9)
 
@@ -179,7 +172,6 @@ func TestJSONCodec(t *testing.T) {
 	j := newJSONCodec()
 	digest := j.run()
 
-	// 带缩进的版本再压紧，应该和直接序列化的结果一字不差
 	encoded := bytes.TrimSuffix(j.encoded.Bytes(), []byte("\n"))
 	check.True(t, bytes.Equal(j.compact.Bytes(), encoded))
 	check.Greater(t, j.pretty.Len(), j.compact.Len())

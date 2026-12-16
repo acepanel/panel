@@ -17,16 +17,15 @@ var (
 	errNoAvailableServer = errors.New("no available NTP server found")
 )
 
-// builtinAddresses 内置的 NTP 服务器地址列表（用于面板同步时间）
 var builtinAddresses = []string{
-	"ntp.aliyun.com",   // 阿里云
-	"ntp1.aliyun.com",  // 阿里云2
-	"ntp.tencent.com",  // 腾讯云
-	"time.windows.com", // Windows
-	"time.apple.com",   // Apple
+	"ntp.aliyun.com",
+	"ntp1.aliyun.com",
+	"ntp.tencent.com",
+	"time.windows.com",
+	"time.apple.com",
 }
 
-// GetBuiltinServers 获取内置的 NTP 服务器列表
+// GetBuiltinServers 返回内置 NTP 服务器列表的副本
 func GetBuiltinServers() []string {
 	result := make([]string, len(builtinAddresses))
 	copy(result, builtinAddresses)
@@ -60,7 +59,7 @@ func UpdateSystemTime(ctx context.Context, t time.Time) error {
 	return err
 }
 
-// bestServer 返回延迟最低的NTP服务器
+// bestServer 返回延迟最低的 NTP 服务器
 func bestServer(addresses ...string) (string, error) {
 	if len(addresses) == 0 {
 		addresses = builtinAddresses
@@ -111,7 +110,7 @@ func bestServer(addresses ...string) (string, error) {
 	return bestAddr, nil
 }
 
-// pingServer 计算NTP服务器的延迟
+// pingServer 测量 NTP 服务器的往返延迟
 func pingServer(addr string) (time.Duration, error) {
 	options := ntp.QueryOptions{Timeout: 1 * time.Second}
 	response, err := ntp.QueryWithOptions(addr, options)

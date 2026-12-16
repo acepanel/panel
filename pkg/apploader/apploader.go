@@ -43,12 +43,12 @@ func (r *Loader) Get(slug string) (types.App, bool) {
 	return app, ok
 }
 
-// certSyncer 由带网页入口的应用实现，让入口的证书跟上设置
+// certSyncer 由带网页入口的应用实现
 type certSyncer interface {
 	SyncCert(ctx context.Context)
 }
 
-// SyncCerts 让已加载的应用各自对齐入口证书，面板启动和面板证书变化时调用
+// SyncCerts 把面板证书同步给已加载的应用
 func SyncCerts(ctx context.Context) {
 	apps.Range(func(_, value any) bool {
 		if syncer, ok := value.(certSyncer); ok {
@@ -58,7 +58,7 @@ func SyncCerts(ctx context.Context) {
 	})
 }
 
-// SupportedSlugs 返回当前版本内置的应用标识，无需构造应用实例。
+// SupportedSlugs 返回内置的应用标识
 func SupportedSlugs() []string {
 	return []string{
 		"apache",

@@ -23,45 +23,20 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// 事件布局:inode(8)+dev(8)+pid(4)+op(4)+comm(16)+name(256),name 覆盖 NAME_MAX+NUL
+// 事件布局为 inode(8)+dev(8)+pid(4)+op(4)+comm(16)+name(256)
 const (
 	eventStructSize = 296
 	eventNameOff    = 40
 	eventNameSize   = 256
 )
 
-// op 最高位携带 denied 标志,区分内核拦截与放行观察
+// eventDeniedBit op 最高位，表示内核已拦截
 const eventDeniedBit = uint32(1) << 31
 
-// dirValue: flags(1)+pad(7)+extMask(8);flags 0=整树,1=按 extMask 匹配尾缀
+// dirValueSize 目录值布局为 flags(1)+pad(7)+extMask(8)
 const dirValueSize = 16
 
-// protKey 加 dev 是因不同文件系统 inode 会冲突(如 tmpfs)
-type protKey struct {
-	Ino uint64
-	Dev uint64
-}
-
-// 6.15+ 会把字段包进匿名 union(如 dentry.d_name)
-type btfOffsets struct {
-	fFlags, fInode                   uint32
-	dInode, dName, qstrLen, qstrName uint32
-	iIno, iMode, iSb, sDev           uint32
-}
-
-type hookSpec struct {
-	hook     string
-	param    string // 目标参数名
-	param2   string // rename 覆盖目标 / 创建类的新名 dentry
-	isFile   bool   // struct file(查 f_flags)还是 dentry
-	isDir    bool   // 创建类:按父目录 inode 查目录集合
-	optional bool   // 内核缺该符号时静默跳过
-	op       Op
-}
-
-// 存量对象拦截:文件与目录 inode 均入 protected 集合,故这些 hook 同时护住目录本身
-// rename 需查 new_dentry 防改名覆盖;setattr 覆盖 chmod/chown/truncate;
-// setxattr/removexattr 独立于 set_acl/remove_acl(旧内核无 acl hook,标 optional)
+// lsmHooks 拦截对已保护文件和目录的修改
 var lsmHooks = []hookSpec{
 	{hook: "file_open", param: "file", isFile: true, op: OpWrite},
 	{hook: "inode_unlink", param: "dentry", op: OpUnlink},
@@ -76,7 +51,7 @@ var lsmHooks = []hookSpec{
 	{hook: "inode_link", param: "old_dentry", op: OpLink},
 }
 
-// 创建类:按父目录 inode 查目录集合;严格模式禁 mkdir 与目录移入以消除异步纳管竞态
+// dirHooks 按父目录拦截受保护目录下的新建
 var dirHooks = []hookSpec{
 	{hook: "inode_create", param: "dir", param2: "dentry", isDir: true, op: OpCreate},
 	{hook: "inode_mkdir", param: "dir", param2: "dentry", isDir: true, op: OpCreate},
@@ -84,6 +59,29 @@ var dirHooks = []hookSpec{
 	{hook: "inode_symlink", param: "dir", param2: "dentry", isDir: true, op: OpCreate},
 	{hook: "inode_link", param: "dir", param2: "new_dentry", isDir: true, op: OpCreate},
 	{hook: "inode_rename", param: "new_dir", param2: "new_dentry", isDir: true, op: OpCreate},
+}
+
+// protKey 由 inode 与设备号组成的唯一键
+type protKey struct {
+	Ino uint64
+	Dev uint64
+}
+
+// btfOffsets 从 BTF 解析的内核字段偏移
+type btfOffsets struct {
+	fFlags, fInode                   uint32
+	dInode, dName, qstrLen, qstrName uint32
+	iIno, iMode, iSb, sDev           uint32
+}
+
+type hookSpec struct {
+	hook     string
+	param    string // 目标参数名
+	param2   string // rename 的覆盖目标或创建类的新名 dentry
+	isFile   bool   // 参数为 struct file 而非 dentry
+	isDir    bool   // 创建类 hook，按父目录查目录集合
+	optional bool   // 内核缺该符号时静默跳过
+	op       Op
 }
 
 type ebpfEngine struct {
@@ -98,7 +96,7 @@ type ebpfEngine struct {
 	extIndex      map[string]int
 	reader        *ringbuf.Reader
 
-	// mu 串行化 start/apply/remove/Close,防 use-after-close
+	// mu 串行化各操作与 Close
 	mu      sync.Mutex
 	links   []link.Link
 	started bool
@@ -109,10 +107,10 @@ type ebpfEngine struct {
 	wg        sync.WaitGroup
 	once      sync.Once
 	closeErr  error
-	userDrops atomic.Uint64 // 观察模式下 drop=漏纳保,严格模式仅影响审计
+	userDrops atomic.Uint64
 }
 
-// newEBPFEngine 只加载不 attach,attach 由 start 触发;先 apply 后 attach 消除激活空窗
+// newEBPFEngine 加载程序但不 attach
 func newEBPFEngine(t *gotext.Locale, log *slog.Logger, blockNew bool, ruleExts []string) (*ebpfEngine, error) {
 	if log == nil {
 		log = slog.Default()
@@ -147,7 +145,7 @@ func newEBPFEngine(t *gotext.Locale, log *slog.Logger, blockNew bool, ruleExts [
 		}
 	}
 
-	// NO_PREALLOC 避免百万级 MaxEntries 预占约 80MB 内核内存
+	// 不预分配，避免按 MaxEntries 预占内存
 	protected, err := ebpf.NewMap(&ebpf.MapSpec{
 		Type: ebpf.Hash, KeySize: 16, ValueSize: 1, MaxEntries: 1 << 20,
 		Flags: unix.BPF_F_NO_PREALLOC,
@@ -231,7 +229,7 @@ func newEBPFEngine(t *gotext.Locale, log *slog.Logger, blockNew bool, ruleExts [
 			}
 			insns = buildProg(h, offs, paramIdx, paramIdx2, nargs, protected.FD(), events.FD())
 		}
-		// inode_link 挂两个程序(源检查 + 目标目录策略),name 区分
+		// inode_link 挂两个程序，用 name 区分
 		if h.hook == "inode_link" && !h.isDir {
 			name = "tamper_linksrc"
 		}
@@ -265,7 +263,7 @@ func newEBPFEngine(t *gotext.Locale, log *slog.Logger, blockNew bool, ruleExts [
 	return e, nil
 }
 
-// Close 顺序:标记 → detach 停生产 → 关 reader → 等 readLoop → 释放 map/prog
+// Close 先 detach 停止产生事件，再释放资源
 func (e *ebpfEngine) Close() error {
 	e.once.Do(func() {
 		e.mu.Lock()
@@ -300,7 +298,7 @@ func (e *ebpfEngine) Close() error {
 	return e.closeErr
 }
 
-// apply 先目录创建策略后对象保护,失败时偏 fail-closed
+// apply 先写目录策略再写对象保护
 func (e *ebpfEngine) apply(entries []fileEntry) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -338,7 +336,7 @@ func (e *ebpfEngine) remove(entries []fileEntry) error {
 	return errors.Join(errs...)
 }
 
-// start 幂等,失败回滚已 attach 的
+// start 幂等地 attach 全部程序，失败时回滚
 func (e *ebpfEngine) start() error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -369,7 +367,7 @@ func (e *ebpfEngine) events() <-chan Event { return e.out }
 
 func (e *ebpfEngine) close() error { return e.Close() }
 
-// readLoop 唯一发送者,退出时关 out
+// readLoop 是 out 的唯一发送者
 func (e *ebpfEngine) readLoop() {
 	defer e.wg.Done()
 	defer close(e.out)
@@ -402,7 +400,6 @@ func (e *ebpfEngine) readLoop() {
 		case <-e.done:
 			return
 		default:
-			// 观察模式 drop=漏纳保
 			if n := e.userDrops.Add(1); !e.blockNew && (n == 1 || n%1000 == 0) {
 				e.log.Warn(e.t.Get("tamper event dropped in observe mode, new object may miss protection"),
 					slog.Uint64("drops", n))
@@ -411,7 +408,7 @@ func (e *ebpfEngine) readLoop() {
 	}
 }
 
-// dirValue 任一扩展名无法进内核表即升级整树,fail-closed
+// dirValue 构造目录值，有扩展名无法匹配时退化为整树
 func (e *ebpfEngine) dirValue(exts []string) [dirValueSize]byte {
 	var v [dirValueSize]byte
 	if len(exts) == 0 {
@@ -489,7 +486,7 @@ func findMember(members []btf.Member, name string) (uint32, bool) {
 	return 0, false
 }
 
-// normExts 拒绝无法进内核匹配的扩展名:超 14 字节 / 非 ASCII / 超 64 条位图
+// normExts 拆分内核可匹配与不可匹配的扩展名
 func normExts(ruleExts []string) (accepted, rejected []string) {
 	for _, x := range ruleExts {
 		n := normExt(x)
@@ -516,7 +513,7 @@ func isASCIIExt(s string) bool {
 	return true
 }
 
-// LSM BPF ctx 布局:[arg0..argN, prevRet]
+// paramLayout 返回 hook 参数的下标与参数个数
 func paramLayout(spec *btf.Spec, hook, param string) (paramIdx, nargs int, err error) {
 	var fn *btf.Func
 	if err = spec.TypeByName("bpf_lsm_"+hook, &fn); err != nil {
@@ -538,8 +535,8 @@ func paramLayout(spec *btf.Spec, hook, param string) (paramIdx, nargs int, err e
 	return idx, len(proto.Params), nil
 }
 
-// R7=prev_ret,透传后复用为本程序返回值(软命中路径改 0 放行)
-// 栈:FP-16 复合键 / FP-24 dir value 指针 / FP-32 新名 char* / FP-36 新名长度 / FP-64 起 15B 尾部缓冲
+// buildDirProg 生成目录创建策略的 LSM 程序
+// R7 为返回值，栈 FP-16 键、FP-24 目录值指针、FP-32 新名指针、FP-36 新名长度、FP-64 尾部缓冲
 //
 //nolint:gosec
 func buildDirProg(
@@ -597,9 +594,9 @@ func buildDirProg(
 			insns = append(insns, asm.Mov.Imm(asm.R7, 0))
 		}
 		insns = append(insns, asm.Ja.Label("hit"))
-		exts = nil // 后续扩展名槽会成为死代码
+		exts = nil // 校验器拒绝不可达的扩展名槽
 	case oldIdx >= 0:
-		// 源为目录:严格拒/观察软放行;源为文件按扩展名匹配
+		// 源为目录时整体命中，源为文件时按扩展名匹配
 		insns = append(insns,
 			asm.LoadMem(asm.R4, asm.R6, int16(oldIdx*8), asm.DWord),
 			asm.LoadMem(asm.R4, asm.R4, int16(offs.dInode), asm.DWord),
@@ -672,7 +669,7 @@ func buildDirProg(
 	return insns
 }
 
-// R6=ctx/事件指针 R7=prev_ret R8=dev R9=ino(R6-R9 跨 helper 保留)
+// buildProg 寄存器约定 R6=ctx/事件 R7=prev_ret R8=dev R9=ino
 //
 //nolint:gosec
 func buildProg(h hookSpec, offs btfOffsets, paramIdx, paramIdx2, nargs, protectedFD, eventsFD int) asm.Instructions {
@@ -710,7 +707,7 @@ func buildProg(h hookSpec, offs btfOffsets, paramIdx, paramIdx2, nargs, protecte
 			asm.LoadMem(asm.R2, asm.R2, int16(offs.fInode), asm.DWord),
 		)
 	} else {
-		// 6.13+ dentry.d_inode 标 trusted_or_null,解引用前须判空
+		// 6.13+ 校验器要求 d_inode 先判空
 		insns = append(insns,
 			asm.LoadMem(asm.R2, asm.R6, int16(paramIdx*8), asm.DWord),
 			asm.LoadMem(asm.R2, asm.R2, int16(offs.dInode), asm.DWord),
@@ -721,7 +718,7 @@ func buildProg(h hookSpec, offs btfOffsets, paramIdx, paramIdx2, nargs, protecte
 	insns = append(insns, lookup...)
 
 	if paramIdx2 >= 0 {
-		// rename 双目标:目标 1 未命中再查目标 2(覆盖既有文件),负 dentry 放行
+		// rename 源未命中时再查覆盖目标
 		insns = append(insns, asm.JNE.Imm(asm.R0, 0, "hit"))
 		insns = append(insns,
 			asm.LoadMem(asm.R2, asm.R6, int16(paramIdx2*8), asm.DWord),
@@ -750,8 +747,7 @@ func buildProg(h hookSpec, offs btfOffsets, paramIdx, paramIdx2, nargs, protecte
 	return insns
 }
 
-// eventInsns 入口约定:R9=inode R8=dev,R6 复用为事件指针
-// namePtrOff=0 无新名;verdictInR7 时按 R7 标 denied,否则恒 denied
+// eventInsns 填写事件，入口需 R9=inode、R8=dev
 //
 //nolint:gosec
 func eventInsns(op Op, eventsFD int, namePtrOff int16, verdictInR7 bool) asm.Instructions {
@@ -766,7 +762,7 @@ func eventInsns(op Op, eventsFD int, namePtrOff int16, verdictInR7 bool) asm.Ins
 		asm.StoreMem(asm.R6, 0, asm.R9, asm.DWord),
 		asm.StoreMem(asm.R6, 8, asm.R8, asm.DWord),
 		asm.FnGetCurrentPidTgid.Call(),
-		asm.RSh.Imm(asm.R0, 32), // 高 32 位 = tgid(用户所见 PID)
+		asm.RSh.Imm(asm.R0, 32), // 高 32 位为 tgid
 		asm.StoreMem(asm.R6, 16, asm.R0, asm.Word),
 	}
 	if verdictInR7 {
@@ -785,7 +781,7 @@ func eventInsns(op Op, eventsFD int, namePtrOff int16, verdictInR7 bool) asm.Ins
 		asm.Mov.Imm(asm.R2, 16),
 		asm.FnGetCurrentComm.Call(),
 	)
-	// ringbuf 复用旧数据
+	// ringbuf 不清零，须写入名称结束符
 	insns = append(insns, asm.StoreImm(asm.R6, eventNameOff, 0, asm.Byte))
 	if namePtrOff == 0 {
 		return insns
@@ -806,7 +802,7 @@ func cString(b []byte) string {
 	return string(b)
 }
 
-// 目录 inode 一起进 protected,让存量 hook 顺带护住目录本身
+// keysOf 返回全部文件与目录的 protKey
 func keysOf(entries []fileEntry) []protKey {
 	keys := make([]protKey, 0, len(entries))
 	for _, en := range entries {
@@ -817,7 +813,7 @@ func keysOf(entries []fileEntry) []protKey {
 	return keys
 }
 
-// batchUpdateAll 部分成功视为错误,避免静默半生效
+// batchUpdateAll 批量写入，部分成功视为错误
 func batchUpdateAll[K, V any](m *ebpf.Map, keys []K, values []V) error {
 	if len(keys) != len(values) {
 		return fmt.Errorf("batch update key/value count mismatch: %d/%d", len(keys), len(values))

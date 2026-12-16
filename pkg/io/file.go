@@ -25,7 +25,6 @@ func Write(path string, data string, perm os.FileMode) error {
 	return err
 }
 
-// Read 读取文件
 func Read(path string) (string, error) {
 	data, err := os.ReadFile(path)
 	return string(data), err

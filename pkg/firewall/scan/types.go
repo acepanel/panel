@@ -5,22 +5,20 @@ import (
 	"time"
 )
 
-// Event 扫描事件
 type Event struct {
 	SourceIP  string
 	Port      uint16
-	Protocol  string // "tcp" / "udp"
+	Protocol  string // tcp、udp
 	Timestamp time.Time
 }
 
-// InterfaceInfo 网卡信息
 type InterfaceInfo struct {
 	Name   string   `json:"name"`
 	IPs    []string `json:"ips"`
-	Status string   `json:"status"` // "up" / "down"
+	Status string   `json:"status"` // up、down
 }
 
-// ListInterfaces 列出可用网卡
+// ListInterfaces 列出非回环网卡
 func ListInterfaces() ([]InterfaceInfo, error) {
 	ifaces, err := net.Interfaces()
 	if err != nil {
@@ -56,7 +54,7 @@ func ListInterfaces() ([]InterfaceInfo, error) {
 	return result, nil
 }
 
-// DefaultInterface 获取默认网卡名称
+// DefaultInterface 返回首个已启用且有地址的非回环网卡
 func DefaultInterface() string {
 	ifaces, err := net.Interfaces()
 	if err != nil {

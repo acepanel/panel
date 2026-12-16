@@ -16,16 +16,7 @@ type GeoIP struct {
 	idxISP         int
 }
 
-// GeoResult 地理位置查询结果
-type GeoResult struct {
-	Country     string
-	Region      string
-	City        string
-	CountryCode string
-	ISP         string
-}
-
-// NewGeoIP 加载 .ipdb 文件，返回 GeoIP 实例
+// NewGeoIP 加载 .ipdb 文件
 func NewGeoIP(path string) (*GeoIP, error) {
 	db, err := ipdb.Open(path)
 	if err != nil {
@@ -36,7 +27,6 @@ func NewGeoIP(path string) (*GeoIP, error) {
 	return g, nil
 }
 
-// Reload 重新加载 IP 数据库文件
 func (g *GeoIP) Reload(path string) error {
 	if err := g.db.Reload(path); err != nil {
 		return err
@@ -45,7 +35,6 @@ func (g *GeoIP) Reload(path string) error {
 	return nil
 }
 
-// Close 释放数据库资源
 func (g *GeoIP) Close() error {
 	if g == nil {
 		return nil
@@ -84,7 +73,7 @@ func (g *GeoIP) Lookup(ip string) GeoResult {
 	return r
 }
 
-// cacheFieldIndices 缓存字段索引，避免每次查询遍历
+// cacheFieldIndices 缓存各字段的索引
 func (g *GeoIP) cacheFieldIndices() {
 	g.idxCountry = -1
 	g.idxRegion = -1
@@ -105,4 +94,12 @@ func (g *GeoIP) cacheFieldIndices() {
 			g.idxISP = i
 		}
 	}
+}
+
+type GeoResult struct {
+	Country     string
+	Region      string
+	City        string
+	CountryCode string
+	ISP         string
 }

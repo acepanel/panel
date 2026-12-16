@@ -31,7 +31,6 @@ type Network struct {
 	Rx   []string `json:"rx"`
 }
 
-// DiskIO 磁盘IO数据
 type DiskIO struct {
 	Name       string   `json:"name"`
 	ReadBytes  []string `json:"read_bytes"`

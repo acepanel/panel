@@ -23,7 +23,7 @@ type lockedFile struct {
 	attrs uint32
 }
 
-// Remove 撞上 +i/+a 属性时解锁子树重试
+// Remove 遇到 +i/+a 属性时解锁子树后重试
 func Remove(path string) error {
 	err := os.RemoveAll(path)
 	if !errors.Is(err, fs.ErrPermission) {
@@ -33,7 +33,7 @@ func Remove(path string) error {
 	return os.RemoveAll(path)
 }
 
-// Chmod 只改 path 自身，符号链接跟随到目标；mode 是 chmod 命令的原始八进制值
+// Chmod 只改 path 自身，mode 为 chmod 命令的八进制值
 func Chmod(path string, mode os.FileMode) error {
 	info, err := os.Stat(path)
 	if err != nil {
@@ -42,7 +42,7 @@ func Chmod(path string, mode os.FileMode) error {
 	return applyEntry(path, info.Mode().Type(), chmodFn(mode))
 }
 
-// ChmodR 同 chmod -R：起点的符号链接跟随，遍历中遇到的跳过
+// ChmodR 同 chmod -R，只跟随起点的符号链接
 func ChmodR(ctx context.Context, path string, mode os.FileMode) error {
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		path = resolved
@@ -71,13 +71,11 @@ func ChownR(ctx context.Context, path, owner, group string) error {
 	return walkApply(ctx, path, fn)
 }
 
-// Exists 判断路径是否存在
 func Exists(path string) bool {
 	_, err := os.Stat(path)
 	return err == nil
 }
 
-// Empty 判断路径是否为空
 func Empty(path string) bool {
 	files, err := os.ReadDir(path)
 	if err != nil {
@@ -128,7 +126,7 @@ func Size(ctx context.Context, path string) (int64, error) {
 	return strconv.ParseInt(parts[0], 10, 64)
 }
 
-// applyEntry 被 +i/+a 属性挡住时解锁重试并恢复
+// applyEntry 遇到 +i/+a 属性时解锁重试并恢复
 func applyEntry(path string, typ fs.FileMode, fn applyFunc) error {
 	err := fn(path, typ)
 	if !errors.Is(err, fs.ErrPermission) {
@@ -203,7 +201,7 @@ func lookupID(name string, lookup func(string) (string, error)) (int, error) {
 	return strconv.Atoi(id)
 }
 
-// rename 源或目标带 +i/+a（如 .user.ini）时 EPERM，解锁重试后把属性落到新路径
+// rename 遇到 +i/+a 属性时解锁重试，属性转移到新路径
 func rename(src, dst string) error {
 	err := os.Rename(src, dst)
 	if !errors.Is(err, fs.ErrPermission) {

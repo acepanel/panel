@@ -23,8 +23,7 @@ type Client struct {
 	zClient acmez.Client
 }
 
-// UseDns 使用 DNS 接口验证
-// alias 验证别名映射 (domain → delegated domain)，progress 进度回调，均可为 nil
+// UseDns 使用 DNS 验证，alias 和 progress 可为 nil
 func (c *Client) UseDns(dnsType DnsType, param DNSParam, alias map[string]string, progress func(string)) {
 	c.zClient.ChallengeSolvers = map[string]acmez.Solver{
 		acme.ChallengeTypeDNS01: &dnsSolver{
@@ -37,10 +36,7 @@ func (c *Client) UseDns(dnsType DnsType, param DNSParam, alias map[string]string
 	}
 }
 
-// UseHTTP 使用 HTTP 验证
-// confs 域名到配置文件路径的映射，token 会按域名投放到对应网站
-// fallback 域名未命中 confs 时写入的配置文件列表
-// writer 负责按 Web 服务器语法投放验证配置
+// UseHTTP 使用 HTTP 验证，未命中 confs 的域名写入 fallback
 func (c *Client) UseHTTP(confs map[string]string, fallback []string, writer HTTPChallengeWriter) {
 	c.zClient.ChallengeSolvers = map[string]acmez.Solver{
 		acme.ChallengeTypeHTTP01: httpSolver{
@@ -52,8 +48,6 @@ func (c *Client) UseHTTP(confs map[string]string, fallback []string, writer HTTP
 }
 
 // UsePanel 使用面板 HTTP 验证
-// conf 配置文件路径
-// writer 负责按 Web 服务器语法投放验证配置
 func (c *Client) UsePanel(conf string, writer HTTPChallengeWriter) {
 	c.zClient.ChallengeSolvers = map[string]acmez.Solver{
 		acme.ChallengeTypeHTTP01: &panelSolver{
@@ -64,7 +58,6 @@ func (c *Client) UsePanel(conf string, writer HTTPChallengeWriter) {
 	}
 }
 
-// ObtainCertificate 签发 SSL 证书
 func (c *Client) ObtainCertificate(ctx context.Context, sans []string, keyType KeyType) (Certificate, error) {
 	certPrivateKey, err := generatePrivateKey(keyType)
 	if err != nil {

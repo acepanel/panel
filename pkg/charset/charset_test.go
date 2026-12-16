@@ -60,7 +60,6 @@ func TestRoundTrip(t *testing.T) {
 	}
 }
 
-// GB18030 向下兼容 GBK
 func TestGB18030CompatibleWithGBK(t *testing.T) {
 	text := []byte("中文简体 GB2312 区 abc")
 
@@ -76,17 +75,14 @@ func TestGB18030CompatibleWithGBK(t *testing.T) {
 }
 
 func TestBOM(t *testing.T) {
-	// 编码时写入 BOM
 	encoded, err := Encode([]byte("中"), "utf-8-bom")
 	must.NoError(t, err)
 	check.DeepEqual(t, encoded, []byte{0xEF, 0xBB, 0xBF, 0xE4, 0xB8, 0xAD})
 
-	// 解码时剥离 BOM
 	decoded, err := Decode(encoded, "utf-8-bom")
 	must.NoError(t, err)
 	check.Equal(t, string(decoded), "中")
 
-	// UTF-16 编码需带 BOM，否则字节序无从判断
 	encoded, err = Encode([]byte("中"), "utf-16le")
 	must.NoError(t, err)
 	check.DeepEqual(t, encoded, []byte{0xFF, 0xFE, 0x2D, 0x4E})
@@ -110,7 +106,7 @@ func TestUnsupportedEncoding(t *testing.T) {
 	check.Error(t, err)
 }
 
-// 编码名为空时原样透传，图片等二进制内容依赖该行为
+// 图片等二进制内容依赖空编码名透传
 func TestPassthrough(t *testing.T) {
 	raw := []byte{0x89, 0x50, 0x4E, 0x47, 0x00, 0xFF}
 

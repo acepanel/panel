@@ -11,15 +11,14 @@ import (
 )
 
 const (
-	keySize = 2048 // RSA key size in bits
+	keySize = 2048 // 单位为 bit
 )
 
-// GenerateKey 生成RSA密钥对
 func GenerateKey() (*rsa.PrivateKey, error) {
 	return rsa.GenerateKey(rand.Reader, keySize)
 }
 
-// DecryptData 解密数据
+// DecryptData 用 RSA-OAEP SHA-512 解密 base64 密文
 func DecryptData(privateKey *rsa.PrivateKey, ciphertext string) ([]byte, error) {
 	data, err := base64.StdEncoding.DecodeString(ciphertext)
 	if err != nil {
@@ -40,7 +39,7 @@ func DecryptData(privateKey *rsa.PrivateKey, ciphertext string) ([]byte, error) 
 	return plaintext, nil
 }
 
-// PublicKeyToString 将RSA公钥转换为PEM格式的字符串
+// PublicKeyToString 把 RSA 公钥编码为 PEM 字符串
 func PublicKeyToString(publicKey *rsa.PublicKey) (string, error) {
 	publicKeyBytes, err := x509.MarshalPKIXPublicKey(publicKey)
 	if err != nil {

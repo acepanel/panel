@@ -18,7 +18,7 @@ import (
 	"github.com/libtnb/assert/must"
 )
 
-// issue 用 signer 给 pub 签一张证书，parent 为 nil 时自签
+// issue 用 signer 签发证书，parent 为 nil 时自签
 func issue(t *testing.T, cn string, pub crypto.PublicKey, signer crypto.Signer, parent *x509.Certificate) x509.Certificate {
 	t.Helper()
 	tmpl := &x509.Certificate{
@@ -85,7 +85,6 @@ func TestParseKeySkipsLeadingBlocks(t *testing.T) {
 	cert, err := ParseCert(certPEM)
 	must.NoError(t, err)
 
-	// openssl ecparam -genkey 会在私钥前面带一个参数块
 	params := pem.EncodeToMemory(&pem.Block{Type: "EC PARAMETERS", Bytes: []byte{0x06, 0x05, 0x2b, 0x81, 0x04, 0x00, 0x22}})
 	key, err := ParseKey(append(params, keyPEM...))
 	must.NoError(t, err)
@@ -103,11 +102,9 @@ func TestOutdated(t *testing.T) {
 	p384, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	must.NoError(t, err)
 
-	// 旧版本签发的自签名证书
 	check.True(t, Outdated(issue(t, "AcePanel", &p256.PublicKey, p256, nil)))
 	check.False(t, Outdated(issue(t, "AcePanel", &p384.PublicKey, p384, nil)))
 
-	// 不是本包签发的证书不管用什么算法都不算
 	check.False(t, Outdated(issue(t, "haozi.dev", &p256.PublicKey, p256, nil)))
 	ca := issue(t, "Some CA", &p384.PublicKey, p384, nil)
 	check.False(t, Outdated(issue(t, "AcePanel", &p256.PublicKey, p384, &ca)))
@@ -131,14 +128,12 @@ func TestParseKeyMLDSA(t *testing.T) {
 			must.NoError(t, err)
 			cert := issue(t, "haozi.dev", key.Public(), key, nil)
 
-			// 纯种子
 			der, err := x509.MarshalPKCS8PrivateKey(key)
 			must.NoError(t, err)
 			parsed, err := ParseKey(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}))
 			must.NoError(t, err)
 			check.True(t, Match(cert, parsed))
 
-			// 种子加展开密钥，OpenSSL 的默认导出格式
 			both, err := asn1.Marshal(struct{ Seed, Expanded []byte }{key.Bytes(), make([]byte, 64)})
 			must.NoError(t, err)
 			der, err = asn1.Marshal(pkcs8{Algo: pkix.AlgorithmIdentifier{Algorithm: oid}, PrivateKey: both})
@@ -147,7 +142,6 @@ func TestParseKeyMLDSA(t *testing.T) {
 			must.NoError(t, err)
 			check.True(t, Match(cert, parsed))
 
-			// 只有展开密钥
 			expanded, err := asn1.Marshal(make([]byte, 64))
 			must.NoError(t, err)
 			der, err = asn1.Marshal(pkcs8{Algo: pkix.AlgorithmIdentifier{Algorithm: oid}, PrivateKey: expanded})

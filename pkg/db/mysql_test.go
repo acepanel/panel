@@ -63,7 +63,6 @@ func TestMySQLPatternDatabase(t *testing.T) {
 	}
 }
 
-// 库名写成模式再还原要得到原名；模式按字符数限 64 个
 func TestMySQLDatabasePattern(t *testing.T) {
 	x59, x60, x62 := strings.Repeat("x", 59), strings.Repeat("x", 60), strings.Repeat("x", 62)
 	cjk62, cjk63 := strings.Repeat("库", 62), strings.Repeat("库", 63)
@@ -101,7 +100,6 @@ func TestMySQLDatabasePattern(t *testing.T) {
 		}
 	}
 
-	// % 和 \ 必须转义，转义后仍超长的授不了
 	for _, name := range []string{x60 + "%abc", x62 + `a\`} {
 		_, err := mysqlDatabasePattern(name, false)
 		check.Error(t, err, name)
@@ -192,7 +190,6 @@ func TestMySQLUserState(t *testing.T) {
 	}
 }
 
-// 读面板自己的 my.cnf，注释掉的 socket 和 mysqlx_socket 不算
 func TestMySQLSocket(t *testing.T) {
 	if _, err := os.Stat("/tmp/mysql.sock"); err == nil {
 		t.Skip("本机存在 /tmp/mysql.sock，探测会直接返回它")

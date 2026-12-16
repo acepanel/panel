@@ -18,7 +18,6 @@ func TestMemory(t *testing.T) {
 	check.Greater(t, result.Bandwidth, 0.0)
 	check.False(t, math.IsInf(result.Bandwidth, 0))
 	check.Greater(t, result.Latency, 0.0)
-	// 一次访问不可能慢到 1 毫秒
 	check.Less(t, result.Latency, 1e6)
 }
 
@@ -30,7 +29,6 @@ func TestMemoryCanceled(t *testing.T) {
 	check.ErrorIs(t, err, context.Canceled)
 }
 
-// 拷贝确实发生了：目标区的内容和源一致
 func TestMemoryBandwidth(t *testing.T) {
 	src, dst := make([]byte, 1<<16), make([]byte, 1<<16)
 	noise(src, 3)

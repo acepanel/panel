@@ -20,7 +20,7 @@ const (
 	testWindow   = 20 * time.Millisecond
 )
 
-// diskDir 返回一个可以做直写测试的临时目录，临时目录在内存文件系统上时跳过
+// diskDir 返回不在内存文件系统上的临时目录
 func diskDir(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -79,7 +79,6 @@ func TestDiskMissingDir(t *testing.T) {
 	check.ErrorIs(t, err, fs.ErrNotExist)
 }
 
-// 中途取消要立刻返回错误，且不留下测试文件
 func TestDiskCanceled(t *testing.T) {
 	dir := diskDir(t)
 
@@ -98,7 +97,6 @@ func TestDiskCanceled(t *testing.T) {
 	check.Empty(t, entries(t, dir))
 }
 
-// 读写出错时返回的是那个错误，而不是一个假成绩
 func TestRandomError(t *testing.T) {
 	failure := errors.New("io failure")
 	iops, err := random(t.Context(), testFileSize, 10*time.Second, func([]byte, int64) (int, error) {
@@ -107,7 +105,6 @@ func TestRandomError(t *testing.T) {
 	check.ErrorIs(t, err, failure)
 	check.Equal(t, iops, 0.0)
 
-	// 落盘失败同样不能给出成绩
 	iops, err = random(t.Context(), testFileSize, testWindow, func(b []byte, _ int64) (int, error) {
 		return len(b), nil
 	}, func() error { return failure })
@@ -115,7 +112,6 @@ func TestRandomError(t *testing.T) {
 	check.Equal(t, iops, 0.0)
 }
 
-// 每个块都发过一遍之后才会重复，第二遍还是同样的顺序
 func TestBlockCursor(t *testing.T) {
 	const blocks = 64
 	cursor := newBlockCursor(blocks * diskRandBlock)
@@ -131,7 +127,6 @@ func TestBlockCursor(t *testing.T) {
 	check.Equal(t, cursor.taken.Load(), int64(2*blocks))
 }
 
-// 写的成绩要把落盘的时间算进去
 func TestRandomCountsFlush(t *testing.T) {
 	write := func(b []byte, _ int64) (int, error) { return len(b), nil }
 	fast, err := random(t.Context(), testFileSize, testWindow, write, func() error { return nil })
@@ -150,7 +145,6 @@ func TestCreateDirect(t *testing.T) {
 	must.NoError(t, err)
 	defer func() { _ = file.Close() }()
 
-	// 文件已经从目录里删掉，但描述符照常可写可读
 	check.Empty(t, entries(t, dir))
 	block := alignedBlock(diskRandBlock, 1)
 	_, err = file.WriteAt(block, 0)
@@ -161,7 +155,6 @@ func TestCreateDirect(t *testing.T) {
 	check.DeepEqual(t, got, block)
 }
 
-// ramfs 不支持直写：要报 ErrDirectIO，并清掉内核在打开失败前已经建好的空文件
 func TestCreateDirectUnsupported(t *testing.T) {
 	dir := t.TempDir()
 	if err := syscall.Mount("ramfs", dir, "ramfs", 0, ""); err != nil {
@@ -182,7 +175,6 @@ func TestAlignedBlock(t *testing.T) {
 		block := alignedBlock(size, 1)
 		check.Len(t, block, size)
 		check.Equal(t, uintptr(unsafe.Pointer(unsafe.SliceData(block)))%diskAlign, 0) //nolint:gosec
-		// 写出去的不能是全零
 		check.NotEqual(t, block[0]|block[1]|block[2]|block[3], 0)
 	}
 }

@@ -12,7 +12,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/firewall"
 )
 
-// lines 集合写出的各行
+// lines 返回集合写出的各行
 func lines(t *testing.T, set Set) []string {
 	t.Helper()
 	var sb strings.Builder
@@ -94,7 +94,7 @@ func TestUnion(t *testing.T) {
 	check.DeepEqual(t, lines(t, set), []string{"1.1.1.0-1.1.2.255", "8.8.8.8", "2001:db8::1"})
 }
 
-// rendered 表渲染出的全文
+// rendered 返回表渲染出的全文
 func rendered(t *testing.T, ruleset Ruleset) string {
 	t.Helper()
 	f, err := os.Create(filepath.Join(t.TempDir(), "table.nft"))
@@ -108,7 +108,6 @@ func rendered(t *testing.T, ruleset Ruleset) string {
 }
 
 func TestTableRender(t *testing.T) {
-	// 没开映射端口管控时规则不进表；带端口限制的放行规则只在对应端口豁免屏蔽；保留地址只豁免 Block
 	content := rendered(t, Ruleset{
 		Allow: Of("192.0.2.1"),
 		Block: Of("1.2.3.4", "5.6.7.0/24", "2001:db8::/32"),
@@ -191,7 +190,6 @@ func TestTableRenderMapped(t *testing.T) {
 
 	content := rendered(t, Ruleset{Mapped: true, Rules: []firewall.FireInfo{
 		rule("", 80, 80, firewall.ProtocolTCP, firewall.StrategyAccept),
-		// ufw 会为同一端口返回 ipv4/ipv6 两条普通规则，应去重
 		{Type: firewall.TypeNormal, Family: "ipv6", PortStart: 80, PortEnd: 80, Protocol: firewall.ProtocolTCP, Strategy: firewall.StrategyAccept, Direction: firewall.DirectionIn},
 		rule("", 8000, 8100, firewall.ProtocolTCPUDP, firewall.StrategyAccept),
 		rule("10.0.0.0/8", 3306, 3306, firewall.ProtocolTCP, firewall.StrategyAccept),
@@ -199,15 +197,12 @@ func TestTableRenderMapped(t *testing.T) {
 		rule("", 8080, 8080, firewall.ProtocolTCP, firewall.StrategyDrop),
 		richV6Drop,
 		rule("198.51.100.0/24", 443, 443, firewall.ProtocolTCP, firewall.StrategyReject),
-		// 对全部端口生效的来源进集合，只限一种协议的仍是单独一行
 		rule("192.0.2.1", 1, 65535, firewall.ProtocolTCPUDP, firewall.StrategyAccept),
 		rule("203.0.113.0/24", 1, 65535, firewall.ProtocolTCPUDP, firewall.StrategyDrop),
 		rule("2001:db8:bad::/48", 1, 65535, firewall.ProtocolTCPUDP, firewall.StrategyReject),
 		rule("203.0.113.9", 1, 65535, firewall.ProtocolTCP, firewall.StrategyDrop),
-		// firewalld 富规则可以把不限来源写成 0.0.0.0/0
 		rule("0.0.0.0/0", 8443, 8443, firewall.ProtocolTCP, firewall.StrategyAccept),
 		rule("::/0", 6379, 6379, firewall.ProtocolTCP, firewall.StrategyDrop),
-		// 出站、标记、别的协议和认不出的来源都与映射端口无关
 		outbound,
 		rule("", 22, 22, firewall.ProtocolTCP, firewall.StrategyMark),
 		rule("", 1, 65535, "icmp", firewall.StrategyDrop),

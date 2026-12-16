@@ -18,18 +18,17 @@ type Template struct {
 	Architectures []string  `json:"architectures"`
 	Compose       string    `json:"compose"`
 	Environments  []struct {
-		Name        string            `json:"name"`              // 变量名
-		Description string            `json:"description"`       // 变量描述
-		Type        string            `json:"type"`              // 变量类型， text, password, number, port, select
-		Options     map[string]string `json:"options,omitempty"` // 下拉框选项，key -> value
-		Default     any               `json:"default,omitempty"` // 默认值，string or number
+		Name        string            `json:"name"`
+		Description string            `json:"description"`
+		Type        string            `json:"type"`              // text、password、number、port、select
+		Options     map[string]string `json:"options,omitempty"` // select 类型的选项
+		Default     any               `json:"default,omitempty"` // string 或 number
 	} `json:"environments"`
-	Local bool `json:"local"` // 是否为本地模板
+	Local bool `json:"local"`
 }
 
 type Templates []*Template
 
-// FilterByCategory 按分类过滤模版
 func (t Templates) FilterByCategory(category string) Templates {
 	filtered := make(Templates, 0)
 	for _, tpl := range t {
@@ -40,7 +39,6 @@ func (t Templates) FilterByCategory(category string) Templates {
 	return filtered
 }
 
-// FilterByQuery 按关键词过滤模版
 func (t Templates) FilterByQuery(query string) Templates {
 	query = strings.ToLower(query)
 	filtered := make(Templates, 0)
@@ -54,7 +52,6 @@ func (t Templates) FilterByQuery(query string) Templates {
 	return filtered
 }
 
-// Templates 返回所有模版
 func (r *API) Templates() (*Templates, error) {
 	return get[Templates](r, "/templates", nil)
 }

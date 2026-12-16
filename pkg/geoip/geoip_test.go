@@ -27,7 +27,7 @@ func TestNewGeoIP_InvalidPath(t *testing.T) {
 
 func TestLookup_KnownIP(t *testing.T) {
 	g := newTestGeoIP(t)
-	// 具体归属地随库更新变化，只断言解析出了国家
+	// 归属地随库变化，只断言国家非空
 	for _, ip := range []string{"114.114.114.114", "8.8.8.8"} {
 		t.Run(ip, func(t *testing.T) {
 			r := g.Lookup(ip)
@@ -37,13 +37,12 @@ func TestLookup_KnownIP(t *testing.T) {
 }
 
 func TestLookup_PrivateIP(t *testing.T) {
-	// 是否有记录取决于库内容，只要求不 panic
+	// 结果取决于库内容，只要求不 panic
 	r := newTestGeoIP(t).Lookup("192.168.1.1")
 	t.Logf("192.168.1.1 -> %+v", r)
 }
 
 func TestLookup_InvalidIP(t *testing.T) {
-	// 查不到时返回整个零值结果，而不是只有国家为空
 	r := newTestGeoIP(t).Lookup("not-an-ip")
 	check.Equal(t, r, GeoResult{})
 }

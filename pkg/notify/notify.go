@@ -7,12 +7,10 @@ import (
 	"fmt"
 )
 
-// 通知渠道类型
 const (
 	typeSMTP = "smtp"
 )
 
-// Message 通知消息
 type Message struct {
 	Subject string
 	Body    string // HTML 正文

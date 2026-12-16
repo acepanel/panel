@@ -12,7 +12,6 @@ import (
 	"github.com/libtnb/assert/must"
 )
 
-// 密码里的反斜杠和单引号要原样到达引擎
 func TestClickHouseLiteral(t *testing.T) {
 	cases := []struct{ value, want string }{
 		{`plain`, `'plain'`},
@@ -27,9 +26,7 @@ func TestClickHouseLiteral(t *testing.T) {
 	}
 }
 
-// 以下是 ClickHouse 对 system.grants、system.role_grants 查询的原样结果行
-
-// clickhouseGrantsAll238 23.8 上 GRANT ALL ON shop.* 之后，这个版本没有 access_object、is_wildcard 列
+// clickhouseGrantsAll238 23.8 上 GRANT ALL ON shop.* 之后
 const clickhouseGrantsAll238 = `[
 {"user_name":"app","role_name":null,"access_type":"SHOW","database":"shop","table":null,"column":null,"is_partial_revoke":0,"grant_option":0},
 {"user_name":"app","role_name":null,"access_type":"SELECT","database":"shop","table":null,"column":null,"is_partial_revoke":0,"grant_option":0},
@@ -68,7 +65,7 @@ const clickhouseGrantsAll238 = `[
 {"user_name":"app","role_name":null,"access_type":"dictGet","database":"shop","table":null,"column":null,"is_partial_revoke":0,"grant_option":0}
 ]`
 
-// clickhouseGrantsPartialRevoke238 23.8 上接着 REVOKE SELECT ON shop.t 之后，读回是上面各行再加这一行
+// clickhouseGrantsPartialRevoke238 再 REVOKE SELECT ON shop.t 后新增的行
 const clickhouseGrantsPartialRevoke238 = `[
 {"user_name":"app","role_name":null,"access_type":"SELECT","database":"shop","table":"t","column":null,"is_partial_revoke":1,"grant_option":0}
 ]`
@@ -225,7 +222,6 @@ func clickhouseGrants(t *testing.T, fixtures ...string) []clickhouseGrant {
 	return grants
 }
 
-// 只有面板授出的那种库级全权授权算面板授权，其余按 SHOW GRANTS 的说法放进 Others
 func TestClickHouseUserState(t *testing.T) {
 	cases := []struct {
 		name    string
@@ -268,7 +264,7 @@ func TestClickHouseUserState(t *testing.T) {
 	}
 }
 
-// newFakeClickHouse 按语句开头回放结果的 HTTP 接口，结果行按 FORMAT JSON 放进 data，其余语句报错
+// newFakeClickHouse 按语句前缀回放结果的 ClickHouse
 func newFakeClickHouse(t *testing.T, results map[string]string) *ClickHouse {
 	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -295,7 +291,6 @@ func newFakeClickHouse(t *testing.T, results map[string]string) *ClickHouse {
 	return ch
 }
 
-// 一批账号三条查询读完，引擎里已没有的账号 Exists 为 false，不影响其余账号
 func TestClickHouseUserStates(t *testing.T) {
 	in := `IN ('app', 'gone', 'o\'k')`
 	ch := newFakeClickHouse(t, map[string]string{
@@ -312,7 +307,6 @@ func TestClickHouseUserStates(t *testing.T) {
 		{Exists: true, Granted: []string{"shop"}, Others: []string{"ROLE reader"}},
 	})
 
-	// 没有账号时不发查询
 	states, err = newFakeClickHouse(t, nil).UserStates(t.Context(), nil)
 	must.NoError(t, err)
 	check.Equal(t, len(states), 0)

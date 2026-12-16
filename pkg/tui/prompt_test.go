@@ -17,7 +17,6 @@ func TestFit(t *testing.T) {
 	check.Equal(t, fit(plain, 10), plain)
 	check.Equal(t, fit(plain, 3), "abc\x1b[0m")
 
-	// 颜色序列不计宽，截断处补复位码
 	colored := "\x1b[36m网站名称\x1b[0m"
 	check.Equal(t, fit(colored, 8), colored)
 	check.Equal(t, fit(colored, 5), "\x1b[36m网站\x1b[0m")

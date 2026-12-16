@@ -14,17 +14,16 @@ import (
 	"github.com/acepanel/panel/v3/pkg/shell"
 )
 
-// tableName 面板独占的 nftables 表，firewalld 与 ufw 的重载都不会动它
+// tableName 面板独占的 nftables 表，不受防火墙重载影响
 const tableName = "acepanel"
 
-// reservedV4 / reservedV6 私有与保留地址，免于黑名单拦截，避免 bogon 列表断掉回环、内网和容器
+// reservedV4、reservedV6 免于 Block 拦截的私有与保留地址
 const (
 	reservedV4 = "{ 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 }"
 	reservedV6 = "{ ::/127, fc00::/7, fe80::/10 }"
 )
 
-// forwardChain 只接管从外部经 DNAT 转发进网桥的新连接，也就是容器的映射端口，宿主机自己的端口仍归系统防火墙
-// 容器之间经宿主机地址互访时入口也是网桥，不算外部
+// forwardChain 只接管外部经 DNAT 访问容器映射端口的连接
 const forwardChain = `	chain forward {
 		type filter hook forward priority filter; policy accept;
 		ct state established,related accept
@@ -32,7 +31,7 @@ const forwardChain = `	chain forward {
 	}
 `
 
-// outboundChain 拦截本机发往屏蔽目标的新建出站连接，仅在存在出站屏蔽地址时下发
+// outboundChain 拦截本机发往屏蔽目标的新建出站连接
 const outboundChain = `	chain outbound {
 		type filter hook output priority filter; policy accept;
 		oifname "lo" accept
@@ -44,34 +43,21 @@ const outboundChain = `	chain outbound {
 	}
 `
 
-// Ruleset 一次下发的全部内容
-type Ruleset struct {
-	Allow      Set                 // 不受下面三种屏蔽影响的地址
-	AllowRules []firewall.FireInfo // 带来源的入站放行规则，命中的新建入站连接不受屏蔽影响
-	Block      Set                 // 新建入站连接会被丢弃的来源，私有与保留地址除外
-	BlockIn    Set                 // 新建入站连接会被丢弃的来源，私有与保留地址也不例外
-	BlockOut   Set                 // 本机新建出站连接会被丢弃的目标
-	// Mapped 为 true 时，从外部访问容器的映射端口也要有 Rules 里的放行规则
-	Mapped bool
-	Rules  []firewall.FireInfo
-}
-
-// Table 面板独占的 nftables 过滤表
-// 表里的 accept 只是不再匹配本表，包仍要过系统防火墙和 Docker 自己的规则，所以这张表只能收紧不能放行
+// Table 面板独占的 nftables 过滤表，只能收紧不能放行
 type Table struct{}
 
-// Available nft 命令是否存在
+// Available 报告 nft 命令是否存在
 func (Table) Available() bool {
 	_, err := exec.LookPath("nft")
 	return err == nil
 }
 
-// Exists 表是否已下发
+// Exists 报告表是否已下发
 func (t Table) Exists(ctx context.Context) bool {
 	if !t.Available() {
 		return false
 	}
-	// 只列表名，不带 -t 列整张表：旧版 nft 即使不输出也会把集合元素全部读一遍
+	// 只列表名，旧版 nft 列整表会读取全部集合元素
 	out, err := shell.Execf(ctx, "nft list tables")
 	if err != nil {
 		return false
@@ -101,12 +87,11 @@ func (t Table) Apply(ctx context.Context, ruleset Ruleset) error {
 		return err
 	}
 
-	// 整个文件是一次事务，要么全部生效要么保持原样
+	// 整个文件作为一次事务生效
 	_, err = shell.Execf(ctx, "nft -f %s", f.Name())
 	return err
 }
 
-// Delete 删除整张表
 func (t Table) Delete(ctx context.Context) error {
 	_, err := shell.Execf(ctx, "nft delete table inet %s", tableName)
 	return err
@@ -115,7 +100,7 @@ func (t Table) Delete(ctx context.Context) error {
 func (t Table) render(f *os.File, ruleset Ruleset) error {
 	w := bufio.NewWriter(f)
 
-	// 先声明再删除，表不存在时删除也不会报错
+	// 先声明再删除，表不存在时删除不报错
 	_, _ = fmt.Fprintf(w, "table inet %s\ndelete table inet %s\ntable inet %s {\n", tableName, tableName, tableName)
 	t.renderSet(w, "allow4", "ipv4_addr", ruleset.Allow.v4)
 	t.renderSet(w, "allow6", "ipv6_addr", ruleset.Allow.v6)
@@ -137,7 +122,7 @@ func (t Table) render(f *os.File, ruleset Ruleset) error {
 	return w.Flush()
 }
 
-// renderInbound 挂在 prerouting 才能连同转发给容器的流量一起拦住，优先级 mangle 排在连接跟踪之后、DNAT 之前
+// renderInbound 挂在 DNAT 前的 prerouting，容器流量一并拦截
 func (t Table) renderInbound(w *bufio.Writer, allowRules []firewall.FireInfo) {
 	_, _ = w.WriteString("\tchain inbound {\n" +
 		"\t\ttype filter hook prerouting priority mangle; policy accept;\n" +
@@ -159,8 +144,7 @@ func (t Table) renderInbound(w *bufio.Writer, allowRules []firewall.FireInfo) {
 		"\t}\n")
 }
 
-// renderMapped 映射端口的放行链：和系统防火墙一样先拒绝后放行，都没命中的丢弃，拒绝也按丢弃处理
-// 对全部端口生效的来源进集合，其余每条规则一行
+// renderMapped 渲染映射端口链，先拒绝后放行，未命中则丢弃
 func (t Table) renderMapped(w *bufio.Writer, rules []firewall.FireInfo) {
 	var trusted, banned, accepts, drops []string
 	for _, rule := range rules {
@@ -201,7 +185,7 @@ func (t Table) renderMapped(w *bufio.Writer, rules []firewall.FireInfo) {
 	_, _ = w.WriteString("\t\tdrop\n\t}\n")
 }
 
-// match 规则的匹配条件，每种协议一条，来源或协议无法表示的规则没有
+// match 返回规则每种协议的匹配条件，无法表示时为空
 func (Table) match(rule firewall.FireInfo) []string {
 	protocols := map[firewall.Protocol][]string{
 		firewall.ProtocolTCP:    {"tcp"},
@@ -209,7 +193,7 @@ func (Table) match(rule firewall.FireInfo) []string {
 		firewall.ProtocolTCPUDP: {"tcp", "udp"},
 	}
 
-	// 普通端口规则不分地址族（firewalld 的端口规则同时作用于 IPv4 和 IPv6）；富规则保留其显式地址族
+	// 普通端口规则不分地址族，富规则保留其地址族
 	var source, ports string
 	set := Of(rule.Address)
 	switch {
@@ -222,7 +206,7 @@ func (Table) match(rule firewall.FireInfo) []string {
 	case rule.Type == firewall.TypeRich:
 		source = "meta nfproto " + rule.Family + " "
 	}
-	// 匹配 DNAT 之前的目的端口，也就是宿主机上映射出去的那个端口
+	// 匹配 DNAT 前的目的端口，即宿主机映射端口
 	if rule.PortStart == rule.PortEnd {
 		ports = fmt.Sprintf(" ct original proto-dst %d", rule.PortStart)
 	} else if rule.PortStart != 1 || rule.PortEnd != 65535 {
@@ -234,7 +218,7 @@ func (Table) match(rule firewall.FireInfo) []string {
 	})
 }
 
-// renderSet 空集合也要声明，链里的规则引用着它
+// renderSet 声明集合，空集合也须声明以供链引用
 func (t Table) renderSet(w *bufio.Writer, name, typ string, ranges []Range) {
 	_, _ = fmt.Fprintf(w, "\tset %s {\n\t\ttype %s\n\t\tflags interval\n", name, typ)
 	if len(ranges) > 0 {
@@ -248,4 +232,16 @@ func (t Table) renderSet(w *bufio.Writer, name, typ string, ranges []Range) {
 		_, _ = w.WriteString(" }\n")
 	}
 	_, _ = w.WriteString("\t}\n")
+}
+
+// Ruleset 一次下发的全部内容
+type Ruleset struct {
+	Allow      Set                 // 不受 Block、BlockIn、BlockOut 影响
+	AllowRules []firewall.FireInfo // 命中的入站连接不受屏蔽影响
+	Block      Set                 // 入站屏蔽的来源，私有与保留地址除外
+	BlockIn    Set                 // 入站屏蔽的来源，含私有与保留地址
+	BlockOut   Set                 // 出站屏蔽的目标
+	// Mapped 容器映射端口也按 Rules 放行
+	Mapped bool
+	Rules  []firewall.FireInfo
 }

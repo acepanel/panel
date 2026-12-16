@@ -5,7 +5,7 @@ import "time"
 type Mode string
 
 const (
-	ModeChattr Mode = "chattr" // 通用,不防 root
+	ModeChattr Mode = "chattr" // 通用，不防 root
 	ModeEBPF   Mode = "ebpf"   // 需内核激活 bpf LSM
 )
 
@@ -43,7 +43,7 @@ type Event struct {
 	Path   string    `json:"path"`
 	Dev    uint64    `json:"-"`
 	Name   string    `json:"-"` // 创建类事件的新条目名
-	Denied bool      `json:"-"` // 内核已拒绝;创建类事件区分拦截/放行观察,存量拦截恒真
+	Denied bool      `json:"-"` // 内核已拒绝，非创建类事件恒为真
 	Inode  uint64    `json:"inode"`
 	PID    uint32    `json:"pid"`
 	Comm   string    `json:"comm"`
@@ -55,14 +55,14 @@ type Event struct {
 type Rule struct {
 	Name     string   `json:"name"`
 	Paths    []string `json:"paths"`
-	Exts     []string `json:"exts"`     // 受保护后缀(不含点),空=全部文件
-	Excludes []string `json:"excludes"` // 排除的子路径(相对或绝对)
+	Exts     []string `json:"exts"`     // 不含点，为空表示全部文件
+	Excludes []string `json:"excludes"` // 相对或绝对路径
 }
 
 type Config struct {
 	Mode          Mode
 	Rules         []Rule
-	BlockNewFiles bool // 关闭时仅记录不拦截(eBPF 内核拒绝/chattr 删除)
+	BlockNewFiles bool // 关闭时只记录新建不拦截
 }
 
 type Stats struct {

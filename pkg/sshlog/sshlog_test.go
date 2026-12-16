@@ -93,7 +93,7 @@ Nov 15 10:00:04 host CRON[2000]: pam_unix(cron:session): session opened for user
 }
 
 func TestReadTail(t *testing.T) {
-	// 每行固定 128 字节，块边界正好落在行尾；每 10 行有一条登录记录，端口即记录序号
+	// 每行 128 字节，每 10 行一条登录记录，端口为记录序号
 	const lines, every = 30000, 10
 	var aligned strings.Builder
 	for i := range lines {
@@ -105,7 +105,7 @@ func TestReadTail(t *testing.T) {
 		aligned.WriteString(line + "\n")
 	}
 	const records = lines / every
-	// 首块 512 KB 即 4096 行，补 6 行再加一个 short 字节的短行，块边界就落在第 25910 行（登录记录）的第 short 字节
+	// 使首块边界落在第 25910 行的第 short 字节
 	straddle := func(short int) string {
 		return aligned.String() + strings.Repeat(strings.Repeat("x", 127)+"\n", 6) + strings.Repeat("x", short-1) + "\n"
 	}
@@ -130,7 +130,6 @@ func TestReadTail(t *testing.T) {
 			logs, err := readTail(bytes.NewReader([]byte(tt.content)), int64(len(tt.content)), tt.limit)
 			must.NoError(t, err)
 			must.Len(t, logs, tt.want)
-			// 取到的是最新的记录，且按时间正序
 			for i, log := range logs {
 				check.Equal(t, log.Port, fmt.Sprintf("%05d", records-tt.want+i))
 			}

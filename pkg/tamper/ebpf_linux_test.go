@@ -52,8 +52,6 @@ func requireEBPF(t *testing.T) {
 	}
 }
 
-// TestEBPFVerifierLoad 在当前内核上加载全部 LSM 程序,验证手写汇编能过 verifier
-// 内核未激活 bpf LSM 时 attach 失败但 load 已完成,同样视为通过
 func TestEBPFVerifierLoad(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("需要 root")
@@ -80,7 +78,7 @@ func TestEBPFVerifierLoad(t *testing.T) {
 			}
 			msg := err.Error()
 			switch {
-			// 容器里的 root 没有 CAP_BPF；verifier 拒绝程序报的是 EACCES，不会落到这里
+			// 校验器拒绝报 EACCES，不走此分支
 			case errors.Is(err, syscall.EPERM):
 				t.Skipf("没有加载 eBPF 的权限: %v", err)
 			case strings.Contains(msg, "btf func bpf_lsm_"):
@@ -94,7 +92,6 @@ func TestEBPFVerifierLoad(t *testing.T) {
 	}
 }
 
-// TestEBPFCreateBlock 拦截模式:新建在内核被拒并携带进程信息
 func TestEBPFCreateBlock(t *testing.T) {
 	requireEBPF(t)
 
@@ -133,14 +130,12 @@ func TestEBPFCreateBlock(t *testing.T) {
 		}
 		t.Logf("拦截事件: path=%s comm=%s pid=%d", ev.Path, ev.Comm, ev.PID)
 
-		// 外部文件移入同样被拒
 		outside := filepath.Join(t.TempDir(), "outside.php")
 		writeFile(t, outside, "x")
 		if err := os.Rename(outside, filepath.Join(dir, "in.php")); err == nil {
 			t.Fatal("移入 .php 应被拒")
 		}
 
-		// 严格模式下整目录移入直接拒绝(消除"放行后异步补扫"竞态窗口)
 		outDir := filepath.Join(t.TempDir(), "pack")
 		if err := os.Mkdir(outDir, 0755); err != nil {
 			t.Fatal(err)
@@ -150,7 +145,6 @@ func TestEBPFCreateBlock(t *testing.T) {
 			t.Fatal("严格模式下目录移入应被拒")
 		}
 
-		// 严格模式下 mkdir 直接拒绝(消除"放行后异步纳管"竞态窗口)
 		if err := os.Mkdir(filepath.Join(dir, "sub"), 0755); err == nil {
 			t.Fatal("严格模式下 mkdir 应被拒")
 		}
@@ -186,7 +180,6 @@ func TestEBPFCreateBlock(t *testing.T) {
 	})
 }
 
-// TestEBPFExtFailClosed 混入无法进内核的扩展名时,该目录必须升级整树而非漏保护
 func TestEBPFExtFailClosed(t *testing.T) {
 	requireEBPF(t)
 
@@ -195,7 +188,7 @@ func TestEBPFExtFailClosed(t *testing.T) {
 
 	m, err := NewManager(Config{
 		Mode: ModeEBPF, BlockNewFiles: true,
-		// abcdefghijklmnop 超 14 字节内核限制,dirValue 应升级整树
+		// 超过 14 字节，无法进内核匹配
 		Rules: []Rule{{Name: "t", Paths: []string{dir}, Exts: []string{"php", "abcdefghijklmnop"}}},
 	}, newLocale(), newLogger())
 	if err != nil {
@@ -206,14 +199,12 @@ func TestEBPFExtFailClosed(t *testing.T) {
 	}
 	defer func() { _ = m.Stop() }()
 
-	// 未匹配 php 的任意新建也应被拒(升级整树后 flags=0 匹配所有名字)
 	if err := os.WriteFile(filepath.Join(dir, "any.txt"), []byte("x"), 0644); err == nil {
 		t.Fatal("部分扩展名被拒时应升级整树,任意新建应被拒")
 	}
 	t.Log("扩展名 fail-closed: 无法进内核的扩展名混入 → 升级整树 ✓")
 }
 
-// TestEBPFCreateObserve 观察模式:新建放行、上报事件并自动纳保
 func TestEBPFCreateObserve(t *testing.T) {
 	requireEBPF(t)
 
@@ -244,7 +235,7 @@ func TestEBPFCreateObserve(t *testing.T) {
 		t.Fatalf("事件应携带进程信息且未标记拒绝: %+v", ev)
 	}
 
-	// 长文件名(64+ 字节,如中文)不得截断,事件仍能定位并纳保
+	// 超过 64 字节的文件名
 	long := filepath.Join(dir, strings.Repeat("防篡改测试超长文件名", 3)+".php")
 	if err := os.WriteFile(long, []byte("x"), 0644); err != nil {
 		t.Fatalf("长文件名新建应放行: %v", err)
@@ -253,7 +244,6 @@ func TestEBPFCreateObserve(t *testing.T) {
 		t.Fatal("应收到长文件名新建事件")
 	}
 
-	// 纳保生效后写入被拒
 	deadline := time.Now().Add(3 * time.Second)
 	for !tryWrite(np) {
 		if time.Now().After(deadline) {
@@ -262,7 +252,6 @@ func TestEBPFCreateObserve(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 
-	// 观察模式软命中:目录移入放行并整树补扫,内部匹配文件被纳保
 	outDir := filepath.Join(t.TempDir(), "pack")
 	if err := os.Mkdir(outDir, 0755); err != nil {
 		t.Fatal(err)
@@ -280,7 +269,6 @@ func TestEBPFCreateObserve(t *testing.T) {
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
-	// 非匹配后缀不上报不纳保
 	tp := filepath.Join(dir, "free.txt")
 	if err := os.WriteFile(tp, []byte("x"), 0644); err != nil {
 		t.Fatalf("非匹配新建应放行: %v", err)

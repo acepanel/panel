@@ -21,7 +21,7 @@ type ProcessData struct {
 
 	CmdLine string `json:"cmd_line"`
 	Exe     string `json:"exe"` // 可执行文件路径
-	Cwd     string `json:"cwd"` // 工作目录
+	Cwd     string `json:"cwd"`
 
 	RSS    uint64 `json:"rss"`
 	VMS    uint64 `json:"vms"`

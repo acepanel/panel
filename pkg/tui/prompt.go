@@ -17,9 +17,9 @@ import (
 )
 
 var (
-	// errBack 用户按下 Esc 要求返回上一级
+	// errBack 用户按 Esc 返回上一级
 	errBack = errors.New("back")
-	// errAbort 用户按下 Ctrl+C 或上下文已取消，要求退出
+	// errAbort 用户按 Ctrl+C 或上下文取消
 	errAbort = errors.New("abort")
 )
 
@@ -37,14 +37,13 @@ const (
 	keyOther
 )
 
-// 等待按键时每隔 pollStep 毫秒检查一次上下文；转义序列的后续字节最多等 escapeWait 毫秒
+// 按键轮询间隔与转义序列等待时长，单位毫秒
 const (
 	pollStep   = 200
 	escapeWait = 50
 )
 
-// prompt 封装原始模式下的按键读取与行绘制。stdin 逐字节读取、不做预读，
-// 以免抢走随后执行的命令（例如交互输入密码）要读的内容
+// prompt 原始模式下的按键读取与行绘制，stdin 逐字节读取不预读
 type prompt struct {
 	t  *gotext.Locale
 	in *os.File
@@ -55,7 +54,7 @@ func newPrompt(t *gotext.Locale) *prompt {
 	return &prompt{t: t, in: os.Stdin, fd: int(os.Stdin.Fd())}
 }
 
-// raw 进入原始模式并返回恢复函数，期间回显与信号均由程序自行处理
+// raw 进入原始模式并返回恢复函数
 func (p *prompt) raw() (func(), error) {
 	state, err := term.MakeRaw(p.fd)
 	if err != nil {
@@ -65,7 +64,7 @@ func (p *prompt) raw() (func(), error) {
 	return func() { _ = term.Restore(p.fd, state) }, nil
 }
 
-// readKey 读取一次按键：先等到 stdin 可读，期间上下文被取消即中止
+// readKey 读取一次按键，上下文取消时中止
 func (p *prompt) readKey(ctx context.Context) (key, rune, error) {
 	for {
 		if ctx.Err() != nil {
@@ -105,9 +104,9 @@ func (p *prompt) readKey(ctx context.Context) (key, rune, error) {
 	return keyOther, 0, nil
 }
 
-// ready 等待至多 timeout 毫秒看 stdin 是否可读，被信号打断按未就绪处理
+// ready 在 timeout 毫秒内等待 stdin 可读，EINTR 视为未就绪
 func (p *prompt) ready(timeout int) (bool, error) {
-	fds := []unix.PollFd{{Fd: int32(p.fd), Events: unix.POLLIN}} //nolint:gosec // 标准输入描述符不会溢出
+	fds := []unix.PollFd{{Fd: int32(p.fd), Events: unix.POLLIN}} //nolint:gosec
 	n, err := unix.Poll(fds, timeout)
 	if errors.Is(err, unix.EINTR) {
 		return false, nil
@@ -132,7 +131,7 @@ func (p *prompt) readRune() (rune, error) {
 	return utf8.RuneError, nil
 }
 
-// readEscape 区分单独的 Esc 与转义序列：终端把整段序列一次写入，短暂等待后没有后续字节即视为 Esc
+// readEscape 区分单独的 Esc 与转义序列，短时间内无后续字节即为 Esc
 func (p *prompt) readEscape() (key, rune, error) {
 	b, ok, err := p.next()
 	if err != nil {
@@ -198,7 +197,7 @@ func (p *prompt) termRows() int {
 	return h
 }
 
-// redraw 清掉上次绘制的 prev 行后重新输出，原始模式下换行必须带回车
+// redraw 清掉上次绘制的 prev 行后重绘，原始模式下换行需带回车
 func redraw(prev int, lines []string) {
 	var b strings.Builder
 	if prev > 0 {
@@ -211,7 +210,7 @@ func redraw(prev int, lines []string) {
 	fmt.Print(b.String())
 }
 
-// answer 以固定样式回显已确认的答案，后续输出接在其下方
+// answer 以固定样式回显已确认的答案
 func answer(label, meta, value string) {
 	fmt.Print(title(label, meta) + value + "\r\n")
 }
@@ -259,8 +258,7 @@ func displayWidth(s string) int {
 	return w
 }
 
-// fit 把带颜色的行截断到 cols 列：ANSI 序列不计宽，截断处补复位码避免样式外溢，
-// 保证每个逻辑行只占一个物理行，重绘时的行数计算才可靠
+// fit 把带颜色的行截断到 cols 列，ANSI 序列不计宽
 func fit(s string, cols int) string {
 	var b strings.Builder
 	w := 0

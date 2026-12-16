@@ -20,15 +20,15 @@ import (
 
 const (
 	beforeRulesPath = "/etc/ufw/before.rules"
-	// natBegin / natEnd 面板的 nat 段的起止标记
+	// natBegin、natEnd 面板 nat 段的起止标记
 	natBegin = "# acepanel-forward begin"
 	natEnd   = "# acepanel-forward end"
 	// natMarker 旧版每条转发前的标记
 	natMarker = "# acepanel-forward"
-	// natPrerouting / natPostrouting 面板专用的 nat 链
+	// natPrerouting、natPostrouting 面板专用的 nat 链
 	natPrerouting  = "acepanel-prerouting"
 	natPostrouting = "acepanel-postrouting"
-	// natLegacyBlock 旧版建的 nat 段删掉转发后剩下的空壳
+	// natLegacyBlock 旧版 nat 段删空转发后的残留
 	natLegacyBlock = "*nat\n:PREROUTING ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\nCOMMIT\n\n"
 )
 
@@ -38,25 +38,13 @@ type ufw struct {
 	natRegex  *regexp.Regexp
 }
 
-// ufwEndpoint ufw status 一列（To 或 From）解析出的地址、端口与协议
-type ufwEndpoint struct {
-	address   string
-	portStart uint
-	portEnd   uint
-	protocol  string
-	v6        bool
-}
-
 func newUFW() *ufw {
 	return &ufw{
-		// 匹配 ufw status numbered 的输出行，From 列后可能跟 (v6)、on eth0、(out)、(log) 与 # 注释
-		// [ 1] 22/tcp                     ALLOW IN    Anywhere
-		// [ 2] 80/tcp                     DENY IN     192.168.1.0/24
-		// [ 3] 1.2.3.4 443/tcp            ALLOW OUT   Anywhere                   (out) # api
+		// 匹配 ufw status numbered 的行，如 [ 1] 22/tcp ALLOW IN Anywhere
 		ruleRegex: regexp.MustCompile(`^\[\s*\d+\]\s+(.+?)\s+(ALLOW|DENY|REJECT|LIMIT)\s+(IN|OUT)\s+(.+)$`),
-		// 匹配列中的端口规格：22、80:443、22/tcp、80:443/udp
+		// 匹配端口规格，如 22、80:443、22/tcp、80:443/udp
 		portRegex: regexp.MustCompile(`^(\d{1,5})(?::(\d{1,5}))?(?:/(tcp|udp))?$`),
-		// 匹配 before.rules 中的 DNAT 规则，旧版直接写在 PREROUTING 里
+		// 匹配 before.rules 中的 DNAT 规则，兼容旧版的 PREROUTING
 		natRegex: regexp.MustCompile(`^-A (?:PREROUTING|acepanel-prerouting) -p (\w+) --dport (\d+) -j DNAT --to-destination (.+):(\d+)$`),
 	}
 }
@@ -97,10 +85,10 @@ func (r *ufw) ListRule(ctx context.Context) ([]FireInfo, error) {
 			continue
 		}
 
-		target := match[1]    // 如 22/tcp, 80:443/tcp, Anywhere
-		action := match[2]    // ALLOW, DENY, REJECT, LIMIT
-		direction := match[3] // IN, OUT
-		source := match[4]    // Anywhere, 192.168.1.0/24
+		target := match[1]    // 如 22/tcp、80:443/tcp、Anywhere
+		action := match[2]    // ALLOW、DENY、REJECT、LIMIT
+		direction := match[3] // IN、OUT
+		source := match[4]    // 如 Anywhere、192.168.1.0/24
 
 		info := r.parseRule(target, action, direction, source)
 		if info != nil {
@@ -132,7 +120,6 @@ func (r *ufw) Port(ctx context.Context, rule FireInfo, operation Operation) erro
 		return r.deletePort(ctx, rule)
 	}
 
-	// 添加规则：使用简单语法
 	for _, protocol := range buildProtocols(rule.Protocol) {
 		if err := r.add(ctx, rule, func(rule FireInfo, operation Operation) string {
 			return r.buildSimplePortCmd(rule, protocol, operation)
@@ -145,7 +132,7 @@ func (r *ufw) Port(ctx context.Context, rule FireInfo, operation Operation) erro
 }
 
 func (r *ufw) RichRules(ctx context.Context, rule FireInfo, operation Operation) error {
-	// 新增出站规则必须指定地址，命令行建的无地址出站规则仍允许删除
+	// 无地址的出站规则只允许删除
 	if operation == OperationAdd && rule.Direction == DirectionOut && rule.Address == "" {
 		return errors.New("outbound rules must specify an address")
 	}
@@ -154,7 +141,7 @@ func (r *ufw) RichRules(ctx context.Context, rule FireInfo, operation Operation)
 		rule.Protocol = ProtocolTCPUDP
 	}
 
-	// 删除时额外尝试无协议命令（匹配 ufw allow 8888 这种原生合并规则）
+	// 另试无协议命令，匹配 ufw allow 8888 这类规则
 	if operation == OperationRemove && rule.Protocol == ProtocolTCPUDP {
 		_, _ = shell.Exec(ctx, r.buildRichCmd(rule, "", operation))
 	}
@@ -205,7 +192,6 @@ func (r *ufw) Forward(ctx context.Context, rule Forward, operation Operation) er
 
 	if operation == OperationAdd {
 		enableIPForward(ctx)
-		// 允许所有转发流量
 		_, _ = shell.Execf(ctx, "ufw default allow routed")
 	}
 	if err = r.reload(ctx); err != nil {
@@ -225,8 +211,6 @@ func (r *ufw) PingStatus(ctx context.Context) (bool, error) {
 		return true, nil //nolint:nilerr
 	}
 
-	// 检查 icmp echo-request 规则
-	// 默认 before.rules 包含: -A ufw-before-input -p icmp --icmp-type echo-request -j ACCEPT
 	text := string(content)
 	if strings.Contains(text, "-p icmp --icmp-type echo-request -j DROP") {
 		return false, nil
@@ -244,12 +228,10 @@ func (r *ufw) UpdatePingStatus(ctx context.Context, status bool) error {
 	text := string(content)
 
 	if status {
-		// 允许 Ping: 将 DROP 改回 ACCEPT
 		text = strings.ReplaceAll(text,
 			"-p icmp --icmp-type echo-request -j DROP",
 			"-p icmp --icmp-type echo-request -j ACCEPT")
 	} else {
-		// 禁止 Ping: 将 ACCEPT 改为 DROP
 		text = strings.ReplaceAll(text,
 			"-p icmp --icmp-type echo-request -j ACCEPT",
 			"-p icmp --icmp-type echo-request -j DROP")
@@ -262,8 +244,7 @@ func (r *ufw) UpdatePingStatus(ctx context.Context, status bool) error {
 	return r.reload(ctx)
 }
 
-// add 新增一条规则，build 按规则和操作生成命令
-// 同一匹配条件在 ufw 里只能有一条规则：已有那条的动作不同时，前插会被当成重复而跳过，要先删掉它再插
+// add 新增规则，同条件的规则已存在时先删除再插入
 func (r *ufw) add(ctx context.Context, rule FireInfo, build func(FireInfo, Operation) string) error {
 	out, err := shell.Exec(ctx, build(rule, OperationAdd))
 	if err != nil || !strings.Contains(out, "Skipping inserting") {
@@ -279,10 +260,9 @@ func (r *ufw) add(ctx context.Context, rule FireInfo, build func(FireInfo, Opera
 	return err
 }
 
-// parseRule 解析 ufw status numbered 的单行规则，To 列是目的地址/端口，From 列是来源地址/端口
-// 面板模型只有目的端口加一个地址（入站取来源、出站取目的），带来源端口或两侧都带地址的规则无法表示，返回 nil
+// parseRule 解析一行规则，面板模型表示不了时返回 nil
 func (r *ufw) parseRule(target, action, direction, source string) *FireInfo {
-	// 行尾注释（如 Fail2Ban 的 "1.2.3.4  # by Fail2Ban ..."）会被正则并入 source，需先去掉
+	// 去掉被并入 source 的行尾注释
 	source, _, _ = strings.Cut(source, "#")
 
 	to, ok := r.parseEndpoint(target)
@@ -338,9 +318,7 @@ func (r *ufw) parseRule(target, action, direction, source string) *FireInfo {
 	return info
 }
 
-// parseEndpoint 解析 ufw status numbered 的 To 或 From 列
-// 列形如 "Anywhere"、"22/tcp"、"1.2.3.4"、"10.0.0.8/tcp"、"1.2.3.4 443/tcp"，后面可能跟 (v6)、(out)、(log)、on eth0
-// 绑定网卡、应用配置名（如 "Nginx Full"）、多端口列表（如 80,443/tcp）面板无法表示，返回 false
+// parseEndpoint 解析 To 或 From 列，面板表示不了时返回 false
 func (r *ufw) parseEndpoint(col string) (ufwEndpoint, bool) {
 	var ep ufwEndpoint
 	for token := range strings.FieldsSeq(col) {
@@ -370,8 +348,7 @@ func (r *ufw) parseEndpoint(col string) (ufwEndpoint, bool) {
 	return ep, true
 }
 
-// stripProtocolSuffix 从地址中剥离协议后缀（如 "8.8.8.8/tcp" → "8.8.8.8", "tcp"）
-// CIDR 格式（如 "192.168.1.0/24"）不受影响
+// stripProtocolSuffix 剥离地址的 /tcp、/udp 后缀
 func (r *ufw) stripProtocolSuffix(addr string) (string, string) {
 	before, after, ok := strings.CutLast(addr, "/")
 	if !ok {
@@ -386,7 +363,6 @@ func (r *ufw) stripProtocolSuffix(addr string) (string, string) {
 	}
 }
 
-// isIPOrCIDR 判断是否为 IP 或 CIDR
 func (r *ufw) isIPOrCIDR(s string) bool {
 	if _, err := netip.ParseAddr(s); err == nil {
 		return true
@@ -395,24 +371,21 @@ func (r *ufw) isIPOrCIDR(s string) bool {
 	return err == nil
 }
 
-// deletePort 删除端口规则
 func (r *ufw) deletePort(ctx context.Context, rule FireInfo) error {
-	// tcp/udp 时先尝试无协议删除（匹配 ufw allow 8888 这种原生规则）
+	// 另试无协议命令，匹配 ufw allow 8888 这类规则
 	if rule.Protocol == ProtocolTCPUDP {
 		_, _ = shell.Exec(ctx, r.buildSimplePortCmd(rule, "", OperationRemove))
 	}
 
 	for _, protocol := range buildProtocols(rule.Protocol) {
-		// 简单语法: ufw delete allow 443/tcp
 		_, _ = shell.Exec(ctx, r.buildSimplePortCmd(rule, protocol, OperationRemove))
-		// 扩展语法: ufw delete allow in proto tcp to any port 443
 		_, _ = shell.Exec(ctx, r.buildDeletePortCmd(rule, protocol))
 	}
 
 	return nil
 }
 
-// buildSimplePortCmd 构建简单语法命令: ufw allow 443/tcp
+// buildSimplePortCmd 构建 ufw allow 443/tcp 形式的命令
 func (r *ufw) buildSimplePortCmd(rule FireInfo, protocol string, operation Operation) string {
 	prefix := r.addCmd(rule.Strategy)
 	if operation == OperationRemove {
@@ -429,8 +402,7 @@ func (r *ufw) buildDeletePortCmd(rule FireInfo, protocol string) string {
 	return fmt.Sprintf("ufw delete %s in proto %s to any port %s", r.strategyToUFW(rule.Strategy), protocol, r.formatPort(rule))
 }
 
-// buildRichCmd 构建 ufw 富规则命令
-// UFW 扩展语法: ufw [delete] allow|deny|reject [in|out] [proto PROTO] [from ADDR] [to ADDR port PORT]
+// buildRichCmd 构建 ufw 扩展语法命令
 func (r *ufw) buildRichCmd(rule FireInfo, protocol string, operation Operation) string {
 	var sb strings.Builder
 
@@ -470,7 +442,6 @@ func (r *ufw) buildRichCmd(rule FireInfo, protocol string, operation Operation) 
 	return sb.String()
 }
 
-// formatPort 格式化端口（单端口或范围）
 func (r *ufw) formatPort(rule FireInfo) string {
 	if rule.PortStart == rule.PortEnd {
 		return strconv.FormatUint(uint64(rule.PortStart), 10)
@@ -478,8 +449,7 @@ func (r *ufw) formatPort(rule FireInfo) string {
 	return fmt.Sprintf("%d:%d", rule.PortStart, rule.PortEnd)
 }
 
-// addCmd 新增规则的命令：ufw 按顺序匹配、先中先得，拒绝类规则追加在末尾会被前面的放行规则遮住
-// 插到最前，与 firewalld 先拒绝后放行的顺序一致
+// addCmd 拒绝类规则前插，ufw 按顺序先中先得
 func (r *ufw) addCmd(strategy Strategy) string {
 	if strategy == StrategyDrop || strategy == StrategyReject {
 		return "ufw prepend"
@@ -487,7 +457,7 @@ func (r *ufw) addCmd(strategy Strategy) string {
 	return "ufw"
 }
 
-// strategyToUFW 将内部策略映射到 ufw 命令关键字
+// strategyToUFW 返回策略对应的 ufw 动作
 func (r *ufw) strategyToUFW(strategy Strategy) string {
 	switch strategy {
 	case StrategyDrop:
@@ -506,7 +476,7 @@ func (r *ufw) reload(ctx context.Context) error {
 	return err
 }
 
-// trimForwardJumps 到专用链的跳转每次加载都会多一条，只留一条
+// trimForwardJumps 删除每次加载多出的专用链跳转
 func (r *ufw) trimForwardJumps(ctx context.Context) {
 	for builtin, chain := range map[string]string{"PREROUTING": natPrerouting, "POSTROUTING": natPostrouting} {
 		out, _ := shell.Execf(ctx, "iptables -t nat -S %s", builtin)
@@ -516,7 +486,7 @@ func (r *ufw) trimForwardJumps(ctx context.Context) {
 	}
 }
 
-// splitForward 从 before.rules 里分出面板的转发、其余内容和旧版写进内建链的规则
+// splitForward 从 before.rules 分出转发、其余内容和旧版规则
 func (r *ufw) splitForward(text string) (forwards []FireForwardInfo, rest string, legacy []string) {
 	var kept []string
 	inBlock := false
@@ -590,4 +560,13 @@ func (r *ufw) forwardBlock(forwards []FireForwardInfo) string {
 	lines = append(lines, "COMMIT", natEnd, "")
 
 	return strings.Join(lines, "\n")
+}
+
+// ufwEndpoint ufw status 中 To 或 From 列的解析结果
+type ufwEndpoint struct {
+	address   string
+	portStart uint
+	portEnd   uint
+	protocol  string
+	v6        bool
 }

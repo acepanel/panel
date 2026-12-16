@@ -40,7 +40,7 @@ func TestRemoteScript(t *testing.T) {
 	if _, err := exec.LookPath("curl"); err != nil {
 		t.Skip("缺少 curl")
 	}
-	// 本地测试服务器不能走开发机上设置的代理
+	// 本地测试服务器不走代理
 	t.Setenv("no_proxy", "*")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -62,7 +62,6 @@ func TestRemoteScript(t *testing.T) {
 	check.Equal(t, out, "ran")
 	check.True(t, err != nil && strings.Contains(err.Error(), "exit status 9"), check.Msgf("应透传脚本的退出码: %v", err))
 
-	// 错误页正文不能被当成脚本执行
 	out, err = Exec(t.Context(), RemoteScript(srv.URL+"/missing.sh"))
 	check.Equal(t, out, "")
 	check.True(t, err != nil && strings.Contains(err.Error(), "exit status 22"), check.Msgf("HTTP 错误应以 curl 的退出码失败: %v", err))

@@ -40,14 +40,14 @@ func MapToKV(m map[string]string) []KV {
 	})
 }
 
-// KVToSlice 将 key-value 切片转换为 key=value 切片
+// KVToSlice 转换为 key=value 字符串切片
 func KVToSlice(kvs []KV) []string {
 	return lo.Map(kvs, func(item KV, _ int) string {
 		return item.Key + "=" + item.Value
 	})
 }
 
-// SliceToKV 将 key=value 切片转换为 key-value 切片
+// SliceToKV 解析 key=value 字符串切片
 func SliceToKV(s []string) []KV {
 	return lo.FilterMap(s, func(item string, _ int) (KV, bool) {
 		kv := strings.SplitN(item, "=", 2)

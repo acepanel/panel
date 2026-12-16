@@ -46,7 +46,7 @@ func TestGetLatestVersion(t *testing.T) {
 }
 
 func TestGetIntermediateVersions(t *testing.T) {
-	// 已是最新版时列表为空是正常的，只能校验不报错
+	// 已是最新版时列表为空
 	_, err := newTestAPI().IntermediateVersions("stable")
 	check.NoError(t, err)
 }

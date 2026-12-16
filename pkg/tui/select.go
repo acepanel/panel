@@ -27,7 +27,7 @@ type selector struct {
 	pad     int
 }
 
-// Select 方向键选择列表项，输入字符即时过滤，返回所选项在 items 中的下标
+// Select 交互选择列表项，返回所选项在 items 中的下标
 func (p *prompt) Select(ctx context.Context, label, meta string, items []item, def int) (int, error) {
 	restore, err := p.raw()
 	if err != nil {
@@ -93,7 +93,7 @@ func (p *prompt) Select(ctx context.Context, label, meta string, items []item, d
 	}
 }
 
-// filter 按标签或说明包含查询串筛选，忽略大小写，筛选后光标回到顶部
+// filter 按标签和说明不区分大小写筛选
 func (s *selector) filter() {
 	query := strings.ToLower(string(s.query))
 	s.matched = s.matched[:0]
@@ -105,7 +105,7 @@ func (s *selector) filter() {
 	s.cursor, s.top = 0, 0
 }
 
-// render 输出标题、可视窗口内的列表项与按键提示，窗口随光标滚动，每行截断到终端宽度
+// render 生成标题、可视窗口内的列表项与按键提示
 func (s *selector) render() []string {
 	cols := s.p.termCols()
 	rows := max(s.p.termRows()-4, 1)

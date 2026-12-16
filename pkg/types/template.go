@@ -10,7 +10,6 @@ type TemplateData struct {
 	Environments  map[string]TemplateDataEnvironment `yaml:"environments"`
 }
 
-// TemplateDataEnvironment 模板环境变量定义
 type TemplateDataEnvironment struct {
 	Description map[string]string `yaml:"description"`
 	Type        string            `yaml:"type"`

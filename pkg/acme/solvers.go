@@ -41,7 +41,9 @@ const (
 	ClouDNS    DnsType = "cloudns"
 )
 
-// HTTPChallengeWriter 由 Web 服务器方言实现，bool 返回值表示配置是否变化，未变化则跳过重载
+var panelSolverGlobal sync.Mutex
+
+// HTTPChallengeWriter 投放验证配置，返回配置是否变化
 type HTTPChallengeWriter interface {
 	WriteSiteChallenge(conf, path, token string) (bool, error)
 	RemoveSiteChallenge(conf, path, token string) (bool, error)
@@ -53,8 +55,8 @@ type HTTPChallengeWriter interface {
 type DNSParam struct {
 	AK         string `form:"ak" json:"ak"`
 	SK         string `form:"sk" json:"sk"`
-	DnsServer  string `form:"dns_server" json:"dns_server"`   // DNS 验证服务器
-	SkipVerify bool   `form:"skip_verify" json:"skip_verify"` // 跳过解析验证
+	DnsServer  string `form:"dns_server" json:"dns_server"`
+	SkipVerify bool   `form:"skip_verify" json:"skip_verify"`
 }
 
 type DNSProvider interface {
@@ -62,7 +64,7 @@ type DNSProvider interface {
 	libdns.RecordDeleter
 }
 
-// NewDNSProvider 按提供商类型构造 libdns 客户端，供证书签发之外的模块（如邮件服务写 DNS 记录）复用
+// NewDNSProvider 按提供商类型构造 libdns 客户端
 func NewDNSProvider(dnsType DnsType, param DNSParam) (DNSProvider, error) {
 	var dns DNSProvider
 
@@ -123,23 +125,18 @@ func NewDNSProvider(dnsType DnsType, param DNSParam) (DNSProvider, error) {
 	return dns, nil
 }
 
-var panelSolverGlobal sync.Mutex
-
 type panelSolver struct {
 	names  []string
 	conf   string
 	writer HTTPChallengeWriter
 	server *http.Server
-	// mu 保护 tokens，内置服务器的请求协程会与后续的 Present 并发访问
+	// mu 保护 tokens，内置服务器会并发读取
 	mu sync.RWMutex
-	// tokens 存储所有待验证的 challenge，key 为路径，value 为 token
-	tokens map[string]string
-	// presentCount Present 调用计数
+	// tokens 请求路径到 key authorization 的映射
+	tokens       map[string]string
 	presentCount int
-	// cleanupCount CleanUp 调用计数
 	cleanupCount int
-	// useBuiltin 标记是否使用内置 HTTP 服务器
-	useBuiltin bool
+	useBuiltin   bool
 }
 
 func (s *panelSolver) Present(ctx context.Context, challenge acme.Challenge) error {
@@ -150,25 +147,21 @@ func (s *panelSolver) Present(ctx context.Context, challenge acme.Challenge) err
 	path := challenge.HTTP01ResourcePath()
 	token := challenge.KeyAuthorization
 
-	// 收集所有域名的 token
 	s.mu.Lock()
 	s.tokens[path] = token
 	s.mu.Unlock()
 	s.names = append(s.names, challenge.Identifier.Value)
 	s.presentCount++
 
-	// 内置服务器启动后只需继续追加 token
 	if s.server != nil {
 		return nil
 	}
 
-	// 没有 Web 服务器或 80 端口空闲时使用内置的 HTTP 服务器，端口被占用会在启动时报错
 	if s.writer == nil || !pkgos.TCPPortInUse(80) { //nolint:contextcheck
 		s.useBuiltin = true
 		return s.startServer()
 	}
 
-	// 否则使用 web 服务器配置
 	s.useBuiltin = false
 	changed, err := s.writer.WritePanelChallenge(s.conf, s.names, s.tokens)
 	if err != nil || !changed {
@@ -178,21 +171,20 @@ func (s *panelSolver) Present(ctx context.Context, challenge acme.Challenge) err
 	return s.writer.Reload(ctx)
 }
 
-// CleanUp cleans up the HTTP server on last call.
+// CleanUp 在最后一个验证完成后清理
 func (s *panelSolver) CleanUp(ctx context.Context, _ acme.Challenge) error {
 	s.cleanupCount++
 
-	// 等待所有实际执行过 Present 的验证完成
 	if s.cleanupCount < s.presentCount {
 		return nil
 	}
 
 	defer panelSolverGlobal.Unlock()
 
-	// 善后必须做完：取消时跳过会留下占着 80 端口的服务器或运行中的 challenge 配置
+	// 清理不受取消影响
 	ctx = context.WithoutCancel(ctx)
 
-	// 内置服务器启动失败时 Present 已报错，这里同样不能去动 Web 服务器配置
+	// 内置服务器启动失败时不动 Web 服务器配置
 	if s.useBuiltin {
 		if s.server == nil {
 			return nil
@@ -231,7 +223,6 @@ func (s *panelSolver) startServer() error {
 		close(errChan)
 	}()
 
-	// 等待一小段时间确保服务器启动成功
 	select {
 	case err := <-errChan:
 		s.server = nil
@@ -254,9 +245,9 @@ func (s *panelSolver) serveToken(w http.ResponseWriter, r *http.Request) {
 }
 
 type httpSolver struct {
-	// confs 域名到 acme 配置文件的映射，用于把 token 精确投放到域名所属网站
+	// confs 域名到网站 acme 配置文件的映射
 	confs map[string]string
-	// fallback 域名未命中 confs 时写入的配置文件列表
+	// fallback 未命中 confs 时写入的配置文件
 	fallback []string
 	writer   HTTPChallengeWriter
 }
@@ -279,7 +270,7 @@ func (s httpSolver) Present(ctx context.Context, challenge acme.Challenge) error
 	return s.writer.Reload(ctx)
 }
 
-// CleanUp cleans up the HTTP server if it is the last one to finish.
+// CleanUp 移除网站配置里的验证片段
 func (s httpSolver) CleanUp(ctx context.Context, challenge acme.Challenge) error {
 	path := challenge.HTTP01ResourcePath()
 	token := challenge.KeyAuthorization
@@ -295,7 +286,7 @@ func (s httpSolver) CleanUp(ctx context.Context, challenge acme.Challenge) error
 		return nil
 	}
 
-	// 善后必须做完：取消时跳过会把 challenge 片段留在运行中的配置里
+	// 清理不受取消影响
 	return s.writer.Reload(context.WithoutCancel(ctx))
 }
 
@@ -305,7 +296,7 @@ func (s httpSolver) confsFor(domain string) []string {
 	if conf, ok := s.confs[domain]; ok {
 		return []string{conf}
 	}
-	// 网站的 server_name 可能写成泛域名，如 *.example.com 覆盖 a.example.com
+	// 回退匹配泛域名网站
 	if _, parent, found := strings.Cut(domain, "."); found {
 		if conf, ok := s.confs["*."+parent]; ok {
 			return []string{conf}
@@ -320,8 +311,8 @@ type dnsSolver struct {
 	dns              DnsType
 	param            DNSParam
 	records          map[string][]libdns.Record // dnsName → 已写入的记录
-	alias            map[string]string          // DNS 验证别名映射
-	progressCallback func(string)               // 进度回调
+	alias            map[string]string          // 域名 → 实际写入的记录名
+	progressCallback func(string)
 }
 
 func (s *dnsSolver) Present(ctx context.Context, challenge acme.Challenge) error {
@@ -337,8 +328,7 @@ func (s *dnsSolver) Present(ctx context.Context, challenge acme.Challenge) error
 
 	s.report("setting DNS TXT record " + dnsName)
 
-	// 同时签主域 + 通配符（如 example.com 与 *.example.com）会产生两个 challenge，
-	// 它们落在同一个 _acme-challenge.example.com TXT 名下，但 keyAuth 不同
+	// 主域与通配符共用 TXT 记录名，只能追加
 	rec := libdns.TXT{
 		Name: libdns.RelativeName(dnsName+".", zone+"."),
 		Text: keyAuth,
@@ -359,7 +349,7 @@ func (s *dnsSolver) Present(ctx context.Context, challenge acme.Challenge) error
 	return nil
 }
 
-// Wait 实现 acmez.Waiter 接口，等待 DNS TXT 记录传播后再通知 CA 进行验证
+// Wait 等待 TXT 记录传播完成
 func (s *dnsSolver) Wait(ctx context.Context, challenge acme.Challenge) error {
 	const defaultDNSServer = "8.8.8.8"
 
@@ -381,7 +371,6 @@ func (s *dnsSolver) Wait(ctx context.Context, challenge acme.Challenge) error {
 	}
 	expected := challenge.DNS01KeyAuthorization()
 
-	// 确定 DNS 服务器
 	dnsServer := s.param.DnsServer
 	if dnsServer == "" {
 		dnsServer = defaultDNSServer
@@ -441,7 +430,7 @@ func (s *dnsSolver) CleanUp(ctx context.Context, challenge acme.Challenge) error
 
 	s.report("cleaning up DNS TXT records")
 
-	// 同名 TXT 记录下的多条 challenge 记录由首次 CleanUp 一并删除
+	// 首次 CleanUp 删除同名下的全部记录
 	s.mu.Lock()
 	records := s.records[dnsName]
 	delete(s.records, dnsName)
@@ -457,11 +446,11 @@ func (s *dnsSolver) getDNSProvider() (DNSProvider, error) {
 	return NewDNSProvider(s.dns, s.param)
 }
 
-// resolveAlias 根据别名映射解析实际的 DNS 记录名和 zone
+// resolveAlias 按别名映射解析记录名和 zone
 func (s *dnsSolver) resolveAlias(challenge acme.Challenge) (dnsName string, zone string, err error) {
 	dnsName = challenge.DNS01TXTRecordName()
 
-	// 先用原始域名查别名（如 *.example.com），再用裸域名兜底（如 example.com）
+	// 通配符域名没有别名时回退到裸域名
 	if s.alias != nil {
 		domain := challenge.Identifier.Value
 		if target, ok := s.alias[domain]; ok {
@@ -480,7 +469,6 @@ func (s *dnsSolver) resolveAlias(challenge acme.Challenge) (dnsName string, zone
 	return dnsName, zone, err
 }
 
-// report 安全地调用进度回调
 func (s *dnsSolver) report(msg string) {
 	if s.progressCallback != nil {
 		s.progressCallback(msg)

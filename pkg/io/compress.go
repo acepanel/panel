@@ -47,7 +47,7 @@ func UnCompress(ctx context.Context, src, dst string) error {
 	return err
 }
 
-// CompressShell verbose 时逐文件输出，供后台任务日志查看进度
+// CompressShell 生成压缩命令，verbose 时逐文件输出
 func CompressShell(dir string, src []string, dst string, verbose bool) (string, error) {
 	if !filepath.IsAbs(dir) || !filepath.IsAbs(dst) {
 		return "", errors.New("dir and dst must be absolute path")
@@ -77,7 +77,6 @@ func CompressShell(dir string, src []string, dst string, verbose bool) (string, 
 			sources,
 		)
 	case Gz, Bz2, Xz, Zst:
-		// 单文件压缩格式仅支持压缩单个文件
 		if len(src) != 1 {
 			return "", fmt.Errorf("%s format only supports compressing a single file", format)
 		}

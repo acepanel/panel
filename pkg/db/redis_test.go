@@ -12,10 +12,10 @@ import (
 	"github.com/spf13/cast"
 )
 
-// fakeRedisType 让 TYPE 回报 string、list 以外的类型
+// fakeRedisType 让 TYPE 返回 string、list 以外的类型
 type fakeRedisType string
 
-// fakeRedisConn 只实现浏览 key 用到的命令，并记下执行过的命令名
+// fakeRedisConn 只实现浏览 key 所需命令的连接
 type fakeRedisConn struct {
 	keys   []string // SCAN 的返回顺序
 	values map[string]any
@@ -133,7 +133,6 @@ func fakeRedisKeys(n int) []string {
 	return keys
 }
 
-// 不过滤时总数取 DBSIZE，只扫到当前页末尾
 func TestRedisSearchStopsAtPageEnd(t *testing.T) {
 	conn := newFakeRedisConn(nil, fakeRedisKeys(2500)...)
 	r := &Redis{conn: conn}
@@ -163,7 +162,6 @@ func TestRedisSearchStopsAtPageEnd(t *testing.T) {
 	check.Equal(t, conn.count("GET"), 0)
 }
 
-// 带过滤时总数只能靠扫完全库得到
 func TestRedisSearchWithPattern(t *testing.T) {
 	conn := newFakeRedisConn(nil, fakeRedisKeys(2500)...)
 	r := &Redis{conn: conn}
@@ -179,7 +177,6 @@ func TestRedisSearchWithPattern(t *testing.T) {
 	check.Equal(t, conn.count("GET"), 0)
 }
 
-// 列表只取元信息，不取值的类型也照常列出
 func TestRedisSearchListsEveryType(t *testing.T) {
 	conn := newFakeRedisConn(map[string]any{
 		"list":   []string{"a", "b"},
@@ -204,7 +201,6 @@ func TestRedisSearchListsEveryType(t *testing.T) {
 	check.Equal(t, conn.count("LLEN"), 0)
 }
 
-// 超长的值只取长度，不把整个值传回来
 func TestRedisLongValueNotFetched(t *testing.T) {
 	conn := newFakeRedisConn(map[string]any{
 		"big-list":   make([]string, 5001),
@@ -236,7 +232,6 @@ func TestRedisLongValueNotFetched(t *testing.T) {
 	check.Equal(t, kv.Value, "hello")
 }
 
-// 超时不是正数时一律移除过期时间，EXPIRE 0 或负数会直接删掉 key
 func TestRedisExpire(t *testing.T) {
 	for _, ttl := range []int64{0, -1} {
 		conn := newFakeRedisConn(nil, "k")

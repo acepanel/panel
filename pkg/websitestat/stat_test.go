@@ -10,7 +10,7 @@ import (
 
 const countersJSON = `"pv":1,"uv":2,"ip":3,"bandwidth":4,"bandwidth_in":5,"requests":6,"errors":7,"spiders":8,"request_time_sum":9,"request_time_count":10,"status_2xx":11,"status_3xx":12,"status_4xx":13,"status_5xx":14`
 
-// 键名与顺序是前端契约：解码不许有未知键，再编码必须逐字节还原
+// mustKeepJSON 断言 JSON 往返后逐字节不变
 func mustKeepJSON[T any](t *testing.T, want string) {
 	t.Helper()
 	var v T

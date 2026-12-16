@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// FromRequest 取客户端 IP：只采信受信代理转发的 header，沿转发链从右向左跳过受信代理，取第一个非受信地址
+// FromRequest 取客户端 IP，沿转发链从右向左跳过受信代理
 func FromRequest(r *http.Request, header string, trusted []string) string {
 	ip, _ := parse(r.RemoteAddr)
 	if header == "" {
@@ -28,7 +28,7 @@ func FromRequest(r *http.Request, header string, trusted []string) string {
 	return ip
 }
 
-// Bucket 返回按来源计数用的键：IPv6 按 /64 归并，同一来源可以随意更换 /64 内的地址
+// Bucket 返回按来源计数的键，IPv6 按 /64 归并
 func Bucket(ip string) string {
 	addr, err := netip.ParseAddr(ip)
 	if err != nil || addr.Unmap().Is4() {
@@ -65,7 +65,7 @@ func isTrusted(ip string, trusted []string) bool {
 	return addr.IsLoopback() || addr.IsPrivate() || Match(ip, trusted)
 }
 
-// parse 解析可能带端口的地址，代理头里的地址通常不带端口而 RemoteAddr 带
+// parse 解析可能带端口的地址
 func parse(s string) (string, bool) {
 	s = strings.TrimSpace(s)
 	if host, _, err := net.SplitHostPort(s); err == nil {

@@ -11,7 +11,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// 登录记录状态
 const (
 	StatusAccepted     = "accepted"
 	StatusFailed       = "failed"
@@ -19,7 +18,7 @@ const (
 	StatusDisconnected = "disconnected"
 )
 
-// journalPattern 供 journalctl -g 预过滤，必须覆盖下面四条规则能识别的全部消息
+// journalPattern 供 journalctl -g 预过滤，须覆盖下列四条正则
 const journalPattern = `Accepted \S+ for|Failed \S+ for|Invalid user|Disconnected from`
 
 var (

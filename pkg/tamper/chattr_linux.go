@@ -8,7 +8,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/chattr"
 )
 
-// chattrEngine 文件 +i(immutable),整树目录 +a(append-only);扩展名目录不锁以允许无关文件写入
+// chattrEngine 用 chattr 属性实现防篡改
 type chattrEngine struct{}
 
 func newChattrEngine() *chattrEngine { return &chattrEngine{} }
@@ -29,7 +29,7 @@ func (c *chattrEngine) apply(entries []fileEntry) error {
 	return nil
 }
 
-// remove 与 apply 逆序,先解目录再解文件
+// remove 按 apply 的逆序解锁
 func (c *chattrEngine) remove(entries []fileEntry) error {
 	for _, e := range entries {
 		if !e.isDir || len(e.exts) > 0 {

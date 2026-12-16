@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// Object 是列举结果中的一个对象
+// Object 列举结果中的对象
 type Object struct {
 	Key          string
 	Size         int64
@@ -25,9 +25,7 @@ type listPage struct {
 	nextMarker string
 }
 
-// List 返回一个自动翻页、产出 prefix 下所有对象的迭代器
-// delimiter 非空（通常为 "/"）时按目录层级分组
-// 迭代中若出错，会以 (零值 Object, err) 产出一次随后结束
+// List 返回自动翻页遍历 prefix 下对象的迭代器
 func (c *S3) List(ctx context.Context, prefix, delimiter string) iter.Seq2[Object, error] {
 	return func(yield func(Object, error) bool) {
 		marker := ""
@@ -50,7 +48,7 @@ func (c *S3) List(ctx context.Context, prefix, delimiter string) iter.Seq2[Objec
 	}
 }
 
-// listPage 用 V1 列举：部分兼容实现（如华为云 OBS）不支持 list-type=2
+// listPage 用 V1 列举，部分兼容实现不支持 list-type=2
 func (c *S3) listPage(ctx context.Context, prefix, delimiter, marker string) (listPage, error) {
 	query := url.Values{}
 	if prefix != "" {
@@ -106,7 +104,7 @@ func (c *S3) listPage(ctx context.Context, prefix, delimiter, marker string) (li
 			StorageClass: o.StorageClass,
 		})
 	}
-	// NextMarker 只在带 delimiter 时才保证返回，缺失时取本页字典序最大的键
+	// 缺少 NextMarker 时取本页字典序最大的键
 	if page.truncated && page.nextMarker == "" {
 		if n := len(result.Contents); n > 0 {
 			page.nextMarker = result.Contents[n-1].Key

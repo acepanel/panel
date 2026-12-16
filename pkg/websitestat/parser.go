@@ -8,8 +8,7 @@ import (
 
 var parserPool fastjson.ParserPool
 
-// parseSyslog 从 syslog 消息中提取 tag 和 JSON 体
-// 格式: <PRI>MMM DD HH:MM:SS tag: JSON（nohostname 模式下无主机名）；Caddy 直接发 JSON，没有 tag
+// parseSyslog 解析 <PRI>MMM DD HH:MM:SS tag: JSON 或纯 JSON
 func parseSyslog(msg []byte) (string, []byte) {
 	n := len(msg)
 	if n == 0 {
@@ -20,17 +19,15 @@ func parseSyslog(msg []byte) (string, []byte) {
 	}
 
 	i := 0
-	// 跳过 PRI: <xxx>
 	if msg[0] == '<' {
 		for i < n && msg[i] != '>' {
 			i++
 		}
 		if i < n {
-			i++ // 跳过 '>'
+			i++
 		}
 	}
 
-	// 找到 ": " 分隔符，tag 在其前面的最后一个空格之后
 	colonIdx := -1
 	for j := i; j < n-1; j++ {
 		if msg[j] == ':' && msg[j+1] == ' ' {
@@ -42,7 +39,6 @@ func parseSyslog(msg []byte) (string, []byte) {
 		return "", nil
 	}
 
-	// tag 是 ": " 前面最后一个空格之后的部分
 	tagStart := i
 	for j := colonIdx - 1; j >= i; j-- {
 		if msg[j] == ' ' {
@@ -52,12 +48,12 @@ func parseSyslog(msg []byte) (string, []byte) {
 	}
 
 	tag := string(msg[tagStart:colonIdx])
-	data := msg[colonIdx+2:] // 跳过 ": "
+	data := msg[colonIdx+2:]
 
 	return tag, data
 }
 
-// ParseLogEntry 将 JSON 数据解析为 LogEntry
+// ParseLogEntry 解析一条 JSON 访问日志
 func ParseLogEntry(tag string, data []byte) (*LogEntry, error) {
 	p := parserPool.Get()
 	defer parserPool.Put(p)
@@ -74,7 +70,7 @@ func ParseLogEntry(tag string, data []byte) (*LogEntry, error) {
 		site = tag
 	}
 
-	// Caddy 的访问日志：请求信息在 request 对象里，站点名由 append 编码器追加，没有请求体
+	// Caddy 的请求信息在 request 对象里，没有请求体
 	if req := v.Get("request"); req != nil {
 		return &LogEntry{
 			Site:        site,
@@ -103,7 +99,6 @@ func ParseLogEntry(tag string, data []byte) (*LogEntry, error) {
 		RequestTime: getFloat(v, "rt"),
 	}
 
-	// 仅 4xx/5xx 时才提取 body
 	if status >= 400 && status < 600 {
 		entry.Body = getString(v, "body")
 	}
@@ -111,12 +106,11 @@ func ParseLogEntry(tag string, data []byte) (*LogEntry, error) {
 	return entry, nil
 }
 
-// getString 从 JSON value 中提取字符串字段
 func getString(v *fastjson.Value, key string) string {
 	return string(v.GetStringBytes(key))
 }
 
-// getInt 从 JSON value 中提取数值字段
+// getInt 读取数字或数字字符串字段
 func getInt(v *fastjson.Value, key string) int64 {
 	val := v.Get(key)
 	if val == nil {
@@ -133,7 +127,7 @@ func getInt(v *fastjson.Value, key string) int64 {
 	}
 }
 
-// getUint 从 JSON value 中提取字节数字段
+// getUint 读取非负整数字段，负数视为 0
 func getUint(v *fastjson.Value, key string) uint64 {
 	n := getInt(v, key)
 	if n < 0 {
@@ -142,7 +136,7 @@ func getUint(v *fastjson.Value, key string) uint64 {
 	return uint64(n)
 }
 
-// getFloat 从 JSON value 中提取浮点数字段
+// getFloat 读取数字或数字字符串字段
 func getFloat(v *fastjson.Value, key string) float64 {
 	val := v.Get(key)
 	if val == nil {
@@ -159,7 +153,7 @@ func getFloat(v *fastjson.Value, key string) float64 {
 	}
 }
 
-// firstHeader 取头部数组的首个值，Caddy 把每个头记为字符串数组
+// firstHeader 取 Caddy 头部数组的首个值
 func firstHeader(headers *fastjson.Value, key string) string {
 	if headers == nil {
 		return ""

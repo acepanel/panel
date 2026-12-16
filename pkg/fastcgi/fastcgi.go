@@ -20,7 +20,7 @@ const (
 	roleResponder = 1
 )
 
-// Request 向 FastCGI 服务发起一次 responder 请求，返回剥离 CGI 响应头后的 body
+// Request 发起 FastCGI 请求，返回去掉响应头的 body
 func Request(ctx context.Context, network, address string, params map[string]string) ([]byte, error) {
 	var dialer net.Dialer
 	conn, err := dialer.DialContext(ctx, network, address)
@@ -32,7 +32,7 @@ func Request(ctx context.Context, network, address string, params map[string]str
 		_ = conn.SetDeadline(deadline)
 	}
 
-	// BEGIN_REQUEST：responder 角色，连接不复用
+	// responder 角色，flags 为 0 表示不保持连接
 	if err = writeRecord(conn, typeBeginRequest, []byte{0, roleResponder, 0, 0, 0, 0, 0, 0}); err != nil {
 		return nil, err
 	}
@@ -67,7 +67,6 @@ func Request(ctx context.Context, network, address string, params map[string]str
 		case typeStderr:
 			stderr.Write(content[:contentLength])
 		case typeEndRequest:
-			// 剥离 CGI 响应头
 			body := stdout.Bytes()
 			if _, rest, found := bytes.Cut(body, []byte("\r\n\r\n")); found {
 				body = rest
@@ -83,7 +82,6 @@ func Request(ctx context.Context, network, address string, params map[string]str
 	}
 }
 
-// writeRecord 写入一条 FastCGI 记录
 func writeRecord(w io.Writer, typ byte, content []byte) error {
 	header := [8]byte{1, typ}
 	binary.BigEndian.PutUint16(header[2:4], 1)

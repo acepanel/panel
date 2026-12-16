@@ -18,7 +18,6 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-// 并发写的包可能乱序落盘，跨多个包的内容上传后必须与原文逐字节一致
 func TestSFTPPut(t *testing.T) {
 	dir := t.TempDir()
 	client, err := NewSFTP(SFTPConfig{Host: "127.0.0.1", Port: serveSFTP(t), Username: "user", Password: "pass", BasePath: dir})
@@ -33,7 +32,6 @@ func TestSFTPPut(t *testing.T) {
 	check.True(t, bytes.Equal(got, content))
 }
 
-// 对端接受连接后一直不发 SSH 握手数据，取消必须能把握手踹醒
 func TestSFTPCancelDuringHandshake(t *testing.T) {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	must.NoError(t, err)
@@ -72,7 +70,7 @@ func TestSFTPCancelDuringHandshake(t *testing.T) {
 	}
 }
 
-// serveSFTP 在本机起一个接受任意密码的 SSH 服务，sftp 子系统直接读写本地文件系统，返回端口
+// serveSFTP 启动接受任意密码的本地 SFTP 服务并返回端口
 func serveSFTP(t *testing.T) int {
 	t.Helper()
 	_, key, err := ed25519.GenerateKey(nil)

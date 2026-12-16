@@ -43,7 +43,7 @@ func ReadServerConfig() (ServerConfig, error) {
 	return parseServerConfig(content), nil
 }
 
-// SetServerOption 修改 sshd_config 中的选项，被注释掉的同名行一并替换，没有则追加
+// SetServerOption 修改 sshd_config 选项，含被注释的同名行，没有则追加
 func SetServerOption(key, value string) error {
 	content, err := io.Read(serverConfigPath)
 	if err != nil {
@@ -53,9 +53,9 @@ func SetServerOption(key, value string) error {
 	return io.Write(serverConfigPath, setServerOption(content, key, value), 0600)
 }
 
-// ApplyServerPort 使已写入的 SSH 端口配置生效，保留服务和 socket 的启用状态。
+// ApplyServerPort 应用 SSH 端口配置，保留服务和 socket 的启用状态
 func ApplyServerPort(ctx context.Context, service string, port uint) error {
-	// 配置已经写入，后续应用不能因 HTTP 连接断开而半途停止。
+	// 配置已写入，不随请求取消中断
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Minute)
 	defer cancel()
 	if _, err := shell.Exec(ctx, "sshd -t"); err != nil {
@@ -72,7 +72,7 @@ func ApplyServerPort(ctx context.Context, service string, port uint) error {
 		return err
 	}
 
-	// Ubuntu 的 generator 在 daemon-reload 时将 sshd_config 转成 ListenStream。
+	// Ubuntu 的 generator 在 daemon-reload 时把 sshd_config 转为 ListenStream
 	if _, err = shell.Exec(ctx, "systemctl daemon-reload"); err != nil {
 		return err
 	}
@@ -105,12 +105,12 @@ func ApplyServerPort(ctx context.Context, service string, port uint) error {
 	}
 
 	if state["Accept"] != "yes" {
-		// Accept=no 的 sshd 持有旧监听 FD，先停止两者，避免 socket 在服务仍活跃时拒绝启动。
+		// Accept=no 的 sshd 持有旧监听 FD，需先停止两者
 		if _, err = shell.Execf(ctx, "systemctl stop '%s' '%s'", socket, service); err != nil {
 			return err
 		}
 	}
-	// 由 socket 按需拉起服务；Accept=yes 的常驻服务可能与 socket 互斥。
+	// 只重启 socket，由它按需拉起服务
 	_, err = shell.Execf(ctx, "systemctl restart '%s'", socket)
 	return err
 }
@@ -222,7 +222,7 @@ func updateServerSocketConfigs(paths []string, port uint) error {
 			if section != "[Socket]" || !ok || strings.TrimSpace(key) != "ListenStream" {
 				continue
 			}
-			// 空赋值会清空此前的监听列表，只修改最后一次清空后仍生效的原始配置。
+			// 空赋值会清空此前的监听列表
 			if strings.TrimSpace(value) == "" {
 				listeners = nil
 			} else {
@@ -257,7 +257,7 @@ func updateServerSocketConfigs(paths []string, port uint) error {
 			files[item.file].lines[item.line] = key + "=" + strings.Replace(value, address, updated, 1)
 		}
 	}
-	// generator 的输出会在 daemon-reload 时重建，不能当成原始配置修改。
+	// generator 的输出在 daemon-reload 时重建，不能修改
 	for i, file := range files {
 		if strings.HasPrefix(paths[i], "/run/systemd/generator") && strings.Join(file.lines, "\n") != file.content {
 			return fmt.Errorf("cannot modify generated SSH socket configuration: %s", paths[i])

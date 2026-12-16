@@ -118,7 +118,7 @@ func TestIsLocalAddress(t *testing.T) {
 		{"0.0.0.0", true},
 		{"192.168.1.1", false},
 		{"8.8.8.8", false},
-		{"localhost", false}, // net.ParseIP 返回 nil
+		{"localhost", false},
 		{"not-an-ip", false},
 	}
 	for _, tt := range tests {
@@ -151,7 +151,6 @@ func TestUFWStripProtocolSuffix(t *testing.T) {
 	}
 }
 
-// 入参对应 ufw status numbered 输出的一行四列
 func TestUFWParseRule(t *testing.T) {
 	fw := newUFW()
 	tests := []struct {
@@ -171,7 +170,6 @@ func TestUFWParseRule(t *testing.T) {
 			want: FireInfo{Type: TypeNormal, Family: "ipv4", PortStart: 53, PortEnd: 53, Protocol: ProtocolUDP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
 		{
-			// ufw allow 8888 → "8888" 无协议
 			name: "无协议端口默认 tcp/udp", target: "8888", action: "ALLOW", direction: "IN", source: "Anywhere",
 			want: FireInfo{Type: TypeNormal, Family: "ipv4", PortStart: 8888, PortEnd: 8888, Protocol: ProtocolTCPUDP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
@@ -196,7 +194,6 @@ func TestUFWParseRule(t *testing.T) {
 			want: FireInfo{Type: TypeNormal, Family: "ipv4", PortStart: 443, PortEnd: 443, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionOut},
 		},
 		{
-			// 带地址时协议取具体值而非 tcp/udp，且归为 rich
 			name: "端口带地址", target: "80/tcp", action: "ALLOW", direction: "IN", source: "1.1.1.1",
 			want: FireInfo{Type: TypeRich, Family: "ipv4", Address: "1.1.1.1", PortStart: 80, PortEnd: 80, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
@@ -209,7 +206,6 @@ func TestUFWParseRule(t *testing.T) {
 			want: FireInfo{Type: TypeRich, Family: "ipv4", Address: "2.2.2.2", PortStart: 80, PortEnd: 80, Protocol: ProtocolUDP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
 		{
-			// [ 9] Anywhere ALLOW IN 8.8.8.8/tcp
 			name: "IP 带协议后缀", target: "Anywhere", action: "ALLOW", direction: "IN", source: "8.8.8.8/tcp",
 			want: FireInfo{Type: TypeRich, Family: "ipv4", Address: "8.8.8.8", PortStart: 1, PortEnd: 65535, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
@@ -242,7 +238,6 @@ func TestUFWParseRule(t *testing.T) {
 			want: FireInfo{Type: TypeNormal, Family: "ipv6", PortStart: 80, PortEnd: 443, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
 		{
-			// 列里带具体 IPv6 地址时 ufw 不标 (v6)，需按地址推断
 			name: "ipv6 地址无标记", target: "22/tcp", action: "ALLOW", direction: "IN", source: "2001:db8::1",
 			want: FireInfo{Type: TypeRich, Family: "ipv6", Address: "2001:db8::1", PortStart: 22, PortEnd: 22, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
@@ -251,12 +246,10 @@ func TestUFWParseRule(t *testing.T) {
 			want: FireInfo{Type: TypeRich, Family: "ipv6", Address: "2001:db8::/32", PortStart: 1, PortEnd: 65535, Protocol: ProtocolTCPUDP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
 		{
-			// 出站行的 From 列尾部带 (out)
 			name: "出站端口带 (out) 后缀", target: "53/udp", action: "ALLOW", direction: "OUT", source: "Anywhere                   (out)",
 			want: FireInfo{Type: TypeNormal, Family: "ipv4", PortStart: 53, PortEnd: 53, Protocol: ProtocolUDP, Strategy: StrategyAccept, Direction: DirectionOut},
 		},
 		{
-			// ufw allow out proto tcp to 1.2.3.4 port 443 → 地址与端口都在 To 列
 			name: "出站端口带地址", target: "1.2.3.4 443/tcp", action: "ALLOW", direction: "OUT", source: "Anywhere                   (out)",
 			want: FireInfo{Type: TypeRich, Family: "ipv4", Address: "1.2.3.4", PortStart: 443, PortEnd: 443, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionOut},
 		},
@@ -285,7 +278,6 @@ func TestUFWParseRule(t *testing.T) {
 			want: FireInfo{Type: TypeNormal, Family: "ipv4", PortStart: 84, PortEnd: 84, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
 		{
-			// ufw allow proto tcp from any to any，无地址无端口，由 service 层过滤
 			name: "仅协议", target: "Anywhere/tcp", action: "ALLOW", direction: "IN", source: "Anywhere/tcp",
 			want: FireInfo{Type: TypeRich, Family: "ipv4", PortStart: 1, PortEnd: 65535, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionIn},
 		},
@@ -297,7 +289,6 @@ func TestUFWParseRule(t *testing.T) {
 	}
 }
 
-// 面板模型表示不了的规则应跳过，而不是解析成端口 0 或把整列塞进地址
 func TestUFWParseRuleUnsupported(t *testing.T) {
 	fw := newUFW()
 	tests := []struct {
@@ -448,7 +439,7 @@ func TestUFWNATRegex(t *testing.T) {
 	tests := []struct {
 		name string
 		line string
-		want []string // proto、dport、目标地址、目标端口；nil 表示不应匹配
+		want []string // proto、dport、目标地址、目标端口，nil 表示不匹配
 	}{
 		{"tcp", "-A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.100:80", []string{"tcp", "8080", "192.168.1.100", "80"}},
 		{"面板专用链", "-A acepanel-prerouting -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.100:80", []string{"tcp", "8080", "192.168.1.100", "80"}},
@@ -478,7 +469,6 @@ func TestUFWForwardBlock(t *testing.T) {
 	}
 	rest := "*filter\n:ufw-before-input - [0:0]\nCOMMIT\n"
 
-	// 8080 和 8081 指向同一目标，tcp 的 MASQUERADE 只写一条
 	block := fw.forwardBlock(forwards)
 	check.Equal(t, block, strings.Join([]string{
 		natBegin,
@@ -504,7 +494,6 @@ func TestUFWForwardBlock(t *testing.T) {
 	check.Equal(t, gotRest, rest)
 	check.Empty(t, legacy)
 
-	// 转发删光后段还在，专用链才会被清空
 	got, gotRest, _ = fw.splitForward(fw.forwardBlock(nil) + rest)
 	check.Empty(t, got)
 	check.Equal(t, gotRest, rest)
@@ -597,7 +586,6 @@ func TestUFWParseRuleFullOutput(t *testing.T) {
 		rules = append(rules, *info)
 	}
 
-	// 同端口的 tcp 与 udp 合并为 tcp/udp，其余按首次出现顺序保留
 	check.DeepEqual(t, lockedFirewall{}.mergeRules(rules), []FireInfo{
 		{Type: TypeNormal, Family: "ipv4", PortStart: 22, PortEnd: 22, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionIn},
 		{Type: TypeNormal, Family: "ipv4", PortStart: 80, PortEnd: 80, Protocol: ProtocolTCP, Strategy: StrategyAccept, Direction: DirectionIn},
@@ -614,7 +602,6 @@ func TestUFWParseRuleFullOutput(t *testing.T) {
 	})
 }
 
-// 拒绝类规则插到最前，删除不看位置
 func TestUFWBuildCmd(t *testing.T) {
 	fw := newUFW()
 	ip := FireInfo{Family: "ipv4", Address: "203.0.113.4", Direction: DirectionIn}
@@ -643,7 +630,6 @@ func TestUFWBuildCmd(t *testing.T) {
 	}
 }
 
-// 简单语法不带方向，无地址的出站端口规则不能落到简单语法上变成入站规则
 func TestUFWPortOutboundWithoutAddress(t *testing.T) {
 	rule := FireInfo{PortStart: 25, PortEnd: 25, Protocol: ProtocolTCP, Strategy: StrategyDrop, Direction: DirectionOut}
 	err := newUFW().Port(t.Context(), rule, OperationAdd)

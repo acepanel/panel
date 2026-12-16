@@ -6,10 +6,10 @@ import (
 	ua "github.com/medama-io/go-useragent"
 )
 
-// 字典树常驻约 5 MB，推迟到收到首条访问日志再构建
+// uaParser 延迟构建，字典树常驻约 5 MB
 var uaParser = sync.OnceValue(ua.NewParser)
 
-// classifyUA 单次解析 UA
+// classifyUA 识别蜘蛛、浏览器与操作系统
 func classifyUA(rawUA string) (spider, browser, os string) {
 	if spider = spiderByKeyword(rawUA); spider != "" {
 		return spider, "", ""
@@ -23,7 +23,7 @@ func classifyUA(rawUA string) (spider, browser, os string) {
 	return "", browserOf(agent), osOf(agent)
 }
 
-// browserOf 浏览器名称 + 主版本号
+// browserOf 返回浏览器名称与主版本号
 func browserOf(agent ua.UserAgent) string {
 	name := string(agent.Browser())
 	major := agent.BrowserVersionMajor()

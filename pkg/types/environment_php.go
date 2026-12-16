@@ -21,7 +21,6 @@ type EnvironmentPHPProcess struct {
 	LastRequestMem  int64   `json:"last_request_memory"`
 }
 
-// EnvironmentPHPOpcache OPcache 状态
 type EnvironmentPHPOpcache struct {
 	Enabled       bool    `json:"enabled"`
 	Message       string  `json:"message"` // 未启用时的原因
@@ -41,7 +40,6 @@ type EnvironmentPHPOpcache struct {
 	JitBufferFree string  `json:"jit_buffer_free"`
 }
 
-// EnvironmentPHPComposer Composer 状态
 type EnvironmentPHPComposer struct {
 	Installed bool   `json:"installed"`
 	Version   string `json:"version"`

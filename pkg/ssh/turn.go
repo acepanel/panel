@@ -34,8 +34,8 @@ func NewTurn(ctx context.Context, ws *websocket.Conn, client *ssh.Client) (*Turn
 
 	modes := ssh.TerminalModes{
 		ssh.ECHO:          1,
-		ssh.TTY_OP_ISPEED: 14400, // input speed = 14.4kbaud
-		ssh.TTY_OP_OSPEED: 14400, // output speed = 14.4kbaud
+		ssh.TTY_OP_ISPEED: 14400,
+		ssh.TTY_OP_OSPEED: 14400,
 	}
 	if err = sess.RequestPty("xterm", 150, 80, modes); err != nil {
 		return nil, err
@@ -55,7 +55,7 @@ func (t *Turn) Write(p []byte) (n int, err error) {
 }
 
 func (t *Turn) Close() {
-	// 关闭 stdin 并发 SIGTERM，再关闭 session 触发远程 SIGHUP
+	// 关闭 session 会触发远端 SIGHUP
 	_ = t.stdin.Close()
 	_ = t.session.Signal(ssh.SIGTERM)
 	_ = t.session.Close()

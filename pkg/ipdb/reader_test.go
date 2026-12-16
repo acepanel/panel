@@ -18,7 +18,7 @@ func newReader(t *testing.T) *Reader {
 	return r
 }
 
-// mustFind 查询并校验返回值个数与字段数一致——库内容会变，只有这个数量关系恒定
+// mustFind 查询并校验返回值个数与字段数一致
 func mustFind(t *testing.T, r *Reader, ip string) []string {
 	t.Helper()
 	result, err := r.Find(ip, "CN")
@@ -50,7 +50,7 @@ func TestFind_IPv4(t *testing.T) {
 
 func TestFind_IPv6(t *testing.T) {
 	r := newReader(t)
-	// 库可能不含 IPv6 数据，允许返回错误，但不能 panic
+	// 库可能不含 IPv6 数据，只要求不 panic
 	check.NotPanics(t, func() { _, _ = r.Find("2001:4860:4860::8888", "CN") })
 }
 
@@ -75,7 +75,6 @@ func TestReload_InvalidPath(t *testing.T) {
 	r := newReader(t)
 	check.ErrorIs(t, r.Reload("/nonexistent/path.ipdb"), fs.ErrNotExist)
 
-	// 失败后原数据仍可用
 	check.NotEmpty(t, mustFind(t, r, "114.114.114.114")[0])
 }
 

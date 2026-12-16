@@ -8,7 +8,7 @@ import (
 	"github.com/samber/lo"
 )
 
-// skipIfHourChanged Record 按当前时间分日期和小时桶，测试途中跨过整点时计数会落进两个桶，只能跳过
+// skipIfHourChanged 测试途中跨过整点时跳过
 func skipIfHourChanged(t *testing.T, start time.Time) {
 	t.Helper()
 	if time.Now().Format("2006-01-02 15") != start.Format("2006-01-02 15") {
@@ -16,7 +16,7 @@ func skipIfHourChanged(t *testing.T, start time.Time) {
 	}
 }
 
-// sampleEntries 让站点 s 的每一个计数项都非零且互不相同（字段写串时才查得出），sampleCounters 是它们的计数
+// sampleEntries 各计数项都非零且互不相同的样本
 var (
 	sampleEntries = []*LogEntry{
 		{Site: "s", URI: "/", Status: 200, Bytes: 100, ReqLength: 10, RequestTime: 0.25, IP: "1.1.1.1", UA: "a", ContentType: "text/html; charset=utf-8"},
@@ -43,7 +43,6 @@ func recordAll(a *Aggregator, entries []*LogEntry) {
 	}
 }
 
-// 全天和所在小时各算一份
 func TestAggregatorSnapshotCounters(t *testing.T) {
 	start := time.Now()
 	a := NewAggregator()
@@ -65,13 +64,11 @@ func TestAggregatorSnapshotCounters(t *testing.T) {
 		}
 	}
 
-	// 实时展示读到的是同一份增量，读取不消费
 	must.DeepEqual(t, a.SiteStats()["s"], snap)
 	must.DeepEqual(t, a.SiteStats()["s"], snap)
 	must.Equal(t, a.SiteStats()["other"].Requests, uint64(1))
 }
 
-// 提交只减去快照里的增量：不提交时下次照旧全量带出，快照后新到的留到下一次，已落库的访客不重复计数
 func TestAggregatorSnapshotCommit(t *testing.T) {
 	start := time.Now()
 	today, hour := start.Format(time.DateOnly), start.Hour()
@@ -96,7 +93,6 @@ func TestAggregatorSnapshotCommit(t *testing.T) {
 	must.DeepEqual(t, second, first)
 	recordAll(a, sampleEntries)
 	commit()
-	// 快照的值不随之后的写入变化
 	must.Equal(t, second.Counters, sampleCounters)
 
 	repeated := sampleCounters
@@ -115,7 +111,6 @@ func TestAggregatorSnapshotCommit(t *testing.T) {
 	must.Equal(t, a.SiteStats()["s"].Counters, Counters{})
 }
 
-// 跨整点后全天与各小时分别累计、分别提交，去重也各算各的
 func TestAggregatorSnapshotAcrossHours(t *testing.T) {
 	start := time.Now()
 	today, hour := start.Format(time.DateOnly), start.Hour()
@@ -123,7 +118,7 @@ func TestAggregatorSnapshotAcrossHours(t *testing.T) {
 	a := NewAggregator()
 	recordAll(a, sampleEntries)
 	skipIfHourChanged(t, start)
-	// 把第一批挪到上一个小时，等同于它们是整点前记录的
+	// 模拟第一批记录于上一小时
 	sd := a.days[today]["s"]
 	sd.hours[earlier], sd.hours[hour] = sd.hours[hour], nil
 
@@ -138,7 +133,6 @@ func TestAggregatorSnapshotAcrossHours(t *testing.T) {
 	must.Equal(t, snap.Hours[earlier].Counters, sampleCounters)
 	must.Equal(t, snap.Hours[hour].Counters, Counters{PV: 2, UV: 2, IP: 2, Bandwidth: 3, Requests: 2, Errors: 1, Status2xx: 1, Status5xx: 1})
 
-	// 快照后、提交前到达：两位访客当天都来过，但在这个小时都是新的
 	a.Record(&LogEntry{Site: "s", URI: "/", Status: 200, Bytes: 4, IP: "1.1.1.1", UA: "c"})
 	a.Record(&LogEntry{Site: "s", URI: "/feed", Status: 200, Bytes: 8, IP: "4.4.4.4", UA: "curl/8.0"})
 	commit()
@@ -150,7 +144,6 @@ func TestAggregatorSnapshotAcrossHours(t *testing.T) {
 	must.Equal(t, snap.Hours[hour].Counters, Counters{PV: 2, UV: 2, IP: 1, Bandwidth: 12, Requests: 2, Spiders: 1, Status2xx: 2})
 }
 
-// 去重集合满了之后新访客不再计入，提交前后都一样
 func TestAggregatorDedupMaxKeysAcrossCommit(t *testing.T) {
 	start := time.Now()
 	a := NewAggregator()
@@ -178,7 +171,6 @@ func TestAggregatorDedupMaxKeysAcrossCommit(t *testing.T) {
 	must.Equal(t, snap.Hours[start.Hour()].IP, uint64(0))
 }
 
-// 明细只统计非静态资源；客户端只算非蜘蛛请求；快照与后续写入互不影响，提交只减去快照里的部分
 func TestAggregatorDrainDetailStats(t *testing.T) {
 	start := time.Now()
 	today := start.Format(time.DateOnly)
@@ -239,7 +231,6 @@ func TestAggregatorDrainDetailStats(t *testing.T) {
 	})
 }
 
-// 明细条目数到上限后只累加已有的键
 func TestAggregatorDetailMaxKeys(t *testing.T) {
 	start := time.Now()
 	a := NewAggregator()
@@ -258,7 +249,6 @@ func TestAggregatorDetailMaxKeys(t *testing.T) {
 	})
 }
 
-// 过去日期的桶要等计数和明细都提交完才回收，与提交先后无关
 func TestAggregatorGCPastDay(t *testing.T) {
 	const past = "2000-01-01"
 	for _, detailsFirst := range []bool{true, false} {
@@ -294,7 +284,7 @@ func TestAggregatorDedup(t *testing.T) {
 		{Site: "s", IP: "1.1.1.1", UA: "a"},
 		{Site: "s", IP: "1.1.1.1", UA: "b"},
 		{Site: "s", IP: "2.2.2.2", UA: "a"},
-		// IP 与 UA 的边界参与去重，拼起来相同也算不同访客
+		// 拼接后与上一条相同
 		{Site: "s", IP: "2.2.2.2a", UA: ""},
 	} {
 		a.Record(entry)
@@ -317,7 +307,6 @@ func TestAggregatorDedupMaxKeys(t *testing.T) {
 	must.Equal(t, snap.IP, uint64(1))
 }
 
-// 错误缓冲只收非静态资源的 4xx、5xx
 func TestAggregatorRecordErrors(t *testing.T) {
 	a := NewAggregator()
 	recordAll(a, sampleEntries)
@@ -333,7 +322,6 @@ func TestAggregatorDeleteSite(t *testing.T) {
 	commit()
 	a.Record(&LogEntry{Site: "a", URI: "/y", Status: 404, IP: "1.1.1.1"})
 
-	// 错误日志落库途中删站：提交仍只移除快照里的条目，删站后新到的保留
 	entries, commitErrors := a.DrainErrors()
 	must.Len(t, entries, 3)
 	a.DeleteSite("a")
@@ -347,20 +335,17 @@ func TestAggregatorDeleteSite(t *testing.T) {
 	must.MapNotContainsKey(t, stats, "a")
 	must.Equal(t, stats["b"].Requests, uint64(1))
 
-	// 尚未落库的错误日志随站点一起丢弃
 	a.Record(&LogEntry{Site: "a", URI: "/e", Status: 500, IP: "1.1.1.1"})
 	a.DeleteSite("a")
 	entries, _ = a.DrainErrors()
 	must.Len(t, entries, 1)
 
-	// 同名重建不沿用删站前的 UV、IP 去重集合
 	a.Record(&LogEntry{Site: "a", URI: "/", Status: 200, IP: "1.1.1.1"})
 	snap := a.SiteStats()["a"]
 	must.Equal(t, snap.UV, uint64(1))
 	must.Equal(t, snap.IP, uint64(1))
 }
 
-// 删站后错误缓冲里只剩空位时，没有可落库的条目也要腾出容量，否则之后的错误都记不进来
 func TestAggregatorDeleteSiteFullErrBuf(t *testing.T) {
 	a := NewAggregator()
 	a.ErrBufMaxSize = 2

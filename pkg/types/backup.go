@@ -4,23 +4,23 @@ import "time"
 
 type BackupStorageInfo struct {
 	// S3
-	AccessKey string `json:"access_key"`                                                     // 访问密钥
-	SecretKey string `json:"secret_key"`                                                     // 私钥
-	Style     string `json:"style" validate:"required_if:Type,s3 && in:virtual-hosted,path"` // virtual-hosted, path
-	Region    string `json:"region"`                                                         // 地区
-	Endpoint  string `json:"endpoint" validate:"required_if:Type,s3"`                        // 端点
-	Scheme    string `json:"scheme" validate:"required_if:Type,s3 && in:http,https"`         // http, https
-	Bucket    string `json:"bucket" validate:"required_if:Type,s3"`                          // 存储桶
+	AccessKey string `json:"access_key"`
+	SecretKey string `json:"secret_key"`
+	Style     string `json:"style" validate:"required_if:Type,s3 && in:virtual-hosted,path"`
+	Region    string `json:"region"`
+	Endpoint  string `json:"endpoint" validate:"required_if:Type,s3"`
+	Scheme    string `json:"scheme" validate:"required_if:Type,s3 && in:http,https"`
+	Bucket    string `json:"bucket" validate:"required_if:Type,s3"`
 
 	// SFTP / WebDAV
-	URL        string `json:"url"`                                // 网址
-	Host       string `json:"host"`                               // 主机
-	Port       int    `json:"port" validate:"min:1 && max:65535"` // 端口
-	Username   string `json:"username"`                           // 用户名
-	Password   string `json:"password"`                           // 密码
-	PrivateKey string `json:"private_key"`                        // 私钥
+	URL        string `json:"url"`
+	Host       string `json:"host"`
+	Port       int    `json:"port" validate:"min:1 && max:65535"`
+	Username   string `json:"username"`
+	Password   string `json:"password"`
+	PrivateKey string `json:"private_key"`
 
-	Path string `json:"path"` // 路径
+	Path string `json:"path"`
 }
 
 type BackupFile struct {

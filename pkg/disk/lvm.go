@@ -8,7 +8,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/shell"
 )
 
-// LVMInfo 物理卷、卷组与逻辑卷，每行的列按查询顺序命名为 field_0、field_1...
+// LVMInfo 物理卷、卷组与逻辑卷，列名为 field_N
 type LVMInfo struct {
 	PVs []map[string]string `json:"pvs"`
 	VGs []map[string]string `json:"vgs"`

@@ -18,7 +18,7 @@ func Get(r *http.Request, name string) string {
 
 // Set 写入脚本不可读、不随跨站请求发送的 Cookie
 func Set(w http.ResponseWriter, r *http.Request, name, value string, ttl time.Duration) {
-	// 面板可以运行在明文 HTTP 上，Secure 只能跟随当前连接
+	// 面板可能运行在明文 HTTP 上，Secure 跟随当前连接
 	//nolint:gosec
 	http.SetCookie(w, &http.Cookie{
 		Name:     name,

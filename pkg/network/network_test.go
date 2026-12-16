@@ -93,7 +93,6 @@ iface eth0 inet6 static
 }
 
 func TestNetworkManagerParse(t *testing.T) {
-	// 输出取自 NetworkManager 1.42（Debian 12）与 1.54（AlmaLinux 9），两个版本逐字节一致
 	tests := []struct {
 		name   string
 		output string

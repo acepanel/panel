@@ -12,8 +12,6 @@ import (
 	"testing"
 )
 
-// TestPut 用 mock S3 服务端验证 Put 的两条路径：
-// 小文件走单次 PUT，大文件走流式分片并能正确重组
 func TestPut(t *testing.T) {
 	var mu sync.Mutex
 	parts := map[int][]byte{}
@@ -72,7 +70,6 @@ func TestPut(t *testing.T) {
 		completeCount = 0
 		mu.Unlock()
 
-		// 12MB → 5MB + 5MB + 2MB = 3 片
 		data := make([]byte, 12*1024*1024)
 		for i := range data {
 			data[i] = byte(i)
@@ -86,7 +83,6 @@ func TestPut(t *testing.T) {
 		if completeCount != 3 {
 			t.Errorf("complete 收到 %d 片, 期望 3", completeCount)
 		}
-		// 按片号重组，校验内容完整无错位
 		var got []byte
 		for i := 1; i <= 3; i++ {
 			got = append(got, parts[i]...)
@@ -173,7 +169,6 @@ type sizedInfo struct {
 
 func (i sizedInfo) Size() int64 { return i.size }
 
-// TestPlanParts 已知大小的大文件要放大分片以装进 maxParts 片，并压低并发控制内存
 func TestPlanParts(t *testing.T) {
 	c := New(Config{Region: "us-east-1", Bucket: "b", Concurrency: 5})
 	const gb = int64(1) << 30

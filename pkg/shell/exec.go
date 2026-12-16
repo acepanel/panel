@@ -14,8 +14,7 @@ import (
 	"time"
 )
 
-// waitDelay 组 kill 之后等待 stdout 管道关闭的宽限期
-// 用 setsid 逃出进程组的孙子进程杀不掉，它占着管道写端会让 Wait 永不返回，超过宽限期就截断输出并报错
+// waitDelay 组 kill 后等待输出管道关闭的宽限期
 const waitDelay = 3 * time.Second
 
 func Command(ctx context.Context, name string, args ...string) *exec.Cmd {
@@ -38,9 +37,9 @@ func Execf(ctx context.Context, format string, args ...any) (string, error) {
 	return Exec(ctx, buildShell(format, args...))
 }
 
-// RemoteScript 拼出下载远程脚本并交给 bash 执行的命令，args 依次作为脚本的位置参数
+// RemoteScript 生成下载并执行远程脚本的命令，args 为位置参数
 func RemoteScript(url string, args ...string) string {
-	// 不用 curl | bash：管道取 bash 的退出码，下载失败时 bash 读到空脚本照样成功
+	// 不用 curl | bash，管道会掩盖下载失败
 	var cmd strings.Builder
 	cmd.WriteString("script=$(curl -sSLm 10 --fail --retry 3 " + Quote(url) + ") && bash -s --")
 	for _, arg := range args {
@@ -73,7 +72,7 @@ func ExecfWithTimeout(ctx context.Context, timeout time.Duration, format string,
 	defer cancel()
 
 	out, err := runBuffered(newCmd(timeoutCtx, shell), shell)
-	// 只有本函数的 timeout 到期才算超时，父 ctx 自带的 deadline 要如实上报
+	// 仅本函数的 timeout 到期才报超时
 	if err != nil && ctx.Err() == nil && errors.Is(timeoutCtx.Err(), context.DeadlineExceeded) {
 		return out, fmt.Errorf("run %s failed, err: timeout", shell)
 	}

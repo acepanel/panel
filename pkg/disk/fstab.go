@@ -6,14 +6,13 @@ import (
 	"strings"
 )
 
-// FstabEntry fstab 条目
 type FstabEntry struct {
-	Device     string `json:"device"`      // 设备（UUID=xxx 或 /dev/xxx）
-	MountPoint string `json:"mount_point"` // 挂载点
-	FsType     string `json:"fs_type"`     // 文件系统类型
-	Options    string `json:"options"`     // 挂载选项
-	Dump       string `json:"dump"`        // 备份标志
-	Pass       string `json:"pass"`        // 检查顺序
+	Device     string `json:"device"` // UUID=xxx 或 /dev/xxx
+	MountPoint string `json:"mount_point"`
+	FsType     string `json:"fs_type"`
+	Options    string `json:"options"`
+	Dump       string `json:"dump"`
+	Pass       string `json:"pass"` // fsck 检查顺序
 }
 
 // Fstab 读取 fstab 中的有效条目

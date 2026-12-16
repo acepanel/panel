@@ -12,7 +12,7 @@ import (
 
 const configPath = "/opt/ace/panel/storage/config.yml"
 
-// Config 面板配置结构体
+// Config 面板配置
 type Config struct {
 	App      AppConfig      `yaml:"app"`
 	HTTP     HTTPConfig     `yaml:"http"`
@@ -34,7 +34,7 @@ type HTTPConfig struct {
 	Port           uint     `yaml:"port"`
 	Entrance       string   `yaml:"entrance"`
 	EntranceError  string   `yaml:"entrance_error"`
-	TLS            string   `yaml:"tls"` // off, acme, self-signed, custom
+	TLS            string   `yaml:"tls"` // off、acme、self-signed、custom
 	LoginCaptcha   bool     `yaml:"login_captcha"`
 	IPHeader       string   `yaml:"ip_header"`
 	TrustedProxies []string `yaml:"trusted_proxies"` // 可以设置 IPHeader 的代理，回环与内网地址始终受信
@@ -43,9 +43,8 @@ type HTTPConfig struct {
 	BindUA         []string `yaml:"bind_ua"`
 }
 
-// IsHTTPS 判断是否启用 HTTPS
 func (c *HTTPConfig) IsHTTPS() bool {
-	// TODO remove false in v4
+	// TODO v4 移除 false
 	return c.TLS != "off" && c.TLS != "false" && c.TLS != ""
 }
 
@@ -65,7 +64,7 @@ func (c *SessionConfig) TTL() time.Duration {
 func Load() (*Config, error) {
 	path := configPath
 	if !io.Exists(path) {
-		path = "config.yml" // For testing purpose
+		path = "config.yml" // 测试用
 	}
 
 	file, err := os.Open(path)

@@ -29,7 +29,6 @@ func TestSyncCerts(t *testing.T) {
 		apps.Delete("plain")
 	})
 
-	// 没有网页入口证书的应用直接跳过
 	SyncCerts(t.Context())
 	check.Equal(t, withCert.synced, 1)
 }

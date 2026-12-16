@@ -28,15 +28,14 @@ type CurrentInfo struct {
 	TopProcesses TopProcesses           `json:"top_processes"`
 }
 
-// ProcessStat 进程统计快照
 type ProcessStat struct {
 	PID      int32   `json:"pid"`
 	Name     string  `json:"name"`
 	Username string  `json:"username"`
 	Command  string  `json:"command"`
-	Value    float64 `json:"value"`           // 主指标值：CPU%、内存字节、IO字节
-	Read     float64 `json:"read,omitempty"`  // 仅磁盘IO：读取字节
-	Write    float64 `json:"write,omitempty"` // 仅磁盘IO：写入字节
+	Value    float64 `json:"value"`           // CPU%、内存字节数或 IO 字节数
+	Read     float64 `json:"read,omitempty"`  // 字节，仅磁盘 IO 指标
+	Write    float64 `json:"write,omitempty"` // 字节，仅磁盘 IO 指标
 }
 
 // TopProcesses 各指标 Top 5 进程

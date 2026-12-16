@@ -28,7 +28,7 @@ type Reloader struct {
 	done    chan struct{}
 }
 
-// NewReloader onReload 在证书文件变化并重新加载成功后调用，供跟随这张证书的一方同步
+// NewReloader 创建证书热重载器，onReload 在重载成功后调用
 func NewReloader(certFile, keyFile string, onReload func()) (*Reloader, error) {
 	r := &Reloader{
 		certFile: certFile,
@@ -68,7 +68,7 @@ func (r *Reloader) Close() error {
 	return r.watcher.Close()
 }
 
-// watch 监听文件系统事件，检测到证书文件变更时自动重载
+// watch 在证书文件变更时自动重载
 func (r *Reloader) watch() {
 	certBase := filepath.Base(r.certFile)
 	keyBase := filepath.Base(r.keyFile)
@@ -78,7 +78,6 @@ func (r *Reloader) watch() {
 			if !ok {
 				return
 			}
-			// 仅关注证书文件的写入或创建事件
 			name := filepath.Base(event.Name)
 			if name != certBase && name != keyBase {
 				continue
@@ -88,7 +87,7 @@ func (r *Reloader) watch() {
 			}
 			if err := r.loadCert(); err == nil {
 				fmt.Println("[TLS] certificate reloaded successfully")
-				// 同步可能要重载 Web 服务器，不能占着监听循环
+				// onReload 可能耗时，不能阻塞监听循环
 				go r.onReload()
 			}
 		case err, ok := <-r.watcher.Errors:
@@ -113,7 +112,7 @@ func (r *Reloader) loadCert() error {
 		return err
 	}
 
-	// 私钥先归一成纯种子的 PKCS#8，OpenSSL 默认导出的 ML-DSA 私钥标准库读不了
+	// 转为 PKCS#8，标准库读不了 OpenSSL 导出的 ML-DSA 私钥
 	key, err := pkgcert.ParseKey(keyPEM)
 	if err != nil {
 		return err

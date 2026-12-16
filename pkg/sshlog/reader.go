@@ -17,7 +17,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// 日志文件反向分块读取参数：首块 512 KB 起，每次翻倍，单块上限 64 MB
+// 反向分块读取日志文件的首块大小与单块上限
 const (
 	chunkInitial int64 = 512 * 1024
 	chunkMax     int64 = 64 * 1024 * 1024
@@ -26,7 +26,7 @@ const (
 // ErrNotFound journal 里没有登录记录，也找不到日志文件
 var ErrNotFound = errors.New("SSH log file not found")
 
-// Read 读取最近 limit 条登录记录，按时间正序返回，journal 取不到时回落到日志文件
+// Read 按时间正序返回最近 limit 条登录记录
 func Read(ctx context.Context, limit int) ([]types.SSHLoginLog, error) {
 	logs, err := readJournal(ctx, limit)
 	if err != nil {
@@ -36,14 +36,12 @@ func Read(ctx context.Context, limit int) ([]types.SSHLoginLog, error) {
 	return logs, err
 }
 
-// readJournal 通过 journalctl 获取 SSH 日志
-// 登录记录在 journal 里很稀疏，连接关闭、PAM 之类的噪音是它的几十倍，让 journalctl 自己按正则过滤后倒序取 limit 条，
-// 面板只收到命中的行，也不用再反序列化整条 journal 记录。
-// 按 syslog 标识而不是单元过滤：登录后的会话进程会被 pam_systemd 挪进 session-N.scope，不在 sshd 单元下
+// readJournal 由 journalctl 按正则倒序取登录记录
 func readJournal(ctx context.Context, limit int) ([]types.SSHLoginLog, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
+	// 按 syslog 标识过滤，会话进程不在 sshd 单元下
 	pipe, err := shell.ExecWithPipe(ctx, fmt.Sprintf("journalctl -t sshd -t sshd-session --no-pager -q -o json --output-fields=MESSAGE,__REALTIME_TIMESTAMP -g %s -n %d -r 2>/dev/null", shell.Quote(journalPattern), limit))
 	if err != nil {
 		return nil, err
@@ -67,7 +65,7 @@ func readJournal(ctx context.Context, limit int) ([]types.SSHLoginLog, error) {
 			continue
 		}
 
-		// 解析 journalctl 微秒时间戳
+		// __REALTIME_TIMESTAMP 单位为微秒
 		if us, err := strconv.ParseInt(entry.RealtimeTimestamp, 10, 64); err == nil {
 			record.Time = time.Unix(0, us*int64(time.Microsecond)).Format("2006-01-02 15:04:05")
 		}
@@ -79,7 +77,6 @@ func readJournal(ctx context.Context, limit int) ([]types.SSHLoginLog, error) {
 		return nil, errors.New("no SSH log entries found")
 	}
 
-	// 倒序读的，翻回时间正序与文件解析保持一致
 	slices.Reverse(logs)
 
 	return logs, nil
@@ -111,7 +108,7 @@ func readFile(limit int) ([]types.SSHLoginLog, error) {
 // readTail 从末尾反向分块读取，直到收集满 limit 条或读到文件头
 func readTail(file io.ReaderAt, size int64, limit int) ([]types.SSHLoginLog, error) {
 	var logs []types.SSHLoginLog
-	// 块几乎总是从行中间开始，开头这一行留给更早的一块接到末尾，拼回完整的一行
+	// carry 为块首的残行，拼到更早一块的末尾
 	var carry []byte
 	offset := size
 	window := chunkInitial
@@ -131,7 +128,7 @@ func readTail(file io.ReaderAt, size int64, limit int) ([]types.SSHLoginLog, err
 			carry, buf, _ = bytes.Cut(buf, []byte{'\n'})
 		}
 
-		// 新读的块时间上更早，前置到已收集 logs 之前
+		// 新读的块时间更早，前置到 logs 之前
 		logs = append(parseChunk(buf), logs...)
 		window *= 2
 	}

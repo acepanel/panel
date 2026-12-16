@@ -12,10 +12,10 @@ import (
 	"github.com/mholt/acmez/v3/acme"
 )
 
-// 靠 -race 发现问题：内置服务器的请求协程与后续 Present 并发访问 tokens
+// 依赖 -race 检测 tokens 的并发访问
 func TestPanelSolverConcurrentTokens(t *testing.T) {
 	const prefix = "/.well-known/acme-challenge/"
-	// 置为内置服务器已启动的状态，Present 只追加 token，不抢全局锁也不监听 80 端口
+	// 模拟内置服务器已启动，Present 不再加锁和监听端口
 	s := &panelSolver{tokens: make(map[string]string), server: new(http.Server), presentCount: 1}
 
 	var wg sync.WaitGroup

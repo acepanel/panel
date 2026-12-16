@@ -16,7 +16,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 )
 
-// outPolicy 出站规则所在的策略：区域只过滤入站，本机出站要靠 HOST 到 ANY 的策略
+// outPolicy 存放出站规则的策略，区域只过滤入站
 const outPolicy = "acepanel-out"
 
 type firewalld struct {
@@ -93,7 +93,7 @@ func (r *firewalld) ListRule(ctx context.Context) ([]FireInfo, error) {
 	}()
 	go func() {
 		defer wg.Done()
-		// 没加过出站规则时策略还不存在，命令报错即没有规则
+		// 策略不存在时命令报错，视为没有规则
 		outRules, _ = r.listRichRule(ctx, DirectionOut)
 	}()
 
@@ -109,17 +109,16 @@ func (r *firewalld) Port(ctx context.Context, rule FireInfo, operation Operation
 	if rule.PortStart > rule.PortEnd {
 		return fmt.Errorf("invalid port range: %d-%d", rule.PortStart, rule.PortEnd)
 	}
-	// 不支持的切换使用rich rules
+	// 端口规则表达不了的改用富规则
 	if (rule.Family != "" && rule.Family != "ipv4") || rule.Direction != "in" || rule.Address != "" || rule.Strategy != "accept" || rule.Type == TypeRich {
 		return r.RichRules(ctx, rule, operation)
 	}
 
-	// 未设置协议默认为tcp/udp
 	if rule.Protocol == "" {
 		rule.Protocol = ProtocolTCPUDP
 	}
 
-	// 删除时忽略错误（规则可能已不存在）
+	// 删除时规则可能已不存在，忽略错误
 	for _, protocol := range buildProtocols(rule.Protocol) {
 		_, err := shell.Execf(ctx, "firewall-cmd --zone=public --%s-port=%d-%d/%s --permanent", operation, rule.PortStart, rule.PortEnd, protocol)
 		if err != nil && operation != OperationRemove {
@@ -132,7 +131,6 @@ func (r *firewalld) Port(ctx context.Context, rule FireInfo, operation Operation
 }
 
 func (r *firewalld) RichRules(ctx context.Context, rule FireInfo, operation Operation) error {
-	// 出站规则下，必须指定具体的地址
 	if rule.Direction == DirectionOut && rule.Address == "" {
 		return errors.New("outbound rules must specify an address")
 	}
@@ -143,7 +141,7 @@ func (r *firewalld) RichRules(ctx context.Context, rule FireInfo, operation Oper
 		}
 	}
 
-	// 删除时忽略错误（规则可能已不存在）
+	// 删除时规则可能已不存在，忽略错误
 	for _, protocol := range buildProtocols(rule.Protocol) {
 		_, err := shell.Execf(ctx, "firewall-cmd %s --permanent --%s-rich-rule '%s'", r.scope(rule.Direction), operation, r.buildRichRuleStr(rule, protocol))
 		if err != nil && operation != OperationRemove {
@@ -209,7 +207,7 @@ func (r *firewalld) Forward(ctx context.Context, rule Forward, operation Operati
 }
 
 func (r *firewalld) PingStatus(ctx context.Context) (bool, error) {
-	// 未运行时 firewall-cmd 要重试约 10 秒才失败，此时也没有规则拦截 Ping
+	// 未运行时 firewall-cmd 会阻塞，且 Ping 不受拦截
 	if running, err := r.Status(ctx); err != nil || !running {
 		return true, err
 	}
@@ -241,7 +239,7 @@ func (r *firewalld) UpdatePingStatus(ctx context.Context, status bool) error {
 	return err
 }
 
-// scope 返回该方向的规则所在的 firewall-cmd 作用域
+// scope 返回该方向规则的 firewall-cmd 作用域
 func (r *firewalld) scope(direction Direction) string {
 	if direction == DirectionOut {
 		return "--policy=" + outPolicy
@@ -249,14 +247,13 @@ func (r *firewalld) scope(direction Direction) string {
 	return "--zone=public"
 }
 
-// ensureOutPolicy 确保出站策略存在
-// 出口区域最后才设，查到它就说明策略已建完整
+// ensureOutPolicy 确保出站策略存在，以出口区域判断是否建完
 func (r *firewalld) ensureOutPolicy(ctx context.Context) error {
 	if _, err := shell.Execf(ctx, "firewall-cmd --permanent --policy=%s --query-egress-zone=ANY", outPolicy); err == nil {
 		return nil
 	}
 
-	// 上次建到一半时策略已在，新建会报重名
+	// 策略可能已存在，忽略重名错误
 	_, _ = shell.Execf(ctx, "firewall-cmd --permanent --new-policy=%s", outPolicy)
 	// firewall-cmd 不允许一条命令同时设入口和出口区域
 	for _, zone := range []string{"--add-ingress-zone=HOST", "--add-egress-zone=ANY"} {
@@ -288,8 +285,7 @@ func (r *firewalld) listRichRule(ctx context.Context, direction Direction) ([]Fi
 	return data, nil
 }
 
-// parseRichRule 解析 direction 方向作用域里的一条富规则
-// 面板模型里入站的地址是来源、出站的地址是目标，反过来的规则无法表示
+// parseRichRule 解析富规则，地址方向与 direction 不符时报错
 func (r *firewalld) parseRichRule(line string, direction Direction) (FireInfo, error) {
 	if !r.richRuleRegex.MatchString(line) {
 		return FireInfo{}, errors.New("invalid rich rule format")
@@ -319,14 +315,14 @@ func (r *firewalld) parseRichRule(line string, direction Direction) (FireInfo, e
 
 	ports := strings.Split(match[4], "-")
 	switch {
-	case len(ports) == 2: // 添加端口范围
+	case len(ports) == 2:
 		fireInfo.PortStart = cast.ToUint(ports[0])
 		fireInfo.PortEnd = cast.ToUint(ports[1])
-	case len(ports) == 1 && ports[0] != "": // 添加单个端口
+	case len(ports) == 1 && ports[0] != "":
 		port := cast.ToUint(ports[0])
 		fireInfo.PortStart = port
 		fireInfo.PortEnd = port
-	case len(ports) == 1 && ports[0] == "": // 未添加端口规则，表示所有端口
+	case len(ports) == 1 && ports[0] == "":
 		fireInfo.PortStart = 1
 		fireInfo.PortEnd = 65535
 	}
@@ -334,7 +330,6 @@ func (r *firewalld) parseRichRule(line string, direction Direction) (FireInfo, e
 	return fireInfo, nil
 }
 
-// buildRichRuleStr 构建 firewalld 富规则字符串
 func (r *firewalld) buildRichRuleStr(rule FireInfo, protocol string) string {
 	var sb strings.Builder
 	_, _ = fmt.Fprintf(&sb, `rule family="%s" `, rule.Family)
@@ -352,7 +347,7 @@ func (r *firewalld) buildRichRuleStr(rule FireInfo, protocol string) string {
 	}
 	if protocol != "" {
 		sb.WriteString(`protocol`)
-		if rule.PortStart == 0 && rule.PortEnd == 0 { // IP 规则下，必须添加 value
+		if rule.PortStart == 0 && rule.PortEnd == 0 { // IP 规则须写成 protocol value
 			sb.WriteString(` value`)
 		}
 		_, _ = fmt.Fprintf(&sb, `="%s" `, protocol)
@@ -379,7 +374,7 @@ func (r *firewalld) enableForward(ctx context.Context) error {
 	return nil
 }
 
-// isLocalAddress 判断是否为本地地址
+// isLocalAddress 判断是否为回环或未指定地址
 func (r *firewalld) isLocalAddress(ip string) bool {
 	parsed := net.ParseIP(ip)
 	if parsed == nil {

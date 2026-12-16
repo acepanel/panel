@@ -23,7 +23,7 @@ func SMARTInstalled() bool {
 	return err == nil
 }
 
-// SMARTDisks 列出 smartctl 扫描到的磁盘，扫描失败按没有磁盘处理
+// SMARTDisks 列出 smartctl 扫描到的磁盘
 func SMARTDisks(ctx context.Context) ([]SMARTDisk, error) {
 	scan, err := shell.ExecfWithTimeout(ctx, 10*time.Second, "smartctl --scan -j")
 	if err != nil {
@@ -34,9 +34,9 @@ func SMARTDisks(ctx context.Context) ([]SMARTDisk, error) {
 	return parseSMARTScan(scan, models)
 }
 
-// SMARTInfo 返回 smartctl -j -a 输出的磁盘 SMART 详情
+// SMARTInfo 返回磁盘的 SMART 详情
 func SMARTInfo(ctx context.Context, device string) (any, error) {
-	// smartctl 在磁盘有预警时返回非零退出码，但仍有有效 JSON 输出
+	// smartctl 有预警时退出码非零，输出仍有效
 	output, _ := shell.ExecfWithTimeout(ctx, 30*time.Second, "smartctl -j -a '/dev/%s'", device)
 
 	var info any
@@ -47,7 +47,7 @@ func SMARTInfo(ctx context.Context, device string) (any, error) {
 	return info, nil
 }
 
-// parseSMARTScan 解析 smartctl --scan -j 的输出，型号取自 lsblk -J -d -o NAME,MODEL
+// parseSMARTScan 解析扫描结果并匹配型号
 func parseSMARTScan(scan, models string) ([]SMARTDisk, error) {
 	var scanData struct {
 		Devices []struct {

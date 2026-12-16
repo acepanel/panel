@@ -287,7 +287,6 @@ Smart Array P410 in Slot 1
 		{Model: "Smart Array P410 in Slot 1", Serial: "PACCRID10331H80", Firmware: "6.64"},
 	})
 
-	// 阵列的容量和状态来自逻辑盘，不能被物理盘覆盖；Mirror Group 摘要和未分配的盘都不是阵列成员
 	check.DeepEqual(t, arrays, []RAIDArray{
 		{
 			Name: "Array: A", RaidLevel: "1", Size: "279.37 GB", State: "OK", StripSize: "256 KB",
@@ -352,7 +351,6 @@ Physical Device information
 `)
 	check.DeepEqual(t, controllers, []RAIDController{{Model: "Adaptec ASR8405", Serial: "7A4113B5D51"}})
 
-	// 物理盘段的 Size 不能覆盖逻辑盘容量，段落标题不是一块盘，槽位字段名自带冒号
 	check.DeepEqual(t, arrays, []RAIDArray{{
 		Name: "Logical Device number 0", RaidLevel: "1", Size: "285686 MB", State: "Optimal", StripSize: "256 KB",
 		Devices: []RAIDDevice{

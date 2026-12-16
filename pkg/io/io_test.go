@@ -26,7 +26,7 @@ var archiveTools = map[string][]string{
 	".gz": {"gzip"}, ".bz2": {"bzip2"}, ".xz": {"xz"}, ".zst": {"zstd"},
 }
 
-// requireArchiveTools 开发机未必装齐归档工具，缺了就跳过对应格式
+// requireArchiveTools 缺少归档工具时跳过测试
 func requireArchiveTools(t *testing.T, ext string) {
 	t.Helper()
 	for _, tool := range archiveTools[ext] {
@@ -36,7 +36,7 @@ func requireArchiveTools(t *testing.T, ext string) {
 	}
 }
 
-// requireGNU 被测函数用了 GNU coreutils 才有的选项
+// requireGNU 命令不是 GNU 版本时跳过测试
 func requireGNU(t *testing.T, name string) {
 	t.Helper()
 	if err := exec.CommandContext(t.Context(), name, "--version").Run(); err != nil {
@@ -109,7 +109,6 @@ func TestCompress(t *testing.T) {
 		t.Run(ext, func(t *testing.T) {
 			requireArchiveTools(t, ext)
 			check.NoError(t, Compress(t.Context(), abs, src[:1], filepath.Join(abs, "compress_single"+ext)))
-			// 单文件格式装不下多个文件
 			check.Error(t, Compress(t.Context(), abs, src, filepath.Join(abs, "compress_multi"+ext)))
 		})
 	}
@@ -136,7 +135,6 @@ func TestUnCompress(t *testing.T) {
 			check.Equal(t, data, "File 2")
 		})
 	}
-	// 单文件压缩格式解压后去掉压缩后缀恢复原文件名
 	for _, ext := range singleExts {
 		t.Run(ext, func(t *testing.T) {
 			requireArchiveTools(t, ext)
@@ -269,7 +267,7 @@ func TestChownChangesOwner(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "chown_test.txt")
 	must.NoError(t, Write(path, "test", 0644))
 
-	// 改成当前用户自己不需要特权，名称和数字 id 两条解析路径都能走到
+	// 改为当前用户无需特权
 	u, err := user.Current()
 	must.NoError(t, err)
 	g, err := user.LookupGroupId(u.Gid)

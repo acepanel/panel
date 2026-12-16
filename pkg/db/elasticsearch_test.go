@@ -13,7 +13,7 @@ import (
 	"github.com/libtnb/assert/must"
 )
 
-// fakeElasticsearch 记下收到的请求，对任何请求都回一个总数为 12345 的空搜索结果
+// fakeElasticsearch 记录请求并返回总数为 12345 的空结果
 type fakeElasticsearch struct {
 	mu       sync.Mutex
 	requests []string
@@ -40,7 +40,6 @@ func (f *fakeElasticsearch) last() (string, string) {
 	return f.requests[len(f.requests)-1], f.bodies[len(f.bodies)-1]
 }
 
-// 索引名和文档 ID 逐段转义，带斜杠、问号、空格的 ID 不会请求到别的路径
 func TestElasticsearchEscapesPath(t *testing.T) {
 	fake := new(fakeElasticsearch)
 	server := httptest.NewServer(fake)
@@ -80,7 +79,6 @@ func TestElasticsearchEscapesPath(t *testing.T) {
 	check.Equal(t, req, "DELETE /logs")
 }
 
-// 搜索要求返回真实总数，超过一万条时不停在 10000
 func TestElasticsearchSearchTracksTotalHits(t *testing.T) {
 	fake := new(fakeElasticsearch)
 	server := httptest.NewServer(fake)

@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// ExecWithStdinProgress 以外部命令消费 stdin，同时按周期通过 progress 回调输出进度
+// ExecWithStdinProgress 执行命令并定期回调 stdin 的读取进度
 func ExecWithStdinProgress(
 	ctx context.Context,
 	name string, args, env []string,

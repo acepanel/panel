@@ -18,21 +18,18 @@ type File struct {
 }
 
 type Storage interface {
-	// Delete deletes the given file(s).
 	Delete(ctx context.Context, file ...string) error
-	// List lists all files (not directories) in the given path.
+	// List 列出目录下的文件，不含子目录
 	List(ctx context.Context, path string) ([]File, error)
-	// Put writes the contents of a file.
 	Put(ctx context.Context, file string, content io.Reader) error
 }
 
-// Renamer 由支持服务端改名的存储器实现，用于「先传临时名、成功后改名」避免中断留下能以假乱真的半截文件
-// S3 不实现：分片上传在取消时会 abort 清理，对象在 complete 之前根本不存在
+// Renamer 支持服务端改名的存储器，上传先写临时名再改名
 type Renamer interface {
 	Rename(ctx context.Context, src, dst string) error
 }
 
-// ctxReader 让本地和 sftp 的上传循环响应取消：两者的写入都没有接收 context 的 API
+// ctxReader 让不支持 context 的写入响应取消
 type ctxReader struct {
 	ctx context.Context
 	r   io.Reader
@@ -45,7 +42,7 @@ func (c *ctxReader) Read(p []byte) (int, error) {
 	return c.r.Read(p)
 }
 
-// 传入的都是存储器内的路径，base 为空时前导斜杠不能让它变成绝对路径
+// joinPath 拼接存储器内路径，base 为空时不产生绝对路径
 func joinPath(base, path string) string {
 	return filepath.Join(base, strings.TrimPrefix(path, "/"))
 }

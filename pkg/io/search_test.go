@@ -36,7 +36,6 @@ func TestSearch(t *testing.T) {
 	t.Run("仅当前目录", func(t *testing.T) {
 		entries, err := Search(t.Context(), testDir, "test", false)
 		must.NoError(t, err)
-		// 子目录里的 nested_test.txt 与不匹配的 unrelated.dat 都不该出现
 		check.DeepEqual(t, names(entries), []string{"another_test.txt", "test_file1.txt", "test_file2.log"})
 	})
 

@@ -41,7 +41,6 @@ func TestIsEOL(t *testing.T) {
 	check.False(t, isEOL(rockyRelease, time.Date(2032, 5, 1, 0, 0, 0, 0, time.UTC)))
 	check.True(t, isEOL(rockyRelease, time.Date(2032, 7, 1, 0, 0, 0, 0, time.UTC)))
 
-	// 衍生版的 VERSION_ID 不含点，不能按下标取前两段
 	mint := map[string]string{"ID": "linuxmint", "ID_LIKE": "ubuntu debian", "VERSION_ID": "22"}
 	check.False(t, isEOL(mint, time.Date(2040, 1, 1, 0, 0, 0, 0, time.UTC)))
 	check.False(t, isEOL(nil, time.Date(2040, 1, 1, 0, 0, 0, 0, time.UTC)))

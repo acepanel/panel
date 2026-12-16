@@ -11,7 +11,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/chattr"
 )
 
-// setImmutable 设置 immutable，需 root 且文件系统支持，失败返回 false 用于跳过用例
+// setImmutable 设置 immutable 属性，不支持时返回 false
 func setImmutable(path string) bool {
 	file, err := os.OpenFile(path, os.O_RDONLY, 0)
 	if err != nil {
@@ -79,7 +79,7 @@ func TestChmodFollowsRootSymlink(t *testing.T) {
 	must.NoError(t, err)
 	check.Equal(t, info.Mode().Perm(), os.FileMode(0700))
 
-	// 目录要留着执行位，否则非 root 进不去子项
+	// 目录需保留执行位
 	check.NoError(t, ChmodR(t.Context(), link, 0750))
 	info, err = os.Stat(filepath.Join(target, "f.txt"))
 	must.NoError(t, err)

@@ -9,7 +9,15 @@ type mmapFile struct {
 	data []byte
 }
 
-// mmapOpen 通过 mmap 映射文件到内存
+func (m *mmapFile) Close() error {
+	if m.data == nil {
+		return nil
+	}
+	err := syscall.Munmap(m.data)
+	m.data = nil
+	return err
+}
+
 func mmapOpen(path string) (*mmapFile, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -33,14 +41,4 @@ func mmapOpen(path string) (*mmapFile, error) {
 	}
 
 	return &mmapFile{data: data}, nil
-}
-
-// Close 释放 mmap 映射
-func (m *mmapFile) Close() error {
-	if m.data == nil {
-		return nil
-	}
-	err := syscall.Munmap(m.data)
-	m.data = nil
-	return err
 }

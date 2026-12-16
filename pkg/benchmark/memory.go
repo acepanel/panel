@@ -12,9 +12,9 @@ import (
 )
 
 const (
-	// memoryBlock 一次拷贝的字节数，源和目标合计要大过末级缓存才测得到内存
+	// memoryBlock 单次拷贝字节数，须大于末级缓存
 	memoryBlock = 48 << 20
-	// memoryReserve 测试缓冲区之外要给系统留出的可用内存
+	// memoryReserve 给系统预留的可用内存
 	memoryReserve = 64 << 20
 	// memoryBatch 延迟测试每一轮的访问次数
 	memoryBatch = 1 << 18
@@ -22,15 +22,14 @@ const (
 	// memoryWindow 带宽和延迟各自的测量时长
 	memoryWindow = time.Second
 
-	// 1000 分对应的拷贝带宽（字节/秒）与随机访问延迟（纳秒），按主流云服务器估算
+	// 1000 分对应的拷贝带宽与访问延迟，按主流云服务器估算
 	memoryBandwidthBaseline = 10 << 30
 	memoryLatencyBaseline   = 100
 )
 
-// ErrNoMemory 可用内存放不下测试缓冲区，硬跑只会测到交换分区或者触发 OOM
+// ErrNoMemory 可用内存放不下测试缓冲区
 var ErrNoMemory = errors.New("not enough available memory")
 
-// MemoryResult 内存测试结果
 type MemoryResult struct {
 	Score int `json:"score"`
 	// Bandwidth 大块拷贝的速度，字节/秒
@@ -39,7 +38,7 @@ type MemoryResult struct {
 	Latency float64 `json:"latency"`
 }
 
-// Memory 内存性能
+// Memory 测试内存性能
 func Memory(ctx context.Context) (MemoryResult, error) {
 	stat, err := mem.VirtualMemoryWithContext(ctx)
 	if err != nil {
@@ -52,7 +51,7 @@ func Memory(ctx context.Context) (MemoryResult, error) {
 }
 
 func memory(ctx context.Context, block int, window time.Duration) (MemoryResult, error) {
-	// 直接向系统要内存，用完立刻归还，不占着堆等垃圾回收
+	// 用 mmap 分配，用完立即归还系统
 	buf, err := syscall.Mmap(-1, 0, 2*block, syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_ANON|syscall.MAP_PRIVATE)
 	if err != nil {
 		return MemoryResult{}, err
@@ -61,7 +60,7 @@ func memory(ctx context.Context, block int, window time.Duration) (MemoryResult,
 	smallPages(buf)
 
 	src, dst := buf[:block], buf[block:]
-	// 没写过的页都映射到同一个零页，读它测不到内存；随机内容也让延迟测试读到的值无法预测
+	// 未写过的页都映射到零页，须先填充
 	noise(src, 8)
 	copy(dst, src)
 
@@ -73,7 +72,7 @@ func memory(ctx context.Context, block int, window time.Duration) (MemoryResult,
 	return result, ctx.Err()
 }
 
-// memoryBandwidth 反复把 src 拷到 dst，取最快的一轮
+// memoryBandwidth 返回最快一轮的拷贝带宽
 func memoryBandwidth(ctx context.Context, dst, src []byte, window time.Duration) float64 {
 	best := time.Duration(math.MaxInt64)
 	for start := time.Now(); ctx.Err() == nil; {
@@ -88,7 +87,7 @@ func memoryBandwidth(ctx context.Context, dst, src []byte, window time.Duration)
 	return float64(len(src)) / best.Seconds()
 }
 
-// memoryLatency 在 data 里随机访问，取最快的一轮里平均每次的耗时
+// memoryLatency 返回最快一轮的平均随机访问耗时
 func memoryLatency(ctx context.Context, data []byte, window time.Duration) float64 {
 	size := uint64(len(data))
 	best := time.Duration(math.MaxInt64)
@@ -96,7 +95,7 @@ func memoryLatency(ctx context.Context, data []byte, window time.Duration) float
 	for start := time.Now(); ctx.Err() == nil; {
 		begin := time.Now()
 		for range memoryBatch {
-			// 下一次的地址依赖上一次读到的值，CPU 无法并行发起多次读取，测到的才是单次访问的延迟
+			// 地址依赖上次读到的值，阻止 CPU 并行读取
 			x = (x+uint64(data[(x>>32)*size>>32]))*6364136223846793005 + 1442695040888963407
 		}
 		now := time.Now()
@@ -105,7 +104,7 @@ func memoryLatency(ctx context.Context, data []byte, window time.Duration) float
 			break
 		}
 	}
-	// 读到的值没人用的话，编译器会把整段内存读取当死代码消掉
+	// 防止编译器把内存读取当作死代码消除
 	runtime.KeepAlive(x)
 	return float64(best.Nanoseconds()) / memoryBatch
 }

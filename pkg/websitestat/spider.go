@@ -2,13 +2,7 @@ package websitestat
 
 import "strings"
 
-// spiderDef 蜘蛛定义：UA 关键词 → 展示名称
-type spiderDef struct {
-	keyword string
-	name    string
-}
-
-// 已知蜘蛛 UA 关键词及对应展示名称
+// spiderDefs 已知蜘蛛，按顺序匹配
 var spiderDefs = []spiderDef{
 	{"googlebot", "Googlebot"},
 	{"bingbot", "Bingbot"},
@@ -46,7 +40,13 @@ var spiderDefs = []spiderDef{
 	{"wget", "Wget"},
 }
 
-// spiderByKeyword 用关键词表精确命名，未命中返回空字符串
+// spiderDef UA 关键词与展示名称
+type spiderDef struct {
+	keyword string
+	name    string
+}
+
+// spiderByKeyword 按关键词识别蜘蛛名称
 func spiderByKeyword(ua string) string {
 	lower := strings.ToLower(ua)
 	for _, def := range spiderDefs {

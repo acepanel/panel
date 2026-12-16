@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// MatchExt 判断文件是否命中受保护后缀(exts 为空表示全部文件)
+// MatchExt 判断文件是否命中 exts，空表示全部
 func MatchExt(path string, exts []string) bool {
 	if len(exts) == 0 {
 		return true
@@ -19,7 +19,7 @@ func MatchExt(path string, exts []string) bool {
 	return false
 }
 
-// ExcludeMatches 判断单个排除项是否命中路径(支持绝对路径前缀与路径段名)
+// ExcludeMatches 判断排除项是否命中路径
 func ExcludeMatches(ex, path string) bool {
 	ex = strings.TrimSpace(ex)
 	if ex == "" {
@@ -28,7 +28,7 @@ func ExcludeMatches(ex, path string) bool {
 	if filepath.IsAbs(ex) {
 		return path == ex || strings.HasPrefix(path, strings.TrimRight(ex, "/")+"/")
 	}
-	// 相对名:匹配任意位置上连续的路径段,可以是多段(如 cache/tmp)
+	// 相对名匹配任意位置的连续路径段
 	return strings.Contains(path+"/", "/"+strings.Trim(ex, "/")+"/")
 }
 
@@ -37,8 +37,7 @@ func UnderRoot(path, root string) bool {
 	return path == root || strings.HasPrefix(path, strings.TrimRight(root, "/")+"/")
 }
 
-// Covered 判断路径在规则集下是否处于保护范围
-// 目录按覆盖范围计(位于规则内且未排除),文件还需命中后缀
+// Covered 判断路径是否在规则保护范围内
 func Covered(rules []Rule, path string, isDir bool) bool {
 	for _, r := range rules {
 		for _, root := range r.Paths {
@@ -65,7 +64,7 @@ func isExcluded(path string, excludes []string) bool {
 	return false
 }
 
-// normExt 归一化扩展名(去点,小写)
+// normExt 去掉扩展名的前导点并转小写
 func normExt(e string) string {
 	return strings.ToLower(strings.TrimPrefix(e, "."))
 }

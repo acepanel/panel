@@ -12,18 +12,16 @@ import (
 	"github.com/wneessen/go-mail"
 )
 
-// SMTP 加密方式
 const (
 	encryptionNone     = "none"
 	encryptionSSL      = "ssl"
 	encryptionSTARTTLS = "starttls"
 )
 
-// smtpConfig SMTP 渠道配置
 type smtpConfig struct {
 	Host       string   `json:"host"`
 	Port       int      `json:"port"`
-	Encryption string   `json:"encryption"` // none / ssl / starttls
+	Encryption string   `json:"encryption"` // none、ssl、starttls
 	Username   string   `json:"username"`
 	Password   string   `json:"password"`
 	From       string   `json:"from"`
@@ -36,7 +34,6 @@ type smtpNotifier struct {
 	conf smtpConfig
 }
 
-// newSMTP 构造 SMTP 通知器
 func newSMTP(config json.RawMessage) (Notifier, error) {
 	var conf smtpConfig
 	if err := json.Unmarshal(config, &conf); err != nil {
@@ -54,7 +51,7 @@ func newSMTP(config json.RawMessage) (Notifier, error) {
 	if len(conf.To) == 0 {
 		return nil, errors.New("smtp recipients are required")
 	}
-	// 未知取值不能落到明文分支，否则拼写错误会让预期加密的连接静默降级
+	// 未知取值不能回落到明文传输
 	if !slices.Contains([]string{encryptionNone, encryptionSSL, encryptionSTARTTLS}, conf.Encryption) {
 		return nil, fmt.Errorf("unsupported smtp encryption: %s", conf.Encryption)
 	}

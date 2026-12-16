@@ -1,4 +1,4 @@
-// Package ipset 解析 IP 列表，并下发面板独占的 nftables 过滤表
+// Package ipset 解析 IP 列表并下发 nftables 过滤表
 package ipset
 
 import (
@@ -10,43 +10,50 @@ import (
 	"strings"
 )
 
-// Range 一段连续的同族地址，From 不大于 To
-type Range struct {
-	From netip.Addr
-	To   netip.Addr
-}
-
-// String 单个地址写成地址本身，其余写成 起-止，nft 和 Parse 都认这两种写法
-func (r Range) String() string {
-	if r.From == r.To {
-		return r.From.String()
-	}
-	return r.From.String() + "-" + r.To.String()
-}
-
-// isAll 是否覆盖整个 IPv4 或 IPv6 地址空间
-func (r Range) isAll() bool {
-	return !r.From.Prev().IsValid() && !r.To.Next().IsValid()
-}
-
-// Set 一组互不重叠、互不相邻的地址段，IPv4 与 IPv6 分开，各自按起始地址升序
+// Set 按地址族分开、有序且互不重叠相邻的地址段
 type Set struct {
 	v4 []Range
 	v6 []Range
 }
 
-// Parse 从文本列表读出集合
-// 每行只看首个字段，可以是地址、CIDR 或 起-止 形式的地址段，注释、认不出的行和覆盖全地址空间的条目跳过
+// newSet 按地址族排序并合并重叠或相邻的地址段
+func newSet(ranges []Range) Set {
+	slices.SortFunc(ranges, func(a, b Range) int {
+		return a.From.Compare(b.From)
+	})
+
+	var set Set
+	for _, rg := range ranges {
+		family := &set.v6
+		if rg.From.Is4() {
+			family = &set.v4
+		}
+		if n := len(*family); n > 0 {
+			last := &(*family)[n-1]
+			// Next 无效说明上一段已到地址空间末尾
+			if next := last.To.Next(); !next.IsValid() || rg.From.Compare(next) <= 0 {
+				if rg.To.Compare(last.To) > 0 {
+					last.To = rg.To
+				}
+				continue
+			}
+		}
+		*family = append(*family, rg)
+	}
+
+	return set
+}
+
+// Parse 从文本列表读出集合，每行取首个字段
 func Parse(r io.Reader) (Set, error) {
 	var ranges []Range
 	scanner := bufio.NewScanner(r)
 	for scanner.Scan() {
 		field := strings.TrimSpace(scanner.Text())
-		// 行内可能带注释（# 或 ;）或额外的列
 		if i := strings.IndexAny(field, " \t#;,"); i >= 0 {
 			field = field[:i]
 		}
-		// IPv6 bogon 列表里的 ::ffff:0:0/96 还原出来就是全部 IPv4，不能照着拦
+		// ::ffff:0:0/96 会还原为全部 IPv4，不能拦截
 		if rg, ok := parseRange(field); ok && !rg.isAll() {
 			ranges = append(ranges, rg)
 		}
@@ -58,7 +65,7 @@ func Parse(r io.Reader) (Set, error) {
 	return newSet(ranges), nil
 }
 
-// Of 由若干地址、CIDR 或地址段组成集合，认不出的跳过
+// Of 由地址、CIDR 或地址段组成集合
 func Of(entries ...string) Set {
 	ranges := make([]Range, 0, len(entries))
 	for _, entry := range entries {
@@ -70,7 +77,6 @@ func Of(entries ...string) Set {
 	return newSet(ranges)
 }
 
-// Union 合并多个集合
 func Union(sets ...Set) Set {
 	var ranges []Range
 	for _, set := range sets {
@@ -81,12 +87,12 @@ func Union(sets ...Set) Set {
 	return newSet(ranges)
 }
 
-// Len 合并后的地址段数
+// Len 返回合并后的地址段数
 func (s Set) Len() int {
 	return len(s.v4) + len(s.v6)
 }
 
-// WriteTo 每行写一个地址段，写出的内容可以交给 Parse 读回
+// WriteTo 每行写一个地址段，可由 Parse 读回
 func (s Set) WriteTo(w io.Writer) (int64, error) {
 	bw := bufio.NewWriter(w)
 	var n int64
@@ -101,32 +107,23 @@ func (s Set) WriteTo(w io.Writer) (int64, error) {
 	return n, bw.Flush()
 }
 
-// newSet 按地址族分开后排序，并合并重叠或首尾相接的地址段
-func newSet(ranges []Range) Set {
-	slices.SortFunc(ranges, func(a, b Range) int {
-		return a.From.Compare(b.From)
-	})
+// Range 一段连续的同族地址，From 不大于 To
+type Range struct {
+	From netip.Addr
+	To   netip.Addr
+}
 
-	var set Set
-	for _, rg := range ranges {
-		family := &set.v6
-		if rg.From.Is4() {
-			family = &set.v4
-		}
-		if n := len(*family); n > 0 {
-			last := &(*family)[n-1]
-			// 上一段已到地址空间末尾时 Next 无效，后面的段必然落在它里面
-			if next := last.To.Next(); !next.IsValid() || rg.From.Compare(next) <= 0 {
-				if rg.To.Compare(last.To) > 0 {
-					last.To = rg.To
-				}
-				continue
-			}
-		}
-		*family = append(*family, rg)
+// String 返回 nft 与 Parse 都能识别的写法
+func (r Range) String() string {
+	if r.From == r.To {
+		return r.From.String()
 	}
+	return r.From.String() + "-" + r.To.String()
+}
 
-	return set
+// isAll 是否覆盖整个 IPv4 或 IPv6 地址空间
+func (r Range) isAll() bool {
+	return !r.From.Prev().IsValid() && !r.To.Next().IsValid()
 }
 
 // parseRange 解析地址、CIDR 或 起-止 形式的地址段
@@ -150,7 +147,7 @@ func parseRange(s string) (Range, bool) {
 		if err != nil {
 			return Range{}, false
 		}
-		// ::ffff:1.2.3.0/120 这类映射地址还原成 IPv4 前缀
+		// 映射地址还原成 IPv4 前缀
 		if addr := prefix.Addr(); addr.Is4In6() && prefix.Bits() >= 96 {
 			prefix = netip.PrefixFrom(addr.Unmap(), prefix.Bits()-96)
 		}

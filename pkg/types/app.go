@@ -6,21 +6,18 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-// 应用运行状态
 const (
-	AppStatusRunning = "running" // 正在运行
-	AppStatusStopped = "stopped" // 已停止
-	AppStatusPartial = "partial" // 部分运行（多服务应用）
-	AppStatusNA      = "n/a"     // 不适用（无 systemd 服务的应用）
+	AppStatusRunning = "running"
+	AppStatusStopped = "stopped"
+	AppStatusPartial = "partial" // 多服务应用部分运行
+	AppStatusNA      = "n/a"     // 无 systemd 服务的应用
 )
 
-// App 应用接口
 type App interface {
 	Route(r chi.Router)
 	Status(ctx context.Context) string
 }
 
-// AppDetail 应用详情
 type AppDetail struct {
 	Name        string   `json:"name"`
 	Description string   `json:"description"`
@@ -42,7 +39,7 @@ type AppDetail struct {
 	CustomSupported  bool   `json:"custom_supported"`
 }
 
-// AggregateAppStatus 根据各服务运行状态聚合应用状态
+// AggregateAppStatus 聚合各服务的运行状态
 func AggregateAppStatus(running ...bool) string {
 	if len(running) == 0 {
 		return AppStatusNA

@@ -1,4 +1,4 @@
-// Package disk 查询块设备、fstab、LVM、SMART 与 RAID 的状态
+// Package disk 查询磁盘、LVM、RAID 状态
 package disk
 
 import (
@@ -43,7 +43,7 @@ func Usages(ctx context.Context) map[string]Usage {
 
 // PartitionName 返回磁盘上第 n 个分区的设备名
 func PartitionName(device string, n int) string {
-	// 磁盘名以数字结尾时（nvme0n1、mmcblk0、md0、nbd0、loop0）内核用 p 隔开分区号
+	// 磁盘名以数字结尾时分区号前加 p
 	if l := len(device); l > 0 && device[l-1] >= '0' && device[l-1] <= '9' {
 		device += "p"
 	}

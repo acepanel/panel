@@ -26,7 +26,6 @@ func TestMongoDBScript(t *testing.T) {
 	check.Equal(t, script, `db.runCommand({ping: 1})`)
 }
 
-// 取最后一行信封；没有信封时取输出的最后一个非空行，都没有时才用进程的错误
 func TestMongoDBResult(t *testing.T) {
 	var r *MongoDB
 	exit := errors.New("exit status 1")
@@ -51,7 +50,6 @@ func TestMongoDBResult(t *testing.T) {
 	check.ErrorEqual(t, err, "mongosh: no result")
 }
 
-// 非系统库上的 dbOwner 才是面板授权，其余角色原样列出
 func TestMongoUserState(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -85,7 +83,6 @@ func TestMongoUserState(t *testing.T) {
 	}
 }
 
-// 报错只有 mongosh 给的原因，不带命令行和连接串
 func TestMongoDBErrorHidesConnectionString(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("PATH", dir)

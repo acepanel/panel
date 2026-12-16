@@ -7,7 +7,6 @@ import (
 	"testing"
 )
 
-// TestList 验证 V1 列举的翻页：有 NextMarker 时用它，没有时退回本页最后一个键
 func TestList(t *testing.T) {
 	var markers []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -44,7 +44,7 @@ func NewSSHClient(conf ClientConfig) (*ssh.Client, error) {
 		}
 		config.Auth = []ssh.AuthMethod{ssh.PublicKeys(signer)}
 	}
-	c, err := ssh.Dial("tcp", conf.Host, config) // TODO support ipv6
+	c, err := ssh.Dial("tcp", conf.Host, config) // TODO 支持 IPv6
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,6 @@ func NewSSHClient(conf ClientConfig) (*ssh.Client, error) {
 	return c, nil
 }
 
-// parseKey 解析私钥
 func parseKey(key, passphrase string) (ssh.Signer, error) {
 	keyBytes := []byte(key)
 

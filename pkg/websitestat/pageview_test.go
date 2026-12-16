@@ -11,10 +11,8 @@ func TestIsPageView(t *testing.T) {
 		uri, contentType string
 		want             bool
 	}{
-		// 有 Content-Type 时只看它
 		{"/app.js", "text/html; charset=utf-8", true},
 		{"/", "application/json", false},
-		// 否则按 URI 扩展名判定，忽略查询串和大小写
 		{"/", "", true},
 		{"/about", "", true},
 		{"/index.php?a=1", "", true},

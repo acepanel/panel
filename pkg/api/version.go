@@ -24,7 +24,6 @@ type VersionDownload struct {
 
 type Versions []Version
 
-// LatestVersion 返回最新版本
 func (r *API) LatestVersion(channel string) (*Version, error) {
 	version, err := get[Version](r, "/version/latest", map[string]string{"channel": channel})
 	if err != nil {

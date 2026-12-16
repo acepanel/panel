@@ -16,12 +16,6 @@ import (
 
 type netplanBackend struct{}
 
-type netplanMatch struct {
-	group      string
-	id         string
-	definition map[string]any
-}
-
 func (b *netplanBackend) Name() string { return "netplan" }
 
 func (b *netplanBackend) available(ctx context.Context) bool {
@@ -64,7 +58,7 @@ func (b *netplanBackend) Apply(
 	item Interface,
 	config Config,
 ) (func(context.Context) error, error) {
-	// netplanOverride 面板写入的配置片段，序号最大以覆盖系统默认配置
+	// netplanOverride 序号最大，覆盖系统默认配置
 	const netplanOverride = "/etc/netplan/99-acepanel.yaml"
 
 	document, err := b.get(ctx)
@@ -76,7 +70,7 @@ func (b *netplanBackend) Apply(
 		return nil, fmt.Errorf("%w: netplan interface definition no longer exists", ErrValidation)
 	}
 
-	// 面板只写 99-acepanel.yaml，恢复该文件即可撤销本次变更
+	// 恢复 netplanOverride 即可撤销本次变更
 	backup, readErr := os.ReadFile(netplanOverride)
 	if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
 		return nil, readErr
@@ -95,8 +89,7 @@ func (b *netplanBackend) Apply(
 
 	match := matches[0]
 	b.merge(match.definition, config)
-	// netplan set 以点号分隔层级，而接口名本身可能含点（如 VLAN 的 eth0.100），
-	// 因此键只到组名，接口名放进值里
+	// 接口名可能含点，set 的键只到组名
 	data, err := yaml.Marshal(map[string]any{match.id: match.definition})
 	if err != nil {
 		return nil, err
@@ -125,7 +118,7 @@ func (b *netplanBackend) reload(ctx context.Context) error {
 	return err
 }
 
-// merge 把面板配置合并进 netplan 的接口定义，未建模的字段原样保留
+// merge 把面板配置合并进接口定义，保留其余字段
 func (b *netplanBackend) merge(definition map[string]any, config Config) {
 	definition["dhcp4"] = config.IPv4.Mode == modeAuto
 	definition["dhcp6"] = config.IPv6.Mode == modeAuto
@@ -163,7 +156,7 @@ func (b *netplanBackend) get(ctx context.Context) (map[string]any, error) {
 	return config, nil
 }
 
-// find 按接口名、set-name、MAC 或匹配模式定位接口定义
+// find 按名称、set-name、MAC 或模式匹配定义
 func (b *netplanBackend) find(config map[string]any, item Interface) []netplanMatch {
 	groups := []string{"ethernets", "wifis", "bonds", "bridges", "vlans"}
 
@@ -196,7 +189,7 @@ func (b *netplanBackend) family(definition map[string]any, ipv4 bool, current []
 	automatic := b.valueBool(definition["dhcp"+suffix])
 	if !ipv4 {
 		automatic = automatic || b.valueBool(definition["accept-ra"])
-		// accept-ra 未显式配置时默认开启，此时有地址说明来自路由器通告
+		// accept-ra 默认开启，未配置时有地址即来自 RA
 		if _, configured := definition["accept-ra"]; !configured && len(addresses) == 0 && len(current) > 0 {
 			automatic = true
 		}
@@ -309,4 +302,10 @@ func (b *netplanBackend) valueBool(value any) bool {
 func (b *netplanBackend) valueInt(value any) int {
 	result, _ := strconv.Atoi(fmt.Sprint(value))
 	return result
+}
+
+type netplanMatch struct {
+	group      string
+	id         string
+	definition map[string]any
 }

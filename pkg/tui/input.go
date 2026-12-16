@@ -9,7 +9,7 @@ import (
 	"github.com/gookit/color"
 )
 
-// Input 单行输入，secret 时以星号回显，内容超出宽度时只显示尾部，校验失败在下一行提示
+// Input 读取单行输入，secret 时以星号回显
 func (p *prompt) Input(
 	ctx context.Context,
 	label, meta, placeholder string,
@@ -62,12 +62,11 @@ func (p *prompt) Input(
 	}
 }
 
-// drawInput 从当前行起清屏并重绘，绘制完成后光标停在输入尾部所在的第一行，
-// 因此下次重绘与收尾都只需从当前行清到屏幕末尾
+// drawInput 从当前行起重绘，结束时光标留在输入所在行
 func (p *prompt) drawInput(label, meta, placeholder, text, errMsg string) {
 	cols := p.termCols()
 	prefix := plainTitle(label, meta)
-	// 只保留能放下的尾部，保证光标始终可见
+	// 只保留能放下的尾部
 	for text != "" && displayWidth(prefix)+displayWidth(text) >= cols {
 		_, size := utf8.DecodeRuneInString(text)
 		text = text[size:]
