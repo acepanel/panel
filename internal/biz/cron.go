@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
@@ -222,15 +223,19 @@ func (uc *CronUsecase) Status(ctx context.Context, id uint, status bool) error {
 	return nil
 }
 
-// checkBackupNames 检查目录备份名称是否重复
+// checkBackupNames 检查占位符展开后的目录备份名
 func (uc *CronUsecase) checkBackupNames(typ string, config types.CronConfig) error {
 	if typ != "backup" || config.Type != "path" {
 		return nil
 	}
 
-	names := lo.Map(config.Targets, func(target string, _ int) string {
-		return config.BackupNameOf(target)
-	})
+	names := make([]string, len(config.Targets))
+	for i, target := range config.Targets {
+		names[i] = config.BackupNameOf(target)
+		if strings.TrimSpace(names[i]) == "" || strings.Contains(names[i], "/") {
+			return errors.New(uc.t.Get("the backup name for %s must not be empty or contain a slash", target))
+		}
+	}
 	if duplicates := lo.FindDuplicates(names); len(duplicates) > 0 {
 		return errors.New(uc.t.Get("more than one directory gets the backup name %s, use placeholders such as {parent} or {path} in the backup name to tell them apart", duplicates[0]))
 	}
