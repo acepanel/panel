@@ -120,7 +120,7 @@ func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
-	common.SaveConfig(w, r, s.log, s.t, s.slug, s.configPath(), 0644, common.Restart("mysqld"))
+	common.SaveConfig(w, r, s.log, s.t, s.slug, s.configPath(), 0644, s.apply)
 }
 
 // SlowLog 返回慢查询日志路径
@@ -207,7 +207,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	config = confval.SectionINI.Write(config, s.tuneFields(req))
 
-	common.WriteTune(w, r, s.log, s.t, s.slug, confPath, config, 0644, common.Restart("mysqld"), slog.String("port", req.Port), slog.String("max_connections", req.MaxConnections), slog.String("innodb_buffer_pool_size", req.InnodbBufferPoolSize), slog.String("slow_query_log", req.SlowQueryLog))
+	common.WriteTune(w, r, s.log, s.t, s.slug, confPath, config, 0644, s.apply, slog.String("port", req.Port), slog.String("max_connections", req.MaxConnections), slog.String("innodb_buffer_pool_size", req.InnodbBufferPoolSize), slog.String("slow_query_log", req.SlowQueryLog))
 }
 
 func (s *App) ProcessList(w http.ResponseWriter, r *http.Request) {
@@ -778,6 +778,24 @@ func (s *App) hitRate(status map[string]string, missKey, totalKey string) string
 
 func (s *App) configPath() string {
 	return app.Root + "/server/mysql/conf/my.cnf"
+}
+
+// apply 重启 mysqld 并把端口同步到数据库服务器记录
+func (s *App) apply(ctx context.Context) error {
+	if err := systemctl.Restart(ctx, "mysqld"); err != nil {
+		return err
+	}
+
+	config, err := io.Read(s.configPath())
+	if err != nil {
+		return err
+	}
+	return s.databaseServerRepo.UpdatePort("local_mysql", s.port(config))
+}
+
+// port 返回 [mysqld] 段的端口，未配置时为默认端口
+func (s *App) port(config string) uint {
+	return cmp.Or(cast.ToUint(confval.SectionINI.GetIn(config, "mysqld", "port")), 3306)
 }
 
 // tuneFields 只改 [mysqld] 段，其它段有同名项

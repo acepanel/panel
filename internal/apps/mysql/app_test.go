@@ -35,6 +35,12 @@ quick
 max_allowed_packet = 1G
 `
 
+func TestPortUsesMysqldSection(t *testing.T) {
+	s := new(App)
+	check.Equal(t, s.port("[client]\nport = 3308\n[mysqld]\nport = 3307"), uint(3307))
+	check.Equal(t, s.port("[client]\nport = 3308\n[mysqld]\n# port = 3307"), uint(3306))
+}
+
 func TestTuneReadsMysqldSection(t *testing.T) {
 	conf := strings.Replace(installedConf, "[mysqld]\nport = 3306", "[mysqld]\nport = 3307", 1)
 
@@ -66,6 +72,7 @@ func TestTuneWritesOnlyMysqldSection(t *testing.T) {
 
 	got := confval.SectionINI.Write(installedConf, s.tuneFields(tune))
 
+	check.Equal(t, s.port(got), uint(3307))
 	check.Equal(t, confval.SectionINI.GetIn(got, "mysqld", "port"), "3307")
 	check.Equal(t, confval.SectionINI.GetIn(got, "mysqld", "max_allowed_packet"), "512M")
 	check.Equal(t, confval.SectionINI.GetIn(got, "mysqld", "thread_stack"), "512K")
