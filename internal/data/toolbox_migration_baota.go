@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"path/filepath"
 	"slices"
@@ -190,7 +191,8 @@ func (a *baotaAdapter) projectItems(ctx context.Context) []types.MigrationItem {
 		"other":  types.ProjectTypeGeneral,
 	}
 	items := make([]types.MigrationItem, 0)
-	for module, projectType := range baotaProjectModules {
+	for _, module := range slices.Sorted(maps.Keys(baotaProjectModules)) {
+		projectType := baotaProjectModules[module]
 		data, err := a.call(ctx, http.MethodPost, a.projectPath(module, "list"), map[string]any{"p": 1, "limit": 10000})
 		if err != nil {
 			continue
