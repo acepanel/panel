@@ -16,6 +16,8 @@ const props = defineProps<{
 const isEdit = computed(() => !!props.editItem)
 let messageReactive: MessageReactive | null = null
 
+const keyUpgrades: Record<string, string> = { P256: 'P384', '2048': '3072' }
+
 const defaultModel = () => ({
   hmac_encoded: '',
   email: '',
@@ -38,7 +40,7 @@ watch(show, (val) => {
         hmac_encoded: item.hmac_encoded,
         email: item.email,
         kid: item.kid,
-        key_type: item.key_type,
+        key_type: keyUpgrades[item.key_type] ?? item.key_type,
         ca: item.ca,
       }
     : defaultModel()
