@@ -1,6 +1,8 @@
 package request
 
 import (
+	"time"
+
 	paneltypes "github.com/acepanel/panel/v3/pkg/types"
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
@@ -109,8 +111,8 @@ type WebsiteUpdateStatus struct {
 }
 
 type WebsiteUpdateExpireAt struct {
-	ID       uint   `json:"id" form:"id" validate:"required && exists:websites,id"`
-	ExpireAt string `json:"expire_at" form:"expire_at"` // 空表示不限时
+	ID       uint       `json:"id" form:"id" uri:"id" validate:"required && exists:websites,id"`
+	ExpireAt *time.Time `json:"expire_at" form:"expire_at"` // nil 表示不限时
 }
 
 type WebsiteUpdateCert struct {

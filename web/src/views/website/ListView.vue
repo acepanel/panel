@@ -369,22 +369,11 @@ const handleExpireAt = async (row: any, timestamp: number | null) => {
   const key = `${row.id}:expire_at`
   if (saving.has(key)) return
 
-  const expireAt = timestamp
-    ? new Date(timestamp)
-        .toLocaleString('sv-SE', {
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
-        .replace('T', ' ')
-    : ''
+  const expireAt = timestamp === null ? null : new Date(timestamp).toISOString()
   saving.add(key)
   try {
     await website.updateExpireAt(row.id, expireAt)
-    row.expire_at = timestamp ? new Date(timestamp).toISOString() : null
+    row.expire_at = expireAt
     window.$message.success($gettext('Modified successfully'))
   } finally {
     saving.delete(key)

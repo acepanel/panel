@@ -4,7 +4,6 @@ import (
 	"log/slog"
 	"net/http"
 	"path/filepath"
-	"time"
 
 	"github.com/leonelquinteros/gotext"
 	"github.com/libtnb/chix/v2"
@@ -294,17 +293,12 @@ func (s *WebsiteService) UpdateExpireAt(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	var expireAt *time.Time
-	if req.ExpireAt != "" {
-		t, err := time.ParseInLocation(time.DateTime, req.ExpireAt, time.Local)
-		if err != nil {
-			Error(w, http.StatusUnprocessableEntity, "%v", err)
-			return
-		}
-		expireAt = &t
+	// 到期任务按本地时间比较
+	if req.ExpireAt != nil {
+		*req.ExpireAt = req.ExpireAt.Local()
 	}
 
-	if err = s.websiteRepo.UpdateExpireAt(r.Context(), req.ID, expireAt); err != nil {
+	if err = s.websiteRepo.UpdateExpireAt(r.Context(), req.ID, req.ExpireAt); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}

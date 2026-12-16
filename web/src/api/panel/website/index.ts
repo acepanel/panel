@@ -23,7 +23,7 @@ const website = {
   updateProject: (id: number, project_id: number): any =>
     http.Post(`/website/${id}/project`, { project_id }),
   status: (id: number, status: boolean): any => http.Post(`/website/${id}/status`, { status }),
-  updateExpireAt: (id: number, expire_at: string): any =>
+  updateExpireAt: (id: number, expire_at: string | null): any =>
     http.Post(`/website/${id}/expire_at`, { expire_at }),
   obtainCert: (id: number, dns_id?: number): any =>
     http.Post(`/website/${id}/obtain_cert`, dns_id ? { dns_id } : {}),
