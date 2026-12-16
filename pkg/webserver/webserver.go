@@ -44,7 +44,7 @@ func Types() []Type {
 	return keys
 }
 
-// NewVhostOf 按网站类型构造站点 vhost，typ 取值 proxy、php、static
+// NewVhostOf 按网站类型构造 vhost
 func (d Dialect) NewVhostOf(typ, configDir string) (types.Vhost, error) {
 	switch typ {
 	case "php":
@@ -65,12 +65,12 @@ func (d Dialect) Reload(ctx context.Context) error {
 	return d.reload(ctx)
 }
 
-// ReloadIfRunning 仅在服务运行时重载，未运行时配置会在下次启动时生效
+// ReloadIfRunning 仅在服务运行时重载
 func (d Dialect) ReloadIfRunning(ctx context.Context) error {
 	if err := d.BeforeReload(); err != nil {
 		return err
 	}
-	// 查不到状态和确认未运行是两回事，前者不能当成「不用 reload」放过
+	// 查询状态失败时返回错误，不视为未运行
 	running, err := systemctl.Status(ctx, d.Service())
 	if err != nil {
 		return err
@@ -82,7 +82,7 @@ func (d Dialect) ReloadIfRunning(ctx context.Context) error {
 	return d.reload(ctx)
 }
 
-// Test 执行配置检查并返回输出，各方言的检查命令都已合并 stderr
+// Test 执行配置检查，输出含 stderr
 func (d Dialect) Test(ctx context.Context) (string, error) {
 	return shell.Exec(ctx, d.ConfigTest())
 }

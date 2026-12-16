@@ -16,8 +16,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// 上游写成顶层片段供 reverse_proxy 块内 import；代理按 nginx 的 location 优先级排入一个 route 块，
-// 匹配器序号即用户定义顺序；无法从指令推导的字段以 ace: 注释回写
+// 代理按 location 优先级排入同一个 route 块
 
 const (
 	realIPHeader = "X-Real-IP"
@@ -28,7 +27,7 @@ var weightPattern = regexp.MustCompile(`\bweight=(\d+)`)
 
 var denyAll = []string{"0.0.0.0/0", "::/0"}
 
-// 表首命中即回读时的规范原像，所以 $host 要排在 $http_host 之前
+// nginxVariables 回读取首个匹配，顺序不能调整
 var nginxVariables = types.NewVarMap([][2]string{
 	{"$proxy_add_x_forwarded_for", "{remote_host}"},
 	{"$remote_addr", "{remote_host}"},
@@ -97,7 +96,7 @@ func (v *baseVhost) loadProxies(body *conf.Block) {
 
 func (v *baseVhost) loadProxy(h *conf.Directive) types.Proxy {
 	h, custom := h.SplitCustom()
-	// 配置里没写的项按 Caddy 的实际行为回填：不改写 Host 就是透传客户端的 $host、默认缓冲、对上游用 HTTP/1.1
+	// 未配置的项按 Caddy 默认行为填充
 	p := types.Proxy{
 		Location:    h.Meta("location"),
 		Pass:        h.Meta("pass"),
@@ -139,7 +138,7 @@ func (v *baseVhost) loadProxy(h *conf.Directive) types.Proxy {
 	for _, d := range rp.GetAll("header_up") {
 		switch {
 		case d.Arg(0) == "Host":
-			// 回读成 nginx 的变量名，切换服务器时这个值会原样交给别的方言
+			// 回读为 nginx 变量名，供其他方言复用
 			p.Host = nginxVariables.ToNginx(strings.Replace(d.Arg(1), "{upstream_hostport}", "$proxy_host", 1))
 		case d.Arg(0) == realIPHeader && d.Arg(1) == realIPValue:
 		default:
@@ -230,8 +229,7 @@ func (v *baseVhost) buildProxies(body *conf.Block) {
 		h := route.AddBlock("handle", name)
 		h.AddMeta("location", p.Location)
 		h.AddMeta("pass", p.Pass)
-		// 伪静态与 SPA 回退的 try_files 排在 route 之前执行，子路径反代的请求会先被改写成 /index.html，
-		// 所以按原始 URI 匹配、转发前再改回来，与 ACME 的处理一致
+		// try_files 先于 route 执行，转发原始 URI
 		h.Add("rewrite", "*", "{http.request.orig_uri}")
 
 		if p.ClientMaxBodySize > 0 {
@@ -250,7 +248,7 @@ func (v *baseVhost) buildProxies(body *conf.Block) {
 				h.Add("respond", name, "403")
 			}
 		}
-		// proxy_pass 带路径时把匹配到的前缀替换为该路径，正则 location 不支持
+		// proxy_pass 带路径时替换匹配到的前缀
 		if prefix, path := passPrefixRewrite(p); path != "" {
 			h.Add("uri", "path_regexp", "^"+regexp.QuoteMeta(prefix), path)
 		}
@@ -268,19 +266,19 @@ func (v *baseVhost) buildProxies(body *conf.Block) {
 		switch host := strings.TrimSpace(p.Host); host {
 		case "$host":
 		case "", "$proxy_host":
-			// 与 nginx 的默认值 $proxy_host 一致，发上游主机名而不是访客 Host
+			// 与 nginx 默认的 $proxy_host 一致
 			rp.Add("header_up", "Host", "{upstream_hostport}")
 		default:
 			rp.Add("header_up", "Host", nginxVariables.ToNative(host))
 		}
-		// X-Forwarded-* 由 Caddy 自动附加，X-Real-IP 与 nginx 方言一样默认补上，用户给了就用用户的值
+		// Caddy 不自动附加 X-Real-IP，用户值优先
 		realIP := realIPValue
 		if custom, ok := p.Headers[realIPHeader]; ok {
 			realIP = nginxVariables.ToNative(custom)
 		}
 		rp.Add("header_up", realIPHeader, realIP)
 		for _, name := range slices.Sorted(maps.Keys(p.Headers)) {
-			// nginx 习惯手写的 X-Forwarded-For 链由 Caddy 自动维护，写死反而会丢掉上游链路
+			// X-Forwarded-For 链由 Caddy 自动维护
 			if name == realIPHeader || (strings.EqualFold(name, "X-Forwarded-For") && p.Headers[name] == "$proxy_add_x_forwarded_for") {
 				continue
 			}
@@ -314,7 +312,7 @@ func (v *baseVhost) buildProxies(body *conf.Block) {
 	}
 }
 
-// proxyTarget 命中上游返回片段名，否则返回 Caddy 形式的后端地址
+// proxyTarget 返回上游片段名或后端地址
 func (v *baseVhost) proxyTarget(pass string) (string, string) {
 	u, err := url.Parse(pass)
 	if err != nil || u.Host == "" {
@@ -325,7 +323,7 @@ func (v *baseVhost) proxyTarget(pass string) (string, string) {
 			return v.upstreamSnippet(up.Name), ""
 		}
 	}
-	// nginx 的 unix 套接字写法 http://unix:/path.sock，路径落在 Path 里
+	// unix 套接字的路径在 u.Path 中
 	if u.Host == "unix:" {
 		return "", "unix/" + u.Path
 	}
@@ -336,7 +334,7 @@ func (v *baseVhost) proxyTarget(pass string) (string, string) {
 	return "", net.JoinHostPort(u.Hostname(), port)
 }
 
-// buildTransport 后端 TLS、SNI、协议版本与超时都在 transport 块，nginx 默认不校验后端证书，这里保持一致
+// buildTransport 默认不校验后端证书
 func (v *baseVhost) buildTransport(rp *conf.Directive, p types.Proxy, https bool) {
 	t := conf.Blk("transport", "http")
 	if https || p.SNI != "" {
@@ -371,7 +369,7 @@ func (v *baseVhost) upstreamSnippet(name string) string {
 	return fmt.Sprintf("ace_upstream_%s_%s", v.safeName, types.SafeName(name))
 }
 
-// customNodes 解析代理的自定义指令，SetProxies 时已校验过语法
+// customNodes 解析已校验过的自定义指令
 func customNodes(p types.Proxy) ([]conf.Node, error) {
 	cfg, err := Parse(p.Custom)
 	if err != nil {
@@ -393,7 +391,7 @@ func passPrefixRewrite(p types.Proxy) (string, string) {
 	return prefix, u.Path
 }
 
-// denyNets 全部拒绝在 Caddy 里展开为全部网段
+// denyNets 把 all 展开为全部网段
 func denyNets(deny []string) []string {
 	var nets []string
 	for _, ip := range deny {
@@ -406,8 +404,7 @@ func denyNets(deny []string) []string {
 	return nets
 }
 
-// locationExpression 按原始 URI 匹配的 CEL 表达式，前缀与精确匹配区分大小写，与 nginx 一致；
-// Go 的转义规则是 CEL 字符串字面量的子集，可直接用 strconv.Quote
+// locationExpression 生成 CEL 表达式
 func locationExpression(location string) string {
 	kind, rest := types.ParseLocation(location)
 	const path = "{http.request.orig_uri.path}"

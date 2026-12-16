@@ -10,16 +10,16 @@ const sitesPath = "/opt/ace/sites"
 
 const configName = "apache.conf"
 
-// listenConfName 面板维护的全局监听配置，装的是 Listen 指令
+// listenConfName 全局 Listen 配置文件
 const listenConfName = "listen.conf"
 
 // 配置文件序号范围
 const (
-	redirectStartNum = 100 // 重定向配置起始序号 (100-199)
+	redirectStartNum = 100
 	redirectEndNum   = 199
-	proxyStartNum    = 200 // 代理配置起始序号 (200-299)
+	proxyStartNum    = 200
 	proxyEndNum      = 299
-	upstreamStartNum = 100 // 负载均衡配置起始序号 (100-199)，在 shared 目录
+	upstreamStartNum = 100 // 位于 shared 目录
 	upstreamEndNum   = 199
 )
 
@@ -39,7 +39,7 @@ IncludeOptional /opt/ace/sites/default/config/shared/*.conf
 </VirtualHost>
 `
 
-// orderDefault 是未知指令的排序键，排在已知功能指令之后、容器块之前
+// orderDefault 未知指令的排序键
 const orderDefault = 1250
 
 var order = map[string]int{
@@ -133,7 +133,7 @@ var order = map[string]int{
 
 	"RewriteEngine": 700,
 	"RewriteBase":   701,
-	// 条件修饰紧随其后的规则，两者共用排序键以保持书写顺序
+	// 共用排序键以保持条件与规则的书写顺序
 	"RewriteCond":    702,
 	"RewriteRule":    702,
 	"RewriteMap":     704,
@@ -168,7 +168,7 @@ var order = map[string]int{
 	"DirectoryMatch": 1301,
 	"Files":          1302,
 	"FilesMatch":     1303,
-	// 两种容器块按书写顺序合并、后者覆盖前者，共用排序键
+	// 两种块按书写顺序合并，共用排序键
 	"Location":      1304,
 	"LocationMatch": 1304,
 	// 条件链按书写顺序求值，三者共用排序键

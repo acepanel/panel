@@ -6,13 +6,12 @@ const disablePage = htmlDir + "/stop.html"
 
 const defaultSiteConf = "/opt/ace/server/nginx/conf/default.conf"
 
-// 配置文件序号范围
 const (
-	redirectStartNum = 100 // 重定向配置起始序号 (100-199)
+	redirectStartNum = 100
 	redirectEndNum   = 199
-	proxyStartNum    = 200 // 代理配置起始序号 (200-299)
+	proxyStartNum    = 200
 	proxyEndNum      = 299
-	upstreamStartNum = 100 // 上游服务器配置起始序号 (100-199)，shared 目录的 800-999 留给用户自定义配置
+	upstreamStartNum = 100 // shared 目录的 800-999 留给用户自定义配置
 	upstreamEndNum   = 199
 )
 
@@ -28,7 +27,7 @@ server {
 }
 `
 
-// orderDefault 未知指令的排序键，orderBlock 让带块的指令排在最后
+// 未知指令与块指令的排序键
 const (
 	orderDefault = 1250
 	orderBlock   = 10000
@@ -172,7 +171,7 @@ var order = map[string]int{
 	"add_header":         1000,
 	"expires":            1001,
 
-	// rewrite 阶段按书写顺序执行，三者共用排序键以保持原有先后
+	// rewrite 阶段按书写顺序执行，三者须共用排序键
 	"set":     1100,
 	"rewrite": 1100,
 	"return":  1100,

@@ -11,7 +11,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// 三个子测试按顺序切换同一个 vhost，不能并行
+// 子测试共用同一个 vhost，不能并行
 func TestProxyCacheToggle(t *testing.T) {
 	v, dir := setupProxyVhost(t)
 	for _, tt := range []struct {
@@ -50,16 +50,13 @@ func TestProxyCustom(t *testing.T) {
 	must.NoError(t, v.SetProxies([]types.Proxy{{Location: "/", Pass: "http://127.0.0.1:8080", Custom: custom}}))
 	cfg, err := ParseFile(filepath.Join(dir, "site", "200-proxy.conf"))
 	must.NoError(t, err)
-	// 要落在 location 里才只对该规则生效
 	check.Equal(t, cfg.GetBlock("location").Value("proxy_cache_convert_head"), "off")
 
 	got := v.Proxies()
 	must.Len(t, got, 1)
 	check.Equal(t, got[0].Custom, custom)
-	// 自定义指令里的请求头不回读成面板字段
 	check.Empty(t, got[0].Headers)
 
-	// 语法错误时报错，已有文件保持原样
 	check.Error(t, v.SetProxies([]types.Proxy{{Location: "/", Pass: "http://127.0.0.1:8080", Custom: "location /x {"}}))
 	check.Equal(t, v.Proxies()[0].Custom, custom)
 }
@@ -88,7 +85,6 @@ func TestProxyResponseHeadersInherit(t *testing.T) {
 	}
 }
 
-// 与内置头同名的自定义头顶替内置值而不是多写一条；值与内置相同的不算自定义头，保存一次即收敛
 func TestProxyBuiltinHeaders(t *testing.T) {
 	v, dir := setupProxyVhost(t)
 	path := filepath.Join(dir, "site", "200-proxy.conf")
@@ -104,7 +100,6 @@ func TestProxyBuiltinHeaders(t *testing.T) {
 	}
 	check.DeepEqual(t, sent["X-Forwarded-Proto"], []string{"https"})
 	check.DeepEqual(t, sent["X-Real-IP"], []string{"$remote_addr"})
-	// 内容替换要清掉 Accept-Encoding，用户给的不能再写一条
 	check.DeepEqual(t, sent["Accept-Encoding"], []string{""})
 
 	got := v.Proxies()
@@ -119,7 +114,6 @@ func TestProxyBuiltinHeaders(t *testing.T) {
 	check.Equal(t, string(second), string(first))
 }
 
-// 允许列表非空即白名单；nginx 取首条命中的规则，拒绝名单写在前面才能从允许的网段里排除个别地址
 func TestProxyAccessControl(t *testing.T) {
 	for _, tt := range []struct {
 		name string

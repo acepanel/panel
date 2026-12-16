@@ -109,7 +109,7 @@ func (Dialect) WriteDefaultSite(bool) error {
 	return nil
 }
 
-// HTPasswdLine 保持明文以便面板回读，保存站点时再转成 Apache 需要的 bcrypt 用户文件
+// HTPasswdLine 保留明文供面板回读
 func (Dialect) HTPasswdLine(username, password string) string {
 	return username + ":{PLAIN}" + password
 }
@@ -138,7 +138,6 @@ func (Dialect) NewPHPVhost(configDir string) (types.PHPVhost, error) {
 	return vhost, nil
 }
 
-// WriteSiteChallenge token 落盘到站点配置目录旁的 acme-challenge，再用 Alias 映射
 func (Dialect) WriteSiteChallenge(conf, path, token string) (bool, error) {
 	tokenDir := filepath.Join(filepath.Dir(conf), "acme-challenge")
 	if err := writeToken(tokenDir, path, token); err != nil {
@@ -216,8 +215,7 @@ func (Dialect) RemovePanelChallenge(conf string) (bool, error) {
 	return true, nil
 }
 
-// syncListen 站点用到的非标端口要在全局声明，Apache 不像 nginx 在站点块里自带监听，少了全局 Listen 站点就完全不可达；
-// 同一端口重复声明又会让 Apache 起不来，所以整份重写一个面板独占文件，主配置里只保证有一行引用它
+// syncListen 声明站点用到的非标端口
 func syncListen(sitesDir, confDir string) error {
 	ports := make(map[string]bool)
 	confs, _ := filepath.Glob(filepath.Join(sitesDir, "*", "config", configName))
@@ -228,7 +226,7 @@ func syncListen(sitesDir, confDir string) error {
 		}
 		for _, vhost := range cfg.Blocks("VirtualHost") {
 			for _, addr := range vhost.Values() {
-				// 80 与 443 由安装脚本写入，这里只补非标端口
+				// 80 与 443 已由安装脚本声明，重复声明会导致启动失败
 				if port := portOf(addr); port != "" && port != "80" && port != "443" {
 					ports[port] = true
 				}
@@ -247,7 +245,6 @@ func syncListen(sitesDir, confDir string) error {
 	return ensureListenInclude(filepath.Join(confDir, "httpd.conf"))
 }
 
-// ensureListenInclude 老版本装出来的主配置里没有这行，补一次
 func ensureListenInclude(mainConf string) error {
 	include := "IncludeOptional conf/extra/" + listenConfName
 	raw, err := os.ReadFile(mainConf)
@@ -265,7 +262,7 @@ func ensureListenInclude(mainConf string) error {
 	return nil
 }
 
-// writeToken 将验证 token 写入目录，文件名取 URL 路径的最后一段
+// writeToken 把验证 token 写入目录
 func writeToken(dir, path, token string) error {
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return fmt.Errorf("failed to create token directory: %w", err)
@@ -277,7 +274,6 @@ func writeToken(dir, path, token string) error {
 	return nil
 }
 
-// challengeConf 把 /.well-known/acme-challenge 映射到 token 目录的片段
 func challengeConf(tokenDir string) string {
 	return fmt.Sprintf(`Alias /.well-known/acme-challenge %s
 <Directory %s>

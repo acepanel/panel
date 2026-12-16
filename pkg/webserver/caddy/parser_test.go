@@ -71,7 +71,6 @@ func TestParserLexer(t *testing.T) {
 	check.DeepEqual(t, all[1].Values(), []string{"X-A", `with "quote"`, "X-B", "1"})
 	check.DeepEqual(t, all[2].Values(), []string{"line1\n  line2", "200"})
 
-	// token 中间的反斜杠换行同样续行，续行后仍是一条指令
 	cfg, err = Parse("header X-A val\\\n  X-B 1\n")
 	must.NoError(t, err)
 	all = cfg.All()
@@ -112,7 +111,6 @@ func TestParserRender(t *testing.T) {
 	expected := "# generated\nimport /a/*.conf\n\nhttp://a.com:80,\nhttps://a.com:443 {\n\troot * /var/www\n\theader X-Note \"two words\"\n\t@acme expression `{path}.startsWith(\"/x\")`\n\thandle @acme {\n\t\tfile_server\n\t}\n\n\trespond \"{\"\n}\n\n(snip) {\n\tencode gzip\n}\n"
 	check.Equal(t, Export(cfg), expected)
 
-	// 解析不保留块内空行
 	reparsed, err := Parse(Export(cfg))
 	must.NoError(t, err)
 	check.Equal(t, Export(reparsed), strings.Replace(expected, "\t}\n\n\trespond", "\t}\n\trespond", 1))

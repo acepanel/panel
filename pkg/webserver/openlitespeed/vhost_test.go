@@ -15,7 +15,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// newConfigDir 创建带 site/shared 子目录的临时配置目录，父目录即站点目录
 func newConfigDir(t *testing.T) string {
 	t.Helper()
 	configDir := filepath.Join(t.TempDir(), "config")
@@ -56,7 +55,6 @@ func TestBasicRoundTrip(t *testing.T) {
 	check.NoError(t, vhost.SetAccessLog("/var/log/access.log"))
 	check.NoError(t, vhost.SetErrorLog("/var/log/error.log"))
 	check.NoError(t, vhost.SetPHP(84))
-	// 手写的 include 行重新生成时要保住
 	vhost.Includes = []string{"/etc/custom.conf"}
 	check.NoError(t, vhost.Save())
 
@@ -79,7 +77,6 @@ func TestBasicRoundTrip(t *testing.T) {
 	check.Equal(t, reloaded.PHP(), uint(84))
 	check.DeepEqual(t, reloaded.Includes, []string{"/etc/custom.conf"})
 
-	// 监听记录
 	listen, err := os.ReadFile(filepath.Join(configDir, listenConfName))
 	must.NoError(t, err)
 	check.Contains(t, string(listen), "listen                   443 ssl quic")
@@ -110,7 +107,6 @@ func TestDefault(t *testing.T) {
 	check.NoError(t, vhost.SetDefault(true))
 	check.NoError(t, vhost.Save())
 
-	// 通配域名排在最后，监听器汇总靠它判断是否还要默认站点兜底
 	listen, err := os.ReadFile(filepath.Join(configDir, listenConfName))
 	must.NoError(t, err)
 	check.Contains(t, string(listen), "domain                   localhost *")
@@ -161,7 +157,6 @@ func TestProxy(t *testing.T) {
 	configDir := newConfigDir(t)
 	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
-	// 权重、算法、连接保持数 OLS 都表达不了，不写进配置也不回读
 	check.NoError(t, vhost.SetUpstreams([]types.Upstream{{
 		Name:      "backend",
 		Servers:   map[string]string{"10.0.0.1:8080": "weight=5", "10.0.0.2:8080": ""},
@@ -200,25 +195,20 @@ func TestProxy(t *testing.T) {
 
 	conf := readConf(t, configDir)
 	check.Contains(t, conf, "workers                  proxy::")
-	// 上游要用负载均衡上下文，写成 proxy 类型 OLS 找不到处理器
 	check.Contains(t, conf, "context / {\n  type                     loadbalancer\n")
 	check.Contains(t, conf, "address                  https://api.example.com:443")
 	check.Contains(t, conf, "context exp:^/api/v[0-9]+/ {")
-	// 改 Host 靠上下文里的转发规则，RequestHeader 改 Host 会让后端收到两个 Host 头
 	check.NotContains(t, conf, "RequestHeader set Host")
 	check.Contains(t, conf, "RewriteRule              ^ https://"+vhost.safeName+"_proxy_1%{ORG_REQ_URI} [P,L,NE,E=Proxy-Host:api.example.com]")
 	check.Contains(t, conf, "RewriteRule              ^ http://"+vhost.safeName+"_proxy_2%{ORG_REQ_URI} [P,L,NE,E=Proxy-Host:127.0.0.1:3000]")
 	check.Contains(t, conf, "context /passthrough/ {\n  type                     proxy\n")
-	// 头部的值按字面量发出，带变量的不写；负载均衡上下文不执行 RequestHeader，一条都不写
 	check.Equal(t, strings.Count(conf, "RequestHeader set X-Custom 1"), 1)
 	check.NotContains(t, conf, "X-Real-IP")
 	check.NotContains(t, conf, "X-Scheme")
 	check.Contains(t, conf, "Header set X-Cache HIT")
 	check.Contains(t, conf, "Header unset X-Powered-By")
-	// 只填允许列表时其余地址照样放行，要补上全部拒绝才是白名单
 	check.Contains(t, conf, "    allow                    10.0.0.0/8\n    deny                     10.0.0.99, ALL\n")
 	check.Contains(t, conf, "    deny                     ALL\n")
-	// initTimeout 当不了读超时，不随规则变
 	check.NotContains(t, conf, "initTimeout              90")
 	check.NotContains(t, conf, "ace:sni")
 	check.NotContains(t, conf, "ace:options")
@@ -226,7 +216,6 @@ func TestProxy(t *testing.T) {
 	check.NotContains(t, conf, "ace:keepalive")
 	check.Contains(t, conf, "websocket /ws/ {")
 	check.Contains(t, conf, "address                  127.0.0.1:3000")
-	// 子路径反代跳过后续 rewrite，根规则不拦
 	check.Contains(t, conf, "RewriteRule              ^/api/v[0-9]+/ - [L]")
 	check.Contains(t, conf, "RewriteRule              ^/ws/ - [L]")
 	check.NotContains(t, conf, "^/ - [L]")
@@ -238,8 +227,6 @@ func TestProxy(t *testing.T) {
 		Servers: map[string]string{"10.0.0.1:8080": "", "10.0.0.2:8080": ""},
 	}}, cmpopts.EquateEmpty())
 
-	// 回读到的是实际生效的配置：负载均衡只会原样转发，Host、路径、请求头与缓冲都没有；正则规则的目标带不了路径；
-	// 未设置的 Host 是 nginx 的默认变量，HTTP 版本固定 1.1
 	check.DeepEqual(t, reloaded.Proxies(), []types.Proxy{
 		{Location: "^~ /", Pass: "http://backend", Host: "$host", HTTPVersion: "1.1"},
 		{
@@ -269,7 +256,6 @@ func TestRedirects(t *testing.T) {
 		{Type: types.RedirectTypeHost, From: "old.example.com", To: "https://example.com", KeepURI: true, StatusCode: 301},
 		{Type: types.RedirectType404, To: "/404.html", StatusCode: 308},
 		{Type: types.RedirectTypeHost, From: "old2.example.com", To: "https://example.com", StatusCode: 302},
-		// 目标里的 % 与 $ 是字面量，不能被当成反向引用
 		{Type: types.RedirectTypeURL, From: "/enc", To: "https://example.com/a%20b/$1", StatusCode: 302},
 		{Type: types.RedirectTypeHost, From: "old3.example.com", To: "https://example.com/%E4%B8%AD", KeepURI: true, StatusCode: 302},
 	}
@@ -279,7 +265,6 @@ func TestRedirects(t *testing.T) {
 	conf := readConf(t, configDir)
 	check.Contains(t, conf, `RewriteRule              ^/enc$ https://example.com/a\%20b/\$1 [R=302,L,QSD]`)
 	check.Contains(t, conf, `RewriteRule              ^(.*)$ https://example.com/\%E4\%B8\%AD$1 [R=302,L]`)
-	// 只匹配这一个路径；保留 URI 时接上原始路径，不保留时连查询串一起丢掉
 	check.Contains(t, conf, "RewriteRule              ^/old$ /new [R=301,L,QSD]")
 	check.Contains(t, conf, "RewriteRule              ^/docs$ https://docs.example.com%{REQUEST_URI} [R=302,L]")
 	check.Contains(t, conf, `RewriteCond              %{HTTP_HOST} ^old\.example\.com$ [NC]`)
@@ -290,11 +275,9 @@ func TestRedirects(t *testing.T) {
 
 	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
-	// 重定向分散在不同的块里，回读靠序号还原用户定义的顺序
 	check.DeepEqual(t, reloaded.Redirects(), redirects)
 }
 
-// 旧版把 URL 重定向写成 redirect 上下文，主机名重定向没有序号
 func TestLegacyRedirects(t *testing.T) {
 	configDir := newConfigDir(t)
 	legacy := `docRoot /var/www/html
@@ -336,7 +319,6 @@ rewrite {
 	})
 }
 
-// 目标写成 https://上游名 时成员走 TLS，协议记在成员地址里
 func TestUpstreamTLS(t *testing.T) {
 	configDir := newConfigDir(t)
 	vhost, err := newBaseVhost(configDir)
@@ -361,7 +343,6 @@ func TestUpstreamTLS(t *testing.T) {
 	check.DeepEqual(t, reloaded.Upstreams(), upstreams, cmpopts.EquateEmpty())
 }
 
-// 外部应用名里的上游名换掉了点和连字符，回读要拿回原名，否则再保存一次代理规则就对不上上游
 func TestUpstreamNameRoundTrip(t *testing.T) {
 	configDir := newConfigDir(t)
 	vhost, err := newBaseVhost(configDir)
@@ -389,7 +370,6 @@ func TestUpstreamNameRoundTrip(t *testing.T) {
 	check.Equal(t, strings.Count(conf, "type                     loadbalancer"), 4)
 	check.NotContains(t, conf, "address                  example.com_upstream_1")
 
-	// 没有注释的旧配置从指向上游的代理规则取回原名，再保存一次就补上注释
 	must.NoError(t, os.WriteFile(filepath.Join(configDir, vhostConfName), []byte(strings.ReplaceAll(conf, "# ace:upstream", "#")), 0600))
 	legacy, err := newBaseVhost(configDir)
 	must.NoError(t, err)
@@ -400,7 +380,6 @@ func TestUpstreamNameRoundTrip(t *testing.T) {
 	check.Equal(t, readConf(t, configDir), first)
 }
 
-// OLS 原样转发 Host 头，$host 与 $http_host 都不用改写；其余写法靠转发规则的 Proxy-Host，变量换成重写规则认的写法
 func TestProxyHost(t *testing.T) {
 	configDir := newConfigDir(t)
 	vhost, err := newBaseVhost(configDir)
@@ -416,7 +395,6 @@ func TestProxyHost(t *testing.T) {
 	check.Contains(t, conf, "context /a/ {\n  type                     proxy\n")
 	check.Contains(t, conf, "E=Proxy-Host:example.com]")
 	check.Contains(t, conf, "E=Proxy-Host:%{HTTP_HOST}:8080]")
-	// 同 nginx 的 $proxy_host，目标里写了端口就带上
 	check.Contains(t, conf, "E=Proxy-Host:127.0.0.1:3000]")
 	check.NotContains(t, conf, "RequestHeader")
 
@@ -430,7 +408,6 @@ func TestProxyHost(t *testing.T) {
 	check.Equal(t, got[3].Host, "$proxy_host")
 }
 
-// 旧版用 RequestHeader 改 Host，回读后按新写法保存
 func TestLegacyProxyHost(t *testing.T) {
 	configDir := newConfigDir(t)
 	legacy := `docRoot /var/www/html
@@ -461,7 +438,6 @@ END_extraHeaders
 	}}, cmpopts.EquateEmpty())
 }
 
-// 目标带路径时同 nginx 换掉匹配到的前缀，上下文里的规则匹配的是去掉上下文 uri 之后的部分
 func TestProxyPassPath(t *testing.T) {
 	cases := []struct {
 		location, pass, rule string
@@ -481,7 +457,6 @@ func TestProxyPassPath(t *testing.T) {
 			must.NoError(t, vhost.Save())
 			conf := readConf(t, configDir)
 			check.Contains(t, conf, "RewriteRule              "+fmt.Sprintf(c.rule, vhost.safeName+"_proxy_0")+"\n")
-			// 路径被改写的规则接不上 WebSocket
 			check.NotContains(t, conf, "websocket")
 
 			reloaded, err := newBaseVhost(configDir)
@@ -492,7 +467,6 @@ func TestProxyPassPath(t *testing.T) {
 		})
 	}
 
-	// 换成自己等于没换，仍是原样转发
 	configDir := newConfigDir(t)
 	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
@@ -519,7 +493,6 @@ func TestBasicAuth(t *testing.T) {
 	check.Contains(t, conf, "realm "+vhost.realmName(0)+" {")
 	check.Contains(t, conf, "location                 /opt/ace/sites/x/htpasswd_1")
 	check.Contains(t, conf, "context /admin/ {")
-	// 整站认证合并进代理上下文，不再生成静态根上下文
 	check.Equal(t, strings.Count(conf, "context / {"), 1)
 	check.Contains(t, conf, "realm                    "+vhost.realmName(0)+"\n")
 
@@ -592,7 +565,6 @@ func TestRewrite(t *testing.T) {
 	must.NoError(t, err)
 	check.Equal(t, string(content), rules)
 	check.Equal(t, vhost.Rewrite(), rules)
-	// 规则跟着根目录走，不落进站点配置
 	check.Equal(t, vhost.Config("010-rewrite.conf", types.ScopeSite), "")
 
 	must.NoError(t, vhost.SetRoot(t.TempDir()))
@@ -626,7 +598,6 @@ func TestListenerNaming(t *testing.T) {
 	check.Equal(t, listenerName("127.0.0.1:8899"), "127_0_0_1_8899")
 }
 
-// 代理规则里面的认证路径要另起上下文，转发方式、头部与访问控制都照搬那条规则，静态上下文会让该路径去磁盘找文件而 404
 func TestProxyAuthContext(t *testing.T) {
 	configDir := newConfigDir(t)
 	vhost, err := newBaseVhost(configDir)
@@ -664,14 +635,12 @@ func TestProxyAuthContext(t *testing.T) {
 	check.Contains(t, admin, "deny                     ALL")
 	check.Contains(t, admin, "realm                    "+vhost.realmName(1))
 
-	// 认证上下文不能被回读成反代规则
 	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.Len(t, reloaded.Proxies(), 2)
 	check.DeepEqual(t, reloaded.BasicAuth(), auths)
 }
 
-// OLS 的认证挂在上下文上，整站认证要落到每个上下文，否则子路径反代就绕过了认证
 func TestAuthCoversContexts(t *testing.T) {
 	configDir := newConfigDir(t)
 	vhost, err := newBaseVhost(configDir)
@@ -708,7 +677,6 @@ func TestAuthCoversContexts(t *testing.T) {
 	check.Len(t, reloaded.Proxies(), 3)
 }
 
-// autoLoadHtaccess 只在 vhost 级生效，写进 context 会被 OLS 静默忽略
 func TestHtaccessAtVhostLevel(t *testing.T) {
 	configDir := newConfigDir(t)
 	vhost, err := newPHPVhost(configDir)
@@ -728,7 +696,6 @@ func TestProxyCustom(t *testing.T) {
 	custom := "addDefaultCharset        off\n# 注释保留\nenableIpGeo              1"
 	check.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/api", Pass: "http://127.0.0.1:8080", Custom: custom}}))
 	check.NoError(t, vhost.Save())
-	// 要落在该规则的 context 里才只对该规则生效
 	check.Contains(t, readConf(t, configDir), "  # ace:custom\n  addDefaultCharset        off\n")
 
 	reloaded, err := newBaseVhost(configDir)
@@ -754,7 +721,6 @@ func TestStaticProxyPassthrough(t *testing.T) {
 	conf := readConf(t, configDir)
 	check.Contains(t, conf, "context /api/ {")
 	check.Contains(t, conf, "context / {")
-	// 透传规则在 SPA 回退片段之前
 	passthrough := strings.Index(conf, "RewriteRule              ^/api/ - [L]")
 	exact := strings.Index(conf, "RewriteRule              ^/health$ - [L]")
 	spa := strings.Index(conf, "include                  "+filepath.Join(configDir, "site", "800-spa.conf"))

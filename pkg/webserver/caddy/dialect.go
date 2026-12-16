@@ -35,7 +35,7 @@ func (Dialect) Features() types.Features {
 	return types.Features{Stat: true, DefaultSite: true}
 }
 
-// HTTPSListenArgs HTTP/3 由 Caddy 全局启用，监听参数只需标记 ssl
+// HTTPSListenArgs HTTP/3 已全局启用
 func (Dialect) HTTPSListenArgs() []string {
 	return []string{"ssl"}
 }
@@ -56,12 +56,12 @@ func (Dialect) LSCacheConf(string) string {
 	return ""
 }
 
-// StatConf JSON 直发面板的统计套接字，soft_start 保证套接字暂不可用时配置仍能加载
+// StatConf 日志直发面板统计套接字
 func (Dialect) StatConf(name string) (string, string) {
 	return "", fmt.Sprintf(statConf, name)
 }
 
-// DefaultSiteConf 兜底块固定在主配置里，默认站点靠无主机名地址排在它前面
+// DefaultSiteConf 兜底块固定在主配置中
 func (Dialect) DefaultSiteConf() string {
 	return ""
 }
@@ -70,7 +70,7 @@ func (Dialect) WriteDefaultSite(bool) error {
 	return nil
 }
 
-// HTPasswdLine 保持明文以便面板回读，保存站点时再转成 Caddy 需要的 bcrypt 用户文件
+// HTPasswdLine 保留明文供面板回读
 func (Dialect) HTPasswdLine(username, password string) string {
 	return username + ":{PLAIN}" + password
 }
@@ -99,7 +99,7 @@ func (Dialect) NewPHPVhost(configDir string) (types.PHPVhost, error) {
 	return vhost, nil
 }
 
-// WriteSiteChallenge 落盘 token 即可，无需重载
+// WriteSiteChallenge 无需重载
 func (Dialect) WriteSiteChallenge(_, path, token string) (bool, error) {
 	return false, writeToken(path, token)
 }
@@ -108,7 +108,7 @@ func (Dialect) RemoveSiteChallenge(_, path, _ string) (bool, error) {
 	return false, removeToken(path)
 }
 
-// WritePanelChallenge token 目录各站点共用，另记录文件名供清理
+// WritePanelChallenge 记录文件名供清理
 func (Dialect) WritePanelChallenge(conf string, _ []string, tokens map[string]string) (bool, error) {
 	var names []string
 	for path, token := range tokens {

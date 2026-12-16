@@ -17,13 +17,10 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// 全部代理规则写进一个片段文件，按 nginx 的 location 优先级排列。
-// ProxyPassMatch 按书写顺序首个命中生效，排好序后匹配结果就与 nginx 一致，不依赖用户添加的先后。
-// 每条规则自己的设置放在 <If>/<ElseIf> 链上的一节里，链与 ProxyPassMatch 用同一组正则、同一个顺序，
-// 一个请求只会落进命中它的那条规则的那一节，规则之间互不泄漏
+// 代理规则按 location 优先级写入同一文件
 
 const (
-	// proxyIndexMeta 规则在用户列表里的序号，文件里按优先级排列，回读靠它还原顺序
+	// proxyIndexMeta 规则在用户列表中的序号
 	proxyIndexMeta = "proxy"
 	acmeAhead      = `/\.well-known/acme-challenge/`
 	acmePattern    = "^" + acmeAhead
@@ -33,7 +30,7 @@ var proxyFilePattern = regexp.MustCompile(`^(\d{3})-proxy\.conf$`)
 
 var bodyLimitPattern = regexp.MustCompile(`^%\{HTTP:Content-Length\} -gt (\d+)$`)
 
-// builtinHeaders mod_proxy 自带 X-Forwarded-For/Host/Server，这两个要自己补；用户给了同名的头就用用户的值
+// builtinHeaders mod_proxy 不自带的头
 var builtinHeaders = []struct{ name, value string }{
 	{"X-Real-IP", "$remote_addr"},
 	{"X-Forwarded-Proto", "$scheme"},
@@ -43,13 +40,42 @@ var ttlUnits = map[byte]int{'s': 1, 'm': 60, 'h': 3600, 'd': 86400, 'w': 604800,
 
 // route 一条规则在 Apache 下的匹配与目标
 type route struct {
-	pattern string // 匹配请求路径的正则，ProxyPassMatch 与 <If> 共用
-	ahead   string // 同一个匹配写成从路径开头起的前瞻断言体，用来拼只在规则胜出时命中的正则
+	pattern string // ProxyPassMatch 与 <If> 共用的路径正则
+	ahead   string // 从路径开头起的前瞻断言体
 	target  string // ProxyPassMatch 的目标
-	worker  string // 目标带路径时去掉反向引用的那一截，要另外定义成 worker
-	origin  string // 后端地址，到端口为止
+	worker  string // 目标去掉反向引用后的地址，需单独定义 worker
+	origin  string // 到端口为止
 	front   string // ProxyPassReverse 的前端路径
 	back    string // ProxyPassReverse 的后端地址
+}
+
+// newRoute 按 proxy_pass 语义生成路由
+func newRoute(location, pass string) route {
+	socket, origin, path := splitPass(pass)
+	kind, rest := types.ParseLocation(location)
+	r := route{target: socket + origin, origin: origin, front: "/", back: origin + "/"}
+	if kind == types.LocationRegex || kind == types.LocationRegexAny {
+		r.pattern = rest
+		if kind == types.LocationRegexAny {
+			// PCRE 内联标志，ProxyPassMatch 区分大小写
+			r.pattern = "(?i)" + rest
+		}
+		// 用户正则可能未锚定开头或含顶层 |，需整体包裹
+		r.ahead = ".*(?:" + r.pattern + ")"
+		return r
+	}
+
+	prefix := types.NormalizePath(rest)
+	quoted, end, tail := regexp.QuoteMeta(prefix), "", "(.*)$"
+	if kind == types.LocationExact {
+		end, tail = "$", "()$" // 空捕获组阻止 ProxyPassMatch 追加 URI
+	}
+	r.pattern, r.ahead = "^"+quoted+end, quoted+end
+	if path != "" {
+		r.worker = r.target + path
+		r.pattern, r.target, r.front, r.back = "^"+quoted+tail, r.worker+"$1", prefix, origin+path
+	}
+	return r
 }
 
 func parseProxyFiles(siteDir string) []types.Proxy {
@@ -83,7 +109,7 @@ func parseProxyFiles(siteDir string) []types.Proxy {
 	return proxies
 }
 
-// newProxy 配置里没写的项按 mod_proxy 的实际行为回填：不保留也不改写 Host 时发上游主机名，对上游固定用 HTTP/1.1
+// newProxy 按 mod_proxy 默认行为填充
 func newProxy(blk *conf.Directive) types.Proxy {
 	return types.Proxy{
 		Location:    blk.Meta("location"),
@@ -113,8 +139,7 @@ func parseProxy(blk *conf.Directive) types.Proxy {
 	return proxy
 }
 
-// parseLegacyProxy 旧版一条规则一个文件：Host、请求头与后端 TLS 写在 vhost 级，按路径生效的几项在 <Location> 里，
-// 重新保存后换成新写法
+// parseLegacyProxy 解析旧版规则文件
 func parseLegacyProxy(blk *conf.Directive) types.Proxy {
 	proxy := newProxy(blk)
 	pass := blk.Get("ProxyPass")
@@ -151,7 +176,7 @@ func parseLegacyProxy(blk *conf.Directive) types.Proxy {
 	return proxy
 }
 
-// parseSection 回读一条规则自己那一节里的设置
+// parseSection 回读规则所在节的设置
 func parseSection(proxy *types.Proxy, section *conf.Directive) {
 	section, custom := section.SplitCustom()
 	proxy.Custom = strings.TrimSpace(Export(&conf.Config{Nodes: custom}))
@@ -174,7 +199,7 @@ func parseSection(proxy *types.Proxy, section *conf.Directive) {
 	}
 }
 
-// parseRequestHeaders 与内置值相同的内置头不算用户的自定义头
+// parseRequestHeaders 跳过取默认值的内置头
 func parseRequestHeaders(proxy *types.Proxy, blk *conf.Directive) {
 	for _, d := range blk.GetAll("RequestHeader") {
 		vals := d.Values()
@@ -202,7 +227,7 @@ func parseSubstitutes(proxy *types.Proxy, blk *conf.Directive) {
 	}
 }
 
-// parseSubstitute 解析 Substitute 规则 s|from|to|flags，分隔符取规则第二个字符
+// parseSubstitute 解析 s|from|to|flags
 func parseSubstitute(rule string) (from, to string, ok bool) {
 	if len(rule) < 2 || rule[0] != 's' {
 		return "", "", false
@@ -245,7 +270,7 @@ func parseSSLBackend(blk *conf.Directive) *types.SSLBackendConfig {
 }
 
 func parseCache(loc *conf.Directive) *types.CacheConfig {
-	// cacheCodes 后端没给有效期时 mod_cache 只缓存这两种状态的响应（另有少见的 203、300），回读时有效期记在它们名下
+	// cacheCodes mod_cache 默认缓存的状态码
 	const cacheCodes = "200 301"
 
 	if loc == nil || !loc.Has("CacheEnable") {
@@ -306,10 +331,10 @@ func writeProxyFiles(siteDir string, proxies []types.Proxy, upstreams []string) 
 	if len(proxies) > proxyEndNum-proxyStartNum+1 {
 		return fmt.Errorf("proxy rules exceed limit (%d)", proxyEndNum-proxyStartNum+1)
 	}
-	// 先全部生成，自定义指令或正则有问题时不动已有文件
+	// 全部生成成功后再替换已有文件
 	cfg := conf.NewGenerated()
 	cfg.Append(acmeNodes()...)
-	// 只在本条规则胜出时命中的正则：排在前面的规则都没命中、自己命中。每写完一条就把它并进排除项
+	// won 排除已写入的规则，只在当前规则胜出时命中
 	won := "^(?!" + acmeAhead + ")"
 	for _, i := range types.ProxyOrder(proxies) {
 		r := newRoute(proxies[i].Location, balancerPass(proxies[i].Pass, upstreams))
@@ -334,8 +359,7 @@ func writeProxyFiles(siteDir string, proxies []types.Proxy, upstreams []string) 
 	return nil
 }
 
-// acmeNodes 证书验证路径不进反代，也不套任何一条规则的设置，否则整站白名单之类会把验证请求挡掉。
-// 这一节同时是 <If> 链的起点，后面每条规则都接 <ElseIf>
+// acmeNodes 排除验证路径并开启 <If> 链
 func acmeNodes() []conf.Node {
 	expr, _ := matchExpr(acmePattern)
 	return []conf.Node{conf.Blk("IfModule", "mod_proxy.c").Append(
@@ -344,9 +368,9 @@ func acmeNodes() []conf.Node {
 	)}
 }
 
-// matchExpr <If> 的条件。表达式里的正则不认转义的定界符，只能挑一个正则里没出现过的
+// matchExpr 生成 <If> 条件，定界符不支持转义
 func matchExpr(pattern string) (string, error) {
-	// requestURI 请求路径，与 ProxyPassMatch 匹配的是同一个值
+	// requestURI 与 ProxyPassMatch 匹配同一个值
 	const requestURI = "%{REQUEST_URI}"
 
 	for _, del := range "#,;:!%_-|" {
@@ -357,41 +381,7 @@ func matchExpr(pattern string) (string, error) {
 	return "", fmt.Errorf("unsupported location pattern: %s", pattern)
 }
 
-// newRoute nginx 的 proxy_pass 不带路径时原样转发 URI，带路径时把匹配到的部分换成该路径。
-// ProxyPassMatch 的目标里没有反向引用时会把整个 URI 接在后面，正好是前一种；后一种用捕获组接上余下的部分，
-// 精确匹配没有余下的部分，也要留一个空捕获组，否则 URI 又会被接上去。
-// 正则 location 在 nginx 里不允许 proxy_pass 带路径，这里同样只取到端口
-func newRoute(location, pass string) route {
-	socket, origin, path := splitPass(pass)
-	kind, rest := types.ParseLocation(location)
-	r := route{target: socket + origin, origin: origin, front: "/", back: origin + "/"}
-	if kind == types.LocationRegex || kind == types.LocationRegexAny {
-		r.pattern = rest
-		if kind == types.LocationRegexAny {
-			// PCRE 的内联标志，ProxyPassMatch 本身区分大小写
-			r.pattern = "(?i)" + rest
-		}
-		// 用户的正则不一定从开头匹配，顶层还可能有 |，整个包起来放到任意位置去找
-		r.ahead = ".*(?:" + r.pattern + ")"
-		return r
-	}
-
-	prefix := types.NormalizePath(rest)
-	quoted, end, tail := regexp.QuoteMeta(prefix), "", "(.*)$"
-	if kind == types.LocationExact {
-		end, tail = "$", "()$"
-	}
-	r.pattern, r.ahead = "^"+quoted+end, quoted+end
-	if path != "" {
-		r.worker = r.target + path
-		r.pattern, r.target, r.front, r.back = "^"+quoted+tail, r.worker+"$1", prefix, origin+path
-	}
-	return r
-}
-
-// splitPass 拆出套接字前缀、后端地址与路径。nginx 的 unix 套接字写法是 http://unix:/套接字[:/路径]，
-// Apache 要写成 unix:/套接字|http://主机名，其中主机名只用来给 worker 起名：
-// 同名的 worker 会共用先定义的那个套接字，所以按套接字路径各编一个
+// splitPass 拆出套接字前缀、后端地址与路径
 func splitPass(pass string) (socket, origin, path string) {
 	if scheme, rest, ok := strings.Cut(pass, "://unix:"); ok {
 		sock, path, _ := strings.Cut(rest, ":")
@@ -408,7 +398,7 @@ func socketHost(sock string) string {
 	return fmt.Sprintf("uds-%08x", crc32.ChecksumIEEE([]byte(sock)))
 }
 
-// balancerPass 上游名换成 Apache 的 balancer 地址，照搬 nginx 的 http://<上游名> 会被当真实主机解析
+// balancerPass 上游名转为 balancer 地址
 func balancerPass(pass string, upstreams []string) string {
 	u, err := url.Parse(pass)
 	if err != nil || !slices.Contains(upstreams, u.Hostname()) {
@@ -417,9 +407,9 @@ func balancerPass(pass string, upstreams []string) string {
 	return "balancer://" + u.Hostname() + u.Path
 }
 
-// proxyNodes won 是只在这条规则胜出时命中的正则
+// proxyNodes 生成单条规则，won 只在其胜出时命中
 func proxyNodes(proxy types.Proxy, index int, r route, won string) ([]conf.Node, error) {
-	// 片段要整体落在这条规则的那一节里，严格解析，孤立或未闭合的标签会破坏外层结构
+	// 严格解析，孤立或未闭合的标签会破坏外层结构
 	custom, err := parse(proxy.Custom, parseOptions{})
 	if err != nil {
 		return nil, fmt.Errorf("invalid custom directives of proxy %s: %w", proxy.Location, err)
@@ -431,7 +421,7 @@ func proxyNodes(proxy types.Proxy, index int, r route, won string) ([]conf.Node,
 
 	blk := conf.Blk("IfModule", "mod_proxy.c")
 	blk.AddMeta(proxyIndexMeta, strconv.Itoa(index))
-	// 匹配类型与目标路径在 Apache 语法里不可逆，留下原值供回读
+	// 匹配类型与目标路径无法从 Apache 配置还原，保留原值
 	blk.AddMeta("location", proxy.Location)
 	blk.AddMeta("pass", proxy.Pass)
 
@@ -440,8 +430,7 @@ func proxyNodes(proxy types.Proxy, index int, r route, won string) ([]conf.Node,
 		params = workerParams(proxy)
 	}
 	blk.Append(conf.Dir("ProxyPassMatch", append([]string{r.pattern, r.target}, params...)...), conf.Dir("ProxyPassReverse", r.front, r.back))
-	// 目标里带 $1 的 worker，httpd 是拿它的名字与实际地址比长度来找的，余下部分不足两个字符就找不到：
-	// 连接参数不生效，套接字后端更是直接连不上。给同一截地址再定义一个 worker 兜住
+	// 带 $1 的目标需另行定义同一地址的 worker
 	if r.worker != "" && params != nil {
 		blk.Append(conf.Blk("Proxy", r.worker).Append(conf.Dir("ProxySet", params...)))
 	}
@@ -462,7 +451,7 @@ func proxyNodes(proxy types.Proxy, index int, r route, won string) ([]conf.Node,
 	return []conf.Node{conf.Cmt(fmt.Sprintf("Reverse proxy: %s -> %s", proxy.Location, proxy.Pass)), blk}, nil
 }
 
-// workerParams 连接参数只能写在直连后端上，balancer 目标的要写在 BalancerMember 上
+// workerParams 生成直连后端的连接参数
 func workerParams(p types.Proxy) []string {
 	var params []string
 	if p.Timeout != nil {
@@ -473,15 +462,14 @@ func workerParams(p types.Proxy) []string {
 			params = append(params, "timeout="+strconv.Itoa(int(p.Timeout.Read.Seconds())))
 		}
 	}
-	// 不缓冲即每收到一块就发给客户端
 	if !p.Buffering {
 		params = append(params, "flushpackets=on")
 	}
-	// 2.4.47 起协议升级由 mod_proxy_http 接管，但要显式开启，否则 WebSocket 被当普通请求
+	// 2.4.47 起 WebSocket 升级需显式开启
 	return append(params, "upgrade=websocket")
 }
 
-// sslProxyNode 后端 TLS 的指令不能写在 <If> 里，按后端地址圈定在 <Proxy> 里，不同后端各用各的校验设置
+// sslProxyNode TLS 指令不能写在 <If> 里
 func sslProxyNode(proxy types.Proxy, origin string) *conf.Directive {
 	if !strings.HasPrefix(origin, "https://") {
 		return nil
@@ -505,21 +493,19 @@ func sslProxyNode(proxy types.Proxy, origin string) *conf.Directive {
 	return blk
 }
 
-// cacheNode 缓存开关不能写在 <If> 里，放进只在这条规则胜出时命中的 <LocationMatch>；按路径启用依赖全局的
-// CacheQuickHandler off，与 CacheRoot 一起由安装脚本写入。mod_cache 按 HTTP 语义缓存：后端自己给了有效期就以它为准，
-// 带查询串的地址也只在这种情况下才缓存，其余可缓存的响应用规则里的有效期
+// cacheNode 缓存指令不能写在 <If> 里
 func cacheNode(p types.Proxy, won string) (*conf.Directive, error) {
 	loc := conf.Blk("LocationMatch", won).Append(
 		conf.Dir("CacheEnable", "disk"),
-		// 没有 Last-Modified 与 ETag 的响应默认不缓存
+		// 默认不缓存缺少 Last-Modified 的响应
 		conf.Dir("CacheIgnoreNoLastMod", "On"),
-		// 默认会在后端出错时拿过期的缓存顶上
+		// 默认在后端出错时返回过期缓存
 		conf.Dir("CacheStaleOnError", "Off"),
-		// 默认连 Set-Cookie 一起缓存再发给别的访客，带它的响应标成私有就不进缓存
+		// 带 Set-Cookie 的响应标为私有，不进缓存
 		conf.Dir("Header", "merge", "Cache-Control", "private", "expr=-n %{resp:Set-Cookie}"),
 	)
 	ttl := cacheTTL(p.Cache.Valid)
-	// 没填时不能落到 httpd 默认的一小时，与 nginx 方言一样按 10 分钟
+	// 默认 10 分钟，与 nginx 方言一致
 	if ttl == "" {
 		ttl = "10m"
 	}
@@ -527,14 +513,14 @@ func cacheNode(p types.Proxy, won string) (*conf.Directive, error) {
 	if !ok {
 		return nil, fmt.Errorf("invalid cache duration of proxy %s: %s", p.Location, ttl)
 	}
-	// 三项设成同一个值，按 Last-Modified 估出来的有效期也落在它上面
+	// 三项取同值以固定估算的有效期
 	for _, name := range []string{"CacheDefaultExpire", "CacheMinExpire", "CacheMaxExpire"} {
 		loc.Append(conf.Dir(name, strconv.Itoa(seconds)))
 	}
 	return loc, nil
 }
 
-// cacheTTL Apache 只有一个有效期，取对 200 生效的那一项
+// cacheTTL 取对 200 生效的有效期
 func cacheTTL(valid map[string]string) string {
 	for _, codes := range slices.Sorted(maps.Keys(valid)) {
 		if fields := strings.Fields(codes); slices.Contains(fields, "200") || slices.Contains(fields, "any") {
@@ -554,11 +540,11 @@ func sectionNodes(p types.Proxy) []conf.Node {
 		nodes = append(nodes, conf.Dir("RequestHeader", "set", h.name, types.ApacheHeaderValue(value)))
 	}
 	host := strings.TrimSpace(p.Host)
-	// 套接字后端的主机名是编出来的，nginx 在这种情况下发的是 localhost
+	// 套接字后端与 nginx 一致发送 localhost
 	if (host == "" || host == "$proxy_host") && strings.Contains(p.Pass, "://unix:") {
 		host = "localhost"
 	}
-	// mod_proxy 默认发上游主机名并无视请求里的 Host，要发别的值得先保留它，再由 mod_headers 改写
+	// 改写 Host 需先开启 ProxyPreserveHost
 	switch host {
 	case "", "$proxy_host":
 	case "$host":
@@ -574,7 +560,7 @@ func sectionNodes(p types.Proxy) []conf.Node {
 	if p.AccessControl != nil {
 		nodes = append(nodes, accessControlNodes(p.AccessControl)...)
 	}
-	// 不带 always：后端发回来的头不在 always 那张表里，unset 删不掉；那张表管的是本机生成的重定向与错误响应，这些头也不该加上去
+	// 后端返回的头不在 always 表里，不能带 always
 	if p.ResponseHeaders != nil {
 		for _, name := range p.ResponseHeaders.Hide {
 			nodes = append(nodes, conf.Dir("Header", "unset", name))
@@ -583,8 +569,7 @@ func sectionNodes(p types.Proxy) []conf.Node {
 			nodes = append(nodes, conf.Dir("Header", "set", name, types.ApacheHeaderValue(p.ResponseHeaders.Add[name])))
 		}
 	}
-	// 反代请求不受 LimitRequestBody 约束，只能按 Content-Length 拦。分块传输事先不知道大小，一律要求带长度，否则换成分块就绕过了上限；
-	// HTTP/2 没带长度的请求体到这里也是分块
+	// LimitRequestBody 对反代请求无效
 	if p.ClientMaxBodySize > 0 {
 		nodes = append(nodes,
 			conf.Blk("If", "%{HTTP:Content-Length} -gt "+strconv.FormatInt(p.ClientMaxBodySize, 10)).Append(conf.Dir("Redirect", "413")),
@@ -597,8 +582,7 @@ func sectionNodes(p types.Proxy) []conf.Node {
 	return nodes
 }
 
-// accessControlNodes IP 访问控制。Require ip 本身就是白名单；只有拒绝名单时要包在 RequireAll 里才是"默认放行、排除名单"的语义。
-// <If> 默认会顶掉基本认证那一节的 Require，要显式改成两者都满足
+// accessControlNodes 生成 IP 访问控制
 func accessControlNodes(ac *types.AccessControlConfig) []conf.Node {
 	allow, deny := ac.Lists()
 	merge := conf.Dir("AuthMerging", "And")
@@ -621,20 +605,20 @@ func accessControlNodes(ac *types.AccessControlConfig) []conf.Node {
 	)}
 }
 
-// substituteNode 后端按客户端的 Accept-Encoding 压缩后就替换不动了，转发前去掉这个头
+// substituteNode 替换前需禁止后端压缩
 func substituteNode(replaces map[string]string) *conf.Directive {
 	sub := conf.Blk("IfModule", "mod_substitute.c").Append(
 		conf.Dir("RequestHeader", "unset", "Accept-Encoding"),
 		conf.Dir("AddOutputFilterByType", "SUBSTITUTE", "text/html", "text/plain", "text/xml"),
 	)
 	for _, from := range slices.Sorted(maps.Keys(replaces)) {
-		// 用 | 作为分隔符以支持含 / 的内容，强制双引号
+		// 以 | 为分隔符，支持含 / 的内容
 		sub.Append(&conf.Directive{Name: "Substitute", Args: []conf.Arg{dquote(fmt.Sprintf("s|%s|%s|n", from, replaces[from]))}})
 	}
 	return sub
 }
 
-// parseTTL nginx 的时长写法转成秒，不带单位按秒
+// parseTTL 把 nginx 时长转为秒
 func parseTTL(s string) (int, bool) {
 	s = strings.TrimSpace(s)
 	unit := 1

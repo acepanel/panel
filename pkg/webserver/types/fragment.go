@@ -15,7 +15,7 @@ const generatedMarker = "# " + conf.GeneratedText
 // disableConf 站点停用的标记片段，存在即为停用
 const disableConf = "00-disable.conf"
 
-// Fragments 站点配置目录下 site 与 shared 两级片段文件的读写，各方言的 vhost 内嵌它
+// Fragments 读写站点的 site 与 shared 两级片段文件
 type Fragments struct {
 	ConfigDir string
 }
@@ -25,7 +25,7 @@ func (f Fragments) Enable() bool {
 	return os.IsNotExist(err)
 }
 
-// SetEnableWith 启用时删掉停用片段，停用时写入 rules。停用规则各方言不同，由各自的 SetEnable 给出
+// SetEnableWith 启用时删除停用片段，停用时写入 rules
 func (f Fragments) SetEnableWith(enable bool, rules string) error {
 	path := f.path(disableConf, ScopeSite)
 	if enable {

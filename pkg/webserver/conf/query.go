@@ -2,9 +2,9 @@ package conf
 
 import "strings"
 
-// 名称比较一律大小写不敏感：apache 与 OLS 本身不区分，nginx 与 Caddy 的指令名全小写
+// 指令名比较不区分大小写
 
-// customMarker 子块内分隔面板生成的指令与用户追加的原生指令
+// customMarker 分隔生成指令与用户原生指令
 const customMarker = "ace:custom"
 
 func (b *Block) Append(nodes ...Node) {
@@ -121,7 +121,7 @@ func (b *Block) Filter(keep func(Node) bool) {
 	b.Nodes = kept
 }
 
-// GetBlock 首个带子块的同名指令，给定参数时还要求参数逐项相等
+// GetBlock 返回首个同名块，给定参数时需逐项相等
 func (b *Block) GetBlock(name string, args ...string) *Directive {
 	for _, d := range b.Blocks(name) {
 		if len(args) == 0 || argsEqual(d.Args, args) {
@@ -141,7 +141,7 @@ func (b *Block) Blocks(name string) []*Directive {
 	return out
 }
 
-// Find 按点路径跨块查找指令，如 Find("server.listen")
+// Find 按点路径查找指令，如 server.listen
 func (b *Block) Find(path string) []*Directive {
 	if b == nil {
 		return nil
@@ -203,7 +203,7 @@ func (b *Block) Comments() []string {
 	return out
 }
 
-// Meta 读取形如 `# ace:key value` 的元数据注释
+// Meta 读取 ace:key value 元数据注释
 func (b *Block) Meta(key string) string {
 	for _, c := range b.Comments() {
 		if rest, ok := strings.CutPrefix(c, "ace:"+key+" "); ok {
@@ -217,7 +217,7 @@ func (b *Block) AddMeta(key, value string) {
 	b.Nodes = append(b.Nodes, &Comment{Text: " ace:" + key + " " + value})
 }
 
-// AppendCustom 在子块末尾写分隔注释与用户原生指令，没有指令时不写注释
+// AppendCustom 追加分隔注释与用户原生指令
 func (d *Directive) AppendCustom(nodes []Node) {
 	if len(nodes) > 0 {
 		d.Append(&Comment{Text: " " + customMarker})
@@ -225,7 +225,7 @@ func (d *Directive) AppendCustom(nodes []Node) {
 	}
 }
 
-// SplitCustom 拆出分隔注释之后的用户原生指令，返回只含面板生成部分的浅拷贝，原指令不变
+// SplitCustom 拆出用户原生指令，不修改原指令
 func (d *Directive) SplitCustom() (*Directive, []Node) {
 	if d == nil || d.Block == nil {
 		return d, nil

@@ -17,7 +17,6 @@ func TestWriteUserFile(t *testing.T) {
 	must.NoError(t, os.WriteFile(userFile, []byte(strings.Join([]string{
 		"# comment",
 		"alice:{PLAIN}secret",
-		// 面板写入的明文口令以 $ 开头，不能被当成已加密的原样带过
 		"bob:{PLAIN}$ecret",
 		"carol:" + hashed,
 		"",
@@ -39,7 +38,6 @@ func TestWriteUserFile(t *testing.T) {
 	check.NoError(t, bcrypt.CompareHashAndPassword([]byte(got["bob"]), []byte("$ecret")))
 	check.Equal(t, got["carol"], hashed)
 
-	// 用户文件缺失当作没有用户
 	has, err = WriteUserFile(filepath.Join(t.TempDir(), "missing"), ".apache", ":")
 	must.NoError(t, err)
 	check.False(t, has)

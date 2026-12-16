@@ -1,4 +1,4 @@
-// Package golden 四个方言的整文件快照测试共用的助手
+// Package golden 提供方言快照测试的共用助手
 package golden
 
 import (
@@ -14,7 +14,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// snapshot 把配置目录下的全部文件按路径顺序拼成一份文本，临时目录前缀换成占位符
+// snapshot 按路径顺序拼接配置目录下的全部文件
 func snapshot(t *testing.T, configDir, root string) string {
 	t.Helper()
 	var b strings.Builder
@@ -38,7 +38,7 @@ func snapshot(t *testing.T, configDir, root string) string {
 	return strings.ReplaceAll(b.String(), root, "{root}")
 }
 
-// assert 与 testdata/<name>.golden 逐字节比较，设置 UPDATE_GOLDEN 时改写基准
+// assert 比对基准，设置 UPDATE_GOLDEN 时改写
 func assert(t *testing.T, name, got string) {
 	t.Helper()
 	path := filepath.Join("testdata", name+".golden")
@@ -52,7 +52,7 @@ func assert(t *testing.T, name, got string) {
 	must.DeepEqual(t, got, string(want))
 }
 
-// reapply 模拟打开站点设置后原样保存：读到的值逐项写回再保存。证书路径不是每个方言都回读，由调用方给
+// reapply 把读到的设置逐项写回后保存
 func reapply(t *testing.T, v types.Vhost, cert, key string) {
 	t.Helper()
 	must.NoError(t, v.SetListen(v.Listen()))

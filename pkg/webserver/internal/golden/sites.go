@@ -12,14 +12,14 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// Site 一个已保存的全功能站点，New 用同一份配置目录重新加载
+// Site 已保存的全功能站点
 type Site struct {
 	Name      string
 	ConfigDir string
 	New       func() (types.Vhost, error)
 }
 
-// Run 搭出全功能站点并断言：整份配置与基准逐字节一致；新建对象重新加载后再保存不变；读到的设置原样写回再保存也不变
+// Run 比对全功能站点的配置快照并校验重复保存不变
 func Run(t *testing.T, d types.Dialect, custom string) {
 	t.Helper()
 	root := t.TempDir()
@@ -42,9 +42,7 @@ func Run(t *testing.T, d types.Dialect, custom string) {
 	}
 }
 
-// Build 在 root/sites 下搭出覆盖全部功能的三个站点：PHP、反向代理、停用的静态站点。
-// 四个方言共用同一份站点模型，custom 是该方言原生语法的代理自定义指令；
-// 站点名决定片段名，与别的站点同处一个服务器实例时用 prefix 错开
+// Build 搭建覆盖全部功能的三个站点
 func Build(t *testing.T, d types.Dialect, root, prefix, cert, key, custom string) []Site {
 	t.Helper()
 	https := d.HTTPSListenArgs()
@@ -115,7 +113,7 @@ func Build(t *testing.T, d types.Dialect, root, prefix, cert, key, custom string
 	must.NoError(t, proxy.SetAccessLog(filepath.Join(proxyDir, "log", "access.log")))
 	must.NoError(t, proxy.SetErrorLog(filepath.Join(proxyDir, "log", "error.log")))
 	must.NoError(t, proxy.SetSSLConfig(&types.SSLConfig{Cert: cert, Key: key, Protocols: []string{"TLSv1.3"}}))
-	// 用户的共享级自定义配置，保存站点设置不能动它
+	// 保存站点设置时不应改动的共享级自定义配置
 	must.NoError(t, proxy.SetRawConfig("800-custom.conf", types.ScopeShared, "# custom shared config\n"))
 	must.NoError(t, proxy.SetUpstreams([]types.Upstream{
 		{Name: "backend", Servers: map[string]string{"127.0.0.1:3001": "weight=5", "127.0.0.1:3002": ""}, Keepalive: 32},
@@ -127,7 +125,7 @@ func Build(t *testing.T, d types.Dialect, root, prefix, cert, key, custom string
 	must.NoError(t, proxy.SetProxies([]types.Proxy{
 		{
 			Location: "/", Pass: "http://backend", Buffering: true,
-			// 与内置头同名：改了值的要生效且读得回来，值与内置相同的不重复写
+			// 含与内置头同名的头
 			Headers: map[string]string{
 				"X-Forwarded-Host": "$host", "X-Request-Start": "t=$msec",
 				"X-Forwarded-Proto": "https", "X-Real-IP": "$remote_addr",

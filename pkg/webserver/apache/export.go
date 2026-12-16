@@ -8,7 +8,7 @@ import (
 
 const defaultIndent = "    "
 
-// orderLower 是 order 表的小写键副本，用于大小写不敏感查找
+// orderLower order 表的小写键副本
 var orderLower = func() map[string]int {
 	m := make(map[string]int, len(order))
 	for k, v := range order {
@@ -17,14 +17,14 @@ var orderLower = func() map[string]int {
 	return m
 }()
 
-// Export 保序导出（用于片段）：按节点原有顺序输出，规范缩进
+// Export 按节点原有顺序导出，用于片段
 func Export(c *conf.Config) string {
 	var b strings.Builder
 	writeNodes(&b, c.Nodes, 0, false)
 	return strings.TrimRight(b.String(), "\n")
 }
 
-// Render 规范化导出（用于主文件 Save）：按 order 表稳定排序后输出
+// Render 按 order 表稳定排序后导出，用于主配置
 func Render(c *conf.Config) string {
 	var b strings.Builder
 	writeNodes(&b, c.Nodes, 0, true)
@@ -62,7 +62,7 @@ func writeNodes(b *strings.Builder, nodes []conf.Node, depth int, sorted bool) {
 	}
 }
 
-// orderOf 返回排序键，未知指令排在已知功能指令之后、容器之前
+// orderOf 返回指令的排序键
 func orderOf(d *conf.Directive) int {
 	if k, ok := orderLower[strings.ToLower(d.Name)]; ok {
 		return k

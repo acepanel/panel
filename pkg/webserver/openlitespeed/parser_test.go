@@ -36,7 +36,6 @@ END_extraHeaders
 	must.NotNil(t, ctx)
 	check.Equal(t, ctx.Value("allowBrowse"), "1")
 	check.Equal(t, ctx.GetBlock("rewrite").Value("enable"), "1")
-	// heredoc 合并为单个参数，引号风格记在 Arg 上
 	check.DeepEqual(t, ctx.Get("extraHeaders").Args, []conf.Arg{{
 		Value: "RequestHeader set Host example.com\nHeader unset X-Powered-By",
 		Quote: conf.QuoteHeredoc,

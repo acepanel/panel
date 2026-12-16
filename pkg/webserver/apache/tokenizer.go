@@ -6,14 +6,12 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/conf"
 )
 
-// tokenizeLine 把单行文本按 shell 风格分词为参数序列
-// 空白分隔，支持双引号/单引号，双引号内处理转义
+// tokenizeLine 按 shell 风格拆分单行参数
 func tokenizeLine(s string) []conf.Arg {
 	var args []conf.Arg
 	i, n := 0, len(s)
 
 	for i < n {
-		// 跳过空白
 		for i < n && (s[i] == ' ' || s[i] == '\t') {
 			i++
 		}
@@ -40,8 +38,7 @@ func tokenizeLine(s string) []conf.Arg {
 	return args
 }
 
-// readQuoted 从 start（引号内首字符）读到匹配的结束引号
-// unescape 为 true 时按双引号语义把 \" 还原成引号；返回解引号值与结束后位置
+// readQuoted 读取引号内的值，返回值与结束后位置
 func readQuoted(s string, start int, quote byte, unescape bool) (string, int) {
 	var b strings.Builder
 	i, n := start, len(s)
@@ -55,7 +52,7 @@ func readQuoted(s string, start int, quote byte, unescape bool) (string, int) {
 				i += 2
 				continue
 			case '\\':
-				// 写回时不转义反斜杠，这里两个都留着，否则每保存一次就少一半
+				// 写回时不转义反斜杠，需保留两个
 				b.WriteString(`\\`)
 				i += 2
 				continue
@@ -68,7 +65,6 @@ func readQuoted(s string, start int, quote byte, unescape bool) (string, int) {
 		i++
 	}
 
-	// 未闭合引号：返回已读内容
 	return b.String(), i
 }
 
@@ -82,7 +78,6 @@ func readBareWord(s string, start int) (string, int) {
 		if c == ' ' || c == '\t' {
 			break
 		}
-		// 反斜杠转义空白，使其成为词的一部分
 		if c == '\\' && i+1 < n {
 			if next := s[i+1]; next == ' ' || next == '\t' {
 				b.WriteByte(next)

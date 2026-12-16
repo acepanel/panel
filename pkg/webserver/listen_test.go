@@ -25,7 +25,6 @@ func TestWithIPv6Listens(t *testing.T) {
 	})
 	check.DeepEqual(t, lo.Map(got, address), []string{"80", "0.0.0.0:8080", "127.0.0.1:9000", "[::1]:9001", "[::]:80", "[::]:8080"})
 
-	// 补出来的监听沿用原监听的参数，已经写了的 [::] 不被覆盖
 	added := WithIPv6Listens([]types.Listen{{Address: "443", Args: []string{"ssl"}}})
 	check.DeepEqual(t, added[1], types.Listen{Address: "[::]:443", Args: []string{"ssl"}})
 }

@@ -14,7 +14,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/conf"
 )
 
-// 默认证书，供尚无站点证书的 HTTPS 监听器握手
+// 无站点证书时 HTTPS 监听器使用的默认证书
 const (
 	defaultCert = panelConfDir + "/default.crt"
 	defaultKey  = panelConfDir + "/default.key"
@@ -22,7 +22,7 @@ const (
 
 var syncMu sync.Mutex
 
-// syncPanelConf 重建面板托管的主配置片段，这些内容无法拆到站点文件，每次保存站点或重载前整体重建
+// syncPanelConf 重建面板托管的主配置片段
 func syncPanelConf() error {
 	syncMu.Lock()
 	defer syncMu.Unlock()
@@ -86,7 +86,7 @@ func syncVhosts() error {
 	return nil
 }
 
-// syncListeners 汇总所有站点记录的监听地址与域名，生成 listener 块
+// syncListeners 汇总各站点的监听生成 listener 块
 func syncListeners() error {
 	if err := ensureDefaultCert(); err != nil {
 		return err
@@ -155,7 +155,7 @@ func syncListeners() error {
 			b.Add("map", m)
 			catchAll = catchAll || strings.HasSuffix(m, " *")
 		}
-		// 未命中站点的请求交给默认站点，每个监听器只允许一个通配映射
+		// 每个监听器只允许一个通配映射
 		if !catchAll {
 			b.Add("map", "default *")
 		}
@@ -187,7 +187,7 @@ func ensureDefaultCert() error {
 	return os.WriteFile(defaultKey, key, 0600)
 }
 
-// listenerAddress 将站点监听地址规整为 listener 的 address
+// listenerAddress 把站点监听地址转为 listener 地址
 func listenerAddress(addr string) string {
 	if !strings.Contains(addr, ":") {
 		return "*:" + addr

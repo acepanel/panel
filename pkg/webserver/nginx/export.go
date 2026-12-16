@@ -15,7 +15,7 @@ func Export(c *conf.Config) string {
 	return b.String()
 }
 
-// Render 按 order 表排序后渲染，带块的指令排在普通指令之后，用于站点主文件
+// Render 按 order 表排序后渲染为配置文本
 func Render(c *conf.Config) string {
 	var b strings.Builder
 	writeNodes(&b, c.Nodes, 0, true)
@@ -53,7 +53,7 @@ func writeDirective(b *strings.Builder, d *conf.Directive, depth int, sorted boo
 			raw, hasRaw = a.Value, true
 			continue
 		}
-		// if 条件的右括号紧贴前一个参数，如 if ($host = "a.com")
+		// if 条件的右括号紧贴前一个参数
 		if a.Value == ")" && a.Quote != conf.QuoteDouble && a.Quote != conf.QuoteSingle {
 			b.WriteString(")")
 			continue
@@ -84,7 +84,7 @@ func writeTrailing(b *strings.Builder, trailing string) {
 	}
 }
 
-// quote 按引号风格输出参数，自动模式下含空白、结构字符或引号时加引号，值里有双引号则改用单引号
+// quote 按引号风格输出参数
 func quote(a conf.Arg) string {
 	q := a.Quote
 	if q == conf.QuoteAuto {
@@ -108,7 +108,7 @@ func quote(a conf.Arg) string {
 	}
 }
 
-// escape 与解析对称：反斜杠、引号与控制符转义
+// escape 转义反斜杠、引号与控制符，与解析对称
 func escape(s string, quote byte) string {
 	var b strings.Builder
 	for i := range len(s) {
@@ -129,7 +129,7 @@ func escape(s string, quote byte) string {
 	return b.String()
 }
 
-// orderOf 排序键：未知指令排在已知指令之后，带块的指令再靠后
+// orderOf 返回指令的排序键
 func orderOf(d *conf.Directive) int {
 	key, ok := order[d.Name]
 	if !ok {

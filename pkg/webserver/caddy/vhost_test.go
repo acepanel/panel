@@ -25,7 +25,7 @@ func newConfigDir(t *testing.T) string {
 	return configDir
 }
 
-// upstreamSnippet 上游片段名，站点名取自临时目录
+// upstreamSnippet 返回上游片段名
 func upstreamSnippet(configDir, name string) string {
 	return "ace_upstream_" + types.SafeName(filepath.Base(filepath.Dir(configDir))) + "_" + types.SafeName(name)
 }
@@ -60,7 +60,6 @@ func TestVhostBasicRoundTrip(t *testing.T) {
 	check.NoError(t, vhost.SetIndex([]string{"index.php", "index.html"}))
 	check.NoError(t, vhost.SetAccessLog("/var/log/access.log"))
 	check.NoError(t, vhost.SetPHP(84))
-	// 手写的 import 行重新生成时要保住
 	vhost.Includes = []string{"/etc/custom.conf"}
 	check.NoError(t, vhost.Save())
 
@@ -92,7 +91,6 @@ func TestVhostBasicRoundTrip(t *testing.T) {
 	check.DeepEqual(t, reloaded.Includes, []string{"/etc/custom.conf"})
 	check.Nil(t, reloaded.SSLConfig())
 
-	// 重新保存不改变内容
 	check.NoError(t, reloaded.Save())
 	check.Equal(t, siteConf(t, configDir), conf)
 }
@@ -123,7 +121,6 @@ func TestVhostBind(t *testing.T) {
 
 func TestVhostHostless(t *testing.T) {
 	configDir := newConfigDir(t)
-	// phpMyAdmin 这类无域名站点，安装脚本写的最简配置也能解析并重新生成
 	must.NoError(t, os.WriteFile(filepath.Join(configDir, confName), []byte(":888 {\n\troot * /opt/pma\n\tphp_fastcgi unix//tmp/php-cgi-83.sock\n\tfile_server\n}\n"), 0600))
 	vhost, err := newPHPVhost(configDir)
 	must.NoError(t, err)
@@ -159,7 +156,6 @@ func TestVhostEnable(t *testing.T) {
 	check.NotContains(t, siteConf(t, configDir), stopMatcher)
 }
 
-// 停用只换站点块引用的片段，重新启用后设置原样回来
 func TestVhostDisableKeepsSettings(t *testing.T) {
 	configDir := newConfigDir(t)
 	userFile := filepath.Join(filepath.Dir(configDir), "htpasswd_0")
@@ -188,7 +184,6 @@ func TestVhostDisableKeepsSettings(t *testing.T) {
 	site := "ace_site_" + types.SafeName(filepath.Base(filepath.Dir(configDir)))
 	check.Equal(t, strings.Count(conf, "\timport "+site+"_stop\n"), 2)
 	check.NotContains(t, conf, "\timport "+site+"\n")
-	// 停用片段里不能有会先于停用页生效的指令
 	_, stop, _ := strings.Cut(conf, "("+site+"_stop) {")
 	stop, _, _ = strings.Cut(stop, "\n}\n")
 	check.NotContains(t, stop, "redir")
@@ -231,7 +226,6 @@ func TestVhostSSL(t *testing.T) {
 	reloaded, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.True(t, reloaded.SSL())
-	// OCSP 装订由 Caddy 对所有证书自动完成
 	check.DeepEqual(t, reloaded.SSLConfig(), &types.SSLConfig{
 		Cert:         "/path/fullchain.pem",
 		Key:          "/path/private.key",
@@ -241,7 +235,6 @@ func TestVhostSSL(t *testing.T) {
 		HTTPRedirect: true,
 	})
 
-	// Caddy 不支持 TLS 1.0/1.1，过滤后与默认相同则省略 protocols
 	check.NoError(t, reloaded.SetSSLConfig(&types.SSLConfig{Cert: "/c", Key: "/k", Protocols: []string{"TLSv1.1", "TLSv1.2", "TLSv1.3"}}))
 	check.NoError(t, reloaded.Save())
 	conf = siteConf(t, configDir)
@@ -280,10 +273,8 @@ func TestVhostBasicAuth(t *testing.T) {
 	conf := siteConf(t, configDir)
 	check.Contains(t, conf, "\t@ace_auth_0 {\n\t\tpath /*\n\t\tnot path /.well-known/acme-challenge/*\n\t}\n\tbasic_auth @ace_auth_0 {\n\t\timport "+file0+".caddy\n\t}\n")
 	check.Contains(t, conf, "\t@ace_auth_1 path /admin*\n\tbasic_auth @ace_auth_1 {\n\t\timport "+file1+".caddy\n\t}\n")
-	// 没有用户的规则退化为 401，不能静默放行
 	check.Contains(t, conf, "\t@ace_auth_2 path /empty*\n\terror @ace_auth_2 401\n")
 
-	// 明文文件转为 bcrypt 行
 	hashed, err := os.ReadFile(file0 + ".caddy")
 	must.NoError(t, err)
 	lines := strings.Split(strings.TrimSpace(string(hashed)), "\n")
@@ -390,10 +381,8 @@ func TestVhostProxies(t *testing.T) {
 	conf := siteConf(t, configDir)
 	check.Contains(t, conf, "("+upstreamSnippet(configDir, "backend")+") {\n\t# ace:upstream backend\n\tto 127.0.0.1:3001 127.0.0.1:3002\n\tlb_policy weighted_round_robin 5 1\n}\n")
 	check.Contains(t, conf, "("+upstreamSnippet(configDir, "api-pool")+") {\n\t# ace:upstream api-pool\n\tto 10.0.0.2:80 unix//tmp/api.sock\n\tlb_policy least_conn\n}\n")
-	// 精确、^~ 前缀、正则、普通前缀的顺序
 	order := "(?s)@ace_proxy_3 expression `\\{http\\.request\\.orig_uri\\.path\\} == \"/health\"`.*@ace_proxy_1 expression `\\{http\\.request\\.orig_uri\\.path\\}\\.startsWith\\(\"/api/\"\\)`.*@ace_proxy_2 expression `\\{http\\.request\\.orig_uri\\.path\\}\\.matches\\(\"\\(\\?i\\)\\\\\\\\\\.\\(jpg\\|png\\)\\$\"\\)`.*@ace_proxy_0 expression `\\{http\\.request\\.orig_uri\\.path\\}\\.startsWith\\(\"/\"\\)`"
 	check.True(t, regexp.MustCompile(order).MatchString(conf), check.Msgf("代理块顺序不符\n正则: %s\n配置:\n%s", order, conf))
-	// 匹配与转发都按原始 URI，不受伪静态 try_files 改写影响
 	check.Contains(t, conf, "\t\thandle @ace_proxy_0 {\n\t\t\t# ace:location /\n\t\t\t# ace:pass http://backend\n\t\t\trewrite * {http.request.orig_uri}\n\t\t\treplace http://old https://new\n\t\t\treverse_proxy {\n\t\t\t\timport "+upstreamSnippet(configDir, "backend")+"\n\t\t\t\theader_up Host {upstream_hostport}\n\t\t\t\theader_up X-Real-IP {remote_host}\n\t\t\t}\n\t\t}\n")
 	check.Equal(t, strings.Count(conf, "header_up X-Real-IP {remote_host}\n\t\t\t}\n\t\t}\n\t\t@ace_proxy_1"), 1, "用户自定义的 X-Real-IP 不重复补默认值")
 	check.Contains(t, conf, "\t\t\trequest_body {\n\t\t\t\tmax_size 10485760\n\t\t\t}\n")
@@ -415,7 +404,6 @@ func TestVhostProxies(t *testing.T) {
 		Resolver: []string{},
 	}})
 
-	// 回读与写入一致，只有两处归一化：未设置的 Host 补成 nginx 的默认变量、与默认值相同的 X-Real-IP 不算用户头
 	wantProxies := slices.Clone(proxies)
 	wantProxies[0].Headers = map[string]string{}
 	for i := range wantProxies {
@@ -428,7 +416,6 @@ func TestVhostProxies(t *testing.T) {
 	}
 	check.DeepEqual(t, reloaded.Proxies(), wantProxies)
 
-	// 再次保存内容稳定
 	check.NoError(t, reloaded.Save())
 	check.Equal(t, siteConf(t, configDir), conf)
 
@@ -441,7 +428,6 @@ func TestVhostProxies(t *testing.T) {
 
 func TestVhostHTTPSBackendDefaults(t *testing.T) {
 	configDir := newConfigDir(t)
-	// 未配置后端校验时沿用 nginx 的默认行为：不校验证书
 	vhost, err := newBaseVhost(configDir)
 	must.NoError(t, err)
 	check.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/", Pass: "https://backend.example.com", Buffering: true}}))
@@ -474,7 +460,6 @@ func TestVhostAccessControlAll(t *testing.T) {
 	got := reloaded.Proxies()
 	must.Len(t, got, 2)
 	check.DeepEqual(t, got[0].AccessControl, &types.AccessControlConfig{Deny: []string{"all"}})
-	// allow 列表里出现 all 等于不限制，只保留具体地址
 	check.DeepEqual(t, got[1].AccessControl, &types.AccessControlConfig{Allow: []string{"10.0.0.1"}})
 }
 
@@ -564,7 +549,6 @@ func TestVhostProxyCustom(t *testing.T) {
 	custom := "header X-Custom value\n# 注释保留\nencode gzip"
 	check.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/api", Pass: "http://127.0.0.1:8080", Buffering: true, Custom: custom}}))
 	check.NoError(t, vhost.Save())
-	// 要落在该规则的 handle 里才只对该规则生效
 	check.Contains(t, siteConf(t, configDir), "\t\t\t}\n\t\t\t# ace:custom\n\t\t\theader X-Custom value\n")
 
 	reloaded, err := newBaseVhost(configDir)
@@ -577,7 +561,6 @@ func TestVhostProxyCustom(t *testing.T) {
 	check.Error(t, vhost.SetProxies([]types.Proxy{{Location: "/api", Pass: "http://127.0.0.1:8080", Custom: "header {"}}))
 }
 
-// 回读的 Host 要换回 nginx 变量，Caddy 的占位符漏进模型后切换服务器会被当字面量
 func TestVhostProxyHostVariable(t *testing.T) {
 	configDir := newConfigDir(t)
 	vhost, err := newBaseVhost(configDir)
@@ -593,7 +576,6 @@ func TestVhostProxyHostVariable(t *testing.T) {
 	check.Equal(t, got[0].Host, "$host")
 }
 
-// 用户给了 X-Real-IP 就顶替内置值而不是多写一条，保存一次即收敛
 func TestVhostProxyBuiltinHeader(t *testing.T) {
 	configDir := newConfigDir(t)
 	vhost, err := newBaseVhost(configDir)

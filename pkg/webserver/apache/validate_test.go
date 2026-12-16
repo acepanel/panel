@@ -21,7 +21,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// 用真实 httpd 校验生成的配置
 func TestValidateWithApache(t *testing.T) {
 	bin := os.Getenv("APACHE_BIN")
 	if bin == "" {
@@ -47,7 +46,7 @@ func TestValidateWithApache(t *testing.T) {
 		return configDir
 	}
 	d := Dialect{}
-	// 默认模板里的 include 指向 /opt/ace，改写到临时目录才能把 site/shared 片段一起校验
+	// 把 include 路径改写到临时目录
 	save := func(v interface{ Save() error }, configDir string) {
 		must.NoError(t, v.Save())
 		path := filepath.Join(configDir, "apache.conf")
@@ -92,7 +91,7 @@ func TestValidateWithApache(t *testing.T) {
 			root := filepath.Join(sites, "preset-"+name, "public")
 			must.NoError(t, site.SetRoot(root))
 			must.NoError(t, site.SetPHP(84))
-			// 预设实际写在 .htaccess 里，请求时才解析；包一层 <Directory> 交给 httpd -t 校验目录级语法
+			// 用 <Directory> 包裹以校验目录级语法
 			must.NoError(t, site.SetRawConfig("800-preset.conf", types.ScopeSite, "<Directory "+root+">\n"+string(content)+"</Directory>\n"))
 			save(site, presetDir)
 		})
@@ -138,7 +137,7 @@ func TestValidateWithApache(t *testing.T) {
 	must.NoError(t, static.SetEnable(false))
 	save(static, staticDir)
 
-	// 冒烟站点用高位端口，可在本机启动后用 curl 验证
+	// 冒烟站点用高位端口，便于本机启动验证
 	smokeDir := newSite("smoke")
 	smoke, err := newBaseVhost(smokeDir)
 	must.NoError(t, err)
@@ -157,7 +156,7 @@ func TestValidateWithApache(t *testing.T) {
 	must.NoError(t, smoke.SetBasicAuth([]types.BasicAuth{{Path: "/admin", UserFile: htpasswd}}))
 	save(smoke, smokeDir)
 
-	// 快照测试的全功能站点也交给真实 httpd 校验；macOS 自带 httpd 的 mod_ssl 不认 TLSv1.3
+	// macOS 自带的 mod_ssl 不支持 TLSv1.3
 	for _, site := range golden.Build(t, d, root, "golden-", certPath, keyPath, goldenCustom) {
 		path := filepath.Join(site.ConfigDir, "apache.conf")
 		content := strings.NewReplacer(filepath.Join(sitesPath, site.Name, "config"), site.ConfigDir, "+TLSv1.3", "+TLSv1.2").Replace(readFile(t, path))
@@ -173,7 +172,7 @@ func TestValidateWithApache(t *testing.T) {
 		readDir(t, filepath.Join(proxyDir, "site")), readDir(t, filepath.Join(proxyDir, "shared"))))
 }
 
-// mainConf 最小主配置，模块路径与本机 httpd 一致
+// mainConf 生成最小主配置
 func mainConf(t *testing.T, root, sites, cert, key string) string {
 	t.Helper()
 	modDir := os.Getenv("APACHE_MOD_DIR")

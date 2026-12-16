@@ -16,7 +16,6 @@ func TestHtaccess(t *testing.T) {
 	h := Htaccess(root)
 
 	check.Equal(t, h.Read(), "")
-	// 没有文件时写空内容不应凭空建一个
 	must.NoError(t, h.Write(""))
 	_, err := os.Stat(path)
 	check.True(t, os.IsNotExist(err))
@@ -28,7 +27,6 @@ func TestHtaccess(t *testing.T) {
 	must.NoError(t, err)
 	check.Equal(t, info.Mode().Perm(), os.FileMode(0644))
 
-	// 内容没变不重写文件
 	old := time.Now().Add(-time.Hour)
 	must.NoError(t, os.Chtimes(path, old, old))
 	must.NoError(t, h.Write(rules))

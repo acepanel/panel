@@ -32,7 +32,6 @@ func TestParseQuotedArgs(t *testing.T) {
 
 	d := cfg.Get("CustomLog")
 	must.NotNil(t, d)
-	// 引号被解析，值不含引号，但引号风格记在 Arg 上
 	check.DeepEqual(t, d.Args, []conf.Arg{
 		{Value: "/var/log/apache2/access.log", Quote: conf.QuoteDouble},
 		{Value: "combined", Quote: conf.QuoteNone},
@@ -77,7 +76,6 @@ func TestNestedBlocksTriple(t *testing.T) {
 	check.DeepEqual(t, files.Get("Require").Values(), []string{"all", "granted"})
 }
 
-// 双层嵌套块曾被旧实现丢弃
 func TestNestedIfModuleNotDropped(t *testing.T) {
 	input := `<IfModule mod_proxy_balancer.c>
     <Proxy balancer://backend>
@@ -96,7 +94,6 @@ func TestNestedIfModuleNotDropped(t *testing.T) {
 	check.DeepEqual(t, members[1].Values(), []string{"http://127.0.0.1:8081"})
 }
 
-// 旧 lexer 的字符白名单会把特殊字符粘连或截断
 func TestTokenizeSpecialChars(t *testing.T) {
 	cases := []struct {
 		input string
@@ -141,7 +138,6 @@ func TestCommentSemantics(t *testing.T) {
 	must.Len(t, cmts, 1)
 	check.Equal(t, cmts[0].Text, " a comment")
 
-	// 行内 # 是参数的一部分，不当注释
 	cfg2, err := ParseString("Redirect 301 /a /b#frag")
 	must.NoError(t, err)
 	check.DeepEqual(t, cfg2.Get("Redirect").Values(), []string{"301", "/a", "/b#frag"})

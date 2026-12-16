@@ -36,7 +36,7 @@ location / {
 }
 `
 
-// tcpReuseportRe 只看 80 端口的 TCP 监听，quic 监听始终带 reuseport
+// tcpReuseportRe 只匹配 80 端口的 TCP 监听
 var tcpReuseportRe = regexp.MustCompile(`(?m)^\s*listen\s+80\b[^;]*\breuseport\b`)
 
 type Dialect struct{}
@@ -85,7 +85,7 @@ func (Dialect) LSCacheConf(string) string {
 	return ""
 }
 
-// StatConf 站点名经 SafeName 才能做 log_format 名与 syslog tag
+// StatConf 格式名与 tag 须经 SafeName 转换
 func (Dialect) StatConf(name string) (string, string) {
 	safe := types.SafeName(name)
 	shared := fmt.Sprintf(`log_format ace_stat_%s escape=json
@@ -116,7 +116,7 @@ func (Dialect) DefaultSiteConf() string {
 	return defaultSiteConf
 }
 
-// WriteDefaultSite asDefault 为 false 时 default_server 由某个站点持有
+// WriteDefaultSite 写入内置默认站点配置
 func (Dialect) WriteDefaultSite(asDefault bool) error {
 	return os.WriteFile(defaultSiteConf, []byte(defaultSiteContent(asDefault, DefaultSiteReuseport())), 0600)
 }
@@ -178,7 +178,7 @@ func (Dialect) RemoveSiteChallenge(conf, path, token string) (bool, error) {
 
 func (Dialect) WritePanelChallenge(conf string, names []string, tokens map[string]string) (bool, error) {
 	var b strings.Builder
-	// 域名有 AAAA 记录时 CA 走 IPv6 验证；默认站点本就监听 [::]:80，不必顾虑纯 IPv4 环境
+	// 域名有 AAAA 记录时 CA 走 IPv6 验证
 	b.WriteString("server {\n    listen 80;\n    listen [::]:80;\n")
 	wrapped := lo.Map(names, func(name string, _ int) string {
 		return tools.WrapIPv6(name)
@@ -204,7 +204,7 @@ func (Dialect) RemovePanelChallenge(conf string) (bool, error) {
 	return true, nil
 }
 
-// DefaultSiteReuseport 内置默认站点的 TCP 监听是否带 reuseport
+// DefaultSiteReuseport 报告默认站点是否启用 reuseport
 func DefaultSiteReuseport() bool {
 	content, _ := os.ReadFile(defaultSiteConf)
 	return tcpReuseportRe.Match(content)
@@ -219,7 +219,7 @@ func SetDefaultSiteReuseport(enable bool) error {
 	return os.WriteFile(defaultSiteConf, []byte(defaultSiteContent(asDefault, enable)), 0600)
 }
 
-// defaultSiteContent quic 必须带 reuseport，否则多个 worker 共用一个 UDP socket，同一连接的包会被别的 worker 读走
+// defaultSiteContent quic 监听必须带 reuseport
 func defaultSiteContent(asDefault, reuseport bool) string {
 	var flag string
 	if asDefault {
@@ -245,7 +245,7 @@ func defaultSiteContent(asDefault, reuseport bool) string {
 `, tcp, flag, htmlDir)
 }
 
-// challengeConf 单个 HTTP-01 验证的 location 片段
+// challengeConf 生成 HTTP-01 验证片段
 func challengeConf(path, token string) string {
 	return fmt.Sprintf("location = %s {\n    default_type text/plain;\n    return 200 %q;\n}\n", path, token)
 }

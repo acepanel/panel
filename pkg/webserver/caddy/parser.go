@@ -10,16 +10,14 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/conf"
 )
 
-// Caddyfile 文本模型：每行一条指令，首个 token 为名称、其余为参数；行尾单独的 `{` 开块，`}` 独占一行收块；
-// 顶层带块的行是站点块（Name 与 Args 为地址列表）、片段 `(name)` 或无名的全局选项块；
-// `#` 开头的 token 至行尾为注释；参数支持双引号、反引号与 heredoc，行尾反斜杠续行
+// 每行一条指令，行尾 { 开块，} 独占一行收块
 
 var heredocMarker = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
 
 type token struct {
 	text    string
 	line    int
-	quoted  bool // 引号、反引号或 heredoc 包裹，不参与块结构判断
+	quoted  bool // 不参与块结构判断
 	comment bool
 }
 
@@ -58,7 +56,7 @@ func Parse(content string) (*conf.Config, error) {
 		}
 		cur := stack[len(stack)-1]
 
-		// 没有指令 token 的行只可能是纯注释行
+		// 没有指令的行是纯注释行
 		if len(toks) == 0 {
 			cur.Append(&conf.Comment{Text: trailing})
 			continue
@@ -82,7 +80,7 @@ func Parse(content string) (*conf.Config, error) {
 			d.Block = &conf.Block{}
 			toks = toks[:len(toks)-1]
 		}
-		// 顶层带块且不是片段定义的行是站点块，地址以逗号分隔
+		// 顶层带块的非片段行是站点块
 		if len(stack) == 1 && d.Block != nil && len(toks) > 0 && !strings.HasPrefix(toks[0].text, "(") {
 			addrs := splitAddresses(toks)
 			d.Name, d.Args = addrs[0], conf.Args(addrs[1:]...)
@@ -113,7 +111,7 @@ func ParseFile(path string) (*conf.Config, error) {
 	return Parse(string(content))
 }
 
-// lex 切分 token，逻辑行号用于分组，续行、引号与 heredoc 内的换行不增加行号
+// lex 切分 token，续行与引号内的换行不增加行号
 func lex(content string) ([]token, error) {
 	s := strings.ReplaceAll(content, "\r\n", "\n")
 	var tokens []token
@@ -186,7 +184,7 @@ func isHeredoc(rest string) bool {
 	return nl > 0 && heredocMarker.MatchString(rest[:nl])
 }
 
-// readHeredoc 按结束标记的缩进去掉每行前导空白，返回正文与消费的字节数
+// readHeredoc 返回去除缩进的正文与消费的字节数
 func readHeredoc(s, marker string) (string, int, error) {
 	var consumed int
 	var lines []string
@@ -277,7 +275,7 @@ func render(b *strings.Builder, n conf.Node, depth int) {
 	}
 }
 
-// quote 含换行用 heredoc，含双引号用反引号，含空白或结构字符用双引号
+// quote 按内容选用 heredoc、反引号或双引号
 func quote(t, indent string) string {
 	switch {
 	case t == "":
@@ -296,7 +294,7 @@ func quote(t, indent string) string {
 	return t
 }
 
-// isSite 带块且不是片段或全局选项的顶层指令，Name 与 Args 为地址列表
+// isSite 判断是否为站点块
 func isSite(d *conf.Directive) bool {
 	return d.Block != nil && d.Name != "" && !strings.HasPrefix(d.Name, "(")
 }

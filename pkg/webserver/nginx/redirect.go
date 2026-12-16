@@ -27,7 +27,7 @@ func parseRedirectFiles(siteDir string) []types.Redirect {
 	return redirects
 }
 
-// parseRedirect 三种重定向各只含一条 return：主机名在 if 块里，404 由 error_page 引到命名 location，URL 在精确匹配 location 里
+// parseRedirect 按 return 所在的块识别重定向类型
 func parseRedirect(cfg *conf.Config) *types.Redirect {
 	var ret *conf.Directive
 	cfg.Walk(func(d *conf.Directive) {
@@ -44,7 +44,7 @@ func parseRedirect(cfg *conf.Config) *types.Redirect {
 		r.To = strings.TrimSuffix(r.To, "$request_uri")
 	}
 
-	// if ($host = old.example.com)，主机名可能带引号或与 ) 连写
+	// 主机名可能与右括号连写
 	for _, d := range cfg.GetAll("if") {
 		if args := d.Values(); len(args) >= 3 && strings.Contains(args[0], "$host") {
 			r.Type = types.RedirectTypeHost

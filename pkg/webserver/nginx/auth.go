@@ -11,7 +11,6 @@ import (
 
 const authConfName = "011-auth.conf"
 
-// 基本认证 map 变量名前缀
 const (
 	authRealmVarPrefix = "$ace_auth_realm_"
 	authFileVarPrefix  = "$ace_auth_file_"
@@ -41,7 +40,7 @@ func parseAuthMaps(content string) []types.BasicAuth {
 	return auths
 }
 
-// generateAuthMaps 用 realm/file 两个 map 按 $uri 匹配实现目录级认证，对所有 location 统一生效，值为 off 即不认证
+// generateAuthMaps 生成目录级认证 map
 func generateAuthMaps(siteName string, auths []types.BasicAuth) string {
 	realmVar, fileVar := authVarNames(siteName)
 	realmDefault, fileDefault := conf.Arg{Value: "off"}, quoted("")
@@ -53,7 +52,7 @@ func generateAuthMaps(siteName string, auths []types.BasicAuth) string {
 		}
 		dirs = append(dirs, auth)
 	}
-	// map 按声明顺序取首个命中的正则，更长（更精确）的路径需排在前面
+	// map 取首个命中的正则，长路径须排在前面
 	slices.SortStableFunc(dirs, func(a, b types.BasicAuth) int {
 		return len(b.Path) - len(a.Path)
 	})
@@ -71,13 +70,13 @@ func generateAuthMaps(siteName string, auths []types.BasicAuth) string {
 	return Export(cfg)
 }
 
-// authVarNames 返回站点专属的 realm/file map 变量名
+// authVarNames 返回站点专属的 map 变量名
 func authVarNames(siteName string) (string, string) {
 	suffix := types.SafeName(siteName)
 	return authRealmVarPrefix + suffix, authFileVarPrefix + suffix
 }
 
-// authPathPattern 将路径转换为 map 正则，如 /admin -> ~^/admin(/.*)?$
+// authPathPattern 把路径转为 map 正则
 func authPathPattern(path string) string {
 	return "~^" + regexp.QuoteMeta(path) + "(/.*)?$"
 }

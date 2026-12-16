@@ -15,22 +15,14 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// userFileSuffix 加密用户文件的后缀，与面板可回读的明文 htpasswd 并存
+// userFileSuffix bcrypt 用户文件的后缀
 const userFileSuffix = ".apache"
 
-// siteAuthPattern 整站认证要放过证书验证路径，否则带认证的站点签不了证书
+// siteAuthPattern 整站认证放行证书验证路径
 const siteAuthPattern = `^/(?!\.well-known/acme-challenge/)`
 
 type phpVhost struct {
 	*baseVhost
-}
-
-type baseVhost struct {
-	types.Fragments
-	config     *conf.Config
-	vhost      *conf.Directive // 主 VirtualHost 块，写盘时按端口拆成明文与 TLS 两个块
-	httpsPorts map[string]bool // 走 TLS 的端口
-	siteName   string
 }
 
 func newPHPVhost(configDir string) (*phpVhost, error) {
@@ -39,6 +31,47 @@ func newPHPVhost(configDir string) (*phpVhost, error) {
 		return nil, err
 	}
 	return &phpVhost{baseVhost: base}, nil
+}
+
+func (v *phpVhost) PHP() uint {
+	cfg, err := ParseString(v.Config("010-php.conf", types.ScopeSite))
+	if err != nil {
+		return 0
+	}
+	d := cfg.FindOne("FilesMatch.SetHandler")
+	if d == nil || len(d.Args) == 0 {
+		return 0
+	}
+	return types.PHPVersionFromSocket(d.Args[0].Value)
+}
+
+func (v *phpVhost) SetPHP(version uint) error {
+	if version == 0 {
+		return v.RemoveConfig("010-php.conf", types.ScopeSite)
+	}
+
+	handler := fmt.Sprintf("proxy:unix:/tmp/php-cgi-%d.sock|fcgi://localhost/", version)
+	cfg := &conf.Config{}
+	cfg.Append(conf.Blk("FilesMatch", `\.php$`).Append(
+		&conf.Directive{Name: "SetHandler", Args: []conf.Arg{dquote(handler)}},
+	))
+	return v.SetConfig("010-php.conf", "site", Export(cfg)+"\n")
+}
+
+func (v *phpVhost) Rewrite() string {
+	return types.Htaccess(v.Root()).Read()
+}
+
+func (v *phpVhost) SetRewrite(content string) error {
+	return types.Htaccess(v.Root()).Write(content)
+}
+
+type baseVhost struct {
+	types.Fragments
+	config     *conf.Config
+	vhost      *conf.Directive // 写盘时按端口拆成明文与 TLS 两个块
+	httpsPorts map[string]bool
+	siteName   string
 }
 
 func newBaseVhost(configDir string) (*baseVhost, error) {
@@ -75,41 +108,7 @@ func newBaseVhost(configDir string) (*baseVhost, error) {
 	return v, nil
 }
 
-func (v *phpVhost) PHP() uint {
-	cfg, err := ParseString(v.Config("010-php.conf", types.ScopeSite))
-	if err != nil {
-		return 0
-	}
-	d := cfg.FindOne("FilesMatch.SetHandler")
-	if d == nil || len(d.Args) == 0 {
-		return 0
-	}
-	return types.PHPVersionFromSocket(d.Args[0].Value)
-}
-
-func (v *phpVhost) SetPHP(version uint) error {
-	if version == 0 {
-		return v.RemoveConfig("010-php.conf", types.ScopeSite)
-	}
-
-	handler := fmt.Sprintf("proxy:unix:/tmp/php-cgi-%d.sock|fcgi://localhost/", version)
-	cfg := &conf.Config{}
-	cfg.Append(conf.Blk("FilesMatch", `\.php$`).Append(
-		&conf.Directive{Name: "SetHandler", Args: []conf.Arg{dquote(handler)}},
-	))
-	return v.SetConfig("010-php.conf", "site", Export(cfg)+"\n")
-}
-
-func (v *phpVhost) Rewrite() string {
-	return types.Htaccess(v.Root()).Read()
-}
-
-func (v *phpVhost) SetRewrite(content string) error {
-	return types.Htaccess(v.Root()).Write(content)
-}
-
-// SetEnable 停用时把证书验证之外的请求都重写到停用页。停用页不要认证，也不受反代规则的 IP 限制：
-// <If> 在所有 <Location> 之后合并，嵌在 <Directory> 里的又排在站点自己的 <If> 之后，这里的放行最后生效
+// SetEnable 停用时重写到停用页并放行访问限制
 func (v *baseVhost) SetEnable(enable bool) error {
 	return v.SetEnableWith(enable, fmt.Sprintf(`RewriteEngine On
 RewriteCond %%{REQUEST_URI} !%s
@@ -122,7 +121,7 @@ RewriteRule ^ %s [L]
 `, acmePattern, disablePage, htmlDir))
 }
 
-// Default 默认站点切换只在 nginx 与 Caddy 支持
+// Default Apache 不支持默认站点切换
 func (v *baseVhost) Default() bool {
 	return false
 }
@@ -133,7 +132,6 @@ func (v *baseVhost) SetDefault(bool) error {
 
 func (v *baseVhost) Listen() []types.Listen {
 	var result []types.Listen
-	// Apache 的监听写在 <VirtualHost *:80> 标签参数中，是否走 TLS 取自加载时记下的 httpsPorts
 	for _, addr := range v.vhost.Values() {
 		args := []string{}
 		if v.httpsPorts[portOf(addr)] {
@@ -149,7 +147,6 @@ func (v *baseVhost) SetListen(listens []types.Listen) error {
 	clear(v.httpsPorts)
 	for _, l := range listens {
 		addr := l.Address
-		// 只有端口号时补 *: 前缀
 		if !strings.Contains(addr, ":") {
 			addr = "*:" + addr
 		}
@@ -208,7 +205,6 @@ func (v *baseVhost) Root() string {
 func (v *baseVhost) SetRoot(root string) error {
 	v.vhost.Set("DocumentRoot", root)
 
-	// 同步更新 Directory 块路径
 	if dirBlock := v.vhost.GetBlock("Directory"); dirBlock != nil {
 		dirBlock.SetArgs(root)
 	} else {
@@ -313,13 +309,12 @@ func (v *baseVhost) SetSSLConfig(cfg *types.SSLConfig) error {
 
 	v.vhost.Set("SSLProtocol", sslProtocolArgs(cfg.Protocols)...)
 
-	// 先移除旧的再按需添加，保留其他 Header；只加不减会让开关关不掉，且重复保存时不断累加
 	v.vhost.RemoveFunc("Header", isHSTSHeader)
 	if cfg.HSTS {
 		v.vhost.Add("Header", "always", "set", types.HSTSHeader, types.HSTSValue)
 	}
 
-	// 依赖全局的 SSLStaplingCache，由安装脚本写入
+	// 依赖安装脚本写入的全局 SSLStaplingCache
 	if cfg.OCSP {
 		v.vhost.Set("SSLUseStapling", "on")
 	} else {
@@ -333,7 +328,7 @@ func (v *baseVhost) SetSSLConfig(cfg *types.SSLConfig) error {
 		v.vhost.Add("RewriteRule", "^(.*)$", "https://%{HTTP_HOST}%{REQUEST_URI}", "[R=308,L]")
 	}
 
-	// 监听没标 ssl 时按 443 兜底，否则整站会落进明文块
+	// 未标记 ssl 的监听以 443 兜底
 	if len(v.httpsPorts) == 0 {
 		v.httpsPorts["443"] = true
 		if !v.hasPort("443") {
@@ -379,11 +374,11 @@ func (v *baseVhost) RateLimit() *types.RateLimit {
 	return rateLimit
 }
 
-// SetRateLimit 只动限速自己的两条，用户手写的 SetEnv、SetOutputFilter 原样保留
+// SetRateLimit 只改动限速指令，保留用户的同名指令
 func (v *baseVhost) SetRateLimit(limit *types.RateLimit) error {
 	v.vhost.RemoveFunc("SetOutputFilter", isRateLimitFilter)
 	v.vhost.RemoveFunc("SetEnv", isRateLimitEnv)
-	// Apache mod_ratelimit 只支持流量限制，不支持并发连接限制
+	// mod_ratelimit 不支持并发连接限制
 	if limit != nil && limit.Rate > 0 {
 		v.vhost.Add("SetOutputFilter", "RATE_LIMIT")
 		v.vhost.Add("SetEnv", "rate-limit", strconv.Itoa(limit.Rate))
@@ -416,13 +411,12 @@ func (v *baseVhost) BasicAuth() []types.BasicAuth {
 
 func (v *baseVhost) SetBasicAuth(auths []types.BasicAuth) error {
 	v.clearBasicAuth()
-	// 容器块后声明者覆盖先声明者，按路径长度升序写出使更精确的目录规则生效；
-	// 且它在合并顺序上晚于 Directory 块，认证不会被 Require all granted 覆盖
+	// 按路径长度升序写出，后合并的精确路径生效
 	auths = slices.SortedStableFunc(slices.Values(auths), func(a, b types.BasicAuth) int {
 		return len(a.Path) - len(b.Path)
 	})
 	for _, auth := range auths {
-		// 缺文件时照写规则，Apache 找不到 AuthUserFile 会拒绝访问，比放行安全
+		// 用户文件缺失时照写规则，Apache 会拒绝访问
 		if _, err := types.WriteUserFile(auth.UserFile, userFileSuffix, ":"); err != nil {
 			return err
 		}
@@ -504,7 +498,7 @@ func (v *baseVhost) defaultConf() string {
 	return strings.ReplaceAll(defaultVhostConf, "/opt/ace/sites/default", "/opt/ace/sites/"+v.siteName)
 }
 
-// loadVhosts 把写盘时拆开的明文与 TLS 两个 VirtualHost 合回单一逻辑视图
+// loadVhosts 合并拆开的明文与 TLS 块
 func (v *baseVhost) loadVhosts() {
 	clear(v.httpsPorts)
 	vhosts := v.config.Blocks("VirtualHost")
@@ -537,8 +531,7 @@ func (v *baseVhost) loadVhosts() {
 	v.vhost = main
 }
 
-// expand TLS 端口与明文端口各占一个 VirtualHost。SSLEngine 按 VirtualHost 生效，
-// 同一个块里混用两种端口会让明文端口直接断连，连强制跳转都执行不到
+// expand 按端口拆出明文与 TLS 两个块
 func (v *baseVhost) expand() *conf.Config {
 	plainAddrs, tlsAddrs := []string{}, []string{}
 	for _, addr := range v.vhost.Values() {
@@ -596,13 +589,12 @@ func (v *baseVhost) clearBasicAuth() {
 	})
 }
 
-// upstreamNames 已写入的上游名，代理目标指向其中之一时要换成 balancer 地址
+// upstreamNames 返回已写入的上游名
 func (v *baseVhost) upstreamNames() []string {
 	return balancerNames(filepath.Join(v.ConfigDir, "shared"))
 }
 
-// sslProtocolArgs 面板的协议列表转 Apache 语法。Apache 只认带 +/- 前缀的增减写法，
-// 直接列出多个协议名会以 "Illegal protocol" 拒载整份配置
+// sslProtocolArgs 转为 +/- 前缀的协议写法
 func sslProtocolArgs(protocols []string) []string {
 	if len(protocols) == 0 {
 		protocols = types.DefaultSSLProtocols()
@@ -612,7 +604,7 @@ func sslProtocolArgs(protocols []string) []string {
 	})...)
 }
 
-// parseSSLProtocols 从 Apache 语法还原协议列表，只取显式开启的项
+// parseSSLProtocols 只取显式开启的协议
 func parseSSLProtocols(args []string) []string {
 	return lo.FilterMap(args, func(a string, _ int) (string, bool) {
 		return strings.CutPrefix(a, "+")
@@ -645,7 +637,7 @@ func argsContain(args []conf.Arg, sub string) bool {
 	return false
 }
 
-// portOf 提取监听地址的端口部分，如 *:443 -> 443
+// portOf 返回监听地址的端口
 func portOf(addr string) string {
 	if _, after, ok := strings.CutLast(addr, ":"); ok {
 		return after

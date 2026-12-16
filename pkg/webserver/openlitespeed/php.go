@@ -14,11 +14,9 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/conf"
 )
 
-// PHP 外部应用定义在服务器级，每版本一个，站点只 include 脚本处理器行，切换协议无需改站点配置
-
 const (
 	phpConf       = panelConfDir + "/php.conf" // 各版本外部应用
-	phpHandlerDir = panelConfDir + "/php"      // 各版本脚本处理器行，供站点 include
+	phpHandlerDir = panelConfDir + "/php"      // 供站点 include 的脚本处理器行
 	lsapiDir      = panelConfDir + "/lsapi"    // 已切换为 LSAPI 的版本标记
 )
 
@@ -30,7 +28,7 @@ func LSPHPPath(version uint) string {
 	return fmt.Sprintf("/opt/ace/server/php/%d/bin/lsphp", version)
 }
 
-// LSAPISocket lsphp 监听的套接字，OLS 1.9.5 起 /tmp/lshttpd 归 root，外部应用套接字由 OLS 建在 extapp-sock 下
+// LSAPISocket 返回 lsphp 套接字，须位于 extapp-sock 下
 func LSAPISocket(version uint) string {
 	return fmt.Sprintf("%s/extapp-sock/php%d.sock", ServerRoot, version)
 }
@@ -68,7 +66,7 @@ func SyncFPM(ctx context.Context, active bool) error {
 	var errs []error
 	for _, version := range installedPHPVersions() {
 		name := fmt.Sprintf("php-fpm-%d", version)
-		// 服务不存在时 enable/disable 会报错，这里只关心开停结果
+		// 忽略服务不存在时 enable/disable 的报错
 		if active && LSAPIEnabled(version) {
 			_ = systemctl.Disable(ctx, name)
 			if running, _ := systemctl.Status(ctx, name); running {
@@ -85,7 +83,7 @@ func SyncFPM(ctx context.Context, active bool) error {
 	return errors.Join(errs...)
 }
 
-// syncPHP 为已安装及站点引用的 PHP 版本生成外部应用与处理器行，未安装的也生成以免 PHP 源码被当静态文件输出
+// syncPHP 为已安装及站点引用的 PHP 版本生成处理器配置
 func syncPHP() error {
 	if err := os.MkdirAll(phpHandlerDir, 0755); err != nil {
 		return err
@@ -119,7 +117,7 @@ func syncPHP() error {
 			ext.Add("persistConn", "1")
 			ext.Add("respBuffer", "0")
 			ext.Add("autoStart", "1")
-			// 默认 3 是 detached 模式，lsphp 脱离 OLS 独立存活，重载、停止 OLS 都不会动它
+			// 默认的 detached 模式下 lsphp 不随 OLS 重载与停止
 			ext.Add("runOnStartUp", "1")
 			ext.Add("path", LSPHPPath(version))
 			ext.Add("backlog", "100")
@@ -160,7 +158,7 @@ func installedPHPVersions() []uint {
 	return versions
 }
 
-// fpmMaxChildren 取 php-fpm 的进程上限，LSAPI 与 FastCGI 并发都用它
+// fpmMaxChildren 读取 php-fpm 的 pm.max_children
 func fpmMaxChildren(version uint) int {
 	raw, err := os.ReadFile(fmt.Sprintf("/opt/ace/server/php/%d/etc/php-fpm.conf", version))
 	if err == nil {

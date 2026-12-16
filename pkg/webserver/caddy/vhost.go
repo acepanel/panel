@@ -22,10 +22,10 @@ const (
 	stopMatcher = "@ace_stop"
 )
 
-// userFileSuffix 供 basic_auth import 的用户文件后缀，与面板可回读的明文 htpasswd 并存
+// userFileSuffix bcrypt 用户文件的后缀
 const userFileSuffix = ".caddy"
 
-// accessLogFormat nginx combined 格式，由 transform-encoder 插件渲染，空字段输出 -
+// accessLogFormat combined 日志格式
 const accessLogFormat = `{request>remote_ip} - {user_id} [{ts}] "{request>method} {request>uri} {request>proto}" {status} {size} "{request>headers>Referer>[0]}" "{request>headers>User-Agent>[0]}"`
 
 const accessLogTimeFormat = "02/Jan/2006:15:04:05 -0700"
@@ -36,19 +36,36 @@ type phpVhost struct {
 	*baseVhost
 }
 
-// baseVhost 站点文件由内存状态整体生成，加载时解析回来
-type baseVhost struct {
-	memvhost.State
-	safeName  string
-	isDefault bool // 站点块额外带无主机名地址
-}
-
 func newPHPVhost(configDir string) (*phpVhost, error) {
 	base, err := newBaseVhost(configDir)
 	if err != nil {
 		return nil, err
 	}
 	return &phpVhost{baseVhost: base}, nil
+}
+
+func (v *phpVhost) PHP() uint {
+	return v.PHPVersion
+}
+
+func (v *phpVhost) SetPHP(version uint) error {
+	v.PHPVersion = version
+	return nil
+}
+
+func (v *phpVhost) Rewrite() string {
+	return v.Config("010-rewrite.conf", types.ScopeSite)
+}
+
+func (v *phpVhost) SetRewrite(content string) error {
+	return v.SetRawConfig("010-rewrite.conf", types.ScopeSite, content)
+}
+
+// baseVhost 站点文件由内存状态整体生成
+type baseVhost struct {
+	memvhost.State
+	safeName  string
+	isDefault bool // 站点块额外带无主机名地址
 }
 
 func newBaseVhost(configDir string) (*baseVhost, error) {
@@ -71,24 +88,7 @@ func newBaseVhost(configDir string) (*baseVhost, error) {
 	return v, nil
 }
 
-func (v *phpVhost) PHP() uint {
-	return v.PHPVersion
-}
-
-func (v *phpVhost) SetPHP(version uint) error {
-	v.PHPVersion = version
-	return nil
-}
-
-func (v *phpVhost) Rewrite() string {
-	return v.Config("010-rewrite.conf", types.ScopeSite)
-}
-
-func (v *phpVhost) SetRewrite(content string) error {
-	return v.SetRawConfig("010-rewrite.conf", types.ScopeSite, content)
-}
-
-// SetEnable 停用片段只是标记，只含注释，被 import 无副作用
+// SetEnable 停用片段仅作标记
 func (v *baseVhost) SetEnable(enable bool) error {
 	return v.SetEnableWith(enable, "")
 }
@@ -102,7 +102,7 @@ func (v *baseVhost) SetDefault(enable bool) error {
 	return nil
 }
 
-// SetListen 绑定 IP 对整个站点块生效，监听地址要么都带 IP 要么都不带
+// SetListen 监听地址须全部带 IP 或全部不带
 func (v *baseVhost) SetListen(listens []types.Listen) error {
 	var withHost, withoutHost int
 	for _, l := range listens {
@@ -115,7 +115,7 @@ func (v *baseVhost) SetListen(listens []types.Listen) error {
 	if withHost > 0 && withoutHost > 0 {
 		return errors.New("caddy binds addresses per site: listens must either all specify an IP or none")
 	}
-	// 所有站点共用一份主配置，非法端口会让整份配置拒载，必须在写盘前挡住
+	// 非法端口会导致整份主配置拒载
 	for _, l := range listens {
 		_, port := splitHostPort(l.Address)
 		if value, err := strconv.ParseUint(port, 10, 16); err != nil || value == 0 {
@@ -126,7 +126,7 @@ func (v *baseVhost) SetListen(listens []types.Listen) error {
 	return v.State.SetListen(listens)
 }
 
-// ErrorLog Caddy 没有站点级错误日志，统一指向全局错误日志
+// ErrorLog 返回全局错误日志
 func (v *baseVhost) ErrorLog() string {
 	return ErrorLogPath
 }
@@ -165,7 +165,7 @@ func (v *baseVhost) load(cfg *conf.Config) {
 	v.loadListen(sites)
 	v.loadSSL(sites)
 
-	// 站点主体在片段里，手写的最简配置则直接取站点块
+	// 手写的简单配置没有片段，直接取站点块
 	body := sites[0].Block
 	if snippet := cfg.Get("(" + v.siteSnippet() + ")"); snippet != nil {
 		body = snippet.Block
@@ -198,7 +198,7 @@ func (v *baseVhost) load(cfg *conf.Config) {
 	v.loadRedirects(body)
 }
 
-// loadListen 无 scheme 时 80 为 HTTP，其它端口带主机名或块内有 tls 即 HTTPS，与 Caddy 的推断一致
+// loadListen 按 Caddy 规则推断 HTTPS
 func (v *baseVhost) loadListen(sites []*conf.Directive) {
 	var hosts, ports, binds []string
 	ssl := map[string]bool{}
@@ -237,7 +237,7 @@ func (v *baseVhost) loadListen(sites []*conf.Directive) {
 		hosts = []string{}
 	}
 	v.Domains = hosts
-	// 有域名又带无主机名地址即默认站点；完全无域名的站点（如 phpMyAdmin）不算
+	// 无域名站点不算默认站点
 	v.isDefault = hostless && len(hosts) > 0
 
 	if len(binds) == 0 {
@@ -315,7 +315,7 @@ func (v *baseVhost) loadAuths(body *conf.Block) {
 	}
 }
 
-// writeUserFiles 明文 htpasswd 另转一份 Caddy 能用的；返回各文件是否有用户
+// writeUserFiles 转写用户文件并返回是否有用户
 func (v *baseVhost) writeUserFiles() (map[string]bool, error) {
 	users := make(map[string]bool, len(v.Auths))
 	for _, auth := range v.Auths {
@@ -328,10 +328,10 @@ func (v *baseVhost) writeUserFiles() (map[string]bool, error) {
 	return users, nil
 }
 
-// build 主体写成片段由 HTTP 与 HTTPS 两个站点块引用，同一块混用两种 scheme 会被合并进一个 server 而报错
+// build HTTP 与 HTTPS 须分块引用主体片段
 func (v *baseVhost) build(users map[string]bool) *conf.Config {
 	cfg := conf.NewGenerated()
-	// 空通配每次重载都记一条警告，有文件时才引用
+	// 空通配会在重载时告警
 	if matches, _ := filepath.Glob(filepath.Join(v.ConfigDir, "shared", "*.conf")); len(matches) > 0 {
 		cfg.Add("import", filepath.Join(v.ConfigDir, "shared", "*.conf"))
 	}
@@ -345,7 +345,7 @@ func (v *baseVhost) build(users map[string]bool) *conf.Config {
 		body.Add("import", path)
 	}
 
-	// 重定向排在片段之后：多个 handle_errors 后写的生效，与 nginx 的 error_page 覆盖语义一致
+	// 重定向须在片段之后，后写的 handle_errors 生效
 	v.buildRedirects(body.Block)
 	v.buildAuths(body.Block, users)
 	v.buildProxies(body.Block)
@@ -360,8 +360,7 @@ func (v *baseVhost) build(users map[string]bool) *conf.Config {
 		body.Add("file_server")
 	}
 
-	// 停用时站点块改引只留验证与停用页的片段：redir 与 basic_auth 的执行顺序都排在 handle 之前，写进去就会先于停用页生效。
-	// 主体片段照常生成但不被引用，站点设置靠它在重新启用时还原
+	// 停用时改引独立片段，主体片段保留供重新启用
 	snippet := v.siteSnippet()
 	if !v.Enable() {
 		snippet += "_stop"
@@ -402,7 +401,7 @@ func (v *baseVhost) build(users map[string]bool) *conf.Config {
 	return cfg
 }
 
-// buildHead 日志、根目录与 ACME 验证，启用与停用的片段都以它开头
+// buildHead 生成日志、根目录与 ACME 验证配置
 func (v *baseVhost) buildHead(body *conf.Directive) {
 	if v.AccessLogFile != "" {
 		l := body.AddBlock("log")
@@ -413,7 +412,7 @@ func (v *baseVhost) buildHead(body *conf.Directive) {
 	body.Add("root", "*", v.DocRoot)
 	body.Add("encode", "br", "zstd", "gzip")
 
-	// 按原始 URI 匹配以免被伪静态改写；root 只给 file_server 用，不影响错误页的站点根目录
+	// 匹配原始 URI，root 仅用于 file_server
 	body.Append(&conf.Blank{})
 	body.Add(acmeMatcher, "expression", `{http.request.orig_uri.path}.startsWith("`+acmeURI+`")`)
 	acme := body.AddBlock("handle", acmeMatcher)
@@ -421,7 +420,7 @@ func (v *baseVhost) buildHead(body *conf.Directive) {
 	acme.AddBlock("file_server").Add("root", acmeDir)
 }
 
-// buildAuths 整站认证要放过验证路径；没有用户的规则退化为 401，与 nginx 的空 htpasswd 一致
+// buildAuths 整站认证放行验证路径
 func (v *baseVhost) buildAuths(body *conf.Block, users map[string]bool) {
 	for i, auth := range v.Auths {
 		name := v.authMatcher(i)
@@ -434,7 +433,7 @@ func (v *baseVhost) buildAuths(body *conf.Block, users map[string]bool) {
 		} else {
 			body.Add(name, "path", pattern)
 		}
-		// 没有用户时直接 401，与 nginx 读到空 htpasswd 的行为一致，不能放行
+		// 没有用户时返回 401，与 nginx 一致
 		if !users[auth.UserFile] {
 			body.Add("error", name, "401")
 			continue
@@ -443,7 +442,7 @@ func (v *baseVhost) buildAuths(body *conf.Block, users map[string]bool) {
 	}
 }
 
-// siteKeys 无域名或默认站点时带无主机名地址，Caddy 会把它排在带域名的块之后、主配置兜底块之前
+// siteKeys 无域名或默认站点时加入无主机名地址
 func (v *baseVhost) siteKeys() ([]string, []string) {
 	var httpKeys, httpsKeys []string
 	for _, l := range v.Listens {
@@ -468,7 +467,7 @@ func (v *baseVhost) siteKeys() ([]string, []string) {
 func (v *baseVhost) bindHosts() []string {
 	var hosts []string
 	for _, l := range v.Listens {
-		// bind 要的是裸 IP，不能带方括号
+		// bind 需要不带方括号的 IP
 		if host, _ := splitHostPort(l.Address); host != "" {
 			if host = tools.UnwrapIPv6(host); !slices.Contains(hosts, host) {
 				hosts = append(hosts, host)
@@ -506,7 +505,7 @@ func phpSocket(version uint) string {
 	return fmt.Sprintf("unix//tmp/php-cgi-%d.sock", version)
 }
 
-// splitHostPort 无法拆分时整体视为端口；IPv6 字面量保留方括号，面板的域名与监听地址都是带括号的形式
+// splitHostPort 拆分地址，IPv6 保留方括号
 func splitHostPort(address string) (string, string) {
 	if !strings.Contains(address, ":") {
 		return "", address
@@ -518,7 +517,7 @@ func splitHostPort(address string) (string, string) {
 	return strings.TrimSuffix(address, ":"+port), port
 }
 
-// protocolsToCaddy Caddy 只支持 TLS 1.2 与 1.3，两者都选时省略，与默认一致
+// protocolsToCaddy 选择默认组合时返回 nil
 func protocolsToCaddy(protocols []string) []string {
 	var has12, has13 bool
 	for _, p := range protocols {

@@ -11,12 +11,10 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// 主机名与 URL 重定向写为 rewrite 规则，404 重定向写为 errorpage
-
 const (
-	// redirectMeta 重定向分散在 errorpage 与 rewrite 块里，靠它记下用户定义的顺序
+	// redirectMeta 记录重定向的用户定义顺序
 	redirectMeta = "redirect"
-	// keepURISuffix URL 重定向保留 URI 时接在目标后面的原始路径
+	// keepURISuffix 保留 URI 时追加到目标后的路径
 	keepURISuffix = "%{REQUEST_URI}"
 )
 
@@ -25,7 +23,7 @@ var (
 	redirectRulePattern = regexp.MustCompile(`^\^(.+)\$\s+(\S+)\s+\[R=(\d+),L(?:,QSD)?]$`)
 )
 
-// loadRedirects 按写入时的序号还原顺序；旧文件没有序号，稳定排序下保持 URL、404、主机名的先后
+// loadRedirects 按写入序号还原重定向顺序
 func (v *baseVhost) loadRedirects(cfg *conf.Config) {
 	type indexed struct {
 		index    int
@@ -37,7 +35,7 @@ func (v *baseVhost) loadRedirects(cfg *conf.Config) {
 		found = append(found, indexed{index: index, redirect: r})
 	}
 
-	// 旧版的 URL 重定向是 redirect 上下文，保留 URI 时写成 ^/old(.*)$ 加 $1
+	// 兼容旧版的 redirect 上下文
 	for _, ctx := range cfg.Blocks("context") {
 		if !strings.EqualFold(ctx.Value("type"), "redirect") {
 			continue
@@ -64,7 +62,7 @@ func (v *baseVhost) loadRedirects(cfg *conf.Config) {
 	}
 
 	if rw := cfg.GetBlock("rewrite"); rw != nil {
-		// 序号注释后面那条规则是重定向；主机名重定向前面还有一条 HTTP_HOST 条件，旧文件里的没有序号
+		// 带序号注释或 HTTP_HOST 条件的规则才是重定向
 		host, meta, marked := "", "", false
 		for _, n := range rw.Nodes {
 			if c, ok := n.(*conf.Comment); ok {
@@ -117,7 +115,7 @@ func (v *baseVhost) buildRedirects(cfg *conf.Config) {
 	}
 }
 
-// addRedirectRules 主机名重定向排在 URL 重定向前面，同 nginx 里 server 级的 if 先于 location
+// addRedirectRules 主机名重定向须排在 URL 重定向前
 func (v *baseVhost) addRedirectRules(rw *conf.Directive) {
 	for _, typ := range []types.RedirectType{types.RedirectTypeHost, types.RedirectTypeURL} {
 		for i, r := range v.RedirectRules {
@@ -128,7 +126,7 @@ func (v *baseVhost) addRedirectRules(rw *conf.Directive) {
 			if typ == types.RedirectTypeURL {
 				pattern, uri = "^"+regexp.QuoteMeta(r.From)+"$", keepURISuffix
 			}
-			// 与 nginx 一致：保留 URI 即接上原始路径，查询串由重写引擎自动带上；不保留时连查询串一起丢掉
+			// 不保留 URI 时用 QSD 丢弃查询串
 			to, flags := types.EscapeRewriteTarget(r.To), fmt.Sprintf("[R=%d,L,QSD]", r.Status())
 			if r.KeepURI {
 				to, flags = to+uri, fmt.Sprintf("[R=%d,L]", r.Status())

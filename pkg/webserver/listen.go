@@ -16,7 +16,7 @@ func WithIPv6Listens(listens []types.Listen) []types.Listen {
 		port := listen.Address
 		if strings.Contains(listen.Address, ":") {
 			host, parsedPort, err := net.SplitHostPort(listen.Address)
-			// 写了具体地址的是有意只听那个地址，补 [::] 会把它放开到全部 IPv6 地址
+			// 指定了具体地址的监听不补 [::]
 			if err != nil || (host != "0.0.0.0" && host != "*") {
 				return types.Listen{}, false
 			}
@@ -34,10 +34,10 @@ func WithIPv6Listens(listens []types.Listen) []types.Listen {
 	})
 }
 
-// MergeHTTPSListens 补充 443 监听，已有的 443 地址补齐 SSL 参数
+// MergeHTTPSListens 补齐 443 监听
 func (d Dialect) MergeHTTPSListens(listens []types.Listen, listenIPv6 bool) []types.Listen {
 	args := d.HTTPSListenArgs()
-	// 否则 HTTPS 的默认站点仍是内置站点
+	// HTTPS 监听同样需要 default_server
 	if slices.ContainsFunc(listens, func(listen types.Listen) bool { return slices.Contains(listen.Args, "default_server") }) {
 		args = append(args, "default_server")
 	}

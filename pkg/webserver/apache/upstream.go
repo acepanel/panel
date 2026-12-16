@@ -13,12 +13,11 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// leastConnMethod Apache 只有按请求数、按流量、按繁忙度三种算法，最少连接对应按繁忙度，其余算法表达不了，一律轮询
+// leastConnMethod 把负载均衡算法映射为 lbmethod，不支持的回退为轮询
 const leastConnMethod = "bybusyness"
 
 var balancerFilePattern = regexp.MustCompile(`^(\d{3})-balancer-(.+)\.conf$`)
 
-// parseBalancerFiles 从 shared 目录解析所有负载均衡配置（Apache 的 upstream 等价物）
 func parseBalancerFiles(sharedDir string) []types.Upstream {
 	upstreams := make([]types.Upstream, 0)
 	for _, file := range balancerFiles(sharedDir) {
@@ -29,7 +28,7 @@ func parseBalancerFiles(sharedDir string) []types.Upstream {
 	return upstreams
 }
 
-// parseBalancerFile 读不出来的文件返回 nil
+// parseBalancerFile 无法解析时返回 nil
 func parseBalancerFile(filePath string) *types.Upstream {
 	cfg, err := ParseFile(filePath)
 	if err != nil {
@@ -59,9 +58,9 @@ func parseBalancerFile(filePath string) *types.Upstream {
 	return upstream
 }
 
-// parseMember 还原 BalancerMember 为面板的地址与 nginx 风格参数
+// parseMember 还原为 nginx 风格的地址与参数
 func parseMember(args []string) (string, string) {
-	// 只有套接字写法带 |，后面是编出来的主机名
+	// 套接字写法的 | 后是生成的主机名
 	addr, _, unix := strings.Cut(args[0], "|")
 	if !unix {
 		addr = strings.TrimPrefix(addr, "http://")
@@ -90,7 +89,7 @@ func parseMember(args []string) (string, string) {
 	return addr, strings.Join(options, " ")
 }
 
-// balancerNames 上游名从文件名就能取到，不必读内容
+// balancerNames 从文件名取上游名
 func balancerNames(sharedDir string) []string {
 	files := balancerFiles(sharedDir)
 	names := make([]string, 0, len(files))
@@ -138,8 +137,7 @@ func generateBalancerConfig(upstream types.Upstream) string {
 	return Export(cfg) + "\n"
 }
 
-// balancerMember 上游地址与参数转 Apache 语法：地址必须带协议前缀，
-// 参数名与 nginx 完全不同，照搬过去会让 Apache 以 "unknown Worker parameter" 拒载
+// balancerMember 转为 Apache 语法的参数
 func balancerMember(addr, options string) []string {
 	args := []string{balancerAddr(addr), "upgrade=websocket"}
 	for opt := range strings.FieldsSeq(options) {

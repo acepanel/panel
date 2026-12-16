@@ -15,15 +15,15 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// acmeConf mod_acme 配置，无状态 HTTP-01：按账户指纹直接应答 token.thumbprint
+// acmeConf mod_acme 的无状态 HTTP-01 配置
 const acmeConf = panelConfDir + "/acme.conf"
 
 const acmeProbe = "ace-probe"
 
-// acmeLeaseTTL 租约过期兜底，验证出错时 CleanUp 不会被调用
+// acmeLeaseTTL 兜底租约时长，验证出错时不调用 CleanUp
 const acmeLeaseTTL = 2 * time.Minute
 
-// acmeLease mod_acme 一次只认一个指纹，验证进行中不允许切换
+// acmeLease mod_acme 只认一个指纹，验证中不可切换
 var acmeLease struct {
 	sync.Mutex
 	thumb   string
@@ -98,7 +98,7 @@ func (Dialect) HTPasswdLine(username, password string) string {
 	return username + ":" + password
 }
 
-// RewritesDir 重写规则与 Apache 语法兼容，复用 Apache 预置
+// RewritesDir 复用 Apache 语法的重写预置
 func (Dialect) RewritesDir() string {
 	return "apache"
 }
@@ -123,7 +123,7 @@ func (Dialect) NewPHPVhost(configDir string) (types.PHPVhost, error) {
 	return vhost, nil
 }
 
-// WriteSiteChallenge 只需写入账户指纹，运行中的 OLS 已按该指纹应答时不重载
+// WriteSiteChallenge 写入指纹，已生效时无需重载
 func (Dialect) WriteSiteChallenge(_, path, keyAuth string) (bool, error) {
 	thumb, err := acquireThumbprint(path, keyAuth)
 	if err != nil {
@@ -154,7 +154,7 @@ func (Dialect) RemovePanelChallenge(_ string) (bool, error) {
 	return false, nil
 }
 
-// acquireThumbprint 等到允许切换后写入指纹，keyAuth 形如 token.thumbprint
+// acquireThumbprint 等待租约可用后写入指纹
 func acquireThumbprint(path, keyAuth string) (string, error) {
 	thumb, ok := strings.CutPrefix(keyAuth, filepath.Base(path)+".")
 	if !ok || thumb == "" {
@@ -194,7 +194,7 @@ func releaseThumbprint() {
 	acmeLease.Unlock()
 }
 
-// acmeLive 探测不通一律视为需要重载
+// acmeLive 探测指纹是否已生效，失败视为未生效
 func acmeLive(thumb string) bool {
 	client := http.Client{
 		Timeout: 2 * time.Second,

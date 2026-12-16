@@ -222,7 +222,7 @@ func mustReparse(t *testing.T, s string) *conf.Config {
 	return cfg
 }
 
-// semanticLines 把配置归一成指令/块序列，用于比对语义是否无损
+// semanticLines 把配置归一为指令序列以比对语义
 func semanticLines(src string) []string {
 	var out []string
 	for _, ln := range scanLogicalLines(src) {

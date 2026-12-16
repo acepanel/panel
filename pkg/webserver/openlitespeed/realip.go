@@ -7,13 +7,13 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/conf"
 )
 
-// realIPConf OLS 只能在服务器级信任代理头，对所有站点生效
+// realIPConf 服务器级配置，对所有站点生效
 const realIPConf = panelConfDir + "/realip.conf"
 
-// RealIP 从 X-Forwarded-For 取客户端 IP 的配置
+// RealIP 从代理头取客户端 IP 的配置
 type RealIP struct {
 	Enabled bool     `json:"enabled"`
-	Trusted []string `json:"trusted"` // 可信代理，留空则信任所有来源
+	Trusted []string `json:"trusted"` // 留空则信任所有来源
 }
 
 // GetRealIP 文件不存在视为关闭
@@ -41,7 +41,7 @@ func GetRealIP() (RealIP, error) {
 	return r, nil
 }
 
-// SetRealIP 有可信列表时只信任带 T 后缀的来源，否则信任所有来源
+// SetRealIP 可信来源以 T 后缀标记
 func SetRealIP(r RealIP) error {
 	cfg := &conf.Config{}
 	switch {

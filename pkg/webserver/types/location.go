@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// LocationKind location 的匹配方式，面板统一用 nginx 的写法表达，各方言自行渲染
+// LocationKind nginx 写法的 location 匹配方式
 type LocationKind uint8
 
 const (
@@ -16,7 +16,7 @@ const (
 	LocationRegexAny                     // ~* 正则，不区分大小写
 )
 
-// ParseLocation 拆出匹配方式与其后的路径或正则。nginx 允许操作符与后串之间没有空格
+// ParseLocation 拆出匹配方式与路径，操作符后可无空格
 func ParseLocation(location string) (LocationKind, string) {
 	location = strings.TrimSpace(location)
 	for _, op := range []struct {
@@ -44,8 +44,7 @@ func NormalizePath(path string) string {
 	return path
 }
 
-// ProxyOrder 代理规则按 nginx 的 location 优先级排出的下标：精确匹配、^~ 前缀（长者优先）、正则（书写顺序）、普通前缀（长者优先）。
-// 按首个命中生效的方言照这个顺序写出规则，匹配结果就不依赖用户添加的先后
+// ProxyOrder 返回按 nginx location 优先级排序的下标
 func ProxyOrder(proxies []Proxy) []int {
 	rank := func(location string) (int, int) {
 		switch kind, rest := ParseLocation(location); {

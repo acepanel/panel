@@ -9,8 +9,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/conf"
 )
 
-// OpenLiteSpeed 纯文本配置：`key value` 行、以 `{` 结尾的块、`}` 结束块、`key <<<SIGN` 多行值、`#` 注释
-// 指令只有一个参数，即键之后的整行；多行值以 QuoteHeredoc 标记
+// OLS 指令只有一个参数，即键之后的整行
 
 const indentUnit = "  "
 

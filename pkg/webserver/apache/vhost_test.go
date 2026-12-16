@@ -49,7 +49,7 @@ func setupProxyVhost(t *testing.T) (*baseVhost, string) {
 	return vhost, configDir
 }
 
-// withProxyDefaults 回读会把没写进配置的 Host 与 HTTP 版本按 mod_proxy 的实际行为补齐
+// withProxyDefaults 补齐回读的默认值
 func withProxyDefaults(proxies []types.Proxy) []types.Proxy {
 	want := make([]types.Proxy, len(proxies))
 	for i, p := range proxies {
@@ -75,17 +75,14 @@ func TestPHPVhostNew(t *testing.T) {
 func TestPHPVhostEnable(t *testing.T) {
 	vhost, _ := setupPHPVhost(t)
 
-	// 默认应该是启用状态
 	check.True(t, vhost.Enable())
 
-	// 禁用网站，证书验证路径不能被改写到停用页；停用页不要认证
 	check.NoError(t, vhost.SetEnable(false))
 	check.False(t, vhost.Enable())
 	disable := vhost.Config("00-disable.conf", types.ScopeSite)
 	check.Contains(t, disable, "RewriteCond %{REQUEST_URI} !^/\\.well-known/acme-challenge/\nRewriteRule ^ "+disablePage+" [L]")
 	check.Contains(t, disable, "<Directory "+htmlDir+">\n    <If \"true\">\n        Require all granted\n    </If>\n</Directory>")
 
-	// 重新启用
 	check.NoError(t, vhost.SetEnable(true))
 	check.True(t, vhost.Enable())
 }
@@ -101,7 +98,6 @@ func TestPHPVhostServerName(t *testing.T) {
 func TestPHPVhostServerNameEmpty(t *testing.T) {
 	vhost, _ := setupPHPVhost(t)
 
-	// 空输入是空操作，原有域名保持不变
 	before := vhost.ServerName()
 	check.NoError(t, vhost.SetServerName([]string{}))
 	check.DeepEqual(t, vhost.ServerName(), before)
@@ -126,7 +122,6 @@ func TestPHPVhostRewrite(t *testing.T) {
 	must.NoError(t, err)
 	check.Equal(t, string(content), rules)
 	check.Equal(t, vhost.Rewrite(), rules)
-	// 规则跟着根目录走，不落进站点配置
 	check.Equal(t, vhost.Config("010-rewrite.conf", types.ScopeSite), "")
 
 	must.NoError(t, vhost.SetRoot(t.TempDir()))
@@ -207,10 +202,8 @@ func TestPHPVhostClearSSL(t *testing.T) {
 func TestPHPVhostClearHTTPSPreservesOtherHeaders(t *testing.T) {
 	vhost, _ := setupPHPVhost(t)
 
-	// 添加一个非 HSTS 的 Header
 	vhost.vhost.Add("Header", "set", "X-Custom-Header", "value")
 
-	// 设置 SSL 和 HSTS
 	sslConfig := &types.SSLConfig{
 		Cert: "/etc/ssl/cert.pem",
 		Key:  "/etc/ssl/key.pem",
@@ -218,7 +211,6 @@ func TestPHPVhostClearHTTPSPreservesOtherHeaders(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetSSLConfig(sslConfig))
 
-	// 清除 HTTPS 只带走 HSTS，自定义 Header 原样保留
 	check.NoError(t, vhost.ClearSSL())
 
 	out := Export(vhost.config)
@@ -265,7 +257,6 @@ func TestPHPVhostBasicAuth(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetBasicAuth(auths))
 	check.DeepEqual(t, vhost.BasicAuth(), auths)
-	// 整站认证要放过证书验证路径
 	check.Contains(t, Export(vhost.config), "<LocationMatch ^/(?!\\.well-known/acme-challenge/)>\n        AuthType Basic\n")
 	check.Contains(t, Export(vhost.config), "<Location /admin>\n        AuthType Basic\n")
 
@@ -273,7 +264,6 @@ func TestPHPVhostBasicAuth(t *testing.T) {
 	check.Nil(t, vhost.BasicAuth())
 	check.NotContains(t, Export(vhost.config), "AuthType")
 
-	// 旧版整站认证写成 <Location />
 	vhost.vhost.AddBlock("Location", "/").Add("AuthType", "Basic")
 	check.DeepEqual(t, vhost.BasicAuth(), []types.BasicAuth{{Path: "/"}})
 }
@@ -281,7 +271,6 @@ func TestPHPVhostBasicAuth(t *testing.T) {
 func TestPHPVhostBasicAuthOrder(t *testing.T) {
 	vhost, _ := setupPHPVhost(t)
 
-	// Location 后声明者覆盖先声明者，整站规则应排在目录规则之前声明
 	check.NoError(t, vhost.SetBasicAuth([]types.BasicAuth{
 		{Path: "/admin", UserFile: "/etc/htpasswd_0"},
 		{Path: "/", UserFile: "/etc/htpasswd_1"},
@@ -295,7 +284,6 @@ func TestPHPVhostBasicAuthOrder(t *testing.T) {
 func TestPHPVhostBasicAuthLegacy(t *testing.T) {
 	vhost, _ := setupPHPVhost(t)
 
-	// 旧版 vhost 级整站配置应能读出并被清除
 	vhost.vhost.Set("AuthType", "Basic")
 	vhost.vhost.Set("AuthName", "Restricted")
 	vhost.vhost.Set("AuthUserFile", "/etc/htpasswd")
@@ -339,7 +327,6 @@ func TestPHPVhostSave(t *testing.T) {
 	check.NoError(t, vhost.SetServerName([]string{"save-test.com"}))
 	check.NoError(t, vhost.Save())
 
-	// 验证配置文件已保存
 	configFile := filepath.Join(configDir, "apache.conf")
 	content, err := os.ReadFile(configFile)
 	must.NoError(t, err)
@@ -389,7 +376,6 @@ func TestPHPVhostListenProtocolDetection(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetSSLConfig(sslConfig))
 
-	// 开启 SSL 不应改写监听项
 	check.DeepEqual(t, vhost.Listen(), listens, cmpopts.EquateEmpty())
 }
 
@@ -414,7 +400,6 @@ func TestPHPVhostFilesMatchBlock(t *testing.T) {
 }
 
 func TestDefaultVhostConfIncludesServerD(t *testing.T) {
-	// 验证默认配置包含 site 的 include
 	check.Contains(t, defaultVhostConf, "site")
 	check.Contains(t, defaultVhostConf, "IncludeOptional")
 }
@@ -422,10 +407,8 @@ func TestDefaultVhostConfIncludesServerD(t *testing.T) {
 func TestPHPVhostRedirects(t *testing.T) {
 	vhost, configDir := setupPHPVhost(t)
 
-	// 初始应该没有重定向
 	check.Empty(t, vhost.Redirects())
 
-	// 设置重定向
 	redirects := []types.Redirect{
 		{
 			Type:       types.RedirectTypeURL,
@@ -445,7 +428,6 @@ func TestPHPVhostRedirects(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetRedirects(redirects))
 
-	// 验证重定向文件已创建
 	check.Len(t, confFiles(t, configDir, "site", "1", "-redirect.conf"), 4)
 
 	check.DeepEqual(t, vhost.Redirects(), redirects)
@@ -464,15 +446,12 @@ func TestPHPVhostRedirectURL(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetRedirects(redirects))
 
-	// 读取配置文件内容
 	siteDir := filepath.Join(configDir, "site")
 	content, err := os.ReadFile(filepath.Join(siteDir, "100-redirect.conf"))
 	must.NoError(t, err)
 
-	// 只匹配这一个路径，不保留 URI 时连查询串一起丢掉
 	check.Contains(t, string(content), "RewriteEngine on\nRewriteRule ^/old-page$ /new-page [R=301,L,QSD,NE]\n")
 
-	// 保留 URI 即从请求行接上原始路径与查询串
 	redirects[0].KeepURI = true
 	check.NoError(t, vhost.SetRedirects(redirects))
 	check.Contains(t, readFile(t, filepath.Join(siteDir, "100-redirect.conf")), `RewriteEngine on
@@ -481,11 +460,9 @@ RewriteRule ^/old-page$ /new-page%1?%2 [R=301,L,NE]
 `)
 	check.DeepEqual(t, vhost.Redirects(), redirects)
 
-	// 旧版保留 URI 时接的是 %{REQUEST_URI}
 	must.NoError(t, os.WriteFile(filepath.Join(siteDir, "100-redirect.conf"), []byte("RewriteEngine on\nRewriteRule ^/old-page$ /new-page%{REQUEST_URI} [R=301,L]\n"), 0600))
 	check.DeepEqual(t, vhost.Redirects(), redirects)
 
-	// 旧版用 mod_alias 写的也读得回来
 	must.NoError(t, os.WriteFile(filepath.Join(siteDir, "100-redirect.conf"), []byte("RedirectMatch 302 ^/old(.*)$ /new$1\n"), 0600))
 	check.DeepEqual(t, vhost.Redirects(), []types.Redirect{{Type: types.RedirectTypeURL, From: "/old", To: "/new", KeepURI: true, StatusCode: 302}})
 }
@@ -504,12 +481,10 @@ func TestPHPVhostRedirectHost(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetRedirects(redirects))
 
-	// 读取配置文件内容
 	siteDir := filepath.Join(configDir, "site")
 	content, err := os.ReadFile(filepath.Join(siteDir, "100-redirect.conf"))
 	must.NoError(t, err)
 
-	// 请求行条件排在主机名条件后面，%1、%2 才取得到它的捕获
 	check.Contains(t, string(content), `RewriteEngine on
 RewriteCond %{HTTP_HOST} ^old\.example\.com$ [NC]
 RewriteCond %{THE_REQUEST} ^\S+\s(?:\w+://[^/?\s]*)?([^?\s]*)\??(\S*)
@@ -517,12 +492,10 @@ RewriteRule ^ https://new.example.com%1?%2 [R=308,L,NE]
 `)
 	check.DeepEqual(t, vhost.Redirects(), redirects)
 
-	// 旧版保留 URI 时接的是 $1
 	must.NoError(t, os.WriteFile(filepath.Join(siteDir, "100-redirect.conf"), []byte("RewriteEngine on\nRewriteCond %{HTTP_HOST} ^old\\.example\\.com$ [NC]\nRewriteRule ^(.*)$ https://new.example.com$1 [R=308,L]\n"), 0600))
 	check.DeepEqual(t, vhost.Redirects(), redirects)
 }
 
-// 目标里的 % 与 $ 是字面量，不能被 mod_rewrite 当成反向引用，也不能被再编码一遍
 func TestPHPVhostRedirectEscape(t *testing.T) {
 	vhost, configDir := setupPHPVhost(t)
 	redirects := []types.Redirect{
@@ -544,7 +517,6 @@ func TestPHPVhostRedirectEscape(t *testing.T) {
 	check.Contains(t, content, `RewriteRule ^/\.ace-404$ https://example.com/p/\$1/\%{REQUEST_URI} [R=302,L,QSD,NE]`)
 	check.DeepEqual(t, vhost.Redirects(), redirects)
 
-	// 空白先编码掉，带 NE 时查询串里的空白会被 Apache 拒绝
 	must.NoError(t, vhost.SetRedirects([]types.Redirect{{Type: types.RedirectTypeURL, From: "/sp", To: "https://example.com/a b?q=c\td", StatusCode: 302}}))
 	check.Contains(t, readFile(t, filepath.Join(configDir, "site", "100-redirect.conf")), `RewriteRule ^/sp$ https://example.com/a\%20b?q=c\%09d [R=302,L,QSD,NE]`)
 }
@@ -553,7 +525,6 @@ func TestPHPVhostRedirect404(t *testing.T) {
 	vhost, configDir := setupPHPVhost(t)
 	file := filepath.Join(configDir, "site", "100-redirect.conf")
 
-	// 未指定状态码按 308，不保留 URI
 	must.NoError(t, vhost.SetRedirects([]types.Redirect{{Type: types.RedirectType404, To: "/custom-404.html"}}))
 	check.Contains(t, readFile(t, file), `ErrorDocument 404 /.ace-404
 RewriteEngine on
@@ -564,7 +535,6 @@ RewriteRule ^/\.ace-404$ /custom-404.html [R=308,L,QSD,NE]
 `)
 	check.DeepEqual(t, vhost.Redirects(), []types.Redirect{{Type: types.RedirectType404, To: "/custom-404.html", StatusCode: 308}})
 
-	// 保留 URI 即接上原始请求的路径与查询串
 	redirects := []types.Redirect{{Type: types.RedirectType404, To: "https://new.example.com", KeepURI: true, StatusCode: 302}}
 	must.NoError(t, vhost.SetRedirects(redirects))
 	check.Contains(t, readFile(t, file), `ErrorDocument 404 /.ace-404
@@ -574,7 +544,6 @@ RewriteRule ^/\.ace-404$ https://new.example.com%1?%2 [R=302,L,NE]
 `)
 	check.DeepEqual(t, vhost.Redirects(), redirects)
 
-	// 旧版把目标当错误页，读得回来，重新保存后换成真重定向
 	must.NoError(t, os.WriteFile(file, []byte("ErrorDocument 404 /\n"), 0600))
 	check.DeepEqual(t, vhost.Redirects(), []types.Redirect{{Type: types.RedirectType404, To: "/", StatusCode: 308}})
 }
@@ -582,10 +551,8 @@ RewriteRule ^/\.ace-404$ https://new.example.com%1?%2 [R=302,L,NE]
 func TestProxyVhostProxies(t *testing.T) {
 	vhost, configDir := setupProxyVhost(t)
 
-	// 初始应该没有代理配置
 	check.Empty(t, vhost.Proxies())
 
-	// 设置代理配置
 	proxies := []types.Proxy{
 		{
 			Location: "/",
@@ -600,7 +567,6 @@ func TestProxyVhostProxies(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetProxies(proxies))
 
-	// 全部规则写在一个文件里
 	check.Len(t, confFiles(t, configDir, "site", "2", "-proxy.conf"), 1)
 
 	check.DeepEqual(t, vhost.Proxies(), withProxyDefaults(proxies), cmpopts.EquateEmpty())
@@ -619,7 +585,6 @@ func TestProxyVhostProxyConfig(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetProxies(proxies))
 
-	// 读取配置文件内容
 	siteDir := filepath.Join(configDir, "site")
 	content, err := os.ReadFile(filepath.Join(siteDir, "200-proxy.conf"))
 	must.NoError(t, err)
@@ -645,10 +610,8 @@ func TestProxyVhostClearProxies(t *testing.T) {
 func TestProxyVhostUpstreams(t *testing.T) {
 	vhost, configDir := setupProxyVhost(t)
 
-	// 初始应该没有上游服务器配置
 	check.Empty(t, vhost.Upstreams())
 
-	// 设置上游服务器（Apache 使用 balancer）
 	upstreams := []types.Upstream{
 		{
 			Name: "backend",
@@ -661,7 +624,6 @@ func TestProxyVhostUpstreams(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetUpstreams(upstreams))
 
-	// 验证 balancer 文件已创建
 	check.NotEmpty(t, confFiles(t, configDir, "shared", "", ""))
 
 	check.DeepEqual(t, vhost.Upstreams(), upstreams, cmpopts.EquateEmpty())
@@ -682,7 +644,6 @@ func TestProxyVhostBalancerConfig(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetUpstreams(upstreams))
 
-	// 读取配置文件内容
 	files := confFiles(t, configDir, "shared", "", "")
 	must.NotEmpty(t, files)
 	content, err := os.ReadFile(filepath.Join(configDir, "shared", files[0]))
@@ -713,7 +674,6 @@ func TestProxyVhostClearUpstreams(t *testing.T) {
 func TestProxyVhostSubstitute(t *testing.T) {
 	vhost, configDir := setupProxyVhost(t)
 
-	// 测试内容替换的写入和解析
 	proxies := []types.Proxy{
 		{
 			Location: "/",
@@ -726,7 +686,6 @@ func TestProxyVhostSubstitute(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetProxies(proxies))
 
-	// 读取配置文件内容，验证 Substitute 已写入
 	siteDir := filepath.Join(configDir, "site")
 	content, err := os.ReadFile(filepath.Join(siteDir, "200-proxy.conf"))
 	must.NoError(t, err)
@@ -740,7 +699,6 @@ func TestProxyVhostSubstitute(t *testing.T) {
 func TestProxyVhostSubstituteWithSlash(t *testing.T) {
 	vhost, configDir := setupProxyVhost(t)
 
-	// 测试包含 / 的内容替换
 	proxies := []types.Proxy{
 		{
 			Location: "/",
@@ -752,12 +710,10 @@ func TestProxyVhostSubstituteWithSlash(t *testing.T) {
 	}
 	check.NoError(t, vhost.SetProxies(proxies))
 
-	// 读取配置文件内容
 	siteDir := filepath.Join(configDir, "site")
 	content, err := os.ReadFile(filepath.Join(siteDir, "200-proxy.conf"))
 	must.NoError(t, err)
 
-	// 验证使用 | 作为分隔符
 	check.Contains(t, string(content), "Substitute \"s|http://old.example.com/path/to/resource|https://new.example.com/new/path|n\"")
 
 	check.DeepEqual(t, vhost.Proxies(), withProxyDefaults(proxies), cmpopts.EquateEmpty())
@@ -766,7 +722,6 @@ func TestProxyVhostSubstituteWithSlash(t *testing.T) {
 func TestProxyVhostUpstreamMultipleServers(t *testing.T) {
 	vhost, _ := setupProxyVhost(t)
 
-	// 测试多个 BalancerMember 的解析
 	upstreams := []types.Upstream{
 		{
 			Name: "test_upstream",
@@ -798,24 +753,20 @@ func TestSyncListen(t *testing.T) {
 	}
 	sites := filepath.Join(root, "sites")
 
-	// 只有标准端口时不写监听项，但引用行要补上
 	newSite("a", "*:80", "*:443")
 	must.NoError(t, syncListen(sites, confDir))
 	check.NotContains(t, readFile(t, listenConf), "Listen")
 	check.Contains(t, readFile(t, mainConf), "IncludeOptional conf/extra/"+listenConfName)
 
-	// 非标端口去重后补齐
 	newSite("b", "*:8080", "[::]:8443")
 	newSite("c", "127.0.0.1:8080")
 	must.NoError(t, syncListen(sites, confDir))
 	check.Contains(t, readFile(t, listenConf), "Listen 8080\nListen 8443\n")
 
-	// 重复执行不累加
 	before := readFile(t, mainConf)
 	must.NoError(t, syncListen(sites, confDir))
 	check.Equal(t, readFile(t, mainConf), before)
 
-	// 端口不再使用时随之移除
 	must.NoError(t, os.RemoveAll(filepath.Join(sites, "b")))
 	must.NoError(t, os.RemoveAll(filepath.Join(sites, "c")))
 	must.NoError(t, syncListen(sites, confDir))
@@ -828,7 +779,6 @@ func TestProxyVhostCustom(t *testing.T) {
 	must.NoError(t, vhost.SetProxies([]types.Proxy{{Location: "/api", Pass: "http://backend:8080", Custom: custom}}))
 	cfg, err := ParseFile(filepath.Join(configDir, "site", "200-proxy.conf"))
 	must.NoError(t, err)
-	// 要落在这条规则自己那一节里才只对它生效
 	section := cfg.FindOne("IfModule.ElseIf")
 	must.NotNil(t, section)
 	check.Equal(t, section.Arg(0), "%{REQUEST_URI} =~ m#^/api#")
@@ -837,16 +787,13 @@ func TestProxyVhostCustom(t *testing.T) {
 	got := vhost.Proxies()
 	must.Len(t, got, 1)
 	check.Equal(t, got[0].Custom, custom)
-	// 自定义指令里的响应头不回读成面板字段
 	check.Nil(t, got[0].ResponseHeaders)
 
-	// 未闭合的标签会破坏外层结构，直接报错，已有文件保持原样
 	check.Error(t, vhost.SetProxies([]types.Proxy{{Location: "/api", Pass: "http://backend:8080", Custom: "<Location /x>"}}))
 	check.Error(t, vhost.SetProxies([]types.Proxy{{Location: "/api", Pass: "http://backend:8080", Custom: "</Location>"}}))
 	check.Equal(t, vhost.Proxies()[0].Custom, custom)
 }
 
-// 静态与 PHP 站点也能把子路径交给后端
 func TestStaticVhostProxies(t *testing.T) {
 	configDir := t.TempDir()
 	must.NoError(t, os.MkdirAll(filepath.Join(configDir, "site"), 0755))
@@ -863,8 +810,6 @@ func TestStaticVhostProxies(t *testing.T) {
 	check.Len(t, vhost.Proxies(), 1)
 }
 
-// 手写的主文件保存后不能被打散或改写：RewriteCond 紧跟自己的 RewriteRule，If 条件链保持先后，
-// 限速只动自己那两条，双引号里的反斜杠不随保存次数减半
 func TestSaveKeepsHandwritten(t *testing.T) {
 	configDir := t.TempDir()
 	must.NoError(t, os.MkdirAll(filepath.Join(configDir, "site"), 0755))
@@ -915,7 +860,6 @@ func TestSaveKeepsHandwritten(t *testing.T) {
 	check.Equal(t, readFile(t, configFile), handwritten)
 }
 
-// 超限要在动现有文件之前报出来
 func TestPHPVhostRedirectLimit(t *testing.T) {
 	vhost, _ := setupPHPVhost(t)
 	redirects := []types.Redirect{{Type: types.RedirectTypeURL, From: "/old", To: "/new", StatusCode: 301}}

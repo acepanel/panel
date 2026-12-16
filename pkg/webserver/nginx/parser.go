@@ -8,8 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/conf"
 )
 
-// nginx 配置：分号结尾的指令、花括号块、单双引号（反斜杠转义）、# 注释，*_by_lua_block 的块体按 Lua 词法原样保留
-
 type parser struct {
 	s    string
 	i    int
@@ -124,7 +122,7 @@ func (p *parser) parseDirective() (*conf.Directive, error) {
 	}
 }
 
-// readWord 读取裸词，直到空白或结构字符；反斜杠连同其后一个字符原样保留
+// readWord 读取裸词，反斜杠连同其后字符原样保留
 func (p *parser) readWord() string {
 	start := p.i
 	for p.i < len(p.s) {
@@ -147,7 +145,7 @@ func (p *parser) readWord() string {
 	return p.s[start:]
 }
 
-// readQuoted 读取引号串并解转义：\" \' \\ 取其后字符，\t \r \n 取控制符，其余反斜杠序列原样保留
+// readQuoted 读取引号串并解转义，未知转义序列原样保留
 func (p *parser) readQuoted(quote byte) (string, error) {
 	var b strings.Builder
 	p.i++
@@ -199,7 +197,7 @@ func (p *parser) trailingComment() string {
 	return p.readLine()[1:]
 }
 
-// readLuaBlock 读取 Lua 块体直到配对的 }，跳过 Lua 字符串、长括号与注释里的花括号
+// readLuaBlock 读取 Lua 块体，忽略字符串与注释里的花括号
 func (p *parser) readLuaBlock() (string, error) {
 	start, depth := p.i, 1
 	for p.i < len(p.s) {
@@ -309,7 +307,7 @@ func isLuaBlock(name string) bool {
 	return strings.HasSuffix(name, "_by_lua_block")
 }
 
-// longBracket 判断是否为 Lua 长括号 [=*[，返回等号数量
+// longBracket 识别 Lua 长括号并返回等号数量
 func longBracket(s string) (int, bool) {
 	if !strings.HasPrefix(s, "[") {
 		return 0, false

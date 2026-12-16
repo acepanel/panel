@@ -1,5 +1,4 @@
-// Package memvhost 是 OpenLiteSpeed 与 Caddy 共用的站点内存状态。两者的站点文件都由状态整体生成、加载时解析回来，
-// 这里只有字段与平凡的读写方法，加载、生成与保存留在各方言
+// Package memvhost 提供 OLS 与 Caddy 共用的站点内存状态
 package memvhost
 
 import (
@@ -10,7 +9,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// State 字段名避开了同名的读取方法
+// State 站点配置的内存状态
 type State struct {
 	types.Fragments
 	SiteDir  string
@@ -20,7 +19,7 @@ type State struct {
 	IndexFiles    []string
 	AccessLogFile string
 	ErrorLogFile  string
-	Includes      []string // 手写的 include、import 行，重新生成时原样带上
+	Includes      []string // 手写的 include、import 行，重新生成时保留
 	Listens       []types.Listen
 	Domains       []string
 	TLS           *types.SSLConfig
@@ -31,7 +30,7 @@ type State struct {
 	RedirectRules []types.Redirect
 }
 
-// New 新站点的默认状态
+// New 返回新站点的默认状态
 func New(configDir string) State {
 	siteDir := filepath.Dir(configDir)
 	return State{
@@ -143,7 +142,7 @@ func (s *State) ClearSSL() error {
 	return nil
 }
 
-// RateLimit 两者的限速都不在站点级：OLS 只有服务器级，Caddy 核心没有并发与带宽限制
+// RateLimit 两种方言均不支持站点级限速
 func (s *State) RateLimit() *types.RateLimit {
 	return nil
 }
@@ -161,7 +160,7 @@ func (s *State) SetBasicAuth(auths []types.BasicAuth) error {
 	return nil
 }
 
-// RealIP 两者都只能在服务器级信任代理头：OLS 见 realip.go，Caddy 在全局 servers 选项里
+// RealIP 两种方言只能在服务器级信任代理头
 func (s *State) RealIP() *types.RealIP {
 	return nil
 }

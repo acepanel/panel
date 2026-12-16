@@ -16,7 +16,7 @@ import (
 
 var proxyFilePattern = regexp.MustCompile(`^(\d{3})-proxy\.conf$`)
 
-// builtinHeaders 生成时固定写入的请求头。用户给了同名的头就用用户的值，回读时与内置值相同的不算自定义头
+// builtinHeaders 固定写入的请求头，同名自定义头覆盖其值
 var builtinHeaders = []struct{ name, value string }{
 	{"X-Real-IP", "$remote_addr"},
 	{"X-Forwarded-For", "$proxy_add_x_forwarded_for"},
@@ -64,7 +64,7 @@ func parseProxy(loc *conf.Directive) types.Proxy {
 		case name == "Host":
 			p.Host = value
 		case slices.Contains(builtinHeaders, struct{ name, value string }{name, value}):
-		// 内容替换时固定清掉的那一条
+		// 内容替换自动写入的空 Accept-Encoding
 		case name == "Accept-Encoding" && value == "" && loc.Has("sub_filter"):
 		default:
 			p.Headers[name] = value
@@ -112,7 +112,7 @@ func parseProxy(loc *conf.Directive) types.Proxy {
 			p.AccessControl.Allow = append(p.AccessControl.Allow, d.Arg(0))
 		}
 		for _, d := range loc.GetAll("deny") {
-			// 允许列表后面那条 deny all 是写入时补的
+			// 允许列表后的 deny all 由写入时补充
 			if d.Arg(0) != "all" || len(p.AccessControl.Allow) == 0 {
 				p.AccessControl.Deny = append(p.AccessControl.Deny, d.Arg(0))
 			}
@@ -132,7 +132,7 @@ func parseProxyCache(loc *conf.Directive) *types.CacheConfig {
 		MinUses:           atoi(loc.Value("proxy_cache_min_uses")),
 		Key:               loc.Value("proxy_cache_key"),
 	}
-	// proxy_cache_valid 最后一个参数是时长，其余为状态码；仅时长时 nginx 只缓存 200 301 302
+	// 只有时长时 nginx 缓存 200 301 302
 	for _, d := range loc.GetAll("proxy_cache_valid") {
 		parts := d.Values()
 		switch {
@@ -142,7 +142,7 @@ func parseProxyCache(loc *conf.Directive) *types.CacheConfig {
 			cache.Valid["200 301 302"] = parts[0]
 		}
 	}
-	// proxy_cache_bypass 与 proxy_no_cache 参数一致，取其一
+	// proxy_cache_bypass 与 proxy_no_cache 参数相同
 	if v := loc.Get("proxy_cache_bypass").Values(); v != nil {
 		cache.NoCacheConditions = v
 	}
@@ -159,7 +159,7 @@ func writeProxyFiles(siteDir string, proxies []types.Proxy) error {
 	if len(proxies) > proxyEndNum-proxyStartNum+1 {
 		return fmt.Errorf("proxy rules exceed limit (%d)", proxyEndNum-proxyStartNum+1)
 	}
-	// 先全部生成，自定义指令有语法错误时不动已有文件
+	// 全部生成成功后才清理旧文件
 	nodes := make([]*conf.Directive, len(proxies))
 	for i, proxy := range proxies {
 		loc, err := proxyNode(proxy)
@@ -187,8 +187,7 @@ func proxyNode(p types.Proxy) (*conf.Directive, error) {
 	}
 	loc := conf.Blk("location", strings.Fields(p.Location)...)
 
-	// nginx 按书写顺序取首条命中的规则：拒绝名单写在前面才能从允许的网段里排除个别地址；
-	// 只写 allow 等于不限制，允许列表非空时要以 deny all 收尾才是白名单
+	// deny 须写在 allow 前，白名单须以 deny all 收尾
 	if p.AccessControl != nil {
 		allow, deny := p.AccessControl.Lists()
 		for _, ip := range deny {
@@ -280,7 +279,7 @@ func proxyNode(p types.Proxy) (*conf.Directive, error) {
 		loc.Add("proxy_cache", "off")
 	}
 	for _, name := range slices.Sorted(maps.Keys(p.Headers)) {
-		// 内容替换要清掉 Accept-Encoding，后端压缩过的响应替换不动
+		// 内容替换须清空 Accept-Encoding
 		if isBuiltinHeader(name) || (name == "Accept-Encoding" && len(p.Replaces) > 0) {
 			continue
 		}
@@ -297,7 +296,7 @@ func proxyNode(p types.Proxy) (*conf.Directive, error) {
 		for _, header := range p.ResponseHeaders.Hide {
 			loc.Add("proxy_hide_header", header)
 		}
-		// location 里一旦出现 add_header 就不再继承 server 级的 HSTS、Alt-Svc，需显式合并
+		// location 有 add_header 时不继承 server 级的头
 		if len(p.ResponseHeaders.Add) > 0 {
 			loc.Add("add_header_inherit", "merge")
 		}
@@ -352,7 +351,7 @@ func isBuiltinHeader(name string) bool {
 	return slices.ContainsFunc(builtinHeaders, func(h struct{ name, value string }) bool { return h.name == name })
 }
 
-// parseDuration 解析 nginx 时长，如 "5s" "5m" "5h"，无单位按秒
+// parseDuration 解析 nginx 时长，无单位按秒
 func parseDuration(s string) time.Duration {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -383,7 +382,7 @@ func formatDuration(d time.Duration) string {
 	return fmt.Sprintf("%ds", seconds)
 }
 
-// parseSize 解析 nginx 大小，如 "10m" "512k" "1g"
+// parseSize 解析带 k、m、g 后缀的 nginx 大小
 func parseSize(s string) int64 {
 	s = strings.TrimSpace(s)
 	if s == "" {

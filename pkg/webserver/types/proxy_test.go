@@ -18,7 +18,6 @@ func TestDefaultProxyHost(t *testing.T) {
 		{"http://localhost:3000", "$host"},
 		{"http://unix:/run/app.sock", "$host"},
 		{"http://backend", "$host"},
-		// 站点名带点时上游名也带点，只能对照上游列表
 		{"http://example.com_upstream_1", "$host"},
 		{"http://Example.com_Upstream_1/api", "$host"},
 		{"https://api.example.com", "$proxy_host"},
@@ -65,7 +64,6 @@ func TestProxyOrder(t *testing.T) {
 		{Location: "/"}, {Location: "/api"}, {Location: "~* \\.(jpg|png)$"}, {Location: "^~ /static/"},
 		{Location: "= /health"}, {Location: "/api/v2"}, {Location: "~ ^/v[0-9]+/"}, {Location: "^~ /s"},
 	}
-	// 精确、^~ 前缀（长者优先）、正则（书写顺序）、普通前缀（长者优先）
 	check.DeepEqual(t, ProxyOrder(proxies), []int{4, 3, 7, 2, 6, 5, 1, 0})
 }
 

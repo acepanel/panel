@@ -9,7 +9,7 @@ import (
 )
 
 type parseOptions struct {
-	// Tolerant 容错模式：遇到结构错误（孤立闭合标签、未闭合块）记录后尽力继续，不致命
+	// Tolerant 遇到孤立闭合标签、未闭合块时继续解析
 	Tolerant bool
 }
 
@@ -33,17 +33,7 @@ func ParseFile(filename string) (*conf.Config, error) {
 	return parse(string(content), parseOptions{Tolerant: true})
 }
 
-func parse(content string, opts parseOptions) (*conf.Config, error) {
-	p := &parser{lines: scanLogicalLines(content), opts: opts}
-	nodes, err := p.parseNodes("")
-	if err != nil {
-		return nil, err
-	}
-	return &conf.Config{Nodes: nodes}, nil
-}
-
-// parseNodes 解析一段节点，直到遇到 closeName 的闭合标签或输入耗尽
-// closeName 为空表示顶层；返回时不消费闭合标签，交由调用者消费
+// parseNodes 不消费 closeName 的闭合标签
 func (p *parser) parseNodes(closeName string) ([]conf.Node, error) {
 	var out []conf.Node
 
@@ -59,7 +49,7 @@ func (p *parser) parseNodes(closeName string) ([]conf.Node, error) {
 			name := parseCloseTag(t)
 			if closeName == "" {
 				if p.opts.Tolerant {
-					p.pos++ // 顶层孤立闭合标签：跳过
+					p.pos++
 					continue
 				}
 				return nil, fmt.Errorf("unexpected </%s> at top level", name)
@@ -67,17 +57,17 @@ func (p *parser) parseNodes(closeName string) ([]conf.Node, error) {
 			if !strings.EqualFold(name, closeName) && !p.opts.Tolerant {
 				return nil, fmt.Errorf("mismatched closing tag: expected </%s>, got </%s>", closeName, name)
 			}
-			return out, nil // 交给调用者消费闭合标签
+			return out, nil
 
 		case strings.HasPrefix(t, "<"):
 			name, argStr := parseOpenTag(t)
-			p.pos++ // 进入块体
+			p.pos++
 			children, err := p.parseNodes(name)
 			if err != nil {
 				return nil, err
 			}
 			if p.pos < len(p.lines) {
-				p.pos++ // 消费匹配的闭合标签
+				p.pos++
 			} else if !p.opts.Tolerant {
 				return nil, fmt.Errorf("unclosed <%s>", name)
 			}
@@ -103,7 +93,16 @@ func (p *parser) parseNodes(closeName string) ([]conf.Node, error) {
 	return out, nil
 }
 
-// parseOpenTag 解析起始标签 <Name args...>，返回块名与参数串
+func parse(content string, opts parseOptions) (*conf.Config, error) {
+	p := &parser{lines: scanLogicalLines(content), opts: opts}
+	nodes, err := p.parseNodes("")
+	if err != nil {
+		return nil, err
+	}
+	return &conf.Config{Nodes: nodes}, nil
+}
+
+// parseOpenTag 返回起始标签的块名与参数串
 func parseOpenTag(t string) (name, argStr string) {
 	inner := strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(t, "<"), ">"))
 	if idx := strings.IndexAny(inner, " \t"); idx >= 0 {
@@ -112,7 +111,7 @@ func parseOpenTag(t string) (name, argStr string) {
 	return inner, ""
 }
 
-// parseCloseTag 解析闭合标签 </Name>，返回块名
+// parseCloseTag 返回闭合标签的块名
 func parseCloseTag(t string) string {
 	return strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(t, "</"), ">"))
 }

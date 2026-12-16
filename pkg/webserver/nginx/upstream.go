@@ -16,7 +16,7 @@ import (
 var upstreamFilePattern = regexp.MustCompile(`^(\d{3})-(.+)\.conf$`)
 
 func parseUpstreamFiles(sharedDir string) []types.Upstream {
-	// upstreamAlgos 能直接当指令写的算法，nginx 的 hash 必须带参数，裸写会拒载
+	// 不含 hash，nginx 的 hash 必须带参数
 	upstreamAlgos := []string{types.AlgoLeastConn, types.AlgoIPHash, types.AlgoRandom}
 	var upstreams []types.Upstream
 	for _, file := range conf.ListFiles(sharedDir, upstreamFilePattern, upstreamStartNum, upstreamEndNum) {
@@ -73,7 +73,7 @@ func writeUpstreamFiles(sharedDir string, upstreams []types.Upstream) error {
 func upstreamNode(u types.Upstream) *conf.Directive {
 	up := conf.Blk("upstream", u.Name)
 	up.Add("zone", u.Name, "512k")
-	// 其它服务器带过来的算法名在 nginx 下是未知指令，整个 nginx 都会起不来
+	// 其它方言的算法名在 nginx 下是未知指令
 	if algo := types.NormalizeAlgo(u.Algo); algo != "" {
 		up.Add(algo)
 	}

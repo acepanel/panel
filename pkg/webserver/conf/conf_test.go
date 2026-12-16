@@ -26,7 +26,6 @@ func TestQuery(t *testing.T) {
 	check.Nil(t, cfg.GetBlock("server", "b"))
 	check.Equal(t, cfg.Meta("pass"), "http://x")
 
-	// nil 安全的链式取值
 	check.Equal(t, cfg.Get("missing").Arg(0), "")
 	check.Nil(t, cfg.Get("listen").Get("x"))
 	check.Equal(t, cfg.Get("listen").Len(), 0)
@@ -53,7 +52,6 @@ func TestCustom(t *testing.T) {
 	check.Equal(t, gen.Value("proxy_pass"), "http://x")
 	check.False(t, gen.Has("proxy_cache_convert_head"))
 	check.DeepEqual(t, custom, []Node{Dir("proxy_cache_convert_head", "off"), Cmt("note")})
-	// 原指令不受影响，往浅拷贝追加也不会覆盖原节点
 	check.Len(t, loc.Nodes, 4)
 	gen.Add("proxy_buffering", "on")
 	check.DeepEqual(t, loc.Nodes[1], Node(&Comment{Text: " ace:custom"}))

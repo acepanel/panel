@@ -2,7 +2,7 @@ package conf
 
 import "slices"
 
-// Sort 按 key 稳定排序指令，注释与空行吸附到其后的指令一起移动，末尾孤立的注释保留在最后
+// Sort 稳定排序指令，注释与空行随其后的指令移动
 func Sort(nodes []Node, key func(*Directive) int) []Node {
 	type group struct {
 		lead []Node

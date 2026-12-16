@@ -15,9 +15,15 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
+const (
+	fragmentEmpty   fragmentType = iota // 无有效指令
+	fragmentRewrite                     // 只含重写规则，须放入 rewrite 块
+	fragmentConfig                      // 普通 vhost 级配置
+)
+
 var rewriteDirectivePattern = regexp.MustCompile(`(?i)^rewrite(rule|cond|base|engine|options|map)\b`)
 
-// sslProtocol 位掩码：SSLv3=1 TLSv1.0=2 TLSv1.1=4 TLSv1.2=8 TLSv1.3=16
+// protocolBitTable sslProtocol 的位掩码
 var protocolBitTable = []struct {
 	name string
 	bit  int
@@ -32,26 +38,35 @@ type phpVhost struct {
 	*baseVhost
 }
 
-// vhconf 由内存状态整体生成，加载时解析回来；监听与域名属于主配置的 listener，单独记在 listen 文件
-type baseVhost struct {
-	memvhost.State
-	safeName string
-}
-
-type fragmentType int
-
-const (
-	fragmentEmpty   fragmentType = iota // 无有效指令
-	fragmentRewrite                     // 全部为 Apache 风格重写规则，需放入 rewrite 块
-	fragmentConfig                      // 普通 vhost 级配置
-)
-
 func newPHPVhost(configDir string) (*phpVhost, error) {
 	base, err := newBaseVhost(configDir)
 	if err != nil {
 		return nil, err
 	}
 	return &phpVhost{baseVhost: base}, nil
+}
+
+func (v *phpVhost) PHP() uint {
+	return v.PHPVersion
+}
+
+func (v *phpVhost) SetPHP(version uint) error {
+	v.PHPVersion = version
+	return nil
+}
+
+func (v *phpVhost) Rewrite() string {
+	return types.Htaccess(v.Root()).Read()
+}
+
+func (v *phpVhost) SetRewrite(content string) error {
+	return types.Htaccess(v.Root()).Write(content)
+}
+
+// baseVhost 由内存状态整体生成 vhconf
+type baseVhost struct {
+	memvhost.State
+	safeName string
 }
 
 func newBaseVhost(configDir string) (*baseVhost, error) {
@@ -80,29 +95,12 @@ func newBaseVhost(configDir string) (*baseVhost, error) {
 	return v, nil
 }
 
-func (v *phpVhost) PHP() uint {
-	return v.PHPVersion
-}
-
-func (v *phpVhost) SetPHP(version uint) error {
-	v.PHPVersion = version
-	return nil
-}
-
-func (v *phpVhost) Rewrite() string {
-	return types.Htaccess(v.Root()).Read()
-}
-
-func (v *phpVhost) SetRewrite(content string) error {
-	return types.Htaccess(v.Root()).Write(content)
-}
-
-// SetEnable 停用片段只是标记，停用规则在生成 vhconf 时按标记写入
+// SetEnable 只写标记，停用规则在生成 vhconf 时写入
 func (v *baseVhost) SetEnable(enable bool) error {
 	return v.SetEnableWith(enable, "")
 }
 
-// Default 监听器按域名映射站点，通配域名承接未匹配的请求
+// Default 带通配域名即为默认站点
 func (v *baseVhost) Default() bool {
 	return slices.Contains(v.Domains, "*")
 }
@@ -218,7 +216,7 @@ func (v *baseVhost) loadPHP(cfg *conf.Config) {
 	}
 }
 
-// loadAuths 一条认证规则会挂到它覆盖的每个上下文上，按 realm 去重后照 realm 的顺序还原
+// loadAuths 按 realm 去重并还原认证规则
 func (v *baseVhost) loadAuths(cfg *conf.Config) {
 	paths := make(map[string]string)
 	for _, ctx := range cfg.Blocks("context") {
@@ -279,14 +277,14 @@ func (v *baseVhost) build() *conf.Config {
 	}
 
 	rewriteFragments := v.buildIncludes(cfg)
-	// 同一状态码的 errorpage 后写的生效，404 重定向要排在默认 404 页面片段之后
+	// 404 重定向须写在 404 页面片段之后
 	v.buildRedirects(cfg)
 	v.buildRewrite(cfg, rewriteFragments)
 
 	return cfg
 }
 
-// buildPHP 只 include 服务器级处理器行，外部应用由 syncPHP 维护
+// buildPHP 引用服务器级的 PHP 处理器行
 func (v *baseVhost) buildPHP(cfg *conf.Config) {
 	if v.PHPVersion == 0 {
 		return
@@ -336,8 +334,7 @@ func (v *baseVhost) buildRootContext(cfg *conf.Config) {
 	setHeaders(ctx, v.contextHeaders())
 }
 
-// buildAuthContexts 为还没有同路径上下文的认证路径生成上下文。
-// 落在代理规则里面的要照搬那条规则，生成静态上下文的话该路径就不再走代理而是去磁盘找文件
+// buildAuthContexts 为认证路径生成上下文，代理内的路径沿用代理规则
 func (v *baseVhost) buildAuthContexts(cfg *conf.Config) {
 	for _, auth := range v.Auths {
 		path := authPath(auth)
@@ -385,7 +382,7 @@ func (v *baseVhost) buildIncludes(cfg *conf.Config) []string {
 				rewrites = append(rewrites, path)
 			case fragmentConfig:
 				cfg.Add("include", path)
-			case fragmentEmpty: // 没有有效指令，不引用
+			case fragmentEmpty: // 不引用
 			}
 		}
 	}
@@ -398,7 +395,7 @@ func (v *baseVhost) buildRewrite(cfg *conf.Config, fragments []string) {
 	rw.Add("enable", "1")
 	rw.Add("autoLoadHtaccess", "1")
 
-	// OLS 核心对 /.well-known/acme-challenge/ 强制跳过 rewrite，无需排除验证路径
+	// OLS 对 ACME 验证路径强制跳过 rewrite
 	if !v.Enable() {
 		rw.Add("RewriteCond", "%{REQUEST_URI} !^"+stopURI)
 		rw.Add("RewriteRule", "^ "+stopURI+"stop.html [L]")
@@ -408,8 +405,7 @@ func (v *baseVhost) buildRewrite(cfg *conf.Config, fragments []string) {
 		rw.Add("RewriteRule", "^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L]")
 	}
 	v.addRedirectRules(rw)
-	// vhost 级 rewrite 先于上下文匹配，伪静态与 SPA 回退会把子路径反代的请求改写去根上下文找文件，
-	// 命中代理规则的请求在此跳过后续规则；根规则不拦，整站反代沿用重写片段的既有行为
+	// vhost 级 rewrite 先于上下文匹配，代理路径须跳过后续规则
 	for _, p := range v.ProxyRules {
 		if rule := proxyPassthrough(p.Location); rule != "" {
 			rw.Add("RewriteRule", rule)
@@ -429,7 +425,7 @@ func (v *baseVhost) buildListen() *conf.Config {
 	return cfg
 }
 
-// contextHeaders OLS 只在上下文级处理 extraHeaders，前缀上下文会继承上级的而正则上下文不会，每个上下文都写一遍
+// contextHeaders 返回每个上下文都要写入的响应头
 func (v *baseVhost) contextHeaders() []string {
 	if v.TLS != nil && v.TLS.HSTS {
 		return []string{"Header set " + types.HSTSHeader + " " + types.HSTSValue}
@@ -437,7 +433,7 @@ func (v *baseVhost) contextHeaders() []string {
 	return nil
 }
 
-// protect OLS 的认证挂在上下文上，按最长前缀只命中一个上下文，所以每个上下文都要带上覆盖它的那条认证规则
+// protect 给上下文挂上覆盖它的最长认证规则
 func (v *baseVhost) protect(ctx *conf.Directive, path string) {
 	best := -1
 	for i, auth := range v.Auths {
@@ -454,6 +450,8 @@ func (v *baseVhost) protect(ctx *conf.Directive, path string) {
 func (v *baseVhost) realmName(i int) string {
 	return fmt.Sprintf("%s_auth_%d", v.safeName, i)
 }
+
+type fragmentType int
 
 func setHeaders(ctx *conf.Directive, lines []string) {
 	if len(lines) > 0 {
@@ -480,7 +478,7 @@ func fragmentKind(content string) fragmentType {
 	return kind
 }
 
-// safeName 将站点名转换为 OpenLiteSpeed 标识符安全形式
+// safeName 把名称转为 OLS 标识符的安全形式
 func safeName(name string) string {
 	return strings.Map(func(char rune) rune {
 		if char >= 'a' && char <= 'z' || char >= 'A' && char <= 'Z' || char >= '0' && char <= '9' {
