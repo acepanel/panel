@@ -19,7 +19,7 @@ require (
 	github.com/distribution/reference v0.6.0
 	github.com/expr-lang/expr v1.18.2
 	github.com/fsnotify/fsnotify v1.10.1
-	github.com/go-chi/chi/v5 v5.5.1-0.20261018133412-04f7f55a7b5d
+	github.com/go-chi/chi/v5 v5.5.1-0.20261207135138-7a71d40988a6
 	github.com/go-chi/httplog/v3 v3.5.0
 	github.com/go-gormigrate/gormigrate/v2 v2.1.7
 	github.com/go-sql-driver/mysql v1.11.0
@@ -70,13 +70,13 @@ require (
 	github.com/wneessen/go-mail v0.8.2
 	github.com/xuri/excelize/v2 v2.11.1
 	go.yaml.in/yaml/v4 v4.0.0
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/net v0.65.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/sys v0.51.0
 	golang.org/x/term v0.49.0
 	golang.org/x/text v0.45.0
-	gorm.io/gorm v1.31.3-0.20260914162115-b3d3bf219f02
+	gorm.io/gorm v1.31.3-0.20261023170651-ead4e04ba7c6
 	modernc.org/sqlite v1.64.0
 	resty.dev/v3 v3.0.0-rc.4.0.20261115233412-884689b62945
 )
