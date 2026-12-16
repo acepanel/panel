@@ -220,7 +220,7 @@ func (r *backupRepo) databaseArchiveExt(path string) string {
 			return ".zip"
 		case len(header) >= 6 && string(header[:6]) == "7z\xbc\xaf'\x1c":
 			return ".7z"
-		case len(header) >= 7 && string(header[:7]) == "Rar!\x1a\x07":
+		case len(header) >= 6 && string(header[:6]) == "Rar!\x1a\x07":
 			return ".7z"
 		case len(header) >= 3 && string(header[:3]) == "BZh":
 			return ".bz2"
