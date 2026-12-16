@@ -1,7 +1,9 @@
 package db
 
 import (
+	"cmp"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -307,11 +309,10 @@ func (r *ClickHouse) literal(value string) string {
 
 // exec 通过 HTTP API 执行 SQL
 func (r *ClickHouse) exec(ctx context.Context, query string) (string, error) {
-	// 凭据放请求头：放查询参数时连接失败的报错会带出整个 URL
+	// 凭据走 Basic 认证：放查询参数时连接失败的报错会带出整个 URL，放自定义请求头时密码首尾的空白会丢
 	resp, err := r.client.R().
 		SetContext(ctx).
-		SetHeader("X-ClickHouse-User", r.username).
-		SetHeader("X-ClickHouse-Key", r.password).
+		SetHeader("Authorization", "Basic "+base64.StdEncoding.EncodeToString([]byte(cmp.Or(r.username, "default")+":"+r.password))).
 		SetBody(query).
 		Post("/")
 	if err != nil {
