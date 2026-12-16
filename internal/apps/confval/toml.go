@@ -105,6 +105,9 @@ func formatTOML(value any) string {
 
 // unquoteTOML 去除字符串值的引号
 func unquoteTOML(value string) string {
+	if len(value) >= 2 && value[0] == '\'' && value[len(value)-1] == '\'' {
+		return value[1 : len(value)-1]
+	}
 	if unquoted, err := strconv.Unquote(value); err == nil {
 		return unquoted
 	}

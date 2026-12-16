@@ -13,6 +13,7 @@ func TestGetDottedKey(t *testing.T) {
 	check.Equal(t, getTOML(conf, "auth.token"), "12345678")
 	check.Empty(t, getTOML(conf, "maxPortsPerClient"))
 	check.Empty(t, getTOML(conf, "absent"))
+	check.Equal(t, getTOML("path = 'C:\\data'\n", "path"), `C:\data`)
 }
 
 func TestGetSectionKey(t *testing.T) {
