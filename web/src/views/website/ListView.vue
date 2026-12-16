@@ -316,7 +316,10 @@ const columns: any = [
                         checked: deleteModel.value.db,
                         onUpdateChecked: (v) => (deleteModel.value.db = v),
                       },
-                      { default: () => $gettext('Delete local database with the same name') },
+                      {
+                        default: () =>
+                          $gettext('Delete local database and user with the same name'),
+                      },
                     ),
                   ],
                 },
