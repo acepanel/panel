@@ -339,6 +339,20 @@ func TestDatabaseUserDeleteKeepsRecordOnEngineFailure(t *testing.T) {
 	check.Equal(t, f.repo.DeleteByIDCalls()[0].ID, uint(7))
 }
 
+// 服务器记录自己的连接账号只删面板记录，不到引擎里删
+func TestDatabaseUserDeleteKeepsConnectionAccount(t *testing.T) {
+	f := newUserFixture()
+	f.repo.FindFunc = func(id uint) (*biz.DatabaseUser, error) {
+		server := &biz.DatabaseServer{ID: 1, Type: biz.DatabaseTypePostgresql, Username: "admin"}
+		return &biz.DatabaseUser{ID: id, ServerID: 1, Username: "admin", Server: server}, nil
+	}
+	f.repo.DeleteByIDFunc = func(uint) error { return nil }
+
+	must.NoError(t, f.usecase.Delete(t.Context(), 7))
+	check.Len(t, f.manager.UserDropCalls(), 0)
+	check.Len(t, f.repo.DeleteByIDCalls(), 1)
+}
+
 // 按名删除只删面板登记过的同名账号，逐条删除并汇总失败
 func TestDatabaseUserDeleteByName(t *testing.T) {
 	f := newUserFixture()

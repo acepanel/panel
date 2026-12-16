@@ -304,8 +304,11 @@ func (uc *DatabaseUserUsecase) Delete(ctx context.Context, id uint) error {
 	// 删引擎账号 → 删面板记录是一个整体，中途取消会让引擎账号已删而面板记录残留
 	ctx = context.WithoutCancel(ctx)
 
-	if err = manager.UserDrop(ctx, user.account()); err != nil {
-		return err
+	// 服务器记录自己的连接账号只删面板记录：PostgreSQL 的逐库清理会先删光它的对象，再报当前账号不能删
+	if user.Username != server.Username {
+		if err = manager.UserDrop(ctx, user.account()); err != nil {
+			return err
+		}
 	}
 	if err = uc.repo.DeleteByID(id); err != nil {
 		return err
