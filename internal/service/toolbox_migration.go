@@ -199,6 +199,7 @@ func (s *ToolboxMigrationService) Exec(w http.ResponseWriter, r *http.Request) {
 		flusher.Flush()
 	}
 	if scanErr := scanner.Err(); scanErr != nil {
+		_ = pr.Close()
 		_, _ = fmt.Fprintf(w, "event: error\ndata: %s\n\n", scanErr.Error())
 		flusher.Flush()
 		return

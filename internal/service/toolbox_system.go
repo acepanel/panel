@@ -95,7 +95,7 @@ func (s *ToolboxSystemService) UpdateSWAP(w http.ResponseWriter, r *http.Request
 		}
 	}
 
-	if req.Size > 1 {
+	if req.Size > 0 {
 		var free string
 		free, err = shell.Execf(ctx, "df -k %s | awk '{print $4}' | tail -n 1", app.Root)
 		if err != nil {

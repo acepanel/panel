@@ -203,8 +203,8 @@ func (s *ToolboxDiskService) Init(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// sfdisk 创建占满磁盘的单个 Linux 分区
-	if _, err = shell.Execf(ctx, "echo 'type=linux' | sfdisk '%s'", device); err != nil {
+	// 创建 GPT 分区表和占满磁盘的单个分区
+	if _, err = shell.Execf(ctx, `printf 'label: gpt\ntype=linux\n' | sfdisk '%s'`, device); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to create partition: %v", err))
 		return
 	}
