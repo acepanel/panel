@@ -102,6 +102,15 @@ func TestRestoreWebsiteFromRelativePath(t *testing.T) {
 	check.False(t, io.Exists(filepath.Join(sitePath, "old.html")))
 }
 
+func TestSelectWebsiteBackupKeepsRAR(t *testing.T) {
+	dir := t.TempDir()
+	must.NoError(t, os.WriteFile(filepath.Join(dir, "release.rar"), []byte("Rar!\x1a\x07\x01\x00"), 0600))
+
+	root, err := new(backupRepo).selectWebsiteBackup(t.Context(), dir)
+	must.NoError(t, err)
+	check.Equal(t, root, dir)
+}
+
 func TestDatabaseArchiveExtDetectsRAR(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "dump")
 	must.NoError(t, os.WriteFile(path, []byte("Rar!\x1a\x07\x01\x00"), 0600))

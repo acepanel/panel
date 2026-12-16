@@ -29,8 +29,9 @@ func (r *backupRepo) selectWebsiteBackup(ctx context.Context, root string) (stri
 			onePanel = true
 		}
 
+		// 只按后缀识别，站点自带文件不按内容判断
 		archives := lo.Filter(entries, func(entry os.DirEntry, _ int) bool {
-			return !entry.IsDir() && r.databaseArchiveExt(filepath.Join(current, entry.Name())) != ""
+			return !entry.IsDir() && r.archiveExt(entry.Name()) != ""
 		})
 		// 1Panel 的网站文件在 .web 归档中
 		if onePanel && len(archives) > 1 {
@@ -206,6 +207,16 @@ func (r *backupRepo) selectDatabaseBackup(root, target string) (string, error) {
 	return combined, nil
 }
 
+// archiveExt 按后缀返回归档扩展名
+func (r *backupRepo) archiveExt(path string) string {
+	ext := filepath.Ext(path)
+	switch strings.ToLower(ext) {
+	case ".tgz", ".tbz2", ".txz", ".tzst", ".zip", ".7z", ".tar", ".gz", ".bz2", ".xz", ".zst":
+		return ext
+	}
+	return ""
+}
+
 func (r *backupRepo) databaseArchiveExt(path string) string {
 	file, err := os.Open(path)
 	if err == nil {
@@ -232,12 +243,7 @@ func (r *backupRepo) databaseArchiveExt(path string) string {
 			return ".tar"
 		}
 	}
-	for _, suffix := range []string{".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst", ".tgz", ".tbz2", ".txz", ".zip", ".7z", ".tar", ".gz", ".bz2", ".xz", ".zst"} {
-		if strings.HasSuffix(strings.ToLower(path), suffix) {
-			return filepath.Ext(path)
-		}
-	}
-	return ""
+	return r.archiveExt(path)
 }
 
 func (r *backupRepo) postgresArchive(path string) bool {
