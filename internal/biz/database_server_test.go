@@ -21,7 +21,7 @@ func newDatabaseServerUsecase(repo *mocks.DatabaseServerRepo) *biz.DatabaseServe
 	return biz.NewDatabaseServerUsecase(gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo)
 }
 
-// asCli 模拟命令行进程，数据库应用的安装和卸载脚本经它登记、删除内置服务器
+// asCli 模拟 CLI 进程
 func asCli(t *testing.T) {
 	t.Helper()
 	app.IsCli = true
@@ -34,7 +34,6 @@ func TestDatabaseServerAddress(t *testing.T) {
 	check.Equal(t, (&biz.DatabaseServer{Host: "[::1]", Port: 6379}).Address(), "[::1]:6379")
 }
 
-// 页面不能占用内置服务器的名字，命令行可以
 func TestDatabaseServerCreateReservedName(t *testing.T) {
 	repo := &mocks.DatabaseServerRepo{
 		CheckServerFunc: func(context.Context, *biz.DatabaseServer) error { return nil },
@@ -51,7 +50,6 @@ func TestDatabaseServerCreateReservedName(t *testing.T) {
 	check.Len(t, repo.CreateCalls(), 1)
 }
 
-// 连不上时报错带上原因，记录不落库
 func TestDatabaseServerCreateCheckFailed(t *testing.T) {
 	repo := &mocks.DatabaseServerRepo{
 		CheckServerFunc: func(context.Context, *biz.DatabaseServer) error { return errors.New("connection refused") },
@@ -62,7 +60,6 @@ func TestDatabaseServerCreateCheckFailed(t *testing.T) {
 	check.ErrorEqual(t, err, "check server connection failed: connection refused")
 }
 
-// 修改不改名字，连不上时报错带上原因且不保存
 func TestDatabaseServerUpdate(t *testing.T) {
 	reason := errors.New("WRONGPASS invalid username-password pair")
 	repo := &mocks.DatabaseServerRepo{
@@ -90,7 +87,6 @@ func TestDatabaseServerUpdate(t *testing.T) {
 	check.Equal(t, calls[0].Server.Host, "::1")
 }
 
-// 页面不能删除内置服务器，命令行可以
 func TestDatabaseServerDeleteBuiltIn(t *testing.T) {
 	repo := &mocks.DatabaseServerRepo{
 		FindFunc: func(id uint) (*biz.DatabaseServer, error) {
@@ -108,7 +104,6 @@ func TestDatabaseServerDeleteBuiltIn(t *testing.T) {
 	check.Len(t, repo.DeleteCalls(), 1)
 }
 
-// 同步按（用户名，host）与已有记录精确比较，跳过服务器记录自己的连接账号
 func TestDatabaseServerSync(t *testing.T) {
 	manager := &mocks.DatabaseManager{
 		CloseFunc: func() {},
@@ -138,7 +133,6 @@ func TestDatabaseServerSync(t *testing.T) {
 	check.DeepEqual(t, created, []db.User{{Name: "app", Host: "localhost"}, {Name: "new", Host: "%"}})
 }
 
-// 状态探测把连不上的原因原样带回，记录不存在时报错
 func TestDatabaseServerStatus(t *testing.T) {
 	repo := &mocks.DatabaseServerRepo{
 		FindFunc: func(id uint) (*biz.DatabaseServer, error) {

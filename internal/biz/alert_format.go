@@ -109,7 +109,7 @@ func (uc *AlertUsecase) formatValue(typ string, value float64) string {
 	return fmt.Sprintf("%.2f", value)
 }
 
-// needsSystemInfo 该规则类型是否依赖 CurrentInfo 采集的系统指标
+// needsSystemInfo 规则类型是否依赖系统指标
 func (uc *AlertUsecase) needsSystemInfo(typ string) bool {
 	switch typ {
 	case AlertTypeCPU, AlertTypeMemory, AlertTypeSwap,
@@ -122,7 +122,7 @@ func (uc *AlertUsecase) needsSystemInfo(typ string) bool {
 	return false
 }
 
-// isStatusType 状态类指标只有「运行/未运行」两种取值
+// isStatusType 是否为运行状态类指标
 func (uc *AlertUsecase) isStatusType(typ string) bool {
 	switch typ {
 	case AlertTypeService, AlertTypeProject, AlertTypeContainer, AlertTypeApp, AlertTypeDatabase:
@@ -132,7 +132,7 @@ func (uc *AlertUsecase) isStatusType(typ string) bool {
 	return false
 }
 
-// statusValue 将运行状态转为告警取值，未运行记为 1，配合 normalizeRule 的 >=1 判定
+// statusValue 未运行记为 1，对应状态类规则的阈值
 func (uc *AlertUsecase) statusValue(running bool) float64 {
 	if running {
 		return 0
@@ -141,7 +141,7 @@ func (uc *AlertUsecase) statusValue(running bool) float64 {
 	return 1
 }
 
-// normalizeRule 补齐规则的默认值，状态类规则固定为「不在运行」
+// normalizeRule 补齐规则默认值
 func (uc *AlertUsecase) normalizeRule(rule *AlertRule) {
 	if uc.isStatusType(rule.Type) {
 		rule.Operator = AlertOperatorGTE

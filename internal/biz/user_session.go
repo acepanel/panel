@@ -7,10 +7,10 @@ import (
 type UserSession struct {
 	ID           uint      `gorm:"primaryKey" json:"id"`
 	UserID       uint      `gorm:"not null;index" json:"user_id"`
-	Token        string    `gorm:"not null;uniqueIndex" json:"-"`         // 令牌的 SHA-256，原值只在 Cookie 里
+	Token        string    `gorm:"not null;uniqueIndex" json:"-"`         // 令牌的 SHA-256
 	IP           string    `gorm:"not null;default:''" json:"ip"`         // 登录时的 IP
 	UserAgent    string    `gorm:"not null;default:''" json:"user_agent"` // 登录时的 UA
-	Safe         bool      `gorm:"not null;default:false" json:"safe"`    // 安全登录，只接受登录时的 IP
+	Safe         bool      `gorm:"not null;default:false" json:"safe"`    // 只接受登录时的 IP
 	LastActiveAt time.Time `gorm:"not null;index" json:"last_active_at"`  // 超过登录超时未活跃即过期
 	CreatedAt    time.Time `json:"created_at"`
 }
@@ -32,7 +32,7 @@ func NewUserSessionUsecase(repo UserSessionRepo) *UserSessionUsecase {
 	}
 }
 
-// Create 为登录成功的用户创建会话，返回写进 Cookie 的令牌
+// Create 创建会话，返回令牌原值
 func (uc *UserSessionUsecase) Create(userID uint, ip, userAgent string, safe bool) (string, error) {
 	return uc.repo.Create(userID, ip, userAgent, safe)
 }

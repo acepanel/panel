@@ -30,7 +30,6 @@ func TestEncryptDecryptFields(t *testing.T) {
 	must.NoError(t, decryptFields(&raw))
 	check.Equal(t, string(raw), `{"a":1}`)
 
-	// 解不开的值保持原样
 	plain := "not encrypted"
 	must.NoError(t, decryptFields(&plain))
 	check.Equal(t, plain, "not encrypted")
@@ -53,7 +52,6 @@ func TestBackupStorageSecrets(t *testing.T) {
 	must.NoError(t, s3.AfterFind(nil))
 	check.DeepEqual(t, s3.Info, types.BackupStorageInfo{AccessKey: "ak", SecretKey: "sk", Username: "u"})
 
-	// SFTP 没填的密码保持空串
 	sftp := BackupStorage{Type: BackupStorageTypeSFTP, Info: types.BackupStorageInfo{Username: "u", PrivateKey: "key"}}
 	must.NoError(t, sftp.BeforeSave(nil))
 	check.NotEqual(t, sftp.Info.Username, "u")
@@ -62,7 +60,6 @@ func TestBackupStorageSecrets(t *testing.T) {
 	must.NoError(t, sftp.AfterFind(nil))
 	check.DeepEqual(t, sftp.Info, types.BackupStorageInfo{Username: "u", PrivateKey: "key"})
 
-	// WebDAV 的空密码照样加密
 	webdav := BackupStorage{Type: BackupStorageTypeWebDAV, Info: types.BackupStorageInfo{Username: "u"}}
 	must.NoError(t, webdav.BeforeSave(nil))
 	check.NotEqual(t, webdav.Info.Username, "u")

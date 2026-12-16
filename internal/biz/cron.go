@@ -42,7 +42,6 @@ type CronRepo interface {
 	RemoveFiles(ctx context.Context, cron *Cron) error
 }
 
-// CronUsecase 计划任务业务逻辑
 type CronUsecase struct {
 	repo CronRepo
 	t    *gotext.Locale
@@ -107,7 +106,6 @@ func (uc *CronUsecase) Create(ctx context.Context, req *request.CronCreate) erro
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("cron created"), slog.String("type", OperationTypeCron), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(cron.ID)), slog.String("name", req.Name), slog.String("cron_type", req.Type), slog.String("sub_type", req.SubType), slog.String("schedule", req.Time))
 
 	return nil
@@ -122,7 +120,7 @@ func (uc *CronUsecase) Update(ctx context.Context, req *request.CronUpdate) erro
 	cron.Time = req.Time
 	cron.Name = req.Name
 
-	// 根据类型重新生成脚本，类型创建后不可改，以库里存的为准
+	// 类型创建后不可改，以库中的为准
 	if cron.Type != "shell" {
 		config := types.CronConfig{
 			Type:       req.SubType,
@@ -171,7 +169,6 @@ func (uc *CronUsecase) Update(ctx context.Context, req *request.CronUpdate) erro
 		}
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("cron updated"), slog.String("type", OperationTypeCron), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(req.ID)), slog.String("name", cron.Name), slog.String("cron_type", cron.Type), slog.String("schedule", req.Time))
 
 	return nil
@@ -194,7 +191,6 @@ func (uc *CronUsecase) Delete(ctx context.Context, id uint) error {
 		return err
 	}
 
-	// 记录日志
 	uc.log.Warn(uc.t.Get("cron deleted"), slog.String("type", OperationTypeCron), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("name", cron.Name))
 
 	return nil
@@ -226,7 +222,7 @@ func (uc *CronUsecase) Status(ctx context.Context, id uint, status bool) error {
 	return nil
 }
 
-// checkBackupNames 目录备份按备份名称归档和清理，同名的目录会互相覆盖并被算作同一份
+// checkBackupNames 检查目录备份名称是否重复
 func (uc *CronUsecase) checkBackupNames(typ string, config types.CronConfig) error {
 	if typ != "backup" || config.Type != "path" {
 		return nil

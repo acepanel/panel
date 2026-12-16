@@ -16,16 +16,15 @@ import (
 	"github.com/acepanel/panel/v3/pkg/sshlog"
 )
 
-// checkSSH 增量检查 sshd 日志，上报登录成功与爆破尝试
+// checkSSH 增量检查 sshd 日志并通知登录与爆破
 func (uc *AlertUsecase) checkSSH(ctx context.Context) {
 	const (
-		// sshFailThreshold 单次检查窗口内触发爆破告警的失败次数
+		// sshFailThreshold 单轮触发爆破告警的失败次数
 		sshFailThreshold uint = 5
-		// sshCursorPrefix journalctl --show-cursor 在输出末尾打印的游标行前缀
+		// sshCursorPrefix journal 游标行前缀
 		sshCursorPrefix = "-- cursor: "
 	)
 
-	// 没人接收就不必读
 	if !uc.notify.EventEnabled(NotifyEventSSHLogin, NotifyEventSSHBruteforce) {
 		return
 	}
@@ -42,7 +41,6 @@ func (uc *AlertUsecase) checkSSH(ctx context.Context) {
 	for scanner.Scan() {
 		line := scanner.Text()
 
-		// 游标行由 journalctl 的 --show-cursor 在末尾单独打印
 		if next, ok := strings.CutPrefix(line, sshCursorPrefix); ok {
 			uc.mu.Lock()
 			uc.sshCursor = next
@@ -80,8 +78,7 @@ func (uc *AlertUsecase) checkSSH(ctx context.Context) {
 	}
 }
 
-// readSSHLog 增量读取 sshd 日志
-// 优先读文本日志：journald 按单位过滤要沿匹配链遍历，日志量大时取最后一条都要几十秒
+// readSSHLog 增量读取 sshd 日志，优先文本日志
 func (uc *AlertUsecase) readSSHLog(ctx context.Context) (string, error) {
 	for _, path := range []string{"/var/log/auth.log", "/var/log/secure"} {
 		if info, err := os.Stat(path); err == nil && !info.IsDir() {
@@ -94,7 +91,7 @@ func (uc *AlertUsecase) readSSHLog(ctx context.Context) (string, error) {
 
 // readSSHFile 按字节偏移读取文本日志新增的部分
 func (uc *AlertUsecase) readSSHFile(path string, size int64) (string, error) {
-	// sshScanBytes 单轮最多读取的文本日志字节数，防止停机过久后一次读入过多
+	// sshScanBytes 单轮最多读取的字节数
 	const sshScanBytes int64 = 8 << 20
 
 	uc.mu.Lock()
@@ -102,16 +99,16 @@ func (uc *AlertUsecase) readSSHFile(path string, size int64) (string, error) {
 	uc.sshLog, uc.sshOffset = path, size
 	uc.mu.Unlock()
 
-	// 首轮只记录位置，避免面板启动时把历史日志全推一遍
+	// 首轮只记录位置，不推送历史日志
 	if !known {
 		return "", nil
 	}
 
 	switch {
 	case offset > size:
-		offset = 0 // 日志已轮转，从新文件开头读
+		offset = 0 // 日志已轮转
 	case size-offset > sshScanBytes:
-		offset = size - sshScanBytes // 停机过久时只补最近一段，首行可能被截断解析不出
+		offset = size - sshScanBytes // 只补读最近一段，首行可能不完整
 	case offset == size:
 		return "", nil
 	}
@@ -131,12 +128,11 @@ func (uc *AlertUsecase) readSSHFile(path string, size int64) (string, error) {
 	return string(buffer[:n]), nil
 }
 
-// readSSHJournal 无文本日志时回退到 journald，按游标增量读取
+// readSSHJournal 从 journald 增量读取
 func (uc *AlertUsecase) readSSHJournal(ctx context.Context) (string, error) {
 	const (
-		// sshScanTimeout 单轮 sshd 日志扫描超时，避免 journalctl 卡死拖垮整个告警评估
 		sshScanTimeout = 30 * time.Second
-		// sshScanLimit 单轮最多读取的日志条数，防止爆破期间读入过多日志
+		// sshScanLimit 单轮最多读取的日志条数
 		sshScanLimit = 5000
 	)
 
@@ -155,12 +151,12 @@ func (uc *AlertUsecase) readSSHJournal(ctx context.Context) (string, error) {
 		position = fmt.Sprintf(`--since "@%d"`, since.Unix())
 	}
 
-	// 只用到 MESSAGE，-o cat 免去 journald 侧序列化几十个无关字段和这边的逐行反序列化
+	// -o cat 只输出 MESSAGE，开销最小
 	scanCtx, cancel := context.WithTimeout(ctx, sshScanTimeout)
 	defer cancel()
 	raw, err := shell.Execf(scanCtx, `journalctl -t sshd -t sshd-session --no-pager -q -o cat --show-cursor -n %d %s 2>/dev/null`, limit, position)
 	if err != nil {
-		// 读取失败（含游标因日志轮转失效）则回退检查点并丢弃游标，下一轮按时间窗口重扫
+		// 游标可能因日志轮转失效，回退为按时间重扫
 		uc.mu.Lock()
 		uc.sshAt = since
 		uc.sshCursor = ""
@@ -171,7 +167,7 @@ func (uc *AlertUsecase) readSSHJournal(ctx context.Context) (string, error) {
 	return raw, nil
 }
 
-// sshShouldFire 判断某来源是否已过静默期，并顺带清理过期记录
+// sshShouldFire 判断来源 IP 是否已过静默期
 func (uc *AlertUsecase) sshShouldFire(ip string, now time.Time) bool {
 	// sshFailSilence 同一来源两次爆破告警的最小间隔
 	const sshFailSilence = 30 * time.Minute

@@ -28,7 +28,7 @@ type App struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// AppCustom 自定义编译参数(前置脚本在 configure 前执行,参数追加到 configure 末尾)
+// AppCustom 自定义编译参数
 type AppCustom struct {
 	PreScript string `json:"pre_script"`
 	Args      string `json:"args"`
@@ -128,7 +128,6 @@ func (uc *AppUsecase) GetHomeShow() ([]map[string]string, error) {
 		return nil, err
 	}
 
-	// 目录只加载一次
 	catalog := lo.KeyBy(uc.All(), func(item *api.App) string { return item.Slug })
 
 	filtered := make([]map[string]string, 0)
@@ -214,7 +213,7 @@ func (uc *AppUsecase) SaveCustom(ctx context.Context, slug string, custom *AppCu
 	return nil
 }
 
-// do 安装时 channel 由调用方指定，卸载和更新沿用已安装的渠道
+// do 执行应用操作，卸载和更新沿用已安装的渠道
 func (uc *AppUsecase) do(ctx context.Context, slug, action, channel string) (*api.App, *App, error) {
 	item, err := uc.Get(slug)
 	if err != nil {
@@ -303,14 +302,12 @@ func (uc *AppUsecase) channelVersion(item *api.App, channel string) string {
 	return ""
 }
 
-// CustomCompileApp 判断应用是否支持自定义编译参数
+// CustomCompileApp 应用是否支持自定义编译
 func CustomCompileApp(slug string) bool {
-	// 支持自定义编译参数的应用(源码编译类)
 	return slices.Contains([]string{"apache", "memcached", "nginx", "openresty", "pureftpd", "s3fs"}, slug)
 }
 
-// CustomCompileEnv 判断环境类型是否支持自定义编译参数
+// CustomCompileEnv 环境是否支持自定义编译
 func CustomCompileEnv(typ string) bool {
-	// 支持自定义编译参数的环境类型(源码编译类)
 	return slices.Contains([]string{"php", "python"}, typ)
 }

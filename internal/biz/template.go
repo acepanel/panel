@@ -50,7 +50,7 @@ func (uc *TemplateUsecase) List() api.Templates {
 		_ = json.Unmarshal([]byte(cached), &templates)
 	}
 
-	// 加载本地模板并合并，本地模板覆盖同 slug 的远端模板
+	// 本地模板覆盖同 slug 的远端模板
 	localTemplates := uc.repo.LoadLocalTemplates()
 	if len(localTemplates) > 0 {
 		slugMap := make(map[string]int, len(templates))
@@ -69,7 +69,6 @@ func (uc *TemplateUsecase) List() api.Templates {
 	return templates
 }
 
-// Get 获取模版详情
 func (uc *TemplateUsecase) Get(slug string) (*api.Template, error) {
 	templates := uc.List()
 
@@ -87,7 +86,6 @@ func (uc *TemplateUsecase) Callback(slug string) error {
 	return uc.repo.Callback(slug)
 }
 
-// CreateCompose 创建编排
 func (uc *TemplateUsecase) CreateCompose(
 	ctx context.Context,
 	slug, name, compose string,
@@ -95,7 +93,6 @@ func (uc *TemplateUsecase) CreateCompose(
 ) (string, error) {
 	dir := filepath.Join(app.Root, "compose", name)
 
-	// 检查编排是否已存在
 	if _, err := os.Stat(dir); err == nil {
 		return "", errors.New(uc.t.Get("compose %s already exists", name))
 	}

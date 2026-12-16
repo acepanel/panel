@@ -178,12 +178,12 @@ func (uc *MonitorUsecase) buildDetail(monitors []*Monitor) types.MonitorDetail {
 	return detail
 }
 
-// monitorCounter 是设备的一对累计计数器，网卡为接收与发送，磁盘为读与写
+// monitorCounter 网卡为收发，磁盘为读写
 type monitorCounter struct {
 	in, out uint64
 }
 
-// monitorDevice 是单个设备与时间轴等长的序列，设备缺席的时间点保持零值
+// monitorDevice 设备序列，缺席的时间点为零值
 type monitorDevice struct {
 	last                     int // 最近一次出现的采样下标
 	prev                     monitorCounter
@@ -199,7 +199,7 @@ func newMonitorSeries(points int) *monitorSeries {
 	return &monitorSeries{points: points, devices: make(map[string]*monitorDevice)}
 }
 
-// record 记下设备在第 idx 个时间点的数据，idx 为 -1 的首条采样只作增量基准
+// record idx 为 -1 时只作增量基准
 func (s *monitorSeries) record(idx int, name string, cur monitorCounter, elapsed float64) {
 	device, ok := s.devices[name]
 	if !ok {
@@ -211,7 +211,7 @@ func (s *monitorSeries) record(idx int, name string, cur monitorCounter, elapsed
 		}
 		s.devices[name] = device
 	}
-	// 上一个采样点没有该设备就没有可比的基准，速率留零
+	// 设备在上一采样点缺席时速率留零
 	continuous := ok && device.last == idx-1
 	prev := device.prev
 	device.last, device.prev = idx, cur
@@ -227,7 +227,7 @@ func (s *monitorSeries) record(idx int, name string, cur monitorCounter, elapsed
 	}
 }
 
-// delta 计数器归零或回绕（重启、设备重建）时视为没有增量
+// delta 计数器归零或回绕时增量为 0
 func (s *monitorSeries) delta(cur, prev uint64) uint64 {
 	if cur < prev {
 		return 0

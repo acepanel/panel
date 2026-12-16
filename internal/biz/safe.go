@@ -41,7 +41,6 @@ func (uc *SafeUsecase) UpdatePingStatus(ctx context.Context, status bool) error 
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("ping status updated"), slog.String("type", OperationTypeSafe), slog.Uint64("operator_id", OperatorID(ctx)), slog.Bool("status", status))
 
 	return nil

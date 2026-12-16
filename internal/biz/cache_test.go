@@ -67,7 +67,6 @@ func TestCacheUsecaseUpdateAll(t *testing.T) {
 	check.Equal(t, key, CacheKey(""))
 	check.DeepEqual(t, repo.sets, all)
 
-	// 出错即停，返回出错的那一项
 	for i, failed := range all {
 		repo = &stubCacheRepo{failed: failed}
 		key, err = NewCacheUsecase(repo).UpdateAll()

@@ -44,7 +44,7 @@ func (r *BackupStorage) secrets() []*string {
 	case BackupStorageTypeS3:
 		return []*string{&r.Info.AccessKey, &r.Info.SecretKey}
 	case BackupStorageTypeSFTP:
-		// 密码和私钥留空的那个保持空串，不加密
+		// 空的密码或私钥不加密
 		fields := []*string{&r.Info.Username}
 		if r.Info.Password != "" {
 			fields = append(fields, &r.Info.Password)
@@ -91,7 +91,6 @@ func NewBackupAccountUsecase(
 }
 
 func (uc *BackupAccountUsecase) List(page, limit uint) ([]*BackupStorage, int64, error) {
-	// 本地存储
 	localStorage, err := uc.Get(0)
 	if err != nil {
 		return nil, 0, err
@@ -146,7 +145,7 @@ func (uc *BackupAccountUsecase) Create(ctx context.Context, req *request.BackupS
 
 	uc.log.Info(uc.t.Get("backup storage created"), slog.String("type", OperationTypeBackup), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(account.ID)), slog.String("account_type", req.Type), slog.String("name", req.Name))
 
-	// 落库时凭据已被加密，重新读取以返回解密后的实体
+	// 落库后凭据已加密，重新读取解密后的实体
 	return uc.repo.GetByID(account.ID)
 }
 

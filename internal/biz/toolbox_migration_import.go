@@ -22,7 +22,7 @@ import (
 	webtypes "github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// checkConflicts 标注目标侧已存在或不受支持的资源
+// checkConflicts 标注目标侧冲突或不支持的资源
 func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []types.MigrationItem) {
 	websitePath, _ := uc.setting.Get(SettingKeyWebsitePath, filepath.Join(app.Root, "sites"))
 	projectPath, _ := uc.setting.Get(SettingKeyProjectPath, filepath.Join(app.Root, "projects"))
@@ -42,7 +42,7 @@ func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []t
 			if _, err := uc.website.GetByName(item.TargetName); err == nil {
 				item.Blockers = append(item.Blockers, uc.t.Get("a website with the same name already exists on the target server"))
 			}
-			// 版本不一致不阻断迁移，导入时会退到最接近的已装版本，这里提前告知
+			// PHP 版本缺失只提示，导入时回退到最接近的版本
 			parts := uc.versionParts(item.Version)
 			if item.Subtype == "php" && len(parts) >= 2 {
 				if _, warning := uc.resolvePHP(uint(parts[0]*10 + parts[1])); warning != "" {
@@ -89,7 +89,7 @@ func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []t
 	}
 }
 
-// localDatabaseServer 取与来源数据库类型对应的内置数据库服务器，MariaDB 归到 MySQL
+// localDatabaseServer 返回内置数据库服务器
 func (uc *ToolboxMigrationUsecase) localDatabaseServer(typ string) (*DatabaseServer, error) {
 	if typ == "mariadb" {
 		typ = string(DatabaseTypeMysql)
@@ -149,7 +149,6 @@ func (uc *ToolboxMigrationUsecase) importDatabase(
 	return warnings, nil
 }
 
-// importDatabaseUser 在目标创建数据库用户
 func (uc *ToolboxMigrationUsecase) importDatabaseUser(
 	ctx context.Context,
 	detail *types.MigrationDetail,
@@ -216,7 +215,7 @@ func (uc *ToolboxMigrationUsecase) importWebsite(
 		return nil, err
 	}
 	warnings = append(warnings, createWarnings...)
-	// 走备份还原而非直接解包，那里已兼容各家面板导出的归档结构
+	// 备份还原已兼容各家面板的归档结构
 	if err = uc.backup.Restore(ctx, BackupTypeWebsite, archive, detail.Item.TargetName); err != nil {
 		return nil, errors.New(uc.t.Get("website file import failed: %v", err))
 	}
@@ -256,7 +255,7 @@ func (uc *ToolboxMigrationUsecase) importWebsite(
 	return warnings, nil
 }
 
-// resolvePHP 目标缺少来源所用的 PHP 版本时退到最接近的已装版本，一个都没装则不启用 PHP
+// resolvePHP 返回最接近的已装 PHP 版本
 func (uc *ToolboxMigrationUsecase) resolvePHP(version uint) (uint, string) {
 	installed := lo.FilterMap(uc.environment.InstalledSlugs("php"), func(slug string, _ int) (uint, bool) {
 		return cast.ToUint(slug), cast.ToUint(slug) > 0
@@ -274,7 +273,7 @@ func (uc *ToolboxMigrationUsecase) resolvePHP(version uint) (uint, string) {
 		}
 		return version - installed
 	}
-	// 版本号相差最小的优先，相差一样时取更高的版本
+	// 取差值最小的版本，相同时取较高者
 	closest := slices.MinFunc(installed, func(a, b uint) int {
 		if diff := cmp.Compare(distance(a), distance(b)); diff != 0 {
 			return diff
@@ -285,7 +284,7 @@ func (uc *ToolboxMigrationUsecase) resolvePHP(version uint) (uint, string) {
 	return closest, uc.t.Get("the source uses PHP %d, the target does not have it installed, PHP %d was used instead", version, closest)
 }
 
-// websiteListens 还原监听端口，SSL 端口带 ssl 参数
+// websiteListens 还原监听端口
 func (uc *ToolboxMigrationUsecase) websiteListens(website *types.MigrationWebsite) []webtypes.Listen {
 	listens := make([]webtypes.Listen, 0, len(website.Listens))
 	for _, address := range website.Listens {
@@ -304,7 +303,7 @@ func (uc *ToolboxMigrationUsecase) websiteListens(website *types.MigrationWebsit
 	return listens
 }
 
-// importProject 还原项目文件并创建 systemd 服务
+// importProject 还原项目文件并创建服务
 func (uc *ToolboxMigrationUsecase) importProject(
 	ctx context.Context,
 	detail *types.MigrationDetail,
@@ -332,7 +331,7 @@ func (uc *ToolboxMigrationUsecase) importProject(
 	if err = uc.restoreFiles(ctx, archive, targetPath); err != nil {
 		return nil, err
 	}
-	// 依赖目录与目标运行时不兼容，需要在目标重新安装
+	// 依赖目录与目标运行时不兼容，须重新安装
 	uc.removeDependencies(targetPath, project.Type)
 
 	create := &request.ProjectCreate{
@@ -346,7 +345,7 @@ func (uc *ToolboxMigrationUsecase) importProject(
 	}
 	warnings := uc.projectWebsite(ctx, detail, project)
 
-	// Node.js / Python 依赖未随文件迁移，保持停止状态待人工处理
+	// 依赖未迁移的类型保持停止，待手动启动
 	switch project.Type {
 	case types.ProjectTypeNodejs:
 		return append(warnings, uc.t.Get("Node.js dependencies were not installed; install dependencies and start the project manually")), nil
@@ -357,7 +356,7 @@ func (uc *ToolboxMigrationUsecase) importProject(
 	case types.ProjectTypeGeneral:
 		return append(warnings, uc.t.Get("the project was not started; start it manually")), nil
 	default:
-		// 其余类型依赖随文件一起迁移，可直接启动
+		// 其余类型的依赖随文件迁移
 	}
 	if project.Enabled {
 		_ = systemctl.Enable(ctx, detail.Item.TargetName)
@@ -396,7 +395,7 @@ func (uc *ToolboxMigrationUsecase) projectWebsite(
 	return warnings
 }
 
-// rewriteExecStart 将启动命令中的来源路径与运行时可执行文件替换为目标侧
+// rewriteExecStart 改写启动命令的路径和运行时
 func (uc *ToolboxMigrationUsecase) rewriteExecStart(project *types.MigrationProject, targetPath, slug string) string {
 	execStart := strings.ReplaceAll(project.ExecStart, project.Path, targetPath)
 	if slug == "" {
@@ -421,7 +420,7 @@ func (uc *ToolboxMigrationUsecase) rewriteExecStart(project *types.MigrationProj
 			executable = filepath.Join(app.Root, "server", "nodejs", slug, "bin", base)
 		}
 	default:
-		// 通用类型没有面板托管的运行时，不改写启动命令
+		// 通用类型没有托管的运行时
 	}
 	if executable == "" {
 		return execStart
@@ -429,7 +428,7 @@ func (uc *ToolboxMigrationUsecase) rewriteExecStart(project *types.MigrationProj
 	return strings.TrimSpace(executable + " " + arguments)
 }
 
-// runtimeSlug 匹配目标侧兼容的运行时，返回其 slug
+// runtimeSlug 返回目标侧兼容运行时的 slug
 func (uc *ToolboxMigrationUsecase) runtimeSlug(
 	ctx context.Context,
 	typ types.ProjectType,
@@ -510,7 +509,7 @@ func (uc *ToolboxMigrationUsecase) removeDependencies(root string, typ types.Pro
 	})
 }
 
-// configRewrite 本机把伪静态写在 .htaccess 时规则随网站文件迁移，返回 nil 让接收方保持文件原样
+// configRewrite 使用 .htaccess 时返回 nil
 func (uc *ToolboxMigrationUsecase) configRewrite(rewrite string) *string {
 	webServer, _ := uc.setting.Get(SettingKeyWebserver)
 	if d, err := webserver.Get(webserver.Type(webServer)); err == nil && d.Features().Htaccess {
@@ -539,7 +538,7 @@ func (uc *ToolboxMigrationUsecase) versionParts(version string) []int {
 	return lo.Map(uc.version.FindAllString(version, 3), func(part string, _ int) int { return cast.ToInt(part) })
 }
 
-// javaVersion 归一化 Java 的 1.8 式版本号
+// javaVersion 把 1.8 式版本号归一化
 func (uc *ToolboxMigrationUsecase) javaVersion(typ types.ProjectType, parts []int) []int {
 	if typ == types.ProjectTypeJava && len(parts) > 1 && parts[0] == 1 {
 		return parts[1:]

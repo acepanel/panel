@@ -20,7 +20,6 @@ type DatabaseElasticsearchRepo interface {
 	DocumentDelete(ctx context.Context, req *request.DatabaseESDocumentDelete) error
 }
 
-// DatabaseElasticsearchUsecase Elasticsearch 业务用例
 type DatabaseElasticsearchUsecase struct {
 	t    *gotext.Locale
 	log  *slog.Logger

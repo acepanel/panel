@@ -71,7 +71,6 @@ func TestBackupUsecaseLatestPanel(t *testing.T) {
 		Checksum: "https://dl.example.com/panel/3.1.1/panel.zip.sha256",
 	})
 
-	// 本机架构没有安装包
 	cache.latest = &api.Version{Version: "3.1.2"}
 	release, err = uc.LatestPanel()
 	must.NoError(t, err)
@@ -95,7 +94,6 @@ func TestBackupUsecaseCurrentPanelChangelog(t *testing.T) {
 	check.Equal(t, cache.channel, "stable")
 	check.DeepEqual(t, *versions, api.Versions{{Version: "3.1.0", Description: "notes"}})
 
-	// 预发布版在 beta 里找，上游没有这个版本时为空
 	app.Version = "3.2.0-beta.1"
 	versions, err = uc.CurrentPanelChangelog()
 	must.NoError(t, err)

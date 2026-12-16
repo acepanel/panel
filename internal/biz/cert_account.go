@@ -17,20 +17,19 @@ import (
 type CertAccount struct {
 	ID          uint      `gorm:"primaryKey" json:"id"`
 	Email       string    `gorm:"not null;default:''" json:"email"`
-	CA          string    `gorm:"not null;default:'letsencrypt'" json:"ca"` // CA 提供商 (letsencrypt, zerossl, sslcom, google)
+	CA          string    `gorm:"not null;default:'letsencrypt'" json:"ca"`
 	Kid         string    `gorm:"not null;default:''" json:"kid"`
 	HmacEncoded string    `gorm:"not null;default:''" json:"hmac_encoded"`
 	PrivateKey  string    `gorm:"not null;default:''" json:"private_key"`
-	KeyType     string    `gorm:"not null;default:'P384'" json:"key_type"` // 密钥类型 (P384, 3072, 4096)
+	KeyType     string    `gorm:"not null;default:'P384'" json:"key_type"` // P384、3072、4096
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
 
 	Certs []*Cert `gorm:"foreignKey:AccountID" json:"-"`
 }
 
-// Directory 取账户所属 CA 的 ACME 目录地址，CA 不受支持时为空
+// Directory 返回 ACME 目录，CA 不支持时为空
 func (r *CertAccount) Directory() string {
-	// caDirectories CA 标识到 ACME 目录地址的映射
 	caDirectories := map[string]string{
 		"googlecn":    acme.CAGoogleCN,
 		"google":      acme.CAGoogle,
@@ -42,7 +41,7 @@ func (r *CertAccount) Directory() string {
 	return caDirectories[r.CA]
 }
 
-// EAB 取回已注册账户时要带的 EAB 凭据，不需要时为 nil
+// EAB 返回账户的 EAB 凭据，不需要时为 nil
 func (r *CertAccount) EAB() *acme.EAB {
 	if !slices.Contains([]string{"googlecn", "google", "zerossl", "sslcom"}, r.CA) {
 		return nil
@@ -127,7 +126,6 @@ func (uc *CertAccountUsecase) Create(ctx context.Context, req *request.CertAccou
 		return nil, err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("cert account created"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(account.ID)), slog.String("ca", req.CA), slog.String("email", req.Email))
 
 	return account, nil
@@ -153,7 +151,6 @@ func (uc *CertAccountUsecase) Update(ctx context.Context, req *request.CertAccou
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("cert account updated"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(req.ID)), slog.String("ca", req.CA), slog.String("email", req.Email), slog.String("key_type", req.KeyType))
 
 	return nil
@@ -169,20 +166,19 @@ func (uc *CertAccountUsecase) Delete(ctx context.Context, id uint) error {
 		return err
 	}
 
-	// 记录日志
 	uc.log.Warn(uc.t.Get("cert account deleted"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("email", account.Email), slog.String("ca", account.CA))
 
 	return nil
 }
 
-// register 向 CA 注册账户并把账户私钥写回 account
+// register 向 CA 注册账户并回填私钥
 func (uc *CertAccountUsecase) register(ctx context.Context, account *CertAccount) error {
 	directory := account.Directory()
 	if directory == "" {
 		return errors.New(uc.t.Get("unsupported CA"))
 	}
 
-	// letsencrypt 不需要 EAB，googlecn 与 zerossl 的由接口自动申请，其余由用户填写
+	// letsencrypt 不需要 EAB
 	var eab *acme.EAB
 	var err error
 	switch account.CA {
@@ -197,7 +193,7 @@ func (uc *CertAccountUsecase) register(ctx context.Context, account *CertAccount
 	if err != nil {
 		return err
 	}
-	// 自动申请到的凭据要随账户保存
+	// 自动申请的凭据随账户保存
 	if eab != nil {
 		account.Kid = eab.KeyID
 		account.HmacEncoded = eab.MACKey

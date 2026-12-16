@@ -20,11 +20,11 @@ const (
 
 type Task struct {
 	ID          uint       `gorm:"primaryKey" json:"id"`
-	Key         string     `gorm:"not null;default:'';index" json:"-"` // 任务标识（域:动作:标的），用于防重
+	Key         string     `gorm:"not null;default:'';index" json:"-"` // 域:动作:标的，用于防重
 	Name        string     `gorm:"not null;default:'';index" json:"name"`
 	Status      TaskStatus `gorm:"not null;default:'waiting'" json:"status"`
 	Shell       string     `gorm:"not null;default:''" json:"-"`
-	CancelShell string     `gorm:"not null;default:''" json:"-"` // 运行中被取消后执行的清理命令（可选）
+	CancelShell string     `gorm:"not null;default:''" json:"-"` // 运行中被取消时执行，可为空
 	Log         string     `gorm:"not null;default:''" json:"log"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`

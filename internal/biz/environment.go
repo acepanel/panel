@@ -67,7 +67,6 @@ func (uc *EnvironmentUsecase) All(typ ...string) api.Environments {
 		return nil
 	}
 
-	// 过滤
 	environments = slices.DeleteFunc(environments, func(env *api.Environment) bool {
 		return len(typ) > 0 && typ[0] != "" && env.Type != typ[0]
 	})

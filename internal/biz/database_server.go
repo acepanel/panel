@@ -19,7 +19,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/db"
 )
 
-// builtInDatabaseServers 数据库应用安装时经命令行登记的服务器名，凭据和端口随应用设置同步
 var builtInDatabaseServers = []string{
 	"local_mysql",
 	"local_postgresql",
@@ -56,12 +55,12 @@ func (r *DatabaseServer) AfterFind(tx *gorm.DB) error {
 
 // Address 主机加端口的连接地址，IPv6 主机带方括号
 func (r *DatabaseServer) Address() string {
-	// 主机可能已按 URL 习惯写成 [::1]，JoinHostPort 不识别已有的方括号
+	// 去掉已有的方括号，JoinHostPort 会再加一层
 	host := strings.TrimSuffix(strings.TrimPrefix(r.Host, "["), "]")
 	return net.JoinHostPort(host, strconv.FormatUint(uint64(r.Port), 10))
 }
 
-// userHost 该服务器上账号身份里的 host：只有 MySQL 的账号带 host，空 host 在引擎里就是 %
+// userHost 仅 MySQL 账号有 host，空为 %
 func (r *DatabaseServer) userHost(host string) string {
 	if r.Type != DatabaseTypeMysql {
 		return ""
@@ -75,27 +74,27 @@ func (r *DatabaseServer) userHost(host string) string {
 // DatabaseServerStatus 连通性探测结果
 type DatabaseServerStatus struct {
 	Valid bool   `json:"valid"`
-	Error string `json:"error"` // 连不上的原因
+	Error string `json:"error"`
 }
 
-// DatabaseManager 一台服务器上库与账号的管理句柄；方法跟随 ctx 取消，需要整体做完的多步操作由用例在动手前断开取消链
+// DatabaseManager 单台服务器的库与账号管理句柄
 type DatabaseManager interface {
 	Close()
 
-	// Databases 面板可管理的库，不含引擎的系统库
+	// Databases 列出库，不含系统库
 	Databases(ctx context.Context) ([]db.Database, error)
 	// DatabaseCreate 库已存在（含系统库）时报错
 	DatabaseCreate(ctx context.Context, name string) error
-	// DatabaseDrop 库不存在时什么都不做
+	// DatabaseDrop 库不存在时不报错
 	DatabaseDrop(ctx context.Context, name string) error
 
 	Users(ctx context.Context) ([]db.User, error)
 	// UserCreate 账号已存在时报错
 	UserCreate(ctx context.Context, user db.User, password string) error
 	UserPassword(ctx context.Context, user db.User, password string) error
-	// UserDrop 账号不存在时什么都不做，删不掉时报错
+	// UserDrop 账号不存在时不报错
 	UserDrop(ctx context.Context, user db.User) error
-	// UserStates 读回各账号的现状，返回值与 users 等长同序
+	// UserStates 返回各账号状态，与 users 同序
 	UserStates(ctx context.Context, users []db.User) ([]db.UserState, error)
 }
 
@@ -105,12 +104,12 @@ type DatabaseGranter interface {
 	Revoke(ctx context.Context, user db.User, database string) error
 }
 
-// DatabaseOwner 库属主，每库恰好一个，仅 PostgreSQL 实现
+// DatabaseOwner 库属主，仅 PostgreSQL
 type DatabaseOwner interface {
 	DatabaseOwner(ctx context.Context, database, owner string) error
 }
 
-// DatabaseCommenter 库注释，仅 PostgreSQL 实现
+// DatabaseCommenter 库注释，仅 PostgreSQL
 type DatabaseCommenter interface {
 	DatabaseComment(ctx context.Context, database, comment string) error
 }
@@ -126,17 +125,16 @@ type DatabaseServerRepo interface {
 	UpdateRemark(req *request.DatabaseServerUpdateRemark) error
 	UpdatePassword(name string, password string) error
 	UpdatePort(name string, port uint) error
-	// Delete 连同该服务器的用户记录一起删除，不动引擎里的账号
+	// Delete 同时删除用户记录，不删除引擎中的账号
 	Delete(id uint) error
 	ListUsers(serverID uint) ([]*DatabaseUser, error)
 	CreateUser(user *DatabaseUser) error
-	// Manager 连接服务器并返回管理句柄，不支持库与账号管理的类型不建连，返回包着 errors.ErrUnsupported 的错误
+	// Manager 不支持的类型返回 errors.ErrUnsupported
 	Manager(ctx context.Context, server *DatabaseServer) (DatabaseManager, error)
-	// CheckServer 建一次连接探测连通性，连不上时返回原因
+	// CheckServer 探测连通性
 	CheckServer(ctx context.Context, server *DatabaseServer) error
 }
 
-// DatabaseServerUsecase 数据库服务器业务用例
 type DatabaseServerUsecase struct {
 	repo DatabaseServerRepo
 	t    *gotext.Locale
@@ -181,7 +179,7 @@ func (uc *DatabaseServerUsecase) FindByName(name string) (*DatabaseServer, error
 }
 
 func (uc *DatabaseServerUsecase) Create(ctx context.Context, req *request.DatabaseServerCreate) error {
-	// 内置名只留给数据库应用的安装脚本经命令行登记
+	// 内置名只允许数据库应用经 CLI 登记
 	if !app.IsCli && slices.Contains(builtInDatabaseServers, req.Name) {
 		return errors.New(uc.t.Get("the name is reserved by AcePanel"))
 	}
@@ -257,7 +255,7 @@ func (uc *DatabaseServerUsecase) Delete(ctx context.Context, id uint) error {
 	if err != nil {
 		return err
 	}
-	// 内置服务器由数据库应用的卸载脚本经命令行删除
+	// 内置服务器只允许经 CLI 删除
 	if !app.IsCli && server.BuiltIn {
 		return errors.New(uc.t.Get("built-in servers are managed by the panel, please uninstall the corresponding app to remove them"))
 	}
@@ -295,7 +293,7 @@ func (uc *DatabaseServerUsecase) Sync(ctx context.Context, id uint) error {
 
 	synced := 0
 	for user := range slices.Values(allUsers) {
-		// 服务器记录自己的连接账号不登记为用户
+		// 跳过服务器自身的连接账号
 		if user.Name == server.Username || slices.ContainsFunc(users, func(a *DatabaseUser) bool {
 			return a.account() == user
 		}) {

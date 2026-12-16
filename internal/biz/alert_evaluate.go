@@ -70,7 +70,7 @@ func (uc *AlertUsecase) Evaluate(ctx context.Context) error {
 		}
 	}
 
-	// 清理已消失的目标状态；静默记录额外要求已过期，避免某轮采集失败误清后重复告警
+	// 静默记录过期后才清理，防止采集失败后重复告警
 	uc.mu.Lock()
 	maps.DeleteFunc(uc.hits, func(key string, _ uint) bool {
 		_, ok := alive[key]
@@ -104,8 +104,7 @@ func (uc *AlertUsecase) cleanup() {
 	}
 }
 
-// checkHealth 上报新出现的面板健康问题，问题恢复后重新出现会再次通知
-// 同步发送并只在送达后记入去重集合，否则一次发送失败就会让持续存在的问题再也不告警
+// checkHealth 通知新出现的健康问题，送达后才去重
 func (uc *AlertUsecase) checkHealth(ctx context.Context) {
 	if !uc.notify.EventEnabled(NotifyEventHealth) {
 		return
@@ -123,7 +122,7 @@ func (uc *AlertUsecase) checkHealth(ctx context.Context) {
 		}
 		fresh = append(fresh, issue)
 	}
-	// 已消失的问题在此被丢弃，恢复后再次出现会重新通知
+	// 丢弃已消失的问题，再次出现时重新通知
 	uc.healthKeys = notified
 	uc.mu.Unlock()
 
@@ -144,7 +143,7 @@ func (uc *AlertUsecase) checkHealth(ctx context.Context) {
 	}
 }
 
-// updateSnapshots 用两次采集的累计值计算速率，结果暂存于快照
+// updateSnapshots 更新网卡与磁盘的速率快照
 func (uc *AlertUsecase) updateSnapshots(info types.CurrentInfo, now time.Time) {
 	uc.mu.Lock()
 	defer uc.mu.Unlock()
@@ -262,8 +261,7 @@ func (uc *AlertUsecase) collect(ctx context.Context, rule *AlertRule, info types
 		if err != nil {
 			return nil, err
 		}
-		// 项目即 systemd 单元，单元名与项目名一致，状态并发查询
-		// 状态查不出来（典型是面板重启取消在途采集）就不产出指标，避免整批误判为 DOWN
+		// 查询失败不产出指标，避免误判为 DOWN
 		return lo.Compact(lop.Map(names, func(name string, _ int) *AlertMetric {
 			running, err := systemctl.Status(ctx, name)
 			if err != nil {
@@ -292,7 +290,6 @@ func (uc *AlertUsecase) collect(ctx context.Context, rule *AlertRule, info types
 			_, ok := uc.loader.Get(item.Slug)
 			return ok
 		})
-		// 状态查询逐个访问 systemd，并发采集
 		return lo.Compact(lop.Map(targets, func(item *App, _ int) *AlertMetric {
 			a, _ := uc.loader.Get(item.Slug)
 			status := a.Status(ctx)
@@ -308,7 +305,7 @@ func (uc *AlertUsecase) collect(ctx context.Context, rule *AlertRule, info types
 		if err != nil {
 			return nil, err
 		}
-		// 并发探测连通性，单台耗时上限由 pkg/db 各驱动的连接超时保证（5~10 秒）
+		// 单台耗时由 pkg/db 驱动的连接超时限制
 		return lop.Map(servers, func(item *DatabaseServer, _ int) *AlertMetric {
 			return &AlertMetric{Target: item.Name, Value: uc.statusValue(uc.database.CheckServer(ctx, item) == nil)}
 		}), nil
@@ -345,7 +342,7 @@ func (uc *AlertUsecase) rateMetrics(typ string) []*AlertMetric {
 	return metrics
 }
 
-// filterMetrics 按规则目标筛选采集结果，目标为空表示全部
+// filterMetrics 按规则目标筛选采集结果
 func (uc *AlertUsecase) filterMetrics(rule *AlertRule, metrics []*AlertMetric) []*AlertMetric {
 	if rule.Target == "" {
 		return metrics
@@ -383,7 +380,6 @@ func (uc *AlertUsecase) evaluateMetric(
 		return
 	}
 
-	// 静默期内不重复告警
 	if now.Before(uc.silenced[key]) {
 		uc.mu.Unlock()
 		return
@@ -413,7 +409,7 @@ func (uc *AlertUsecase) evaluateMetric(
 	}
 	alert.Notified = sent > 0
 
-	// 一条都没送达时缩短静默期，让下一轮重试，避免临时故障吞掉整个静默窗口
+	// 全部发送失败时缩短静默期以便重试
 	if len(rule.Channels) > 0 && sent == 0 {
 		uc.mu.Lock()
 		uc.silenced[key] = now.Add(min(alertRetryDelay, silence))

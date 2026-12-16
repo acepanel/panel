@@ -31,7 +31,6 @@ func (r *SSH) AfterFind(tx *gorm.DB) error {
 	return decryptFields(&r.Config.Key, &r.Config.Password)
 }
 
-// SSHFileInfo SFTP 文件信息
 type SSHFileInfo struct {
 	Name    string `json:"name"`
 	Size    int64  `json:"size"`
@@ -47,13 +46,12 @@ type SSHRepo interface {
 	Create(req *request.SSHCreate) error
 	Update(req *request.SSHUpdate) error
 	Delete(id uint) error
-	// 文件互传相关,hostID 为 0 表示面板本机
+	// hostID 为 0 表示面板本机
 	ListFiles(hostID uint, path string) ([]*SSHFileInfo, error)
 	Mkdir(hostID uint, path string) error
 	TransferFile(ctx context.Context, srcID uint, srcPath string, dstID uint, dstPath string, progress func(transferred, total int64)) error
 }
 
-// SSHUsecase SSH 业务逻辑
 type SSHUsecase struct {
 	repo SSHRepo
 	t    *gotext.Locale
@@ -77,7 +75,6 @@ func (uc *SSHUsecase) Create(ctx context.Context, req *request.SSHCreate) error 
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("ssh host created"), slog.String("type", OperationTypeSSH), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", req.Name), slog.String("host", req.Host), slog.Uint64("port", uint64(req.Port)), slog.String("user", req.User), slog.String("auth_method", req.AuthMethod))
 
 	return nil
@@ -88,7 +85,6 @@ func (uc *SSHUsecase) Update(ctx context.Context, req *request.SSHUpdate) error 
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("ssh host updated"), slog.String("type", OperationTypeSSH), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(req.ID)), slog.String("name", req.Name), slog.String("host", req.Host), slog.Uint64("port", uint64(req.Port)), slog.String("user", req.User), slog.String("auth_method", req.AuthMethod))
 
 	return nil
@@ -104,7 +100,6 @@ func (uc *SSHUsecase) Delete(ctx context.Context, id uint) error {
 		return err
 	}
 
-	// 记录日志
 	uc.log.Warn(uc.t.Get("ssh host deleted"), slog.String("type", OperationTypeSSH), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("name", s.Name), slog.String("host", s.Host), slog.Uint64("port", uint64(s.Port)))
 
 	return nil
@@ -142,7 +137,6 @@ func (uc *SSHUsecase) TransferFile(
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("ssh file transferred"), slog.String("type", OperationTypeSSH), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("src_id", uint64(srcID)), slog.String("src_path", srcPath), slog.Uint64("dst_id", uint64(dstID)), slog.String("dst_path", dstPath))
 
 	return nil

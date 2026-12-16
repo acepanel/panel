@@ -19,7 +19,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// 只有专属于本站、带 ACME 账户的证书才原地改写复用，其余新建一张且没签出来时撤销，不能改动别的网站在用的证书
 func TestWebsiteObtainCertReuse(t *testing.T) {
 	account := &biz.CertAccount{ID: 7}
 	site := &biz.Website{ID: 1}
@@ -37,19 +36,16 @@ func TestWebsiteObtainCertReuse(t *testing.T) {
 	}{
 		{name: "unbound", dnsID: 5, wantDNS: 5},
 		{name: "own acme cert", bound: &biz.Cert{ID: 3, Type: "P384", Account: account, DNSID: 9, Websites: []*biz.Website{site}}, dnsID: 5, reuse: true, wantDNS: 5},
-		// 没选 DNS 提供商时保留证书原有的 DNS 验证
 		{name: "own acme cert without dns choice", bound: &biz.Cert{ID: 3, Type: "P384", Account: account, DNSID: 9, Websites: []*biz.Website{site}}, reuse: true, wantDNS: 9},
 		{name: "shared cert", bound: &biz.Cert{ID: 3, Type: "P384", Account: account, Websites: []*biz.Website{site, other}}, dnsID: 5, wantDNS: 5},
 		{name: "uploaded cert", bound: &biz.Cert{ID: 3, Type: "upload", Websites: []*biz.Website{site}}, dnsID: 5, wantDNS: 5},
 		{name: "cert without account", bound: &biz.Cert{ID: 3, Type: "P384", Websites: []*biz.Website{site}}, dnsID: 5, wantDNS: 5},
-		// 签出后部署失败时新证书已落库，保留它和本站的绑定
 		{name: "issued before failure", bound: &biz.Cert{ID: 3, Type: "upload", Websites: []*biz.Website{site}}, dnsID: 5, wantDNS: 5, issued: true},
-		// 绑不回原证书时保留新证书，仍返回签发错误
 		{name: "rebind fails", bound: &biz.Cert{ID: 3, Type: "upload", Websites: []*biz.Website{site}}, dnsID: 5, wantDNS: 5, rebindErr: errors.New("db")},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// 复用时 Create、撤销和账户查询没有桩，新建时 Save 没有桩，调错就 panic
+			// 只为预期路径设桩，调错方法即 panic
 			certRepo := &mocks.CertRepo{
 				GetByWebsiteFunc: func(uint) (*biz.Cert, error) {
 					if tt.bound == nil {
@@ -113,7 +109,6 @@ func TestWebsiteObtainCertReuse(t *testing.T) {
 				check.Len(t, certRepo.DeleteCalls(), 0)
 				return
 			}
-			// 本站绑回原证书，原本没绑证书的绑回 0
 			var prevID uint
 			if tt.bound != nil {
 				prevID = tt.bound.ID

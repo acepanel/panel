@@ -21,7 +21,6 @@ type DatabaseRedisRepo interface {
 	Clear(ctx context.Context, req *request.DatabaseRedisClear) error
 }
 
-// DatabaseRedisUsecase Redis 业务用例
 type DatabaseRedisUsecase struct {
 	t    *gotext.Locale
 	log  *slog.Logger

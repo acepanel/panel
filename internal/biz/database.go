@@ -37,14 +37,13 @@ type Database struct {
 	Owner    string       `json:"owner"` // 仅 PostgreSQL
 }
 
-// DatabaseFailure 列库时没读出来的服务器
+// DatabaseFailure 列库失败的服务器
 type DatabaseFailure struct {
 	ServerID uint   `json:"server_id"`
 	Server   string `json:"server"`
 	Error    string `json:"error"`
 }
 
-// DatabaseUsecase 数据库业务用例
 type DatabaseUsecase struct {
 	server DatabaseServerRepo
 	user   *DatabaseUserUsecase
@@ -66,7 +65,7 @@ func NewDatabaseUsecase(
 	}
 }
 
-// List 按名称、备注或属主关键字筛选数据库，关键字为空时返回全部；没读出来的服务器连同原因单独返回
+// List 按关键字筛选数据库，并返回列库失败的服务器
 func (uc *DatabaseUsecase) List(
 	ctx context.Context,
 	page, limit uint,
@@ -77,7 +76,7 @@ func (uc *DatabaseUsecase) List(
 		return nil, 0, nil, err
 	}
 
-	// 各服务器独立建连，并发取避免不可达的服务器逐台累加连接超时
+	// 并发连接，避免逐台累加连接超时
 	results := lop.Map(servers, func(server *DatabaseServer, _ int) lo.Tuple2[[]*Database, error] {
 		return lo.T2(uc.databasesOf(ctx, server))
 	})
@@ -153,14 +152,14 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 		return err
 	}
 	if slices.ContainsFunc(databases, func(database db.Database) bool { return database.Name == req.Name }) {
-		// 面板间推送先推用户（连带建库）再推库，所以不带用户的建库遇到已有的库按成功处理
+		// 不带用户时库已存在视为成功，兼容面板间推送
 		if req.Username == "" {
 			return nil
 		}
 		return errors.New(uc.t.Get("database %s already exists", req.Name))
 	}
 
-	// 交给已有用户时按引擎里的账号，MySQL 同名用户的每个 host 都授权
+	// MySQL 同名用户的每个 host 都授权
 	var accounts []db.User
 	if req.Username != "" && !req.CreateUser {
 		users, err := manager.Users(ctx)
@@ -173,7 +172,7 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 		}
 	}
 
-	// 建用户 → 建库 → 授权或设属主是一个整体，中途取消会留下空库或用不了库的用户
+	// 建用户、建库、授权需整体完成，不随请求取消
 	ctx = context.WithoutCancel(ctx)
 
 	if req.CreateUser {
@@ -191,7 +190,6 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 	if err = manager.DatabaseCreate(ctx, req.Name); err != nil {
 		return err
 	}
-	// 授权的引擎把库授给每个账号，属主的引擎把库交给这个账号
 	if canGrant {
 		for _, account := range accounts {
 			if err = granter.Grant(ctx, account, req.Name); err != nil {
@@ -220,7 +218,7 @@ func (uc *DatabaseUsecase) Delete(ctx context.Context, serverID uint, name strin
 		return err
 	}
 
-	// 删库是逐表进行的，中途取消会留下半删的 schema，而面板已经把它当作已删除
+	// 删库逐表进行，中途取消会留下半删的 schema
 	ctx = context.WithoutCancel(ctx)
 
 	manager, err := uc.server.Manager(ctx, server)
@@ -241,7 +239,7 @@ func (uc *DatabaseUsecase) Delete(ctx context.Context, serverID uint, name strin
 	return nil
 }
 
-// revokeDropped 删库不会清掉授权，收回面板登记的账号在这个库上的授权，免得以后同名的新库直接落到它们名下；失败只记警告
+// revokeDropped 收回面板账号在已删除库上的授权
 func (uc *DatabaseUsecase) revokeDropped(ctx context.Context, server *DatabaseServer, manager DatabaseManager, granter DatabaseGranter, name string) {
 	warn := func(err error, account db.User) {
 		uc.log.Warn(uc.t.Get("failed to revoke privileges on the deleted database"), slog.String("type", OperationTypeDatabase), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", name), slog.Uint64("server_id", uint64(server.ID)), slog.String("server", server.Name), slog.String("username", account.Name), slog.String("host", account.Host), slog.Any("err", err))

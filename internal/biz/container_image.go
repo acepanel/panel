@@ -12,18 +12,18 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// ImagePullProgress 拉取镜像时 Docker 推送的一条进度
+// ImagePullProgress 镜像拉取进度消息
 type ImagePullProgress = jsonstream.Message
 
 type ContainerImageRepo interface {
 	List(ctx context.Context) ([]types.ContainerImage, error)
 	Exist(ctx context.Context, name string) (bool, error)
 	Pull(ctx context.Context, req *request.ContainerImagePull) error
-	// PullStream 发起镜像拉取并返回进度流，发起失败直接返回错误，开始后的失败在流里给出
+	// PullStream 返回镜像拉取进度流，中途错误在流中给出
 	PullStream(ctx context.Context, req *request.ContainerImagePull) (iter.Seq2[ImagePullProgress, error], error)
-	// PullShell 生成后台拉取镜像的命令，需要认证时一并返回清理凭据的命令
+	// PullShell 生成后台拉取镜像的命令及凭据清理命令
 	PullShell(req *request.ContainerImagePull) (shell, cancelShell string, err error)
-	// ExportShell 生成把镜像导出到 dir 的命令和取消时的清理命令，dir 留空用备份目录，一并返回归档路径
+	// ExportShell 生成导出命令，dir 默认为备份目录
 	ExportShell(ctx context.Context, id, dir string) (path, shell, cancelShell string, err error)
 	// ImportShell 生成从归档导入镜像的命令
 	ImportShell(path string) string

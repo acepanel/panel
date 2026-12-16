@@ -54,7 +54,6 @@ func (uc *CertDNSUsecase) Create(ctx context.Context, req *request.CertDNSCreate
 		return nil, err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("cert dns created"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(certDNS.ID)), slog.String("name", req.Name))
 
 	return certDNS, nil
@@ -65,7 +64,6 @@ func (uc *CertDNSUsecase) Update(ctx context.Context, req *request.CertDNSUpdate
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("cert dns updated"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(req.ID)), slog.String("name", req.Name))
 
 	return nil
@@ -81,7 +79,6 @@ func (uc *CertDNSUsecase) Delete(ctx context.Context, id uint) error {
 		return err
 	}
 
-	// 记录日志
 	uc.log.Warn(uc.t.Get("cert dns deleted"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("name", certDNS.Name))
 
 	return nil

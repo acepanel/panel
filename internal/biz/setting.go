@@ -31,7 +31,7 @@ const (
 	SettingKeyMonitorDays               SettingKey = "monitor_days"
 	SettingKeyMonitorInterval           SettingKey = "monitor_interval"
 	SettingKeyBackupPath                SettingKey = "backup_path"
-	SettingKeyBackupFormat              SettingKey = "backup_format" // tar.xz / tar.gz / tar.zst / zip / 7z
+	SettingKeyBackupFormat              SettingKey = "backup_format" // tar.xz、tar.gz、tar.zst、zip、7z
 	SettingKeyWebsitePath               SettingKey = "website_path"
 	SettingKeyProjectPath               SettingKey = "project_path"
 	SettingKeyContainerSock             SettingKey = "container_sock"
@@ -43,9 +43,9 @@ const (
 	SettingKeyClickHouseDefaultPassword SettingKey = "clickhouse_default_password"
 	SettingKeyStalwartAdminUser         SettingKey = "stalwart_admin_user"
 	SettingKeyStalwartAdminPassword     SettingKey = "stalwart_admin_password"
-	SettingKeyStalwartCertID            SettingKey = "stalwart_cert_id"       // 绑定到邮件服务的面板证书 ID
-	SettingKeyStalwartCertObject        SettingKey = "stalwart_cert_object"   // Stalwart 侧对应的证书对象 ID
-	SettingKeyStalwartProxyWebsite      SettingKey = "stalwart_proxy_website" // 一键创建的反代网站 ID
+	SettingKeyStalwartCertID            SettingKey = "stalwart_cert_id"       // 面板证书 ID
+	SettingKeyStalwartCertObject        SettingKey = "stalwart_cert_object"   // Stalwart 中的证书对象 ID
+	SettingKeyStalwartProxyWebsite      SettingKey = "stalwart_proxy_website" // 反代网站 ID
 	SettingKeyOfflineMode               SettingKey = "offline_mode"
 	SettingKeyAutoUpdate                SettingKey = "auto_update"
 	SettingKeyWebserver                 SettingKey = "webserver"
@@ -61,7 +61,7 @@ const (
 	SettingKeyScanAwareBlockThreshold   SettingKey = "scan_aware_block_threshold"
 	SettingKeyScanAwareBlockWindow      SettingKey = "scan_aware_block_window"
 	SettingKeyScanAwareBlockOutbound    SettingKey = "scan_aware_block_outbound"
-	SettingKeyScanAwareBlockDuration    SettingKey = "scan_aware_block_duration" // 小时，0=永久
+	SettingKeyScanAwareBlockDuration    SettingKey = "scan_aware_block_duration" // 小时，0 为永久
 	SettingKeyScanAwareWhitelist        SettingKey = "scan_aware_whitelist"      // JSON 数组
 	SettingKeyWebsiteStatDays           SettingKey = "website_stat_days"
 	SettingKeyWebsiteStatErrBufMax      SettingKey = "website_stat_err_buf_max"
@@ -69,18 +69,18 @@ const (
 	SettingKeyWebsiteStatIPMaxKeys      SettingKey = "website_stat_ip_max_keys"
 	SettingKeyWebsiteStatDetailMaxKeys  SettingKey = "website_stat_detail_max_keys"
 	SettingKeyWebsiteStatBodyEnabled    SettingKey = "website_stat_body_enabled"
-	SettingKeyIPDBType                  SettingKey = "ipdb_type" // "" / "custom" / "subscribe"
+	SettingKeyIPDBType                  SettingKey = "ipdb_type" // 空、custom、subscribe
 	SettingKeyIPDBURL                   SettingKey = "ipdb_url"  // 订阅链接
 	SettingKeyIPDBPath                  SettingKey = "ipdb_path"
 	SettingKeyInfoRan                   SettingKey = "info_ran"            // info 命令是否已运行过
-	SettingKeyServiceLogCleared         SettingKey = "service_log_cleared" // 后接 :服务名，值为清空运行日志的时刻（Unix 微秒）
+	SettingKeyServiceLogCleared         SettingKey = "service_log_cleared" // 后接 :服务名，值为清空时刻（Unix 微秒）
 	SettingKeyTamperEnabled             SettingKey = "tamper_enabled"
-	SettingKeyTamperMode                SettingKey = "tamper_mode"           // chattr / ebpf
-	SettingKeyTamperBlockNew            SettingKey = "tamper_block_new"      // 新建受保护类型文件时删除拦截
-	SettingKeyTamperLogDays             SettingKey = "tamper_log_days"       // 拦截日志保留天数
-	SettingKeyNotifyEvents              SettingKey = "notify_event_types"    // 订阅的系统事件类型，JSON 数组
-	SettingKeyNotifyEventChannels       SettingKey = "notify_event_channels" // 接收系统事件的渠道 ID，JSON 数组
-	SettingKeyAlertLogDays              SettingKey = "alert_log_days"        // 告警记录保留天数
+	SettingKeyTamperMode                SettingKey = "tamper_mode"      // chattr、ebpf
+	SettingKeyTamperBlockNew            SettingKey = "tamper_block_new" // 新建受保护类型文件时删除拦截
+	SettingKeyTamperLogDays             SettingKey = "tamper_log_days"
+	SettingKeyNotifyEvents              SettingKey = "notify_event_types"    // JSON 数组
+	SettingKeyNotifyEventChannels       SettingKey = "notify_event_channels" // 渠道 ID 的 JSON 数组
+	SettingKeyAlertLogDays              SettingKey = "alert_log_days"
 )
 
 type Setting struct {
@@ -151,9 +151,8 @@ func (uc *SettingUsecase) GetPanel() (*request.SettingPanel, error) {
 }
 
 func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingPanel) (bool, error) {
-	// 校验全部通过后才开始落盘，否则报错返回时设置已经改了一半
+	// 全部校验通过后才落盘
 
-	// 自签模式
 	if req.TLS == "self-signed" {
 		needGen := req.Cert == "" || req.Key == ""
 		if !needGen {
@@ -170,7 +169,6 @@ func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingP
 			req.Key = string(key)
 		}
 	}
-	// custom 模式需要验证证书格式
 	if req.TLS == "custom" {
 		if _, err := cert.ParseCert([]byte(req.Cert)); err != nil {
 			return false, errors.New(uc.t.Get("failed to parse certificate: %v", err))
@@ -180,7 +178,6 @@ func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingP
 		}
 	}
 
-	// 面板证书和主配置有变更时需要重启
 	oldCert, _ := io.Read(filepath.Join(app.Root, "panel/storage/cert.pem"))
 	oldKey, _ := io.Read(filepath.Join(app.Root, "panel/storage/cert.key"))
 	restartFlag := oldCert != req.Cert || oldKey != req.Key
@@ -215,7 +212,7 @@ func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingP
 	}
 
 	if portChanged {
-		// 放行端口与后面的保存配置、重启是一个整体，中途取消会让面板监听在被防火墙拦截的端口上，管理员直接失联
+		// 放行端口后须完成保存，不随请求取消而中断
 		ctx = context.WithoutCancel(ctx)
 		if _, err = firewall.OpenPort(ctx, req.Port, firewall.ProtocolTCPUDP); err != nil {
 			return false, err
@@ -256,7 +253,6 @@ func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingP
 		return false, err
 	}
 
-	// 订阅模式后台下载 IPDB
 	if req.IPDBType == "subscribe" && ipdbURL != "" {
 		go func() {
 			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Minute)
@@ -280,7 +276,6 @@ func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingP
 		return false, err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("panel settings updated"), slog.String("type", OperationTypeSetting), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", req.Name), slog.Uint64("port", uint64(req.Port)), slog.String("locale", req.Locale), slog.String("tls", req.TLS), slog.Uint64("lifetime", uint64(req.Lifetime)), slog.Any("bind_domain", req.BindDomain), slog.Bool("restart", restartFlag))
 
 	return restartFlag, nil

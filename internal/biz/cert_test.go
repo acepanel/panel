@@ -15,7 +15,6 @@ import (
 	pkgcert "github.com/acepanel/panel/v3/pkg/cert"
 )
 
-// 文件没变时不保存也不分发：Save 没有桩，被调到就会 panic
 func TestCertRenewFromPath(t *testing.T) {
 	oldCert, oldKey, err := pkgcert.GenerateSelfSigned([]string{"old.test"})
 	must.NoError(t, err)
@@ -36,7 +35,6 @@ func TestCertRenewFromPath(t *testing.T) {
 	_, err = usecase.RenewWithProgressCallback(t.Context(), 1, nil)
 	must.NoError(t, err)
 
-	// 证书与私钥不成对时保持原样，否则部署后 Web 服务器重载失败
 	files = [2]string{string(newCert), string(oldKey)}
 	_, err = usecase.RenewWithProgressCallback(t.Context(), 1, nil)
 	must.Error(t, err)
@@ -55,7 +53,6 @@ func TestCertRenewFromPath(t *testing.T) {
 	check.DeepEqual(t, stored.Domains, []string{"new.test"})
 }
 
-// 编辑粘贴的证书与上传时一样校验：Update 没有桩，校验不过时被调到就会 panic
 func TestCertUpdatePastedUpload(t *testing.T) {
 	crt, key, err := pkgcert.GenerateSelfSigned([]string{"new.test"})
 	must.NoError(t, err)

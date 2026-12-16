@@ -14,12 +14,11 @@ import (
 	"github.com/acepanel/panel/v3/pkg/websitestat"
 )
 
-// WebsiteStat 网站统计（每站每天一行或每小时一行）
 type WebsiteStat struct {
 	ID               uint      `gorm:"primaryKey" json:"id"`
 	Site             string    `gorm:"not null;uniqueIndex:idx_wstat_unique" json:"site"`
 	Date             string    `gorm:"not null;uniqueIndex:idx_wstat_unique;index" json:"date"`
-	Hour             int       `gorm:"not null;uniqueIndex:idx_wstat_unique;default:-1" json:"hour"` // -1=每日汇总, 0-23=小时
+	Hour             int       `gorm:"not null;uniqueIndex:idx_wstat_unique;default:-1" json:"hour"` // -1 为每日汇总，0-23 为小时
 	PV               uint64    `gorm:"not null;default:0" json:"pv"`
 	UV               uint64    `gorm:"not null;default:0" json:"uv"`
 	IP               uint64    `gorm:"not null;default:0" json:"ip"`
@@ -38,7 +37,7 @@ type WebsiteStat struct {
 	UpdatedAt        time.Time `json:"updated_at"`
 }
 
-// WebsiteErrorLog 网站错误日志（400-599 状态码详情）
+// WebsiteErrorLog 状态码 400-599 的请求
 type WebsiteErrorLog struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Site      string    `gorm:"not null;index:idx_werr_site_time" json:"site"`
@@ -51,7 +50,6 @@ type WebsiteErrorLog struct {
 	CreatedAt time.Time `gorm:"index:idx_werr_site_time" json:"created_at"`
 }
 
-// WebsiteStatSpider 蜘蛛统计（site, date, spider 唯一）
 type WebsiteStatSpider struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Site      string    `gorm:"not null;uniqueIndex:idx_wspider_unique" json:"site"`
@@ -62,7 +60,6 @@ type WebsiteStatSpider struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// WebsiteStatClient 客户端统计（site, date, browser, os 唯一）
 type WebsiteStatClient struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Site      string    `gorm:"not null;uniqueIndex:idx_wclient_unique" json:"site"`
@@ -74,7 +71,6 @@ type WebsiteStatClient struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// WebsiteStatIP IP 统计（site, date, ip 唯一）
 type WebsiteStatIP struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Site      string    `gorm:"not null;uniqueIndex:idx_wip_unique" json:"site"`
@@ -90,7 +86,6 @@ type WebsiteStatIP struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// WebsiteStatURI URI 统计（site, date, uri 唯一）
 type WebsiteStatURI struct {
 	ID               uint      `gorm:"primaryKey" json:"id"`
 	Site             string    `gorm:"not null;uniqueIndex:idx_wuri_unique" json:"site"`
@@ -105,27 +100,23 @@ type WebsiteStatURI struct {
 	UpdatedAt        time.Time `json:"updated_at"`
 }
 
-// WebsiteStatSeries 时间序列数据点（用于 API 返回）
 type WebsiteStatSeries struct {
-	Key string `json:"key"` // 小时 "0"-"23" 或日期 "2026-02-18"
+	Key string `json:"key"` // 小时 0-23 或日期 YYYY-MM-DD
 	websitestat.Counters
 }
 
-// WebsiteStatSpiderRank 蜘蛛排名
 type WebsiteStatSpiderRank struct {
 	Spider   string  `json:"spider"`
 	Requests uint64  `json:"requests"`
 	Percent  float64 `json:"percent"`
 }
 
-// WebsiteStatClientRank 客户端排名
 type WebsiteStatClientRank struct {
 	Browser  string `json:"browser"`
 	OS       string `json:"os"`
 	Requests uint64 `json:"requests"`
 }
 
-// WebsiteStatIPRank IP 排名
 type WebsiteStatIPRank struct {
 	IP        string `json:"ip"`
 	Country   string `json:"country"`
@@ -136,7 +127,6 @@ type WebsiteStatIPRank struct {
 	Bandwidth uint64 `json:"bandwidth"`
 }
 
-// WebsiteStatGeoRank 地理位置归类统计
 type WebsiteStatGeoRank struct {
 	Country   string `json:"country"`
 	Region    string `json:"region"`
@@ -145,7 +135,6 @@ type WebsiteStatGeoRank struct {
 	Bandwidth uint64 `json:"bandwidth"`
 }
 
-// WebsiteStatURIRank URI 排名
 type WebsiteStatURIRank struct {
 	URI              string `json:"uri"`
 	Requests         uint64 `json:"requests"`
@@ -155,13 +144,12 @@ type WebsiteStatURIRank struct {
 	RequestTimeCount uint64 `json:"request_time_count"`
 }
 
-// WebsiteStatSiteItem 网站维度汇总
 type WebsiteStatSiteItem struct {
 	Site string `json:"site"`
 	websitestat.Counters
 }
 
-// WebsiteStatOverview 概览：所选周期与紧邻其前的等长周期
+// WebsiteStatOverview 本期与上一等长周期的概览
 type WebsiteStatOverview struct {
 	Current        websitestat.Counters
 	Previous       websitestat.Counters
@@ -169,46 +157,35 @@ type WebsiteStatOverview struct {
 	PreviousSeries []*WebsiteStatSeries
 }
 
-// WebsiteStatRepo 网站统计数据访问接口
 type WebsiteStatRepo interface {
-	// Upsert 批量写入/更新统计数据（含每日汇总和小时数据）
+	// Upsert 批量写入每日汇总和小时数据
 	Upsert(stats []*WebsiteStat) error
-	// DailySeries 按日分组的时间序列
 	DailySeries(start, end string, sites []string) ([]*WebsiteStatSeries, error)
-	// HourlySeries 按小时的时间序列（单天查询）
 	HourlySeries(date string, sites []string) ([]*WebsiteStatSeries, error)
 	// ClearBefore 清理六张统计表中早于 t 的数据
 	ClearBefore(t time.Time) error
-	// InsertErrors 批量写入错误日志
 	InsertErrors(errors []*WebsiteErrorLog) error
-	// Clear 清空所有统计数据
 	Clear() error
-	// DeleteBySite 清空指定站点在六张统计表中的全部数据
+	// DeleteBySite 清空站点在六张统计表中的数据
 	DeleteBySite(site string) error
 	VacuumDB() error
 
-	// 蜘蛛统计
 	UpsertSpiders(stats []*WebsiteStatSpider) error
 	TopSpiders(start, end string, sites []string) ([]*WebsiteStatSpiderRank, error)
 
-	// 客户端统计
 	UpsertClients(stats []*WebsiteStatClient) error
 	TopClients(start, end string, sites []string) ([]*WebsiteStatClientRank, error)
 
-	// IP 统计
 	UpsertIPs(stats []*WebsiteStatIP) error
 	TopIPs(start, end string, sites []string, page, limit uint) ([]*WebsiteStatIPRank, uint, error)
 	TopGeos(start, end string, sites []string, groupBy string, country string, limit uint) ([]*WebsiteStatGeoRank, error)
 
-	// URI 统计
 	UpsertURIs(stats []*WebsiteStatURI) error
 	TopURIs(start, end string, sites []string, page, limit uint) ([]*WebsiteStatURIRank, uint, error)
 	TopSlowURIs(start, end string, sites []string, threshold, page, limit uint) ([]*WebsiteStatURIRank, uint, error)
 
-	// 错误日志查询
 	ListErrors(start, end string, sites []string, status int, page, limit uint) ([]*WebsiteErrorLog, uint, error)
 
-	// 网站维度汇总
 	ListSiteStats(start, end string, sites []string) ([]*WebsiteStatSiteItem, error)
 }
 
@@ -232,7 +209,7 @@ func (uc *WebsiteStatUsecase) Upsert(stats []*WebsiteStat) error {
 	return uc.repo.Upsert(stats)
 }
 
-// Overview 所选周期与上一周期的汇总和时间序列，单日按小时、多日按天
+// Overview 返回本期与上期的汇总和序列，单日按小时
 func (uc *WebsiteStatUsecase) Overview(start, end string, sites []string) (*WebsiteStatOverview, error) {
 	startDate, _ := time.Parse(time.DateOnly, start)
 	endDate, _ := time.Parse(time.DateOnly, end)
@@ -278,7 +255,7 @@ func (uc *WebsiteStatUsecase) Clear(ctx context.Context) error {
 	return nil
 }
 
-// DeleteBySite 连同内存里尚未落库的数据一起清掉，否则下一次落库会把站点写回统计表
+// DeleteBySite 同时清除内存中未落库的数据
 func (uc *WebsiteStatUsecase) DeleteBySite(site string) error {
 	uc.aggregator.DeleteSite(site)
 	return uc.repo.DeleteBySite(site)
@@ -355,7 +332,7 @@ func (uc *WebsiteStatUsecase) ListErrors(
 	return uc.repo.ListErrors(start, end, sites, status, page, limit)
 }
 
-// ListSiteStats 各站点在日期范围内的汇总，按请求数降序
+// ListSiteStats 各站点的汇总，按请求数降序
 func (uc *WebsiteStatUsecase) ListSiteStats(start, end string, sites []string) ([]*WebsiteStatSiteItem, error) {
 	rows, err := uc.repo.ListSiteStats(start, end, sites)
 	if err != nil {
@@ -380,8 +357,7 @@ func (uc *WebsiteStatUsecase) ListSiteStats(start, end string, sites []string) (
 	return items, nil
 }
 
-// liveStats 日期范围内尚未落库的内存增量，sites 为空表示全部站点
-// 聚合器只对今日给出增量，范围不含今日时为空
+// liveStats 今日未落库的增量，空 sites 为全部
 func (uc *WebsiteStatUsecase) liveStats(
 	start, end string,
 	sites []string,
@@ -471,7 +447,7 @@ func (uc *WebsiteStatUsecase) dailySeries(
 	return series, nil
 }
 
-// seriesPoint 取 key 对应的数据点，没有则补一个零值点
+// seriesPoint 取 key 对应的点，缺失时补零值点
 func (uc *WebsiteStatUsecase) seriesPoint(points map[string]*WebsiteStatSeries, key string) *WebsiteStatSeries {
 	point, ok := points[key]
 	if !ok {

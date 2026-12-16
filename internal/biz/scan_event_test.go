@@ -35,7 +35,6 @@ func TestScanEventUnblock(t *testing.T) {
 	check.Len(t, filter.SyncCalls(), 1)
 }
 
-// 关闭扫描感知时解封全部 IP；保持开启时 ClearBlocks 与 Sync 没有桩，被调到就会 panic
 func TestScanEventUpdateSettingUnblocks(t *testing.T) {
 	must.NoError(t, newScanEventUsecase(&mocks.ScanEventRepo{}, &mocks.FirewallFilterRepo{}).UpdateSetting(t.Context(), &biz.ScanSetting{Enabled: true}))
 

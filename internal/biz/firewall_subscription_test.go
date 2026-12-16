@@ -17,7 +17,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/request"
 )
 
-// newFirewallSubscriptionUsecase 没给 filter 的桩时，下发过滤表就会 panic
 func newFirewallSubscriptionUsecase(
 	repo *mocks.FirewallSubscriptionRepo,
 	filter *mocks.FirewallFilterRepo,
@@ -31,7 +30,7 @@ func TestFirewallSubscriptionRefreshDue(t *testing.T) {
 		name   string
 		sub    biz.FirewallSubscription
 		cached bool
-		getErr error // 排到锁时订阅已被删除
+		getErr error
 		want   bool
 	}{
 		{
@@ -96,7 +95,6 @@ func TestFirewallSubscriptionRefreshDue(t *testing.T) {
 	}
 }
 
-// 拉取失败只记下原因和时间，不算更新成功，下次仍按周期重试
 func TestFirewallSubscriptionRefreshDueFailure(t *testing.T) {
 	sub := &biz.FirewallSubscription{ID: 1, Schedule: "@every 1h", Status: true, Count: 7}
 	repo := &mocks.FirewallSubscriptionRepo{
@@ -119,7 +117,6 @@ func TestFirewallSubscriptionRefreshDueFailure(t *testing.T) {
 	check.Len(t, repo.FetchCalls(), 1)
 }
 
-// 列表拉不下来、结果存不上或规则下发不了时不留下订阅
 func TestFirewallSubscriptionCreateRollback(t *testing.T) {
 	req := &request.FirewallSubscriptionCreate{Name: "test", URL: "https://example.com/list.txt", Type: biz.FirewallSubscriptionBlock, Schedule: "0 3 * * *", Status: true}
 	tests := []struct {
@@ -154,7 +151,6 @@ func TestFirewallSubscriptionCreateRollback(t *testing.T) {
 	}
 }
 
-// 更新周期要能推算下次时间，秒级表达式和 @reboot 不接受；Create 没有桩，被调到就会 panic
 func TestFirewallSubscriptionCreateInvalidSchedule(t *testing.T) {
 	usecase := newFirewallSubscriptionUsecase(&mocks.FirewallSubscriptionRepo{}, &mocks.FirewallFilterRepo{})
 	for _, schedule := range []string{"@reboot", "*/5 * * * * *", "61 * * * *"} {
@@ -163,7 +159,6 @@ func TestFirewallSubscriptionCreateInvalidSchedule(t *testing.T) {
 	}
 }
 
-// 只改名称、周期这些时不重新拉取：Fetch 没有桩，被调到就会 panic
 func TestFirewallSubscriptionUpdate(t *testing.T) {
 	stored := &biz.FirewallSubscription{ID: 1, Name: "old", URL: "https://example.com/a.txt", Type: biz.FirewallSubscriptionBlock, Schedule: "0 3 * * *", Status: true, Count: 5}
 	repo := &mocks.FirewallSubscriptionRepo{
@@ -187,7 +182,6 @@ func TestFirewallSubscriptionUpdate(t *testing.T) {
 	check.False(t, stored.Status)
 	check.Len(t, filter.SyncCalls(), 1)
 
-	// 换了地址要先拉取成功才保存
 	req.URL = "https://example.com/b.txt"
 	repo.FetchFunc = func(context.Context, *biz.FirewallSubscription) error { return errors.New("404") }
 	must.Error(t, usecase.Update(t.Context(), req))
@@ -202,7 +196,6 @@ func TestFirewallSubscriptionUpdate(t *testing.T) {
 	check.Equal(t, stored.Count, uint(9))
 }
 
-// 拉取等在网络上时插进来的删除要排到它后面：否则删掉的订阅会被拉取结束时的保存写回去
 func TestFirewallSubscriptionDeleteWaitsForRefresh(t *testing.T) {
 	sub := &biz.FirewallSubscription{ID: 1, Schedule: "@every 1h", Status: true}
 	fetching, release := make(chan struct{}), make(chan struct{})

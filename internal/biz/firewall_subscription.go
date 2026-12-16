@@ -14,11 +14,11 @@ import (
 )
 
 const (
-	FirewallSubscriptionBlock = "block" // 黑名单：丢弃名单内来源的入站连接
-	FirewallSubscriptionAllow = "allow" // 白名单：名单内的来源不受黑名单拦截
+	FirewallSubscriptionBlock = "block" // 丢弃名单内来源的入站连接
+	FirewallSubscriptionAllow = "allow" // 名单内来源不受黑名单拦截
 )
 
-// FirewallSubscription 防火墙 IP 列表订阅
+// FirewallSubscription IP 列表订阅
 type FirewallSubscription struct {
 	ID          uint      `gorm:"primaryKey" json:"id"`
 	Name        string    `gorm:"not null;default:''" json:"name"`
@@ -41,20 +41,19 @@ type FirewallSubscriptionRepo interface {
 	Save(sub *FirewallSubscription) error
 	// Delete 连同缓存的列表一起删除
 	Delete(sub *FirewallSubscription) error
-	// Fetch 拉取列表并缓存到本地，成功时更新 sub.Count，失败时缓存保持原样
+	// Fetch 拉取并缓存列表，失败时保留旧缓存
 	Fetch(ctx context.Context, sub *FirewallSubscription) error
 	// Cached 本地是否有缓存的列表
 	Cached(id uint) bool
 }
 
-// FirewallSubscriptionUsecase 防火墙 IP 列表订阅业务逻辑
 type FirewallSubscriptionUsecase struct {
 	t      *gotext.Locale
 	log    *slog.Logger
 	repo   FirewallSubscriptionRepo
 	filter FirewallFilterRepo
 	parser *cron.StandardParser
-	// mu 串行化订阅的增删改与拉取：拉取要等网络，期间插进来的修改会被它手里的旧数据盖掉，删掉的订阅也会被存回来
+	// mu 串行化订阅的增删改与拉取
 	mu sync.Mutex
 }
 
@@ -94,7 +93,7 @@ func (uc *FirewallSubscriptionUsecase) Create(
 		return nil, err
 	}
 
-	// 列表拉不下来、结果存不上、规则下发不了（没装 nftables、容器里没权限），都不留下订阅
+	// 任一步失败都删除订阅
 	err := uc.repo.Fetch(ctx, sub)
 	if err == nil {
 		err = uc.repo.Save(sub)
@@ -112,7 +111,7 @@ func (uc *FirewallSubscriptionUsecase) Create(
 	return sub, nil
 }
 
-// Update 地址变了就重新拉取，拉取失败则不保存
+// Update 地址变化时重新拉取，失败则不保存
 func (uc *FirewallSubscriptionUsecase) Update(ctx context.Context, req *request.FirewallSubscriptionUpdate) error {
 	if err := uc.checkSchedule(req.Schedule); err != nil {
 		return err
@@ -194,7 +193,7 @@ func (uc *FirewallSubscriptionUsecase) RefreshDue(ctx context.Context) bool {
 	return refreshed
 }
 
-// apply 订阅变化后下发，失败时说明出错的是下发这一步
+// apply 下发过滤表并包装错误
 func (uc *FirewallSubscriptionUsecase) apply(ctx context.Context) error {
 	if err := uc.filter.Sync(ctx); err != nil {
 		return errors.New(uc.t.Get("failed to apply firewall subscriptions: %v", err))
@@ -203,7 +202,7 @@ func (uc *FirewallSubscriptionUsecase) apply(ctx context.Context) error {
 	return nil
 }
 
-// refreshDue 拿到锁之后才读订阅：等锁期间它可能已被删除、停用或刚更新过
+// refreshDue 持锁后读取订阅，到期则更新
 func (uc *FirewallSubscriptionUsecase) refreshDue(ctx context.Context, id uint) bool {
 	uc.mu.Lock()
 	defer uc.mu.Unlock()
@@ -216,7 +215,7 @@ func (uc *FirewallSubscriptionUsecase) refreshDue(ctx context.Context, id uint) 
 	if err != nil {
 		return false
 	}
-	// 缓存丢了（比如还原面板备份之后）不等周期，上次拉取失败过的除外，免得每分钟都去撞一个失效的地址
+	// 缓存丢失时立即拉取，上次失败的除外
 	lost := sub.Error == "" && !uc.repo.Cached(sub.ID)
 	if schedule.Next(sub.RefreshedAt).After(time.Now()) && !lost {
 		return false
@@ -245,7 +244,7 @@ func (uc *FirewallSubscriptionUsecase) refresh(ctx context.Context, sub *Firewal
 	return nil
 }
 
-// checkSchedule 更新周期要能算出下次时间，校验规则放行的秒级表达式和 @reboot 在这里不适用
+// checkSchedule 校验周期能否算出下次执行时间
 func (uc *FirewallSubscriptionUsecase) checkSchedule(schedule string) error {
 	if _, err := uc.parser.Parse(schedule); err != nil {
 		return errors.New(uc.t.Get("invalid update schedule: %v", err))

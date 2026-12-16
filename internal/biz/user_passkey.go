@@ -16,7 +16,7 @@ type UserPasskey struct {
 	PublicKey      []byte     `gorm:"not null" json:"-"`
 	AAGUID         []byte     `json:"-"`
 	SignCount      uint32     `gorm:"not null;default:0" json:"-"`
-	Transports     string     `gorm:"not null;default:''" json:"transports"` // JSON: ["internal","hybrid"]
+	Transports     string     `gorm:"not null;default:''" json:"transports"` // JSON 数组
 	BackupEligible bool       `gorm:"not null;default:false" json:"-"`
 	BackupState    bool       `gorm:"not null;default:false" json:"-"`
 	LastUsedAt     *time.Time `json:"last_used_at"`
@@ -58,7 +58,6 @@ func (uc *UserPasskeyUsecase) Create(ctx context.Context, passkey *UserPasskey) 
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("user passkey created"), slog.String("type", OperationTypeUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(passkey.ID)), slog.String("name", passkey.Name), slog.Uint64("user_id", uint64(passkey.UserID)))
 
 	return nil
@@ -82,7 +81,6 @@ func (uc *UserPasskeyUsecase) Delete(ctx context.Context, userID, id uint) error
 		return err
 	}
 
-	// 记录日志
 	uc.log.Warn(uc.t.Get("user passkey deleted"), slog.String("type", OperationTypeUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("name", passkey.Name), slog.Uint64("user_id", uint64(userID)))
 
 	return nil

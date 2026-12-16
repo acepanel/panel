@@ -37,7 +37,7 @@ const (
 // {备份名称}_{20060102150405}{扩展名}
 var backupNamePattern = regexp.MustCompile(`^(.+)_(\d{14})(\..*)?$`)
 
-// ParseBackupName 从备份文件名中取备份名称和备份时间
+// ParseBackupName 从备份文件名解析名称和时间
 func ParseBackupName(file string) (string, time.Time, bool) {
 	matches := backupNamePattern.FindStringSubmatch(file)
 	if matches == nil {
@@ -50,7 +50,7 @@ func ParseBackupName(file string) (string, time.Time, bool) {
 	return matches[1], at, true
 }
 
-// PanelRelease 更新渠道内最新的面板版本，本机架构没有安装包时 URL 与 Checksum 为空
+// PanelRelease 最新面板版本，URL 可能为空
 type PanelRelease struct {
 	Version  string
 	URL      string
@@ -121,7 +121,7 @@ func (uc *BackupUsecase) List(typ BackupType) ([]*types.BackupFile, error) {
 	return uc.repo.List(typ)
 }
 
-// ListGroup 时间点取文件名中的时间，上传或拷贝来的旧备份修改时间不可信
+// ListGroup 按备份名称分组，时间取自文件名
 func (uc *BackupUsecase) ListGroup(typ BackupType) ([]*types.BackupGroup, error) {
 	files, err := uc.repo.List(typ)
 	if err != nil {
@@ -163,7 +163,7 @@ func (uc *BackupUsecase) Create(ctx context.Context, typ BackupType, target stri
 	return uc.notifyFailure(ctx, typ, target, uc.repo.Create(ctx, typ, target, account))
 }
 
-// CreatePath 备份目录，归档以备份名称 name 命名
+// CreatePath 备份目录，归档按 name 命名
 func (uc *BackupUsecase) CreatePath(ctx context.Context, path, name string, account uint) error {
 	return uc.notifyFailure(ctx, BackupTypePath, path, uc.repo.CreatePath(ctx, path, name, account))
 }
@@ -177,7 +177,6 @@ func (uc *BackupUsecase) Delete(ctx context.Context, typ BackupType, name string
 		return err
 	}
 
-	// 记录日志
 	uc.log.Warn(uc.t.Get("backup deleted"), slog.String("type", OperationTypeBackup), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("backup_type", string(typ)), slog.String("name", name))
 
 	return nil
@@ -188,7 +187,6 @@ func (uc *BackupUsecase) Restore(ctx context.Context, typ BackupType, backup, ta
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("backup restored"),
 		slog.String("type", OperationTypeBackup),
 		slog.Uint64("operator_id", OperatorID(ctx)),
@@ -230,7 +228,7 @@ func (uc *BackupUsecase) FixPanel(ctx context.Context) error {
 	return uc.repo.FixPanel(ctx)
 }
 
-// LatestPanel 取更新渠道内最新的面板版本及其安装包地址
+// LatestPanel 取更新渠道内最新的面板版本
 func (uc *BackupUsecase) LatestPanel() (*PanelRelease, error) {
 	channel, _ := uc.setting.Get(SettingKeyChannel)
 	latest, err := uc.cache.FetchLatestVersion(channel)
@@ -247,20 +245,20 @@ func (uc *BackupUsecase) LatestPanel() (*PanelRelease, error) {
 	return release, nil
 }
 
-// PanelChangelog 取运行中的版本之后更新渠道内发布的全部版本
+// PanelChangelog 取当前版本之后发布的全部版本
 func (uc *BackupUsecase) PanelChangelog() (*api.Versions, error) {
 	channel, _ := uc.setting.Get(SettingKeyChannel)
 	return uc.cache.FetchIntermediateVersions(channel)
 }
 
-// CurrentPanelChangelog 取运行中版本自身的更新日志，上游没有这个版本（如开发版）时为空
+// CurrentPanelChangelog 当前版本更新日志
 func (uc *BackupUsecase) CurrentPanelChangelog() (*api.Versions, error) {
 	current, err := version.NewVersion(app.Version)
 	if err != nil {
 		return nil, err
 	}
 
-	// 上游按类型分开列出版本，预发布版只在 beta 里
+	// 预发布版只在 beta 渠道列出
 	versions, err := uc.cache.FetchVersions(lo.Ternary(current.Prerelease() == "", "stable", "beta"))
 	if err != nil {
 		return nil, err
@@ -282,13 +280,13 @@ func (uc *BackupUsecase) UpdatePanel(ctx context.Context, release *PanelRelease,
 	return nil
 }
 
-// notifyFailure 备份失败时发出通知，err 原样返回
+// notifyFailure 备份失败时通知，原样返回 err
 func (uc *BackupUsecase) notifyFailure(ctx context.Context, typ BackupType, target string, err error) error {
 	if err == nil {
 		return nil
 	}
 
-	// 定时备份由 CLI 执行，命令返回即退出，异步通知来不及发出，必须同步发送
+	// 定时备份由 CLI 执行，需同步发送
 	if sendErr := uc.notify.SendEventSync(ctx, NotifyEventBackup, uc.t.Get("[AcePanel] Backup Failed"), NotifyBody(uc.t.Get("backup task failed"), [][2]string{
 		{uc.t.Get("Type"), string(typ)},
 		{uc.t.Get("Target"), target},

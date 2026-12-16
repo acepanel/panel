@@ -14,7 +14,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/apploader"
 )
 
-// 告警指标类型
 const (
 	AlertTypeCPU           = "cpu"            // CPU 使用率 %
 	AlertTypeMemory        = "memory"         // 内存使用率 %
@@ -39,7 +38,6 @@ const (
 	AlertTypeWebsiteExpire = "website_expire" // 网站剩余天数，目标为网站名
 )
 
-// 告警比较运算符
 const (
 	AlertOperatorGT  = "gt"
 	AlertOperatorGTE = "gte"
@@ -47,23 +45,21 @@ const (
 	AlertOperatorLTE = "lte"
 )
 
-// AlertRule 告警规则
 type AlertRule struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Name      string    `gorm:"not null;default:''" json:"name"`
 	Type      string    `gorm:"not null;default:''" json:"type"`
 	Target    string    `gorm:"not null;default:''" json:"target"`     // 挂载点/网卡/磁盘/服务名/域名，空表示全部
-	Operator  string    `gorm:"not null;default:'gt'" json:"operator"` // gt/gte/lt/lte
+	Operator  string    `gorm:"not null;default:'gt'" json:"operator"` // gt、gte、lt、lte
 	Threshold float64   `gorm:"not null;default:0" json:"threshold"`
 	Duration  uint      `gorm:"not null;default:1" json:"duration"` // 连续满足次数
 	Silence   uint      `gorm:"not null;default:30" json:"silence"` // 静默期（分钟）
-	Channels  []uint    `gorm:"serializer:json" json:"channels"`    // 通知渠道 ID
+	Channels  []uint    `gorm:"serializer:json" json:"channels"`
 	Enabled   bool      `gorm:"not null;default:true" json:"enabled"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// Alert 告警记录
 type Alert struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	RuleID    uint      `gorm:"not null;default:0;index" json:"rule_id"`
@@ -107,7 +103,7 @@ type AlertRepo interface {
 	WebsiteHourStats() ([]*WebsiteHourStat, error)
 }
 
-// ioSnapshot 网卡/磁盘累计计数快照及据此算出的速率（字节/秒）
+// ioSnapshot 网卡或磁盘的累计计数与速率（字节/秒）
 type ioSnapshot struct {
 	in      uint64
 	out     uint64
@@ -128,17 +124,17 @@ type AlertUsecase struct {
 	t         *gotext.Locale
 
 	mu         sync.Mutex
-	hits       map[string]uint       // 连续命中次数
-	silenced   map[string]time.Time  // 静默截止时间，此前不重复通知
-	netSnaps   map[string]ioSnapshot // 网卡累计流量快照
-	diskSnaps  map[string]ioSnapshot // 磁盘累计 IO 快照
-	healthKeys map[string]struct{}   // 已通知的健康问题
-	sshFired   map[string]time.Time  // SSH 爆破上次通知时间
-	sshAt      time.Time             // SSH 日志上次检查时间（journald 回退路径）
-	sshCursor  string                // SSH 日志上次读取到的 journal 游标
-	sshLog     string                // 正在跟踪的 sshd 文本日志路径
-	sshOffset  int64                 // 文本日志上次读到的字节偏移
-	cleanedAt  time.Time             // 上次清理历史告警的时间
+	hits       map[string]uint      // 连续命中次数
+	silenced   map[string]time.Time // 静默截止时间
+	netSnaps   map[string]ioSnapshot
+	diskSnaps  map[string]ioSnapshot
+	healthKeys map[string]struct{}  // 已通知的健康问题
+	sshFired   map[string]time.Time // SSH 爆破上次通知时间
+	sshAt      time.Time            // SSH 日志上次检查时间（journald 回退路径）
+	sshCursor  string               // 上次读到的 journal 游标
+	sshLog     string               // 正在跟踪的 sshd 文本日志路径
+	sshOffset  int64                // 文本日志上次读到的字节偏移
+	cleanedAt  time.Time            // 上次清理历史告警的时间
 }
 
 func NewAlertUsecase(
@@ -237,7 +233,6 @@ func (uc *AlertUsecase) UpdateRule(ctx context.Context, req *request.AlertRuleUp
 		return err
 	}
 
-	// 规则变更后重置命中状态，避免沿用旧阈值的计数
 	uc.mu.Lock()
 	uc.clearState(rule.ID)
 	uc.mu.Unlock()
@@ -286,7 +281,7 @@ func (uc *AlertUsecase) ClearAlerts(ctx context.Context) error {
 	return nil
 }
 
-// clearState 清除某条规则的运行时状态，调用前需持有锁
+// clearState 清除规则的运行时状态，调用方需持有锁
 func (uc *AlertUsecase) clearState(ruleID uint) {
 	prefix := fmt.Sprintf("%d:", ruleID)
 	for key := range uc.hits {

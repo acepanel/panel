@@ -17,37 +17,33 @@ import (
 	"github.com/acepanel/panel/v3/pkg/tamper"
 )
 
-// TamperRule 防篡改保护规则(通常对应一个网站目录)
 type TamperRule struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
-	Name      string    `gorm:"not null;default:'';unique" json:"name"` // 标识
-	Path      string    `gorm:"not null;default:''" json:"path"`        // 受保护目录
-	Exts      []string  `gorm:"serializer:json" json:"exts"`            // 受保护后缀，空=全部
-	Excludes  []string  `gorm:"serializer:json" json:"excludes"`        // 排除子路径
+	Name      string    `gorm:"not null;default:'';unique" json:"name"`
+	Path      string    `gorm:"not null;default:''" json:"path"`
+	Exts      []string  `gorm:"serializer:json" json:"exts"` // 空为全部
+	Excludes  []string  `gorm:"serializer:json" json:"excludes"`
 	Enabled   bool      `gorm:"not null;default:true" json:"enabled"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// TamperLog 篡改拦截/告警日志
 type TamperLog struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Path      string    `gorm:"not null;default:'';serializer:zstd" json:"path"`
-	Op        string    `gorm:"not null;default:''" json:"op"` // write/unlink/rename/setattr/create
+	Op        string    `gorm:"not null;default:''" json:"op"` // write、unlink、rename、setattr、create
 	PID       uint      `gorm:"not null;default:0" json:"pid"`
 	Comm      string    `gorm:"not null;default:''" json:"comm"`
 	CreatedAt time.Time `gorm:"index" json:"created_at"`
 }
 
-// TamperSetting 防篡改全局设置
 type TamperSetting struct {
 	Enabled       bool   `json:"enabled"`
-	Mode          string `json:"mode"`            // chattr / ebpf
+	Mode          string `json:"mode"`            // chattr、ebpf
 	BlockNewFiles bool   `json:"block_new_files"` // 新建受保护类型文件时删除拦截
-	LogDays       uint   `json:"log_days"`        // 日志保留天数
+	LogDays       uint   `json:"log_days"`
 }
 
-// TamperRepo 防篡改数据访问接口
 type TamperRepo interface {
 	ListRules() ([]*TamperRule, error)
 	GetRule(id uint) (*TamperRule, error)
@@ -61,7 +57,6 @@ type TamperRepo interface {
 	VacuumDB() error
 }
 
-// TamperUsecase 防篡改业务逻辑,持有运行时 Manager
 type TamperUsecase struct {
 	repo    TamperRepo
 	setting *SettingUsecase
@@ -104,7 +99,7 @@ func (uc *TamperUsecase) DetectEBPF() tamper.EBPFStatus {
 	return tamper.DetectEBPF()
 }
 
-// EnableBPFLSMGrub 修改 grub 激活 bpf LSM(需重启系统生效)
+// EnableBPFLSMGrub 需重启系统生效
 func (uc *TamperUsecase) EnableBPFLSMGrub(ctx context.Context) error {
 	if err := tamper.EnableBPFLSMGrub(ctx); err != nil {
 		return err
@@ -115,7 +110,6 @@ func (uc *TamperUsecase) EnableBPFLSMGrub(ctx context.Context) error {
 	return nil
 }
 
-// GetSetting 读取全局设置
 func (uc *TamperUsecase) GetSetting() (*TamperSetting, error) {
 	enabled, _ := uc.setting.GetBool(SettingKeyTamperEnabled)
 	mode, _ := uc.setting.Get(SettingKeyTamperMode)
@@ -155,7 +149,6 @@ func (uc *TamperUsecase) SaveSetting(ctx context.Context, s *TamperSetting) erro
 	return nil
 }
 
-// Rules 规则管理
 func (uc *TamperUsecase) ListRules() ([]*TamperRule, error) { return uc.repo.ListRules() }
 
 func (uc *TamperUsecase) GetRule(id uint) (*TamperRule, error) { return uc.repo.GetRule(id) }
@@ -194,9 +187,8 @@ func (uc *TamperUsecase) DeleteRule(ctx context.Context, id uint) error {
 	return nil
 }
 
-// ListLogs 日志
 func (uc *TamperUsecase) ListLogs(page, limit uint) ([]*TamperLog, int64, error) {
-	// 先落缓冲,拦截日志即时可见
+	// 先将缓冲落库，拦截日志即时可见
 	uc.FlushLogs()
 	return uc.repo.ListLogs(page, limit)
 }
@@ -211,7 +203,7 @@ func (uc *TamperUsecase) ClearLogs(ctx context.Context) error {
 	return nil
 }
 
-// FlushLogs 将缓冲的拦截日志落库,由定时任务调用
+// FlushLogs 将缓冲的拦截日志落库
 func (uc *TamperUsecase) FlushLogs() {
 	uc.bufMu.Lock()
 	if len(uc.buf) == 0 {
@@ -230,8 +222,7 @@ func (uc *TamperUsecase) FlushLogs() {
 	uc.notifyBlocked(logs)
 }
 
-// CleanupLogs 清理过期日志
-// 调用方每分钟触发，但日志按天过期，故限流到 6 小时一次
+// CleanupLogs 清理过期日志，6 小时内只执行一次
 func (uc *TamperUsecase) CleanupLogs() {
 	uc.mu.Lock()
 	if time.Since(uc.cleanedAt) < 6*time.Hour {
@@ -252,7 +243,7 @@ func (uc *TamperUsecase) VacuumDB() error {
 	return uc.repo.VacuumDB()
 }
 
-// Reconcile 依据设置启停并同步 Manager,应由设置/规则变更后调用
+// Reconcile 按设置和规则启停 Manager
 func (uc *TamperUsecase) Reconcile() error {
 	s, err := uc.GetSetting()
 	if err != nil {
@@ -262,7 +253,6 @@ func (uc *TamperUsecase) Reconcile() error {
 	uc.mu.Lock()
 	defer uc.mu.Unlock()
 
-	// 未启用或无可用规则:停止
 	if !s.Enabled {
 		uc.stopLocked()
 		return nil
@@ -277,7 +267,6 @@ func (uc *TamperUsecase) Reconcile() error {
 		return nil
 	}
 
-	// 重启 Manager 以套用最新配置(规则/模式可能变化)
 	uc.stopLocked()
 	mgr, err := tamper.NewManager(cfg, uc.t, uc.log)
 	if err != nil {
@@ -300,7 +289,6 @@ func (uc *TamperUsecase) Running() bool {
 	return uc.mgr != nil
 }
 
-// Stats 运行统计
 func (uc *TamperUsecase) Stats() tamper.Stats {
 	uc.mu.Lock()
 	defer uc.mu.Unlock()
@@ -310,7 +298,7 @@ func (uc *TamperUsecase) Stats() tamper.Stats {
 	return uc.mgr.Stats()
 }
 
-// CheckPaths 批量查询路径是否处于保护范围(防篡改未运行时全为 false)
+// CheckPaths 批量查询路径是否受保护
 func (uc *TamperUsecase) CheckPaths(paths []string) (map[string]bool, error) {
 	res := make(map[string]bool, len(paths))
 	for _, p := range paths {
@@ -333,9 +321,7 @@ func (uc *TamperUsecase) CheckPaths(paths []string) (map[string]bool, error) {
 	return res, nil
 }
 
-// SetProtect 切换单个路径的保护状态,经由规则/排除联动实现:
-// 保护:命中排除则移除排除项,无覆盖规则则对目录新建整树规则
-// 解除:路径即规则根则删除规则,否则加入排除项
+// SetProtect 通过增删规则或排除项切换路径的保护状态
 func (uc *TamperUsecase) SetProtect(ctx context.Context, path string, protect bool) error {
 	path = filepath.Clean(path)
 	rule, err := uc.setProtect(path, protect)
@@ -348,7 +334,7 @@ func (uc *TamperUsecase) SetProtect(ctx context.Context, path string, protect bo
 	return nil
 }
 
-// Unlock 临时解除指定路径保护(供面板合法写入前调用),返回是否处于保护中
+// Unlock 临时解除路径保护，返回防篡改是否在运行
 func (uc *TamperUsecase) Unlock(paths ...string) bool {
 	uc.mu.Lock()
 	defer uc.mu.Unlock()
@@ -402,7 +388,7 @@ func (uc *TamperUsecase) buildConfig(s *TamperSetting) (tamper.Config, error) {
 	}, nil
 }
 
-// stopLocked 停止当前 Manager(调用方持锁)
+// stopLocked 调用方须持有 mu
 func (uc *TamperUsecase) stopLocked() {
 	if uc.mgr == nil {
 		return
@@ -415,7 +401,7 @@ func (uc *TamperUsecase) stopLocked() {
 	uc.mgr = nil
 }
 
-// drain 持续读取拦截事件缓冲到内存
+// drain 将拦截事件读入内存缓冲
 func (uc *TamperUsecase) drain(mgr *tamper.Manager, done chan struct{}) {
 	ch := mgr.Events()
 	for {
@@ -439,7 +425,7 @@ func (uc *TamperUsecase) drain(mgr *tamper.Manager, done chan struct{}) {
 	}
 }
 
-// notifyBlocked 汇总上报拦截事件，5 分钟内不重复通知
+// notifyBlocked 上报拦截事件，5 分钟内不重复
 func (uc *TamperUsecase) notifyBlocked(logs []*TamperLog) {
 	uc.bufMu.Lock()
 	if time.Since(uc.notifyAt) < 5*time.Minute {
@@ -459,7 +445,7 @@ func (uc *TamperUsecase) notifyBlocked(logs []*TamperLog) {
 	}))
 }
 
-// enabledRules 取启用规则并转为 tamper.Rule
+// enabledRules 返回全部规则及启用规则的转换
 func (uc *TamperUsecase) enabledRules() ([]*TamperRule, []tamper.Rule, error) {
 	rules, err := uc.repo.ListRules()
 	if err != nil {
@@ -480,7 +466,7 @@ func (uc *TamperUsecase) enabledRules() ([]*TamperRule, []tamper.Rule, error) {
 	return rules, converted, nil
 }
 
-// setProtect 返回被改动的规则,无改动时返回 nil
+// setProtect 返回被改动的规则，无改动时返回 nil
 func (uc *TamperUsecase) setProtect(path string, protect bool) (*TamperRule, error) {
 	info, err := os.Lstat(path)
 	if err != nil {
@@ -508,7 +494,7 @@ func (uc *TamperUsecase) setProtect(path string, protect bool) (*TamperRule, err
 			rule := &TamperRule{Name: uc.ruleNameFor(rules, path), Path: path, Enabled: true}
 			return rule, uc.createRule(rule)
 		}
-		// 移除导致该路径被排除的排除项
+		// 移除命中该路径的排除项
 		kept := make([]string, 0, len(covering.Excludes))
 		for _, ex := range covering.Excludes {
 			if !tamper.ExcludeMatches(ex, path) {
@@ -526,13 +512,13 @@ func (uc *TamperUsecase) setProtect(path string, protect bool) (*TamperRule, err
 	}
 
 	if covering == nil {
-		return nil, nil // 本就未受保护
+		return nil, nil // 未受保护
 	}
 	if path == filepath.Clean(covering.Path) {
 		return covering, uc.deleteRule(covering.ID)
 	}
 	if !tamper.Covered([]tamper.Rule{{Paths: []string{covering.Path}, Exts: covering.Exts, Excludes: covering.Excludes}}, path, isDir) {
-		return nil, nil // 本就未受保护(已排除或后缀不匹配)
+		return nil, nil // 已被排除或后缀不匹配
 	}
 	covering.Excludes = append(covering.Excludes, path)
 	return covering, uc.updateRule(covering)

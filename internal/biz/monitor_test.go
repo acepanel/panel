@@ -34,7 +34,6 @@ func TestMonitorDelta(t *testing.T) {
 	s := newMonitorSeries(0)
 	check.Equal(t, s.delta(150, 100), uint64(50))
 	check.Equal(t, s.delta(100, 100), uint64(0))
-	// 重启后计数器归零，直接相减会下溢成天文数字
 	check.Equal(t, s.delta(10, math.MaxUint64-5), uint64(0))
 	check.Equal(t, s.delta(0, 1), uint64(0))
 }
@@ -52,7 +51,7 @@ func TestMonitorDetailRate(t *testing.T) {
 		monitorSample(base.Add(10*time.Second),
 			[]net.IOCountersStat{{Name: "lo", BytesSent: 2, BytesRecv: 2}, {Name: "eth0", BytesSent: 30 * testMB, BytesRecv: 60 * testMB}},
 			[]disk.IOCountersStat{{Name: "vda", ReadBytes: 1024 + 10*1024, WriteBytes: 2048 + 30*1024}}),
-		// 重启：计数器从零重新累计
+		// 重启后计数器归零
 		monitorSample(base.Add(20*time.Second),
 			[]net.IOCountersStat{{Name: "eth0", BytesSent: 1 * testMB, BytesRecv: 2 * testMB}},
 			[]disk.IOCountersStat{{Name: "vda", ReadBytes: 512, WriteBytes: 512}}),
@@ -87,12 +86,9 @@ func TestMonitorDetailAlignsDevices(t *testing.T) {
 	detail := new(MonitorUsecase).buildDetail([]*Monitor{
 		monitorSample(base, []net.IOCountersStat{eth0(0)}, nil),
 		monitorSample(base.Add(1*time.Second), []net.IOCountersStat{eth0(1)}, nil),
-		// wg0 中途出现：已有的累计量不能算成这一秒的流量
 		monitorSample(base.Add(2*time.Second), []net.IOCountersStat{eth0(2), wg0(500)}, nil),
 		monitorSample(base.Add(3*time.Second), []net.IOCountersStat{eth0(3), wg0(505)}, nil),
-		// wg0 消失
 		monitorSample(base.Add(4*time.Second), []net.IOCountersStat{eth0(4)}, nil),
-		// 同名网卡重新出现，中间缺了一个采样点，不能拿消失前的值当基准
 		monitorSample(base.Add(5*time.Second), []net.IOCountersStat{eth0(5), wg0(900)}, []disk.IOCountersStat{{Name: "vdb", WriteBytes: 4096}}),
 	})
 

@@ -11,7 +11,6 @@ import (
 	"github.com/spf13/cast"
 )
 
-// ScanEvent 扫描事件模型
 type ScanEvent struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	SourceID  uint      `gorm:"not null;uniqueIndex:idx_scan_unique,priority:2" json:"-"`
@@ -28,7 +27,6 @@ type ScanEvent struct {
 	ISP       string    `gorm:"->;-:migration" json:"isp"`
 }
 
-// ScanSource 扫描来源模型
 type ScanSource struct {
 	ID       uint   `gorm:"primaryKey"`
 	SourceIP string `gorm:"not null;uniqueIndex:idx_scan_sources_ip"`
@@ -46,21 +44,18 @@ type ScanBlock struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// ScanSummary 扫描汇总
 type ScanSummary struct {
 	TotalCount  uint `json:"total_count"`
 	UniqueIPs   uint `json:"unique_ips"`
 	UniquePorts uint `json:"unique_ports"`
 }
 
-// ScanDayTrend 每日趋势
 type ScanDayTrend struct {
 	Date       string `json:"date"`
 	TotalCount uint   `json:"total_count"`
 	UniqueIPs  uint   `json:"unique_ips"`
 }
 
-// ScanSourceRank 扫描源 IP 排行
 type ScanSourceRank struct {
 	SourceIP   string `json:"source_ip"`
 	TotalCount uint   `json:"total_count"`
@@ -72,7 +67,6 @@ type ScanSourceRank struct {
 	ISP        string `json:"isp"`
 }
 
-// ScanPortRank 被扫描端口排行
 type ScanPortRank struct {
 	Port       uint   `json:"port"`
 	Protocol   string `json:"protocol"`
@@ -80,20 +74,18 @@ type ScanPortRank struct {
 	IPCount    uint   `json:"ip_count"`
 }
 
-// ScanSetting 扫描感知设置
 type ScanSetting struct {
 	Enabled        bool     `json:"enabled"`
 	Days           uint     `json:"days"`
 	Interfaces     []string `json:"interfaces"`
 	AutoBlock      bool     `json:"auto_block"`
-	BlockThreshold uint     `json:"block_threshold"` // 扫描次数阈值
-	BlockWindow    uint     `json:"block_window"`    // 检测窗口（分钟）
-	BlockDuration  uint     `json:"block_duration"`  // 屏蔽时长（小时），0=永久
-	BlockOutbound  bool     `json:"block_outbound"`  // 屏蔽时连出站一并屏蔽
-	Whitelist      []string `json:"whitelist"`       // IP/CIDR 白名单
+	BlockThreshold uint     `json:"block_threshold"` // 扫描次数
+	BlockWindow    uint     `json:"block_window"`    // 分钟
+	BlockDuration  uint     `json:"block_duration"`  // 小时，0 为永久
+	BlockOutbound  bool     `json:"block_outbound"`
+	Whitelist      []string `json:"whitelist"` // IP 或 CIDR
 }
 
-// ScanEventRepo 扫描事件数据访问接口
 type ScanEventRepo interface {
 	Upsert(events []*ScanEvent) error
 	List(start, end, sourceIP string, port uint, location string, page, limit uint) ([]*ScanEvent, uint, error)
@@ -104,7 +96,7 @@ type ScanEventRepo interface {
 	ClearBefore(date string) error
 	Clear() error
 	VacuumDB() error
-	// AddBlocks 记录屏蔽的 IP，已有记录的按这次的重新计时
+	// AddBlocks 记录屏蔽的 IP，已存在的重新计时
 	AddBlocks(blocks []*ScanBlock) error
 	// ListBlocks 分页返回当前生效的自动屏蔽记录
 	ListBlocks(ip string, now time.Time, page, limit uint) ([]*ScanBlock, uint, error)
@@ -116,7 +108,6 @@ type ScanEventRepo interface {
 	ClearBlocks() error
 }
 
-// ScanEventUsecase 扫描事件业务逻辑
 type ScanEventUsecase struct {
 	t       *gotext.Locale
 	log     *slog.Logger
@@ -201,7 +192,7 @@ func (uc *ScanEventUsecase) DeleteBlocks(ips []string) error {
 	return uc.repo.DeleteBlocks(ips)
 }
 
-// Unblock 手动解封指定的自动屏蔽 IP 并立即同步过滤表
+// Unblock 解封指定 IP 并同步过滤表
 func (uc *ScanEventUsecase) Unblock(ctx context.Context, ips []string) error {
 	if err := uc.repo.DeleteBlocks(ips); err != nil {
 		return err
@@ -214,7 +205,7 @@ func (uc *ScanEventUsecase) Unblock(ctx context.Context, ips []string) error {
 	return nil
 }
 
-// ClearBlocks 清空全部自动屏蔽记录并立即同步过滤表
+// ClearBlocks 清空自动屏蔽记录并同步过滤表
 func (uc *ScanEventUsecase) ClearBlocks(ctx context.Context) error {
 	if err := uc.unblockAll(ctx); err != nil {
 		return err
@@ -322,7 +313,7 @@ func (uc *ScanEventUsecase) UpdateSetting(ctx context.Context, setting *ScanSett
 		return err
 	}
 
-	// 关闭后没有页面能查看和解封这些 IP，不能让它们继续生效
+	// 关闭后无法在页面解封，须清空屏蔽记录
 	if !setting.Enabled {
 		if err = uc.unblockAll(ctx); err != nil {
 			return err
@@ -333,7 +324,7 @@ func (uc *ScanEventUsecase) UpdateSetting(ctx context.Context, setting *ScanSett
 	return nil
 }
 
-// unblockAll 删掉全部自动屏蔽记录并立即同步过滤表
+// unblockAll 清空自动屏蔽记录并同步过滤表
 func (uc *ScanEventUsecase) unblockAll(ctx context.Context) error {
 	if err := uc.repo.ClearBlocks(); err != nil {
 		return err

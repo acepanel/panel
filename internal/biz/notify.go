@@ -19,29 +19,27 @@ import (
 	"github.com/acepanel/panel/v3/pkg/notify"
 )
 
-// NotifyEvent 系统事件类型
 type NotifyEvent string
 
 const (
-	NotifyEventCertRenew     NotifyEvent = "cert_renew"     // 证书续签失败
-	NotifyEventBackup        NotifyEvent = "backup"         // 备份失败
-	NotifyEventTaskFailed    NotifyEvent = "task_failed"    // 后台任务失败
-	NotifyEventCronFailed    NotifyEvent = "cron_failed"    // 计划任务执行失败
-	NotifyEventWebsiteExpire NotifyEvent = "website_expire" // 网站到期关停
-	NotifyEventTamper        NotifyEvent = "tamper"         // 防篡改拦截
-	NotifyEventHealth        NotifyEvent = "health"         // 面板健康问题
-	NotifyEventLogin         NotifyEvent = "login"          // 面板登录
-	NotifyEventLoginFailed   NotifyEvent = "login_failed"   // 面板登录失败过多
-	NotifyEventSSHLogin      NotifyEvent = "ssh_login"      // SSH 登录
-	NotifyEventSSHBruteforce NotifyEvent = "ssh_bruteforce" // SSH 爆破
+	NotifyEventCertRenew     NotifyEvent = "cert_renew" // 续签失败
+	NotifyEventBackup        NotifyEvent = "backup"     // 备份失败
+	NotifyEventTaskFailed    NotifyEvent = "task_failed"
+	NotifyEventCronFailed    NotifyEvent = "cron_failed"
+	NotifyEventWebsiteExpire NotifyEvent = "website_expire" // 到期关停
+	NotifyEventTamper        NotifyEvent = "tamper"         // 拦截篡改
+	NotifyEventHealth        NotifyEvent = "health"
+	NotifyEventLogin         NotifyEvent = "login"
+	NotifyEventLoginFailed   NotifyEvent = "login_failed" // 登录失败过多
+	NotifyEventSSHLogin      NotifyEvent = "ssh_login"
+	NotifyEventSSHBruteforce NotifyEvent = "ssh_bruteforce"
 )
 
-// NotifyChannel 通知渠道
 type NotifyChannel struct {
 	ID        uint            `gorm:"primaryKey" json:"id"`
 	Name      string          `gorm:"not null;default:''" json:"name"`
 	Type      string          `gorm:"not null;default:''" json:"type"`   // smtp
-	Config    json.RawMessage `gorm:"not null;default:''" json:"config"` // 渠道配置，含凭据，落库前整体加密
+	Config    json.RawMessage `gorm:"not null;default:''" json:"config"` // 含凭据，落库时加密
 	Enabled   bool            `gorm:"not null;default:true" json:"enabled"`
 	CreatedAt time.Time       `json:"created_at"`
 	UpdatedAt time.Time       `json:"updated_at"`
@@ -79,7 +77,7 @@ func NewNotifyUsecase(
 	notifyChannelRepo NotifyChannelRepo,
 	settingRepo SettingRepo,
 ) *NotifyUsecase {
-	// notifyMaxPending 异步事件通知的并发上限，防止高频事件堆积 goroutine
+	// notifyMaxPending 异步事件通知的并发上限
 	const notifyMaxPending = 32
 
 	return &NotifyUsecase{
@@ -118,7 +116,7 @@ func (uc *NotifyUsecase) Get(ctx context.Context, id uint) (*NotifyChannel, erro
 }
 
 func (uc *NotifyUsecase) Create(ctx context.Context, req *request.NotifyChannelCreate) (*NotifyChannel, error) {
-	// 提前构造一次，配置不合法直接拒绝入库
+	// 构造通知器以校验配置
 	if _, err := notify.New(req.Type, req.Config); err != nil {
 		return nil, errors.New(uc.t.Get("invalid channel config: %v", err))
 	}
@@ -135,7 +133,7 @@ func (uc *NotifyUsecase) Create(ctx context.Context, req *request.NotifyChannelC
 
 	uc.log.Info(uc.t.Get("notify channel created"), slog.String("type", OperationTypeMonitor), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(channel.ID)), slog.String("name", req.Name), slog.String("channel_type", req.Type), slog.Bool("enabled", req.Enabled))
 
-	// 落库时 Config 已被加密，重新读取以返回解密后的实体
+	// 落库后 Config 已加密，重新读取以获得明文
 	return uc.repo.Get(channel.ID)
 }
 
@@ -194,7 +192,7 @@ func (uc *NotifyUsecase) Test(ctx context.Context, id uint) error {
 	return nil
 }
 
-// Send 向指定渠道列表发送通知，返回成功发送的渠道数，部分渠道失败不影响其他渠道
+// Send 向指定渠道发送通知，返回成功的渠道数
 func (uc *NotifyUsecase) Send(ctx context.Context, channelIDs []uint, subject, body string) (int, error) {
 	if len(channelIDs) == 0 {
 		return 0, nil
@@ -221,8 +219,7 @@ func (uc *NotifyUsecase) Send(ctx context.Context, channelIDs []uint, subject, b
 	return sent, errors.Join(errs...)
 }
 
-// SendEvent 发送系统事件通知，不阻塞业务流程
-// 待发送数超过上限时丢弃并告知，避免慢渠道拖垮调用方
+// SendEvent 异步发送系统事件通知，超出并发上限时丢弃
 //
 //nolint:contextcheck,nolintlint
 func (uc *NotifyUsecase) SendEvent(event NotifyEvent, subject, body string) {
@@ -244,8 +241,7 @@ func (uc *NotifyUsecase) SendEvent(event NotifyEvent, subject, body string) {
 	}()
 }
 
-// SendEventSync 同步发送系统事件通知，未订阅该事件或未配置渠道时静默跳过
-// 供 CLI 等短生命周期进程使用，异步发送会随进程退出丢失
+// SendEventSync 同步发送系统事件通知
 func (uc *NotifyUsecase) SendEventSync(ctx context.Context, event NotifyEvent, subject, body string) error {
 	setting, err := uc.getSetting()
 	if err != nil || len(setting.Channels) == 0 || !slices.Contains(setting.Events, string(event)) {
@@ -257,8 +253,7 @@ func (uc *NotifyUsecase) SendEventSync(ctx context.Context, event NotifyEvent, s
 	return err
 }
 
-// EventEnabled 判断给定事件中是否有已订阅且配好渠道的
-// 供调用方在采集前提前跳过，避免为没人接收的通知付出采集开销
+// EventEnabled 判断是否有事件已订阅且配置了渠道
 func (uc *NotifyUsecase) EventEnabled(events ...NotifyEvent) bool {
 	setting, err := uc.getSetting()
 	if err != nil || len(setting.Channels) == 0 {
@@ -332,7 +327,7 @@ func (uc *NotifyUsecase) dispatch(ctx context.Context, channel *NotifyChannel, s
 	return notifier.Send(ctx, &notify.Message{Subject: subject, Body: body})
 }
 
-// NotifyBody 构建通知正文，rows 为「名称，值」明细
+// NotifyBody 构建通知正文，rows 为名称和值
 func NotifyBody(summary string, rows [][2]string) string {
 	var sb strings.Builder
 	sb.WriteString(`<p>`)

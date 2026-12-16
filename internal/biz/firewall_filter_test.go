@@ -14,7 +14,6 @@ import (
 	mocks "github.com/acepanel/panel/v3/internal/mocks/biz"
 )
 
-// 规则下发不了时开关退回原来的状态
 func TestFirewallFilterUpdateContainerPorts(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -39,7 +38,6 @@ func TestFirewallFilterUpdateContainerPorts(t *testing.T) {
 					return nil
 				},
 			}
-			// 下发时读到的必须已经是新状态
 			repo := &mocks.FirewallFilterRepo{SyncFunc: func(context.Context) error {
 				check.Equal(t, stored, tt.enabled)
 				return tt.syncErr

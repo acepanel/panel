@@ -18,7 +18,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/db"
 )
 
-// 改备注只读写面板记录，不连数据库：Manager 没有桩，被调到就会 panic
 func TestDatabaseUserUpdateRemarkWithoutConnecting(t *testing.T) {
 	repo := &mocks.DatabaseUserRepo{
 		FindFunc: func(id uint) (*biz.DatabaseUser, error) {
@@ -34,7 +33,6 @@ func TestDatabaseUserUpdateRemarkWithoutConnecting(t *testing.T) {
 	check.Equal(t, repo.UpdateRemarkCalls()[0].Req.Remark, "note")
 }
 
-// 用户列表按服务器成批读回现状：每台服务器一条连接、一次 UserStates，结果按下标回填
 func TestDatabaseUserListReadsStatesPerServer(t *testing.T) {
 	mysql := &biz.DatabaseServer{ID: 1, Type: biz.DatabaseTypeMysql}
 	pg := &biz.DatabaseServer{ID: 2, Type: biz.DatabaseTypePostgresql}
@@ -91,7 +89,6 @@ func TestDatabaseUserListReadsStatesPerServer(t *testing.T) {
 	}
 }
 
-// 某台服务器读不出来时列表照常返回，只有它的用户带上原因；单个读取则直接报错
 func TestDatabaseUserListKeepsUnreachableServer(t *testing.T) {
 	up := &biz.DatabaseServer{ID: 1, Type: biz.DatabaseTypeMysql}
 	down := &biz.DatabaseServer{ID: 2, Type: biz.DatabaseTypeClickHouse}
@@ -135,7 +132,6 @@ func TestDatabaseUserListKeepsUnreachableServer(t *testing.T) {
 	check.ErrorEqual(t, err, "connection refused")
 }
 
-// 建用户时 host 按服务器类型规范：只有 MySQL 记 host，空 host 记为 %
 func TestDatabaseUserCreateNormalizesHost(t *testing.T) {
 	cases := []struct {
 		typ  biz.DatabaseType
@@ -169,7 +165,7 @@ func TestDatabaseUserCreateNormalizesHost(t *testing.T) {
 	}
 }
 
-// userFixture 一个 MySQL 账号上的写操作用例，按顺序记下引擎与面板记录上的调用
+// userFixture 记录调用顺序的 MySQL 用户夹具
 type userFixture struct {
 	calls   []string
 	manager *mocks.DatabaseManager
@@ -200,7 +196,7 @@ func newUserFixture() *userFixture {
 	return f
 }
 
-// stubGrant 桩出授权路径：existing 是引擎里已有的可管理的库，建库返回 createErr
+// stubGrant 桩出授权，existing 为已有的库
 func (f *userFixture) stubGrant(existing []string, createErr error) {
 	f.manager.DatabasesFunc = func(context.Context) ([]db.Database, error) {
 		f.calls = append(f.calls, "Databases")
@@ -223,7 +219,6 @@ func (f *userFixture) stubRevoke() {
 	}
 }
 
-// 只改备注时只落记录，不发任何引擎写操作：没设桩的引擎方法被调到就会 panic
 func TestDatabaseUserUpdateRemarkOnly(t *testing.T) {
 	f := newUserFixture()
 
@@ -235,7 +230,6 @@ func TestDatabaseUserUpdateRemarkOnly(t *testing.T) {
 	check.Len(t, f.manager.CloseCalls(), 1)
 }
 
-// 撤权只对请求里列出的库调 Revoke，不读回现状也不授权
 func TestDatabaseUserUpdateRevokeOnly(t *testing.T) {
 	f := newUserFixture()
 	f.stubRevoke()
@@ -244,7 +238,6 @@ func TestDatabaseUserUpdateRevokeOnly(t *testing.T) {
 	check.DeepEqual(t, f.calls, []string{"Save", "Revoke app@% shop", "Revoke app@% blog"})
 }
 
-// 授权的库在可管理的库里时只授权，不在时先建库再授权，建库失败就停下
 func TestDatabaseUserUpdateGrant(t *testing.T) {
 	f := newUserFixture()
 	f.stubGrant([]string{"shop"}, nil)
@@ -260,7 +253,6 @@ func TestDatabaseUserUpdateGrant(t *testing.T) {
 	check.DeepEqual(t, f.calls, []string{"Save", "Databases", "DatabaseCreate mysql"})
 }
 
-// 改密码先改引擎再立刻落记录，之后才撤权和授权
 func TestDatabaseUserUpdatePasswordSavedBeforePrivileges(t *testing.T) {
 	f := newUserFixture()
 	f.stubGrant([]string{"shop"}, nil)
@@ -276,7 +268,6 @@ func TestDatabaseUserUpdatePasswordSavedBeforePrivileges(t *testing.T) {
 	check.Equal(t, f.repo.SaveCalls()[0].User.Password, "new")
 }
 
-// 引擎不支持授权时，带授权的请求在任何写操作之前报错
 func TestDatabaseUserPrivilegesUnsupported(t *testing.T) {
 	manager := &mocks.DatabaseManager{CloseFunc: func() {}}
 	server := &biz.DatabaseServer{ID: 1, Type: biz.DatabaseTypePostgresql}
@@ -298,7 +289,6 @@ func TestDatabaseUserPrivilegesUnsupported(t *testing.T) {
 	check.Len(t, manager.CloseCalls(), 2)
 }
 
-// 建账号后先落记录再授权；建账号失败时不落记录
 func TestDatabaseUserCreateRecordsBeforeGrant(t *testing.T) {
 	f := newUserFixture()
 	f.stubGrant([]string{"shop"}, nil)
@@ -322,7 +312,6 @@ func TestDatabaseUserCreateRecordsBeforeGrant(t *testing.T) {
 	check.Len(t, f.repo.UpsertCalls(), 1)
 }
 
-// 引擎里没删掉账号时保留面板记录并返回原因
 func TestDatabaseUserDeleteKeepsRecordOnEngineFailure(t *testing.T) {
 	f := newUserFixture()
 	f.manager.UserDropFunc = func(context.Context, db.User) error { return errors.New("connection lost") }
@@ -339,7 +328,6 @@ func TestDatabaseUserDeleteKeepsRecordOnEngineFailure(t *testing.T) {
 	check.Equal(t, f.repo.DeleteByIDCalls()[0].ID, uint(7))
 }
 
-// 服务器记录自己的连接账号只删面板记录，不到引擎里删
 func TestDatabaseUserDeleteKeepsConnectionAccount(t *testing.T) {
 	f := newUserFixture()
 	f.repo.FindFunc = func(id uint) (*biz.DatabaseUser, error) {
@@ -353,7 +341,6 @@ func TestDatabaseUserDeleteKeepsConnectionAccount(t *testing.T) {
 	check.Len(t, f.repo.DeleteByIDCalls(), 1)
 }
 
-// 按名删除只删面板登记过的同名账号，逐条删除并汇总失败
 func TestDatabaseUserDeleteByName(t *testing.T) {
 	f := newUserFixture()
 	records := map[uint]*biz.DatabaseUser{
@@ -381,7 +368,6 @@ func TestDatabaseUserDeleteByName(t *testing.T) {
 	must.Len(t, f.repo.DeleteByIDCalls(), 1)
 	check.Equal(t, f.repo.DeleteByIDCalls()[0].ID, uint(4))
 
-	// 面板没登记过的账号不动引擎：Manager 不会被调用，UserDrop 次数不变
 	f.repo.ListByNamesFunc = func(uint, []string) ([]*biz.DatabaseUser, error) { return nil, nil }
 	must.NoError(t, f.usecase.DeleteByName(t.Context(), 1, "ghost"))
 	check.Len(t, f.manager.UserDropCalls(), 2)

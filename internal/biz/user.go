@@ -16,7 +16,7 @@ type User struct {
 	Username     string    `gorm:"not null;default:'';unique" json:"username"`
 	Password     string    `gorm:"not null;default:''" json:"-"`
 	Email        string    `gorm:"not null;default:''" json:"email"`
-	TwoFA        string    `gorm:"not null;default:''" json:"-"` // 2FA secret，为空表示未开启
+	TwoFA        string    `gorm:"not null;default:''" json:"-"` // 2FA 密钥，空为未开启
 	TwoFAEnabled bool      `gorm:"-" json:"two_fa"`
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
@@ -84,7 +84,7 @@ func (uc *UserUsecase) GetByUsername(username string) (*User, error) {
 	return uc.repo.GetByUsername(username)
 }
 
-// First 取 ID 最小的用户，没有登录态的面板级操作用它代表管理员
+// First 返回 ID 最小的用户，代表管理员
 func (uc *UserUsecase) First() (*User, error) {
 	return uc.repo.First()
 }
@@ -95,7 +95,6 @@ func (uc *UserUsecase) Create(ctx context.Context, username, password, email str
 		return nil, err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("user created"), slog.String("type", OperationTypeUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(user.ID)), slog.String("username", username))
 
 	return user, nil
@@ -111,7 +110,6 @@ func (uc *UserUsecase) UpdateUsername(ctx context.Context, id uint, username str
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("user username updated"), slog.String("type", OperationTypeUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("old_username", user.Username), slog.String("username", username))
 
 	return nil
@@ -127,7 +125,6 @@ func (uc *UserUsecase) UpdatePassword(ctx context.Context, id uint, password str
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("user password updated"), slog.String("type", OperationTypeUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("username", user.Username))
 
 	return nil
@@ -143,7 +140,6 @@ func (uc *UserUsecase) UpdateEmail(ctx context.Context, id uint, email string) e
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("user email updated"), slog.String("type", OperationTypeUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("username", user.Username), slog.String("old_email", user.Email), slog.String("email", email))
 
 	return nil
@@ -163,7 +159,6 @@ func (uc *UserUsecase) Delete(ctx context.Context, id uint) error {
 		return err
 	}
 
-	// 记录日志
 	uc.log.Warn(uc.t.Get("user deleted"), slog.String("type", OperationTypeUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("username", username))
 
 	return nil
@@ -191,7 +186,6 @@ func (uc *UserUsecase) UpdateTwoFA(ctx context.Context, id uint, code, secret st
 		return err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("user 2fa updated"), slog.String("type", OperationTypeUser), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("username", user.Username), slog.Bool("enabled", secret != ""))
 
 	return nil

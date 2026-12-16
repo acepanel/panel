@@ -21,7 +21,7 @@ type ContainerRepo interface {
 	Create(ctx context.Context, req *request.ContainerCreate) (string, error)
 	// CreateShell 生成后台创建容器的命令
 	CreateShell(req *request.ContainerCreate) (string, error)
-	// UpdateShell 生成后台重建容器的命令：删除旧容器后按新配置创建，本地没有镜像时先拉取
+	// UpdateShell 生成后台重建容器的命令
 	UpdateShell(id string, req *request.ContainerCreate) (string, error)
 	Remove(ctx context.Context, id string) error
 	Start(ctx context.Context, id string) error
@@ -32,7 +32,7 @@ type ContainerRepo interface {
 	Kill(ctx context.Context, id string) error
 	Rename(ctx context.Context, id string, newName string) error
 	Logs(ctx context.Context, id string, tail int) (string, error)
-	// FollowLogs 把容器新增的日志持续写入 w，直到日志流结束或 ctx 取消，只在无法开始跟随时返回错误
+	// FollowLogs 持续写入新增日志，仅启动失败时报错
 	FollowLogs(ctx context.Context, id string, w io.Writer) error
 	Prune(ctx context.Context) error
 }

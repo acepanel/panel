@@ -25,7 +25,6 @@ func TestCronCreatePathBackupNames(t *testing.T) {
 		Keep:    3,
 	}
 
-	// 多个目录得到同一个备份名称时拒绝创建：repo 没有桩，被调到就会 panic
 	usecase := biz.NewCronUsecase(&mocks.CronRepo{}, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler))
 	check.ErrorContains(t, usecase.Create(t.Context(), req), "backup name data")
 

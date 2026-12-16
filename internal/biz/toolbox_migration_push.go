@@ -28,7 +28,7 @@ type remoteSetting struct {
 	ProjectPath string `json:"project_path"`
 }
 
-// probeRemote 校验目标面板连通性并读取其版本
+// probeRemote 校验目标面板连通性并读取版本
 func (uc *ToolboxMigrationUsecase) probeRemote(
 	ctx context.Context,
 	conn *request.ToolboxMigrationConnection,
@@ -48,7 +48,7 @@ func (uc *ToolboxMigrationUsecase) probeRemote(
 	return &types.MigrationSource{Panel: "acepanel", Version: response.Data.PanelVersion}, nil
 }
 
-// localItems 列出本地可推送到目标面板的资源
+// localItems 列出本地可推送的资源
 func (uc *ToolboxMigrationUsecase) localItems(ctx context.Context) ([]types.MigrationItem, error) {
 	websites, err := uc.website.All()
 	if err != nil {
@@ -144,11 +144,11 @@ func (uc *ToolboxMigrationUsecase) pushDatabase(
 		return nil, errors.New(uc.t.Get("database export failed: %v", err))
 	}
 
-	// 不带用户的建库在对端是幂等的，推送失败后可以原样重试
+	// 不带用户的建库在对端幂等，可原样重试
 	if _, err = uc.remote.Request(ctx, conn, "POST", "/api/database", &request.DatabaseCreate{ServerID: remoteServer, Name: item.TargetName}); err != nil {
 		return nil, errors.New(uc.t.Get("failed to create database on target: %v", err))
 	}
-	// 属主是面板登记的用户时，对端的角色已随用户先建好，把库交给它
+	// 仅面板登记的属主在对端已建好角色
 	if item.Owner != "" {
 		registered, err := uc.databaseUser.Exists(server.ID, item.Owner)
 		if err != nil {
@@ -174,7 +174,7 @@ func (uc *ToolboxMigrationUsecase) pushDatabase(
 	return nil, nil
 }
 
-// pushDatabaseUser 在目标面板重建数据库用户及授权
+// pushDatabaseUser 在目标面板重建用户及授权
 func (uc *ToolboxMigrationUsecase) pushDatabaseUser(
 	ctx context.Context,
 	conn *request.ToolboxMigrationConnection,
@@ -211,8 +211,7 @@ func (uc *ToolboxMigrationUsecase) pushWebsite(
 	if err != nil {
 		return nil, errors.New(uc.t.Get("failed to read website detail: %v", err))
 	}
-	// 备份期间停站避免文件不一致，备份落盘后立即恢复
-	// 停站与恢复必须成对完成，中途取消会把源站留在停止状态
+	// 停站与恢复须成对完成，不随请求取消而中断
 	statusCtx := context.WithoutCancel(ctx)
 	stopped := stopSource && item.Status == "running"
 	if stopped {
@@ -232,7 +231,7 @@ func (uc *ToolboxMigrationUsecase) pushWebsite(
 	}
 	targetPath := filepath.Join(setting.WebsitePath, item.TargetName, "public")
 
-	// 目标尚无证书，建站时只带非 SSL 监听，配置随后整体覆盖
+	// 目标尚无证书，建站时只监听非 SSL 端口
 	listens := lo.FilterMap(website.Listens, func(listen webtypes.Listen, _ int) (string, bool) {
 		return listen.Address, !slices.Contains(listen.Args, "ssl")
 	})
@@ -303,7 +302,7 @@ func (uc *ToolboxMigrationUsecase) pushProject(
 	}
 	defer func() { _ = os.RemoveAll(tmpDir) }()
 
-	// 打包期间停服避免文件不一致，打包完成后立即恢复
+	// 打包期间停止服务以保证文件一致
 	stopped := stopSource && project.Status == "active"
 	if stopped {
 		_ = systemctl.Stop(ctx, item.Name)
@@ -350,7 +349,7 @@ func (uc *ToolboxMigrationUsecase) createBackup(ctx context.Context, typ BackupT
 	if err != nil {
 		return "", err
 	}
-	// 备份文件名为 {target}_{时间戳}，取最新的一个
+	// 备份文件名为 {target}_{时间戳}
 	files = lo.Filter(files, func(file *types.BackupFile, _ int) bool { return strings.HasPrefix(file.Name, target+"_") })
 	if len(files) == 0 {
 		return "", errors.New(uc.t.Get("backup file not exists"))
@@ -384,7 +383,7 @@ func (uc *ToolboxMigrationUsecase) remoteSetting(
 	return &setting, nil
 }
 
-// remoteDatabaseServer 查找目标面板上同名同类型的数据库服务器
+// remoteDatabaseServer 查找目标侧同名同类型服务器
 func (uc *ToolboxMigrationUsecase) remoteDatabaseServer(
 	ctx context.Context,
 	conn *request.ToolboxMigrationConnection,
@@ -419,7 +418,7 @@ func (uc *ToolboxMigrationUsecase) remoteDatabaseServer(
 	return response.Data.Items[index].ID, nil
 }
 
-// remoteWebsiteID 查找目标面板上新建网站的 ID
+// remoteWebsiteID 按名称查找目标网站 ID
 func (uc *ToolboxMigrationUsecase) remoteWebsiteID(
 	ctx context.Context,
 	conn *request.ToolboxMigrationConnection,

@@ -19,9 +19,9 @@ import (
 
 type Project struct {
 	ID        uint              `gorm:"primaryKey" json:"id"`
-	Name      string            `gorm:"not null;unique" json:"name"`                  // 项目名称
-	Type      types.ProjectType `gorm:"not null;index;default:'general'" json:"type"` // 项目类型
-	Path      string            `gorm:"not null;default:''" json:"path"`              // 项目路径
+	Name      string            `gorm:"not null;unique" json:"name"`
+	Type      types.ProjectType `gorm:"not null;index;default:'general'" json:"type"`
+	Path      string            `gorm:"not null;default:''" json:"path"`
 	CreatedAt time.Time         `json:"created_at"`
 	UpdatedAt time.Time         `json:"updated_at"`
 }
@@ -79,7 +79,6 @@ func (uc *ProjectUsecase) List(
 	details := lop.Map(projects, func(p *Project, _ int) *types.ProjectDetail {
 		detail, err := uc.repo.ParseDetail(ctx, p)
 		if err != nil {
-			// 如果解析失败，返回基本信息
 			return &types.ProjectDetail{
 				ID:   p.ID,
 				Name: p.Name,
@@ -101,7 +100,6 @@ func (uc *ProjectUsecase) Get(ctx context.Context, id uint) (*types.ProjectDetai
 }
 
 func (uc *ProjectUsecase) Create(ctx context.Context, req *request.ProjectCreate) (*types.ProjectDetail, error) {
-	// 检查项目名是否已存在
 	exists, err := uc.repo.NameExists(req.Name)
 	if err != nil {
 		return nil, err
@@ -120,7 +118,6 @@ func (uc *ProjectUsecase) Create(ctx context.Context, req *request.ProjectCreate
 		return nil, err
 	}
 
-	// 记录日志
 	uc.log.Info(uc.t.Get("project created"), slog.String("type", OperationTypeProject), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(project.ID)), slog.String("name", req.Name), slog.String("project_type", string(req.Type)), slog.String("path", project.Path))
 
 	return uc.repo.ParseDetail(ctx, project)
@@ -132,8 +129,7 @@ func (uc *ProjectUsecase) Update(ctx context.Context, req *request.ProjectUpdate
 		return err
 	}
 
-	// systemd 按名字跟踪服务，只改 unit 文件名会让旧单元带着进程继续跑而新单元显示停止
-	// 改名需先停掉并取消自启旧单元，写完新配置后再按原状态恢复新单元
+	// 改名前停用旧单元，写入新单元后恢复原状态
 	oldName := project.Name
 	renamed := req.Name != oldName
 	var running, enabled bool
@@ -161,7 +157,6 @@ func (uc *ProjectUsecase) Update(ctx context.Context, req *request.ProjectUpdate
 		return err
 	}
 
-	// 更新 systemd unit 文件
 	if err := uc.repo.UpdateUnitFile(ctx, project.Name, req); err != nil {
 		return err
 	}
@@ -188,14 +183,14 @@ func (uc *ProjectUsecase) Delete(ctx context.Context, id uint, websites bool) er
 		return err
 	}
 
-	// 中途取消只会留下半删的项目
+	// 删除过程不随请求取消而中断
 	ctx = context.WithoutCancel(ctx)
 
 	if err = uc.website.ReleaseProject(ctx, id, websites); err != nil {
 		return err
 	}
 
-	// 先停服务并取消自启，否则进程继续跑且 wants 目录留下悬空链接
+	// 删除 unit 文件前须先停止并取消自启
 	_ = systemctl.Stop(ctx, project.Name)
 	_ = systemctl.Disable(ctx, project.Name)
 	if err := uc.repo.RemoveUnitFile(project.Name); err != nil {
@@ -207,7 +202,6 @@ func (uc *ProjectUsecase) Delete(ctx context.Context, id uint, websites bool) er
 		return err
 	}
 
-	// 记录日志
 	uc.log.Warn(uc.t.Get("project deleted"), slog.String("type", OperationTypeProject), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(id)), slog.String("name", project.Name), slog.String("path", project.Path), slog.Bool("delete_websites", websites))
 
 	return nil

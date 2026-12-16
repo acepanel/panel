@@ -10,7 +10,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/app"
 )
 
-// OperatorID 从 context 获取操作员 ID，无法获取时返回 0（系统操作），供各层记操作日志用
+// OperatorID 返回操作员 ID，系统操作为 0
 func OperatorID(ctx context.Context) uint64 {
 	if ctx == nil {
 		return 0
@@ -22,13 +22,12 @@ func OperatorID(ctx context.Context) uint64 {
 	return cast.ToUint64(userID)
 }
 
-// ContainerSock 从设置读取容器 socket 路径，未配置或失败时返回默认值
+// ContainerSock 返回容器 socket 地址
 func ContainerSock(setting SettingRepo) string {
 	sock, _ := setting.Get(SettingKeyContainerSock)
 	if sock == "" {
 		sock = "/var/run/docker.sock"
 	}
-	// 自动补全 scheme
 	if !strings.Contains(sock, "://") {
 		sock = "unix://" + sock
 	}
@@ -51,7 +50,7 @@ func encryptFields[T ~string | ~[]byte](fields ...*T) error {
 	return nil
 }
 
-// decryptFields 原地解密读出的字段，解不开的保持原值
+// decryptFields 原地解密字段，解不开的保持原值
 func decryptFields[T ~string | ~[]byte](fields ...*T) error {
 	crypter, err := crypt.NewXChacha20Poly1305([]byte(app.Key))
 	if err != nil {

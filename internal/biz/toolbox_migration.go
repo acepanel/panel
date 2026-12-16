@@ -21,27 +21,26 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// MigrationSourceRepo 读取来源面板（宝塔 / 1Panel）的资源并生成备份
+// MigrationSourceRepo 访问宝塔和 1Panel
 type MigrationSourceRepo interface {
-	// Probe 探测来源面板类型与版本，同时校验凭据
+	// Probe 探测面板类型与版本并校验凭据
 	Probe(ctx context.Context, conn *request.ToolboxMigrationConnection) (*types.MigrationSource, error)
-	// Items 列出来源面板上所有可迁移资源
+	// Items 列出可迁移资源
 	Items(ctx context.Context, conn *request.ToolboxMigrationConnection) ([]types.MigrationItem, error)
 	// Detail 迁移前重新读取资源详情
 	Detail(ctx context.Context, conn *request.ToolboxMigrationConnection, item types.MigrationItem) (*types.MigrationDetail, error)
-	// SetRunning 启停来源资源
 	SetRunning(ctx context.Context, conn *request.ToolboxMigrationConnection, item types.MigrationItem, running bool) error
 	// Backup 在来源侧生成备份，返回来源上的文件路径
 	Backup(ctx context.Context, conn *request.ToolboxMigrationConnection, detail *types.MigrationDetail) (string, error)
-	// Download 下载来源备份到本地，progress 可为 nil
+	// Download progress 可为 nil
 	Download(ctx context.Context, conn *request.ToolboxMigrationConnection, remote, local string, progress types.MigrationProgress) error
 }
 
-// MigrationRemoteRepo 访问目标 AcePanel 面板（AcePanel 之间迁移使用）
+// MigrationRemoteRepo 访问目标面板
 type MigrationRemoteRepo interface {
 	// Request 调用目标面板 API
 	Request(ctx context.Context, conn *request.ToolboxMigrationConnection, method, path string, body any) ([]byte, error)
-	// Upload 分片上传文件到目标面板，progress 可为 nil
+	// Upload 分片上传文件，progress 可为 nil
 	Upload(ctx context.Context, conn *request.ToolboxMigrationConnection, local, remote string, progress types.MigrationProgress) error
 	// Exec 在目标面板执行命令
 	Exec(ctx context.Context, conn *request.ToolboxMigrationConnection, command string) error
@@ -51,17 +50,16 @@ type MigrationRemoteRepo interface {
 type MigrationArchiveRepo interface {
 	// TempDir 创建迁移临时目录
 	TempDir() (string, error)
-	// Extract 解包归档到目标目录，返回真实内容根目录
+	// Extract 解包到目标目录，返回内容根目录
 	Extract(ctx context.Context, archive, target string) (string, error)
 	// Compress 打包目录为 tar.gz
 	Compress(ctx context.Context, source, archive string) error
-	// CopyTree 复制目录内容（保留属性）
+	// CopyTree 复制目录内容并保留属性
 	CopyTree(ctx context.Context, source, target string) error
 	// IsEmpty 判断目录为空或不存在
 	IsEmpty(path string) bool
 }
 
-// migrationState 迁移全局状态
 type migrationState struct {
 	mu         sync.RWMutex
 	step       types.MigrationStep
@@ -72,7 +70,7 @@ type migrationState struct {
 	endedAt    *time.Time
 }
 
-// ToolboxMigrationUsecase 迁移编排，同一时间只允许一个迁移任务
+// ToolboxMigrationUsecase 同时只运行一个迁移
 type ToolboxMigrationUsecase struct {
 	log     *slog.Logger
 	t       *gotext.Locale
@@ -90,7 +88,7 @@ type ToolboxMigrationUsecase struct {
 	app            *AppUsecase
 	environment    *EnvironmentUsecase
 
-	// 目标资源名限制：网站与项目沿用容器命名规范，数据库按各自产品限制
+	// 网站与项目名沿用容器命名规范
 	resourceName *regexp.Regexp
 	mysqlName    *regexp.Regexp
 	postgresName *regexp.Regexp
@@ -191,7 +189,7 @@ func (uc *ToolboxMigrationUsecase) Items(ctx context.Context) ([]types.Migration
 	return items, nil
 }
 
-// catalog 取来源的可迁移资源，来源是其它面板时一并标注目标侧冲突
+// catalog 列出可迁移资源，跨面板迁移时标注冲突
 func (uc *ToolboxMigrationUsecase) catalog(ctx context.Context, conn *request.ToolboxMigrationConnection) ([]types.MigrationItem, error) {
 	if conn.SourcePanel == "acepanel" {
 		return uc.localItems(ctx)
@@ -236,7 +234,7 @@ func (uc *ToolboxMigrationUsecase) Start(ctx context.Context, req *request.Toolb
 	return nil
 }
 
-// Status 返回当前迁移状态，since 为已获取的日志条数
+// Status 返回迁移状态，since 为已读日志条数
 func (uc *ToolboxMigrationUsecase) Status(
 	since int,
 ) (types.MigrationStep, []types.MigrationResult, []string, *time.Time, *time.Time) {
@@ -258,14 +256,13 @@ func (uc *ToolboxMigrationUsecase) Logs() []string {
 	return slices.Clone(uc.state.logs)
 }
 
-// Reset 重置迁移状态
 func (uc *ToolboxMigrationUsecase) Reset(ctx context.Context) error {
 	uc.state.mu.Lock()
 	defer uc.state.mu.Unlock()
 	if uc.state.step == types.MigrationStepRunning {
 		return errors.New(uc.t.Get("migration is running, cannot reset"))
 	}
-	// 逐字段重置，整体赋值会把持有的锁一并换成零值
+	// 逐字段重置，整体赋值会覆盖 mu
 	uc.state.step = types.MigrationStepIdle
 	uc.state.connection = nil
 	uc.state.results = nil
@@ -282,7 +279,7 @@ func (uc *ToolboxMigrationUsecase) run(
 	conn *request.ToolboxMigrationConnection,
 	req *request.ToolboxMigrationStart,
 ) {
-	// 迁移脱离请求生命周期，大文件传输给足超时
+	// 大文件传输需要足够长的超时
 	ctx, cancel := context.WithTimeout(ctx, 24*time.Hour)
 	defer cancel()
 	uc.addLog("===== " + uc.t.Get("Migration started") + " =====")
@@ -300,7 +297,7 @@ func (uc *ToolboxMigrationUsecase) run(
 		return
 	}
 
-	// 用户最先建，PG 的 dump 带 OWNER TO，角色不存在会让整个导入失败
+	// PG dump 带 OWNER TO，须先建用户
 	priority := map[string]int{"database_user": 0, "database": 1, "project": 2, "website": 3}
 	slices.SortStableFunc(items, func(a, b types.MigrationItem) int {
 		return priority[a.Type] - priority[b.Type]
@@ -321,7 +318,7 @@ func (uc *ToolboxMigrationUsecase) run(
 	}
 }
 
-// blocked 检查该项是否应跳过，返回非空原因表示已记录结果
+// blocked 判断是否跳过，返回非空原因时已记录结果
 func (uc *ToolboxMigrationUsecase) blocked(item types.MigrationItem, selected map[string]struct{}, skip bool) string {
 	reason := strings.Join(item.Blockers, "; ")
 	if reason == "" {
@@ -350,7 +347,6 @@ func (uc *ToolboxMigrationUsecase) blocked(item types.MigrationItem, selected ma
 	return reason
 }
 
-// migrate 迁移单个资源
 func (uc *ToolboxMigrationUsecase) migrate(
 	ctx context.Context,
 	conn *request.ToolboxMigrationConnection,
@@ -394,13 +390,13 @@ func (uc *ToolboxMigrationUsecase) pull(
 	}
 	detail.Item = item
 
-	// 用户没有可备份的内容，直接建到目标
+	// 数据库用户无需备份，直接创建
 	if item.Type == "database_user" {
 		uc.setStage(item.Key, types.MigrationStageImport)
 		return uc.importDatabaseUser(ctx, detail)
 	}
 
-	// 备份期间停止来源避免文件不一致，备份落盘后立即恢复；数据库为在线导出无需停止
+	// 备份期间停止来源以保证文件一致，数据库在线导出无需停止
 	stopped := req.StopSource && item.Status == "running" && item.Type != "database"
 	if stopped {
 		_ = uc.source.SetRunning(ctx, conn, item, false)
@@ -438,7 +434,7 @@ func (uc *ToolboxMigrationUsecase) pull(
 	}
 }
 
-// selected 按前端选择解析出待迁移资源，并应用目标覆盖项
+// selected 解析选中的资源并应用目标覆盖项
 func (uc *ToolboxMigrationUsecase) selected(
 	ctx context.Context,
 	conn *request.ToolboxMigrationConnection,

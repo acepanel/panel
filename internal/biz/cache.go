@@ -61,7 +61,7 @@ func (uc *CacheUsecase) Updates() []CacheUpdate {
 	}
 }
 
-// UpdateAll 依次刷新全部云端数据缓存，出错即停并返回出错的那一项
+// UpdateAll 依次刷新全部缓存，返回首个出错的项
 func (uc *CacheUsecase) UpdateAll() (CacheKey, error) {
 	for _, update := range uc.Updates() {
 		if err := update.Run(); err != nil {
@@ -78,7 +78,6 @@ func (uc *CacheUsecase) fetchApps() (*api.Apps, error) {
 		return nil, err
 	}
 
-	// 去除本地不存在的应用
 	*remote = slices.Clip(slices.DeleteFunc(*remote, func(item *api.App) bool {
 		return !slices.Contains(apploader.SupportedSlugs(), item.Slug)
 	}))

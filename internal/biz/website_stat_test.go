@@ -18,7 +18,7 @@ import (
 
 const countersJSON = `"pv":1,"uv":2,"ip":3,"bandwidth":4,"bandwidth_in":5,"requests":6,"errors":7,"spiders":8,"request_time_sum":9,"request_time_count":10,"status_2xx":11,"status_3xx":12,"status_4xx":13,"status_5xx":14`
 
-// 键名与顺序是前端契约：解码不许有未知键，再编码必须逐字节还原
+// mustKeepJSON 校验键名与顺序，二者是前端契约
 func mustKeepJSON[T any](t *testing.T, want string) {
 	t.Helper()
 	var v T
@@ -44,7 +44,6 @@ func newWebsiteStatUsecaseForTest(repo biz.WebsiteStatRepo, aggregator *websites
 	return biz.NewWebsiteStatUsecase(gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, aggregator)
 }
 
-// newAggregatorForTest 内存里留着站点 a、b 各一条未落库的今日请求
 func newAggregatorForTest() *websitestat.Aggregator {
 	aggregator := websitestat.NewAggregator()
 	aggregator.Record(&websitestat.LogEntry{Site: "a", URI: "/", Status: 200, Bytes: 100, IP: "1.1.1.1"})
@@ -78,7 +77,6 @@ func TestWebsiteStatOverviewHourly(t *testing.T) {
 	overview, err := newWebsiteStatUsecaseForTest(repo, aggregator).Overview(dayForTest(0), dayForTest(0), []string{"a"})
 	must.NoError(t, err)
 
-	// 只叠加所选站点的内存增量，上一周期不含今日
 	must.DeepEqual(t, overview.Current, websitestat.Counters{PV: 1, UV: 1, IP: 1, Bandwidth: 3100, Requests: 31, Status2xx: 1})
 	must.DeepEqual(t, overview.Previous, websitestat.Counters{Bandwidth: 3000, Requests: 30})
 	must.Equal(t, repo.ListSiteStatsCalls()[1].Start, dayForTest(-1))
@@ -120,7 +118,6 @@ func TestWebsiteStatOverviewDaily(t *testing.T) {
 	must.Equal(t, repo.DailySeriesCalls()[1].Start, dayForTest(-5))
 	must.Equal(t, repo.DailySeriesCalls()[1].End, dayForTest(-3))
 
-	// 缺数据的日期补零，内存增量只记在今日
 	must.DeepEqual(t, overview.Series, []*biz.WebsiteStatSeries{
 		{Key: dayForTest(-2), Requests: 7},
 		{Key: dayForTest(-1)},
@@ -148,7 +145,6 @@ func TestWebsiteStatListSiteStats(t *testing.T) {
 		return string(raw)
 	}
 
-	// 没有任何数据时也是空数组
 	must.Equal(t, sites(newWebsiteStatUsecaseForTest(repo, websitestat.NewAggregator()), 0, 0, nil), "[]")
 
 	aggregator := newAggregatorForTest()
@@ -169,13 +165,11 @@ func TestWebsiteStatListSiteStats(t *testing.T) {
 		return result
 	}
 
-	// 叠加内存增量后重新按请求数排序，只在内存里有数据的站点也要列出
 	must.DeepEqual(t, names(-1, 0, nil), []string{"a=3", "b=3", "c=1"})
 	must.DeepEqual(t, names(-1, 0, []string{"b", "c"}), []string{"b=3", "a=2", "c=1"})
 	must.DeepEqual(t, names(-3, -1, nil), []string{"a=2", "b=1"})
 }
 
-// 删站和清空统计连带丢弃内存里未落库的数据，否则站点排行里还会出现
 func TestWebsiteStatDropLive(t *testing.T) {
 	repo := &mocks.WebsiteStatRepo{
 		DeleteBySiteFunc:  func(string) error { return nil },
