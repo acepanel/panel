@@ -23,7 +23,7 @@ const checkbox = ref({
 // 去掉多余的前导 0，补足至少 3 位
 const normalizeMode = (modeStr: string): string => {
   const trimmed = modeStr.replace(/^0+(?=\d)/, '')
-  return trimmed.padStart(3, '0') || '755'
+  return trimmed ? trimmed.padStart(3, '0') : '755'
 }
 
 // 初值返回前遮住表单，避免按旧值提交
