@@ -113,7 +113,7 @@ const refreshCaptcha = () => {
     .onSuccess(({ data }) => {
       captchaRequired.value = data.required
       captchaID.value = data.id || ''
-      captchaImage.value = 'data:image/png;base64,' + data.image || ''
+      captchaImage.value = data.image ? 'data:image/png;base64,' + data.image : ''
       loginInfo.value.captcha_code = ''
     })
     .onError(() => {
