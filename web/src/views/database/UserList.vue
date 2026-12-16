@@ -174,6 +174,8 @@ const columns: any = [
           {
             size: 'small',
             type: 'primary',
+            // 引擎里已经没有的账号只能删记录
+            disabled: row.missing,
             onClick: () => {
               updateID.value = row.id
               updateModal.value = true

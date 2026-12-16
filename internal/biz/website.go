@@ -466,7 +466,7 @@ func (uc *WebsiteUsecase) createDatabase(ctx context.Context, req *request.Websi
 	name := "local_" + req.DBType
 	server, err := uc.databaseServer.FindByName(name)
 	if err != nil {
-		return errors.New(uc.t.Get("can't find %s database server, please add it first", name))
+		return errors.New(uc.t.Get("can't find %s database server, add it with the acepanel database add-server command", name))
 	}
 	return uc.database.Create(ctx, &request.DatabaseCreate{
 		ServerID:   server.ID,
