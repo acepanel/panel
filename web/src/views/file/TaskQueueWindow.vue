@@ -9,7 +9,7 @@ const queue = useTaskQueueStore()
 
 const title = computed(() => `${$gettext('Task Queue')} (${queue.tasks.length})`)
 
-// 全部结束时队列里只剩失败的，留着看日志，否则关闭窗口
+// 全部结束时剩下的是失败任务，保留以便查看日志
 const settle = () => {
   if (queue.tasks.length) {
     const n = queue.tasks.length
@@ -39,7 +39,7 @@ watch(
   { immediate: true },
 )
 
-// 只剩失败任务时关闭窗口就清空队列，还有任务在跑则只是隐藏
+// 无运行中任务时关闭即清空队列，否则只隐藏
 watch(
   () => queue.show,
   (show) => {

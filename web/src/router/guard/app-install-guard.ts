@@ -3,7 +3,6 @@ import type { Router } from 'vue-router'
 import app from '@/api/panel/app'
 import { $gettext, WEBSERVER_SLUGS } from '@/utils'
 
-// 防止重复显示错误消息
 let lastErrorMsg = ''
 let lastErrorTime = 0
 const ERROR_COOLDOWN = 2000
@@ -17,7 +16,7 @@ function showErrorMessage(message: string) {
   }
 }
 
-// 页面依赖的应用（逗号分隔，装了任意一个即可）与未安装时的提示
+// 页面依赖的应用及提示，slugs 逗号分隔，装任一即可
 function requirement(path: string): [slugs: string, message: string] | null {
   const slug = path.split('/').pop()
   if (path.startsWith('/apps/') && slug) return [slug, $gettext('App not installed')]
@@ -32,7 +31,7 @@ export function createAppInstallGuard(router: Router) {
     const required = requirement(to.path)
     if (!required) return
     const [slugs, message] = required
-    // 请求失败时放行，错误提示由全局拦截器弹出
+    // 请求失败时放行
     const installed = await app.isInstalled(slugs).catch(() => true)
     if (installed) return
     showErrorMessage(message)

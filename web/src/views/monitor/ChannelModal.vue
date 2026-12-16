@@ -42,7 +42,6 @@ const model = ref({
   enabled: true,
 })
 
-// 切换加密方式时同步常用端口
 const handleEncryptionChange = (value: string) => {
   model.value.config.port = value === 'ssl' ? 465 : value === 'starttls' ? 587 : 25
 }

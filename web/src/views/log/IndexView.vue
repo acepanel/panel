@@ -12,7 +12,6 @@ import SSHLog from './SSHLog.vue'
 
 const { $gettext } = useGettext()
 
-// 当前激活的标签
 const activeTab = ref('operation')
 </script>
 

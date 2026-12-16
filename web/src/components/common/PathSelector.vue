@@ -19,12 +19,11 @@ const props = defineProps({
     required: true,
   },
 })
-// 选中与起始路径相同时 path 不变，调用方靠它区分选中和取消
+// 选中原路径时 path 不变，调用方据此区分选中与取消
 const emit = defineEmits<{ select: [path: string] }>()
 
 const currentPath = ref('/')
 
-// 目录大小计算状态
 const sizeLoading = ref<Map<string, boolean>>(new Map())
 const sizeCache = ref<Map<string, string>>(new Map())
 
@@ -138,7 +137,6 @@ const columns: DataTableColumns<RowData> = [
     key: 'size',
     minWidth: 100,
     render(row: any): any {
-      // 文件
       if (!row.dir) {
         return h(
           NTag,
@@ -146,7 +144,6 @@ const columns: DataTableColumns<RowData> = [
           { default: () => row.size },
         )
       }
-      // 目录
       const cachedSize = sizeCache.value.get(row.full)
       if (cachedSize) {
         return h(
@@ -196,7 +193,6 @@ const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
   },
 )
 
-// 新建时在列表顶部插入输入行
 const rows = computed(() =>
   create.value
     ? [{ full: CREATE_KEY, name: '', dir: createModel.value.dir }, ...data.value]
@@ -235,7 +231,7 @@ const showCreate = (value: string) => {
   createModel.value.dir = value !== 'file'
   createModel.value.path = ''
   create.value = true
-  // 输入行在顶部，虚拟列表滚动过后需回到顶部才会渲染
+  // 虚拟列表需滚回顶部才会渲染输入行
   tableRef.value?.scrollTo({ top: 0 })
 }
 
@@ -268,16 +264,14 @@ const handleCreateKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Enter') {
     handleCreate()
   } else if (e.key === 'Escape') {
-    // 阻止冒泡到弹窗，否则 Esc 会连选择器一起关掉
+    // 避免 Esc 冒泡关闭弹窗
     e.stopPropagation()
     create.value = false
   }
 }
 
-// 输入行渲染出来后自动聚焦
 watch(createInput, (el) => el?.focus())
 
-// 计算目录大小
 const calculateDirSize = (dirPath: string) => {
   sizeLoading.value.set(dirPath, true)
   useRequest(file.size(dirPath))
@@ -289,14 +283,13 @@ const calculateDirSize = (dirPath: string) => {
     })
 }
 
-// 打开选择器时，用外部path初始化内部currentPath
 watch(show, (val) => {
   if (val) {
     currentPath.value = path.value || '/'
   }
 })
 
-// 打开时、打开期间路径变化时刷新列表；并成一个 watch，打开时路径同时变了也只请求一次
+// 合并成一个 watch，打开时路径同时变化也只请求一次
 watch([show, currentPath], ([visible, value]) => {
   if (!visible || !value) return
   selected.value = []
@@ -312,7 +305,6 @@ const handleSelect = (value: string) => {
   show.value = false
 }
 
-// 选择后更新外部path并关闭
 watch(selected, (val) => {
   if (val.length > 0) {
     handleSelect(val[0])

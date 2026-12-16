@@ -62,7 +62,6 @@ async function initEditor() {
     modified: modifiedModel,
   })
 
-  // 监听修改后的内容变化
   modifiedModel.onDidChangeContent(() => {
     const newValue = modifiedModel.getValue()
     if (newValue !== modified.value) {
@@ -123,7 +122,7 @@ function applyTheme() {
 }
 
 watch([() => props.lang, () => themeStore.darkMode], applyTheme)
-// Monaco 主题是全局的，从 keep-alive 回来时可能已被别的编辑器改掉
+// Monaco 主题全局共享，激活时需重设
 onActivated(applyTheme)
 
 onMounted(() => {

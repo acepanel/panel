@@ -24,7 +24,7 @@ const { data: logList } = useRequest(postgresql.log, {
     selectedLog.value = ''
     return
   }
-  // log_filename='postgresql-%a.log' 按 weekday 缩写循环；优先选中今天对应的文件
+  // 日志按星期轮转，如 postgresql-Mon.log
   const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const today = `postgresql-${weekdays[new Date().getDay()]}.log`
   selectedLog.value = data.find((p: string) => p.endsWith(today)) ?? data[data.length - 1]

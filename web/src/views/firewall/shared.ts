@@ -17,7 +17,7 @@ export const familyOptions = [
   { label: 'IPv6', value: 'ipv6' },
 ]
 
-// 带译文的选项要在组件 setup 里生成
+// 带译文的选项须在组件 setup 中生成
 export function useFirewallOptions() {
   const { $gettext } = useGettext()
   return {
@@ -33,10 +33,7 @@ export function useFirewallOptions() {
   }
 }
 
-/**
- * 端口规则、IP 规则、端口转发三张表共用的分页、勾选删除和公共列
- * 规则没有 ID，整行序列化后作为行键，删除时再解析回规则
- */
+/** 规则类表格共用的分页、批量删除和公共列 */
 export function useRuleTable(
   list: Parameters<typeof usePagedTable>[0],
   remove: (rule: any) => PromiseLike<unknown>,
@@ -57,7 +54,7 @@ export function useRuleTable(
 
   const deleteSelected = useBulkDelete(selectedRowKeys, (key) => remove(JSON.parse(key)), refresh)
 
-  // 未勾选时同步返回，避免删除按钮闪一下加载图标
+  // 未勾选时同步返回，避免按钮闪现加载态
   const batchDelete = () => {
     if (selectedRowKeys.value.length === 0) {
       window.$message.info($gettext('Please select rules to delete'))

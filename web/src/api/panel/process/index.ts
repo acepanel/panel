@@ -10,10 +10,7 @@ export interface ProcessListParams {
 }
 
 export default {
-  // 获取进程列表
   list: (params: ProcessListParams) => http.Get(`/process`, { params }),
-  // 获取进程详情
   detail: (pid: number) => http.Get(`/process/detail`, { params: { pid } }),
-  // 向进程发送信号
   signal: (pid: number, signal: number) => http.Post(`/process/signal`, { pid, signal }),
 }

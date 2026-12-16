@@ -21,7 +21,6 @@ import type { TuneProfile } from '@/utils/tunepreset'
 const props = defineProps<{
   fetch: () => any
   save: (data: Record<string, any>) => any
-  // 只有一组时平铺，多组时按左侧标签页展示
   groups: TuneGroup[]
   preset?: TunePreset
 }>()
@@ -31,14 +30,14 @@ const { isMobile } = useResponsive()
 const [DefineGroup, ReuseGroup] = createReusableTemplate<{ group: TuneGroup }>()
 
 const fields = props.groups.flatMap((group) => group.fields)
-// 每个标签页各有一个保存按钮，共用状态才能在切换标签页后仍禁止重复保存
+// 各标签页的保存按钮共用此状态
 const saveLoading = ref(false)
 const showPresetModal = ref(false)
 
-// 选项数组只建一次，每次渲染都换新数组会让下拉反复重建
+// 只建一次，新数组会让下拉反复重建
 const units = Object.fromEntries(fields.map((field) => [field.key, unitOptions(field.units ?? [])]))
 
-// 后端值转控件值，number 和 size 的控件表示不了时得到原文字符串
+// 控件表示不了的 number / size 值保留原文字符串
 const decode = (field: TuneField, val: any) => {
   switch (field.type) {
     case 'number':
@@ -54,7 +53,7 @@ const decode = (field: TuneField, val: any) => {
   }
 }
 
-// 控件值转后端值，空串表示注释掉该配置项
+// 空串表示注释掉该配置项
 const encode = (field: TuneField, val: any) => {
   switch (field.type) {
     case 'number':
@@ -73,7 +72,7 @@ const decodeFields = (list: TuneField[], data: Record<string, any>) =>
 
 const model = ref<Record<string, any>>(decodeFields(fields, {}))
 
-// 保留着原文的 number / size 字段改用文本框编辑
+// 保留原文的 number / size 字段用文本框编辑
 const isRaw = (field: TuneField) => typeof model.value[field.key] === 'string'
 
 useRequest(props.fetch()).onSuccess(({ data }: any) => {

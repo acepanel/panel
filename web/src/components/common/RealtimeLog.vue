@@ -34,9 +34,8 @@ interface LogLine {
 
 type ConnStatus = 'connecting' | 'connected' | 'error'
 
-// 实时追加的最大保留行数
 const MAX_LINES = 5000
-// 视口外上下各多渲染的行数，吸收快速滚动时的空白
+// 视口外上下各多渲染的行数
 const OVERSCAN = 15
 
 const lines = ref<LogLine[]>([])
@@ -44,7 +43,7 @@ const followMode = ref(true)
 const initialLoading = ref(true)
 const isLoadingMore = ref(false)
 const hasMore = ref(false)
-// 仅在用户翻过历史后才提示到顶，避免首屏日志不足一页时凭空出现边界提示
+// 翻过历史后才提示到顶，首屏不足一页时不提示
 const loadedOlder = ref(false)
 const fontSize = useStorage('log-font-size', 13)
 const wrapLines = useStorage('log-wrap-lines', false)
@@ -66,14 +65,14 @@ const statusText = computed(() =>
       : $gettext('Connection failed, retrying...'),
 )
 
-// 弹出层挂进组件内部：挂 body 在全屏时不可见，在 n-modal 内还会被其焦点陷阱抢走输入焦点
+// 挂 body 时全屏不可见，且被 n-modal 抢焦点
 const popoverTo = computed(() => shellEl.value ?? 'body')
 
 const decoder = new TextDecoder()
 
 let nextId = 0
 let pendingTail = ''
-// 帧内攒下的原始行，由 flushIncoming 统一落盘
+// 帧内攒下的原始行
 let incoming: string[] = []
 let flushScheduled = false
 let loadedFromEnd = 0
@@ -82,7 +81,7 @@ let anchorSize = 0
 let nextCursor = ''
 let followWs: WebSocket | null = null
 let suppressScrollHandler = false
-// cleanup 时自增，此前发出的请求回调与 socket 据此作废
+// cleanup 时自增，用于作废旧请求与旧 socket
 let session = 0
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -116,7 +115,7 @@ const normalizeLine = (raw: string) => {
   return out.join('')
 }
 
-// xterm 256 色的 16–231 为 6×6×6 色立方、232–255 为灰阶；0–15 Anser 已映射成标准色类名
+// 0–15 号色由 Anser 映射为类名，不经此处
 const paletteColor = (n: number) => {
   if (n >= 232) {
     const v = 8 + (n - 232) * 10
@@ -127,7 +126,7 @@ const paletteColor = (n: number) => {
   return `rgb(${level(Math.floor(c / 36))}, ${level(Math.floor(c / 6) % 6)}, ${level(c % 6)})`
 }
 
-// Anser 把 256 色和真彩色输出成没有样式的类名与 data 属性，转成行内颜色
+// 把 Anser 输出的 256 色与真彩色标记转为行内样式
 const inlineColors = (html: string) =>
   html.replace(
     /<span class="([^"]*)"((?: data-ansi-truecolor-(?:fg|bg)="[^"]*")*)>/g,
@@ -143,8 +142,7 @@ const inlineColors = (html: string) =>
     },
   )
 
-// text 为剥离 ANSI 后的纯文本供搜索/复制/关键词标注使用
-// 行创建后 html/text 不再变更，markRaw 免掉每行一层 Proxy 与逐字段依赖（5000 行量级下省数 MB）
+// 行内容创建后不变，markRaw 省去逐行代理
 const parseLine = (raw: string): LogLine => {
   const line = normalizeLine(raw)
   return markRaw({
@@ -156,7 +154,7 @@ const parseLine = (raw: string): LogLine => {
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-// 命中行额外标出关键词舍弃该行 ANSI 着色换取定位清晰
+// 命中行改用纯文本标出关键词，舍弃 ANSI 着色
 const renderLine = (line: LogLine) => {
   const kw = searchKeyword.value
   if (!kw || line.id !== matchedLineId.value) return line.html
@@ -164,17 +162,14 @@ const renderLine = (line: LogLine) => {
   return Anser.escapeForHtml(line.text).replace(re, (m) => `<mark class="log-mark">${m}</mark>`)
 }
 
-// ---------- 虚拟滚动几何 ----------
-
-// 行高钉死为整数像素，虚拟定位的数学计算与 CSS 渲染才能严格一致
+// 取整数像素，保证虚拟定位与 CSS 渲染一致
 const lineH = computed(() => Math.round(fontSize.value * 1.5))
 
 const { width: viewportW, height: viewportH } = useElementSize(scrollEl)
 // scrollTop 的响应式镜像
 const scrollTopM = ref(0)
 
-// h 挂在 markRaw 对象上，修正后靠 triggerRef(lines) 驱动重算；
-// 扫描走裸数组，免掉逐下标的响应式依赖追踪
+// h 变化靠 triggerRef(lines) 触发重算
 let lastGeom = { total: 0, start: 0, end: 0, topPad: 0 }
 const geometry = computed(() => {
   const n = lines.value.length
@@ -224,13 +219,13 @@ const visibleLines = computed(() => {
   return lines.value.slice(start, end)
 })
 
-// wrap 模式下行高不定：渲染后同步量回真实高度，视口上方的修正量回补 scrollTop 防画面跳动
+// 实测 wrap 行高，上方高度差回补到 scrollTop
 const measureRendered = () => {
   if (!wrapLines.value) return
   const win = windowEl.value
   if (!win) return
   const vis = visibleLines.value
-  // 测量按位置与渲染行一一对应，窗口容器内不得放入行以外的元素
+  // 子元素须与渲染行一一对应，容器内不得放其他元素
   const children = win.children
   if (children.length !== vis.length) return
   const lh = lineH.value
@@ -243,7 +238,7 @@ const measureRendered = () => {
     if (!line) continue
     if (line.h === undefined) {
       const real = (children[i] as HTMLElement).offsetHeight
-      // 全屏切换等瞬间元素不可见时测得 0，保持未测量待下轮
+      // 元素不可见时测得 0，留待下轮测量
       if (real > 0) {
         line.h = real
         if (real !== lh) {
@@ -262,7 +257,7 @@ const measureRendered = () => {
 
 watch(visibleLines, measureRendered, { flush: 'post' })
 
-// 非 wrap 时 h 不参与几何，留到切回 wrap 的 watch 触发时再清
+// 非 wrap 时 h 不参与几何，切回 wrap 时再清
 const invalidateHeights = () => {
   if (!wrapLines.value) return
   for (const l of toRaw(lines.value)) l.h = undefined
@@ -271,9 +266,7 @@ const invalidateHeights = () => {
 
 watch([wrapLines, fontSize, viewportW], invalidateHeights)
 
-// ---------- 滚动控制 ----------
-
-// 程序化滚动的统一入口：期间抑制滚动回调，否则会被误判为用户手动滚动而退出跟随或触发翻页
+// 程序化滚动时抑制滚动回调，避免误判为用户滚动
 const setScrollTop = (calc: (el: HTMLElement) => number) => {
   const el = scrollEl.value
   if (!el) return
@@ -288,14 +281,13 @@ const setScrollTop = (calc: (el: HTMLElement) => number) => {
 
 const scrollToBottom = () => setScrollTop((el) => el.scrollHeight)
 
-// 跳到已加载内容的开头；抑制滚动回调也顺带避免了落到顶部立刻触发翻页又被位置补偿拽回来
+// 跳到已加载内容的开头，不触发翻页
 const scrollToTop = () => {
   followMode.value = false
   setScrollTop(() => 0)
 }
 
-// 贴底后布局仍会变化（入场动画、wrap 实测修正、tab 转可见），单次 scrollToBottom 必然落空，
-// 跟随模式下视口尺寸或内容总高一变就重新贴底
+// 贴底后布局仍会变化，跟随时随尺寸与总高重新贴底
 const stickToBottom = () => {
   if (followMode.value) scrollToBottom()
 }
@@ -310,28 +302,27 @@ const scheduleReconnect = () => {
   }, 3000)
 }
 
-// 繁忙日志下 ws 帧率可达上千每秒，逐帧改 lines 就是逐帧重算渲染；
-// 攒到下一帧统一落盘，渲染次数压到 60/秒量级。锚点续读补发积压时这个差距最明显
+// 按动画帧批量写入，避免高频 ws 帧逐帧重渲染
 const flushIncoming = () => {
   flushScheduled = false
   const total = incoming.length
   if (total === 0) return
-  // 超出上限的部分永远不会被显示，先裁再解析，省掉白做的 ANSI 转换
+  // 先裁到上限再解析，省去无用的 ANSI 转换
   const batch = total > MAX_LINES ? incoming.slice(-MAX_LINES) : incoming
   incoming = []
   lines.value.push(...batch.map(parseLine))
-  // 跟随与暂停都要裁剪；裁掉的历史行要同步退还翻页游标，否则下次上翻会跳过这一段
+  // 裁掉的行须同步退还翻页游标，避免上翻时跳过
   if (lines.value.length > MAX_LINES) {
     const removed = lines.value.splice(0, lines.value.length - MAX_LINES)
     loadedFromEnd = Math.max(0, loadedFromEnd - removed.length)
-    // 暂停查看时头部裁剪令内容整体上移，按裁掉的高度回拉画面保持稳定
+    // 暂停时按裁掉的高度回拉画面
     if (!followMode.value) {
       const lh = lineH.value
       const removedH = removed.reduce((s, l) => s + (l.h ?? lh), 0)
       nextTick(() => setScrollTop((el) => el.scrollTop - removedH))
     }
   }
-  // 稳态下追加与裁剪行数相抵、内容高度不变，观察器不会触发，这里必须自己贴底
+  // 追加与裁剪相抵时总高不变，须主动贴底
   if (followMode.value) {
     nextTick(scrollToBottom)
   } else {
@@ -339,8 +330,7 @@ const flushIncoming = () => {
   }
 }
 
-// fromAnchor 仅首次连接时为真：从首屏锚点续读补齐空档，
-// 重连改用默认的“只跟新增”，否则会把锚点之后已显示的内容整段重放
+// 仅首次连接从锚点续读，重连只跟新增以免重放
 const startFollow = (fromAnchor = false) => {
   if (!sourceParams.value) return
   const sid = session
@@ -390,8 +380,7 @@ const startFollow = (fromAnchor = false) => {
     })
 }
 
-// hasMore 只表达服务端还有没有更早的日志；要不要继续拿是客户端策略，
-// 分开后实时裁剪把行数降回上限以下时，向上翻页能自动恢复
+// 行数上限不并入 hasMore，裁剪后上翻可自动恢复
 const canLoadOlder = computed(() => hasMore.value && lines.value.length < MAX_LINES)
 
 const PAGE_SIZE = 100
@@ -402,7 +391,7 @@ const buildTailParams = (initial: boolean) => {
     if (!initial) base.cursor = nextCursor
   } else {
     base.offset = initial ? 0 : loadedFromEnd
-    // 带上锚点，翻页始终相对首屏那一刻的文件末尾，不受期间写入的新日志影响
+    // 翻页相对首屏时的文件末尾，不受新写入影响
     if (!initial && anchorSize > 0) base.size = anchorSize
   }
   return base as any
@@ -421,7 +410,7 @@ const loadInitial = () => {
       anchorSize = data?.size ?? 0
       nextCursor = data?.next_cursor ?? ''
       hasMore.value = data?.has_more ?? false
-      // 与日志行同一次渲染中撤下加载占位，否则 nextTick 时 DOM 里还没有行，贴底会落空
+      // 须与日志行在同一次渲染撤下占位，nextTick 贴底才有效
       initialLoading.value = false
       nextTick(() => {
         if (sid !== session) return
@@ -459,7 +448,7 @@ const loadOlder = () => {
       loadedFromEnd += parsed.length
       nextCursor = data?.next_cursor ?? ''
       hasMore.value = data?.has_more ?? false
-      // 头部插入按新行占位高度回推 scrollTop，保持画面不动
+      // 按新行占位高度回推 scrollTop，保持画面不动
       const addedH = parsed.length * lineH.value
       nextTick(() => setScrollTop((el) => el.scrollTop + addedH))
     })
@@ -476,7 +465,7 @@ const onScroll = () => {
   const st = el.scrollTop
   scrollTopM.value = st
   if (suppressScrollHandler) return
-  // 用内存镜像判定，避免读 scrollHeight 强制同步布局
+  // 避免读 scrollHeight 强制同步布局
   followMode.value = geometry.value.total - st - viewportH.value < 30
   if (st < 60 && canLoadOlder.value && !isLoadingMore.value) {
     loadOlder()
@@ -515,7 +504,7 @@ const decreaseFont = () => {
   if (fontSize.value > 10) fontSize.value--
 }
 
-// 用不区分大小写的正则匹配，免去为每行常驻一份小写副本
+// 用 i 标志的正则匹配，避免每行常驻小写副本
 const matches = computed(() => {
   const kw = searchKeyword.value
   if (!kw) return []
@@ -525,7 +514,7 @@ const matches = computed(() => {
 
 const matchPos = computed(() => matches.value.findIndex((m) => m.id === matchedLineId.value))
 
-// 虚拟滚动下目标行未必存在于 DOM，落点由行高数据直接算出
+// 目标行未必在 DOM 中，落点由行高数据算出
 const scrollLineIntoCenter = (idx: number) => {
   const arr = toRaw(lines.value)
   const lh = lineH.value
@@ -536,7 +525,7 @@ const scrollLineIntoCenter = (idx: number) => {
   setScrollTop(() => top - (viewportH.value - h) / 2)
 }
 
-// step 为 1 下一个、-1 上一个，游标基于行 id，翻页/裁剪导致的下标漂移不影响定位
+// 游标基于行 id，不受翻页与裁剪的下标漂移影响
 const goToMatch = (step: 1 | -1) => {
   if (!searchKeyword.value) return
   const ms = matches.value
@@ -553,7 +542,7 @@ const goToMatch = (step: 1 | -1) => {
   const idx = lines.value.findIndex((l) => l.id === target.id)
   if (idx < 0) return
   scrollLineIntoCenter(idx)
-  // wrap 下目标附近行渲染实测后再校正一次；nextTick 早于下一次 rAF 裁剪，idx 不漂移
+  // wrap 下待附近行实测后再校正一次
   if (wrapLines.value) nextTick(() => scrollLineIntoCenter(idx))
 }
 
@@ -713,7 +702,7 @@ defineExpose({ clear })
       <div v-else-if="lines.length === 0" class="log-boundary">
         {{ $gettext('No logs available') }}
       </div>
-      <!-- spacer 以总高撑出滚动条，window 仅承载可视窗口内的行，靠 translateY 落位 -->
+      <!-- 外层撑出总高，内层只放可视行 -->
       <div v-else :style="{ height: `${geometry.total}px` }">
         <div ref="windowEl" :style="{ transform: `translateY(${geometry.topPad}px)` }">
           <div
@@ -742,7 +731,7 @@ defineExpose({ clear })
 </template>
 
 <style lang="scss">
-/* anser 默认 use_classes 输出的 ANSI 颜色类名，需要全局可达 */
+/* v-html 注入的类名须用全局样式 */
 .log-line {
   .ansi-black-fg {
     color: #3f3f3f;
@@ -858,7 +847,6 @@ defineExpose({ clear })
     opacity: 0.6;
   }
 
-  // 搜索命中的关键词，由 v-html 注入，须置于全局样式
   .log-mark {
     background: #facc15;
     color: #1f1f1f;
@@ -907,7 +895,7 @@ defineExpose({ clear })
   align-items: center;
   gap: 8px;
   flex: 1;
-  // 放不下标题和按钮时让按钮换行，而不是把标题挤没
+  // 放不下时按钮换行，避免标题被挤没
   min-width: 120px;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.65);
@@ -993,7 +981,6 @@ defineExpose({ clear })
   margin: 0 4px;
 }
 
-// 手机上去掉分隔线、收窄按钮，让整排按钮尽量留在一行
 @media (max-width: 767.98px) {
   .action-btn {
     width: 28px;
@@ -1039,7 +1026,7 @@ defineExpose({ clear })
 .log-line {
   padding: 0 12px;
   white-space: pre;
-  // 行高钉死，数学定位与实际渲染严格一致，空行也正常占位
+  // 固定行高以匹配虚拟定位，空行也占位
   height: var(--log-lh);
   user-select: text;
   cursor: text;
@@ -1048,7 +1035,7 @@ defineExpose({ clear })
     background: rgba(255, 255, 255, 0.03);
   }
 
-  // 搜索命中行，需在 hover 之后声明以覆盖其背景
+  // 须在 hover 之后声明以覆盖其背景
   &.matched,
   &.matched:hover {
     background: rgba(250, 204, 21, 0.22);
@@ -1078,7 +1065,6 @@ defineExpose({ clear })
   user-select: none;
 }
 
-// 悬浮胶囊共用外观
 .log-topbar,
 .new-logs-pill {
   position: absolute;

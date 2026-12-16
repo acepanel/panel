@@ -19,13 +19,12 @@ const { $gettext } = useGettext()
 const formLayout = useFormLayout(100)
 const { validateProxyWebsite, createProxyWebsite } = useProxyWebsite()
 
-// Go 运行模式
 const goModes = [
   { label: $gettext('Source Code'), value: 'source' },
   { label: $gettext('Binary'), value: 'binary' },
 ]
 
-// 各语言的框架预设，命令接在运行时之后
+// 预设命令接在运行时命令名之后
 const custom = { label: $gettext('Custom'), value: 'custom', command: '' }
 const frameworks: Record<string, { label: string; value: string; command: string }[]> = {
   java: [
@@ -113,7 +112,7 @@ const versionOptions = computed<{ label: string; value: string | number }[]>(
 const hasRuntime = computed(() => !!runtimes[type.value])
 const isGoBinary = computed(() => type.value === 'go' && runtime.value.mode === 'binary')
 
-// 与后端一致：留空时为默认目录/项目名，缺少前导 / 时补上
+// 默认目录与前导 / 的补全规则须与后端一致
 const defaultDir = computed(() => settings.value?.project_path || '/opt/ace/projects')
 const projectDir = computed(() => {
   const dir =
@@ -122,13 +121,11 @@ const projectDir = computed(() => {
   return dir.startsWith('/') ? dir : '/' + dir
 })
 
-// 运行时命令名带版本号，Go 二进制和通用项目没有运行时
 const runtimeName = computed(() => {
   if (!hasRuntime.value || isGoBinary.value) return ''
   return `${runtimes[type.value]}${runtime.value.version ?? ''}`
 })
 
-// 选了文件按文件生成，否则用框架预设；Go 源码默认运行当前目录的包，二进制默认项目目录下的 main
 const generatedCommand = computed(() => {
   const { entry, framework } = runtime.value
   if (entry) return buildCommand(type.value, runtimeName.value, entry, projectDir.value)
@@ -138,12 +135,11 @@ const generatedCommand = computed(() => {
   return preset?.command ? `${runtimeName.value} ${preset.command}` : ''
 })
 
-// 只在生成结果变化时覆盖，手改过的命令不会因为改名、改目录被冲掉
+// 生成结果变化时才覆盖手改的命令
 watch(generatedCommand, (command) => {
   if (command) createModel.value.exec_start = command
 })
 
-// 换框架或 Go 运行方式后，之前选的文件不再适用
 watch(
   () => runtime.value.framework,
   (framework) => {
@@ -157,13 +153,13 @@ watch(
   },
 )
 
-// 默认选中第一个已安装的版本，免得生成不带版本号的命令
+// 默认选中第一个已安装版本，避免命令缺少版本号
 const pickDefaultVersion = () => {
   if (runtime.value.version === null) runtime.value.version = versionOptions.value[0]?.value ?? null
 }
 watch(versionOptions, pickDefaultVersion)
 
-// 弹窗复用同一实例，每次打开时重置表单，避免残留在其他语言标签下生成的启动命令等字段
+// 弹窗实例复用，每次打开时重置表单
 watch(show, (value) => {
   if (!value) return
   createModel.value = defaultCreateModel()
@@ -174,7 +170,6 @@ watch(show, (value) => {
   createModel.value.exec_start = generatedCommand.value
 })
 
-// 目录选择器：项目目录或启动命令要用的文件，都从项目目录开始浏览
 type PathTarget = 'root_dir' | 'entry'
 const showPathSelector = ref(false)
 const pathSelectorPath = ref('')
@@ -203,12 +198,11 @@ const handleCreate = async () => {
   const data = await project.create(createModel.value)
   window.$bus.emit('project:refresh')
   window.$message.success($gettext('Project created successfully'))
-  // 项目已建好，反代网站创建失败也关闭弹窗，可以到项目的反向代理里重试
+  // 项目已建好，反代网站创建失败也关闭弹窗
   if (proxyEnabled.value) await createProxyWebsite(data, proxyForm.value)
   show.value = false
 }
 
-// 根据类型获取标题
 const modalTitle = computed(() => {
   const titles: Record<string, string> = {
     general: $gettext('Create General Project'),

@@ -20,7 +20,7 @@ const defaultModel = () => ({
   status: true,
 })
 
-// 创建与编辑共用一个弹窗，editId 为 0 表示创建
+// 创建与编辑共用弹窗，editId 为 0 表示创建
 const formModal = ref(false)
 const editId = ref(0)
 const model = ref(defaultModel())
@@ -238,7 +238,7 @@ const submit = async () => {
   refresh()
 }
 
-// 校验不通过时同步返回，避免提交按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleSubmit = () => {
   if (!model.value.name) {
     window.$message.warning($gettext('Please enter a name'))

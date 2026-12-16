@@ -14,7 +14,6 @@ body {
   height: 100%;
 }
 
-/* router view transition */
 .fade-slide-leave-active,
 .fade-slide-enter-active {
   transition: all var(--duration-slow) var(--easing-standard);
@@ -30,7 +29,6 @@ body {
   transform: translateX(30px);
 }
 
-/* 自定义滚动条样式 */
 .cus-scroll {
   overflow: auto;
 
@@ -73,7 +71,7 @@ body {
   }
 }
 
-/* 表格里的长路径标签：限制在单元格内并省略，否则溢出会盖住相邻列 */
+/* 限制表格内长标签的宽度，避免溢出盖住相邻列 */
 .n-tag.tag-ellipsis {
   max-width: 100%;
 

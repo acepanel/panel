@@ -16,14 +16,14 @@ const defaultModel = () => ({
   remark: '',
 })
 const updateModel = ref(defaultModel())
-// 打开时读回的面板授权，提交时与当前列表求差，只发这次加上和去掉的库
+// 打开时读回的授权，提交时据此求差
 const loaded = ref<string[]>([])
 const others = ref<string[]>([])
 const type = ref('')
 const ready = ref(false)
 const features = computed(() => databaseFeatures(type.value))
 
-// 每次打开加一，丢弃之前打开时还没返回的读取结果
+// 丢弃之前打开时迟到的读取结果
 let seq = 0
 
 const load = async () => {
@@ -43,14 +43,14 @@ const load = async () => {
     type.value = data.server.type
     ready.value = true
   } catch {
-    // 现状读不出来时不能拿空列表当真去提交，错误已由全局提示
+    // 读取失败时不能以空列表提交
     if (current === seq) show.value = false
   }
 }
 
 const handleUpdate = async () => {
   const { password, remark } = updateModel.value
-  // 清空的输入框不算一个库，清空即去掉
+  // 清空的输入框视为去掉该库
   const privileges = updateModel.value.privileges.map((name) => name.trim()).filter(Boolean)
   try {
     await database.userUpdate(id.value, {
@@ -60,7 +60,7 @@ const handleUpdate = async () => {
       remark,
     })
   } catch (error) {
-    // 前面的步骤可能已生效，重读现状作为下次求差的基准，免得重发已执行过的撤权
+    // 部分步骤可能已生效，须重读现状作为求差基准
     load()
     throw error
   } finally {

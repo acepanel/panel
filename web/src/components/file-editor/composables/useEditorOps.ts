@@ -7,9 +7,7 @@ import AppButton from '@/components/system/AppButton.vue'
 import { useEditorStore } from '@/stores'
 import { decodeBase64 } from '@/utils'
 
-// 编辑器文件加载/保存的统一入口
-// 组件不再各自拼请求，加载状态、行分隔符规范化、保存标记在此收敛
-// 请求失败的错误弹窗由全局拦截器负责，调用方按返回值决定后续提示
+// 编辑器文件加载与保存的统一入口
 export function useEditorOps() {
   const { $gettext } = useGettext()
   const editorStore = useEditorStore()
@@ -29,7 +27,7 @@ export function useEditorOps() {
     }
   }
 
-  // 打开文件到编辑器：已打开则切换，否则新建标签页并加载，加载失败关闭标签页
+  // 已打开则切换，加载失败时关闭新建的标签页
   async function openInEditor(path: string): Promise<void> {
     if (editorStore.tabs.some((t) => t.path === path)) {
       editorStore.switchTab(path)
@@ -41,7 +39,7 @@ export function useEditorOps() {
     }
   }
 
-  // 保存标签页（内容按状态栏显示的行分隔符规范化，由后端转成标签页编码）
+  // 按标签页的行分隔符规范化，由后端转为标签页编码
   async function saveTab(path: string): Promise<boolean> {
     try {
       const tab = editorStore.tabs.find((t) => t.path === path)
@@ -64,13 +62,13 @@ export function useEditorOps() {
     return failed
   }
 
-  // 关闭标签页前确认其中未保存的修改，返回 true 表示可以关闭（没有修改、放弃修改或全部保存成功）
+  // 确认未保存的修改，返回 true 表示可以关闭
   function confirmUnsaved(paths: string[], content: string): Promise<boolean> {
     const dirty = editorStore.unsavedTabs.filter((t) => paths.includes(t.path)).map((t) => t.path)
     if (dirty.length === 0) return Promise.resolve(true)
 
     return new Promise((resolve) => {
-      // 保存期间不能返回或放弃，也不能按 Esc 关掉，否则保存成功后仍会关掉用户选择保留的标签页
+      // 保存期间禁止返回、放弃和 Esc 关闭
       const saving = ref(false)
       const d = window.$dialog.warning({
         title: $gettext('Unsaved Changes'),

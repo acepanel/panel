@@ -18,7 +18,6 @@ export const usePermissionStore = defineStore('permission', {
     },
   },
   actions: {
-    /** 设置隐藏的菜单 */
     setHiddenRoutes(hiddenRoutes: string[]) {
       this.hiddenRoutes = hiddenRoutes
     },

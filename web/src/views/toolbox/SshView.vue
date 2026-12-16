@@ -14,18 +14,15 @@ const { isMobile } = useResponsive()
 
 const currentTab = ref('auth')
 
-// SSH 基础设置
 const service = ref('')
 const sshPort = ref(22)
 const passwordAuth = ref(false)
 const pubkeyAuth = ref(true)
 
-// Root 设置
 const rootLogin = ref('yes')
 const rootPassword = ref('')
 const rootKey = ref('')
 
-// 加载状态
 const loading = ref(false)
 const passwordLoading = ref(false)
 const pubkeyLoading = ref(false)
@@ -106,7 +103,7 @@ const updateRootPassword = async () => {
   window.$message.success($gettext('Root password updated'))
 }
 
-// 校验不通过时同步返回，避免重置按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleUpdateRootPassword = () => {
   if (!rootPassword.value) {
     window.$message.warning($gettext('Please enter a password'))
@@ -181,10 +178,8 @@ onMounted(() => {
         :placement="isMobile ? 'top' : 'left'"
         animated
       >
-        <!-- 基础设置 -->
         <n-tab-pane name="auth" :tab="$gettext('Service & Auth')">
           <n-flex vertical :size="0">
-            <!-- SSH 端口 -->
             <div class="setting-row">
               <div class="setting-row__info">
                 <div class="setting-row__title">{{ $gettext('SSH Port') }}</div>
@@ -218,7 +213,6 @@ onMounted(() => {
 
             <n-divider class="!my-4" />
 
-            <!-- 密码登录 -->
             <div class="setting-row">
               <div class="setting-row__info">
                 <div class="setting-row__title">{{ $gettext('Password Login') }}</div>
@@ -235,7 +229,6 @@ onMounted(() => {
 
             <n-divider class="!my-4" />
 
-            <!-- 密钥登录 -->
             <div class="setting-row">
               <div class="setting-row__info">
                 <div class="setting-row__title">{{ $gettext('Key Login') }}</div>
@@ -252,10 +245,8 @@ onMounted(() => {
           </n-flex>
         </n-tab-pane>
 
-        <!-- Root 账户 -->
         <n-tab-pane name="root" :tab="$gettext('Root Account')">
           <n-flex vertical :size="0">
-            <!-- Root 登录策略 -->
             <div class="setting-row">
               <div class="setting-row__info">
                 <div class="setting-row__title">{{ $gettext('Root Login Policy') }}</div>
@@ -275,7 +266,6 @@ onMounted(() => {
 
             <n-divider class="!my-4" />
 
-            <!-- Root 密码 -->
             <div class="setting-row setting-row--vertical">
               <div class="setting-row__info">
                 <div class="setting-row__title">{{ $gettext('Reset Root Password') }}</div>
@@ -309,7 +299,6 @@ onMounted(() => {
 
             <n-divider class="!my-4" />
 
-            <!-- Root 密钥 -->
             <div class="setting-row setting-row--vertical">
               <div class="setting-row__info">
                 <div class="setting-row__title">{{ $gettext('Root SSH Key') }}</div>
@@ -386,7 +375,7 @@ onMounted(() => {
   }
 }
 
-// 说明区要有基准宽度，窄屏时右侧控件才会换到下一行
+// 须有基准宽度，窄屏时右侧控件才会换行
 .setting-row__info {
   flex: 1 1 160px;
   min-width: 0;

@@ -12,7 +12,6 @@ const props = defineProps({
   },
 })
 
-// 星期名称映射
 const weekdayNames: Record<string, string> = {
   '0': $gettext('Sunday'),
   '1': $gettext('Monday'),
@@ -26,7 +25,6 @@ const weekdayNames: Record<string, string> = {
 
 const pad = (value?: number) => String(value).padStart(2, '0')
 
-// 生成人类可读描述
 const description = computed((): string => {
   const cron = props.cron.trim()
   const p = classifyCron(cron)

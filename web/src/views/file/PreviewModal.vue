@@ -13,7 +13,7 @@ const img = computed(() => {
   return `data:${mime.value};base64,${content.value}`
 })
 
-// 弹窗打开时加载，保证同一文件再次预览也能拿到最新内容
+// 每次打开都重新加载，同一文件也取最新内容
 watch(show, (val) => {
   if (!val) return
   content.value = ''

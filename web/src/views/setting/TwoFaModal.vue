@@ -14,7 +14,7 @@ const model = ref({
   secret: '',
 })
 const code = ref('')
-// 新二维码返回前显示的还是上次的密钥，期间禁止提交
+// 新二维码返回前禁止提交上次的密钥
 const loading = ref(false)
 const qrCode = computed(() => {
   return `data:image/png;base64,${model.value.img}`

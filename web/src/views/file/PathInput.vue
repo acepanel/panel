@@ -24,7 +24,6 @@ const handleRefresh = () => {
   window.$bus.emit('file:refresh')
 }
 
-// 切换显示隐藏文件
 const toggleHidden = () => {
   fileStore.toggleShowHidden()
 }
@@ -45,7 +44,6 @@ const handleSearch = () => {
   window.$bus.emit('file:search')
 }
 
-// 收藏目录
 const showFavorites = ref(false)
 const isFavorite = computed(() => fileStore.isFavorite(path.value))
 
@@ -56,7 +54,6 @@ const handleGoFavorite = (p: string) => {
   fileStore.updateTabPath(props.tabId, p)
 }
 
-// 行内编辑备注，回车或失焦保存，Esc 取消
 const editingId = ref<number | null>(null)
 const editingRemark = ref('')
 // 回车与失焦可能先后触发保存，进行中直接返回
@@ -67,7 +64,7 @@ const startEditRemark = (item: FileFavorite) => {
   editingRemark.value = item.remark
 }
 
-// 不论成败保存结束都退出编辑，期间改去编辑别的收藏则不打断
+// 保存结束即退出编辑，除非已改去编辑别的收藏
 const saveRemark = async () => {
   const id = editingId.value
   if (id === null || savingRemarks.has(id)) return
@@ -80,9 +77,9 @@ const saveRemark = async () => {
   }
 }
 
-// 拖拽排序后保存顺序，请求期间不能再拖
+// 保存顺序期间禁止拖拽
 const sortingFavorites = ref(false)
-// 松手时列表已是新顺序，保存失败要靠拖拽开始时的快照回滚
+// 松手时列表已是新顺序，失败时用拖拽前的快照回滚
 let favoritesBeforeSort: FileFavorite[] = []
 
 const handleSortStart = () => {
@@ -224,7 +221,7 @@ const handleSortFavorites = async () => {
         </div>
       </n-popover>
     </n-button-group>
-    <!-- 留出最小宽度，窄屏时整行换下去而不是挤在按钮旁 -->
+    <!-- 窄屏时整行换行，不挤在按钮旁 -->
     <path-breadcrumb
       :path="path"
       class="flex-1 min-w-60"
@@ -330,7 +327,7 @@ const handleSortFavorites = async () => {
   opacity: 1;
 }
 
-// 按钮转圈期间鼠标移开也保持可见
+// 按钮加载期间鼠标移开也保持可见
 .favorites-item:has(.n-button--loading) .favorites-actions {
   opacity: 1;
 }

@@ -18,7 +18,6 @@ const model = ref({
 })
 const loading = ref(false)
 
-// 回显已持久化的参数，重装/更新无需重填
 watch(
   () => props.slug,
   (slug) => {
@@ -38,10 +37,9 @@ watch(
   { immediate: true },
 )
 
-// 提交安装前由父组件调用保存
 const save = () => app.saveCustom(props.slug, model.value)
 
-// 回显完成前保存会用空值或上一个应用的参数覆盖已持久化的参数，父组件据此禁用提交
+// 回显完成前父组件须禁用提交，防止覆盖已持久化的参数
 defineExpose({ save, loading })
 </script>
 

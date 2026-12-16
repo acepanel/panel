@@ -65,7 +65,6 @@ onMounted(() => {
   loadRaidInfo()
 })
 
-// 阵列状态颜色
 const getStateType = (state: string): 'success' | 'warning' | 'error' | 'info' => {
   if (!state) return 'info'
   const s = state.toLowerCase()
@@ -81,7 +80,6 @@ const getStateType = (state: string): 'success' | 'warning' | 'error' | 'info' =
   return 'info'
 }
 
-// RAID 类型标签
 const raidTypeLabel = computed(() => {
   const labels: Record<string, string> = {
     mdadm: 'Linux Software RAID (mdadm)',
@@ -92,7 +90,6 @@ const raidTypeLabel = computed(() => {
   return labels[raidType.value] || raidType.value
 })
 
-// 物理磁盘表格列
 const deviceColumns = computed<DataTableColumns<RaidDevice>>(() => {
   const cols: DataTableColumns<RaidDevice> = [
     { title: $gettext('Device'), key: 'name', width: 160 },
@@ -111,7 +108,7 @@ const deviceColumns = computed<DataTableColumns<RaidDevice>>(() => {
       },
     },
   ]
-  // MegaRAID / HPSA / Adaptec 有 model 和 serial
+  // mdadm 没有 model 和 serial
   if (raidType.value !== 'mdadm') {
     cols.push({ title: $gettext('Model'), key: 'model', width: 160 })
     cols.push({ title: $gettext('Serial'), key: 'serial', width: 160 })
@@ -122,21 +119,17 @@ const deviceColumns = computed<DataTableColumns<RaidDevice>>(() => {
 
 <template>
   <n-spin :show="loading">
-    <!-- 不可用时 -->
     <n-empty
       v-if="!loading && !available"
       :description="unavailableMessage || $gettext('No RAID Detected')"
     />
 
-    <!-- 可用时 -->
     <n-flex v-if="!loading && available" vertical :size="16">
-      <!-- RAID 类型标识 -->
       <n-flex align="center" :size="8">
         <span>{{ $gettext('RAID Type') }}:</span>
         <n-tag type="info">{{ raidTypeLabel }}</n-tag>
       </n-flex>
 
-      <!-- 控制器信息 -->
       <n-card
         v-for="(ctrl, i) in controllers"
         :key="i"
@@ -159,7 +152,6 @@ const deviceColumns = computed<DataTableColumns<RaidDevice>>(() => {
         </n-descriptions>
       </n-card>
 
-      <!-- 阵列信息 -->
       <n-card v-for="(arr, i) in arrays" :key="'arr-' + i" size="small">
         <template #header>
           <n-flex align="center" :size="8">
@@ -196,7 +188,6 @@ const deviceColumns = computed<DataTableColumns<RaidDevice>>(() => {
             </n-descriptions-item>
           </n-descriptions>
 
-          <!-- 物理磁盘列表 -->
           <n-data-table
             v-if="arr.devices && arr.devices.length > 0"
             :columns="deviceColumns"

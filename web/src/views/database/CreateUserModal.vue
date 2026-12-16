@@ -28,7 +28,6 @@ const serverOptions = computed(() =>
     .map((server) => ({ label: server.name, value: server.id })),
 )
 
-// 当前选中服务器的类型能力，决定是否显示 Host 与授权库
 const features = computed(() =>
   databaseFeatures(
     props.servers.find((server) => server.id === createModel.value.server_id)?.type ?? '',
@@ -42,7 +41,6 @@ const hostTypeOptions = [
 ]
 const hostType = ref('localhost')
 
-// 监听 hostType 变化，同步到 createModel.host
 watch(hostType, (val) => {
   if (val !== 'specific') {
     createModel.value.host = val
@@ -52,7 +50,7 @@ watch(hostType, (val) => {
 })
 
 const handleCreate = async () => {
-  // 隐藏的字段不提交，以免切换服务器后残留的值发给不支持它的引擎；清空的输入框不算一个库
+  // 引擎不支持的字段不提交，空输入框不算库
   const { host, privileges } = createModel.value
   try {
     await database.userCreate({
@@ -64,7 +62,7 @@ const handleCreate = async () => {
           : [],
     })
   } finally {
-    // 失败时账号可能已经建出来并落了记录，列表照样刷新
+    // 失败时账号可能已创建，仍需刷新列表
     window.$bus.emit('database-user:refresh')
   }
   show.value = false
@@ -75,7 +73,7 @@ watch(
   () => show.value,
   (value) => {
     if (value) {
-      // 弹窗复用同一实例，重新打开时重置表单，避免残留上次创建的用户信息
+      // 弹窗实例复用，须在打开时重置
       createModel.value = defaultModel()
       hostType.value = 'localhost'
     }

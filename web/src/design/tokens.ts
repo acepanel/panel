@@ -1,4 +1,3 @@
-/* === 中性色阶 === */
 export const neutral = {
   50: '#f8fafc',
   100: '#f1f5f9',
@@ -13,7 +12,6 @@ export const neutral = {
   950: '#020617',
 } as const
 
-/* === 品牌色 === */
 export const primary = {
   50: '#e8f7ee',
   100: '#d1f0dd',
@@ -106,7 +104,6 @@ export interface SemanticPalette {
   overlay: string
 }
 
-/* === 语义色(light) === */
 export const lightSemantic: SemanticPalette = {
   textPrimary: neutral[900],
   textSecondary: neutral[600],
@@ -141,7 +138,6 @@ export const lightSemantic: SemanticPalette = {
   overlay: 'rgba(15,23,42,.45)',
 }
 
-/* === 语义色(dark) === */
 export const darkSemantic: SemanticPalette = {
   textPrimary: neutral[50],
   textSecondary: neutral[300],
@@ -176,7 +172,6 @@ export const darkSemantic: SemanticPalette = {
   overlay: 'rgba(0,0,0,.6)',
 }
 
-/* === 圆角 === */
 export const radius = {
   none: '0',
   sm: '4px',
@@ -187,7 +182,6 @@ export const radius = {
   full: '9999px',
 } as const
 
-/* === 字体 === */
 export const typography = {
   fontFamily: {
     base: '"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif',
@@ -223,7 +217,6 @@ export const typography = {
   },
 } as const
 
-/* === Z-Index === */
 export const zIndex = {
   base: 0,
   dropdown: 1000,
@@ -236,7 +229,6 @@ export const zIndex = {
   loadingBar: 1700,
 } as const
 
-/* === 响应式断点 === */
 export const breakpoint = {
   sm: '640px',
   md: '768px',

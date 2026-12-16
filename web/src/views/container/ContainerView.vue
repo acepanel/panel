@@ -26,7 +26,6 @@ const renameModel = ref({
   name: '',
 })
 
-// 终端相关状态
 const terminalModal = ref(false)
 const terminalContainerName = ref('')
 const terminalRef = ref<HTMLElement | null>(null)
@@ -81,7 +80,6 @@ const columns: any = [
                   port.container_start == port.container_end
                     ? `${port.container_start}/${port.protocol}`
                     : `${port.container_start}-${port.container_end}/${port.protocol}`
-                // 未映射到宿主机的端口只显示容器端口
                 if (!port.host_start) {
                   return container
                 }
@@ -225,17 +223,16 @@ const handleRename = async () => {
   window.$message.success($gettext('Rename successful'))
 }
 
-// 用 type 而非 interface：要能直接当作下拉选项传给 n-dropdown
+// 用 type 才能直接作为 n-dropdown 的选项
 type ContainerAction = {
   key: string
   label: string
-  // 要求容器所处的运行状态，缺省不限
+  // 要求的运行状态，缺省不限
   running?: boolean
   request: (id: string) => any
   success: string
 }
 
-// 行内开关与下拉、批量按钮组、手机批量下拉共用
 const actions: ContainerAction[] = [
   {
     key: 'start',
@@ -287,10 +284,10 @@ const actions: ContainerAction[] = [
   },
 ]
 
-// 操作进行中的容器，行内开关和更多按钮显示加载态，更多下拉禁止再选
+// 操作进行中的容器 ID
 const switching = reactive(new Set<string>())
 
-// 部分失败时其余的已经生效，照常清空勾选并刷新状态；全部成功才提示，失败的错误由全局拦截器提示
+// 部分失败时其余已生效，仍需清空勾选并刷新
 const run = async (key: string, ids: string[]) => {
   const action = actions.find((item) => item.key === key)!
   ids.forEach((id) => switching.add(id))
@@ -309,7 +306,6 @@ const handlePrune = async () => {
   window.$message.success($gettext('Cleanup successful'))
 }
 
-// 批量操作：桌面按钮组，手机七个按钮放不下改下拉
 const { isMobile } = useResponsive()
 const batchRunning = ref(false)
 
@@ -326,14 +322,12 @@ const closeContainerCreateModal = () => {
   refresh()
 }
 
-// 打开容器终端
 const handleOpenTerminal = async (row: any) => {
   terminalContainerName.value = row.name
   terminalModal.value = true
 
   await nextTick()
 
-  // 确保终端容器存在
   const el = terminalRef.value
   if (!el) {
     window.$message.error($gettext('Terminal container not found'))
@@ -351,7 +345,6 @@ const handleOpenTerminal = async (row: any) => {
   }
 }
 
-// 关闭容器终端
 const closeTerminal = () => {
   xterm?.dispose()
   xterm = null

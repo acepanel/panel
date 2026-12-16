@@ -12,7 +12,7 @@ export const http = createAlova({
   statesHook: VueHook,
   requestAdapter: xhrRequestAdapter(),
   baseURL: import.meta.env.VITE_BASE_API,
-  // alova 拼查询串时不做 URL 编码，这里先编码好再交给它
+  // alova 拼查询串时不做 URL 编码
   beforeRequest: ({ config }) => {
     const { params } = config
     if (typeof params === 'string') return
@@ -58,7 +58,7 @@ export const http = createAlova({
       }
       return json.data
     },
-    // 只有适配器抛出的 Error（断网、超时、中断）会走到这里
+    // 仅处理适配器抛出的断网、超时与中断错误
     onError: (error: any, method: Method) => {
       const msg = resolveNetworkError(error)
       if (!method.meta?.noAlert) {
@@ -69,7 +69,7 @@ export const http = createAlova({
         })
       }
 
-      // 和 onSuccess 一样抛出翻译后的文案，自己在行内展示错误的调用方（上传队列）直接可用
+      // 与 onSuccess 一致抛出翻译后的文案
       throw new Error(msg, { cause: error })
     },
   },

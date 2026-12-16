@@ -21,7 +21,7 @@ const presets = computed<{ label: string; value: TimePreset }[]>(() => [
 const customShow = ref(false)
 const tempRange = ref<[number, number] | null>(null)
 
-// 下拉选中自定义时只弹日期面板，确认后才生效，下拉值随 preset 回显
+// 选自定义时只弹出日期面板，确认后才生效
 const handleSelect = (value: TimePreset) => {
   if (value === 'custom') customShow.value = true
   else emit('change', value)
@@ -51,7 +51,7 @@ const confirmCustom = () => {
         @update:value="handleSelect"
       />
     </template>
-    <!-- 双月面板约 580px，手机上限宽并横向滚动，保证当前月完整可见 -->
+    <!-- 双月面板约 580px，手机上限宽并横向滚动 -->
     <div class="max-w-[calc(100vw-56px)] overflow-x-auto">
       <n-date-picker
         v-model:value="tempRange"

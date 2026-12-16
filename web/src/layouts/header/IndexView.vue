@@ -14,7 +14,7 @@ import UserAvatar from './components/UserAvatar.vue'
 const themeStore = useThemeStore()
 const route = useRoute()
 
-// 手机上没有标签栏，靠标题告诉用户当前在哪个页面
+// 手机上无标签栏，以标题显示当前页面
 const title = computed(() =>
   typeof route.meta.title === 'string' ? translateTitle(route.meta.title) : '',
 )

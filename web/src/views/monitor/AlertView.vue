@@ -16,7 +16,6 @@ const { metricOf, conditionText } = useAlertMetrics()
 
 const currentTab = ref('rule')
 
-// 规则
 const ruleModalShow = ref(false)
 const editingRule = ref<any>(null)
 
@@ -124,7 +123,6 @@ const ruleColumns: any = [
   },
 ]
 
-// 记录
 const {
   loading: recordsLoading,
   data: records,

@@ -12,7 +12,6 @@ const { loadTab } = useEditorOps()
 const { confirmAction } = useConfirm()
 const themeVars = useThemeVars()
 
-// 支持的语言列表
 const languages = [
   'plaintext',
   'javascript',
@@ -40,7 +39,6 @@ const languages = [
   'dockerfile',
 ]
 
-// 支持的编码列表
 const encodings = computed(() => [
   { name: 'UTF-8', value: 'utf-8' },
   { name: 'UTF-8 BOM', value: 'utf-8-bom' },
@@ -57,7 +55,6 @@ const encodings = computed(() => [
   { name: 'Windows-1251', lang: $gettext('Cyrillic'), value: 'windows-1251' },
 ])
 
-// 编码菜单，两级区分重新解码与转换后保存
 const encodingOptions = computed(() => {
   const items = encodings.value.map((e) => ({
     label: e.lang ? `${e.name} (${e.lang})` : e.name,
@@ -77,13 +74,11 @@ const encodingOptions = computed(() => {
   ]
 })
 
-// 状态栏只显示编码名，不带语言说明
 const currentEncoding = computed(() => {
   const encoding = editorStore.activeTab?.encoding ?? ''
   return encodings.value.find((e) => e.value === encoding)?.name ?? encoding.toUpperCase()
 })
 
-// 缩进选项
 const indentOptions = computed(() => [
   { label: `${$gettext('Spaces')}: 2`, value: '2-spaces' },
   { label: `${$gettext('Spaces')}: 4`, value: '4-spaces' },
@@ -91,27 +86,23 @@ const indentOptions = computed(() => [
   { label: `${$gettext('Tabs')}: 4`, value: '4-tabs' },
 ])
 
-// 当前缩进显示
 const currentIndent = computed(() => {
   const { tabSize, insertSpaces } = editorStore.settings
   return insertSpaces ? `${$gettext('Spaces')}: ${tabSize}` : `${$gettext('Tabs')}: ${tabSize}`
 })
 
-// 更新行分隔符
 function handleLineEndingChange(value: 'LF' | 'CRLF') {
   if (editorStore.activeTab) {
     editorStore.updateLineEnding(editorStore.activeTab.path, value)
   }
 }
 
-// 更新语言
 function handleLanguageChange(value: string) {
   if (editorStore.activeTab) {
     editorStore.updateLanguage(editorStore.activeTab.path, value)
   }
 }
 
-// 更新编码
 function handleEncodingSelect(key: string) {
   const tab = editorStore.activeTab
   if (!tab) return
@@ -135,7 +126,6 @@ function handleEncodingSelect(key: string) {
   }
 }
 
-// 更新缩进
 function handleIndentChange(value: string) {
   const [size, type] = value.split('-') as [string, string]
   editorStore.updateSettings({
@@ -147,7 +137,6 @@ function handleIndentChange(value: string) {
 
 <template>
   <div class="editor-status-bar" v-if="editorStore.activeTab">
-    <!-- 文件路径 -->
     <div class="status-item path">
       <n-ellipsis style="max-width: 400px">
         {{ editorStore.activeTab.path }}
@@ -156,7 +145,6 @@ function handleIndentChange(value: string) {
 
     <div class="status-spacer" />
 
-    <!-- 行分隔符 -->
     <n-popselect
       :value="editorStore.activeTab.lineEnding"
       :options="[
@@ -170,20 +158,17 @@ function handleIndentChange(value: string) {
       </div>
     </n-popselect>
 
-    <!-- 光标位置 -->
     <div class="status-item">
       {{ $gettext('Ln') }} {{ editorStore.activeTab.cursorLine }}, {{ $gettext('Col') }}
       {{ editorStore.activeTab.cursorColumn }}
     </div>
 
-    <!-- 缩进 -->
     <n-popselect :options="indentOptions" @update:value="handleIndentChange">
       <div class="status-item clickable">
         {{ currentIndent }}
       </div>
     </n-popselect>
 
-    <!-- 语言 -->
     <n-popselect
       :value="editorStore.activeTab.language"
       :options="languages.map((l) => ({ label: l, value: l }))"
@@ -195,7 +180,6 @@ function handleIndentChange(value: string) {
       </div>
     </n-popselect>
 
-    <!-- 编码 -->
     <n-dropdown
       trigger="click"
       placement="top-end"
@@ -225,7 +209,7 @@ function handleIndentChange(value: string) {
   flex-shrink: 0;
   height: 26px;
   line-height: 26px;
-  // 窄屏放不下全部状态项时横向滑动，不挤压换行
+  // 窄屏时横向滚动而不换行
   overflow-x: auto;
   scrollbar-width: none;
 

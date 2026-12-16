@@ -99,7 +99,7 @@ const handleDelete = async (passkeyId: number) => {
 }
 
 const handleRegister = async () => {
-  // 输入框回车也会触发，按钮禁用挡不住
+  // 输入框回车也会触发，按钮禁用无法拦截
   if (registerLoading.value) return
   const name = passkeyName.value.trim()
   if (!name) {
@@ -109,13 +109,10 @@ const handleRegister = async () => {
 
   registerLoading.value = true
   try {
-    // 开始注册
     const options = await user.passkeyBeginRegister(name)
 
-    // 调用浏览器 WebAuthn API
     const credential = await startRegistration({ optionsJSON: options.publicKey })
 
-    // 完成注册
     useRequest(user.passkeyFinishRegister(credential, name))
       .onSuccess(() => {
         window.$message.success($gettext('Passkey registered successfully'))

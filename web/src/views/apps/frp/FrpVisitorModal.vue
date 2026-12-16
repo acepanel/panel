@@ -11,7 +11,6 @@ const { $gettext } = useGettext()
 
 const show = defineModel<boolean>('show', { required: true })
 const props = defineProps<{
-  // 传入访问者表示编辑，为空表示新增
   visitor?: any
 }>()
 const emit = defineEmits<{ submitted: [] }>()

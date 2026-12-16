@@ -1,6 +1,6 @@
 import { http } from '@/utils'
 
-// 被测机器的概况，cores 为物理核心数，取不到时为 0；memory 为字节
+// cores 为物理核心数，取不到时为 0，memory 为字节
 export interface BenchmarkMachine {
   model: string
   cores: number
@@ -8,7 +8,6 @@ export interface BenchmarkMachine {
   memory: number
 }
 
-// 一项 CPU 测试的单线程与多线程得分
 export interface BenchmarkCpu {
   single: number
   multi: number
@@ -32,9 +31,8 @@ export interface BenchmarkDisk {
 }
 
 export default {
-  // 被测机器的概况
   machine: (): any => http.Get('/toolbox_benchmark/machine'),
-  // 运行一项测试，测不了的原因由页面显示在对应的卡片里
+  // 失败原因由页面在对应卡片中展示
   test: (name: string): any =>
     http.Post('/toolbox_benchmark/test', { name }, { meta: { noAlert: true } }),
 }

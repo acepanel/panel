@@ -20,8 +20,6 @@ use([CanvasRenderer, LineChart, TooltipComponent, LegendComponent, GridComponent
 
 const ctx = inject<any>('statContext')!
 
-// ============ 数据加载 ============
-
 interface StatTotals {
   pv: number
   uv: number
@@ -95,7 +93,6 @@ const { loading, data: latest } = useStatQuery(({ start, end, sites }) =>
 )
 const overview = computed<OverviewData>(() => latest.value ?? emptyOverview)
 
-// 回填站点选项到父组件
 watch(latest, (res) => {
   ctx.siteOptions.value = (res.sites || []).map((s: any) => ({
     label: s.name,
@@ -103,7 +100,6 @@ watch(latest, (res) => {
   }))
 })
 
-// 实时数据
 const realtime = ref({ bandwidth: 0, bandwidth_in: 0, rps: 0 })
 let pollTimer: ReturnType<typeof setInterval> | null = null
 
@@ -122,8 +118,6 @@ onUnmounted(() => {
   if (pollTimer) clearInterval(pollTimer)
 })
 
-// ============ 指标定义 ============
-
 type MetricKey = 'pv' | 'uv' | 'ip' | 'bandwidth' | 'requests' | 'errors' | 'spiders'
 
 const metrics: Array<{ key: MetricKey; label: string; isBytes?: boolean }> = [
@@ -135,8 +129,6 @@ const metrics: Array<{ key: MetricKey; label: string; isBytes?: boolean }> = [
   { key: 'errors', label: $gettext('Errors') },
   { key: 'spiders', label: $gettext('Spiders') },
 ]
-
-// ============ 统计卡片 ============
 
 function formatValue(value: number, isBytes?: boolean): string {
   if (isBytes) return formatBytes(value)
@@ -158,8 +150,6 @@ function formatDiff(
   if (diff > 0) return { text: `+${diff.toFixed(1)}%`, type: 'up' }
   return { text: `${diff.toFixed(1)}%`, type: 'down' }
 }
-
-// ============ 图表 ============
 
 const activeMetric = ref<MetricKey>('pv')
 const showPrevious = ref(true)
@@ -245,16 +235,12 @@ const chartOption = computed<EChartsOption>(() => {
   }
 })
 
-// ============ 对比周期标签 ============
-
 const previousLabel = computed(() => {
   const preset = ctx.activePreset?.value
   if (preset === 'today') return $gettext('Yesterday')
   if (preset === 'yesterday') return $gettext('Day Before Yesterday')
   return $gettext('Previous Period')
 })
-
-// ============ 性能/负载图表 ============
 
 const perfChartOption = computed<EChartsOption>(() => {
   const series = overview.value.series || []
@@ -270,7 +256,6 @@ const perfChartOption = computed<EChartsOption>(() => {
     return Number((s.request_time_sum / s.request_time_count).toFixed(1))
   })
 
-  // 计算最新非零值用于 legend
   const lastQps = [...qpsData].reverse().find((v) => v > 0) ?? 0
   const lastRt = [...avgRtData].reverse().find((v) => v > 0) ?? 0
 
@@ -348,8 +333,6 @@ const perfChartOption = computed<EChartsOption>(() => {
   }
 })
 
-// ============ 流量图表 ============
-
 const trafficChartOption = computed<EChartsOption>(() => {
   const series = overview.value.series || []
   const xData = series.map((s) => formatXLabel(s.key))
@@ -357,7 +340,6 @@ const trafficChartOption = computed<EChartsOption>(() => {
   const outData = series.map((s) => s.bandwidth || 0)
   const inData = series.map((s) => s.bandwidth_in || 0)
 
-  // 汇总值用于 legend
   const totalOut = outData.reduce((a, b) => a + b, 0)
   const totalIn = inData.reduce((a, b) => a + b, 0)
 
@@ -430,7 +412,6 @@ const trafficChartOption = computed<EChartsOption>(() => {
 
 <template>
   <n-flex vertical :size="20">
-    <!-- 统计卡片 -->
     <n-spin :show="loading">
       <div class="gap-3 grid grid-cols-3 lg:grid-cols-10 sm:grid-cols-5">
         <n-card v-for="m in metrics" :key="m.key" :bordered="false" size="small">
@@ -484,7 +465,6 @@ const trafficChartOption = computed<EChartsOption>(() => {
       </div>
     </n-spin>
 
-    <!-- 趋势图 -->
     <n-card :bordered="false">
       <template #header>
         <div class="flex flex-wrap gap-2 items-center justify-between">
@@ -511,7 +491,6 @@ const trafficChartOption = computed<EChartsOption>(() => {
       </n-spin>
     </n-card>
 
-    <!-- 性能 + 流量 -->
     <n-grid cols="1 m:2" :x-gap="20" :y-gap="20" responsive="screen">
       <n-gi>
         <n-card :bordered="false" :title="$gettext('Performance')">

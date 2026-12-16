@@ -13,7 +13,6 @@ import { useEnvColumns } from './composables/useEnvColumns'
 const { $gettext } = useGettext()
 const { confirmAction } = useConfirm()
 
-// 只有存在更新的行可勾选，表头全选即选中全部可更新项
 const appColumns = [
   { type: 'selection', fixed: 'left', disabled: (row: any) => !row.update_exist },
   ...useAppColumns({ showStatus: true }),
@@ -29,7 +28,6 @@ const envRowKey = (row: any) => `${row.type}:${row.slug}`
 const selectedApps = ref<string[]>([])
 const selectedEnvs = ref<string[]>([])
 
-// 获取已安装应用
 const {
   loading: appLoading,
   data: appData,
@@ -38,7 +36,6 @@ const {
   pagination: appPagination,
 } = usePagedTable((page, pageSize) => app.list(page, pageSize, undefined, undefined, true))
 
-// 获取已安装环境
 const { loading: envLoading, data: envData } = useRequest(
   () => environment.list(undefined, undefined, true),
   { initialData: [] },
@@ -77,7 +74,6 @@ defineExpose({ selectedCount, bulkUpdate })
 
 <template>
   <n-flex vertical :size="24">
-    <!-- 已安装应用 -->
     <n-flex vertical>
       <n-h3 prefix="bar">{{ $gettext('Native App') }}</n-h3>
       <n-data-table
@@ -94,7 +90,6 @@ defineExpose({ selectedCount, bulkUpdate })
         :pagination="appPagination"
       />
     </n-flex>
-    <!-- 已安装环境 -->
     <n-flex vertical>
       <n-h3 prefix="bar">{{ $gettext('Operating Environment') }}</n-h3>
       <n-data-table

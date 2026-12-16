@@ -33,12 +33,10 @@ const updateModel = ref({
 })
 const updateModal = ref(false)
 
-// Compose 启动状态
 const upModal = ref(false)
 const upComposeName = ref('')
 const upCommand = ref('')
 
-// 处理 Compose 启动
 const handleComposeUp = (row: any, force: boolean) => {
   upComposeName.value = row.name
   let cmd = `docker compose -f ${row.path}/docker-compose.yml up -d`
@@ -49,7 +47,6 @@ const handleComposeUp = (row: any, force: boolean) => {
   upModal.value = true
 }
 
-// Compose 启动完成
 const handleUpComplete = () => {
   refresh()
   forcePull.value = false

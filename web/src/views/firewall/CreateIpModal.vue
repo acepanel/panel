@@ -20,13 +20,13 @@ const newCreateModel = () => ({
 
 const createModel = ref(newCreateModel())
 
-// 弹窗复用同一实例，每次打开时重置表单，避免残留上次创建的地址
+// 弹窗实例复用，须在打开时重置
 watch(show, (value) => {
   if (!value) return
   createModel.value = newCreateModel()
 })
 
-// 列表里的空行不算地址，IP 规则至少要有一个地址
+// 空行不算地址，IP 规则至少需要一个地址
 const addresses = computed(() =>
   createModel.value.address.map((item) => item.trim()).filter(Boolean),
 )
@@ -39,7 +39,7 @@ const handleCreate = async () => {
     })
     window.$message.success($gettext('%{ address } created successfully', { address: address }))
   })
-  // 部分失败时已建成的规则也要刷出来
+  // 部分失败时仍需刷新已建成的规则
   const results = await Promise.allSettled(promises)
   emit('created')
   if (results.every((result) => result.status === 'fulfilled')) show.value = false

@@ -16,7 +16,7 @@ const crumbRef = ref<HTMLElement | null>(null)
 
 const segments = computed(() => path.value.split('/').filter(Boolean))
 
-// 同路径一律不写，defineModel 收到相同值时是否发事件取决于上次写入的值
+// 写入相同值也可能触发 defineModel 的更新事件
 const update = (value: string) => {
   if (value !== path.value) path.value = value
 }
@@ -28,7 +28,7 @@ const handleInput = () => {
   })
 }
 
-// 输入框呈现完整绝对路径，复制出去可直接使用；失焦时容错补前导 / 并去掉尾部 /
+// 失焦时补全前导 / 并去掉尾部 /
 const handleBlur = () => {
   const trimmed = input.value.trim().replace(/\/+$/, '')
   const full = trimmed.startsWith('/') ? trimmed : '/' + trimmed
@@ -62,7 +62,7 @@ watch(
   { immediate: true },
 )
 
-// 面包屑放不下时横向滑动，切换目录后停在末尾显示当前目录
+// 切换目录后滚到末尾显示当前目录
 watch([crumbRef, path], ([el]) => el?.scrollTo({ left: el.scrollWidth }), {
   flush: 'post',
 })
@@ -107,7 +107,7 @@ watch([crumbRef, path], ([el]) => el?.scrollTo({ left: el.scrollWidth }), {
   min-width: 0;
 }
 
-// 目录很深时横向滑动而不截断，写法同编辑器状态栏
+// 目录过深时横向滚动而不截断
 .path-crumb {
   overflow-x: auto;
   scrollbar-width: none;

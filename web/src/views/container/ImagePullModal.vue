@@ -36,7 +36,6 @@ const handleSubmit = () => {
   start(props.image)
 }
 
-// 取消拉取
 const cancelPull = () => {
   reset()
   show.value = false

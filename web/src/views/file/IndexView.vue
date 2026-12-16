@@ -24,7 +24,7 @@ const uploadStore = useUploadStore()
 const compress = ref(false)
 const permission = ref(false)
 
-// 编辑器承载在此层，跨文件标签页共享同一实例，避免切换标签页销毁未保存内容
+// 编辑器跨标签页共享，切换标签页不销毁未保存内容
 const editorModal = ref(false)
 const editorMinimized = ref(false)
 const editorFile = ref('')
@@ -35,11 +35,9 @@ const handleEditFile = (path: string) => {
   editorModal.value = true
 }
 
-// 上传相关
 const upload = ref(false)
 const isDragging = ref(false)
 
-// n-tabs 事件
 const handleTabSwitch = (tabId: string | number) => {
   fileStore.switchTab(tabId as string)
 }
@@ -50,14 +48,12 @@ const handleTabAdd = () => {
   fileStore.createTab()
 }
 
-// 中键关闭标签页
 const handleTabMiddleClick = (tabId: string) => {
   if (fileStore.tabs.length > 1) {
     fileStore.closeTab(tabId)
   }
 }
 
-// ==================== 文件拖拽上传 ====================
 const handleDragEnter = (e: DragEvent) => {
   e.preventDefault()
   e.stopPropagation()
@@ -85,7 +81,6 @@ const handleDragOver = (e: DragEvent) => {
   e.stopPropagation()
 }
 
-// 拖入的文件加入上传队列并打开队列弹窗
 const handleDrop = async (e: DragEvent) => {
   e.preventDefault()
   e.stopPropagation()
@@ -117,7 +112,6 @@ useBus('file:edit', handleEditFile)
     @drop="handleDrop"
   >
     <n-flex vertical :size="20" class="flex-1 min-h-0">
-      <!-- 标签页栏 -->
       <n-tabs
         type="card"
         size="small"
@@ -138,7 +132,6 @@ useBus('file:edit', handleEditFile)
         </n-tab-pane>
       </n-tabs>
 
-      <!-- 每个标签页内容（v-if 只渲染活跃的） -->
       <template v-for="tab in fileStore.tabs" :key="tab.id">
         <template v-if="tab.id === fileStore.activeTabId">
           <path-input :tab-id="tab.id" />
@@ -157,7 +150,6 @@ useBus('file:edit', handleEditFile)
         <permission-modal v-model:show="permission" />
       </template>
 
-      <!-- 编辑弹窗（跨标签页共享） -->
       <edit-modal
         v-model:show="editorModal"
         v-model:minimized="editorMinimized"
@@ -165,7 +157,6 @@ useBus('file:edit', handleEditFile)
       />
     </n-flex>
 
-    <!-- 拖拽上传遮罩 -->
     <div v-if="isDragging" class="drag-overlay">
       <div class="drag-content">
         <the-icon icon="mdi:cloud-upload" :size="64" />
@@ -175,7 +166,6 @@ useBus('file:edit', handleEditFile)
 
     <task-queue-window />
 
-    <!-- 上传弹窗 -->
     <upload-modal
       v-if="fileStore.activeTab"
       v-model:show="upload"

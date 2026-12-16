@@ -9,7 +9,7 @@ import SideBar from './sidebar/IndexView.vue'
 const themeStore = useThemeStore()
 const { breakpoint } = useResponsive()
 
-// 平板自动折叠侧栏；手机上 collapsed 控制抽屉开合，持久化的 false 会让抽屉一进页面就弹出
+// 手机上 collapsed 控制抽屉开合，进入时须复位为折叠
 watch(
   breakpoint,
   (value) => {

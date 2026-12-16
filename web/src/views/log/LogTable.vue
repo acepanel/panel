@@ -46,7 +46,7 @@ const {
   },
 )
 
-// clear 先于值更新触发，要先自己清空再刷新
+// clear 事件先于值更新触发，须手动清空
 const handleClearKeyword = () => {
   keyword.value = ''
   refresh()

@@ -21,12 +21,10 @@ const { loading, items, total, pagination } = useStatQuery(({ start, end, sites,
   website.statIPs(start, end, sites, page, limit),
 )
 
-// ISP 分布数据
+// 按 isp 分组时 ISP 名称在 country 字段
 const { loading: ispLoading, items: ispItems } = useStatQuery(({ start, end, sites }) =>
   website.statGeos(start, end, sites, 'isp', undefined, 15),
 )
-
-// ========== ISP 分布柱状图 ==========
 
 const ispBarOption = computed<EChartsOption>(() => {
   const sorted = ispItems.value.filter((i: any) => i.country)
@@ -60,8 +58,6 @@ const ispBarOption = computed<EChartsOption>(() => {
     ],
   }
 })
-
-// ========== 表格 ==========
 
 const formatGeo = (row: any) => {
   const country = codeToName[row.country] || row.country

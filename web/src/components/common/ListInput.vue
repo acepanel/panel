@@ -1,8 +1,5 @@
 <script setup lang="ts">
-/**
- * 字符串列表输入框
- * 粘贴以换行、逗号、分号或空格分隔的文本时自动拆分成多项，无需逐个点加号
- */
+/** 粘贴含分隔符的文本时自动拆分成多项 */
 defineOptions({
   name: 'ListInput',
 })
@@ -23,7 +20,6 @@ const props = withDefaults(
 
 const value = defineModel<string[]>('value', { default: () => [] })
 
-// 列表为空时展示一个空输入框，省去先点一次加号
 const items = computed({
   get: () => (value.value.length ? value.value : ['']),
   set: (next: string[]) => {
@@ -31,7 +27,7 @@ const items = computed({
   },
 })
 
-// 含分隔符的文本在 index 处展开成多项并去重，拆不出多项时返回 false
+// 展开成多项并去重，拆不出时返回 false
 const expand = (index: number, text: string) => {
   const parts = text
     .split(props.separator)
@@ -52,7 +48,7 @@ const updateItem = (index: number, item: string) => {
   items.value = next
 }
 
-// 拦截粘贴，避免先拼成一行再拆分导致的闪烁，也保证粘贴内容落在当前项而非末尾
+// 粘贴时直接拆分，避免先拼成一行再拆的闪烁
 const handlePaste = (e: ClipboardEvent, index: number) => {
   if (expand(index, e.clipboardData?.getData('text') ?? '')) {
     e.preventDefault()
@@ -61,7 +57,7 @@ const handlePaste = (e: ClipboardEvent, index: number) => {
 </script>
 
 <template>
-  <!-- 自定义插槽下 n-dynamic-input 新增项默认为 null，需用 on-create 指定为空串 -->
+  <!-- 自定义插槽时新增项默认为 null -->
   <n-dynamic-input v-model:value="items" :disabled="disabled" :on-create="() => ''">
     <template #default="{ index }">
       <n-input

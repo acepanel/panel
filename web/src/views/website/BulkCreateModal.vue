@@ -12,17 +12,15 @@ const { $gettext } = useGettext()
 
 const bulkCreate = ref('')
 
-// 弹窗复用同一实例，每次打开时清空上次的批量内容，避免重复创建
+// 每次打开清空上次内容，避免重复创建
 watch(show, (value) => {
   if (value) {
     bulkCreate.value = ''
   }
 })
 
-// 内部选择的类型
 const selectedType = ref('proxy')
 
-// 实际使用的网站类型
 const effectiveType = computed(() => {
   if (type.value === 'all') {
     return selectedType.value
@@ -30,7 +28,6 @@ const effectiveType = computed(() => {
   return type.value
 })
 
-// 已安装环境列表
 const { data: installedEnvironment } = useRequest(home.installedEnvironment, {
   initialData: {
     php: [],
@@ -43,7 +40,6 @@ const { data: installedEnvironment } = useRequest(home.installedEnvironment, {
   },
 })
 
-// 批量创建网站请求模型
 interface BulkCreateModel {
   type: string
   name: string
@@ -55,14 +51,12 @@ interface BulkCreateModel {
   remark: string
 }
 
-// 类型选项
 const typeOptions = computed(() => [
   { label: $gettext('Reverse Proxy'), value: 'proxy' },
   { label: $gettext('PHP'), value: 'php' },
   { label: $gettext('Pure Static'), value: 'static' },
 ])
 
-// 获取模态框标题
 const modalTitle = computed(() => {
   switch (effectiveType.value) {
     case 'proxy':
@@ -76,7 +70,6 @@ const modalTitle = computed(() => {
   }
 })
 
-// 获取占位符文本
 const placeholderText = computed(() => {
   if (effectiveType.value === 'proxy') {
     return $gettext('name|domain|port|proxy_target|remark')
@@ -87,7 +80,6 @@ const placeholderText = computed(() => {
   return $gettext('name|domain|port|path|remark')
 })
 
-// 获取第四列的说明文本
 const fourthColumnHelp = computed(() => {
   if (effectiveType.value === 'proxy') {
     return $gettext(
@@ -97,7 +89,6 @@ const fourthColumnHelp = computed(() => {
   return $gettext('Path: The path of the website, can be empty to use the default path.')
 })
 
-// 已安装 PHP 版本的提示文本
 const phpVersionHelp = computed(() => {
   const items = (installedEnvironment.value?.php ?? [])
     .map((item: { label: string; value: number }) => `${item.label}=${item.value}`)
@@ -106,22 +97,17 @@ const phpVersionHelp = computed(() => {
 })
 
 const handleCreate = async () => {
-  // 按行分割
   const lines = bulkCreate.value.split('\n')
-  // 去除空行
   const filteredLines = lines.filter((line) => line.trim() !== '')
   if (filteredLines.length === 0) return
-  // PHP 类型需要额外的 php_version 列，最少 5 列
   const minParts = effectiveType.value === 'php' ? 5 : 4
   const requests: Promise<unknown>[] = []
-  // 解析每一行
   for (const line of filteredLines) {
     const parts = line.split('|')
     if (parts.length < minParts) {
       window.$message.error($gettext('The format is incorrect, please check'))
       return
     }
-    // 去除空格
     const name = (parts[0] ?? '').trim()
     const domains = (parts[1] ?? '')
       .trim()
@@ -132,12 +118,10 @@ const handleCreate = async () => {
       .split(',')
       .map((item) => item.trim())
     const fourthColumn = (parts[3] ?? '').trim()
-    // PHP 类型：第五列是 php 版本，第六列是备注；其他类型：第五列是备注
     const isPHP = effectiveType.value === 'php'
     const php = isPHP ? Number((parts[4] ?? '').trim()) || 0 : 0
     const remark = (parts[isPHP ? 5 : 4] ?? '').trim()
 
-    // 构建请求模型
     const model: BulkCreateModel = {
       type: effectiveType.value,
       name: name,
@@ -149,14 +133,12 @@ const handleCreate = async () => {
       remark: remark,
     }
 
-    // 去除空的域名和端口
     model.domains = model.domains.filter((item) => item !== '')
     model.listens = model.listens.filter((item) => item !== '')
-    // 端口为空自动添加 80 端口
     if (model.listens.length === 0) {
       model.listens.push('80')
     }
-    // 端口中去掉 443 端口，nginx 不允许在未配置证书下监听 443 端口
+    // 未配置证书时不能监听 443
     model.listens = model.listens.filter((item) => item !== '443')
     requests.push(
       website.create(model).then((data: any) => {
@@ -165,7 +147,7 @@ const handleCreate = async () => {
       }),
     )
   }
-  // 各行并发提交，全部结束（无论成败）才退出加载态
+  // 全部结束后才退出加载态，无论成败
   await Promise.allSettled(requests)
 }
 </script>

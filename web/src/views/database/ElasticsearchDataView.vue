@@ -16,7 +16,6 @@ const props = defineProps<{
 
 const { $gettext } = useGettext()
 
-// 服务器选择
 const selectedServer = ref<number | null>(null)
 const serverOptions = computed(() =>
   props.servers
@@ -27,36 +26,30 @@ const serverOptions = computed(() =>
     })),
 )
 
-// 索引选择
 const selectedIndex = ref('')
 const indices = ref<any[]>([])
 const indicesLoading = ref(false)
 
-// 搜索
 const search = ref('')
 const searchInput = ref('')
 
-// 文档弹窗
 const docModalShow = ref(false)
 const docModalMode = ref<'view' | 'create'>('view')
 const docModalId = ref('')
 
-// 创建索引弹窗
 const createIndexShow = ref(false)
 const createIndexName = ref('')
 const createIndexLoading = ref(false)
 
-// 健康状态颜色
 const healthColorMap: Record<string, 'success' | 'warning' | 'error' | 'default'> = {
   green: 'success',
   yellow: 'warning',
   red: 'error',
 }
 
-// 连续切换服务器时只认最后一次请求，先发后到的结果不能覆盖索引列表或提前结束加载态
+// 只采纳最后一次请求的结果
 let indicesSeq = 0
 
-// 加载索引列表
 const loadIndices = () => {
   if (!selectedServer.value) return
   const current = ++indicesSeq
@@ -71,14 +64,13 @@ const loadIndices = () => {
     })
 }
 
-// 切换服务器时清掉上一台的索引再加载，读取失败也不会留着别的服务器的列表
+// 先清空，避免读取失败时残留上一台的索引
 watch(selectedServer, () => {
   selectedIndex.value = ''
   indices.value = []
   loadIndices()
 })
 
-// 索引列表列
 const indexColumns: any = [
   {
     title: $gettext('Index Name'),
@@ -146,7 +138,6 @@ const indexColumns: any = [
   },
 ]
 
-// 文档列表列
 const docColumns: any = [
   {
     title: 'ID',
@@ -200,7 +191,6 @@ const docColumns: any = [
   },
 ]
 
-// 文档分页
 const { loading, data, page, pageSize, refresh, pagination } = usePagedTable(
   (page, pageSize) =>
     database.esData(selectedServer.value || 0, selectedIndex.value, page, pageSize, search.value),
@@ -210,7 +200,6 @@ const { loading, data, page, pageSize, refresh, pagination } = usePagedTable(
   },
 )
 
-// 选中索引时加载文档
 watch(selectedIndex, (val) => {
   if (val) {
     search.value = ''
@@ -241,7 +230,7 @@ const handleDeleteDoc = async (id: string) => {
 }
 
 const handleCreateIndex = async () => {
-  // 输入框回车绕过了按钮的加载态，请求中不再重复提交
+  // 回车提交不经过按钮的加载态，需自行防重
   if (createIndexLoading.value || !selectedServer.value || !createIndexName.value) return
   createIndexLoading.value = true
   try {
@@ -261,7 +250,7 @@ const openCreateDoc = () => {
   docModalShow.value = true
 }
 
-// 须在 watch(selectedServer) 之后：首次选中要靠它加载索引列表
+// 须在 watch(selectedServer) 之后注册
 watch(
   serverOptions,
   (options) => {
@@ -307,7 +296,6 @@ watch(
       </n-flex>
     </n-flex>
 
-    <!-- 索引列表 -->
     <n-data-table
       v-if="!selectedIndex"
       striped
@@ -318,7 +306,6 @@ watch(
       :row-key="(row: any) => row.name"
     />
 
-    <!-- 文档列表 -->
     <template v-else>
       <n-tag type="info">{{ $gettext('Index') }}: {{ selectedIndex }}</n-tag>
       <n-data-table
@@ -336,7 +323,6 @@ watch(
     </template>
   </n-flex>
 
-  <!-- 文档弹窗 -->
   <elasticsearch-doc-modal
     v-model:show="docModalShow"
     :server-id="selectedServer || 0"
@@ -346,7 +332,6 @@ watch(
     @saved="refresh"
   />
 
-  <!-- 创建索引弹窗 -->
   <app-modal size="sm" v-model:show="createIndexShow" :title="$gettext('Create Index')">
     <n-form>
       <n-form-item :label="$gettext('Index Name')">

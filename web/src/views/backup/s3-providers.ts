@@ -1,16 +1,16 @@
 export interface S3Provider {
   key: string
   name: string
-  // 不含 bucket 的端点主机名，{region} 为地域 ID
+  // 不含 bucket 的主机名，{region} 为地域占位符
   endpoint: string
   style: 'virtual-hosted' | 'path'
   regions: string[]
   bucketHint?: string
-  // 控制台里两个密钥的叫法，是各家的产品术语，不翻译
+  // 控制台中的密钥名称，属产品术语不翻译
   keys: [string, string]
 }
 
-// 预置负责填好的四个字段，与后端 BackupStorageInfo 的同名字段一一对应
+// 对应后端 BackupStorageInfo 的同名字段
 export interface S3Preset {
   style: string
   region: string
@@ -18,10 +18,10 @@ export interface S3Preset {
   scheme: string
 }
 
-// 只用来让提取工具识别 msgid，翻译在表单渲染时做
+// 仅供提取 msgid，翻译在渲染时进行
 const $gettext = (msgid: string) => msgid
 
-// 端点与地域均取自各家官方文档的 S3 兼容接口说明；收录的服务商签名 region 都等于地域 ID
+// 收录的服务商签名 region 均等于地域 ID
 export const s3Providers: S3Provider[] = [
   {
     key: 'aliyun',
@@ -233,8 +233,7 @@ export function presetOf(provider: S3Provider, region: string): S3Preset {
   return { style: provider.style, region, endpoint: endpointOf(provider, region), scheme: 'https' }
 }
 
-// 由端点反推服务商与地域。四个字段都得与预置算出来的一致才算命中，
-// 否则编辑一个手填的存储会在保存时被预置悄悄改掉 region 或 scheme
+// 四个字段均与预置一致才算命中，避免改写手填配置
 export function matchProvider(info: S3Preset) {
   for (const provider of s3Providers) {
     const pattern = provider.endpoint.replace(/[.]/g, '\\.').replace('{region}', '([a-z0-9-]+)')

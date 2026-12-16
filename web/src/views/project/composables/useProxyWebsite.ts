@@ -9,7 +9,7 @@ export interface ProxyWebsiteForm {
   port: number | null
 }
 
-// 创建项目和管理项目反代共用：校验并创建绑定到项目的反向代理网站
+// 校验并创建绑定到项目的反向代理网站
 export function useProxyWebsite() {
   const { $gettext } = useGettext()
 

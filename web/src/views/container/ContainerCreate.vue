@@ -23,7 +23,6 @@ const isEdit = computed(() => !!props.editId)
 const doSubmit = ref(false)
 const currentTab = ref('basic')
 
-// 镜像拉取
 const showPullModal = ref(false)
 
 const defaultModel = () => ({
@@ -164,7 +163,7 @@ const capabilityOptions = [
   'WAKE_ALARM',
 ].map((value) => ({ label: value, value }))
 
-// 只按 CMD-SHELL 编辑命令，未改动时保留原始 Test，避免丢掉 CMD 与 NONE 形式
+// 只写回 CMD-SHELL 形式，未编辑时保留原始 Test
 const healthcheckCommand = computed({
   get: () => {
     const [type, ...args] = createModel.healthcheck.test
@@ -175,7 +174,6 @@ const healthcheckCommand = computed({
   },
 })
 
-// 端口映射操作
 const onCreatePort = () => ({
   container_start: 80,
   container_end: 80,
@@ -185,14 +183,12 @@ const onCreatePort = () => ({
   protocol: 'tcp',
 })
 
-// 挂载卷操作
 const onCreateVolume = () => ({
   host: '/opt/ace',
   container: '/opt/ace',
   mode: 'rw',
 })
 
-// 环境变量、标签、内核参数、tmpfs 操作
 const onCreateKV = () => ({ key: '', value: '' })
 
 const onCreateUlimit = () => ({ name: 'nofile', soft: 65535, hard: 65535 })
@@ -212,7 +208,6 @@ const getNetworks = () => {
   })
 }
 
-// 创建/更新容器
 const createContainer = (background = false) => {
   doSubmit.value = true
   const config = { ...createModel, background }
@@ -237,7 +232,6 @@ const createContainer = (background = false) => {
     })
 }
 
-// 镜像拉取成功后创建容器
 const onPullSuccess = () => {
   createContainer()
 }
@@ -250,7 +244,6 @@ const onPullCancel = () => {
   doSubmit.value = false
 }
 
-// 提交处理
 const handleSubmit = async () => {
   if (!createModel.image) {
     window.$message.warning($gettext('Please enter image name'))
@@ -258,7 +251,6 @@ const handleSubmit = async () => {
   }
 
   if (isEdit.value) {
-    // 更新容器需要删除重建，二次确认
     const ok = await confirmAction({
       type: 'warning',
       title: $gettext('Confirm Update'),
@@ -274,17 +266,14 @@ const handleSubmit = async () => {
   checkImageAndSubmit()
 }
 
-// 检查镜像是否存在后提交
 const checkImageAndSubmit = () => {
   doSubmit.value = true
 
   useRequest(container.imageExist(createModel.image))
     .onSuccess(({ data }) => {
       if (data) {
-        // 镜像存在，直接创建容器
         createContainer()
       } else {
-        // 镜像不存在，显示拉取弹窗
         showPullModal.value = true
       }
     })
@@ -293,11 +282,10 @@ const checkImageAndSubmit = () => {
     })
 }
 
-// 编辑模式：从 inspect 数据回填表单
 const fillFromInspect = (info: any) => {
   createModel.name = String(info.Name || '').replace(/^\//, '')
   createModel.image = info.Config?.Image || ''
-  // Docker 默认以容器 ID 前 12 位作主机名（旧版本还会加进网络别名），回填会让新容器沿用旧 ID
+  // Docker 以短 ID 作默认主机名和网络别名，不回填
   const shortId = String(info.Id || '').slice(0, 12)
   const hostname = info.Config?.Hostname || ''
   createModel.hostname = hostname === shortId ? '' : hostname
@@ -348,7 +336,7 @@ const fillFromInspect = (info: any) => {
     value: String(value),
   }))
 
-  // 健康检查：时长为纳秒
+  // 时长单位为纳秒
   const healthcheck = info.Config?.Healthcheck || {}
   createModel.healthcheck = {
     test: healthcheck.Test || [],
@@ -358,7 +346,6 @@ const fillFromInspect = (info: any) => {
     retries: healthcheck.Retries || 0,
   }
 
-  // 端口映射："80/tcp" -> [{HostIp, HostPort}]
   createModel.ports = []
   for (const [containerPort, bindings] of Object.entries(info.HostConfig?.PortBindings || {})) {
     const [port, protocol] = containerPort.split('/')
@@ -374,7 +361,6 @@ const fillFromInspect = (info: any) => {
     }
   }
 
-  // 挂载："host:container[:mode]"
   createModel.volumes = (info.HostConfig?.Binds || []).map((bind: string) => {
     const parts = bind.split(':')
     return {
@@ -384,19 +370,17 @@ const fillFromInspect = (info: any) => {
     }
   })
 
-  // 环境变量："K=V"
   createModel.env = (info.Config?.Env || []).map((env: string) => {
     const idx = env.indexOf('=')
     return { key: env.slice(0, idx), value: env.slice(idx + 1) }
   })
 
-  // 标签
   createModel.labels = Object.entries(info.Config?.Labels || {}).map(([key, value]) => ({
     key,
     value: String(value),
   }))
 
-  // 网络：Networks 的 key 即网络名，接入多个网络时优先取 NetworkMode 指向的主网络
+  // 接入多个网络时优先取 NetworkMode 指向的主网络
   const networkMap = info.NetworkSettings?.Networks || {}
   const networkNames = Object.keys(networkMap)
   const networkName = networkNames.includes(info.HostConfig?.NetworkMode)
@@ -404,7 +388,7 @@ const fillFromInspect = (info: any) => {
     : networkNames[0]
   createModel.network = networkName ?? ''
   const endpoint = networkMap[networkName]
-  // IPAddress 是动态分配的结果，只有 IPAMConfig 里的才是指定的静态 IP
+  // 只有 IPAMConfig 里的才是指定的静态 IP
   createModel.static_ip =
     endpoint?.IPAMConfig?.IPv4Address || endpoint?.IPAMConfig?.IPv6Address || ''
   createModel.network_aliases = (endpoint?.Aliases || []).filter(
@@ -412,7 +396,7 @@ const fillFromInspect = (info: any) => {
   )
 }
 
-// 编辑模式：加载容器当前配置，回填前表单还是默认值，期间禁止提交
+// 回填完成前表单仍是默认值，禁止提交
 const loading = ref(false)
 const loadContainer = () => {
   loading.value = true
@@ -452,7 +436,6 @@ watch(show, (val) => {
   >
     <n-spin :show="loading">
       <n-tabs v-model:value="currentTab" type="line" animated>
-        <!-- 基本设置 -->
         <n-tab-pane name="basic" :tab="$gettext('Basic Settings')">
           <n-form :model="createModel" v-bind="formLayout">
             <n-form-item path="name" :label="$gettext('Container Name')">
@@ -506,7 +489,6 @@ watch(show, (val) => {
           </n-form>
         </n-tab-pane>
 
-        <!-- 网络 -->
         <n-tab-pane name="network" :tab="$gettext('Network')">
           <n-form :model="createModel" v-bind="formLayout">
             <n-form-item path="network" :label="$gettext('Network')">
@@ -526,7 +508,7 @@ watch(show, (val) => {
               />
             </n-form-item>
 
-            <!-- 内核 HOST_NAME_MAX 为 64，超长时容器能创建但无法启动 -->
+            <!-- HOST_NAME_MAX 为 64，超长时容器无法启动 -->
             <n-form-item path="hostname" :label="$gettext('Hostname')">
               <n-input
                 v-model:value="createModel.hostname"
@@ -560,7 +542,6 @@ watch(show, (val) => {
           </n-form>
         </n-tab-pane>
 
-        <!-- 端口映射 -->
         <n-tab-pane name="ports" :tab="$gettext('Port Mapping')">
           <n-form :model="createModel" v-bind="formLayout">
             <n-form-item :label="$gettext('Port Mode')">
@@ -581,7 +562,6 @@ watch(show, (val) => {
                 show-sort-button
               >
                 <template #default="{ value }">
-                  <!-- 桌面保持单行（IP 框收缩）；手机按「IP / 主机端口段 / 容器端口段 / 协议」分行 -->
                   <n-flex align="center" :wrap="isMobile" style="width: 100%">
                     <n-input
                       v-model:value="value.host"
@@ -648,7 +628,6 @@ watch(show, (val) => {
           </n-form>
         </n-tab-pane>
 
-        <!-- 存储挂载 -->
         <n-tab-pane name="volumes" :tab="$gettext('Volumes')">
           <n-form :model="createModel" v-bind="formLayout">
             <n-form-item :label="$gettext('Volume Mounts')" :show-label="false">
@@ -716,7 +695,6 @@ watch(show, (val) => {
           </n-form>
         </n-tab-pane>
 
-        <!-- 资源限制 -->
         <n-tab-pane name="resources" :tab="$gettext('Resource Limits')">
           <n-form :model="createModel" v-bind="formLayout">
             <n-alert type="info" class="mb-4">
@@ -830,7 +808,6 @@ watch(show, (val) => {
           </n-form>
         </n-tab-pane>
 
-        <!-- 环境与命令 -->
         <n-tab-pane name="environment" :tab="$gettext('Environment')">
           <n-form :model="createModel" v-bind="formLayoutWide">
             <n-form-item :label="$gettext('Environment Variables')">
@@ -929,7 +906,6 @@ watch(show, (val) => {
           </n-form>
         </n-tab-pane>
 
-        <!-- 高级设置 -->
         <n-tab-pane name="advanced" :tab="$gettext('Advanced Settings')">
           <n-form :model="createModel" v-bind="formLayoutWide">
             <n-grid cols="1 m:24" :x-gap="24" responsive="screen">
@@ -1106,7 +1082,6 @@ watch(show, (val) => {
     </template>
   </app-modal>
 
-  <!-- 镜像拉取弹窗 -->
   <image-pull-modal
     v-model:show="showPullModal"
     :image="createModel.image"

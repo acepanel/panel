@@ -28,7 +28,6 @@ const isRunning = ref(false)
 const terminalRef = ref<HTMLElement | null>(null)
 let xterm: Xterm | null = null
 
-// 初始化终端
 const initTerminal = async () => {
   const el = terminalRef.value
   if (!el || !props.command) {
@@ -53,19 +52,16 @@ const initTerminal = async () => {
   }
 }
 
-// 关闭终端
 const closeTerminal = () => {
   xterm?.dispose()
   xterm = null
 }
 
-// 模态框关闭后清理
 const handleModalClose = () => {
   closeTerminal()
   isRunning.value = false
 }
 
-// 处理关闭前确认
 const handleBeforeClose = (): Promise<boolean> => {
   return new Promise((resolve) => {
     if (isRunning.value) {
@@ -95,7 +91,6 @@ const handleBeforeClose = (): Promise<boolean> => {
   })
 }
 
-// 监听 show 变化，自动初始化终端
 watch(
   () => show.value,
   async (newVal) => {

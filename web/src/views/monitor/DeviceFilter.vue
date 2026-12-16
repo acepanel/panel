@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useGettext } from 'vue3-gettext'
 
-// 磁盘、网卡的筛选：点名字切换显示，点“全部”一键全选或全不选，点名字旁的图标只看这一个
 const props = defineProps<{
   options: string[]
 }>()

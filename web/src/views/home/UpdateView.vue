@@ -26,11 +26,11 @@ const route = useRoute()
 const tabStore = useTabStore()
 const [DefineRelease, ReuseRelease] = createReusableTemplate<{ item: Version }>()
 
-// 进入页面即检查；离线模式或上游不可达时接口报错，错误在本页展示而不是弹窗
+// 检查失败时在本页展示错误，不弹窗
 const { data: info, error: checkError, send: check } = useRequest(home.updateInfo)
 
 const updating = ref(false)
-// 后端推送的各个步骤，等待面板重启作为最后一步追加进来
+// 后端推送的更新步骤
 const progress = ref<{ text: string; at: number }[]>([])
 const errorMsg = ref('')
 const waitingRestart = ref(false)
@@ -38,7 +38,7 @@ const restartTimedOut = ref(false)
 
 const versions = computed<Version[]>(() => info.value?.versions ?? [])
 
-// 最后一条是正在进行（或出问题）的那一步，之前的都已完成，耗时取到下一步开始为止
+// 最后一步为当前步骤，耗时计至下一步开始
 const steps = computed(() =>
   progress.value.map(({ text, at }, index) => {
     const next = progress.value[index + 1]
@@ -97,7 +97,7 @@ const finish = async () => {
   window.location.href = '/'
 }
 
-// 升级会重启面板，重启期间请求失败（连接拒绝或 503）；静默轮询直到新版本就绪后刷新
+// 重启期间请求会失败，静默轮询至新版本就绪
 const waitForRestart = async (targetVersion: string) => {
   waitingRestart.value = true
   progress.value.push({ text: $gettext('Panel is restarting, please wait...'), at: Date.now() })
@@ -148,7 +148,7 @@ const startUpdate = () => {
         }
       }
       socket.onclose = () => {
-        // 连接断开且未报错/未进入等待，可能面板已重启，转入等待重启轮询
+        // 未报错时断开可能是面板已重启
         if (updating.value && !waitingRestart.value && !errorMsg.value) {
           waitForRestart(targetVersion)
         }
@@ -177,7 +177,6 @@ const handleUpdate = async () => {
 <template>
   <PageContainer :show-footer="true" bare>
     <div class="mx-auto flex flex-col gap-4 max-w-240 w-full">
-      <!-- 一个版本的标题行，单个版本和折叠列表共用 -->
       <DefineRelease v-slot="{ item }">
         <div class="flex flex-wrap gap-2 items-center">
           <span class="text-base text-text-primary font-semibold">v{{ item.version }}</span>
@@ -198,7 +197,6 @@ const handleUpdate = async () => {
         </div>
       </DefineRelease>
 
-      <!-- 状态 -->
       <n-card>
         <div class="flex flex-wrap gap-4 items-center">
           <div
@@ -270,7 +268,6 @@ const handleUpdate = async () => {
         </div>
       </n-card>
 
-      <!-- 更新进度 -->
       <n-card v-if="updating && steps.length">
         <div class="flex flex-col gap-1">
           <div
@@ -298,7 +295,7 @@ const handleUpdate = async () => {
         </div>
       </n-card>
 
-      <!-- 更新日志：有更新时是待更新的各个版本，已是最新时是当前版本 -->
+      <!-- 有更新时为待更新的各版本，已是最新时为当前版本 -->
       <n-card
         v-else-if="status === 'available' || status === 'latest'"
         :title="$gettext('Changelog')"

@@ -16,7 +16,6 @@ const { confirmAction, confirmDelete } = useConfirm()
 const events = useNotifyEvents()
 const formLayout = useFormLayout(160)
 
-// 监控设置
 const setting = ref({
   enabled: false,
   days: 30,
@@ -46,7 +45,6 @@ const handleClearMonitor = async () => {
   window.$message.success($gettext('Cleared successfully'))
 }
 
-// 通知渠道
 const channelModalShow = ref(false)
 const editingChannel = ref<any>(null)
 
@@ -145,7 +143,6 @@ const channelColumns: any = [
   },
 ]
 
-// 系统事件通知
 const notifySetting = ref({
   events: [] as string[],
   channels: [] as number[],

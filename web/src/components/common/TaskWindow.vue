@@ -34,7 +34,7 @@ const isActive = (item: QueueTask) => item.status === 'waiting' || item.status =
 
 const collapsed = ref(true)
 
-// 没手动选过就跟随正在执行的任务
+// 未手动选择时跟随正在执行的任务
 const selectedId = ref<number>()
 const current = computed(
   () =>
@@ -43,7 +43,7 @@ const current = computed(
     props.tasks[0],
 )
 
-// 手机上展开的列表会挤掉大半日志区，选中后收起
+// 手机上展开的列表会挤占日志区
 const handleSelect = (id: number) => {
   selectedId.value = id
   if (themeStore.isMobile) collapsed.value = true

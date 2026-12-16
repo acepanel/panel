@@ -1,9 +1,8 @@
 import { $gettext } from '@/utils'
 
-// 变通方法，由于 gettext 不能直接对动态标题进行翻译
+// 动态标题须以字面量登记才能被 gettext 提取
 export function translateTitle(key: string): string {
   const titles: { [key: string]: string } = {
-    // 主菜单标题
     Apps: $gettext('Apps'),
     Backup: $gettext('Backup'),
     Certificate: $gettext('Certificate'),
@@ -22,7 +21,6 @@ export function translateTitle(key: string): string {
     Toolbox: $gettext('Toolbox'),
     Update: $gettext('Update'),
     Website: $gettext('Website'),
-    // 应用标题
     'Fail2ban Manager': $gettext('Fail2ban Manager'),
     'S3fs Manager': $gettext('S3fs Manager'),
     'Supervisor Manager': $gettext('Supervisor Manager'),

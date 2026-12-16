@@ -1,25 +1,23 @@
-// 面板支持的 Web 服务器应用标识，用于安装检测
 export const WEBSERVER_SLUGS = 'nginx,openresty,apache,openlitespeed,caddy'
 
-// 站点相关页面按 Web 服务器差异化展示的能力，新增服务器时在此补一行。
-// 服务器表达不了的设置项一律不显示，后端也不会写进配置
+// 站点相关页面按 Web 服务器差异化展示的能力
 export interface WebServerFeatures {
-  quic: boolean // HTTP/3 监听
-  ipv6Listen: boolean // IPv6 监听
-  ocsp: boolean // OCSP 装订开关
-  tlsVersions: string[] // 可选的 TLS 版本
+  quic: boolean
+  ipv6Listen: boolean
+  ocsp: boolean
+  tlsVersions: string[]
   resolver: boolean // 上游与代理的 DNS 解析器
   matchType: boolean // 代理匹配类型
-  proxySNI: boolean // 代理 SNI
-  proxyCache: boolean | 'ttl' // 代理缓存，'ttl' 为只能设一个有效期、没有其余细项
+  proxySNI: boolean
+  proxyCache: boolean | 'ttl' // 'ttl' 为只能设有效期
   proxyReplaces: boolean // 代理响应内容替换
-  proxyHTTPVersions: string[] // 代理可选的 HTTP 版本，空则不显示
-  proxyBodySize: boolean // 代理请求体大小限制
-  proxyTimeouts: string[] // 代理可设的超时项：connect、read、send，空则不显示
-  proxyRetry: string[] // 代理可设的重试项：conditions、tries、timeout，空则不显示
-  proxySSLVerify: boolean // 后端证书校验
-  proxySSLVerifyDepth: boolean // 后端证书校验深度
-  proxyResponseHeaders: boolean // 代理响应头修改
+  proxyHTTPVersions: string[] // 空则不显示
+  proxyBodySize: boolean
+  proxyTimeouts: string[] // 可选 connect、read、send，空则不显示
+  proxyRetry: string[] // 可选 conditions、tries、timeout，空则不显示
+  proxySSLVerify: boolean
+  proxySSLVerifyDepth: boolean
+  proxyResponseHeaders: boolean
   proxyAccessControl: boolean // 代理 IP 访问控制
   proxyHeaderVars: boolean // 代理请求头的值里能用变量
   upstreamRequestRewrite: boolean // 代理到上游时能改 Host 与请求头
@@ -27,16 +25,16 @@ export interface WebServerFeatures {
   redirect404Options: boolean // 404 重定向的状态码与保留 URI
   htaccess: boolean // 伪静态写在运行目录的 .htaccess
   stat: boolean // 访问统计
-  defaultSite: boolean // 默认站点
+  defaultSite: boolean
   errorLog: boolean // 站点级错误日志
   rateLimit: boolean // 限速
   rateLimitConn: boolean // 并发连接数限制
-  realIP: boolean // 真实 IP
-  realIPRecursive: boolean // 真实 IP 递归查找
+  realIP: boolean
+  realIPRecursive: boolean
   lsCache: boolean // LiteSpeed 页面缓存
-  upstreamAlgos: string[] // 上游负载均衡算法，取 nginx 写法，空字符串为默认轮询
-  upstreamKeepalive: boolean // 上游连接保持数
-  upstreamOptions: 'all' | 'weight' | 'none' // 上游服务器的附加参数：全部、只有权重、不支持
+  upstreamAlgos: string[] // 取 nginx 写法，空字符串为默认轮询
+  upstreamKeepalive: boolean
+  upstreamOptions: 'all' | 'weight' | 'none' // 上游服务器附加参数，weight 为仅支持权重
   lang: string // 配置文件语法高亮
 }
 
@@ -226,7 +224,7 @@ const unknown: WebServerFeatures = {
   lang: 'plaintext',
 }
 
-// 取 Web 服务器能力，未知类型全部降级
+// 未知类型全部降级
 export function webserverFeatures(webserver: string): WebServerFeatures {
   return features[webserver] ?? unknown
 }

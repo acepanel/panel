@@ -119,7 +119,7 @@ const columns: any = computed(() => {
   return cols
 })
 
-// 没读出来的服务器，列表里缺了它们的库
+// 读取失败、库未列出的服务器
 const failed = ref<any[]>([])
 
 const { loading, data, page, pageSize, refresh, pagination } = usePagedTable(
@@ -154,7 +154,6 @@ const handleComment = async (row: any) => {
   }
 }
 
-// 改属主弹窗
 const ownerModalShow = ref(false)
 const ownerModel = ref({ server_id: 0, name: '', owner: '' })
 

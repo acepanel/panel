@@ -7,10 +7,7 @@ interface BulkDeleteOptions<K> {
   message?: string
 }
 
-/**
- * 批量删除表格勾选的行，返回供删除按钮调用的处理函数
- * 部分失败时其余的已经删掉，照常清空勾选并刷新；全部成功才提示，失败的错误由全局拦截器提示
- */
+/** 批量删除勾选行，部分失败时仍清空勾选并刷新 */
 export function useBulkDelete<K>(
   selected: Ref<K[]>,
   remove: (key: K) => PromiseLike<unknown>,

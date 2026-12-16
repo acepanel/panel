@@ -13,7 +13,7 @@ const { $gettext } = useGettext()
 const { confirmAction } = useConfirm()
 const { isMobile } = useResponsive()
 
-// 手机单栏显示，分段切换左右两栏；两栏都保持挂载，切换不丢选中项和路径
+// 手机上两栏都保持挂载，切换不丢选中项和路径
 const activePane = ref<'left' | 'right'>('left')
 
 const props = defineProps<{
@@ -47,7 +47,7 @@ interface TransferItem {
 
 const transfers = ref<TransferItem[]>([])
 
-// 面板本机在终端界面约定为 -1,API 侧用 0 表示
+// 本机在终端界面为 -1，API 侧为 0
 const toApi = (id: number) => (id === -1 ? 0 : id)
 
 const hostLabel = (id: number) => props.hosts.find((h) => h.value === id)?.label || `#${id}`
@@ -72,7 +72,6 @@ const handleTransfer = async (direction: 'ltr' | 'rtl') => {
     return
   }
 
-  // 目录递归传输可能耗时较长,先二次确认
   const dirs = files.filter((f) => f.is_dir)
   if (dirs.length) {
     const ok = await confirmAction({
@@ -95,7 +94,7 @@ const handleTransfer = async (direction: 'ltr' | 'rtl') => {
       dstPath: joinPath(to.path, file.name),
       status: 'waiting',
       transferred: 0,
-      // 目录总量未知,由后端进度回报填充
+      // 目录总量未知，由后端进度回报填充
       total: file.is_dir ? 0 : file.size,
       speed: 0,
       errorMsg: '',
@@ -172,7 +171,6 @@ const finishTransfer = (item: TransferItem) => {
   processQueue()
 }
 
-// 传输完成后刷新正在浏览目标目录的一侧
 const refreshDestination = (item: TransferItem) => {
   const dstDir = item.dstPath.slice(0, item.dstPath.lastIndexOf('/')) || '/'
   if (leftHost.value === item.dstId && leftPath.value === dstDir) leftRef.value?.refresh()
@@ -210,7 +208,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- 终端环境固定暗色,不随面板主题切换 -->
+  <!-- 终端环境固定暗色，不随面板主题切换 -->
   <n-config-provider :theme="darkTheme" :theme-overrides="darkThemeOverrides" abstract>
     <div class="sftp-panel" :class="{ single: isMobile }">
       <n-tabs v-if="isMobile" v-model:value="activePane" type="segment" size="small">
@@ -330,7 +328,7 @@ onUnmounted(() => {
   gap: 10px;
   background: transparent;
 
-  /* 终端环境固定暗色变量,值取自 variables.scss 的 html.dark */
+  /* 值取自 variables.scss 的 html.dark */
   --color-text-primary: #f8fafc;
   --color-text-secondary: #cbd5e1;
   --color-bg-elevated: #151b27;
@@ -440,7 +438,7 @@ onUnmounted(() => {
   }
 }
 
-// 单栏（手机）：传输按钮横排提到栏上方；队列项的源与目标换到第二行，避免横向溢出
+// 手机单栏，队列项换行避免横向溢出
 .sftp-panel.single {
   .sftp-panes {
     flex-direction: column;

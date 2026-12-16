@@ -15,7 +15,7 @@ export function isStatusMetric(type: string) {
   return statusMetrics.includes(type)
 }
 
-// useAlertMetrics 告警指标与运算符的可选项，供规则表单与列表共用
+// 告警指标与运算符的可选项
 export function useAlertMetrics() {
   const { $gettext } = useGettext()
 
@@ -158,7 +158,6 @@ export function useAlertMetrics() {
     { label: $gettext('less than or equal to'), value: 'lte' },
   ])
 
-  // 供 n-select 使用的精简选项
   const metricOptions = computed(() => metrics.value.map(({ label, value }) => ({ label, value })))
 
   const metricOf = (type: string): MetricMeta =>
@@ -170,7 +169,6 @@ export function useAlertMetrics() {
       placeholder: '',
     }
 
-  // conditionText 规则条件的可读文本，状态类固定为「不在运行」
   const conditionText = (rule: any) => {
     if (isStatusMetric(rule.type)) {
       return $gettext('not running')

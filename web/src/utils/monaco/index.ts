@@ -58,8 +58,7 @@ function setupConfigLanguages(monaco: typeof Monaco) {
     monaco.languages.setLanguageConfiguration(id, configuration)
   }
 
-  // nginx 指令库体积大，首次用到 nginx 语言时才加载
-  // 主题先占位保证加载完成前深浅色正确，monaco-editor-nginx 加载后会重新定义并刷新
+  // nginx 语言按需加载，主题先占位保证加载前深浅色正确
   monaco.editor.defineTheme('nginx-theme', { base: 'vs', inherit: true, rules: [], colors: {} })
   monaco.editor.defineTheme('nginx-theme-dark', {
     base: 'vs-dark',
@@ -70,11 +69,6 @@ function setupConfigLanguages(monaco: typeof Monaco) {
   monaco.languages.onLanguage('nginx', () => void import('monaco-editor-nginx'))
 }
 
-/**
- * 获取 Monaco 实例
- * @param locale 可选的语言设置
- * @returns Monaco 实例
- */
 export async function getMonaco(locale?: string): Promise<typeof Monaco> {
   if (isInitialized && monacoInstance) {
     return monacoInstance

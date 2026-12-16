@@ -14,7 +14,6 @@ const { $gettext } = useGettext()
 const { isMobile } = useResponsive()
 const currentTab = ref('runtime')
 
-// 运行时信息
 const runtimeData = ref<any>({})
 const runtimeLoading = ref(true)
 
@@ -30,7 +29,6 @@ const loadRuntimeInfo = () => {
 }
 loadRuntimeInfo()
 
-// Goroutine 信息
 const goroutines = ref<any[]>([])
 const goroutineLoading = ref(false)
 
@@ -45,7 +43,6 @@ const loadGoroutines = () => {
     })
 }
 
-// 格式化纳秒
 const formatNs = (ns: number): string => {
   if (ns < 1000) return `${ns} ns`
   if (ns < 1e6) return `${(ns / 1000).toFixed(2)} us`
@@ -53,13 +50,11 @@ const formatNs = (ns: number): string => {
   return `${(ns / 1e9).toFixed(2)} s`
 }
 
-// 格式化纳秒时间戳为可读时间
 const formatNsTimestamp = (ns: number): string => {
   if (!ns) return '-'
   return new Date(ns / 1e6).toLocaleString()
 }
 
-// 切换到 goroutine 时自动加载
 watch(currentTab, (val) => {
   if (val === 'goroutines' && goroutines.value.length === 0) {
     loadGoroutines()
@@ -72,7 +67,6 @@ watch(currentTab, (val) => {
     <n-tab-pane name="runtime" :tab="$gettext('Runtime')">
       <n-spin :show="runtimeLoading">
         <n-flex vertical :size="24">
-          <!-- 基础信息 -->
           <n-descriptions :column="isMobile ? 1 : 2" label-placement="left" bordered>
             <template #header>
               <n-flex justify="space-between" align="center">
@@ -99,7 +93,6 @@ watch(currentTab, (val) => {
             </n-descriptions-item>
           </n-descriptions>
 
-          <!-- 内存统计 -->
           <n-descriptions
             :title="$gettext('Memory')"
             :column="isMobile ? 1 : 2"
@@ -126,7 +119,6 @@ watch(currentTab, (val) => {
             </n-descriptions-item>
           </n-descriptions>
 
-          <!-- Heap 统计 -->
           <n-descriptions title="Heap" :column="isMobile ? 1 : 2" label-placement="left" bordered>
             <n-descriptions-item :label="$gettext('Allocated')">
               {{ formatBytes(runtimeData.heap_alloc || 0) }}
@@ -148,7 +140,6 @@ watch(currentTab, (val) => {
             </n-descriptions-item>
           </n-descriptions>
 
-          <!-- Stack / MSpan / MCache -->
           <n-descriptions
             title="Stack / MSpan / MCache"
             :column="isMobile ? 1 : 2"
@@ -181,7 +172,6 @@ watch(currentTab, (val) => {
             </n-descriptions-item>
           </n-descriptions>
 
-          <!-- GC 统计 -->
           <n-descriptions title="GC" :column="isMobile ? 1 : 2" label-placement="left" bordered>
             <n-descriptions-item :label="$gettext('GC Runs')">
               {{ runtimeData.gc_num }}

@@ -69,7 +69,7 @@ const handleInit = async () => {
     await stalwart.init(initModel.value.hostname, initModel.value.domain)
     window.$message.success($gettext('Initialized successfully'))
   } finally {
-    // 初始化要一两分钟，前置反代超时断开时服务端仍可能已完成，统一刷新状态
+    // 反代超时断开时服务端仍可能已完成初始化
     emit('refresh')
   }
 }
@@ -78,7 +78,6 @@ const handleCheck = async () => {
   checkItems.value = await stalwart.check()
 }
 
-// 反代站点：未创建时可选证书一键创建，已创建后新增域名要同步子域
 const proxyCertID = ref(0)
 const certs = ref<any[]>([])
 const certOptions = computed(() => [

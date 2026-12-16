@@ -10,9 +10,7 @@ interface PagedTableOptions extends PaginationHookConfig<AG, any[]> {
   pageSizes?: number[]
 }
 
-/**
- * 分页列表：后端统一返回 { total, items }，默认每页 20 条
- */
+/** 分页列表，后端返回 { total, items } */
 export function usePagedTable(
   fetcher: (page: number, pageSize: number) => Method<AG>,
   { pageSizes, ...config }: PagedTableOptions = {},

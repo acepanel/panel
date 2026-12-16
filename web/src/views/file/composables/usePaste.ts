@@ -5,7 +5,7 @@ import file from '@/api/panel/file'
 import { useEditorStore, useFileStore } from '@/stores'
 import { joinPath } from '@/utils/file'
 
-// 剪贴板全局共享，工具栏按钮、快捷键、右键菜单任一入口粘贴进行中，其它入口都不再触发
+// 各入口共享，任一入口粘贴进行中时其它入口不再触发
 const pasting = ref(false)
 
 export function usePaste() {
@@ -33,7 +33,6 @@ export function usePaste() {
       const successMsg =
         markedType === 'copy' ? $gettext('Copied successfully') : $gettext('Moved successfully')
       await request
-      // 移动成功后同步编辑器中已打开的标签页路径
       if (markedType === 'move') {
         for (const item of paths) {
           editorStore.movePath(item.source, item.target)
@@ -44,7 +43,6 @@ export function usePaste() {
       window.$message.success(successMsg)
     }
 
-    // 弹出重命名输入对话框
     const promptRename = (name: string, source: string): Promise<string | null> => {
       return new Promise((resolve) => {
         let newName = name
@@ -86,15 +84,14 @@ export function usePaste() {
           onNegativeClick: () => resolve(null),
           onClose: () => resolve(null),
           onMaskClick: () => resolve(null),
-          // Esc 关闭不经过 onClose，兜底结束等待，否则粘贴按钮一直转圈
+          // Esc 关闭不触发 onClose，在此兜底结束等待
           onAfterLeave: () => resolve(null),
         })
       })
     }
 
-    // 处理重命名所有冲突项
     const handleRename = async () => {
-      // 失败时冲突对话框留着供重试，各项要还原，否则再点覆盖会按改过的名字粘贴
+      // 失败时还原各项，供冲突对话框重试
       const original = paths.map((item) => ({ ...item }))
       try {
         let conflictItems = paths.filter((item) => item.force)
@@ -109,7 +106,7 @@ export function usePaste() {
             item.name = newName
             item.force = false
           }
-          // 重命名后直接检查冲突，避免重新弹出警告对话框导致无限循环
+          // 重命名后直接检查冲突，不回到覆盖警告
           const targets = paths.map((item) => item.target)
           const data: boolean[] = await file.exist(targets)
           for (let i = 0; i < data.length; i++) {
@@ -125,7 +122,6 @@ export function usePaste() {
       }
     }
 
-    // 检查冲突并执行
     const checkAndExecute = async () => {
       const targets = paths.map((item) => item.target)
       const data: boolean[] = await file.exist(targets)
@@ -147,7 +143,7 @@ export function usePaste() {
           .map((item) => item.name)
           .join(', ')
 
-        // 对话框关掉才结束等待：选了重命名或覆盖后对话框留到操作结束，失败时留着供重试或取消
+        // 对话框关闭才结束等待，失败时保留以便重试或取消
         await new Promise<void>((resolve) => {
           const running = ref<'rename' | 'overwrite'>()
           const d = window.$dialog.warning({
@@ -192,7 +188,6 @@ export function usePaste() {
                 ),
               ]),
           })
-          // 被点的按钮转圈、其它按钮禁用、不可关闭，结束后恢复原状
           const run = async (key: 'rename' | 'overwrite', action: () => Promise<void>) => {
             const { closable, closeOnEsc, maskClosable } = d
             running.value = key

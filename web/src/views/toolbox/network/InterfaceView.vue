@@ -19,7 +19,7 @@ const loading = ref(false)
 const showModal = ref(false)
 const editing = ref<NetworkInterfaceConfig>(createEmptyConfig())
 
-// 变更后进入待确认状态，倒计时归零前未确认则由服务端自动回滚
+// 超时未确认时服务端自动回滚变更
 const countdown = ref(0)
 let countdownTimer: ReturnType<typeof setInterval> | null = null
 
@@ -245,7 +245,7 @@ const loadInterfaces = () => {
     })
 }
 
-// 自动获取时配置文件里没有这些值，回填当前生效状态，切换为手动时无需另行查询
+// 自动获取时配置为空，回填当前生效的值
 const fillFamily = (
   config: NetworkFamilyConfig,
   current: NetworkInterfaceState,

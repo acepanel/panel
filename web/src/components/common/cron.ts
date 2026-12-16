@@ -24,11 +24,11 @@ export interface CronPattern {
   weekday?: number
 }
 
-// 字段形态：* 任意、n 纯数字、/ 步长（*/N），其余（列表、范围等）记作 ?
+// 字段归为 *、n（数字）、/（步长）或 ?（其他）
 const shapeOf = (field: string) =>
   field === '*' ? '*' : /^\d+$/.test(field) ? 'n' : /^\*\/[1-9]\d*$/.test(field) ? '/' : '?'
 
-// 各字段形态拼成的签名到模式的映射，不在表里的一律是 custom
+// 键为各字段形态拼成的签名，未命中的归为 custom
 const PATTERNS: Record<string, CronType> = {
   '* * * * * *': 'every-second',
   '/ * * * * *': 'every-n-seconds',
@@ -45,7 +45,7 @@ const PATTERNS: Record<string, CronType> = {
 
 const FIELDS = ['minute', 'hour', 'day', 'month', 'weekday'] as const
 
-// 识别表达式属于哪种预设模式并取出其中的数值；表单无法无损表达的归为 custom
+// 表单无法无损表达的归为 custom
 export function classifyCron(cron: string): CronPattern {
   const expr = cron.trim()
   if (expr === '@reboot') return { type: 'reboot' }
@@ -55,7 +55,7 @@ export function classifyCron(cron: string): CronPattern {
   if (!type) return { type: 'custom' }
 
   const pattern: CronPattern = { type }
-  // 秒级表达式多一个前导字段，从末尾对齐到 分 时 日 月 周
+  // 秒级表达式多一个前导字段，须从末尾对齐
   fields.slice(-5).forEach((field, i) => {
     const name = FIELDS[i]
     if (name && shapeOf(field) === 'n') pattern[name] = Number(field)

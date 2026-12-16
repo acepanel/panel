@@ -25,7 +25,6 @@ const scanEnabled = ref(false)
 const ready = ref(false)
 const currentTab = ref('overview')
 
-// 日期范围
 const dateRange = ref<[number, number] | null>(null)
 
 function initDateRange() {
@@ -44,24 +43,19 @@ function formatDate(ts: number): string {
 const startDate = computed(() => (dateRange.value ? formatDate(dateRange.value[0]) : ''))
 const endDate = computed(() => (dateRange.value ? formatDate(dateRange.value[1]) : ''))
 
-// 汇总数据
 const summary = ref({ total_count: 0, unique_ips: 0, unique_ports: 0 })
 const summaryLoading = ref(false)
 const prevSummary = ref({ total_count: 0, unique_ips: 0, unique_ports: 0 })
 
-// 趋势数据
 const trendData = ref<any[]>([])
 const trendLoading = ref(false)
 
-// Top IP
 const topIPs = ref<any[]>([])
 const topIPsLoading = ref(false)
 
-// Top 端口
 const topPorts = ref<any[]>([])
 const topPortsLoading = ref(false)
 
-// 事件列表
 const searchIP = ref('')
 const searchPort = ref<number | null>(null)
 const searchLocation = ref('')
@@ -90,7 +84,6 @@ const {
   },
 )
 
-// 自动屏蔽列表
 const searchBlockIP = ref('')
 const selectedBlockIPs = ref<string[]>([])
 const {
@@ -116,7 +109,6 @@ const loadSummary = () => {
     }),
   ]
 
-  // 获取上一个同长度周期的数据用于对比
   if (dateRange.value) {
     const rangeMs = dateRange.value[1] - dateRange.value[0]
     const oneDayMs = 24 * 60 * 60 * 1000
@@ -202,7 +194,6 @@ onMounted(() => {
   })
 })
 
-// 趋势图表
 const trendOption = computed<EChartsOption>(() => ({
   tooltip: {
     trigger: 'axis',
@@ -253,7 +244,6 @@ const trendOption = computed<EChartsOption>(() => ({
   ],
 }))
 
-// 拉黑 IP
 const handleBlock = async (ip: string) => {
   const family = ip.includes(':') ? 'ipv6' : 'ipv4'
   await firewall.createIpRule({
@@ -266,7 +256,6 @@ const handleBlock = async (ip: string) => {
   window.$message.success($gettext('%{ address } blocked successfully', { address: ip }))
 }
 
-// 操作列：拉黑按钮
 const blockColumn = {
   title: $gettext('Actions'),
   key: 'actions',
@@ -360,7 +349,7 @@ const handleUnblock = async (ips: string[]) => {
   refreshBlocks()
 }
 
-// 未勾选时同步返回，避免解封按钮闪一下加载图标
+// 未勾选时同步返回，避免按钮闪现加载态
 const batchUnblock = () => {
   if (selectedBlockIPs.value.length === 0) {
     window.$message.info($gettext('Please select IPs to unblock'))
@@ -429,7 +418,6 @@ const blockColumns: any = [
 </script>
 
 <template>
-  <!-- 未启用提示 -->
   <n-result v-if="ready && !scanEnabled" status="info" :title="$gettext('Scan Awareness Disabled')">
     <template #footer>
       <n-text depth="3">
@@ -438,14 +426,12 @@ const blockColumns: any = [
     </template>
   </n-result>
 
-  <!-- 已启用 -->
   <n-flex v-else-if="ready" vertical :size="20">
     <n-tabs v-model:value="currentTab" type="segment">
       <n-tab name="overview" :tab="$gettext('Overview')" />
       <n-tab name="events" :tab="$gettext('Scan Events')" />
       <n-tab name="blocks" :tab="$gettext('Blocked IPs')" />
     </n-tabs>
-    <!-- 工具栏 -->
     <div
       v-if="currentTab !== 'blocks'"
       class="flex flex-wrap gap-2 w-full items-center justify-between"
@@ -458,7 +444,7 @@ const blockColumns: any = [
         class="w-full md:w-auto"
       />
       <n-flex items-center :size="8" class="w-full md:w-auto">
-        <!-- clear 先于值更新触发，要先自己清空再重载 -->
+        <!-- clear 事件先于值更新触发，须先手动清空 -->
         <n-input
           v-if="currentTab === 'events'"
           v-model:value="searchIP"
@@ -510,9 +496,7 @@ const blockColumns: any = [
       </n-flex>
     </div>
 
-    <!-- 概览 -->
     <template v-if="currentTab === 'overview'">
-      <!-- 统计卡片 -->
       <n-spin :show="summaryLoading">
         <n-grid cols="2 m:3" responsive="screen" :x-gap="16" :y-gap="16">
           <n-gi>
@@ -555,14 +539,12 @@ const blockColumns: any = [
         </n-grid>
       </n-spin>
 
-      <!-- 趋势图 -->
       <n-card :bordered="false" :title="$gettext('Scan Trend')">
         <n-spin :show="trendLoading">
           <v-chart class="h-300px" :option="trendOption" autoresize />
         </n-spin>
       </n-card>
 
-      <!-- Top IP 和 Top 端口 -->
       <n-grid cols="1 m:2" responsive="screen" :x-gap="16" :y-gap="16">
         <n-gi>
           <n-card h-full :bordered="false" :title="$gettext('Top 10 Source IPs')">
@@ -589,7 +571,6 @@ const blockColumns: any = [
       </n-grid>
     </template>
 
-    <!-- 扫描记录 -->
     <template v-if="currentTab === 'events'">
       <n-alert type="info" :bordered="false">
         {{
@@ -614,7 +595,6 @@ const blockColumns: any = [
       </n-card>
     </template>
 
-    <!-- 自动屏蔽列表 -->
     <template v-if="currentTab === 'blocks'">
       <div class="flex flex-wrap gap-2 w-full items-center justify-between">
         <n-flex items-center :size="8">

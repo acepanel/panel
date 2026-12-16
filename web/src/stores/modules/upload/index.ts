@@ -18,7 +18,6 @@ export type UploadPriority = 'high' | 'normal' | 'low'
 export type ConflictPolicy = 'ask' | 'skip' | 'rename' | 'overwrite'
 export type ConflictAction = 'skip' | 'rename' | 'overwrite'
 
-// 可以（重新）开始的状态 / 已结束的状态
 export const STARTABLE = new Set<UploadStatus>(['pending', 'paused', 'error', 'skipped'])
 export const FINISHED = new Set<UploadStatus>(['done', 'skipped'])
 
@@ -27,7 +26,7 @@ export interface UploadItem {
   file: File
   name: string // 相对路径（文件夹上传时含子目录）
   size: number
-  target: string // 服务器上的完整目标路径，重命名时只改文件名部分
+  target: string // 服务器上的完整目标路径
   status: UploadStatus
   priority: UploadPriority
   loaded: number // 已上传字节
@@ -35,7 +34,7 @@ export interface UploadItem {
   error: string
   force: boolean // 覆盖已存在文件
   planned: boolean // 已完成同名检查
-  hash: string // 分块上传的文件标识，用于续传和清理临时分块
+  hash: string // 分块上传的文件标识，整文件上传为空
 }
 
 export interface ConflictItem {
@@ -45,11 +44,9 @@ export interface ConflictItem {
   action: ConflictAction
 }
 
-// 超过此大小走分块上传，可暂停续传
 const CHUNK_THRESHOLD = 20 * 1024 * 1024
 const CHUNK_SIZE = 5 * 1024 * 1024
 const CHUNK_RETRY = 5
-// 同时上传的文件数 / 单文件同时上传的分块数
 const FILE_CONCURRENCY = 3
 const CHUNK_CONCURRENCY = 3
 // 进度和速度的刷新间隔
@@ -69,13 +66,13 @@ const abortTask = (task?: Task) => {
   task.requests.forEach((r) => r.abort())
 }
 
-// 带序号的候选文件名：a.txt -> a-1.txt
+// 带序号的文件名，如 a.txt -> a-1.txt
 const numberedName = (filename: string, n: number) => {
   const ext = getExt(filename)
   return `${getBase(filename)}-${n}${ext ? `.${ext}` : ''}`
 }
 
-// SHA-256 十六进制：安全上下文（HTTPS/localhost）下用原生 WebCrypto，否则退回纯 JS 实现
+// 非安全上下文没有 crypto.subtle，退回纯 JS 实现
 const sha256Hex = async (data: Uint8Array): Promise<string> => {
   if (globalThis.crypto?.subtle) {
     const digest = await crypto.subtle.digest('SHA-256', data as BufferSource)
@@ -84,7 +81,7 @@ const sha256Hex = async (data: Uint8Array): Promise<string> => {
   return sha256(data)
 }
 
-// 文件标识：大小 + 修改时间 + 首/中/尾各 1MB 采样，不用读整个文件；同一文件重新加入可续传
+// 由大小、修改时间与首中尾采样生成，同一文件可续传
 const fileIdentifier = async (file: File): Promise<string> => {
   const sample = 1024 * 1024
   const offsets = [0, Math.floor(file.size / 2 - sample / 2), file.size - sample].map((o) =>
@@ -97,12 +94,12 @@ const fileIdentifier = async (file: File): Promise<string> => {
   return sha256Hex(new Uint8Array(await blob.arrayBuffer()))
 }
 
-// 上传队列：全局单例，关闭弹窗不影响后台上传
+// 全局上传队列，关闭弹窗不影响后台上传
 export const useUploadStore = defineStore('upload', () => {
   const items = ref<UploadItem[]>([])
   const conflictPolicy = ref<ConflictPolicy>('ask')
 
-  // 同名冲突询问弹窗的数据，由 UploadModal 渲染，非空即显示
+  // 非空时 UploadModal 显示冲突询问弹窗
   const conflictItems = ref<ConflictItem[]>([])
   let conflictResolver: ((resolved: ConflictItem[] | null) => void) | null = null
 
@@ -110,7 +107,6 @@ export const useUploadStore = defineStore('upload', () => {
   let seq = 0
   // 多次开始操作串行处理，避免同时弹出多个冲突询问
   let planChain: Promise<void> = Promise.resolve()
-  // 本轮上传的完成/失败计数，全部结束时提示一次
   let roundDone = 0
   let roundError = 0
 
@@ -133,7 +129,6 @@ export const useUploadStore = defineStore('upload', () => {
     return s
   })
 
-  // 进行中的数量（上传中 + 排队中）
   const activeCount = computed(() => stats.value.uploading + stats.value.waiting)
 
   const pick = (ids?: string[]) => {
@@ -142,13 +137,10 @@ export const useUploadStore = defineStore('upload', () => {
     return items.value.filter((i) => set.has(i.id))
   }
 
-  // ==================== 列表刷新 & 进度统计 ====================
-
-  // 不能关 leading：VueUse 15 的节流在静默期后的首次调用会被直接丢弃，单文件上传就永远不会刷新
+  // 不能关 leading，VueUse 15 会丢弃静默期后的首次调用
   const scheduleRefresh = useThrottleFn(() => window.$bus.emit('file:refresh'), 1000)
 
-  // 进度先记在普通 Map 里，由定时器批量刷进响应式字段并算速度，
-  // 避免每个 XHR progress 事件都触发整个队列表格重渲染
+  // 进度先存入普通 Map 由定时器批量刷新，避免表格频繁重渲染
   const loadedMap = new Map<string, number>()
   const ticker = useIntervalFn(
     () => {
@@ -163,8 +155,6 @@ export const useUploadStore = defineStore('upload', () => {
     TICK_MS,
     { immediate: false },
   )
-
-  // ==================== 传输 ====================
 
   // 发送请求并登记到任务上，暂停/取消时统一中止
   async function send(method: any, task: Task) {
@@ -221,7 +211,7 @@ export const useUploadStore = defineStore('upload', () => {
     }
 
     const uploadChunk = async (index: number) => {
-      // 中止后 p-limit 仍会逐个放出排队的分块，须在读盘算哈希前退出
+      // 中止后 p-limit 仍会放出排队分块，须在读盘前退出
       if (task.aborted) throw new Error('aborted')
       const start = index * CHUNK_SIZE
       const blob = item.file.slice(start, start + chunkLength(index))
@@ -261,8 +251,6 @@ export const useUploadStore = defineStore('upload', () => {
     await send(api.chunkFinish(meta), task)
   }
 
-  // ==================== 调度 ====================
-
   async function run(item: UploadItem) {
     const task: Task = { aborted: false, requests: new Set() }
     tasks.set(item.id, task)
@@ -298,7 +286,7 @@ export const useUploadStore = defineStore('upload', () => {
     }
   }
 
-  // 按优先级取排队项填满并发槽位，同优先级先进先出
+  // 按优先级填满并发槽位，同优先级先进先出
   function schedule() {
     const queue = items.value
       .filter((i) => i.status === 'waiting' && i.planned && !tasks.has(i.id))
@@ -319,9 +307,6 @@ export const useUploadStore = defineStore('upload', () => {
     roundError = 0
   }
 
-  // ==================== 同名检查 ====================
-
-  // 为冲突文件批量找不重名的新文件名（追加 -1 -2 …），每轮一次 exist 请求检查一批候选
   async function uniqueNames(conflicts: UploadItem[]): Promise<string[]> {
     const result: string[] = Array.from({ length: conflicts.length }, () => '')
     const reserved = new Set(items.value.map((i) => i.target))
@@ -353,7 +338,6 @@ export const useUploadStore = defineStore('upload', () => {
     )
   }
 
-  // 对冲突项执行选定的处理方式
   const applyAction = (item: UploadItem, action: ConflictAction, newName: string) => {
     if (action === 'skip') {
       item.status = 'skipped'
@@ -364,7 +348,7 @@ export const useUploadStore = defineStore('upload', () => {
     }
   }
 
-  // 检查目标是否已存在，按策略处理冲突；询问策略下等待用户在弹窗中选择
+  // 检查同名冲突并按策略处理，ask 策略下等待用户选择
   async function plan(targets: UploadItem[]) {
     const unplanned = targets.filter((i) => !i.planned)
     if (unplanned.length === 0) return
@@ -373,7 +357,7 @@ export const useUploadStore = defineStore('upload', () => {
     try {
       exists = await api.exist(unplanned.map((i) => i.target))
     } catch {
-      // 检查失败按不存在处理，由后端在上传时兜底报错
+      // 检查失败按不存在处理，上传时由后端报错
       exists = []
     }
     const conflicts = unplanned.filter((_, idx) => exists[idx])
@@ -397,7 +381,7 @@ export const useUploadStore = defineStore('upload', () => {
       conflictResolver = resolve
     })
 
-    // 取消询问：冲突项退回待开始，其余不受影响
+    // 取消询问时冲突项退回待开始
     if (!resolved) {
       conflicts.forEach((i) => {
         i.status = 'pending'
@@ -418,9 +402,7 @@ export const useUploadStore = defineStore('upload', () => {
     conflictResolver = null
   }
 
-  // ==================== 对外操作 ====================
-
-  // 加入队列，不自动开始；同一目标路径的未完成项不重复加入
+  // 加入队列但不开始，同一目标路径的未完成项不重复加入
   function add(files: PickedFile[], dir: string) {
     const occupied = new Set(
       items.value.filter((i) => !FINISHED.has(i.status)).map((i) => i.target),
@@ -454,24 +436,24 @@ export const useUploadStore = defineStore('upload', () => {
     }
   }
 
-  // 开始/继续/重试，不传 ids 则作用于全部
+  // 开始、继续或重试，不传 ids 时作用于全部
   function start(ids?: string[]) {
     const targets = pick(ids).filter((i) => STARTABLE.has(i.status))
     if (targets.length === 0) return
     targets.forEach((i) => {
-      // 失败/跳过的项重试时重新检查目标，失败可能已留下半截文件
+      // 重试时重新检查目标，失败可能已留下半截文件
       if (i.status === 'error' || i.status === 'skipped') i.planned = false
       i.status = 'waiting'
       i.error = ''
     })
-    // 全部被跳过/取消询问时不会有 run 触发收尾，这里兜底
+    // 全部跳过或取消询问时没有 run 触发 finishRound
     planChain = planChain
       .then(() => plan(targets))
       .then(schedule)
       .then(finishRound)
   }
 
-  // 暂停：分块上传保留已传分块，继续时从断点续传；整文件上传只能重头开始
+  // 分块上传可断点续传，整文件上传须重头开始
   function pause(ids?: string[]) {
     for (const item of pick(ids)) {
       if (item.status !== 'waiting' && item.status !== 'uploading') continue
@@ -481,7 +463,7 @@ export const useUploadStore = defineStore('upload', () => {
     }
   }
 
-  // 取消/移除：中止传输并清理服务器上残留的临时分块
+  // 中止传输并清理服务器上的临时分块
   function remove(ids?: string[]) {
     const removing = pick(ids)
     for (const item of removing) {
@@ -508,7 +490,6 @@ export const useUploadStore = defineStore('upload', () => {
     remove(items.value.filter((i) => FINISHED.has(i.status)).map((i) => i.id))
   }
 
-  // 有上传进行中时离开页面需确认
   useEventListener(window, 'beforeunload', (e) => {
     if (activeCount.value === 0) return
     e.preventDefault()

@@ -13,7 +13,6 @@ const currentTab = ref('status')
 const formLayout = useFormLayout(120)
 const firewallFormLayout = useFormLayout(140)
 
-// 基本设置
 const settingsLoading = ref(false)
 const settings = ref<any>({
   'registry-mirrors': [],
@@ -35,13 +34,11 @@ const settings = ref<any>({
   bip: '',
 })
 
-// 镜像输入
 const mirrorInput = ref('')
 const insecureRegistryInput = ref('')
 const dnsInput = ref('')
 const hostInput = ref('')
 
-// 日志驱动选项
 const logDriverOptions = [
   { label: 'json-file', value: 'json-file' },
   { label: 'local', value: 'local' },
@@ -54,14 +51,12 @@ const logDriverOptions = [
   { label: 'none', value: 'none' },
 ]
 
-// cgroup 驱动选项
 const cgroupDriverOptions = [
   { label: $gettext('Default'), value: '' },
   { label: 'systemd', value: 'systemd' },
   { label: 'cgroupfs', value: 'cgroupfs' },
 ]
 
-// 存储驱动选项
 const storageDriverOptions = [
   { label: $gettext('Default'), value: '' },
   { label: 'overlay2', value: 'overlay2' },
@@ -71,7 +66,6 @@ const storageDriverOptions = [
   { label: 'vfs', value: 'vfs' },
 ]
 
-// 防火墙后端选项
 const firewallBackendOptions = [
   { label: 'iptables (' + $gettext('Default') + ')', value: '' },
   { label: 'iptables', value: 'iptables' },
@@ -79,7 +73,6 @@ const firewallBackendOptions = [
   { label: $gettext('None'), value: 'none' },
 ]
 
-// 常用镜像源预设
 const mirrorPresets = [
   { label: $gettext('China - Millisecond'), value: 'https://docker.1ms.run' },
   { label: $gettext('China - DaoCloud'), value: 'https://docker.m.daocloud.io' },
@@ -89,7 +82,6 @@ const mirrorPresets = [
   },
 ]
 
-// 获取设置
 const fetchSettings = () => {
   settingsLoading.value = true
   useRequest(docker.settings())
@@ -119,7 +111,7 @@ const fetchSettings = () => {
     })
 }
 
-// 追加到列表，输入框内容按空白、逗号、分号拆分以支持一次粘贴多条，重复项自动跳过
+// 支持一次粘贴多条，重复项跳过
 const addItems = (input: Ref<string>, key: string) => {
   const items = input.value
     .split(/[\s,;]+/)
@@ -136,13 +128,11 @@ const addInsecureRegistry = () => addItems(insecureRegistryInput, 'insecure-regi
 const addDns = () => addItems(dnsInput, 'dns')
 const addHost = () => addItems(hostInput, 'hosts')
 
-// 保存设置
 const handleSaveSettings = async () => {
   await docker.updateSettings(settings.value)
   window.$message.success($gettext('Saved successfully'))
 }
 
-// 监听 tab 切换，加载设置
 watch(currentTab, (tab) => {
   if (tab === 'settings') {
     fetchSettings()
@@ -159,7 +149,6 @@ watch(currentTab, (tab) => {
       <n-tab-pane name="settings" :tab="$gettext('Basic Settings')">
         <n-spin :show="settingsLoading">
           <n-flex vertical :size="20">
-            <!-- 注册表镜像 -->
             <n-card :title="$gettext('Registry Mirrors')">
               <template #header-extra>
                 <n-popover trigger="click">
@@ -210,7 +199,6 @@ watch(currentTab, (tab) => {
               </n-flex>
             </n-card>
 
-            <!-- 日志切割 -->
             <n-card :title="$gettext('Log Configuration')">
               <n-flex vertical>
                 <n-alert type="info" :show-icon="false">
@@ -247,7 +235,6 @@ watch(currentTab, (tab) => {
               </n-flex>
             </n-card>
 
-            <!-- 运行时选项 -->
             <n-card :title="$gettext('Runtime Options')">
               <n-form v-bind="formLayout">
                 <n-grid cols="1 m:24" responsive="screen" :x-gap="24">
@@ -290,7 +277,6 @@ watch(currentTab, (tab) => {
               </n-form>
             </n-card>
 
-            <!-- 防火墙配置 -->
             <n-card :title="$gettext('Firewall Configuration')">
               <n-flex vertical>
                 <n-alert type="info" :show-icon="false">
@@ -313,7 +299,6 @@ watch(currentTab, (tab) => {
               </n-flex>
             </n-card>
 
-            <!-- 存储与路径 -->
             <n-card :title="$gettext('Storage & Paths')">
               <n-form v-bind="formLayout">
                 <n-form-item :label="$gettext('Storage Driver')">
@@ -351,7 +336,6 @@ watch(currentTab, (tab) => {
               </n-form>
             </n-card>
 
-            <!-- 网络配置 -->
             <n-card :title="$gettext('Network Configuration')">
               <n-form v-bind="formLayout">
                 <n-form-item :label="$gettext('Bridge IP')">
@@ -376,7 +360,6 @@ watch(currentTab, (tab) => {
               </n-form>
             </n-card>
 
-            <!-- 非安全镜像仓库 -->
             <n-card :title="$gettext('Insecure Registries')">
               <n-flex vertical>
                 <n-alert type="warning" :show-icon="false">
@@ -403,7 +386,6 @@ watch(currentTab, (tab) => {
               </n-flex>
             </n-card>
 
-            <!-- 保存按钮 -->
             <n-flex>
               <app-button type="primary" @click="handleSaveSettings">
                 {{ $gettext('Save') }}

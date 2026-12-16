@@ -23,10 +23,10 @@ const model = ref({
   body: '',
 })
 
-// 每次打开加一，丢弃之前打开时还没返回的读取结果
+// 丢弃之前打开时迟到的读取结果
 let seq = 0
 
-// 映射关闭了 _source 的文档原文是空串，解析不了就原样显示
+// 映射关闭 _source 时原文为空串
 const formatSource = (source: string) => {
   try {
     return JSON.stringify(JSON.parse(source), null, 2)
@@ -35,7 +35,6 @@ const formatSource = (source: string) => {
   }
 }
 
-// 弹窗打开时先重置，查看模式再读取文档
 watch(show, async (val) => {
   if (!val) return
   const current = ++seq
@@ -52,7 +51,7 @@ watch(show, async (val) => {
     if (current !== seq) return
     model.value = { id: data.id, body: formatSource(data.source) }
   } catch {
-    // 读不出来时不能留着空表单让人提交，错误已由全局提示
+    // 读取失败时不留空表单供提交
     if (current === seq) show.value = false
   } finally {
     if (current === seq) loading.value = false

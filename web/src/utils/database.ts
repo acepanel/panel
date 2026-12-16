@@ -1,12 +1,12 @@
 import { $gettext } from '@/utils/gettext'
 
-// 数据库页按服务器类型差异化展示的能力，新增类型时在此补一行
+// 数据库页按服务器类型差异化展示的能力
 export interface DatabaseFeatures {
-  label: string // 显示名
+  label: string
   port: number // 默认端口
   file: boolean // 以文件路径登记，没有主机、端口和账号
   databases: boolean // 有库列表，可建库删库
-  access: '' | 'grant' | 'owner' // 账号怎么用库：授权、属主，空为不管理账号
+  access: '' | 'grant' | 'owner' // grant 授权、owner 属主，空为不管理账号
   host: boolean // 账号身份带 host
   encoding: boolean // 库列表显示编码
   comment: boolean // 库可写注释
@@ -24,7 +24,6 @@ const none: DatabaseFeatures = {
   comment: false,
 }
 
-// 面板授权的含义：只管整库完全访问，从这里去掉一个库会连带收回该库上的其它库级权限
 const grantHint = () =>
   $gettext(
     'Privileges here are full access to whole databases granted by the panel. Privileges granted in other ways are listed under Others and are not managed by the panel. Removing a database here revokes all database-level privileges of this user on it.',
@@ -81,7 +80,7 @@ const features: Record<string, DatabaseFeatures> = {
 
 export const DATABASE_TYPES = Object.keys(features)
 
-// 取数据库类型的能力，未知类型全部降级
+// 未知类型全部降级
 export function databaseFeatures(type: string): DatabaseFeatures {
   return features[type] ?? none
 }

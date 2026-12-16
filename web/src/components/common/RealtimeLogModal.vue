@@ -21,7 +21,7 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  // 声明成属性而不是事件，才能把处理函数返回的 Promise 交给确认气泡
+  // 声明为属性才能把返回的 Promise 交给确认气泡
   onClear: {
     type: Function as PropType<() => unknown>,
     required: false,

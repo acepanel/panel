@@ -1,12 +1,10 @@
 import type { DataTableSortState } from 'naive-ui'
 
-/**
- * 远程排序：记录表头的排序状态，并换算成后端的 sort / order 参数
- */
+/** 表头排序状态转为后端的 sort / order 参数 */
 export function useRemoteSort() {
   const sortState = ref<DataTableSortState | null>(null)
 
-  // 取消排序时 naive-ui 仍保留 columnKey，只把 order 置为 false，要按 order 判断
+  // naive-ui 取消排序时 order 为 false
   const sortParams = computed<{ sort?: string; order?: 'asc' | 'desc' }>(() => {
     const state = sortState.value
     if (!state?.order) return {}

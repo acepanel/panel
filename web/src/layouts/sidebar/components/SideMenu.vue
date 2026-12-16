@@ -68,7 +68,6 @@ function getMenuItem(route: RouteType, basePath = ''): MenuItem {
   if (!visibleChildren.length) return menuItem
 
   if (visibleChildren.length === 1 && visibleChildren[0]) {
-    // 单个子路由处理
     const singleRoute = visibleChildren[0]
     menuItem = {
       label: () =>
@@ -112,8 +111,7 @@ function handleMenuSelect(key: string, item: MenuOption) {
     return
   }
   if (menuItem.path === currentRoute.path) {
-    // 检查 tab 的 keepAlive 状态，而不是路由元数据
-    // 这样用户固定的标签页不会被意外刷新
+    // 以标签页而非路由元数据的 keepAlive 为准
     const tab = tabStore.tabs.find((t) => t.path === menuItem.path)
     if (!tab?.keepAlive) {
       tabStore.reloadTab(currentRoute.path)
@@ -122,7 +120,6 @@ function handleMenuSelect(key: string, item: MenuOption) {
     router.push(menuItem.path)
   }
 
-  // 手机端自动收起菜单
   if (themeStore.isMobile) themeStore.setCollapsed(true)
 }
 </script>

@@ -87,23 +87,17 @@ const statusMeta = computed<Record<UploadStatus, { label: string; type: TagType 
   skipped: { label: $gettext('Skipped'), type: 'default' },
 }))
 
-// ==================== 添加文件 ====================
-
 const addFiles = (files: PickedFile[]) => {
   if (files.length > 0) uploadStore.add(files, props.path)
 }
 
-// 选文件和选文件夹共用一个对话框，文件夹通过 open({ directory: true })
 const fileDialog = useFileDialog({ multiple: true, reset: true })
 fileDialog.onChange((files) => addFiles(filesFromInput(files)))
 
-// 整个弹窗内容区都可拖入
 const { isOverDropZone } = useDropZone(bodyRef, {
   checkValidity: (items) => Array.from(items).some((item) => item.kind === 'file'),
   onDrop: async (_, event) => addFiles(await readDroppedFiles(event.dataTransfer)),
 })
-
-// ==================== 队列表格 ====================
 
 const iconButton = (icon: string, label: string, onClick: () => void) =>
   h(
@@ -234,7 +228,6 @@ const columns = computed<DataTableColumns<UploadItem>>(() => [
   },
 ])
 
-// 行被移除后同步清理选中
 watch(
   () => uploadStore.items.length,
   () => {
@@ -243,7 +236,7 @@ watch(
   },
 )
 
-// 关闭弹窗时清掉已结束项，不中断上传，提示一下
+// 关闭弹窗不中断上传
 watch(show, (val) => {
   if (val) return
   uploadStore.clearFinished()
@@ -251,8 +244,6 @@ watch(show, (val) => {
     window.$message.info($gettext('Uploads will continue in the background'))
   }
 })
-
-// ==================== 同名冲突询问 ====================
 
 const conflictShow = computed(() => uploadStore.conflictItems.length > 0)
 
@@ -264,7 +255,6 @@ const onConflictConfirm = () => {
   const items = uploadStore.conflictItems
   const renameItems = items.filter((i) => i.action === 'rename')
 
-  // 文件名非空 + 无路径分隔符 + 不能用 . / ..
   for (const item of renameItems) {
     const name = item.newName.trim()
     if (!name) {
@@ -278,7 +268,6 @@ const onConflictConfirm = () => {
     item.newName = name
   }
 
-  // 本批次内重命名后不能重名
   const seen = new Set<string>()
   for (const item of renameItems) {
     if (seen.has(item.newName)) {
@@ -309,7 +298,6 @@ const onConflictCancel = () => {
       }"
     >
       <n-flex vertical :size="12">
-        <!-- 添加文件 + 同名策略 -->
         <n-flex align="center" justify="space-between">
           <n-flex align="center" :size="8">
             <n-button @click="fileDialog.open()">
@@ -339,7 +327,6 @@ const onConflictCancel = () => {
           </n-flex>
         </n-flex>
 
-        <!-- 空队列：拖入区 -->
         <div
           v-if="uploadStore.items.length === 0"
           class="drop-zone"
@@ -357,7 +344,6 @@ const onConflictCancel = () => {
           </NText>
         </div>
 
-        <!-- 上传队列 -->
         <template v-else>
           <n-data-table
             size="small"
@@ -372,7 +358,6 @@ const onConflictCancel = () => {
           />
 
           <n-flex align="center" justify="space-between">
-            <!-- 选中项批量操作 / 汇总 -->
             <n-flex v-if="checked.length > 0" align="center" :size="8">
               <NText>{{ $gettext('%{n} selected', { n: checked.length }) }}</NText>
               <n-button size="small" @click="uploadStore.start(checked)">
@@ -417,7 +402,6 @@ const onConflictCancel = () => {
         </template>
       </n-flex>
 
-      <!-- 拖入时的遮罩提示 -->
       <div v-if="isOverDropZone && uploadStore.items.length > 0" class="drop-overlay">
         <the-icon :size="40" icon="mdi:cloud-upload-outline" />
         <NText>{{ $gettext('Drop to add to the queue') }}</NText>
@@ -425,7 +409,6 @@ const onConflictCancel = () => {
     </div>
   </app-modal>
 
-  <!-- 文件冲突处理弹窗：批量列出冲突文件，每个单独选 跳过/重命名/覆盖 -->
   <app-modal
     :show="conflictShow"
     :title="$gettext('Files already exist')"
@@ -461,7 +444,7 @@ const onConflictCancel = () => {
             justify="space-between"
             class="conflict-row"
           >
-            <!-- 给文件名列基准宽度，窄屏时单选组整体换到下一行，而不是把文件名挤成一条 -->
+            <!-- 窄屏时单选组整体换行，避免挤压文件名 -->
             <n-flex vertical :size="4" style="min-width: 0; flex: 1 1 240px">
               <NText style="word-break: break-all">{{ item.name }}</NText>
               <n-flex v-if="item.action === 'rename'" align="center" :size="6" style="min-width: 0">

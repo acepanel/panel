@@ -135,7 +135,7 @@ const runtimes: Record<'go' | 'nodejs' | 'python' | 'java' | 'dotnet', Runtime> 
   },
 }
 
-// 各语言路由共用本组件，AppMain 以 route.path 为 key，换语言或版本都会重建实例
+// 换语言或版本时 AppMain 会重建实例
 const route = useRoute()
 const slug = route.params.slug as string
 const runtime = runtimes[route.meta.runtime as keyof typeof runtimes]

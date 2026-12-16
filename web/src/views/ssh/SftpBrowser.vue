@@ -28,7 +28,7 @@ const selected = ref<Set<string>>(new Set())
 const showMkdir = ref(false)
 const mkdirName = ref('')
 
-// 面板本机在终端界面约定为 -1,API 侧用 0 表示
+// 本机在终端界面为 -1，API 侧为 0
 const apiId = computed(() => (hostId.value === -1 ? 0 : hostId.value))
 
 const selectedFiles = computed(() => files.value.filter((f) => selected.value.has(f.name)))
@@ -99,7 +99,6 @@ const formatTime = (ts: number) => {
   return new Date(ts * 1000).toLocaleString()
 }
 
-// 切换主机时回到根目录
 watch(hostId, () => {
   if (path.value === '/') {
     refresh()
@@ -216,7 +215,7 @@ defineExpose({ selectedFiles, refresh, hostId, path })
   overflow: hidden;
 }
 
-// 手机上主机下拉满宽独占一行，路径框与按钮组换到第二行
+// 手机上主机下拉独占首行，路径框与按钮换行
 .sftp-toolbar {
   display: flex;
   flex-wrap: wrap;

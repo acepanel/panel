@@ -12,7 +12,7 @@ const permissionStore = usePermissionStore()
 
 const model = defineModel<any>('model', { type: Object, required: true })
 
-// 文件/目录选择器：各按钮对应的设置字段、留空时的起始路径、选目录还是选文件
+// fallback 为字段留空时选择器的起始路径
 const pathTargets = {
   website: { field: 'website_path', fallback: '/opt/ace/sites', dir: true },
   backup: { field: 'backup_path', fallback: '/opt/ace/backup', dir: true },
@@ -27,7 +27,7 @@ const handleSelectPath = (target: keyof typeof pathTargets) => {
   const { field, fallback, dir } = pathTargets[target]
   const current: string = model.value[field]
   pathSelectorTarget.value = target
-  // 选择器从目录打开，已填的文件路径取其所在目录
+  // 选择器从已填文件所在目录打开
   pathSelectorPath.value = current ? (dir ? current : dirname(current)) : fallback
   showPathSelector.value = true
 }
@@ -64,10 +64,9 @@ const backupFormats = [
   { label: '7z', value: '7z' },
 ]
 
-// 不允许隐藏的菜单项（首页 home/home-index 和设置页 setting/setting-index）
+// 不允许隐藏的菜单项
 const forbiddenHiddenMenus = ['home', 'home-index', 'setting', 'setting-index']
 
-// 获取菜单选项
 const getOption = (route: RouteType): TreeSelectOption => {
   const isDisabled = forbiddenHiddenMenus.includes(route.name as string)
   let menuItem: TreeSelectOption = {
@@ -83,14 +82,12 @@ const getOption = (route: RouteType): TreeSelectOption => {
   if (!visibleChildren.length) return menuItem
 
   if (visibleChildren.length === 1) {
-    // 单个子路由处理
     const singleRoute = visibleChildren[0]
     if (!singleRoute) return menuItem
     const isSingleDisabled = forbiddenHiddenMenus.includes(singleRoute.name as string)
     menuItem.label = singleRoute.meta?.title
       ? translateTitle(singleRoute.meta.title)
       : singleRoute.name
-    // 父路由或子路由任一被禁止则禁用该菜单项
     menuItem.disabled = isDisabled || isSingleDisabled
     const visibleItems = singleRoute.children
       ? singleRoute.children.filter((item: RouteType) => item.name && !item.isHidden)
@@ -217,7 +214,6 @@ const menus = computed<TreeSelectOption[]>(() => {
     </n-form>
   </n-flex>
 
-  <!-- 文件/目录选择器 -->
   <path-selector
     v-model:show="showPathSelector"
     v-model:path="pathSelectorPath"

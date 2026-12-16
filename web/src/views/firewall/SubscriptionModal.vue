@@ -22,7 +22,6 @@ const types = [
   { label: $gettext('Whitelist: exempt the listed addresses from blacklists'), value: 'allow' },
 ]
 
-// 公开黑名单预设
 const presets: SelectOption[] = [
   {
     label: 'FireHOL Level 1',
@@ -59,10 +58,10 @@ const renderPreset = (option: SelectOption) =>
     h('span', { class: 'text-xs text-gray-400 truncate' }, option.description as string),
   ])
 
-// 更新周期按分钟检查，秒级和开机触发用不上，每分钟拉一次对列表源也不友好
+// 秒级与开机触发不生效，每分钟拉取过频
 const excludedSchedules: CronType[] = ['every-second', 'every-n-seconds', 'every-minute', 'reboot']
 
-// 默认每天更新一次，时刻随机，避免所有面板挤在同一分钟请求列表源
+// 时刻随机，避免各面板同时请求列表源
 const newModel = () => ({
   name: '',
   type: 'block',
@@ -79,7 +78,6 @@ watch(show, (value) => {
   model.value = { name, type, url, schedule, status }
 })
 
-// 当前地址对应的预设
 const preset = computed(() =>
   presets.some((item) => item.value === model.value.url) ? model.value.url : null,
 )

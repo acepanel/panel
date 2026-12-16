@@ -91,7 +91,6 @@ const handleScan = (logType: LogType) => {
   useRequest(toolboxLog.scan(logType.key))
     .onSuccess(({ data }) => {
       logType.items = data || []
-      // 默认全选，不挑的话仍是一键清理
       logType.checked = logType.items.map((item) => item.path)
       logType.scanned = true
     })
@@ -131,7 +130,6 @@ const anyLoading = computed(() => {
 
 <template>
   <n-flex vertical :size="16">
-    <!-- 顶部操作栏 -->
     <div class="log-toolbar">
       <div class="log-toolbar__info">
         <div class="log-toolbar__title">
@@ -171,7 +169,6 @@ const anyLoading = computed(() => {
       </n-flex>
     </div>
 
-    <!-- 日志类型卡片 -->
     <n-grid :x-gap="16" :y-gap="16" cols="1 m:2" responsive="screen">
       <n-gi v-for="logType in logTypes" :key="logType.key">
         <div class="log-card">

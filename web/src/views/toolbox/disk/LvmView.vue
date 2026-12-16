@@ -81,7 +81,6 @@ const lvOptions = computed(() => {
   }))
 })
 
-// PV / VG / LV 三张概览卡结构相同，只有文案和每行内容不同
 const overview = computed<{ title: string; empty: string; items: OverviewItem[] }[]>(() => {
   const free = $gettext('Free')
   return [
@@ -142,7 +141,7 @@ const createPV = async () => {
   pvDevice.value = ''
 }
 
-// 校验不通过时同步返回，避免创建按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleCreatePV = () => {
   if (!pvDevice.value) {
     window.$message.error($gettext('Please select a device'))
@@ -180,7 +179,7 @@ const createVG = async () => {
   vgDevices.value = []
 }
 
-// 校验不通过时同步返回，避免创建按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleCreateVG = () => {
   if (!vgName.value || vgDevices.value.length === 0) {
     window.$message.error($gettext('Please fill in all fields'))
@@ -221,7 +220,7 @@ const createLV = async () => {
   lvSize.value = 1
 }
 
-// 校验不通过时同步返回，避免创建按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleCreateLV = () => {
   if (!lvName.value || !lvVgName.value || lvSize.value < 1) {
     window.$message.error($gettext('Please fill in all fields'))
@@ -261,7 +260,7 @@ const extendLV = async () => {
   extendSize.value = 1
 }
 
-// 校验不通过时同步返回，避免扩容按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleExtendLV = () => {
   if (!extendLvPath.value || extendSize.value < 1) {
     window.$message.error($gettext('Please fill in all fields'))
@@ -273,7 +272,6 @@ const handleExtendLV = () => {
 
 <template>
   <n-flex vertical :size="16">
-    <!-- PV / VG / LV 概览 -->
     <n-grid :x-gap="16" :y-gap="16" cols="1 l:3" responsive="screen">
       <n-gi v-for="card in overview" :key="card.title">
         <div class="lvm-card">
@@ -302,7 +300,6 @@ const handleExtendLV = () => {
       </n-gi>
     </n-grid>
 
-    <!-- LVM 操作面板 -->
     <n-tabs
       v-model:value="lvmOpTab"
       type="line"

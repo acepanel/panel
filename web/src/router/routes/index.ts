@@ -8,7 +8,7 @@ export const basicRoutes: RoutesType = [
     isHidden: true,
   },
 
-  // 防火墙与防篡改已并入安全菜单,重定向兼容旧路径与持久化的标签页
+  // 兼容旧路径与已持久化的标签页
   {
     name: 'firewall-redirect',
     path: '/firewall',
@@ -52,7 +52,6 @@ export const NOT_FOUND_ROUTE: RouteType = {
   isHidden: true,
 }
 
-// 各模块 route.ts 的默认导出可以是单条路由，也可以是路由数组
 const modules = import.meta.glob<{ default?: RouteType | RoutesType }>('@/views/**/route.ts', {
   eager: true,
 })

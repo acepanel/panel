@@ -1,4 +1,4 @@
-// 文件列表的鼠标框选：在容器空白处按下并拖动，选中与选框相交的 .file-item（按 data-path 识别）
+// 文件列表的鼠标框选，按 data-path 识别项目
 export function useBoxSelection(
   container: Ref<HTMLElement | null>,
   selected: Ref<readonly string[], string[]>,
@@ -7,13 +7,13 @@ export function useBoxSelection(
   const isSelecting = ref(false)
   const selectionBoxEl = ref<HTMLElement | null>(null)
 
-  // 非响应式坐标 — 避免每次 mousemove 触发 Vue 重渲染
+  // 坐标不用响应式，避免 mousemove 触发重渲染
   let selStartX = 0
   let selStartY = 0
   let selEndX = 0
   let selEndY = 0
 
-  // 缓存 item 位置，框选期间不再每帧 querySelectorAll + getBoundingClientRect
+  // 框选期间缓存 item 位置，避免每帧查询 DOM
   let cachedItemRects: {
     path: string
     left: number
@@ -23,10 +23,10 @@ export function useBoxSelection(
   }[] = []
   let cachedContainerRect: DOMRect | null = null
 
-  // 按住 Ctrl/Cmd 开始框选时已有的选中项，框内结果追加在它后面
+  // 按住 Ctrl/Cmd 开始框选时保留的已有选中项
   let baseSelected: readonly string[] = []
 
-  // 直接操作 DOM 更新选择框位置，避免 Vue 响应式开销
+  // 直接操作 DOM，避免响应式开销
   const updateSelectionBoxDOM = () => {
     const el = selectionBoxEl.value
     if (!el) return
@@ -40,7 +40,6 @@ export function useBoxSelection(
     el.style.height = height + 'px'
   }
 
-  // 根据选择框更新选中的项目
   const updateSelectionFromBox = () => {
     if (cachedItemRects.length === 0) return
 
@@ -63,20 +62,17 @@ export function useBoxSelection(
       }
     }
 
-    // 只在选中集合真正变化时才更新
+    // 集合未变时不赋值，避免触发响应式更新
     const currentSet = selectedSet.value
     if (newSelected.length !== currentSet.size || newSelected.some((v) => !currentSet.has(v))) {
       selected.value = newSelected
     }
   }
 
-  // 框选开始
   const onSelectionStart = (event: MouseEvent) => {
-    // 只响应左键，且不在项目上
     if (event.button !== 0) return
     const target = event.target as HTMLElement
     if (target.closest('.file-item')) return
-    // 列表视图表头不触发框选
     if (target.closest('.list-header')) return
 
     const el = container.value
@@ -90,7 +86,6 @@ export function useBoxSelection(
     selEndX = selStartX
     selEndY = selStartY
 
-    // 缓存所有 item 的位置，框选期间不再重复查询 DOM
     const items = el.querySelectorAll('.file-item')
     const scrollLeft = el.scrollLeft
     const scrollTop = el.scrollTop
@@ -111,14 +106,12 @@ export function useBoxSelection(
 
     updateSelectionBoxDOM()
 
-    // 没有按住 Ctrl/Cmd 就从空开始
     baseSelected = event.ctrlKey || event.metaKey ? [...selected.value] : []
     if (baseSelected.length === 0) {
       selected.value = []
     }
   }
 
-  // 框选移动
   let selectionRafId: number | null = null
   const onSelectionMove = (event: MouseEvent) => {
     if (!isSelecting.value) return
@@ -129,10 +122,8 @@ export function useBoxSelection(
     selEndX = event.clientX - cachedContainerRect.left + el.scrollLeft
     selEndY = event.clientY - cachedContainerRect.top + el.scrollTop
 
-    // 直接 DOM 更新选择框
     updateSelectionBoxDOM()
 
-    // rAF 节流碰撞检测
     if (selectionRafId === null) {
       selectionRafId = requestAnimationFrame(() => {
         updateSelectionFromBox()
@@ -141,10 +132,9 @@ export function useBoxSelection(
     }
   }
 
-  // 框选结束
   const onSelectionEnd = () => {
     if (!isSelecting.value) return
-    // 最后一次碰撞检测确保结果准确
+    // 补做被取消的 rAF 检测
     updateSelectionFromBox()
     isSelecting.value = false
     cachedItemRects = []
@@ -155,7 +145,7 @@ export function useBoxSelection(
     }
   }
 
-  // 拖动可能移出容器，移动与松开监听挂在 document 上
+  // 拖动可能移出容器，监听挂在 document 上
   const addListeners = () => {
     document.addEventListener('mousemove', onSelectionMove)
     document.addEventListener('mouseup', onSelectionEnd)

@@ -20,7 +20,7 @@ const { $gettext } = useGettext()
 
 const currentTab = ref('status')
 
-// 走 LSAPI 时 PHP 由 OpenLiteSpeed 自己拉起
+// LSAPI 下 PHP 由 OpenLiteSpeed 拉起
 const lsapiTakeover = ref(false)
 useRequest(home.installedEnvironment()).onSuccess(async ({ data }: any) => {
   if (data?.webserver !== 'openlitespeed') return
@@ -28,7 +28,6 @@ useRequest(home.installedEnvironment()).onSuccess(async ({ data }: any) => {
   lsapiTakeover.value = (list ?? []).some((item: any) => item.version === slug && item.lsapi)
 })
 
-// phpinfo 相关状态
 const showPHPInfoModal = ref(false)
 const phpinfoContent = ref('')
 const phpinfoLoading = ref(false)
@@ -74,7 +73,7 @@ const {
   immediate: false,
 })
 
-// 这几项要执行外部命令或探测 FPM，切到对应标签页时才拉取
+// 需执行外部命令或探测 FPM，切换到对应标签页时才加载
 const tabLoaders: Record<string, () => void> = {
   modules: refreshModules,
   load: refreshProcesses,
@@ -243,7 +242,7 @@ const handleSaveComposerMirror = async () => {
     <n-tabs v-model:value="currentTab" type="line" animated>
       <n-tab-pane name="status" :tab="$gettext('Running Status')">
         <n-flex vertical>
-          <!-- 限制按钮区宽度，窄屏时按钮换行，避免把标题挤成一字一行 -->
+          <!-- 窄屏时按钮换行，避免标题逐字折行 -->
           <n-card header-extra-class="max-w-[65%]">
             <template #header> PHP {{ slug }} </template>
             <template #header-extra>
@@ -337,7 +336,7 @@ const handleSaveComposerMirror = async () => {
       <n-tab-pane name="opcache" tab="OPcache">
         <n-spin :show="opcacheLoading" class="min-h-20">
           <n-flex vertical>
-            <!-- 首次请求失败时 opcache 为空，刷新按钮要留在外面供重试 -->
+            <!-- 刷新按钮放在条件外，供首次请求失败后重试 -->
             <n-flex>
               <app-button type="primary" @click="() => refreshOpcache()">
                 {{ $gettext('Refresh') }}
@@ -468,7 +467,6 @@ const handleSaveComposerMirror = async () => {
       </n-tab-pane>
     </n-tabs>
 
-    <!-- PHPInfo 弹窗 -->
     <app-modal
       v-model:show="showPHPInfoModal"
       size="full"
@@ -492,7 +490,7 @@ const handleSaveComposerMirror = async () => {
     margin-bottom: 10px;
   }
 
-  // phpinfo 自带样式把分隔线定为 934px、标签列定为 300px，窄屏会横向溢出或把值列挤到只剩几个字宽
+  // phpinfo 自带样式的固定宽度在窄屏会溢出
   :deep(hr) {
     max-width: 100%;
   }

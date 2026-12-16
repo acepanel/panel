@@ -11,7 +11,6 @@ const { $gettext } = useGettext()
 
 const show = defineModel<boolean>('show', { required: true })
 const props = defineProps<{
-  // 传入代理表示编辑，为空表示新增
   proxy?: any
 }>()
 const emit = defineEmits<{ submitted: [] }>()
@@ -110,7 +109,6 @@ const pluginOptions = [
   'tls2raw',
 ].map((item) => ({ label: item, value: item }))
 
-// 插件类型到所需字段的映射
 const pluginFields: Record<string, string[]> = {
   unix_domain_socket: ['unix_path'],
   http_proxy: ['http_user', 'http_password'],
@@ -125,7 +123,7 @@ const pluginFields: Record<string, string[]> = {
 
 const hasPluginField = (field: string) => pluginFields[model.value.plugin.type]?.includes(field)
 
-// 后端不返回的空值统一补成默认值，避免表单出现 undefined
+// 后端省略空字段，需补齐默认值
 const fill = (proxy: any) => {
   const base = defaultModel()
   return {
@@ -152,7 +150,7 @@ watch(show, (val) => {
   }
 })
 
-// 判断嵌套对象是否有值，全为空时不提交，避免生成空的 TOML 子表
+// 全为空的嵌套对象不提交，避免生成空的 TOML 子表
 const filled = (obj: Record<string, any>) =>
   Object.values(obj).some((value) => value !== '' && value !== false && value != null)
 

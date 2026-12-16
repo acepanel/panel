@@ -37,7 +37,6 @@ const hostTypeOptions = [
 ]
 const hostType = ref('localhost')
 
-// 监听 hostType 变化，同步到 createModel.host
 watch(hostType, (val) => {
   if (val !== 'specific') {
     createModel.value.host = val
@@ -54,7 +53,7 @@ const handleCreate = async () => {
       host: features.value.host ? createModel.value.host : '',
     })
   } finally {
-    // 失败时用户或库可能已经建出来了，列表照样刷新
+    // 失败时库或用户可能已创建，仍需刷新列表
     window.$bus.emit('database:refresh')
   }
   show.value = false
@@ -65,7 +64,7 @@ watch(
   () => show.value,
   (value) => {
     if (value) {
-      // 弹窗复用同一实例，重新打开时重置表单，避免残留上一种数据库类型选中的服务器
+      // 弹窗实例复用，须在打开时重置
       createModel.value = defaultModel()
       hostType.value = 'localhost'
     }

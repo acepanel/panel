@@ -35,7 +35,6 @@ use([
 const groupBy = ref('country')
 const mapReady = ref(false)
 
-// 懒加载世界地图 GeoJSON
 const loadMap = async () => {
   if (mapReady.value) return
   try {
@@ -55,8 +54,6 @@ const { loading, items, reload } = useStatQuery(({ start, end, sites }) =>
 )
 
 watch(groupBy, reload)
-
-// ========== 表格 ==========
 
 const nameColumn = computed(() => {
   return groupBy.value === 'region'
@@ -91,18 +88,15 @@ const columns = computed(() => [
   },
 ])
 
-// ========== 图表 ==========
-
 const chartTitle = computed(() => {
   return groupBy.value === 'region'
     ? $gettext('Region Distribution')
     : $gettext('Country Distribution')
 })
 
-// 将 ISO 国家代码转为 GeoJSON 英文名
 const toGeoName = (code: string): string => codeToGeoName[code] || code
 
-// 构建国家请求数映射（用于 tooltip 查带宽）
+// 多个国家代码可能对应同一地图区域，需合并
 const countryDataMap = computed(() => {
   const map = new Map<string, any>()
   for (const item of items.value) {
@@ -118,7 +112,6 @@ const countryDataMap = computed(() => {
   return map
 })
 
-// 世界地图配置
 const mapChartOption = computed<EChartsOption>(() => {
   const isDark = themeStore.darkMode
   const data = Array.from(countryDataMap.value.values()).map((item) => ({
@@ -175,7 +168,6 @@ const mapChartOption = computed<EChartsOption>(() => {
   }
 })
 
-// 条形图配置（region 模式使用）
 const barChartOption = computed<EChartsOption>(() => {
   const data = items.value.slice(0, 15)
   const reversed = [...data].reverse()
@@ -215,7 +207,6 @@ const showMap = computed(() => groupBy.value === 'country' && mapReady.value)
 <template>
   <n-flex vertical :size="20">
     <n-spin :show="loading">
-      <!-- 维度切换 -->
       <n-flex align="center" class="mb-3">
         <n-radio-group v-model:value="groupBy" size="small">
           <n-radio-button value="country">{{ $gettext('Country') }}</n-radio-button>
@@ -223,17 +214,14 @@ const showMap = computed(() => groupBy.value === 'country' && mapReady.value)
         </n-radio-group>
       </n-flex>
 
-      <!-- 世界地图（country 模式） -->
       <n-card :bordered="false" :title="chartTitle" v-if="showMap && items.length > 0">
         <v-chart class="h-400px" :option="mapChartOption" autoresize />
       </n-card>
 
-      <!-- 条形图（region 模式） -->
       <n-card :bordered="false" :title="chartTitle" v-if="!showMap && items.length > 0">
         <v-chart class="h-300px" :option="barChartOption" autoresize />
       </n-card>
 
-      <!-- 表格 -->
       <n-data-table
         :columns="columns"
         :data="items"

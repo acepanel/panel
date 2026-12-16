@@ -21,7 +21,6 @@ const permissionStore = usePermissionStore()
 const currentTab = ref('base')
 const createModal = ref(false)
 
-// 记录已保存的 HTTPS 相关设置，用于判断是否有未保存的修改
 const savedHttpsState = ref({ tls: 'off', public_ip: '[]' })
 const httpsSettingsDirty = computed(() => {
   return (
@@ -69,7 +68,7 @@ const { data: model } = useRequest(setting.list, {
   },
 })
 
-// 数据加载完成后快照 HTTPS 状态
+// 首次变化即数据加载完成
 watch(model, () => snapshotHttpsState(), { once: true, deep: true })
 
 const handleSave = async () => {
@@ -77,19 +76,15 @@ const handleSave = async () => {
   const data = await setting.update(model.value)
   window.$message.success($gettext('Saved successfully'))
 
-  // 更新 HTTPS 快照
   snapshotHttpsState()
 
-  // 更新语言设置
   if (model.value.locale !== themeStore.locale) {
     themeStore.setLocale(model.value.locale)
   }
 
-  // 更新隐藏菜单和自定义 Logo
   themeStore.setLogo(model.value.custom_logo || '')
   permissionStore.setHiddenRoutes(model.value.hidden_menu || [])
 
-  // 如果需要重启，则自动刷新页面
   if (data.restart) {
     window.$message.info($gettext('Panel is restarting, page will refresh in 5 seconds'))
     setTimeout(() => {
@@ -97,7 +92,6 @@ const handleSave = async () => {
       const hostname = window.location.hostname
       const port = model.value.port
       const entrance = model.value.entrance || '/'
-      // 构建新的 URL
       window.location.href = `${protocol}//${hostname}:${port}${entrance}`
     }, 5000)
   }

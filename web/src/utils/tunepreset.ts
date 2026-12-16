@@ -1,4 +1,3 @@
-// 配置调优预设生成
 export interface TuneProfile {
   memoryMB: number
   cpuCores: number
@@ -12,7 +11,6 @@ export interface SizePair {
   unit: string
 }
 
-// MB 数值转 num+unit
 export const mbToPair = (mb: number, units: [string, string] = ['MB', 'GB']): SizePair => {
   if (mb >= 1024 && mb % 1024 === 0) {
     return { num: mb / 1024, unit: units[1] }
@@ -20,7 +18,6 @@ export const mbToPair = (mb: number, units: [string, string] = ['MB', 'GB']): Si
   return { num: mb, unit: units[0] }
 }
 
-// kB 数值转 num+unit
 export const kbToPair = (kb: number, units: [string, string] = ['kB', 'MB']): SizePair => {
   if (kb >= 1024 && kb % 1024 === 0) {
     return { num: kb / 1024, unit: units[1] }
@@ -28,7 +25,7 @@ export const kbToPair = (kb: number, units: [string, string] = ['kB', 'MB']): Si
   return { num: kb, unit: units[0] }
 }
 
-// PostgreSQL，算法对齐 PGTune（PostgreSQL 18、数据量为内存的 1 到 3 倍），null 表示沿用默认值
+// 算法对齐 PGTune，null 表示沿用默认值
 export const postgresqlPreset = (p: TuneProfile) => {
   const dw = p.scenario === 'dw'
   const sharedBuffersMB = Math.floor(p.memoryMB / 4)
@@ -40,15 +37,15 @@ export const postgresqlPreset = (p: TuneProfile) => {
     mixed: [1, 4],
   }
   const [minWal, maxWal] = walSizes[p.scenario] ?? [1, 4]
-  // 少于 4 核时不调并行参数，此时 max_parallel_workers 是默认的 8
+  // 少于 4 核时不调并行参数，沿用默认值 8
   const parallel = p.cpuCores >= 4
   const parallelWorkers = parallel ? Math.min(p.cpuCores, 1024) : 8
   const halfWorkers = Math.ceil(parallelWorkers / 2)
-  // 数仓放宽单个查询的 worker 数，但要留够 4 个查询同时并行
+  // 数仓放宽单查询 worker 数，留够 4 个查询同时并行
   const workersPerGather = dw
     ? Math.min(halfWorkers, Math.max(4, Math.floor(parallelWorkers / 4)))
     : Math.min(halfWorkers, 4)
-  // shared_buffers 以外的内存由连接和并行 worker 分摊，每个按同时 3 次排序或哈希估算
+  // 剩余内存由连接与并行 worker 分摊，每个按 3 次排序估算
   const workMemBudgetMB = (p.memoryMB - sharedBuffersMB) / ((p.connections + parallelWorkers) * 3)
   const workMemMB = Math.floor(dw || p.scenario === 'mixed' ? workMemBudgetMB / 2 : workMemBudgetMB)
   const ioConcurrency = { hdd: 2, ssd: 200, nvme: 1000 }[p.disk]
@@ -60,14 +57,14 @@ export const postgresqlPreset = (p: TuneProfile) => {
     effectiveCacheSize: mbToPair(Math.floor((p.memoryMB * 3) / 4)),
     maintenanceWorkMem: mbToPair(maintenanceWorkMemMB),
     workMem: mbToPair(Math.max(workMemMB, 4)),
-    // shared_buffers 的 1/32，与 wal_buffers = -1 时自动取的值相同
+    // 等同 wal_buffers = -1 时的自动取值
     walBuffersKB: Math.min(Math.max(sharedBuffersMB * 32, 64), 16384),
     walCompression: 'lz4',
     minWalSizeGB: minWal,
     maxWalSizeGB: maxWal,
     checkpointCompletionTarget: '0.9',
     defaultStatisticsTarget: dw ? 500 : 100,
-    // 数仓放不进内存时，过低的随机读代价会让大范围读取误选索引扫描
+    // 数仓数据放不进内存，随机读代价过低会误选索引扫描
     randomPageCost: p.disk === 'hdd' || dw ? '4.0' : '1.1',
     effectiveIoConcurrency: ioConcurrency,
     maintenanceIoConcurrency: ioConcurrency,
@@ -76,21 +73,19 @@ export const postgresqlPreset = (p: TuneProfile) => {
     maxParallelWorkersPerGather: parallel ? workersPerGather : null,
     maxParallelMaintenanceWorkers: parallel ? Math.min(halfWorkers, 4) : null,
     autovacuumMaxWorkers,
-    // maintenance_work_mem 调大后，每个自动清理 worker 都按它申请内存会有 OOM 风险
+    // 限制 autovacuum worker 的内存，避免 OOM
     autovacuumWorkMem: maintenanceWorkMemMB > 1024 ? mbToPair(1024) : null,
-    // 代价上限由所有 worker 平分，随 worker 数放大才能保持单个 worker 的速度
+    // 代价上限由所有 worker 平分，须随 worker 数放大
     autovacuumVacuumCostLimit: autovacuumMaxWorkers && Math.round((200 * autovacuumMaxWorkers) / 3),
     hugePages: p.memoryMB >= 32768 ? 'try' : 'off',
   }
 }
 
-// MySQL
 export const mysqlPreset = (p: TuneProfile) => {
   const mem = p.memoryMB
   const mg: [string, string] = ['M', 'G']
   const bufferPoolMB = Math.max(Math.floor((mem * 0.55) / 128) * 128, 128)
   const connections = Math.min(Math.max(Math.ceil(mem / 12 / 50) * 50, 100), 1000)
-  // 小 / 中 / 大三档：<2G / <8G / 其余
   const pick = (small: number, medium: number, large: number) =>
     mem < 2048 ? small : mem < 8192 ? medium : large
 
@@ -114,7 +109,6 @@ export const mysqlPreset = (p: TuneProfile) => {
   }
 }
 
-// Redis
 export const redisPreset = (p: TuneProfile) => {
   const policies: Record<string, string> = {
     cache: 'allkeys-lru',
@@ -130,7 +124,6 @@ export const redisPreset = (p: TuneProfile) => {
   }
 }
 
-// Nginx
 export const nginxPreset = (p: TuneProfile) => {
   return {
     workerProcesses: 'auto',
@@ -147,11 +140,10 @@ export const nginxPreset = (p: TuneProfile) => {
   }
 }
 
-// PHP-FPM / OPcache
 export const phpPreset = (p: TuneProfile) => {
   const perProcessMB = Number(p.scenario) || 50
   const maxChildren = Math.max(Math.floor(p.memoryMB / perProcessMB), 4)
-  // OPcache 按项目体量给，但不超过分配内存的 1/4
+  // 按项目体量分配，不超过内存的 1/4
   const opcacheMB = Math.min(
     perProcessMB >= 128 ? 512 : perProcessMB >= 80 ? 256 : 128,
     Math.max(Math.floor(p.memoryMB / 4), 64),
@@ -173,7 +165,6 @@ export const phpPreset = (p: TuneProfile) => {
   }
 }
 
-// Apache
 export const apachePreset = (p: TuneProfile) => {
   const threadsPerChild = 25
   const workers = Math.max(

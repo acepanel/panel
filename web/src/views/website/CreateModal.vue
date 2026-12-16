@@ -11,10 +11,8 @@ const type = defineModel<string>('type', { type: String, required: true })
 
 const { $gettext } = useGettext()
 
-// 内部选择的类型（当外部 type 为 'all' 时使用）
 const selectedType = ref('proxy')
 
-// 实际使用的网站类型
 const effectiveType = computed(() => {
   if (type.value === 'all') {
     return selectedType.value
@@ -22,7 +20,6 @@ const effectiveType = computed(() => {
   return type.value
 })
 
-// 类型选项
 const typeOptions = computed(() => [
   { label: $gettext('Reverse Proxy'), value: 'proxy' },
   { label: $gettext('PHP'), value: 'php' },
@@ -47,7 +44,7 @@ const defaultModel = () => ({
 
 const createModel = ref(defaultModel())
 
-// 弹窗复用同一实例，每次打开时重置表单，避免残留在其他类型标签下填写的 PHP、数据库等字段
+// 每次打开重置表单，避免残留其他类型的字段
 watch(show, (value) => {
   if (value) {
     createModel.value = defaultModel()
@@ -69,7 +66,6 @@ const { data: installedEnvironment } = useRequest(home.installedEnvironment, {
   },
 })
 
-// 获取模态框标题
 const modalTitle = computed(() => {
   switch (effectiveType.value) {
     case 'proxy':
@@ -85,11 +81,10 @@ const modalTitle = computed(() => {
 
 const handleCreate = async () => {
   createModel.value.type = effectiveType.value
-  // 端口为空自动添加 80 端口
   if (createModel.value.listens.length === 0) {
     createModel.value.listens.push('80')
   }
-  // 端口中去掉 443 端口，不允许在未配置证书下监听 443 端口
+  // 未配置证书时不能监听 443
   createModel.value.listens = createModel.value.listens.filter((item) => item !== '443')
   const data = await website.create(createModel.value)
   window.$bus.emit('website:refresh')
@@ -107,7 +102,6 @@ const formatDbValue = (value: string) => {
   return value
 }
 
-// 处理目录选择
 const handleSelectPath = () => {
   pathSelectorPath.value = createModel.value.path || '/opt/ace'
   showPathSelector.value = true
@@ -255,7 +249,6 @@ const handleSelectPath = () => {
     </app-button>
   </app-modal>
 
-  <!-- 目录选择器 -->
   <path-selector
     v-model:show="showPathSelector"
     v-model:path="pathSelectorPath"

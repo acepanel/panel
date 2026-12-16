@@ -17,12 +17,10 @@ const { confirmDelete, confirmAction } = useConfirm()
 const updateModal = ref(false)
 const updateServer = ref<any>()
 
-// 终端弹窗
 const terminalModal = ref(false)
 const terminalTitle = ref('')
 const terminalCommand = ref('')
 
-// 打开数据库终端
 const openTerminal = (row: any) => {
   if (row.type === 'mysql') {
     terminalCommand.value = `mysql -u'${row.username}' -p'${row.password}' -h'${row.host}' -P'${row.port}'`
@@ -195,7 +193,7 @@ const columns: any = [
           ),
         )
       }
-      // 内置服务器的凭据由面板随应用设置同步，不提供修改
+      // 内置服务器的凭据随应用设置同步
       if (!row.built_in) {
         items.push(
           h(
@@ -218,7 +216,7 @@ const columns: any = [
           {
             size: 'small',
             type: 'error',
-            // 内置服务器直接提示，不返回 Promise，否则按钮会闪一下加载图标
+            // 内置服务器不返回 Promise，避免按钮闪现加载态
             onClick: () => {
               if (row.built_in) {
                 window.$message.error(
@@ -243,7 +241,7 @@ const { loading, data, page, pageSize, refresh, pagination } = usePagedTable((pa
   database.serverList(page, pageSize),
 )
 
-// 列表只有记录，连通性逐行探测；每批带序号，翻页或刷新后丢弃上一批迟到的结果
+// 连通性逐行探测，丢弃过期批次的结果
 const statuses = reactive(new Map<number, { valid: boolean; error: string }>())
 let statusBatch = 0
 watch(data, (rows: any[]) => {
@@ -266,7 +264,6 @@ const handleDelete = async (id: number) => {
   })
   if (!ok) return
   await database.serverDelete(id)
-  // 广播刷新,数据库页需要同步更新类型标签页
   window.$bus.emit('database-server:refresh')
   window.$message.success($gettext('Deleted successfully'))
 }
@@ -301,7 +298,6 @@ useBus('database-server:refresh', refresh)
     :pagination="pagination"
   />
   <server-modal v-model:show="updateModal" :server="updateServer" />
-  <!-- 终端弹窗 -->
   <pty-terminal-modal
     v-model:show="terminalModal"
     :title="terminalTitle"

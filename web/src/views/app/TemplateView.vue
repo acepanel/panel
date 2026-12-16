@@ -42,7 +42,6 @@ const { loading, data, page, total, pageSize, refresh, pagination } = usePagedTa
   },
 )
 
-// 获取所有分类
 const { data: categories } = useRequest(app.categories, {
   initialData: [],
 })

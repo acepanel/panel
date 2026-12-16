@@ -21,11 +21,10 @@ const formLayout = useFormLayout(100)
 const { validateProxyWebsite, createProxyWebsite } = useProxyWebsite()
 
 const collapsed = ref(false)
-// 右侧面板：查看已绑定的网站、新建或绑定已有
 const mode = ref<'detail' | 'create' | 'bind'>('detail')
 const selectedId = ref<number>()
 
-// 不限类型，绑定后切换过类型的网站也要能看到
+// 不限类型，绑定后改过类型的网站也要列出
 const {
   data: websites,
   loading,
@@ -37,8 +36,7 @@ const {
 const list = computed<any[]>(() => websites.value?.items ?? [])
 const current = computed(() => list.value.find((item) => item.id === selectedId.value))
 
-// 正在查看的网站不在了（刚打开、解绑或被删除）就换到第一个，一个都没有直接进入新建；
-// 新建和绑定填到一半时不打断
+// 当前网站不在列表时切到第一个，填写中的表单不打断
 const refresh = async () => {
   await loadWebsites()
   if (mode.value !== 'detail' || current.value) return
@@ -57,7 +55,6 @@ watch(show, (value) => {
 const handleSelect = (id: number) => {
   selectedId.value = id
   mode.value = 'detail'
-  // 手机上展开的列表会挤掉大半详情区，选中后收起
   if (themeStore.isMobile) collapsed.value = true
 }
 
@@ -75,12 +72,11 @@ const handleStatus = (item: any, status: boolean) => {
     .onComplete(() => switching.delete(item.id))
 }
 
-// ==================== 快捷设置 ====================
 const setting = ref<any>(null)
 const quick = ref({ domains: [] as string[], port: null as number | null })
 const detailLoading = ref(false)
 
-// 只有根路径代理到本机端口时才能快捷改端口，其余写法交给完整设置
+// 仅根路径代理到本机端口时支持快捷改端口
 const LOCAL_PASS = /^(https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])):(\d+)\/?$/
 const rootProxy = computed(() =>
   setting.value?.proxies?.find((p: any) => p.location.replace(/^(\^~|=)\s*/, '') === '/'),
@@ -91,7 +87,7 @@ const loadSetting = (id: number) => {
   detailLoading.value = true
   useRequest(website.config(id))
     .onSuccess(({ data }) => {
-      // 切换得快时丢弃上一个网站晚到的结果
+      // 丢弃已切走网站的迟到结果
       if (id !== selectedId.value) return
       setting.value = data
       quick.value = {
@@ -131,7 +127,7 @@ const handleUnbind = async () => {
   window.$bus.emit('website:refresh')
 }
 
-// 网站编辑弹窗挂载时会拉证书等数据，首次打开时才挂载
+// 编辑弹窗挂载时会请求证书等数据，首次打开才挂载
 const editModal = ref(false)
 const editId = ref(0)
 const openFullSettings = async () => {
@@ -140,7 +136,6 @@ const openFullSettings = async () => {
   editModal.value = true
 }
 
-// 自己保存、完整设置里保存或网站页改动后都同步刷新
 const handleWebsiteRefresh = () => {
   if (!show.value) return
   refresh()
@@ -148,11 +143,10 @@ const handleWebsiteRefresh = () => {
 }
 useBus('website:refresh', handleWebsiteRefresh)
 
-// ==================== 新建 ====================
 const createForm = ref<ProxyWebsiteForm>({ name: '', domains: [], port: null })
 
 function openCreate() {
-  // 网站名不能重复，第一个沿用项目名，之后加序号
+  // 网站名不能重复
   createForm.value = {
     name: list.value.length ? `${props.project.name}-${list.value.length + 1}` : props.project.name,
     domains: [],
@@ -170,7 +164,6 @@ const handleCreate = async () => {
   }
 }
 
-// ==================== 绑定已有 ====================
 const bindId = ref<number | null>(null)
 const {
   data: candidates,
@@ -271,7 +264,6 @@ const handleBind = async () => {
         </n-flex>
       </n-layout-sider>
       <n-layout-content class="!bg-transparent" content-class="h-full pl-4">
-        <!-- 新建 -->
         <n-form v-if="mode === 'create'" v-bind="formLayout">
           <n-form-item :label="$gettext('Name')">
             <n-input v-model:value="createForm.name" @keydown.enter.prevent />
@@ -284,7 +276,6 @@ const handleBind = async () => {
           </n-flex>
         </n-form>
 
-        <!-- 绑定已有 -->
         <n-form v-else-if="mode === 'bind'" v-bind="formLayout">
           <n-form-item :label="$gettext('Website')">
             <n-select
@@ -312,7 +303,6 @@ const handleBind = async () => {
           </n-flex>
         </n-form>
 
-        <!-- 快捷设置 -->
         <n-spin v-else-if="current" :show="detailLoading">
           <n-form v-bind="formLayout">
             <n-form-item :label="$gettext('Domain')">

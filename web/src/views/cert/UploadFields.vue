@@ -7,11 +7,10 @@ const { $gettext } = useGettext()
 
 type PathField = 'cert_path' | 'key_path'
 
-// 上传证书的表单对象，读写其中的 cert、key、cert_path、key_path、auto_renewal
 const model = defineModel<any>('value', { required: true })
 
 const source = ref<'paste' | 'path'>('paste')
-// 父组件每次打开都会换一个新对象，据此还原来源
+// 父组件每次打开都会传入新对象
 watch(
   model,
   (value) => {
@@ -36,7 +35,7 @@ const selectorTarget = ref<PathField>('cert_path')
 
 const handleSelectPath = (target: PathField) => {
   selectorTarget.value = target
-  // 选择器从目录打开，已填的文件路径取其所在目录
+  // 选择器从已填文件所在目录打开
   selectorPath.value = dirname(model.value[target] || '')
   showPathSelector.value = true
 }

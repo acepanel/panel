@@ -8,7 +8,7 @@ import { DATABASE_TYPES, databaseFeatures } from '@/utils/database'
 const { $gettext } = useGettext()
 
 const show = defineModel<boolean>('show', { type: Boolean, required: true })
-// 修改时传入列表行，直接回填
+// 修改时传入的列表行
 const props = defineProps<{
   server?: any
 }>()
@@ -32,7 +32,6 @@ const features = computed(() => databaseFeatures(type.value))
 
 const typeOptions = DATABASE_TYPES.map((value) => ({ label: databaseFeatures(value).label, value }))
 
-// 切换类型时自动更新端口和主机
 const handleTypeChange = (value: string) => {
   const { port, file } = databaseFeatures(value)
   model.value.port = port
@@ -60,7 +59,7 @@ const pathSelectorPath = ref('/')
 
 const handleSubmit = async () => {
   if (isEdit.value) {
-    // 名字和类型创建后不可改，更新接口不接收
+    // 更新接口不接收名字和类型
     const { host, port, username, password, remark } = model.value
     await database.serverUpdate(props.server.id, { host, port, username, password, remark })
   } else {

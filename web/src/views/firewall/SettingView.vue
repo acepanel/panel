@@ -29,7 +29,7 @@ const firewallLoading = ref(false)
 const pingLoading = ref(false)
 const containerPortsLoading = ref(false)
 
-// 开关不用 v-model，请求成功后才切换，失败时停在原状态
+// 开关不用 v-model，请求成功后才切换
 const handleFirewallStatus = (value: boolean) => {
   firewallLoading.value = true
   useRequest(firewall.updateStatus(value))
@@ -62,7 +62,6 @@ const saveContainerPorts = async (value: boolean) => {
   }
 }
 
-// 开启会立刻切断没放行的映射端口，先确认
 const handleContainerPorts = (value: boolean) => {
   if (!value) {
     saveContainerPorts(false)
@@ -77,14 +76,12 @@ const handleContainerPorts = (value: boolean) => {
   })
 }
 
-// 扫描感知设置
 const scanEnabled = ref(false)
 const scanEnabledSaved = ref(false)
 const saveDays = ref(30)
 const selectedInterfaces = ref<string[]>([])
 const interfaceOptions = ref<any[]>([])
 
-// 自动屏蔽设置
 const autoBlock = ref(false)
 const blockThreshold = ref(100)
 const blockWindow = ref(5)

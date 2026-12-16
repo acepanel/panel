@@ -8,9 +8,7 @@ interface StatQueryParams {
   limit: number
 }
 
-/**
- * 统计标签页取数：时间范围、站点筛选或刷新变化时回到第一页重新请求
- */
+/** 统计标签页取数，筛选条件或刷新变化时回到第一页重新请求 */
 export function useStatQuery(fetch: (params: StatQueryParams) => any) {
   const ctx = inject<any>('statContext')!
 
@@ -20,7 +18,7 @@ export function useStatQuery(fetch: (params: StatQueryParams) => any) {
   const total = computed<number>(() => data.value?.total || 0)
   const page = ref(1)
   const limit = ref(50)
-  // 连续切换筛选时只认最后一次请求，先发后到的结果不能覆盖数据或提前结束加载态
+  // 只认最后一次请求，丢弃过期的响应
   let seq = 0
 
   const load = () => {

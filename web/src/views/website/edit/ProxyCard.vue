@@ -24,7 +24,6 @@ const emit = defineEmits<{ remove: [] }>()
 const { $gettext } = useGettext()
 const formLayout = useFormLayout(140)
 
-// Location 匹配类型选项
 const locationMatchTypes = [
   { label: $gettext('Exact Match (=)'), value: '=' },
   { label: $gettext('Priority Prefix Match (^~)'), value: '^~' },
@@ -33,30 +32,23 @@ const locationMatchTypes = [
   { label: $gettext('Case-insensitive Regex (~*)'), value: '~*' },
 ]
 
-// 解析 location 字符串，返回匹配类型和表达式
 const parseLocation = (location: string): { type: string; expression: string } => {
   if (!location) return { type: '', expression: '/' }
-  // 精确匹配 =
   if (location.startsWith('= ')) {
     return { type: '=', expression: location.slice(2) }
   }
-  // 优先前缀匹配 ^~
   if (location.startsWith('^~ ')) {
     return { type: '^~', expression: location.slice(3) }
   }
-  // 不区分大小写正则 ~*
   if (location.startsWith('~* ')) {
     return { type: '~*', expression: location.slice(3) }
   }
-  // 区分大小写正则 ~
   if (location.startsWith('~ ')) {
     return { type: '~', expression: location.slice(2) }
   }
-  // 普通前缀匹配
   return { type: '', expression: location }
 }
 
-// 组合 location 字符串
 const buildLocation = (type: string, expression: string): string => {
   if (!expression) expression = '/'
   if (type === '') return expression
@@ -73,7 +65,7 @@ const updateLocationExpression = (expression: string) => {
   proxy.value.location = buildLocation(parsedLocation.value.type, expression)
 }
 
-// 代理目标的默认 Host，与后端 DefaultProxyHost 同一规则：本机、IP、unix 套接字与上游发访客域名，外部域名发目标域名
+// 与后端 DefaultProxyHost 的规则一致
 const defaultProxyHost = (pass: string): string => {
   let hostname: string
   try {
@@ -98,13 +90,12 @@ const toUpstream = computed(() => {
   }
 })
 
-// 目标是上游时，有的服务器的负载均衡只会原样转发，Host 与请求头都改不了
+// 部分服务器转发到上游时不能改写 Host 与请求头
 const requestRewritable = computed(() => props.features.upstreamRequestRewrite || !toUpstream.value)
 
-// 有的服务器的超时与缓冲是跟着上游成员走的，目标是上游时没法按规则设
+// 部分服务器的超时与缓冲随上游成员设置
 const tunable = computed(() => props.features.upstreamTuning || !toUpstream.value)
 
-// Proxy Pass 变化时自动更新 Host
 const handlePassChange = (value: string) => {
   proxy.value.pass = value
   proxy.value.host = defaultProxyHost(value)
@@ -114,7 +105,6 @@ const httpVersionOptions = computed(() =>
   props.features.proxyHTTPVersions.map((value) => ({ label: `HTTP/${value}`, value })),
 )
 
-// 高级配置里当前服务器一项都不支持时整块不显示
 const showAdvanced = computed(
   () =>
     props.features.proxyHTTPVersions.length > 0 ||
@@ -129,7 +119,7 @@ const showAdvanced = computed(
 const timeoutDefault = (key: string) =>
   props.features.proxyTimeouts.includes(key) ? 60 * SECOND : 0
 
-// 可选配置块启用时的默认值，关闭时置为 null；当前服务器不支持的项留空
+// 当前服务器不支持的项取零值
 const blockDefaults = {
   cache: () => ({
     valid: ttlOnly.value ? { [ttlCodes]: '10m' } : { '200 302': '10m', '404': '10s' },
@@ -166,7 +156,7 @@ const toggleBlock = (key: keyof typeof blockDefaults, enabled: boolean) => {
 
 const cacheEnabled = computed(() => proxy.value.cache !== null && proxy.value.cache !== undefined)
 
-// 只有一个有效期的服务器，后端把它记在默认可缓存的状态码名下
+// 单一有效期的服务器，后端记在默认可缓存的状态码下
 const ttlCodes = '200 301'
 const ttlOnly = computed(() => props.features.proxyCache === 'ttl')
 const cacheTTL = computed({
@@ -174,7 +164,7 @@ const cacheTTL = computed({
   set: (v: string) => (proxy.value.cache.valid = v ? { [ttlCodes]: v } : {}),
 })
 
-// 请求体大小以字节为权威值，单位只影响显示，初始取能整除的最大单位
+// 以字节为准，单位只影响显示
 const inferSizeUnit = (bytes: number): SizeUnit => {
   if (bytes > 0) {
     if (bytes % sizeFactors.g === 0) return 'g'
@@ -200,7 +190,6 @@ const updateBodySize = (v: number | null) => {
   <n-card closable @close="emit('remove')" mb-4>
     <template #header>
       <n-flex align="center" :size="8">
-        <!-- 拖拽手柄 -->
         <div class="drag-handle" cursor-grab>
           <the-icon icon="mdi:drag" :size="20" />
         </div>
@@ -268,9 +257,7 @@ const updateBodySize = (v: number | null) => {
           <duration-input v-model:value="proxy.resolver_timeout" :min="1" :max="3600" />
         </n-form-item-gi>
       </n-grid>
-      <!-- 可折叠配置区域 -->
       <n-collapse :default-expanded-names="[]" mt-4>
-        <!-- 缓存配置详情 -->
         <n-collapse-item
           v-if="features.proxyCache && cacheEnabled"
           :title="$gettext('Cache Settings')"
@@ -292,7 +279,6 @@ const updateBodySize = (v: number | null) => {
             </n-form-item-gi>
           </n-grid>
           <n-grid v-else cols="1 m:24" :x-gap="16" responsive="screen">
-            <!-- 缓存有效期 -->
             <n-form-item-gi :span="24" :label="$gettext('Cache Valid')">
               <key-value-editor
                 v-model="proxy.cache.valid"
@@ -303,7 +289,6 @@ const updateBodySize = (v: number | null) => {
                 default-value="10m"
               />
             </n-form-item-gi>
-            <!-- 不缓存条件 -->
             <n-form-item-gi :span="12" :label="$gettext('No Cache Conditions')">
               <n-select
                 v-model:value="proxy.cache.no_cache_conditions"
@@ -320,7 +305,6 @@ const updateBodySize = (v: number | null) => {
                 :placeholder="$gettext('Select or enter conditions')"
               />
             </n-form-item-gi>
-            <!-- 过期缓存使用策略 -->
             <n-form-item-gi :span="12" :label="$gettext('Use Stale')">
               <n-select
                 v-model:value="proxy.cache.use_stale"
@@ -337,15 +321,12 @@ const updateBodySize = (v: number | null) => {
                 :placeholder="$gettext('When to use stale cache')"
               />
             </n-form-item-gi>
-            <!-- 后台更新 -->
             <n-form-item-gi :span="6" :label="$gettext('Background Update')">
               <n-switch v-model:value="proxy.cache.background_update" />
             </n-form-item-gi>
-            <!-- 缓存锁 -->
             <n-form-item-gi :span="6" :label="$gettext('Cache Lock')">
               <n-switch v-model:value="proxy.cache.lock" />
             </n-form-item-gi>
-            <!-- 最小请求次数 -->
             <n-form-item-gi :span="6" :label="$gettext('Min Uses')">
               <n-input-number
                 :value="proxy.cache.min_uses || null"
@@ -356,7 +337,6 @@ const updateBodySize = (v: number | null) => {
                 @update:value="(v: number | null) => (proxy.cache.min_uses = v ?? 0)"
               />
             </n-form-item-gi>
-            <!-- 缓存方法 -->
             <n-form-item-gi :span="6" :label="$gettext('Cache Methods')">
               <n-select
                 v-model:value="proxy.cache.methods"
@@ -369,7 +349,6 @@ const updateBodySize = (v: number | null) => {
                 :placeholder="$gettext('Default: GET HEAD')"
               />
             </n-form-item-gi>
-            <!-- 自定义缓存键 -->
             <n-form-item-gi :span="24" :label="$gettext('Cache Key')">
               <n-input
                 v-model:value="proxy.cache.key"
@@ -379,7 +358,6 @@ const updateBodySize = (v: number | null) => {
           </n-grid>
         </n-collapse-item>
 
-        <!-- 自定义请求头 -->
         <n-collapse-item
           v-if="requestRewritable"
           :title="$gettext('Custom Request Headers')"
@@ -398,7 +376,6 @@ const updateBodySize = (v: number | null) => {
           />
         </n-collapse-item>
 
-        <!-- 响应内容替换 -->
         <n-collapse-item
           v-if="features.proxyReplaces"
           :title="$gettext('Response Content Replacement')"
@@ -415,10 +392,8 @@ const updateBodySize = (v: number | null) => {
           />
         </n-collapse-item>
 
-        <!-- 高级配置 -->
         <n-collapse-item v-if="showAdvanced" :title="$gettext('Advanced Settings')" name="advanced">
           <n-grid cols="1 m:24" :x-gap="16" responsive="screen">
-            <!-- HTTP 协议版本 -->
             <n-form-item-gi
               v-if="httpVersionOptions.length"
               :span="12"
@@ -431,7 +406,6 @@ const updateBodySize = (v: number | null) => {
               />
             </n-form-item-gi>
 
-            <!-- 请求体大小限制 -->
             <n-form-item-gi
               v-if="features.proxyBodySize"
               :span="12"
@@ -457,7 +431,6 @@ const updateBodySize = (v: number | null) => {
               </n-input-group>
             </n-form-item-gi>
 
-            <!-- 超时设置开关 -->
             <n-form-item-gi
               v-if="features.proxyTimeouts.length && tunable"
               :span="12"
@@ -470,7 +443,6 @@ const updateBodySize = (v: number | null) => {
             </n-form-item-gi>
           </n-grid>
 
-          <!-- 超时配置详情 -->
           <template v-if="features.proxyTimeouts.length && tunable && proxy.timeout">
             <n-grid cols="1 m:24" :x-gap="16" responsive="screen">
               <n-form-item-gi
@@ -498,7 +470,6 @@ const updateBodySize = (v: number | null) => {
           </template>
 
           <n-grid cols="1 m:24" :x-gap="16" responsive="screen">
-            <!-- 重试配置开关 -->
             <n-form-item-gi
               v-if="features.proxyRetry.length"
               :span="8"
@@ -510,7 +481,6 @@ const updateBodySize = (v: number | null) => {
               />
             </n-form-item-gi>
 
-            <!-- SSL 后端验证开关（仅 https） -->
             <n-form-item-gi
               v-if="features.proxySSLVerify && proxy.pass?.startsWith('https')"
               :span="8"
@@ -522,7 +492,6 @@ const updateBodySize = (v: number | null) => {
               />
             </n-form-item-gi>
 
-            <!-- 响应头修改开关 -->
             <n-form-item-gi
               v-if="features.proxyResponseHeaders"
               :span="8"
@@ -535,7 +504,6 @@ const updateBodySize = (v: number | null) => {
             </n-form-item-gi>
           </n-grid>
 
-          <!-- 重试配置详情 -->
           <template v-if="features.proxyRetry.length && proxy.retry">
             <n-grid cols="1 m:24" :x-gap="16" responsive="screen">
               <n-form-item-gi
@@ -587,7 +555,6 @@ const updateBodySize = (v: number | null) => {
             </n-grid>
           </template>
 
-          <!-- SSL 后端验证详情 -->
           <template
             v-if="features.proxySSLVerify && proxy.ssl_backend && proxy.pass?.startsWith('https')"
           >
@@ -613,7 +580,6 @@ const updateBodySize = (v: number | null) => {
             </n-grid>
           </template>
 
-          <!-- 响应头修改详情 -->
           <template v-if="features.proxyResponseHeaders && proxy.response_headers">
             <n-grid cols="1 m:24" :x-gap="16" responsive="screen">
               <n-form-item-gi :span="12" :label="$gettext('Hide Headers')">
@@ -653,7 +619,6 @@ const updateBodySize = (v: number | null) => {
           </template>
 
           <n-grid v-if="features.proxyAccessControl" cols="1 m:24" :x-gap="16" responsive="screen">
-            <!-- IP 访问控制开关 -->
             <n-form-item-gi :span="8" :label="$gettext('IP Access Control')">
               <n-switch
                 :value="proxy.access_control !== null"
@@ -662,7 +627,6 @@ const updateBodySize = (v: number | null) => {
             </n-form-item-gi>
           </n-grid>
 
-          <!-- IP 访问控制详情 -->
           <template v-if="features.proxyAccessControl && proxy.access_control">
             <n-grid cols="1 m:24" :x-gap="16" responsive="screen">
               <n-form-item-gi :span="12" :label="$gettext('Allow IPs')">
@@ -681,7 +645,6 @@ const updateBodySize = (v: number | null) => {
           </template>
         </n-collapse-item>
 
-        <!-- 自定义指令 -->
         <n-collapse-item :title="$gettext('Custom Directives')" name="custom">
           <n-form-item :show-label="false">
             <common-editor v-model:value="proxy.custom" height="20vh" :lang="features.lang" />

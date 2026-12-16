@@ -129,7 +129,7 @@ const columns: any = [
       if (domains.length == 0) {
         return h('span', { class: 'text-text-tertiary' }, $gettext('None'))
       }
-      // 只摆第一个，其余收进悬浮列表，多域名证书不会把整行撑高
+      // 其余域名收进悬浮列表，避免撑高整行
       const [first, ...rest] = domains
       return h(NFlex, { align: 'center', size: 8, wrap: false }, () => [
         h('span', { class: 'truncate', title: first }, first),
@@ -309,7 +309,7 @@ const columns: any = [
           ),
         )
       }
-      // 从路径导入的证书没有续签一说，重新读取文件叫刷新
+      // 从路径导入的证书以重新读取文件代替续签
       const fromPath = row.type == 'upload'
       if (fromPath ? row.cert_path != '' : row.cert_url != '') {
         items.push(

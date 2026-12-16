@@ -18,8 +18,6 @@ import URIsTab from './stats/URIsTab.vue'
 const { $gettext } = useGettext()
 const { isMobile } = useResponsive()
 
-// ============ 时间预设 ============
-
 type TimePreset = 'today' | 'yesterday' | '7d' | '30d' | 'custom'
 
 const activePreset = ref<TimePreset>('today')
@@ -94,30 +92,20 @@ function confirmCustom() {
   customPopover.value = false
 }
 
-// ============ 站点选择器 ============
-
 const selectedSites = ref<string[]>([])
 
 const sitesParam = computed(() => {
   return selectedSites.value.length > 0 ? selectedSites.value.join(',') : ''
 })
 
-// ============ 站点列表 ============
-
 const siteOptions = ref<Array<{ label: string; value: string }>>([])
-
-// ============ 清空数据 ============
 
 const handleClear = async () => {
   await website.statClear()
   window.$message.success($gettext('Cleared successfully'))
 }
 
-// ============ Tab ============
-
 const activeTab = ref('overview')
-
-// ============ provide/inject 共享状态 ============
 
 const refreshKey = ref(0)
 
@@ -136,9 +124,7 @@ provide('statContext', {
 
 <template>
   <n-flex vertical :size="20">
-    <!-- 共享工具栏 -->
     <div class="flex flex-wrap gap-3 w-full items-center">
-      <!-- 站点选择器 -->
       <n-select
         v-model:value="selectedSites"
         multiple
@@ -148,7 +134,6 @@ provide('statContext', {
         :style="{ minWidth: '200px', maxWidth: '400px' }"
       />
 
-      <!-- 时间预设 -->
       <n-popover
         v-if="isMobile"
         :show="customPopover"
@@ -166,7 +151,7 @@ provide('statContext', {
             @update:value="handlePresetSelect"
           />
         </template>
-        <!-- 双月面板约 580px，手机上限宽并横向滚动，保证当前月完整可见 -->
+        <!-- 双月面板约 580px，手机上限宽并横向滚动 -->
         <div class="max-w-[calc(100vw-56px)] overflow-x-auto">
           <n-date-picker
             v-model:value="tempRange"
@@ -227,7 +212,6 @@ provide('statContext', {
       </div>
     </div>
 
-    <!-- Tab 导航 -->
     <n-tabs v-model:value="activeTab" type="line">
       <n-tab-pane name="overview" :tab="$gettext('Overview')">
         <OverviewTab />

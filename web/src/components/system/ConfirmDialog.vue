@@ -7,7 +7,7 @@ interface Props {
   type?: 'normal' | 'danger' | 'delete'
   countdown?: number
   content?: string
-  // 声明成属性而不是事件，才能拿到处理函数返回的 Promise
+  // 声明为属性才能拿到处理函数返回的 Promise
   onConfirm?: () => unknown
 }
 
@@ -64,16 +64,16 @@ const onUpdateShow = (show: boolean) => {
   }
 }
 
-// 确认后的操作未结束时，作为触发器的 AppButton 保持加载态
+// 确认操作未结束时触发按钮保持加载态
 const pending = ref(false)
 provide('confirmPending', pending)
 
-// 不把 Promise 返回给 n-popconfirm，否则气泡会等操作结束才关闭
+// 不返回 Promise，让气泡立即关闭
 const onPositive = () => {
   if (isDisabled.value) return false
   const result = props.onConfirm?.()
   if (!isThenable(result)) return
-  // 推迟到下一个宏任务，已经结束的 Promise 不会让触发按钮闪一下
+  // 推迟到下一个宏任务，避免立即结束的操作让按钮闪烁
   const timer = setTimeout(() => {
     pending.value = true
   })

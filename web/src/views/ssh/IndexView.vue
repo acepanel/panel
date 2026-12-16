@@ -79,14 +79,12 @@ const getHostName = (hostId: number) => {
   return host?.label || `Host ${hostId}`
 }
 
-// 主机下拉选项(用于顶部 + 按钮)
 const hostDropdownOptions = computed(() => [
   ...hostList.value.map((h) => ({ label: h.label, key: h.key })),
   { type: 'divider', key: 'divider-sftp' },
   { label: $gettext('File Transfer'), key: 'sftp' },
 ])
 
-// 文件互传面板的主机选项(含本机)
 const sftpHosts = computed(() => hostList.value.map((h) => ({ label: h.label, value: h.key })))
 
 const fetchData = async () => {
@@ -224,7 +222,7 @@ const initTerminal = async (tabId: string) => {
             return true
           }
         } catch {
-          /* 不是 JSON 就是终端输出 */
+          /* 非 JSON 即终端输出 */
         }
         return false
       },
@@ -265,7 +263,7 @@ const onContextMenu = async (event: MouseEvent) => {
       const text = await readClipboardText()
       if (text) tab.ws.send(text)
     } catch {
-      /* clipboard access denied */
+      /* 剪贴板访问被拒绝 */
     }
   }
 }
@@ -322,14 +320,14 @@ const toggleFullscreen = async () => {
       await container.requestFullscreen()
       isFullscreen.value = true
     } catch {
-      /* fullscreen not supported */
+      /* 不支持全屏 */
     }
   } else {
     try {
       await document.exitFullscreen()
       isFullscreen.value = false
     } catch {
-      /* not in fullscreen */
+      /* 当前未处于全屏 */
     }
   }
 }
@@ -357,14 +355,12 @@ onUnmounted(() => {
   <PageContainer bare class="terminal-page">
     <div ref="terminalContainer" class="terminal-shell" :class="{ fullscreen: isFullscreen }">
       <header class="terminal-topbar">
-        <!-- 信号灯 -->
         <div class="window-dots">
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
         </div>
 
-        <!-- Tab strip -->
         <div class="tab-strip">
           <button
             v-for="tab in tabs"
@@ -391,7 +387,6 @@ onUnmounted(() => {
           </n-dropdown>
         </div>
 
-        <!-- 操作 -->
         <div class="topbar-actions">
           <n-popover trigger="click" placement="bottom-end">
             <template #trigger>
@@ -790,7 +785,7 @@ onUnmounted(() => {
     }
   }
 
-  // 删除确认与请求期间鼠标已离开卡片，转圈的按钮不能随悬停一起隐藏
+  // 请求期间鼠标可能已离开卡片，加载中的按钮保持显示
   &:has(.n-button--loading) .host-card__actions {
     opacity: 1;
   }

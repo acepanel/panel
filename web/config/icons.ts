@@ -6,8 +6,7 @@ import type { Plugin } from 'vite'
 const id = 'virtual:mdi-icons'
 const resolvedId = `\0${id}`
 
-// 完整 mdi 图标集有 3MB，这里只收源码里以 mdi:xxx、mdi-xxx 字面量出现的图标
-// <i-mdi-xxx /> 是 unplugin-icons 的编译期组件，不走运行时图标集
+// 只收录源码中字面量引用的图标，排除 <i-mdi-xxx />
 function collect(): IconifyJSON {
   const { prefix, width, height, icons, aliases = {} } = mdi
   const subset: IconifyJSON = { prefix, width, height, icons: {}, aliases: {} }

@@ -4,7 +4,7 @@ import { useGettext } from 'vue3-gettext'
 
 import systemctl from '@/api/panel/systemctl'
 
-// path 是文件日志；service 是 journald 里的运行日志，不传 clear 时走 systemctl 的清空接口
+// service 为 journald 服务名
 const props = defineProps<{
   path?: string
   service?: string

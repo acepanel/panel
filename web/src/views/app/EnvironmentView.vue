@@ -14,7 +14,6 @@ const { confirmAction } = useConfirm()
 const selectedType = ref<string>('')
 const searchQuery = ref<string>('')
 
-// 编译型环境的安装弹窗（含自定义编译参数输入）
 const installModalShow = ref(false)
 const installModalRow = ref<any>(null)
 const customFormRef = ref<{ save: () => Promise<any>; loading: boolean } | null>(null)
@@ -25,9 +24,8 @@ const { data: types } = useRequest(environment.types, {
 
 const columns = useEnvColumns({
   showLatest: true,
-  // 只开弹窗的分支同步返回，避免安装按钮闪一下加载图标
+  // 只开弹窗时同步返回，避免按钮闪现加载态
   onInstall: (row) => {
-    // 编译型环境走带编译参数输入的安装弹窗
     if (row.custom_supported) {
       installModalRow.value = row
       installModalShow.value = true
@@ -59,7 +57,6 @@ const handleInstall = async (type: string, slug: string) => {
   window.$message.success($gettext('Task submitted, please check the progress in background tasks'))
 }
 
-// 编译型环境安装：先保存自定义参数再触发安装
 const handleInstallWithCustom = async () => {
   const row = installModalRow.value
   if (!row) return
@@ -120,7 +117,7 @@ const handleInstallWithCustom = async () => {
     :title="$gettext('Install') + ' ' + (installModalRow?.name ?? '')"
   >
     <n-flex vertical>
-      <!-- 环境的自定义参数目录名为 type+slug(如 php83),与安装脚本约定一致 -->
+      <!-- 自定义参数目录名为 type+slug，与安装脚本约定一致 -->
       <custom-form
         v-if="installModalRow"
         ref="customFormRef"

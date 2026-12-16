@@ -21,7 +21,7 @@ const logModal = ref(false)
 const logService = ref('')
 const proxyModal = ref(false)
 const proxyProject = ref({ id: 0, name: '' })
-// 删除项目时是否一并删除绑定的网站，默认只解除绑定
+// 不删除时只解除网站绑定
 const deleteWebsites = ref(false)
 
 const fileStore = useFileStore()
@@ -40,7 +40,7 @@ const typeMap: Record<string, string> = {
   dotnet: '.NET',
 }
 
-// systemd ActiveState 映射，未列出的状态原样显示
+// 键为 systemd 的 ActiveState
 const statusMap: Record<
   string,
   { type: 'default' | 'success' | 'info' | 'warning' | 'error'; label: string }
@@ -142,7 +142,6 @@ const columns: any = [
         ),
       ]
 
-      // 仅为运行中的项目显示重启和重载按钮
       if (row.status === 'active') {
         buttons.push(
           h(

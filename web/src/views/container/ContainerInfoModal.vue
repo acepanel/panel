@@ -16,10 +16,8 @@ const loading = ref(false)
 const info = ref<any>(null)
 const currentTab = ref('basic')
 
-// 挂载列表
 const mounts = computed(() => info.value?.Mounts || [])
 
-// 端口映射（NetworkSettings.Ports: "80/tcp" -> [{HostIp, HostPort}]）
 const ports = computed(() => {
   const result: string[] = []
   const portMap = info.value?.NetworkSettings?.Ports || {}
@@ -37,7 +35,6 @@ const ports = computed(() => {
   return result
 })
 
-// 网络与 IP
 const networks = computed(() => {
   const result: { name: string; ip: string }[] = []
   const networkMap = info.value?.NetworkSettings?.Networks || {}
@@ -47,20 +44,17 @@ const networks = computed(() => {
   return result
 })
 
-// 启动命令
 const command = computed(() => {
   const entrypoint = info.value?.Config?.Entrypoint || []
   const cmd = info.value?.Config?.Cmd || []
   return [...entrypoint, ...cmd].join(' ') || '-'
 })
 
-// 标签
 const labels = computed(() => {
   const labelMap = info.value?.Config?.Labels || {}
   return Object.entries(labelMap).map(([key, value]) => `${key}=${value}`)
 })
 
-// 原始 inspect 输出
 const rawJson = computed(() => (info.value ? JSON.stringify(info.value, null, 2) : ''))
 
 const formatTime = (time: string) => {
@@ -94,7 +88,6 @@ watch(show, (val) => {
   >
     <n-spin :show="loading">
       <n-tabs v-model:value="currentTab" type="line" animated>
-        <!-- 基本信息 -->
         <n-tab-pane name="basic" :tab="$gettext('Basic Info')">
           <n-flex v-if="info" vertical :size="16">
             <n-descriptions :column="isMobile ? 1 : 2" label-placement="left" bordered size="small">
@@ -149,7 +142,6 @@ watch(show, (val) => {
               </n-descriptions-item>
             </n-descriptions>
 
-            <!-- 挂载 -->
             <n-card :title="$gettext('Mounts')" size="small" embedded>
               <n-table v-if="mounts.length > 0" :bordered="true" :single-line="false" size="small">
                 <thead>
@@ -182,7 +174,6 @@ watch(show, (val) => {
               <n-empty v-else :description="$gettext('No mounts')" size="small" />
             </n-card>
 
-            <!-- 环境变量 -->
             <n-card :title="$gettext('Environment Variables')" size="small" embedded>
               <n-flex v-if="(info.Config?.Env || []).length > 0" vertical :size="2">
                 <span
@@ -196,7 +187,6 @@ watch(show, (val) => {
               <n-empty v-else :description="$gettext('No environment variables')" size="small" />
             </n-card>
 
-            <!-- 标签 -->
             <n-card v-if="labels.length > 0" :title="$gettext('Labels')" size="small" embedded>
               <n-flex vertical :size="2">
                 <span
@@ -211,7 +201,6 @@ watch(show, (val) => {
           </n-flex>
         </n-tab-pane>
 
-        <!-- 原始输出 -->
         <n-tab-pane name="raw" :tab="$gettext('Raw Output')">
           <pre
             style="

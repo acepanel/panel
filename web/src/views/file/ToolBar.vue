@@ -31,7 +31,6 @@ const path = computed(() => tab.value.path)
 const marked = computed(() => fileStore.clipboard.marked)
 const selected = computed(() => fileStore.selected[props.tabId] ?? [])
 
-// 终端弹窗
 const terminalModal = ref(false)
 watch(terminalModal, (show) => {
   if (!show) window.$bus.emit('file:refresh')
@@ -44,7 +43,6 @@ const downloadModel = ref({
 })
 
 const showCreate = (value: string) => {
-  // 触发内联新建事件
   window.$bus.emit('file:inline-create', value !== 'file')
 }
 
@@ -87,7 +85,7 @@ const handlePaste = () => doPaste(path.value)
 const bulkDelete = () => deletePaths(selected.value)
 const batchDeleting = ref(false)
 
-// 批量操作：桌面按钮组，手机放不下改下拉，下拉里的删除改用对话框确认
+// 手机下拉里的删除改用对话框确认
 const batchActions = computed(() => [
   { label: $gettext('Copy'), key: 'copy', handler: handleCopy },
   { label: $gettext('Move'), key: 'move', handler: handleMove },
@@ -114,7 +112,6 @@ const batchMobileActions = computed(() => [
 const handleBatchSelect = (key: string) =>
   batchMobileActions.value.find((item) => item.key === key)?.handler()
 
-// 自动填充下载文件名
 watch(
   () => downloadModel.value.url,
   (newUrl) => {
@@ -129,29 +126,25 @@ watch(
         )
       }
     } catch (error) {
-      /* empty */
+      /* 忽略无效 URL */
     }
   },
 )
 
-// 打开终端
 const openTerminal = () => {
   terminalModal.value = true
 }
 
-// 切换视图类型
 const toggleViewType = () => {
   fileStore.toggleViewType()
 }
 
-// 排序选项
 const sortOptions = computed(() => [
   { label: $gettext('Name'), value: 'name' },
   { label: $gettext('Size'), value: 'size' },
   { label: $gettext('Modification Time'), value: 'modify' },
 ])
 
-// 当前排序显示文本
 const currentSortLabel = computed(() => {
   if (!fileStore.sortKey) return $gettext('Sort')
   const option = sortOptions.value.find((o) => o.value === fileStore.sortKey)
@@ -160,7 +153,6 @@ const currentSortLabel = computed(() => {
   return `${label} ${arrow}`
 })
 
-// 处理排序选择
 const handleSortSelect = (key: string) => {
   fileStore.setSort(key)
 }
@@ -177,7 +169,6 @@ const handleSortSelect = (key: string) => {
     >
       <n-button type="primary">{{ $gettext('New') }}</n-button>
     </n-popselect>
-    <!-- 后台有上传任务时显示数量角标 -->
     <n-badge :value="uploadStore.activeCount" :max="99">
       <n-button @click="upload = true">{{ $gettext('Upload') }}</n-button>
     </n-badge>
@@ -264,7 +255,6 @@ const handleSortSelect = (key: string) => {
       <app-button type="info" block @click="handleDownload">{{ $gettext('Submit') }}</app-button>
     </n-space>
   </app-modal>
-  <!-- 终端弹窗 -->
   <pty-terminal-modal
     v-model:show="terminalModal"
     :title="$gettext('Terminal - %{ path }', { path })"

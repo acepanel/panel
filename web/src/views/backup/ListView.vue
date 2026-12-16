@@ -50,7 +50,7 @@ const columns: any = [
             h(NTag, { size: 'small', round: true, bordered: false }, () => row.children.length),
           ]
         : row.name
-      // naive-ui 列自带的省略没扣掉展开按钮（24px）和子行缩进（16px），长名称会被挤到下一行
+      // 列自带省略未扣除展开按钮 24px 和子行缩进 16px
       return h(
         NEllipsis,
         { style: { maxWidth: `calc(100% - ${row.child ? 40 : 24}px)` } },
@@ -107,7 +107,7 @@ const columns: any = [
           },
           { default: () => $gettext('Restore') },
         ),
-        // 分组行不放删除，免得想删最新一份却删了整组
+        // 分组行不提供删除，避免误删整组
         row.children
           ? null
           : h(
@@ -129,7 +129,7 @@ const columns: any = [
   },
 ]
 
-// 分组行 key 加 / 后缀与文件名区分，文件名里不会有 /
+// 分组行 key 加 / 后缀以区分文件名
 const toRow = (group: any) => {
   const [latest] = group.items
   if (group.items.length === 1) return { key: latest.name, name: group.name, file: latest, group }
@@ -198,7 +198,7 @@ const bulkDelete = useBulkDelete(
   (file: string) => backup.delete(type.value, file),
   refresh,
   {
-    // 勾选分组会级联勾选其下文件，去掉分组行自身即可
+    // 勾选分组会级联勾选其下文件
     keys: () => selectedRowKeys.value.filter((key: string) => !key.endsWith('/')),
   },
 )
@@ -206,17 +206,16 @@ const bulkDelete = useBulkDelete(
 watch(
   type,
   (newType) => {
-    // 切换类型时组件不重建，不清空会把上个类型选中的文件名拿去删
+    // 切换类型时组件不重建，须清空上个类型的勾选
     selectedRowKeys.value = []
     if (newType === 'website') {
       createModel.value.target = websites.value[0]?.value || ''
       restoreModel.value.target = websites.value[0]?.value || ''
     } else if (newType === 'redis' || newType === 'valkey') {
-      // Redis/Valkey 整实例备份，无库名，target 固定为实例类型
+      // Redis/Valkey 为整实例备份，无库名
       createModel.value.target = newType
       restoreModel.value.target = newType
     } else {
-      // mysql/postgresql/clickhouse 加载数据库列表供下拉选择
       createModel.value.target = null
       restoreModel.value.target = null
       loadDatabases(newType)
@@ -225,7 +224,6 @@ watch(
   { immediate: true },
 )
 
-// 网站和存储加载完成后默认选中第一项
 watch(websites, (items) => {
   if (type.value === 'website') {
     createModel.value.target = items[0]?.value || ''

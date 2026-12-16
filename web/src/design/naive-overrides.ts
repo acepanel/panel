@@ -16,7 +16,7 @@ const buildOverrides = (sem: SemanticPalette): GlobalThemeOverrides => ({
 export const lightThemeOverrides = buildOverrides(lightSemantic)
 export const darkThemeOverrides = buildOverrides(darkSemantic)
 
-// 手机端收窄卡片与对话框内边距，preset="card" 的弹窗也会合并全局 Card 覆盖
+// 手机端内边距，preset="card" 的弹窗同样生效
 export const mobileThemeOverrides: GlobalThemeOverrides = {
   Card: {
     paddingSmall: '8px 12px',
@@ -26,12 +26,11 @@ export const mobileThemeOverrides: GlobalThemeOverrides = {
   },
   Dialog: {
     padding: '16px',
-    // 关闭按钮是绝对定位，右边距要随 padding 一起收窄才能与内容右沿对齐
+    // 关闭按钮绝对定位，右边距须随 padding 收窄
     closeMargin: '20px 14px 0 0',
   },
 }
 
-// naive 栅格断点与 uno 断点同源，naive 的键名是 s/m/l/xl/xxl
 const px = (value: string) => Number.parseInt(value)
 export const naiveBreakpoints = {
   xs: 0,

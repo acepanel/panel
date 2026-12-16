@@ -123,7 +123,7 @@ const columns: any = [
         {
           size: 'small',
           type: 'error',
-          disabled: row.name === 'acepanel-network', // 不允许删除 acepanel-network
+          disabled: row.name === 'acepanel-network',
           onClick: async () => {
             const ok = await confirmDelete({
               content: $gettext('Are you sure you want to delete?'),
@@ -158,7 +158,7 @@ const handleBulkDelete = useBulkDelete(
   (id: string) => container.networkRemove(id),
   refresh,
   {
-    // 排除受保护的 acepanel-network，避免触发后端拦截
+    // 后端拒绝删除 acepanel-network
     keys: () => {
       const protectedIds = new Set(
         data.value

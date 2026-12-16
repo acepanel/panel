@@ -23,11 +23,11 @@ import ConfirmDialog from '@/components/system/ConfirmDialog.vue'
 import { useFileStore } from '@/stores'
 import { isNullOrUndef, wrapIPv6 } from '@/utils'
 
-const type = defineModel<string>('type', { type: String, required: true }) // 网站类型
-const createModal = defineModel<boolean>('createModal', { type: Boolean, required: true }) // 创建网站
-const bulkCreateModal = defineModel<boolean>('bulkCreateModal', { type: Boolean, required: true }) // 批量创建网站
-const editModal = defineModel<boolean>('editModal', { type: Boolean, required: true }) // 编辑网站
-const editId = defineModel<number>('editId', { type: Number, required: true }) // 编辑网站ID
+const type = defineModel<string>('type', { type: String, required: true })
+const createModal = defineModel<boolean>('createModal', { type: Boolean, required: true })
+const bulkCreateModal = defineModel<boolean>('bulkCreateModal', { type: Boolean, required: true })
+const editModal = defineModel<boolean>('editModal', { type: Boolean, required: true })
+const editId = defineModel<number>('editId', { type: Number, required: true })
 
 const fileStore = useFileStore()
 const { $gettext } = useGettext()
@@ -279,7 +279,7 @@ const columns: any = [
           {
             type: 'delete',
             countdown: 5,
-            // 删除选项整表共用，每次打开都恢复默认，免得带上一次的勾选
+            // 删除选项整表共用，每次打开恢复默认
             'onUpdate:show': (show: boolean) => {
               if (show) deleteModel.value = { path: true, db: false }
             },
@@ -343,7 +343,6 @@ const { loading, data, page, pageSize, refresh, pagination } = usePagedTable(
   },
 )
 
-// 修改运行状态
 const switching = reactive(new Set<number>())
 
 const handleStatusChange = (row: any) => {
@@ -365,7 +364,6 @@ const handleStatusChange = (row: any) => {
 // 行内保存中的单元格，键为 `id:列名`
 const saving = reactive(new Set<string>())
 
-// 修改到期时间
 const handleExpireAt = async (row: any, timestamp: number | null) => {
   if (isNullOrUndef(row.id)) return
   const key = `${row.id}:expire_at`

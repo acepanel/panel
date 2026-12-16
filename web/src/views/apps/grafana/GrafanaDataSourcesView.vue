@@ -35,28 +35,21 @@ const formModel = ref({
 })
 
 const typeOptions = [
-  // 指标
   { label: 'Prometheus', value: 'prometheus' },
   { label: 'Graphite', value: 'graphite' },
   { label: 'OpenTSDB', value: 'opentsdb' },
-  // 日志
   { label: 'Loki', value: 'loki' },
   { label: 'Elasticsearch', value: 'elasticsearch' },
   { label: 'OpenSearch', value: 'grafana-opensearch-datasource' },
-  // 追踪
   { label: 'Tempo', value: 'tempo' },
   { label: 'Jaeger', value: 'jaeger' },
   { label: 'Zipkin', value: 'zipkin' },
-  // 数据库
   { label: 'MySQL', value: 'mysql' },
   { label: 'PostgreSQL', value: 'postgres' },
   { label: 'Microsoft SQL Server', value: 'mssql' },
   { label: 'InfluxDB', value: 'influxdb' },
-  // 告警
   { label: 'Alertmanager', value: 'alertmanager' },
-  // 性能分析
   { label: 'Pyroscope', value: 'grafana-pyroscope-datasource' },
-  // 测试
   { label: 'TestData', value: 'testdata' },
 ]
 

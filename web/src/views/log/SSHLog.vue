@@ -10,7 +10,6 @@ import log from '@/api/panel/log'
 
 const { $gettext } = useGettext()
 
-// SSH 日志条目类型
 interface SSHLogEntry {
   time: string
   user: string
@@ -24,7 +23,6 @@ const limit = ref(100)
 
 const { loading, data, send: refresh } = useRequest(() => log.ssh(limit.value), { initialData: [] })
 
-// 状态映射
 const getStatusType = (status: string): 'success' | 'warning' | 'error' | 'info' => {
   switch (status) {
     case 'accepted':

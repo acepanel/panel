@@ -17,7 +17,6 @@ interface LogEntry {
   extra?: Record<string, any>
 }
 
-// 获取状态码颜色
 const getStatusType = (code: number): 'success' | 'warning' | 'error' | 'info' => {
   if (code >= 200 && code < 300) return 'success'
   if (code >= 300 && code < 400) return 'info'
@@ -98,7 +97,7 @@ const columns = [
     render: (row: LogEntry) => {
       const ip = row.extra?.['client.ip'] || '-'
       if (typeof ip !== 'string') return ip
-      // 移除端口号，IPv6 带端口时形如 [2001:db8::1]:54321
+      // 去掉端口，IPv6 带端口时形如 [::1]:54321
       const match = ip.match(/^\[(.+)\]:\d+$/) ?? ip.match(/^([^:]+):\d+$/)
       return match?.[1] ?? ip
     },

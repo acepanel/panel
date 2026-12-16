@@ -14,12 +14,12 @@ const { confirmDelete } = useConfirm()
 const show = defineModel<boolean>('show', { type: Boolean, required: true })
 const id = defineModel<number>('id', { type: Number, required: true })
 
-// 创建与编辑共用一个弹窗，editId 为 0 表示创建
+// editId 为 0 表示创建
 const formModal = ref(false)
 const editId = ref(0)
 const defaultTokenModel = () => ({
   ips: [] as Array<string>,
-  expired_at: new Date().getTime() + 31536000 * 1000, // 1 year
+  expired_at: new Date().getTime() + 31536000 * 1000, // 1 年
 })
 const model = ref(defaultTokenModel())
 

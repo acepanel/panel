@@ -107,17 +107,17 @@ const languageByPath = (path: string) => {
       return 'bat'
     case 'bicep':
       return 'bicep'
-    case 'mligo': // cameligo 扩展名
+    case 'mligo':
       return 'cameligo'
     case 'clj':
     case 'cljs':
-    case 'cljc': // clojure 扩展名
+    case 'cljc':
       return 'clojure'
     case 'coffee':
       return 'coffee'
     case 'cpp':
     case 'cc':
-    case 'cxx': // cpp 扩展名
+    case 'cxx':
       return 'cpp'
     case 'cs':
       return 'csharp'
@@ -134,29 +134,29 @@ const languageByPath = (path: string) => {
     case 'ecl':
       return 'ecl'
     case 'ex':
-    case 'exs': // elixir 扩展名
+    case 'exs':
       return 'elixir'
     case 'flow':
       return 'flow9'
     case 'fs':
     case 'fsi':
     case 'fsx':
-    case 'fsscript': // fsharp 扩展名
+    case 'fsscript':
       return 'fsharp'
-    case 'ftl': // freemarker2 扩展名
+    case 'ftl':
       return 'freemarker2'
     case 'go':
       return 'go'
     case 'graphql':
       return 'graphql'
     case 'handlebars':
-    case 'hbs': // handlebars 扩展名
+    case 'hbs':
       return 'handlebars'
     case 'hcl':
-    case 'tf': // hcl 扩展名
+    case 'tf':
       return 'hcl'
     case 'html':
-    case 'htm': // html 扩展名
+    case 'htm':
       return 'html'
     case 'ini':
     case 'conf':
@@ -168,16 +168,16 @@ const languageByPath = (path: string) => {
       return 'java'
     case 'js':
     case 'mjs':
-    case 'cjs': // javascript 扩展名
+    case 'cjs':
       return 'javascript'
     case 'jl':
       return 'julia'
     case 'kt':
-    case 'kts': // kotlin 扩展名
+    case 'kts':
       return 'kotlin'
     case 'less':
       return 'less'
-    case 'lex': // lexon 扩展名
+    case 'lex':
       return 'lexon'
     case 'lua':
       return 'lua'
@@ -191,13 +191,13 @@ const languageByPath = (path: string) => {
       return 'mdx'
     case 'mips':
       return 'mips'
-    case 'dax': // msdax 扩展名
+    case 'dax':
       return 'msdax'
-    case 'm': // objective-c 扩展名
+    case 'm':
       return 'objective-c'
     case 'pas':
       return 'pascal'
-    case 'ligo': // pascaligo 扩展名
+    case 'ligo':
       return 'pascaligo'
     case 'pl':
       return 'perl'
@@ -207,21 +207,21 @@ const languageByPath = (path: string) => {
       return 'pla'
     case 'dats':
     case 'sats':
-    case 'hats': // postiats 扩展名
+    case 'hats':
       return 'postiats'
-    case 'pq': // powerquery 扩展名
+    case 'pq':
       return 'powerquery'
     case 'ps1':
-    case 'psm1': // powershell 扩展名
+    case 'psm1':
       return 'powershell'
     case 'proto':
       return 'protobuf'
     case 'pug':
-    case 'jade': // pug 扩展名
+    case 'jade':
       return 'pug'
     case 'py':
       return 'python'
-    case 'qs': // qsharp 扩展名
+    case 'qs':
       return 'qsharp'
     case 'r':
       return 'r'
@@ -242,12 +242,12 @@ const languageByPath = (path: string) => {
     case 'scala':
       return 'scala'
     case 'scm':
-    case 'ss': // scheme 扩展名
+    case 'ss':
       return 'scheme'
     case 'scss':
       return 'scss'
     case 'sh':
-    case 'bash': // shell 扩展名
+    case 'bash':
       return 'shell'
     case 'sol':
       return 'solidity'
@@ -262,29 +262,29 @@ const languageByPath = (path: string) => {
     case 'swift':
       return 'swift'
     case 'sv':
-    case 'svh': // systemverilog 扩展名
+    case 'svh':
       return 'systemverilog'
     case 'tcl':
       return 'tcl'
     case 'twig':
       return 'twig'
     case 'ts':
-    case 'tsx': // typescript 扩展名
+    case 'tsx':
       return 'typescript'
     case 'typespec':
       return 'typespec'
     case 'vb':
-    case 'vbs': // vb 扩展名
+    case 'vbs':
       return 'vb'
     case 'wgsl':
       return 'wgsl'
     case 'xml':
     case 'xsd':
     case 'xsl':
-    case 'xslt': // xml 扩展名
+    case 'xslt':
       return 'xml'
     case 'yaml':
-    case 'yml': // yaml 扩展名
+    case 'yml':
       return 'yaml'
     case 'json':
       return 'json'
@@ -353,27 +353,25 @@ const lastDirectory = (path: string) => {
   return parts.pop() || ''
 }
 
-// 拼接目录与名称
 const joinPath = (dir: string, name: string) => dir.replace(/\/+$/, '') + '/' + name
 
-// 取父目录；相对路径（手输的非法路径）没有可用的上级，直接回到根目录
+// 相对路径没有上级，返回根目录
 const dirname = (path: string) => {
   const i = path.lastIndexOf('/')
   return path.startsWith('/') && i > 0 ? path.slice(0, i) : '/'
 }
 
-// 用户选择/拖入的本地文件，name 为相对路径（文件夹上传时含子目录）
+// name 为相对路径，文件夹上传时含子目录
 export interface PickedFile {
   file: File
   name: string
 }
 
-// 读取 input[type=file] 选择的文件，目录选择时保留相对路径
+// 目录选择时保留相对路径
 const filesFromInput = (list: FileList | null): PickedFile[] =>
   Array.from(list ?? []).map((file) => ({ file, name: file.webkitRelativePath || file.name }))
 
-// 递归读取拖入的文件/文件夹，保留相对路径
-// DataTransfer 在事件结束后即失效，所以先同步取出所有 entry 再异步遍历
+// DataTransfer 在事件结束后失效，须先同步取出 entry
 const readDroppedFiles = async (dt: DataTransfer | null): Promise<PickedFile[]> => {
   const roots = Array.from(dt?.items ?? [])
     .filter((item) => item.kind === 'file')

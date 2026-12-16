@@ -279,7 +279,6 @@ const formatDuration = (seconds: number) => {
   return hours > 0 ? `${hours}:${minutes.padStart(2, '0')}:${rest}` : `${minutes}:${rest}`
 }
 
-// 运行中显示实时累计耗时，结束后显示时间区间与总耗时
 const timeLabel = computed(() => {
   if (!startedAt.value) return ''
   const started = formatDate(startedAt.value)
@@ -300,13 +299,13 @@ const connect = async () => {
   } finally {
     loading.value = false
   }
-  // 放在复位之后，否则读取资源期间按钮会提前退出加载态
+  // 须在 loading 复位之后调用
   handleItems()
 }
 
-// 校验不通过时同步返回，避免连接按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleConnect = () => {
-  // 地址框回车也会触发，请求期间不能重复发起
+  // 回车提交不经过按钮的加载态，需自行防重
   if (loading.value) return
   if (!connection.value.url) {
     window.$message.error($gettext('Please enter the panel address.'))
@@ -372,7 +371,7 @@ const startMigration = async () => {
   }
 }
 
-// 校验不通过时同步返回，避免开始按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleStart = () => {
   if (!selected.value.length) {
     window.$message.warning($gettext('Please select at least one resource to migrate.'))
@@ -391,17 +390,17 @@ const scheduleReconnect = () => {
   if (running.value) reconnectTimer = setTimeout(() => connectProgress(true), 3000)
 }
 
-// retry 表示断线重连，重连失败不再逐次提示，只继续排下一次
+// retry 为断线重连，失败时不提示
 const connectProgress = async (retry = false) => {
   try {
     const conn = await ws.migrationProgress()
-    // 等待连接期间迁移已结束或页面已卸载，这条连接不再需要
+    // 连接建立期间迁移可能已结束或页面已卸载
     if (!running.value) {
       conn.close()
       return
     }
     progressWs = conn
-    // 服务端每条新连接都从头推送日志，首条消息整体替换，避免重连或恢复页面后重复追加
+    // 服务端对新连接从头推送日志，首条消息须整体替换
     let first = true
     progressWs.onmessage = (event: MessageEvent) => {
       const data = JSON.parse(event.data)
@@ -415,7 +414,7 @@ const connectProgress = async (retry = false) => {
         logs.value.push(...data.new_logs)
       }
       if (logs.value.length > 1500) logs.value = logs.value.slice(-1500)
-      // 面板重启或任务已被重置时不再是 running，与进入页面时的恢复逻辑一致
+      // 面板重启或任务被重置后 step 不再是 running
       if (data.step !== 'running') {
         running.value = false
         step.value = data.step === 'done' ? 3 : 0
@@ -475,7 +474,7 @@ const handleReset = async () => {
   endedAt.value = null
 }
 
-// 迁移在后台执行，进入页面时恢复正在进行或已结束的任务
+// 迁移在后台执行，进入页面时恢复任务状态
 onMounted(() => {
   useRequest(migration.status()).onSuccess(({ data }: any) => {
     results.value = data.results || []
@@ -492,7 +491,6 @@ onMounted(() => {
   })
 })
 
-// 迁移进行中才需要走时，结束后停掉避免空转
 watch(
   running,
   (value) => {
@@ -509,7 +507,7 @@ watch(
 )
 
 onUnmounted(() => {
-  // 先置为未运行，正在建立的连接和断线重连才会就此停下
+  // 先置为未运行，以停止建立中的连接和重连
   running.value = false
   closeProgress()
   if (clock) clearInterval(clock)

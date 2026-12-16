@@ -54,14 +54,13 @@ const dataViews: Record<string, Component> = {
 
 const servers = ref<any[]>([])
 
-// 类型标签页只列已添加服务器、且有库列表或数据浏览页的类型
 const typeTabs = computed(() => {
   const available = new Set(servers.value.map((item: any) => item.type))
   return DATABASE_TYPES.filter(
     (type) => available.has(type) && (databaseFeatures(type).databases || type in dataViews),
   )
 })
-// n-tabs 对动态增删子 tab 不会重算指示条位置，用 key 强制重挂
+// n-tabs 增删 tab 后不重算指示条，用 key 重挂
 const tabsKey = computed(() => typeTabs.value.join(','))
 const features = computed(() => databaseFeatures(currentTab.value))
 const mysqlServers = computed(() => servers.value.filter((item: any) => item.type === 'mysql'))
@@ -72,7 +71,7 @@ const postgresqlServers = computed(() =>
 const refreshServers = () => {
   useRequest(database.serverList(1, 10000)).onSuccess(({ data }: any) => {
     servers.value = data.items || []
-    // 未初始化或停留在已消失的类型标签时定位到第一个可用类型
+    // 未选中或所在类型标签已消失时回到首个类型
     if (
       !currentTab.value ||
       (DATABASE_TYPES.includes(currentTab.value) && !typeTabs.value.includes(currentTab.value))

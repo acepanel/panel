@@ -16,7 +16,7 @@ import { formatBytes } from '@/utils/file'
 
 const { $gettext } = useGettext()
 
-// 1000 分对应主流云服务器的水平，条形图上画一道参考线
+// 主流云服务器的得分水平
 const BASELINE = 1000
 
 const cpuTests = [
@@ -44,14 +44,13 @@ const done = ref(0)
 const cpu = ref<Record<string, BenchmarkCpu>>({})
 const memory = ref<BenchmarkMemory>()
 const disk = ref<BenchmarkDisk>()
-// 没测出来的项目及原因，键为测试名
+// 失败项目的原因，键为测试名
 const failures = ref<Record<string, string>>({})
 
-// 等权几何平均：各项分数量级一致，任何一项都压不倒总分
+// 等权几何平均，避免单项主导总分
 const geomean = (scores: number[]) =>
   Math.round(Math.exp(scores.reduce((sum, score) => sum + Math.log(score), 0) / scores.length))
 
-// 七项都测完才有总分
 const cpuTotal = computed(() => {
   const results = cpuTests.flatMap((test) => cpu.value[test.name] ?? [])
   const [first] = results
@@ -101,7 +100,6 @@ const summary = computed(() => [
   },
 ])
 
-// 条形图满格至少是两倍基准，有更高的成绩时按最高分放大
 const barScale = computed(() =>
   Math.max(
     2 * BASELINE,
@@ -114,7 +112,6 @@ const barScale = computed(() =>
 const barWidth = (score?: number) => `${score ? (score / barScale.value) * 100 : 0}%`
 const baselineLeft = computed(() => `${(BASELINE / barScale.value) * 100}%`)
 
-// 数值与单位分开排版，单位用小一号的字
 const splitBytes = (bytes?: number) => {
   if (bytes === undefined) return { value: '-', unit: '' }
   const [value = '-', unit = ''] = String(formatBytes(bytes)).split(' ')
@@ -153,7 +150,6 @@ const handleTest = async () => {
   failures.value = {}
 
   for (const test of tests) {
-    // 离开页面后不再让服务器白跑剩下的项目
     if (!mounted) break
     current.value = test.title
     try {
@@ -250,7 +246,7 @@ const handleTest = async () => {
         <n-card size="small" :title="$gettext('CPU')" class="h-full">
           <n-alert v-if="cpuFailure" type="error" class="mb-3">{{ cpuFailure }}</n-alert>
           <div class="flex flex-col gap-3.5">
-            <!-- 表头与下面的分项共用列宽，图例对齐各自的分数列，1000 标在参考线正上方 -->
+            <!-- 列宽须与下方分项一致 -->
             <div
               class="text-12px text-text-tertiary gap-x-4 grid grid-cols-[1fr_5rem_5rem] items-center md:grid-cols-[8rem_1fr_5rem_5rem]"
             >

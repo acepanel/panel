@@ -26,7 +26,7 @@ export interface NetworkInterfaceConfig {
   ipv6: NetworkFamilyConfig
 }
 
-// NetworkInterfaceState 网卡当前生效的状态，用于自动获取时回填表单
+// 网卡当前生效的状态
 export interface NetworkInterfaceState {
   addresses: string[]
   gateway: string

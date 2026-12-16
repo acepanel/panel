@@ -26,7 +26,7 @@ const defaultModel = () => ({
   ttl: -1 as number,
 })
 const model = ref(defaultModel())
-// 值太长时后端不取回，表单只读，免得拿空值覆盖原值
+// 值过长时后端不返回，表单须只读
 const truncated = ref(false)
 
 const typeOptions = [
@@ -44,10 +44,9 @@ const valuePlaceholder = computed(() => {
   return model.value.type === 'string' ? $gettext('Enter value') : $gettext('Enter JSON value')
 })
 
-// 每次打开加一，丢弃之前打开时还没返回的读取结果
+// 丢弃之前打开时迟到的读取结果
 let seq = 0
 
-// 弹窗打开时先重置，查看模式再读取 key
 watch(show, async (val) => {
   if (!val) return
   const current = ++seq
@@ -67,7 +66,7 @@ watch(show, async (val) => {
     }
     truncated.value = data.truncated
   } catch {
-    // 读不出来时不能留着空表单让人提交，错误已由全局提示
+    // 读取失败时不留空表单供提交
     if (current === seq) show.value = false
   } finally {
     if (current === seq) loading.value = false

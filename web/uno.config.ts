@@ -2,7 +2,6 @@ import type { UserConfig } from 'unocss'
 import { defineConfig, presetAttributify, presetWind4 } from 'unocss'
 import { breakpoint, radius, typography } from './src/design/tokens'
 
-// 各级字号的行高：正文用 normal，大标题收紧
 const textLeading: Record<keyof typeof typography.fontSize, number> = {
   xs: typography.lineHeight.normal,
   sm: typography.lineHeight.normal,
@@ -64,7 +63,7 @@ const config: UserConfig = {
         subtle: 'var(--color-info-bg)'
       }
     },
-    // 以下键名按 presetWind4 的主题定义：写成 wind3 的 fontSize、borderRadius、boxShadow 等会被静默忽略，退回预设的默认值
+    // 键名须按 presetWind4 定义，wind3 的键名会被静默忽略
     radius: {
       none: radius.none,
       sm: radius.sm,
@@ -107,19 +106,15 @@ const config: UserConfig = {
   },
 
   shortcuts: [
-    /* 兼容老 class */
     ['wh-full', 'w-full h-full'],
     ['f-c-c', 'flex justify-center items-center'],
     ['flex-col', 'flex flex-col'],
 
-    /* 页面骨架 */
     ['page-container', 'flex flex-col gap-3 md:gap-4 p-3 md:p-4 lg:p-6 min-h-full'],
 
-    /* 区块 */
     ['section-card', 'bg-bg-elevated rounded-lg border border-border-subtle p-5 shadow-xs'],
     ['section-title', 'text-base font-semibold text-text-primary'],
 
-    /* 工具栏 / 空态 / hover */
     ['toolbar', 'flex items-center justify-between gap-3 flex-wrap'],
     ['empty-state', 'flex flex-col items-center justify-center gap-3 py-16 text-text-tertiary'],
     ['hover-bg', 'hover:bg-bg-subtle transition-colors']

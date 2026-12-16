@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
         { find: '@', replacement: srcPath },
         // 剔除 vue3-gettext 附带的 pofile
         { find: 'pofile', replacement: `${rootPath}/config/pofile-stub.ts` },
-        // vuedraggable 只有 UMD 构建，require('vue') 会落到带模板编译器的 CJS 入口
+        // 避免 vuedraggable 的 UMD 构建引入带编译器的 vue
         { find: /^vue$/, replacement: 'vue/dist/vue.runtime.esm-bundler.js' }
       ]
     },

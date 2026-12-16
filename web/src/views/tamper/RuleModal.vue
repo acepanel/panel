@@ -32,7 +32,6 @@ const loadWebsites = async () => {
   }))
 }
 
-// 选择网站自动回填名称与路径
 const handlePickWebsite = (value: string) => {
   const site = websites.value.find((w) => w.value === value)
   if (site) {

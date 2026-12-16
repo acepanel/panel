@@ -25,7 +25,7 @@ const newCreateModel = () => ({
 
 const createModel = ref(newCreateModel())
 
-// 入站规则的地址是来源，出站规则的地址是目的地，标签跟随方向避免被当成目标地址
+// 入站规则的地址是来源，出站规则的是目的地
 const addressLabel = computed(() =>
   createModel.value.direction === 'in' ? $gettext('Source address') : $gettext('Target address'),
 )
@@ -52,7 +52,7 @@ watch(
 )
 
 const handleCreate = async () => {
-  // 列表里留着空行是常态，不能当成“所有地址”另建一条；全空才表示所有地址
+  // 空行忽略，全空才表示所有地址
   const filled = createModel.value.address.map((item) => item.trim()).filter(Boolean)
   const addresses = filled.length ? filled : ['']
   const promises = addresses.map(async (address) => {
@@ -70,7 +70,7 @@ const handleCreate = async () => {
     })
     window.$message.success($gettext('%{ address } created successfully', { address }))
   })
-  // 部分失败时已建成的规则也要刷出来
+  // 部分失败时仍需刷新已建成的规则
   const results = await Promise.allSettled(promises)
   emit('created')
   if (results.every((result) => result.status === 'fulfilled')) show.value = false

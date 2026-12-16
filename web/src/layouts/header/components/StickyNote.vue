@@ -38,8 +38,8 @@ const handleBlur = async () => {
 </script>
 
 <template>
-  <!-- naive 弹层不会为贴边做位移，手机上 bottom-end 会伸出屏幕左侧，改用弹窗 -->
-  <!-- disabled 的弹层收到 show=true 会立刻回写 false，所以手机上只传 false -->
+  <!-- naive 弹层贴边不位移，手机上改用弹窗 -->
+  <!-- disabled 时 show=true 会被回写 false -->
   <n-popover
     trigger="click"
     placement="bottom-end"

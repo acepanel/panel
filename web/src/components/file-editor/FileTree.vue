@@ -24,7 +24,6 @@ const emit = defineEmits<{
   (e: 'update:rootPath', path: string): void
 }>()
 
-// 文件树数据
 const treeData = ref<TreeOption[]>([])
 const expandedKeys = ref<string[]>([])
 const selectedKeys = ref<string[]>([])
@@ -34,16 +33,13 @@ const searchLoading = ref(false)
 const searchResults = ref<TreeOption[]>([])
 const isSearchMode = computed(() => searchKeyword.value.trim().length > 0)
 
-// 内联新建状态
 const inlineCreateType = ref<'file' | 'dir' | null>(null)
 const inlineCreateName = ref('')
 const inlineCreateParentPath = ref('')
 const inlineCreateLoading = ref(false)
 
-// 内联新建节点的特殊 key
 const INLINE_CREATE_KEY = '__inline_create__'
 
-// 创建内联新建节点
 function createInlineNode(): TreeOption {
   return {
     key: INLINE_CREATE_KEY,
@@ -58,7 +54,7 @@ function createInlineNode(): TreeOption {
   }
 }
 
-// 目录在前，同类型按名称排序；搜索结果一律作叶子，点击文件夹是跳转而不是展开
+// flat 时都作叶子，搜索结果中的目录点击即跳转
 function toNodes(items: any[], flat = false): TreeOption[] {
   return [...items]
     .sort((a, b) => {
@@ -80,17 +76,15 @@ function toNodes(items: any[], flat = false): TreeOption[] {
     }))
 }
 
-// 加载目录内容
 async function loadDirectory(path: string): Promise<TreeOption[]> {
   const data = await file.list(path, '', false, 'name', 1, 1000)
   return toNodes(data.items || [])
 }
 
-// 序号保护：根目录快速切换时，先发后到的旧结果不覆盖新结果
+// 丢弃根目录快速切换时迟到的旧结果
 let treeSeq = 0
 
-// 初始化加载根目录
-// 保留 expandedKeys，n-tree 会对已展开但未加载的节点自动触发 on-load，刷新后目录不会折叠
+// 刷新后靠保留的 expandedKeys 自动展开
 async function initTree() {
   const seq = ++treeSeq
   loading.value = true
@@ -100,7 +94,6 @@ async function initTree() {
   loading.value = false
 }
 
-// 刷新父目录，并通知文件列表同步
 async function reloadParent(parentPath: string) {
   if (parentPath === props.rootPath) {
     await initTree()
@@ -113,7 +106,6 @@ async function reloadParent(parentPath: string) {
   window.$bus.emit('file:refresh')
 }
 
-// 懒加载子目录
 async function handleLoad(node: TreeOption): Promise<void> {
   if (node.isLeaf) return
   try {
@@ -123,12 +115,10 @@ async function handleLoad(node: TreeOption): Promise<void> {
   }
 }
 
-// 展开节点
 function handleExpandedKeysUpdate(keys: string[]) {
   expandedKeys.value = keys
 }
 
-// 选择节点（打开文件）
 function handleSelect(keys: string[], option: (TreeOption | null)[]) {
   if (keys.length === 0) return
   selectedKeys.value = keys
@@ -138,7 +128,6 @@ function handleSelect(keys: string[], option: (TreeOption | null)[]) {
 
   const isDir = (node as any)?.isDir
 
-  // 搜索模式下点击文件夹，跳转到该目录
   if (isSearchMode.value && isDir) {
     const path = node.key as string
     searchKeyword.value = ''
@@ -151,7 +140,6 @@ function handleSelect(keys: string[], option: (TreeOption | null)[]) {
   }
 }
 
-// 上一级目录
 function handleGoUp() {
   const parts = props.rootPath.split('/').filter(Boolean)
   if (parts.length > 0) {
@@ -161,14 +149,11 @@ function handleGoUp() {
   }
 }
 
-// 刷新
 function handleRefresh() {
   initTree()
 }
 
-// 显示内联新建
 function showCreate(type: 'file' | 'dir') {
-  // 如果已经在新建中，先取消
   if (inlineCreateType.value) {
     cancelInlineCreate()
   }
@@ -176,33 +161,26 @@ function showCreate(type: 'file' | 'dir') {
   inlineCreateType.value = type
   inlineCreateName.value = ''
 
-  // 确定父目录
   if (selectedKeys.value.length > 0) {
     const selectedKey = selectedKeys.value[0] ?? ''
     const selectedNode = findNode(treeData.value, selectedKey)
     if (selectedNode && !selectedNode.isLeaf) {
-      // 选中的是目录，在该目录下新建
       inlineCreateParentPath.value = selectedKey
-      // 确保目录已展开
       if (!expandedKeys.value.includes(selectedKey)) {
         expandedKeys.value = [...expandedKeys.value, selectedKey]
       }
     } else {
-      // 选中的是文件，在其父目录下新建
       const parts = selectedKey.split('/')
       parts.pop()
       inlineCreateParentPath.value = parts.join('/') || props.rootPath
     }
   } else {
-    // 没有选中，在根目录下新建
     inlineCreateParentPath.value = props.rootPath
   }
 
-  // 插入内联新建节点
   insertInlineNode()
 }
 
-// 查找节点
 function findNode(nodes: TreeOption[], key: string): TreeOption | null {
   for (const node of nodes) {
     if (node.key === key) return node
@@ -214,16 +192,13 @@ function findNode(nodes: TreeOption[], key: string): TreeOption | null {
   return null
 }
 
-// 插入内联新建节点
 function insertInlineNode() {
   const inlineNode = createInlineNode()
 
   if (inlineCreateParentPath.value === props.rootPath) {
-    // 在根目录下新建，插入到 treeData 开头
     removeInlineNode()
     treeData.value = [inlineNode, ...treeData.value]
   } else {
-    // 在子目录下新建
     const parentNode = findNode(treeData.value, inlineCreateParentPath.value)
     if (parentNode) {
       removeInlineNode()
@@ -235,12 +210,9 @@ function insertInlineNode() {
   }
 }
 
-// 移除内联新建节点
 function removeInlineNode() {
-  // 从根目录移除
   treeData.value = treeData.value.filter((n) => n.key !== INLINE_CREATE_KEY)
 
-  // 从所有子目录移除
   function removeFromChildren(nodes: TreeOption[]) {
     for (const node of nodes) {
       if (node.children) {
@@ -252,7 +224,6 @@ function removeInlineNode() {
   removeFromChildren(treeData.value)
 }
 
-// 取消内联新建
 function cancelInlineCreate() {
   removeInlineNode()
   inlineCreateType.value = null
@@ -260,7 +231,7 @@ function cancelInlineCreate() {
   inlineCreateParentPath.value = ''
 }
 
-// 确认内联新建，回车与失焦都会触发
+// 回车与失焦都会触发
 async function confirmInlineCreate() {
   if (inlineCreateLoading.value) return
   if (!inlineCreateName.value.trim()) {
@@ -279,22 +250,19 @@ async function confirmInlineCreate() {
   }
   window.$message.success($gettext('Created successfully'))
 
-  // 保存当前新建的类型和路径
   const parentPath = inlineCreateParentPath.value
   const createdPath = fullPath
 
-  // 取消内联状态
   cancelInlineCreate()
 
   await reloadParent(parentPath)
 
-  // 如果是文件，自动打开
   if (!isDir) {
     editorStore.openFile(createdPath, '')
   }
 }
 
-// 搜索文件，序号保护同 initTree
+// 丢弃迟到的旧搜索结果
 let searchSeq = 0
 
 async function doSearch(keyword: string) {
@@ -314,9 +282,7 @@ async function doSearch(keyword: string) {
 
 watchDebounced(searchKeyword, doSearch, { debounce: 300 })
 
-// 自定义渲染 label
 function renderLabel({ option }: { option: TreeOption }) {
-  // 内联新建节点
   if (option.key === INLINE_CREATE_KEY) {
     return h(NInput, {
       value: inlineCreateName.value,
@@ -355,7 +321,6 @@ function renderLabel({ option }: { option: TreeOption }) {
     })
   }
 
-  // 内联重命名节点
   if (option.key === inlineRenameKey.value) {
     return h(NInput, {
       value: inlineRenameName.value,
@@ -395,33 +360,27 @@ function renderLabel({ option }: { option: TreeOption }) {
   return option.label as string
 }
 
-// 搜索结果渲染 label（显示完整路径）
 function renderSearchLabel({ option }: { option: TreeOption }) {
   const fullPath = option.key as string
-  // 移除 rootPath 前缀，显示相对路径
   const relativePath = fullPath.startsWith(props.rootPath)
     ? fullPath.slice(props.rootPath.length).replace(/^\//, '')
     : fullPath
   return relativePath || option.label
 }
 
-// 路径编辑
 const isEditingPath = ref(false)
 const editingPath = ref('')
 const pathInputRef = ref<HTMLInputElement | null>(null)
 
-// 右键菜单
 const showContextMenu = ref(false)
 const contextMenuX = ref(0)
 const contextMenuY = ref(0)
 const contextMenuNode = ref<TreeOption | null>(null)
 
-// 内联重命名状态
 const inlineRenameKey = ref<string | null>(null)
 const inlineRenameName = ref('')
 const inlineRenameLoading = ref(false)
 
-// 右键菜单选项
 const contextMenuOptions = computed(() => {
   if (!contextMenuNode.value) return []
   const isDir = !contextMenuNode.value.isLeaf
@@ -435,9 +394,7 @@ const contextMenuOptions = computed(() => {
   return options
 })
 
-// 处理右键菜单
 function handleContextMenu(e: MouseEvent, option: TreeOption) {
-  // 忽略内联新建节点
   if (option.key === INLINE_CREATE_KEY) return
 
   e.preventDefault()
@@ -451,13 +408,11 @@ function handleContextMenu(e: MouseEvent, option: TreeOption) {
   })
 }
 
-// 关闭右键菜单
 function handleContextMenuClose() {
   showContextMenu.value = false
   contextMenuNode.value = null
 }
 
-// 处理右键菜单选择
 function handleContextMenuSelect(key: string) {
   if (!contextMenuNode.value) return
 
@@ -479,19 +434,17 @@ function handleContextMenuSelect(key: string) {
   handleContextMenuClose()
 }
 
-// 开始内联重命名
 function startInlineRename(path: string, name: string) {
   inlineRenameKey.value = path
   inlineRenameName.value = name
 }
 
-// 取消内联重命名
 function cancelInlineRename() {
   inlineRenameKey.value = null
   inlineRenameName.value = ''
 }
 
-// 确认内联重命名，回车与失焦都会触发
+// 回车与失焦都会触发
 async function confirmInlineRename() {
   if (inlineRenameLoading.value) return
   if (!inlineRenameKey.value || !inlineRenameName.value.trim()) {
@@ -513,7 +466,7 @@ async function confirmInlineRename() {
 
   inlineRenameLoading.value = true
   try {
-    // 后端对已存在的目标会静默跳过，先检查避免假成功
+    // 后端对已存在的目标会静默跳过，须先检查
     const exists = await file.exist([newPath])
     if (exists[0]) {
       window.$message.error($gettext('Target name already exists'))
@@ -525,10 +478,8 @@ async function confirmInlineRename() {
   }
   window.$message.success($gettext('Renamed successfully'))
 
-  // 同步编辑器中已打开的标签页路径(含重命名目录下的子文件)
   editorStore.movePath(oldPath, newPath)
 
-  // 同步树的展开与选中状态，重命名后的目录保持展开
   const migrate = (key: string) => {
     if (key === oldPath) return newPath
     if (key.startsWith(oldPath + '/')) return newPath + key.slice(oldPath.length)
@@ -542,7 +493,6 @@ async function confirmInlineRename() {
   await reloadParent(parentPath)
 }
 
-// 删除文件/目录
 function handleDelete(path: string, name: string) {
   confirmAction({
     title: $gettext('Delete'),
@@ -552,21 +502,18 @@ function handleDelete(path: string, name: string) {
       await file.delete(path)
       window.$message.success($gettext('Deleted successfully'))
 
-      // 关闭编辑器中已打开的该文件及该目录下所有文件的标签页
       editorStore.closePath(path)
 
-      // 刷新失败不该让已成功的删除停在确认弹窗里，不等待
+      // 不等待刷新，避免刷新失败让确认弹窗停留
       reloadParent(path.substring(0, path.lastIndexOf('/')) || '/')
     },
   })
 }
 
-// 下载文件
 function handleDownload(path: string) {
   window.open('/api/file/download?path=' + encodeURIComponent(path))
 }
 
-// 节点属性（用于绑定右键菜单）
 function nodeProps({ option }: { option: TreeOption }) {
   return {
     onContextmenu: (e: MouseEvent) => handleContextMenu(e, option),
@@ -585,7 +532,6 @@ function startEditPath() {
 function confirmEditPath() {
   const newPath = editingPath.value.trim()
   if (newPath && newPath !== props.rootPath) {
-    // 确保路径以 / 开头
     const normalizedPath = newPath.startsWith('/') ? newPath : '/' + newPath
     emit('update:rootPath', normalizedPath)
   }
@@ -597,7 +543,6 @@ function cancelEditPath() {
   editingPath.value = ''
 }
 
-// 监听根目录变化
 watch(
   () => props.rootPath,
   () => {
@@ -605,7 +550,7 @@ watch(
   },
 )
 
-// 树的选中项跟随编辑器当前标签页，新建文件、切换标签等方式打开的文件都会高亮
+// 选中项跟随编辑器当前标签页
 watch(
   () => editorStore.activeTabPath,
   (path) => {
@@ -623,7 +568,6 @@ onMounted(() => {
 
 <template>
   <div class="file-tree">
-    <!-- 工具栏 -->
     <div class="file-tree-toolbar">
       <n-button-group size="small">
         <n-button quaternary @click="handleGoUp" :title="$gettext('Go Up')">
@@ -663,7 +607,6 @@ onMounted(() => {
       </n-input>
     </div>
 
-    <!-- 当前目录 -->
     <div class="current-path" @click="startEditPath" v-if="!isEditingPath">
       <the-icon icon="mdi:folder-open" :size="14" class="path-icon" />
       <n-ellipsis :tooltip="{ width: 300 }">
@@ -687,9 +630,7 @@ onMounted(() => {
       </n-input>
     </div>
 
-    <!-- 文件树 -->
     <div class="tree-container">
-      <!-- 搜索模式：显示搜索结果 -->
       <n-spin v-if="isSearchMode" :show="searchLoading" class="tree-spin">
         <n-tree
           v-if="searchResults.length > 0"
@@ -710,7 +651,6 @@ onMounted(() => {
           class="px-5 py-10"
         />
       </n-spin>
-      <!-- 普通模式：显示文件树 -->
       <n-spin v-else :show="loading" class="tree-spin">
         <n-tree
           v-if="treeData.length > 0"
@@ -737,7 +677,6 @@ onMounted(() => {
       </n-spin>
     </div>
 
-    <!-- 右键菜单 -->
     <n-dropdown
       placement="bottom-start"
       trigger="manual"

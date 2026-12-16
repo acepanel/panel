@@ -20,7 +20,7 @@ interface LogEntry {
   extra?: Record<string, any>
 }
 
-// 操作类型显示名，键对应后端 biz.OperationType 常量
+// 键对应后端 biz.OperationType 常量
 const typeLabels: Record<string, string> = {
   panel: $gettext('Panel'),
   website: $gettext('Website'),

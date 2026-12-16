@@ -13,7 +13,6 @@ const props = withDefaults(
   defineProps<{
     // 需要展示的画像输入项
     fields?: ('memory' | 'cpu' | 'disk' | 'connections')[]
-    // 场景选项，空则不展示场景
     scenarioOptions?: { label: string; value: string }[]
     scenarioLabel?: string
     // 默认分配内存占主机内存的比例
@@ -50,7 +49,6 @@ const diskOptions = [
   { label: 'NVMe', value: 'nvme' },
 ]
 
-// 打开时按主机实际配置填充默认值
 watch(show, (val) => {
   if (!val) return
   if (!scenario.value && props.scenarioOptions.length) {

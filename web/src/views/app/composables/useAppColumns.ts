@@ -7,14 +7,13 @@ import { useConfirm } from '@/components/system/composables/useConfirm'
 import { router } from '@/router'
 import { renderLocalIcon } from '@/utils'
 
-// 应用列表与已安装列表共用的表格列
 export function useAppColumns(
   options: { showStatus?: boolean; onInstall?: (row: any) => void } = {},
 ) {
   const { $gettext } = useGettext()
   const { confirmDelete, confirmAction } = useConfirm()
 
-  // 运行状态映射，无运行状态概念的应用（如挂载工具）不在此列，渲染为 -
+  // 挂载工具等应用没有运行状态
   const statusMap: Record<string, { type: 'success' | 'error' | 'warning'; label: string }> = {
     running: { type: 'success', label: $gettext('Running') },
     stopped: { type: 'error', label: $gettext('Stopped') },

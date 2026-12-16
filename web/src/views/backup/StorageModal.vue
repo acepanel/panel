@@ -54,10 +54,10 @@ const defaultInfo = () => ({
 
 const model = ref({ type: 's3', name: '', info: defaultInfo() })
 
-// 后端不存 SFTP 的认证方式，私钥非空就是私钥认证
+// 后端不存 SFTP 认证方式，按私钥是否为空推断
 const sftpAuth = ref('password')
 
-// S3 服务商预置只决定 style / region / endpoint / scheme 怎么填，自身不提交也不存储
+// 服务商只用于填充 S3 字段，不提交也不存储
 const provider = ref('custom')
 const region = ref<string | null>(null)
 const regionSearch = ref('')
@@ -68,13 +68,11 @@ const providerOptions = [
 ]
 
 const preset = computed(() => s3Providers.find((p) => p.key === provider.value))
-// 选了服务商时用它控制台里的叫法，自定义时用通用叫法
 const keyLabels = computed<[string, string]>(
   () => preset.value?.keys ?? [$gettext('Access Key'), $gettext('Secret Key')],
 )
 
-// 列表里没有的地域可以直接输入。不用 tag 模式：它把输入的文字排在第一项，
-// 搜索后回车选中的是输入的片段而不是匹配到的地域
+// 不用 tag 模式，其回车会选中输入片段而非匹配的地域
 const regionOptions = computed(() => {
   const regions = preset.value?.regions ?? []
   const typed = regionSearch.value.trim()
@@ -82,7 +80,7 @@ const regionOptions = computed(() => {
   return [...regions, ...extra].map((r) => ({ label: r, value: r }))
 })
 
-// 拼在 Bucket 输入框两侧的端点，让用户看到最终访问的地址
+// 拼在 Bucket 输入框两侧的端点
 const bucketAddress = computed(() => {
   if (!preset.value) return null
   const host = endpointOf(preset.value, region.value ?? `<${$gettext('Region')}>`)
@@ -108,7 +106,6 @@ watch(show, (val) => {
   model.value = item
     ? { type: item.type, name: item.name, info: { ...defaultInfo(), ...item.info } }
     : { type: 's3', name: '', info: defaultInfo() }
-  // 编辑时由端点反推服务商，对不上的一律按自定义处理，原字段不动
   const matched = matchProvider(model.value.info)
   provider.value = matched?.provider.key ?? 'custom'
   region.value = matched?.region ?? null
@@ -116,7 +113,7 @@ watch(show, (val) => {
   sftpAuth.value = model.value.info.private_key ? 'private_key' : 'password'
 })
 
-// 密码和私钥都非空时后端会两种一起用，所以 SFTP 只提交当前认证方式的凭据
+// 只提交当前认证方式的凭据
 const buildPayload = () => {
   if (model.value.type !== 'sftp') return model.value
   const byPassword = sftpAuth.value === 'password'
@@ -160,7 +157,6 @@ const handleSubmit = async () => {
         <n-select v-model:value="model.type" :options="typeOptions" />
       </n-form-item>
 
-      <!-- S3 Fields -->
       <template v-if="model.type === 's3'">
         <n-form-item :label="$gettext('Provider')">
           <n-select
@@ -253,7 +249,6 @@ const handleSubmit = async () => {
         </n-form-item>
       </template>
 
-      <!-- SFTP Fields -->
       <template v-if="model.type === 'sftp'">
         <n-form-item :label="$gettext('Host')" required>
           <n-input v-model:value="model.info.host" :placeholder="$gettext('Enter host')" />
@@ -293,7 +288,6 @@ const handleSubmit = async () => {
         </n-form-item>
       </template>
 
-      <!-- WebDAV Fields -->
       <template v-if="model.type === 'webdav'">
         <n-form-item :label="$gettext('URL')" required>
           <n-input v-model:value="model.info.url" :placeholder="$gettext('Enter WebDAV URL')" />

@@ -12,7 +12,6 @@ import { formatBytes } from '@/utils/file'
 const { $gettext } = useGettext()
 const { isMobile } = useResponsive()
 
-// SMART 磁盘列表
 interface SmartDisk {
   name: string
   model: string
@@ -27,7 +26,6 @@ const smartData = ref<any>(null)
 const loadingDisks = ref(true)
 const loadingInfo = ref(false)
 
-// 加载 SMART 磁盘列表
 const loadSmartDisks = () => {
   loadingDisks.value = true
   useRequest(disk.smartDisks())
@@ -39,7 +37,6 @@ const loadSmartDisks = () => {
           label: d.model ? `${d.name} (${d.model})` : d.name,
           value: d.name,
         }))
-        // 自动选中第一个
         if (diskOptions.value.length > 0) {
           selectedDisk.value = diskOptions.value[0]!.value
         }
@@ -50,7 +47,6 @@ const loadSmartDisks = () => {
     })
 }
 
-// 加载 SMART 详情
 const loadSmartInfo = () => {
   if (!selectedDisk.value) return
   loadingInfo.value = true
@@ -64,7 +60,6 @@ const loadSmartInfo = () => {
     })
 }
 
-// 监听磁盘选择变化
 watch(selectedDisk, () => {
   if (selectedDisk.value) {
     loadSmartInfo()
@@ -75,21 +70,17 @@ onMounted(() => {
   loadSmartDisks()
 })
 
-// 提取温度
 const temperature = computed(() => {
   if (!smartData.value) return null
-  // ATA
   if (smartData.value.temperature?.current != null) {
     return smartData.value.temperature.current
   }
-  // NVMe
   if (smartData.value.nvme_smart_health_information_log?.temperature != null) {
     return smartData.value.nvme_smart_health_information_log.temperature
   }
   return null
 })
 
-// 温度颜色
 const temperatureColor = computed(() => {
   const temp = temperature.value
   if (temp == null) return '#18a058'
@@ -98,13 +89,11 @@ const temperatureColor = computed(() => {
   return '#d03050'
 })
 
-// 提取健康状态
 const healthStatus = computed(() => {
   if (!smartData.value?.smart_status) return null
   return smartData.value.smart_status.passed
 })
 
-// 提取设备信息
 const deviceInfo = computed(() => {
   if (!smartData.value) return []
   const d = smartData.value
@@ -135,7 +124,6 @@ const deviceInfo = computed(() => {
     items.push({ label: $gettext('Power Cycle Count'), value: `${d.power_cycle_count}` })
   }
 
-  // NVMe 特有信息
   const nvme = d.nvme_smart_health_information_log
   if (nvme) {
     if (nvme.percentage_used != null) {
@@ -158,13 +146,11 @@ const deviceInfo = computed(() => {
   return items
 })
 
-// ATA SMART 属性表格
 const ataAttributes = computed(() => {
   if (!smartData.value?.ata_smart_attributes?.table) return []
   return smartData.value.ata_smart_attributes.table
 })
 
-// NVMe SMART 信息
 const nvmeAttributes = computed(() => {
   const nvme = smartData.value?.nvme_smart_health_information_log
   if (!nvme) return []
@@ -202,12 +188,10 @@ const nvmeAttributes = computed(() => {
   return items
 })
 
-// 是否为 NVMe 设备
 const isNVMe = computed(() => {
   return !!smartData.value?.nvme_smart_health_information_log
 })
 
-// ATA 属性表格列
 const ataColumns = computed<DataTableColumns>(() => [
   { title: 'ID', key: 'id', width: 60 },
   { title: $gettext('Attribute'), key: 'name', width: 220 },
@@ -235,7 +219,6 @@ const ataColumns = computed<DataTableColumns>(() => [
   },
 ])
 
-// NVMe 属性表格列
 const nvmeColumns = computed<DataTableColumns>(() => [
   { title: $gettext('Attribute'), key: 'name', width: 220 },
   { title: $gettext('Value'), key: 'value' },
@@ -244,15 +227,12 @@ const nvmeColumns = computed<DataTableColumns>(() => [
 
 <template>
   <n-spin :show="loadingDisks">
-    <!-- 不可用时 -->
     <n-empty
       v-if="!loadingDisks && !available"
       :description="unavailableMessage || $gettext('SMART Not Available')"
     />
 
-    <!-- 可用时 -->
     <n-flex v-if="!loadingDisks && available" vertical :size="16">
-      <!-- 磁盘选择 -->
       <n-flex v-if="diskOptions.length > 0" align="center" :size="12">
         <span>{{ $gettext('Select Disk') }}:</span>
         <n-select
@@ -263,19 +243,15 @@ const nvmeColumns = computed<DataTableColumns>(() => [
         />
       </n-flex>
 
-      <!-- 无磁盘 -->
       <n-empty
         v-if="diskOptions.length === 0"
         :description="$gettext('No SMART-capable disks found')"
       />
 
-      <!-- SMART 数据 -->
       <n-spin v-if="selectedDisk" :show="loadingInfo">
         <n-tabs v-if="smartData" type="line" animated>
-          <!-- 基本信息 -->
           <n-tab-pane name="info" :tab="$gettext('Basic Info')">
             <n-flex :size="24">
-              <!-- 温度圆形进度条 -->
               <n-flex v-if="temperature != null" vertical align="center" :size="8">
                 <n-progress
                   type="circle"
@@ -290,9 +266,7 @@ const nvmeColumns = computed<DataTableColumns>(() => [
                 <span style="color: var(--text-color-3)">{{ $gettext('Temperature') }}</span>
               </n-flex>
 
-              <!-- 设备详情 -->
               <n-flex vertical :size="12" style="flex: 1">
-                <!-- 健康状态 -->
                 <n-flex v-if="healthStatus != null" align="center" :size="8">
                   <span>{{ $gettext('Health Status') }}:</span>
                   <n-tag :type="healthStatus ? 'success' : 'error'" size="small">
@@ -318,9 +292,7 @@ const nvmeColumns = computed<DataTableColumns>(() => [
             </n-flex>
           </n-tab-pane>
 
-          <!-- SMART 属性 -->
           <n-tab-pane name="attributes" :tab="$gettext('SMART Attributes')">
-            <!-- ATA 设备 -->
             <n-data-table
               v-if="!isNVMe && ataAttributes.length > 0"
               :columns="ataColumns"
@@ -330,7 +302,6 @@ const nvmeColumns = computed<DataTableColumns>(() => [
               size="small"
               :row-key="(row: any) => row.id"
             />
-            <!-- NVMe 设备 -->
             <n-data-table
               v-else-if="isNVMe && nvmeAttributes.length > 0"
               :columns="nvmeColumns"

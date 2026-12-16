@@ -20,16 +20,11 @@ interface ActionOptions {
   onConfirm?: () => unknown
 }
 
-/**
- * 命令式确认 API
- * - confirmDelete: 危险删除(带 5 秒倒计时,沿用旧 DeleteConfirm 行为)
- * - confirmAction: 普通确认
- * - onConfirm: 没有触发按钮可以转圈时(右键菜单、快捷键),把确认后的请求放这里,确认按钮转圈到结束
- */
+/** 命令式确认，onConfirm 的请求期间确认按钮保持加载态 */
 export function useConfirm() {
   const { $gettext } = useGettext()
 
-  // 请求期间不能取消或关闭；失败时弹窗留着，恢复原状供重试或取消
+  // 请求期间禁止取消和关闭，失败时恢复原状供重试
   const runConfirm = async (dialog: DialogReactive | undefined, onConfirm?: () => unknown) => {
     if (!dialog || !onConfirm) return
     const { closable, closeOnEsc, negativeButtonProps } = dialog
@@ -74,7 +69,7 @@ export function useConfirm() {
           stop()
           resolve(false)
         },
-        // 按 Esc 关闭不经过上面的回调，这里兜底，否则 Promise 永远不结束
+        // Esc 关闭不经过上述回调，须在此 resolve
         onAfterLeave: () => {
           stop()
           resolve(false)

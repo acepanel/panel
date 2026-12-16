@@ -98,7 +98,7 @@ const { data: countInfo } = useRequest(home.countInfo, {
     container: -1,
   },
 })
-// 点数字直接去对应页面；容器引擎没装时后端给 -1，不显示这一项
+// 容器引擎未安装时后端返回 -1
 const countItems = computed(() =>
   [
     { label: $gettext('Container'), value: countInfo.value.container, route: 'container-index' },
@@ -109,8 +109,8 @@ const countItems = computed(() =>
   ].filter((item) => item.value >= 0),
 )
 
-const nets = ref<Array<string>>([]) // 选择的网卡
-const disks = ref<Array<string>>([]) // 选择的硬盘
+const nets = ref<Array<string>>([])
+const disks = ref<Array<string>>([])
 const chartType = ref('net')
 const unitType = ref('KB')
 const units = [
@@ -270,13 +270,11 @@ const fetchCurrent = () => {
     .onSuccess(({ data }) => {
       data.percent = formatPercent(data.percent)
       data.mem.usedPercent = formatPercent(data.mem.usedPercent)
-      // 计算 CPU 核心数
       if (cores.value == 0) {
         for (let i = 0; i < data.cpus.length; i++) {
           cores.value += data.cpus[i].cores
         }
       }
-      // 计算实时数据
       const time = current.time == 0 ? 3 : toTimestamp(data.time) - current.time
       let netTotalSentTemp = 0
       let netTotalRecvTemp = 0
@@ -290,7 +288,6 @@ const fetchCurrent = () => {
         total.netBytesRecv != 0 ? (netTotalRecvTemp - total.netBytesRecv) / time : 0
       total.netBytesSent = netTotalSentTemp
       total.netBytesRecv = netTotalRecvTemp
-      // 计算硬盘读写
       let diskTotalReadTemp = 0
       let diskTotalWriteTemp = 0
       let diskRWTimeTemp = 0
@@ -315,7 +312,6 @@ const fetchCurrent = () => {
       total.diskRWBytes = diskTotalReadTemp + diskTotalWriteTemp
       total.diskRWTime = diskRWTimeTemp
 
-      // 图表数据填充
       netBytesSent.value.push(calculateSize(current.netBytesSent))
       if (netBytesSent.value.length > 10) {
         netBytesSent.value.splice(0, 1)
@@ -431,7 +427,7 @@ const clearCurrent = () => {
   timeDiskData.value = []
 }
 
-// 该接口在服务端有 100ms CPU 采样阻塞，浏览器标签页隐藏或固定后切走时都不应继续轮询
+// 接口有 100ms 采样阻塞，不可见时暂停轮询
 const homeVisibility = useDocumentVisibility()
 const {
   isActive: polling,
@@ -458,7 +454,6 @@ watch(homeVisibility, (state) => {
   <PageContainer :show-footer="true" bare>
     <div flex-1>
       <n-space vertical>
-        <!-- 是否正在用 HTTP 明文访问 -->
         <n-alert type="error" v-if="plainHTTP">
           <span class="text-error">
             {{
@@ -468,7 +463,6 @@ watch(homeVisibility, (state) => {
             }}
           </span>
         </n-alert>
-        <!-- 系统是否 EOL -->
         <n-alert type="info" v-if="systemInfo.os_eol">
           {{
             $gettext(
@@ -479,7 +473,6 @@ watch(homeVisibility, (state) => {
             )
           }}
         </n-alert>
-        <!-- 系统是否不受支持 -->
         <n-alert type="warning" v-if="!systemInfo.os_supported">
           {{
             $gettext(
@@ -690,7 +683,7 @@ watch(homeVisibility, (state) => {
                   <n-descriptions-item :label="$gettext('SWAP Size')">
                     {{ formatBytes(realtime.mem.swapTotal) }}
                   </n-descriptions-item>
-                  <!-- 与大小同取 /proc/meminfo；swap 字段来自 sysinfo，LXC 容器里会是宿主机的值 -->
+                  <!-- 不用 sysinfo，其 swap 在 LXC 中是宿主机值 -->
                   <n-descriptions-item :label="$gettext('SWAP Used')">
                     {{ formatBytes(realtime.mem.swapTotal - realtime.mem.swapFree) }}
                   </n-descriptions-item>
@@ -943,7 +936,7 @@ watch(homeVisibility, (state) => {
 </template>
 
 <style scoped>
-/* 标题与右侧按钮一行放不下时让按钮换到下一行，否则标题会被挤得逐字折行 */
+/* 放不下时按钮换行，避免标题逐字折行 */
 .home-header :deep(.n-page-header) {
   flex-wrap: wrap;
   gap: 8px;

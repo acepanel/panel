@@ -20,7 +20,7 @@ const format = ref('.zip')
 // 搜索子目录时可能是多级相对路径
 const relative = (item: string) => item.slice(path.value.length).replace(/^\//, '')
 
-// 单选以该项命名，多选以当前目录命名，根目录下避免出现 //xxx
+// 根目录单独处理，避免出现 //xxx
 const generateName = () => {
   const suffix = generateRandomString(6)
   if (paths.value.length === 1) return `${paths.value[0]}-${suffix}`

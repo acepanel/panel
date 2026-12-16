@@ -14,7 +14,7 @@ const { $gettext } = useGettext()
 
 const { data } = useAutoRequest(() => home.health(), { initialData: [] })
 
-// 前端根据后端稳定 key 选择本地化文案，避免依赖后端错误详情
+// 按后端的稳定 key 选择本地化文案
 const titleFor = (issue: HealthIssue): string => {
   switch (issue.key) {
     case 'database:panel':
@@ -41,7 +41,6 @@ const hintFor = (issue: HealthIssue): string => {
   }
 }
 
-// 一次性显示所有问题，最严重的靠前
 const sorted = computed<HealthIssue[]>(() => {
   const order: Record<string, number> = { error: 0, warning: 1 }
   const list = (data.value ?? []) as HealthIssue[]

@@ -42,7 +42,6 @@ const series = computed<SeriesPoint[]>(() => overview.value?.series || [])
 
 const isSingleDay = computed(() => ctx.dateRange.value.start === ctx.dateRange.value.end)
 
-// 汇总
 const totalRequests = computed(() => {
   const t = totals.value
   return (t.status_2xx || 0) + (t.status_3xx || 0) + (t.status_4xx || 0) + (t.status_5xx || 0)
@@ -60,7 +59,6 @@ const cards = computed(() => [
   { label: '5xx', value: totals.value.status_5xx || 0, color: '#d03050' },
 ])
 
-// 图表
 function formatXLabel(key: string): string {
   if (isSingleDay.value) {
     return `${key.padStart(2, '0')}:00`

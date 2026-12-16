@@ -10,14 +10,13 @@ const { isMobile } = useResponsive()
 
 const model = defineModel<any>('model', { type: Object, required: true })
 
-// HTTPS 模式：off / acme / self-signed / custom
 const httpsMode = computed({
   get: () => model.value.tls || 'off',
   set: (v: string) => {
     model.value.tls = v
   },
 })
-// 四个选项的按钮组在手机上放不下，手机改用下拉
+// 按钮组在手机上放不下，手机改用下拉
 const httpsModeOptions = computed(() => [
   { label: $gettext('Disabled'), value: 'off' },
   { label: $gettext('ACME (Auto)'), value: 'acme' },
@@ -25,7 +24,6 @@ const httpsModeOptions = computed(() => [
   { label: $gettext('Custom Certificate'), value: 'custom' },
 ])
 
-// 证书管理中已签发的证书
 const certs = ref<any[]>([])
 useRequest(cert.certs(1, 10000)).onSuccess(({ data }) => {
   certs.value = data.items.filter((item: any) => item.cert && item.key)

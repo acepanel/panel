@@ -1,4 +1,3 @@
-/** null or undefined */
 export function isNullOrUndef(val: any): boolean {
   return val === null || val === undefined
 }

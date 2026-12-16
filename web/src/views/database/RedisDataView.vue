@@ -16,7 +16,6 @@ const props = defineProps<{
 const { $gettext } = useGettext()
 const { confirmDelete } = useConfirm()
 
-// 服务器选择
 const selectedServer = ref<number | null>(null)
 const serverOptions = computed(() =>
   props.servers
@@ -27,7 +26,6 @@ const serverOptions = computed(() =>
     })),
 )
 
-// DB 选择
 const selectedDB = ref(0)
 const dbCount = ref(16)
 const dbLoading = ref(false)
@@ -39,26 +37,21 @@ const dbOptions = computed(() => {
   return opts
 })
 
-// 搜索
 const search = ref('')
 const searchInput = ref('')
 
-// Key 弹窗
 const keyModalShow = ref(false)
 const keyModalMode = ref<'view' | 'create'>('view')
 const keyModalKeyName = ref('')
 
-// TTL 弹窗
 const ttlModalShow = ref(false)
 const ttlKey = ref('')
 const ttlValue = ref(0)
 
-// Rename 弹窗
 const renameModalShow = ref(false)
 const renameOldKey = ref('')
 const renameNewKey = ref('')
 
-// 类型对应颜色
 const typeColorMap: Record<string, 'info' | 'success' | 'warning' | 'default' | 'error'> = {
   string: 'info',
   list: 'success',
@@ -67,10 +60,10 @@ const typeColorMap: Record<string, 'info' | 'success' | 'warning' | 'default' | 
   zset: 'error',
 }
 
-// 连续切换服务器时只认最后一次请求，先发后到的结果不能覆盖 DB 数量或提前结束加载态
+// 只采纳最后一次请求的结果
 let dbSeq = 0
 
-// 切换服务器时获取 DB 数量，key 列表由 usePagedTable 监听 selectedServer 自行加载
+// key 列表由 usePagedTable 自行加载
 watch(selectedServer, (val) => {
   if (!val) return
   const current = ++dbSeq
@@ -245,7 +238,7 @@ const handleClear = async () => {
   window.$message.success($gettext('Cleared successfully'))
 }
 
-// 须在 usePagedTable 之后：首次选中要靠它的监听加载 key 列表
+// 须在 usePagedTable 之后注册
 watch(
   serverOptions,
   (options) => {
@@ -322,7 +315,6 @@ watch(
     :mode="keyModalMode"
     @saved="refresh"
   />
-  <!-- TTL 弹窗 -->
   <app-modal size="sm" v-model:show="ttlModalShow" :title="$gettext('Set TTL')">
     <n-form>
       <n-form-item label="Key">
@@ -341,7 +333,6 @@ watch(
       {{ $gettext('Submit') }}
     </app-button>
   </app-modal>
-  <!-- Rename 弹窗 -->
   <app-modal size="sm" v-model:show="renameModalShow" :title="$gettext('Rename Key')">
     <n-form>
       <n-form-item :label="$gettext('Old Key')">

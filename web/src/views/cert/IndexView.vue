@@ -25,7 +25,7 @@ const createCert = ref(false)
 const createDNS = ref(false)
 const createAccount = ref(false)
 
-// 算法、服务商和网站不会因证书页的操作而变化，进入页面时加载一次
+// 不受证书页操作影响，只在进入页面时加载
 const { data: algorithms } = useRequest(cert.algorithms, { initialData: [] })
 const { data: dnsProviders } = useRequest(cert.dnsProviders, { initialData: [] })
 const { data: caProviders } = useRequest(cert.caProviders, { initialData: [] })
@@ -39,7 +39,6 @@ fetchWebsites().then((items) => {
   }))
 })
 
-// DNS 和账号随各自的增删改刷新
 const { data: dnsList, send: refreshDns } = useRequest(() => cert.dns(1, 10000), {
   initialData: { items: [] },
 })

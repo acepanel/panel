@@ -20,7 +20,6 @@ const streamTab = ref('server')
 // Go time.Duration 在 JSON 中以纳秒表示
 const SECOND = 1000000000
 
-// Stream Server 数据
 const {
   data: streamServers,
   loading: streamServersLoading,
@@ -29,7 +28,6 @@ const {
   initialData: [],
 })
 
-// Stream Upstream 数据
 const {
   data: streamUpstreams,
   loading: streamUpstreamsLoading,
@@ -38,7 +36,6 @@ const {
   initialData: [],
 })
 
-// 创建/编辑 Stream Server 模态框
 const streamServerModal = ref(false)
 const streamServerModalTitle = ref('')
 const streamServerEditName = ref('')
@@ -55,7 +52,6 @@ const streamServerModel = ref({
   ssl_certificate_key: '',
 })
 
-// 创建/编辑 Stream Upstream 模态框
 const streamUpstreamModal = ref(false)
 const streamUpstreamModalTitle = ref('')
 const streamUpstreamEditName = ref('')
@@ -67,11 +63,9 @@ const streamUpstreamModel = ref({
   resolver_timeout: 5 * SECOND,
 })
 
-// Upstream 服务器编辑
 const upstreamServerAddr = ref('')
 const upstreamServerOptions = ref('')
 
-// Stream Server 列表列
 const streamServerColumns: any = [
   {
     title: $gettext('Name'),
@@ -144,7 +138,6 @@ const streamServerColumns: any = [
   },
 ]
 
-// Stream Upstream 列表列
 const streamUpstreamColumns: any = [
   {
     title: $gettext('Name'),
@@ -216,7 +209,6 @@ watch(streamTab, (val) => {
   }
 })
 
-// Stream Server 操作
 const handleCreateStreamServer = () => {
   streamServerModalTitle.value = $gettext('Add Stream Server')
   streamServerEditName.value = ''
@@ -276,7 +268,6 @@ const handleDeleteStreamServer = async (name: string) => {
   loadStreamServers()
 }
 
-// Stream Upstream 操作
 const handleCreateStreamUpstream = () => {
   streamUpstreamModalTitle.value = $gettext('Add Stream Upstream')
   streamUpstreamEditName.value = ''
@@ -340,7 +331,7 @@ const saveStreamUpstream = async () => {
   loadStreamUpstreams()
 }
 
-// 校验不通过时同步返回，避免提交按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleSaveStreamUpstream = () => {
   if (Object.keys(streamUpstreamModel.value.servers).length === 0) {
     window.$message.warning($gettext('Please add at least one server'))
@@ -393,7 +384,6 @@ const handleDeleteStreamUpstream = async (name: string) => {
       </n-flex>
     </n-tab-pane>
   </n-tabs>
-  <!-- Stream Server 模态框 -->
   <app-modal v-model:show="streamServerModal" :title="streamServerModalTitle">
     <n-form :model="streamServerModel">
       <n-form-item path="name" :label="$gettext('Name')">
@@ -464,7 +454,6 @@ const handleDeleteStreamUpstream = async (name: string) => {
       {{ $gettext('Submit') }}
     </app-button>
   </app-modal>
-  <!-- Stream Upstream 模态框 -->
   <app-modal v-model:show="streamUpstreamModal" :title="streamUpstreamModalTitle">
     <n-form :model="streamUpstreamModel">
       <n-form-item path="name" :label="$gettext('Name')">

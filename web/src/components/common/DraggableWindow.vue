@@ -17,8 +17,8 @@ const props = withDefaults(
     minHeight?: number
     defaultWidth?: number
     defaultHeight?: number
-    beforeClose?: () => Promise<boolean> | boolean // 关闭前的确认回调，返回 true 继续关闭，false 取消关闭
-    closeOnOverlay?: boolean // 点击遮罩层是否最小化窗口，默认 true
+    beforeClose?: () => Promise<boolean> | boolean // 返回 false 取消关闭
+    closeOnOverlay?: boolean // 点击遮罩层时最小化而非关闭
   }>(),
   {
     title: '',
@@ -35,28 +35,22 @@ const minimized = defineModel<boolean>('minimized', { default: false })
 
 const { zIndex, dock } = useWindowStack(computed(() => show.value && !minimized.value))
 
-// 窗口状态
 const isMaximized = ref(false)
-// 最大化或手机全屏时位置尺寸固定，不能拖拽和缩放
+// 最大化或手机全屏时禁止拖拽和缩放
 const locked = computed(() => isMaximized.value || themeStore.isMobile)
 
-// 窗口位置和大小
 const position = ref({ x: 0, y: 0 })
 const size = ref({ width: props.defaultWidth, height: props.defaultHeight })
 
-// 最大化前的状态（用于恢复）
 const beforeMaximize = ref({ x: 0, y: 0, width: 0, height: 0 })
 
-// 拖拽状态
 const isDragging = ref(false)
 const dragStart = ref({ x: 0, y: 0 })
 
-// 调整大小状态
 const isResizing = ref(false)
 const resizeDirection = ref('')
 const resizeStart = ref({ x: 0, y: 0, width: 0, height: 0, posX: 0, posY: 0 })
 
-// 窗口样式
 const windowStyle = computed(() => ({
   ...(themeStore.isMobile
     ? { left: '0', top: '0', width: '100%', height: '100%' }
@@ -77,7 +71,7 @@ const windowStyle = computed(() => ({
   '--border-radius': themeVars.value.borderRadius,
 }))
 
-// 按默认尺寸居中，视口放不下时先缩到视口大小，保证坐标不为负、标题栏按钮可见
+// 尺寸不超过视口，保证标题栏按钮可见
 function initPosition() {
   const width = Math.min(props.defaultWidth, window.innerWidth)
   const height = Math.min(props.defaultHeight, window.innerHeight)
@@ -88,7 +82,6 @@ function initPosition() {
   }
 }
 
-// 开始拖拽
 function startDrag(e: MouseEvent) {
   if (locked.value) return
   isDragging.value = true
@@ -114,7 +107,6 @@ function stopDrag() {
   document.removeEventListener('mouseup', stopDrag)
 }
 
-// 开始调整大小
 function startResize(e: MouseEvent, direction: string) {
   if (locked.value) return
   e.preventDefault()
@@ -145,22 +137,18 @@ function onResize(e: MouseEvent) {
   let newX = resizeStart.value.posX
   let newY = resizeStart.value.posY
 
-  // 右边
   if (dir.includes('e')) {
     newWidth = Math.max(props.minWidth, resizeStart.value.width + deltaX)
   }
-  // 左边
   if (dir.includes('w')) {
     const maxDelta = resizeStart.value.width - props.minWidth
     const actualDelta = Math.min(deltaX, maxDelta)
     newWidth = resizeStart.value.width - actualDelta
     newX = resizeStart.value.posX + actualDelta
   }
-  // 下边
   if (dir.includes('s')) {
     newHeight = Math.max(props.minHeight, resizeStart.value.height + deltaY)
   }
-  // 上边
   if (dir.includes('n')) {
     const maxDelta = resizeStart.value.height - props.minHeight
     const actualDelta = Math.min(deltaY, maxDelta)
@@ -168,7 +156,6 @@ function onResize(e: MouseEvent) {
     newY = resizeStart.value.posY + actualDelta
   }
 
-  // 限制在窗口内
   newX = Math.max(0, newX)
   newY = Math.max(0, newY)
   newWidth = Math.min(newWidth, window.innerWidth - newX)
@@ -184,7 +171,6 @@ function stopResize() {
   document.removeEventListener('mouseup', stopResize)
 }
 
-// 最大化/还原
 function toggleMaximize() {
   if (minimized.value) {
     minimized.value = false
@@ -192,12 +178,10 @@ function toggleMaximize() {
   }
 
   if (isMaximized.value) {
-    // 还原
     position.value = { x: beforeMaximize.value.x, y: beforeMaximize.value.y }
     size.value = { width: beforeMaximize.value.width, height: beforeMaximize.value.height }
     isMaximized.value = false
   } else {
-    // 最大化
     beforeMaximize.value = {
       x: position.value.x,
       y: position.value.y,
@@ -210,40 +194,33 @@ function toggleMaximize() {
   }
 }
 
-// 最小化
 function minimize() {
   minimized.value = true
 }
 
-// 从最小化恢复
 function restore() {
   minimized.value = false
 }
 
-// 处理遮罩层点击
 function handleOverlayClick() {
   if (props.closeOnOverlay) {
     minimize()
   }
 }
 
-// 关闭
 async function close() {
-  // 如果提供了 beforeClose 回调，先执行它
   if (props.beforeClose) {
     const result = await props.beforeClose()
-    if (!result) return // 如果返回 false，取消关闭
+    if (!result) return
   }
   show.value = false
 }
 
-// 双击标题栏最大化/还原，手机固定全屏不响应
 function onTitleDoubleClick() {
   if (themeStore.isMobile) return
   toggleMaximize()
 }
 
-// 监听显示状态
 watch(show, (newShow) => {
   if (newShow) {
     minimized.value = false
@@ -252,9 +229,7 @@ watch(show, (newShow) => {
   }
 })
 
-// 手机全屏期间不维护尺寸，回到桌面时最大化的铺满视口，其余按默认尺寸重新居中
-// 调用方的默认尺寸可能也随视口计算，且它的 resize 监听在判定 isMobile 的监听之后才跑，
-// 放到动画帧里取，此时本帧所有 resize 监听和由此触发的重渲染都已完成
+// 推迟到动画帧，等调用方随视口计算的默认尺寸更新完
 watch(
   () => themeStore.isMobile,
   (mobile) => {
@@ -263,7 +238,7 @@ watch(
   },
 )
 
-// 浏览器缩放或旋转屏幕后把窗口收回视口内
+// 视口变化后把窗口收回视口内
 function handleWindowResize() {
   if (themeStore.isMobile) return
   if (isMaximized.value) {
@@ -280,7 +255,7 @@ function handleWindowResize() {
 }
 
 onMounted(() => {
-  // 打开状态可能是持久化恢复的，不会经过 show 的 watch
+  // show 可能由持久化恢复，不会触发 watch
   if (show.value) initPosition()
   window.addEventListener('resize', handleWindowResize)
 })
@@ -292,7 +267,6 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <!-- 遮罩层 -->
     <Transition name="fade">
       <div
         v-if="show && !minimized"
@@ -302,7 +276,7 @@ onBeforeUnmount(() => {
       />
     </Transition>
 
-    <!-- 主窗口：最小化时仅隐藏不销毁，保留编辑器的撤销历史、滚动位置和文件树状态 -->
+    <!-- 最小化时仅隐藏不销毁，保留内部组件状态 -->
     <Transition name="window">
       <div
         v-if="show"
@@ -311,7 +285,6 @@ onBeforeUnmount(() => {
         :class="{ maximized: locked, dragging: isDragging, resizing: isResizing }"
         :style="windowStyle"
       >
-        <!-- 标题栏 -->
         <div class="draggable-window-header" @mousedown="startDrag" @dblclick="onTitleDoubleClick">
           <span class="draggable-window-title">{{ title }}</span>
           <div class="draggable-window-controls">
@@ -337,12 +310,10 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- 内容区域 -->
         <div class="draggable-window-content">
           <slot />
         </div>
 
-        <!-- 调整大小的边框 -->
         <template v-if="!locked">
           <div class="resize-handle n" @mousedown="startResize($event, 'n')" />
           <div class="resize-handle s" @mousedown="startResize($event, 's')" />
@@ -357,7 +328,6 @@ onBeforeUnmount(() => {
     </Transition>
   </Teleport>
 
-  <!-- 最小化后的图标 -->
   <Teleport :to="dock">
     <Transition name="minimize">
       <div
@@ -469,7 +439,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
 }
 
-// 调整大小的手柄
 .resize-handle {
   position: absolute;
 
@@ -532,7 +501,6 @@ onBeforeUnmount(() => {
   }
 }
 
-// 最小化后的图标
 .draggable-window-minimized {
   display: flex;
   align-items: center;
@@ -549,7 +517,7 @@ onBeforeUnmount(() => {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
   }
 
-  // 图标可能来自调用方插槽，带的是调用方的 scoped 标记
+  // 插槽图标带调用方的 scoped 标记
   :deep(svg) {
     flex-shrink: 0;
   }
@@ -563,7 +531,6 @@ onBeforeUnmount(() => {
   }
 }
 
-// 动画
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.2s;

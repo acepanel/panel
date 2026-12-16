@@ -30,7 +30,7 @@ const exportModal = ref(false)
 const exportModel = ref({ id: '', name: '', path: '' })
 const importModal = ref(false)
 const importPath = ref('')
-// 导出选保存目录，导入选归档文件，共用一个路径选择器
+// 导出与导入共用，导出选目录、导入选文件
 const showPathSelector = ref(false)
 const selectorPath = ref('/')
 const selectorDir = ref(true)
@@ -160,7 +160,7 @@ const handleImport = async () => {
 
 const handleSelectPath = (dir: boolean) => {
   selectorDir.value = dir
-  // 选择器从目录打开，已填的文件路径取其所在目录
+  // 选择器只能从目录打开
   selectorPath.value = dir ? exportModel.value.path || '/' : dirname(importPath.value)
   showPathSelector.value = true
 }
@@ -180,7 +180,7 @@ const { isPulling, pullProgress, pullStatus, pullError, totalProgress, start, ca
     window.$message.success($gettext('Pull successful'))
   })
 
-// 取消拉取：出错后回到表单以便修改重试，拉取中则直接关窗
+// 出错时回到表单以便修改重试
 const cancelPull = () => {
   if (!pullError.value) {
     pullModal.value = false
@@ -188,7 +188,6 @@ const cancelPull = () => {
   reset()
 }
 
-// 拉取镜像
 const handlePull = () => {
   if (!pullModel.value.name) {
     window.$message.warning($gettext('Please enter image name'))
@@ -218,7 +217,6 @@ const handlePull = () => {
   )
 }
 
-// 监听弹窗打开，重置状态
 watch(pullModal, (val) => {
   if (val) {
     reset()
@@ -279,7 +277,6 @@ watch(pullModal, (val) => {
       @retry="handlePull"
     />
 
-    <!-- 拉取表单 -->
     <template v-else>
       <n-form :model="pullModel">
         <n-form-item path="name" :label="$gettext('Image Name')">

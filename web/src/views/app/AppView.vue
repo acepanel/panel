@@ -18,7 +18,6 @@ const versionModalShow = ref(false)
 const versionModalOperation = ref($gettext('Install'))
 const versionModalInfo = ref<any>({})
 
-// 当前选中的分类
 const selectedCategory = ref<string>('')
 const searchQuery = ref<string>('')
 
@@ -42,7 +41,6 @@ const { loading, data, page, pageSize, pagination } = usePagedTable(
   },
 )
 
-// 处理分类切换
 const handleCategoryChange = (category: string) => {
   selectedCategory.value = category
   page.value = 1

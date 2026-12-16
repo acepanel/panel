@@ -187,9 +187,9 @@ const handleRun = async (row: any) => {
   runModal.value = true
 }
 
-// data 为 null 时是创建
+// data 为 null 表示创建
 const openForm = async (data: any) => {
-  // 编辑请求返回前可能已打开创建弹窗，此时换掉 editData 不会重填表单
+  // 弹窗已打开时换掉 editData 不会重填表单
   if (formModal.value) return
   editData.value = data
   if (!formMounted.value) {

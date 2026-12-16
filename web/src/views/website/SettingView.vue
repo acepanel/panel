@@ -21,13 +21,11 @@ const { data: model } = useRequest(website.defaultConfig, {
   },
 })
 
-// 当前 Web 服务器能力
 const features = ref(webserverFeatures(''))
 useRequest(home.installedEnvironment()).onSuccess(({ data }: any) => {
   features.value = webserverFeatures(data.webserver)
 })
 
-// 统计设置
 const statSetting = ref({
   days: 30,
   err_buf_max: 10000,
@@ -41,7 +39,7 @@ useRequest(website.statSetting()).onSuccess(({ data }: any) => {
   statSetting.value = data
 })
 
-// 每个标签页各有一个保存按钮，共用状态才能在切换标签页后仍禁止重复保存
+// 各标签页的保存按钮共用，切换标签页后仍防止重复保存
 const saving = ref(false)
 
 const handleSave = async () => {
@@ -59,7 +57,6 @@ const handleSaveStatSetting = async () => {
   window.$message.success($gettext('Modified successfully'))
 }
 
-// 默认站点
 const defaultSite = ref(0)
 const websiteOptions = ref<{ label: string; value: number }[]>([])
 

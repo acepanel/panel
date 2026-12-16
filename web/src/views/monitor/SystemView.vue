@@ -35,7 +35,6 @@ use([
   DataZoomComponent,
 ])
 
-// 获取时间范围
 function getTimeRange(
   preset: TimePreset,
   customRange?: [number, number],
@@ -64,7 +63,6 @@ function getTimeRange(
   }
 }
 
-// 数据请求
 interface TopProcesses {
   cpu: ProcessStat[]
   memory: ProcessStat[]
@@ -99,10 +97,9 @@ const emptyData: MonitorData = {
   top_processes: [],
 }
 
-// 五个图表必须共用同一个初始范围，首屏的相同请求才会合并成一个
+// 五个图表共用同一初始范围，首屏请求才能合并
 const today = getTimeRange('today')
 
-// 每个图表各自的时间范围和数据
 const useChart = () => {
   const time = ref({ ...today, preset: 'today' as TimePreset })
   const { loading, data } = useWatcher(
@@ -127,11 +124,9 @@ const {
   setRange: setDiskIORange,
 } = useChart()
 
-// 网卡和磁盘筛选
 const selectedNetDevices = ref<string[]>([])
 const selectedDisks = ref<string[]>([])
 
-// 可用的网卡和磁盘列表
 const availableNetDevices = computed(() => {
   return netData.value?.net?.map((d: { name: string }) => d.name) || []
 })
@@ -140,7 +135,7 @@ const availableDisks = computed(() => {
   return diskIOData.value?.disk_io?.map((d: { name: string }) => d.name) || []
 })
 
-// 第一次拿到设备列表时默认全选；之后换时间段重新加载不再重置，用户全不选也保持全不选
+// 仅首次拿到设备列表时全选，之后保留用户的选择
 const selectAllOnce = (selected: Ref<string[]>) => {
   let initialized = false
   return (devices: string[]) => {
@@ -152,7 +147,7 @@ const selectAllOnce = (selected: Ref<string[]>) => {
 watch(availableNetDevices, selectAllOnce(selectedNetDevices))
 watch(availableDisks, selectAllOnce(selectedDisks))
 
-// 格式化字节速率 (KB/s -> MB/s -> GB/s)
+// 输入单位为 KB/s
 function formatSpeed(value: number | string): string {
   const num = typeof value === 'string' ? parseFloat(value) : value
   if (isNaN(num)) return '0 KB/s'
@@ -164,7 +159,7 @@ function formatSpeed(value: number | string): string {
   return `${num.toFixed(2)} KB/s`
 }
 
-// 格式化内存大小 (MB -> GB)
+// 输入单位为 MB
 function formatMemory(value: number | string): string {
   const num = typeof value === 'string' ? parseFloat(value) : value
   if (isNaN(num)) return '0 MB'
@@ -174,18 +169,16 @@ function formatMemory(value: number | string): string {
   return `${num.toFixed(2)} MB`
 }
 
-// 截断字符串；进程字段可由任意用户的进程控制，拼进 tooltip HTML 前要在截断后转义
+// 进程字段不可信，拼入 HTML 前须先截断再转义
 function truncateStr(str: string, maxLen: number): string {
   if (!str) return ''
   return str.length > maxLen ? str.slice(0, maxLen) + '...' : str
 }
 
-// 进程表格 tooltip 样式
 const procTableStyle = `margin-top:8px;border-collapse:collapse;width:100%;font-size:11px`
 const procThStyle = `padding:2px 6px;text-align:left;border-bottom:1px solid rgba(128,128,128,0.3);white-space:nowrap`
 const procTdStyle = `padding:2px 6px;white-space:nowrap`
 
-// 生成进程表格 HTML，指标列由调用方给出（磁盘 IO 是读、写两列）
 function buildProcessTable(
   procs: ProcessStat[] | undefined,
   metricHeaders: string[],
@@ -216,7 +209,6 @@ function buildProcessTable(
   return html
 }
 
-// 带进程表格的 tooltip：时间、各系列数值，再附上该采样点的进程表格
 function processTooltip(
   params: any,
   formatValue: (value: any) => string,
@@ -232,9 +224,7 @@ function processTooltip(
   return html
 }
 
-// 基础图表配置
 function createBaseOption(valueFormatter?: any, timeRangeMs?: number) {
-  // 根据时间范围决定刻度间隔：大于1天用4小时，否则用2小时
   const oneDayMs = 24 * 60 * 60 * 1000
   const hourInterval = timeRangeMs && timeRangeMs > oneDayMs ? 4 : 2
 
@@ -243,21 +233,18 @@ function createBaseOption(valueFormatter?: any, timeRangeMs?: number) {
     boundaryGap: false,
     data: [] as string[],
     axisLabel: {
-      // 手机宽度下整点刻度仍会挤在一起，重叠的直接隐藏
+      // 手机宽度下整点刻度仍会重叠
       hideOverlap: true,
       interval: (index: number, value: string) => {
-        // 根据时间范围动态调整刻度间隔
         const timePart = value.split(' ')[1] || ''
         const hour = parseInt(timePart.split(':')[0] || '0', 10)
         const minute = parseInt(timePart.split(':')[1] || '0', 10)
         return minute === 0 && hour % hourInterval === 0
       },
       formatter: (value: string) => {
-        // 显示日期和时间两行：MM-DD\nHH:mm
         const parts = value.split(' ')
         const datePart = parts[0] || ''
         const timePart = parts[1] || value
-        // 从 YYYY-MM-DD 提取 MM-DD
         const dateMatch = datePart.match(/\d{2}-\d{2}$/)
         const shortDate = dateMatch ? dateMatch[0] : datePart
         return `${shortDate}\n${timePart}`
@@ -297,7 +284,6 @@ function createBaseOption(valueFormatter?: any, timeRangeMs?: number) {
   }
 }
 
-// 负载图表配置
 const loadOption = computed<EChartsOption>(() => {
   const timeRange = loadTime.value.end - loadTime.value.start
   const base = createBaseOption(undefined, timeRange)
@@ -336,7 +322,6 @@ const loadOption = computed<EChartsOption>(() => {
   }
 })
 
-// CPU图表配置
 const cpuOption = computed<EChartsOption>(() => {
   const timeRange = cpuTime.value.end - cpuTime.value.start
   const base = createBaseOption(undefined, timeRange)
@@ -390,7 +375,6 @@ const cpuOption = computed<EChartsOption>(() => {
   }
 })
 
-// 内存图表配置
 const memOption = computed<EChartsOption>(() => {
   const timeRange = memTime.value.end - memTime.value.start
   const base = createBaseOption(undefined, timeRange)
@@ -454,12 +438,10 @@ const memOption = computed<EChartsOption>(() => {
   }
 })
 
-// 网络图表配置
 const netOption = computed<EChartsOption>(() => {
   const timeRange = netTime.value.end - netTime.value.start
   const base = createBaseOption(formatSpeed, timeRange)
 
-  // 根据选中的网卡筛选数据
   const devices =
     netData.value?.net?.filter((d: { name: string }) =>
       selectedNetDevices.value.includes(d.name),
@@ -497,12 +479,10 @@ const netOption = computed<EChartsOption>(() => {
   }
 })
 
-// 磁盘IO图表配置
 const diskIOOption = computed<EChartsOption>(() => {
   const timeRange = diskIOTime.value.end - diskIOTime.value.start
   const base = createBaseOption(undefined, timeRange)
 
-  // 根据选中的磁盘筛选数据
   const disks =
     diskIOData.value?.disk_io?.filter((d: { name: string }) =>
       selectedDisks.value.includes(d.name),
@@ -561,7 +541,6 @@ const diskIOOption = computed<EChartsOption>(() => {
 
 <template>
   <div class="flex flex-col gap-6">
-    <!-- 负载 - 全宽 -->
     <n-card :bordered="false">
       <template #header>
         <div class="flex flex-wrap gap-2 items-center justify-between">
@@ -574,9 +553,7 @@ const diskIOOption = computed<EChartsOption>(() => {
       </n-spin>
     </n-card>
 
-    <!-- CPU 和 内存 - 两列 -->
     <div class="gap-6 grid grid-cols-1 lg:grid-cols-2">
-      <!-- CPU -->
       <n-card :bordered="false">
         <template #header>
           <div class="flex flex-wrap gap-2 items-center justify-between">
@@ -589,7 +566,6 @@ const diskIOOption = computed<EChartsOption>(() => {
         </n-spin>
       </n-card>
 
-      <!-- 内存 -->
       <n-card :bordered="false">
         <template #header>
           <div class="flex flex-wrap gap-2 items-center justify-between">
@@ -603,9 +579,7 @@ const diskIOOption = computed<EChartsOption>(() => {
       </n-card>
     </div>
 
-    <!-- 磁盘IO 和 网络 - 两列 -->
     <div class="gap-6 grid grid-cols-1 lg:grid-cols-2">
-      <!-- 磁盘IO -->
       <n-card :bordered="false">
         <template #header>
           <div class="flex flex-col gap-2">
@@ -625,7 +599,6 @@ const diskIOOption = computed<EChartsOption>(() => {
         </n-spin>
       </n-card>
 
-      <!-- 网络 -->
       <n-card :bordered="false">
         <template #header>
           <div class="flex flex-col gap-2">

@@ -18,7 +18,7 @@ interface XtermOptions {
   convertEol?: boolean
   closedText?: string
   errorText?: string
-  // 文本帧先交给它，返回 true 表示已消费，不再写入终端
+  // 先处理文本帧，返回 true 表示已消费不再写入终端
   onMessage?: (data: string) => boolean
   onClose?: () => void
   onError?: () => void
@@ -29,9 +29,7 @@ export type Xterm = ReturnType<typeof createXterm>
 const MIN_FONT_SIZE = 10
 const MAX_FONT_SIZE = 32
 
-/**
- * 在 el 里创建终端并接到已连接的 socket 上，el 尺寸变化时自动适配行列
- */
+/** 在 el 中创建终端并接入已连接的 socket */
 export function createXterm(el: HTMLElement, socket: WebSocket, options: XtermOptions = {}) {
   const fontSize = toRef(options.fontSize ?? 14)
   let disposed = false
@@ -67,7 +65,7 @@ export function createXterm(el: HTMLElement, socket: WebSocket, options: XtermOp
 
   const fit = () => fitAddon.fit()
 
-  // 关闭 socket 后仍可能收到残留帧和 close 事件，此时终端已释放
+  // socket 关闭后仍可能收到残留帧，终端此时已释放
   const write = (data: string | Uint8Array) => {
     if (!disposed) term.write(data)
   }
@@ -134,6 +132,6 @@ export function createXterm(el: HTMLElement, socket: WebSocket, options: XtermOp
     }
   }
 
-  // 句柄常被放进响应式对象，xterm 实例不能被深层代理
+  // 放入响应式对象时 xterm 实例不能被深层代理
   return markRaw({ term, fit, dispose })
 }

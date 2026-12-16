@@ -15,11 +15,11 @@ const formLayout = useFormLayout(140)
 
 const props = defineProps<{
   initialPath?: string
-  // 为 false 时（如窗口最小化）禁用全局快捷键
+  // 为 false 时禁用全局快捷键
   active?: boolean
 }>()
 
-// 手机上文件树会挤掉大半编辑区，默认折叠，靠侧栏的展开条打开
+// 手机上默认折叠，避免挤占编辑区
 const siderCollapsed = ref(themeStore.isMobile)
 const siderWidth = ref(250)
 watch(
@@ -29,17 +29,13 @@ watch(
   },
 )
 
-// 文件树根目录
 const rootPath = ref(props.initialPath || editorStore.rootPath || '/')
 
-// 编辑器面板引用
 const editorPaneRef = ref<InstanceType<typeof EditorPane>>()
 const toolbarRef = ref<InstanceType<typeof EditorToolbar>>()
 
-// 设置弹窗
 const showSettings = ref(false)
 
-// 处理工具栏事件
 function handleSearch() {
   const editor = editorPaneRef.value?.getEditor()
   if (editor) {
@@ -57,7 +53,7 @@ function handleReplace() {
 function handleGoto() {
   const editor = editorPaneRef.value?.getEditor()
   if (editor) {
-    // 需要先聚焦编辑器，gotoLine 才能正常工作
+    // gotoLine 须在编辑器聚焦后执行
     editor.focus()
     editor.getAction('editor.action.gotoLine')?.run()
   }
@@ -67,28 +63,23 @@ function handleSettings() {
   showSettings.value = true
 }
 
-// 监听根目录变化
 watch(rootPath, (newPath) => {
   editorStore.setRootPath(newPath)
 })
 
-// 键盘快捷键
 function handleKeydown(e: KeyboardEvent) {
   if (props.active === false) return
   const isMac = /Mac|iPod|iPhone|iPad/.test(navigator.userAgent)
   const modKey = isMac ? e.metaKey : e.ctrlKey
 
-  // Ctrl/Cmd+S 保存
   if (modKey && e.key === 's' && !e.shiftKey) {
     e.preventDefault()
     toolbarRef.value?.save()
   }
-  // Ctrl/Cmd+Shift+S 全部保存
   if (modKey && e.shiftKey && e.key.toLowerCase() === 's') {
     e.preventDefault()
     toolbarRef.value?.saveAll()
   }
-  // F5 或 Ctrl/Cmd+R 刷新当前文件
   if (e.key === 'F5' || (modKey && e.key === 'r')) {
     e.preventDefault()
     toolbarRef.value?.refresh()
@@ -106,7 +97,6 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="file-editor-view">
-    <!-- 顶部工具栏 -->
     <EditorToolbar
       ref="toolbarRef"
       @search="handleSearch"
@@ -115,10 +105,8 @@ onBeforeUnmount(() => {
       @settings="handleSettings"
     />
 
-    <!-- 主体区域 -->
     <div class="flex-1 overflow-hidden">
       <n-layout has-sider class="h-full">
-        <!-- 左侧文件树 -->
         <n-layout-sider
           bordered
           :collapsed="siderCollapsed"
@@ -132,7 +120,6 @@ onBeforeUnmount(() => {
           <FileTree v-model:root-path="rootPath" />
         </n-layout-sider>
 
-        <!-- 右侧编辑器区域（包含编辑器和状态栏） -->
         <n-layout class="h-full overflow-hidden">
           <div class="flex flex-col h-full min-w-0 overflow-hidden">
             <EditorPane ref="editorPaneRef" />
@@ -142,11 +129,9 @@ onBeforeUnmount(() => {
       </n-layout>
     </div>
 
-    <!-- 设置弹窗 -->
     <app-modal v-model:show="showSettings" size="sm" :title="$gettext('Editor Settings')">
       <n-scrollbar style="max-height: 70vh">
         <n-form v-bind="formLayout" class="settings-form">
-          <!-- 基础设置 -->
           <n-divider title-placement="left">{{ $gettext('Basic') }}</n-divider>
 
           <n-form-item :label="$gettext('Tab Size')">
@@ -195,7 +180,6 @@ onBeforeUnmount(() => {
             />
           </n-form-item>
 
-          <!-- 显示设置 -->
           <n-divider title-placement="left">{{ $gettext('Display') }}</n-divider>
 
           <n-form-item :label="$gettext('Line Numbers')">
@@ -250,7 +234,6 @@ onBeforeUnmount(() => {
             />
           </n-form-item>
 
-          <!-- 光标设置 -->
           <n-divider title-placement="left">{{ $gettext('Cursor') }}</n-divider>
 
           <n-form-item :label="$gettext('Cursor Style')">
@@ -300,7 +283,6 @@ onBeforeUnmount(() => {
             />
           </n-form-item>
 
-          <!-- 行为设置 -->
           <n-divider title-placement="left">{{ $gettext('Behavior') }}</n-divider>
 
           <n-form-item :label="$gettext('Mouse Wheel Zoom')">

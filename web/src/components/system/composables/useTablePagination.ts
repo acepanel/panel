@@ -2,9 +2,7 @@ import type { PaginationProps } from 'naive-ui'
 
 import { useThemeStore } from '@/stores'
 
-/**
- * 表格分页配置：手机用简洁模式，去掉每页条数与跳转
- */
+/** 表格分页配置，手机上用简洁模式 */
 export function useTablePagination(
   page: MaybeRefOrGetter<number>,
   pageSize: MaybeRefOrGetter<number>,

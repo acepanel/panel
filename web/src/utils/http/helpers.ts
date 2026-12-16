@@ -23,7 +23,7 @@ export function resolveResError(code: number | string | undefined, msg = ''): st
   }
 }
 
-// 适配器对断网和超时抛的是固定的英文原文，换成可翻译的文案
+// 将适配器抛出的固定英文错误换成可翻译文案
 export function resolveNetworkError(error: any): string {
   switch (error?.message) {
     case 'Network Error':

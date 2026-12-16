@@ -1,4 +1,4 @@
-// ISO 3166-1 alpha-2 国家代码 → GeoJSON 英文名（ECharts world.json 使用的名称）
+// ISO 国家代码到 world.json 区域名的映射
 export const codeToGeoName: Record<string, string> = {
   AF: 'Afghanistan',
   AX: 'Aland',
@@ -210,7 +210,7 @@ export const codeToGeoName: Record<string, string> = {
   MO: 'China',
 }
 
-// ISO 3166-1 alpha-2 国家代码 → 中文显示名
+// ISO 国家代码到中文显示名的映射
 export const codeToName: Record<string, string> = {
   AF: '阿富汗',
   AX: '奥兰群岛',

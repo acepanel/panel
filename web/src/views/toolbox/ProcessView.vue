@@ -16,34 +16,29 @@ const { confirmAction } = useConfirm()
 
 const { sortState, sortParams, sortOrderOf, handleSorterChange } = useRemoteSort()
 
-// 筛选状态
 const statusFilter = ref<string>('')
 const keyword = ref<string>('')
 
-// 右键菜单相关
 const showDropdown = ref(false)
 const selectedRow = ref<any>(null)
 const dropdownX = ref(0)
 const dropdownY = ref(0)
 
-// 进程详情弹窗
 const detailModal = ref(false)
 const detailLoading = ref(false)
 const processDetail = ref<any>(null)
 
-// 信号定义
 const SIGNALS = {
-  SIGHUP: 1, // 挂起
-  SIGINT: 2, // 中断 (Ctrl+C)
-  SIGKILL: 9, // 强制终止
-  SIGTERM: 15, // 终止
-  SIGCONT: 18, // 继续
-  SIGSTOP: 19, // 暂停
-  SIGUSR1: 10, // 用户自定义信号1
-  SIGUSR2: 12, // 用户自定义信号2
+  SIGHUP: 1,
+  SIGINT: 2,
+  SIGKILL: 9,
+  SIGTERM: 15,
+  SIGCONT: 18,
+  SIGSTOP: 19,
+  SIGUSR1: 10,
+  SIGUSR2: 12,
 }
 
-// 状态选项
 const statusOptions = [
   { label: $gettext('All Status'), value: '' },
   { label: $gettext('Running'), value: 'R' },
@@ -55,7 +50,6 @@ const statusOptions = [
   { label: $gettext('Locked'), value: 'L' },
 ]
 
-// 操作菜单选项
 const actionOptions: DropdownOption[] = [
   { label: $gettext('View Details'), key: 'detail' },
   { type: 'divider', key: 'd1' },
@@ -71,7 +65,6 @@ const actionOptions: DropdownOption[] = [
   { label: $gettext('User Signal 2 (SIGUSR2)'), key: 'sigusr2' },
 ]
 
-// 渲染状态标签
 const renderStatus = (status: string) => {
   switch (status) {
     case 'running':
@@ -168,7 +161,6 @@ const columns = computed<any[]>(() => [
   },
 ])
 
-// 行属性 - 左键/右键菜单 & 双击查看详情
 const openDropdownAt = (row: any, e: MouseEvent) => {
   showDropdown.value = false
   nextTick().then(() => {
@@ -193,13 +185,11 @@ const rowProps = (row: any) => {
   }
 }
 
-// 关闭右键菜单
 const onCloseDropdown = () => {
   showDropdown.value = false
   selectedRow.value = null
 }
 
-// 处理右键菜单选择
 const handleDropdownSelect = (key: string) => {
   showDropdown.value = false
   if (!selectedRow.value) return
@@ -237,7 +227,6 @@ const handleDropdownSelect = (key: string) => {
   }
 }
 
-// 发送信号
 const handleSignal = async (pid: number, signal: number, signalName: string) => {
   await confirmAction({
     title: $gettext('Confirm'),
@@ -258,7 +247,6 @@ const handleSignal = async (pid: number, signal: number, signalName: string) => 
   })
 }
 
-// 显示进程详情
 const handleShowDetail = (pid: number) => {
   detailLoading.value = true
   detailModal.value = true
@@ -271,7 +259,6 @@ const handleShowDetail = (pid: number) => {
     })
 }
 
-// 分页获取进程列表
 const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
   (page, pageSize) => {
     const params: ProcessListParams = {
@@ -293,7 +280,6 @@ const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
 
 <template>
   <n-flex vertical :size="16">
-    <!-- 工具栏 -->
     <n-flex :size="12">
       <n-input
         v-model:value="keyword"
@@ -314,7 +300,6 @@ const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
       <n-button @click="reload" type="primary" ghost>{{ $gettext('Refresh') }}</n-button>
     </n-flex>
 
-    <!-- 进程列表 -->
     <n-data-table
       striped
       remote
@@ -332,7 +317,6 @@ const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
       :pagination="pagination"
     />
 
-    <!-- 右键菜单 -->
     <n-dropdown
       placement="bottom-start"
       trigger="manual"
@@ -344,10 +328,9 @@ const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
       @select="handleDropdownSelect"
     />
 
-    <!-- 进程详情弹窗 -->
     <app-modal v-model:show="detailModal" size="lg" :title="$gettext('Process Details')">
       <n-spin :show="detailLoading">
-        <!-- 路径类省略文本用 w-0 不参与自动表格的列宽计算，再由 min-w-full 撑满单元格，省略号才生效 -->
+        <!-- 路径文本须用 w-0 加 min-w-full 才能省略 -->
         <n-descriptions
           v-if="processDetail"
           :column="isMobile ? 1 : 2"

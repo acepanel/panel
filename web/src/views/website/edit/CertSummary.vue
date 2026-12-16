@@ -12,7 +12,7 @@ const props = defineProps<{
 
 const { $gettext } = useGettext()
 
-// 剩余天数不足时提醒，与证书自动续签提前的天数一致
+// 与证书自动续签提前的天数一致
 const EXPIRING_DAYS = 30
 
 const parse = (value: string) => DateTime.fromFormat(value, 'yyyy-MM-dd HH:mm:ss')

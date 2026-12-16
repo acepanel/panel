@@ -43,7 +43,7 @@ const defaultModel = () => ({
 
 const headerList = ref<{ key: string; value: string }[]>([])
 
-// 目录备份名称可用的占位符，保存时由后端按各目录替换
+// 占位符由后端按各目录替换
 const backupNamePlaceholders = [
   { value: '{name}', label: $gettext('Directory name') },
   { value: '{parent}', label: $gettext('Parent directory name') },
@@ -69,7 +69,6 @@ const openPathSelector = (index: number) => {
 }
 
 const handleSubmit = async () => {
-  // 提交前将 headerList 同步到 headers map
   const headersMap: Record<string, string> = {}
   for (const item of headerList.value) {
     if (item.key) {
@@ -118,7 +117,6 @@ const generateTaskName = () => {
   }
 }
 
-// 监听类型变更自动生成名称
 watch(
   () => [
     formModel.value.type,
@@ -137,7 +135,6 @@ watch(
 
 const skipClearTargets = ref(false)
 
-// 切换类型或子类型时重置 targets
 watch(
   () => formModel.value.sub_type,
   () => {
@@ -153,10 +150,9 @@ watch(
   },
 )
 
-// 连续切换类型时只认最后一次请求，先发后到的结果不能覆盖列表或提前结束加载态
+// 连续切换类型时只采用最后一次请求的结果
 let containersSeq = 0
 
-// 加载容器列表
 const containersLoading = ref(false)
 const loadContainers = () => {
   const current = ++containersSeq
@@ -174,7 +170,6 @@ const loadContainers = () => {
     })
 }
 
-// 显示时初始化数据
 watch(show, (val) => {
   if (val) {
     if (props.editData) {
@@ -203,11 +198,9 @@ watch(show, (val) => {
       nextTick(() => {
         skipClearTargets.value = false
       })
-      // 回填 headerList
       headerList.value = Object.entries(config.headers || {}).map(
         ([key, value]: [string, any]) => ({ key, value }),
       )
-      // 加载关联数据
       if (props.editData.type === 'cutoff' && config.type === 'container') {
         loadContainers()
       }
@@ -224,7 +217,6 @@ watch(show, (val) => {
   }
 })
 
-// 监听子类型变化加载数据
 watch(
   () => formModel.value.sub_type,
   (val) => {
@@ -234,7 +226,7 @@ watch(
     if (formModel.value.type === 'backup' && ['mysql', 'postgresql', 'clickhouse'].includes(val)) {
       loadDatabases(val)
     }
-    // Redis/Valkey 整实例备份，无库名，target 固定为实例类型
+    // Redis/Valkey 为整实例备份，无库名
     if (formModel.value.type === 'backup' && (val === 'redis' || val === 'valkey')) {
       formModel.value.targets = [val]
     }
@@ -299,7 +291,6 @@ onMounted(() => {
         <n-text>{{ $gettext('Script Content') }}</n-text>
         <common-editor v-model:value="formModel.script" lang="shell" height="40vh" />
       </div>
-      <!-- URL 类型 -->
       <template v-if="formModel.type === 'url'">
         <n-form-item :label="$gettext('Request Method')">
           <n-select
@@ -368,7 +359,6 @@ onMounted(() => {
           </n-gi>
         </n-grid>
       </template>
-      <!-- 备份类型 -->
       <n-form-item v-if="formModel.type === 'backup'" :label="$gettext('Backup Type')">
         <n-radio-group v-model:value="formModel.sub_type">
           <n-radio value="website">{{ $gettext('Website') }}</n-radio>
@@ -390,7 +380,6 @@ onMounted(() => {
           <n-radio value="path">{{ $gettext('Directory') }}</n-radio>
         </n-radio-group>
       </n-form-item>
-      <!-- 日志切割子类型 -->
       <n-form-item v-if="formModel.type === 'cutoff'" :label="$gettext('Rotation Type')">
         <n-radio-group v-model:value="formModel.sub_type">
           <n-radio value="website">{{ $gettext('Website') }}</n-radio>
@@ -399,7 +388,6 @@ onMounted(() => {
           }}</n-radio>
         </n-radio-group>
       </n-form-item>
-      <!-- 网站多选 -->
       <n-form-item
         v-if="
           (formModel.sub_type === 'website' && formModel.type === 'backup') ||
@@ -414,7 +402,6 @@ onMounted(() => {
           :placeholder="$gettext('Select Website')"
         />
       </n-form-item>
-      <!-- 数据库多选 -->
       <n-form-item
         v-if="
           formModel.type === 'backup' &&
@@ -430,7 +417,6 @@ onMounted(() => {
           :placeholder="$gettext('Select Database')"
         />
       </n-form-item>
-      <!-- 目录路径 -->
       <n-form-item
         v-if="formModel.type === 'backup' && formModel.sub_type === 'path'"
         :label="$gettext('Select Directory')"
@@ -450,7 +436,6 @@ onMounted(() => {
           </template>
         </n-dynamic-input>
       </n-form-item>
-      <!-- 目录备份名称 -->
       <n-form-item
         v-if="formModel.type === 'backup' && formModel.sub_type === 'path'"
         :label="$gettext('Backup Name')"
@@ -478,7 +463,6 @@ onMounted(() => {
           </span>
         </template>
       </n-form-item>
-      <!-- 容器多选 -->
       <n-form-item
         v-if="formModel.type === 'cutoff' && formModel.sub_type === 'container'"
         :label="$gettext('Select Container')"
@@ -491,7 +475,6 @@ onMounted(() => {
           :placeholder="$gettext('Select Container')"
         />
       </n-form-item>
-      <!-- 存储选择 -->
       <n-form-item
         v-if="formModel.type === 'backup' || formModel.type === 'cutoff'"
         :label="$gettext('Storage')"
@@ -507,7 +490,6 @@ onMounted(() => {
       {{ isEdit ? $gettext('Save') : $gettext('Submit') }}
     </app-button>
   </app-modal>
-  <!-- 目录选择器 -->
   <path-selector
     v-model:show="showPathSelector"
     v-model:path="pathSelectorPath"

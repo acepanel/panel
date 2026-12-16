@@ -18,8 +18,7 @@ import TamperView from '@/views/tamper/TamperView.vue'
 const { $gettext } = useGettext()
 const currentTab = ref('rule')
 
-// 规则类标签页只在系统防火墙运行时展示，状态未知前不渲染以免标签闪动
-// n-tabs 对 v-if 动态增删子 tab 不会重算指示条位置，用 key 强制重挂
+// n-tabs 增删 tab 后不重算指示条，用 key 重挂
 const ruleTabs = ['rule', 'ip-rule', 'subscription', 'forward']
 const firewallRunning = ref(false)
 const firewallName = ref('')

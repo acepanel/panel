@@ -18,7 +18,6 @@ const { isMobile } = useResponsive()
 
 const currentTab = ref('setting')
 
-// 状态与环境检测
 const supported = ref(true)
 const ebpf = ref<any>({
   available: false,
@@ -29,7 +28,6 @@ const ebpf = ref<any>({
 })
 const stats = ref<any>({ running: false, protected_files: 0, protected_dirs: 0 })
 
-// 全局设置
 const setting = ref({
   enabled: false,
   mode: 'chattr',
@@ -53,9 +51,8 @@ const saveSetting = async () => {
   loadStatus()
 }
 
-// 校验不通过时同步返回，避免保存按钮闪一下加载图标
+// 校验失败时同步返回，避免按钮闪现加载图标
 const handleSaveSetting = () => {
-  // 选择 eBPF 但不可用时阻止
   if (setting.value.enabled && setting.value.mode === 'ebpf' && !ebpf.value.available) {
     window.$message.error($gettext('eBPF mode is not available, please activate it first'))
     return
@@ -63,7 +60,6 @@ const handleSaveSetting = () => {
   return saveSetting()
 }
 
-// 激活 eBPF:改 grub 并重启系统
 const handleActivateEBPF = async () => {
   const ok = await confirmDelete({
     title: $gettext('Activate eBPF LSM'),
@@ -78,7 +74,6 @@ const handleActivateEBPF = async () => {
   window.$message.success($gettext('The server is rebooting, please reconnect later'))
 }
 
-// 规则
 const ruleModalShow = ref(false)
 const editingRule = ref<any>(null)
 
@@ -159,7 +154,6 @@ const ruleColumns: any = [
   },
 ]
 
-// 日志
 const {
   loading: logsLoading,
   data: logs,
@@ -288,7 +282,6 @@ const handleClearLogs = async () => {
           </n-form>
         </n-card>
 
-        <!-- eBPF 环境检测与激活引导 -->
         <n-card :title="$gettext('eBPF Environment')" size="small">
           <n-flex vertical :size="10">
             <n-descriptions :column="isMobile ? 1 : 2" label-placement="left" bordered size="small">

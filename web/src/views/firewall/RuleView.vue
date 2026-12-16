@@ -43,7 +43,6 @@ const handleStrategyUpdate = (row: any, strategy: string) => {
     })
 }
 
-// 端口进程信息缓存
 const portUsageCache = ref<Record<string, any>>({})
 const portUsageLoading = ref<Record<string, boolean>>({})
 
@@ -60,7 +59,6 @@ const fetchPortUsage = async (port: number, protocol: string) => {
   }
 }
 
-// 使用中：点开看监听这个端口的进程
 const inUseTag = (row: any) => {
   const key = `${row.protocol}:${row.port_start}`
   return h(
@@ -128,7 +126,6 @@ const inUseTag = (row: any) => {
   )
 }
 
-// 端口转发：悬停看转发到哪里，目标地址为空时是转到本机的另一个端口
 const forwardTag = (forwards: any[]) =>
   h(
     NPopover,
@@ -174,7 +171,7 @@ const columns: any = [
     render(row: any): any {
       const tags: VNode[] = []
       if (row.in_use) tags.push(inUseTag(row))
-      // 转发走的端口没有进程监听，单看监听会显示成未使用
+      // 转发的端口无进程监听，须单独标记
       if (row.forwards?.length) tags.push(forwardTag(row.forwards))
       if (tags.length === 0) {
         return h(NTag, { type: 'default' }, { default: () => $gettext('Not Used') })
@@ -248,8 +245,7 @@ const columns: any = [
 
 const importing = ref(false)
 
-// 端口未占用不代表出站或拒绝规则无用，只勾选入站放行规则
-// 后端 limit 校验上限 10000，规则总数超限时按 total 循环拉取所有分页
+// 后端 limit 上限为 10000
 const selectUnused = async () => {
   const unused: any[] = []
   let total = Infinity
@@ -272,7 +268,6 @@ const selectUnused = async () => {
   }
 }
 
-// 从 xlsx 导入规则
 const handleImport = ({ file }: any) => {
   const formData = new FormData()
   formData.append('file', file.file)
@@ -316,7 +311,7 @@ const handleImport = ({ file }: any) => {
       <n-button tag="a" :href="firewall.ruleExportUrl" target="_blank" ghost>
         {{ $gettext('Export') }}
       </n-button>
-      <!-- n-upload 默认占满整行,收窄避免按钮组换行 -->
+      <!-- n-upload 默认占满整行 -->
       <n-upload
         accept=".xlsx"
         :show-file-list="false"

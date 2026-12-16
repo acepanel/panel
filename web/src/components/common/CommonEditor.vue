@@ -91,7 +91,7 @@ function applyTheme() {
 }
 
 watch([() => props.lang, () => themeStore.darkMode], applyTheme)
-// Monaco 主题是全局的，从 keep-alive 回来时可能已被别的编辑器改掉
+// Monaco 主题全局共享，激活时需重设
 onActivated(applyTheme)
 
 onMounted(() => {

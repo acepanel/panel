@@ -15,13 +15,11 @@ const currentTab = ref('connections')
 
 const { sortState, sortParams, sortOrderOf, handleSorterChange } = useRemoteSort()
 
-// 筛选状态
 const stateFilter = ref<string[]>([])
 const pidSearch = ref('')
 const processSearch = ref('')
 const portSearch = ref('')
 
-// 状态选项
 const stateOptions = [
   { label: 'LISTEN', value: 'LISTEN' },
   { label: 'ESTABLISHED', value: 'ESTABLISHED' },
@@ -36,7 +34,6 @@ const stateOptions = [
   { label: 'NONE', value: 'NONE' },
 ]
 
-// 渲染状态标签
 const renderState = (state: string) => {
   switch (state) {
     case 'LISTEN':
@@ -103,7 +100,6 @@ const columns = computed<any[]>(() => [
   },
 ])
 
-// 分页获取列表
 const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
   (page, pageSize) => {
     const params: NetworkListParams = {
@@ -120,7 +116,7 @@ const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
   {
     initialPageSize: 50,
     watchingStates: [sortState, stateFilter, pidSearch, processSearch, portSearch],
-    // 三个搜索框每敲一个字就请求一次，防抖避免刷接口与操作日志
+    // 搜索框防抖，避免逐字请求和刷操作日志
     debounce: [0, 0, 300, 300, 300],
     pageSizes: [50, 100, 200, 500],
   },
@@ -131,7 +127,6 @@ const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
   <n-tabs v-model:value="currentTab" type="line" :placement="isMobile ? 'top' : 'left'" animated>
     <n-tab-pane name="connections" :tab="$gettext('Network Connections')">
       <n-flex vertical :size="16">
-        <!-- 工具栏 -->
         <n-flex :size="12" :wrap="true">
           <n-select
             v-model:value="stateFilter"
@@ -175,7 +170,6 @@ const { loading, data, page, pageSize, reload, pagination } = usePagedTable(
           <n-button @click="reload" type="primary" ghost>{{ $gettext('Refresh') }}</n-button>
         </n-flex>
 
-        <!-- 网络连接列表 -->
         <n-data-table
           striped
           remote

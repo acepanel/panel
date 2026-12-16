@@ -106,7 +106,6 @@ const { data: installedEnvironment } = useRequest(home.installedEnvironment, {
   },
 })
 
-// 当前 Web 服务器能力
 const features = computed(() => webserverFeatures(installedEnvironment.value.webserver))
 const tlsVersionLabels: Record<string, string> = {
   TLSv1: 'TLS 1.0',
@@ -117,7 +116,6 @@ const tlsVersionLabels: Record<string, string> = {
 const tlsVersionOptions = computed(() =>
   features.value.tlsVersions.map((value) => ({ label: tlsVersionLabels[value], value })),
 )
-// 上游名称，代理据此判断目标是否为本站上游
 const upstreamNames = computed<string[]>(
   () => setting.value.upstreams?.map((u: any) => u.name) ?? [],
 )
@@ -145,18 +143,15 @@ const certOptions = computed(() => {
 const selectedCert = ref(null)
 
 const handleSave = async () => {
-  // 目录级基本认证规则必须填写目录
   if (setting.value.basic_auth.some((a: any) => a._scope === 'dir' && !a.path?.trim())) {
     window.$message.error($gettext('Please enter the directory for basic authentication rules'))
     return
   }
-  // 如果开启了ssl但没有任何监听地址设置了ssl，则自动添加443
   if (setting.value.ssl && !setting.value.listens.some((item: any) => item.args?.includes('ssl'))) {
     const args = ['ssl']
     if (features.value.quic) {
       args.push('quic')
     }
-    // 存在 IPv6 监听时同步添加 IPv6 SSL 监听
     if (setting.value.listens.some((item: any) => item.address?.startsWith('[::]'))) {
       setting.value.listens.push({
         address: '[::]:443',
@@ -168,7 +163,6 @@ const handleSave = async () => {
       args,
     })
   }
-  // 如果关闭了ssl，移除所有 SSL 监听（443、[::]:443 及带 ssl/quic 参数的地址）
   if (!setting.value.ssl) {
     setting.value.listens = setting.value.listens.filter(
       (item: any) =>
@@ -179,7 +173,6 @@ const handleSave = async () => {
     )
   }
 
-  // 清理真实 IP 来源里的空行与首尾空白
   if (setting.value.real_ip) {
     setting.value.real_ip.from = (setting.value.real_ip.from ?? [])
       .map((s: string) => s.trim())
@@ -222,10 +215,8 @@ const dnsList = ref<any>([])
 const selectedDnsId = ref<number | null>(null)
 
 const handleObtainCert = async () => {
-  // 检测泛域名
   const hasWildcard = setting.value.domains?.some((domain: string) => domain.includes('*'))
   if (hasWildcard) {
-    // 加载 DNS 列表并弹窗选择
     const data = await cert.dns(1, 10000)
     dnsList.value = data.items.map((item: any) => ({
       label: item.name,
@@ -316,7 +307,6 @@ const hasArg = (args: string[], arg: string) => {
   return args.includes(arg)
 }
 
-// 确保列表项有唯一 ID
 const ensureItemIds = () => {
   setting.value.upstreams?.forEach((item: any) => {
     if (!item._id) item._id = generateId()
@@ -337,7 +327,6 @@ const ensureItemIds = () => {
   })
 }
 
-// 监听 setting 变化，确保所有项都有 ID
 watch(
   () => setting.value,
   () => {
@@ -346,8 +335,6 @@ watch(
   { immediate: true, deep: false },
 )
 
-// ========== Upstreams 相关 ==========
-// 添加新的上游
 const addUpstream = () => {
   const name = `${setting.value.name.replace(/-/g, '_')}_upstream_${(setting.value.upstreams?.length || 0) + 1}`
   if (!setting.value.upstreams) {
@@ -360,19 +347,16 @@ const addUpstream = () => {
     algo: '',
     keepalive: features.value.upstreamKeepalive ? 32 : 0,
     resolver: [],
-    resolver_timeout: 5 * 1000000000, // 5秒，以纳秒为单位
+    resolver_timeout: 5 * 1000000000, // 5 秒，单位纳秒
   })
 }
 
-// 删除上游
 const removeUpstream = (index: number) => {
   if (setting.value.upstreams) {
     setting.value.upstreams.splice(index, 1)
   }
 }
 
-// ========== Proxies 相关 ==========
-// 添加新的代理
 const addProxy = () => {
   if (!setting.value.proxies) {
     setting.value.proxies = []
@@ -386,7 +370,7 @@ const addProxy = () => {
     cache: null, // null 表示禁用缓存
     buffering: true,
     resolver: [],
-    resolver_timeout: 5 * 1000000000, // 5秒，以纳秒为单位
+    resolver_timeout: 5 * 1000000000, // 5 秒，单位纳秒
     headers: {},
     replaces: {},
     http_version: '1.1',
@@ -400,22 +384,18 @@ const addProxy = () => {
   })
 }
 
-// 删除代理
 const removeProxy = (index: number) => {
   if (setting.value.proxies) {
     setting.value.proxies.splice(index, 1)
   }
 }
 
-// ========== 重定向相关 ==========
-// 重定向类型选项
 const redirectTypeOptions = [
   { label: $gettext('URL Redirect'), value: 'url' },
   { label: $gettext('Host Redirect'), value: 'host' },
   { label: $gettext('404 Redirect'), value: '404' },
 ]
 
-// 状态码选项
 const redirectStatusCodeOptions = [
   { label: '301 - ' + $gettext('Moved Permanently'), value: 301 },
   { label: '302 - ' + $gettext('Found'), value: 302 },
@@ -423,7 +403,6 @@ const redirectStatusCodeOptions = [
   { label: '308 - ' + $gettext('Permanent Redirect'), value: 308 },
 ]
 
-// 添加重定向规则
 const addRedirect = () => {
   if (!setting.value.redirects) {
     setting.value.redirects = []
@@ -438,21 +417,17 @@ const addRedirect = () => {
   })
 }
 
-// 删除重定向规则
 const removeRedirect = (index: number) => {
   if (setting.value.redirects) {
     setting.value.redirects.splice(index, 1)
   }
 }
 
-// 获取重定向类型的标签
 const getRedirectTypeLabel = (type: string) => {
   const option = redirectTypeOptions.find((opt) => opt.value === type)
   return option ? option.label : type
 }
 
-// ========== 自定义配置相关 ==========
-// 添加自定义配置
 const addCustomConfig = () => {
   if (!setting.value.custom_configs) {
     setting.value.custom_configs = []
@@ -466,7 +441,6 @@ const addCustomConfig = () => {
   })
 }
 
-// 删除自定义配置
 const removeCustomConfig = (index: number) => {
   if (setting.value.custom_configs) {
     setting.value.custom_configs.splice(index, 1)
@@ -569,7 +543,6 @@ const removeCustomConfig = (index: number) => {
         </n-tab-pane>
         <n-tab-pane name="upstreams" :tab="$gettext('Upstreams')">
           <n-flex vertical>
-            <!-- 上游卡片列表 -->
             <draggable
               v-model="setting.upstreams"
               item-key="_id"
@@ -586,12 +559,10 @@ const removeCustomConfig = (index: number) => {
               </template>
             </draggable>
 
-            <!-- 空状态 -->
             <n-empty v-if="!setting.upstreams || setting.upstreams.length === 0">
               {{ $gettext('No upstreams configured') }}
             </n-empty>
 
-            <!-- 添加按钮 -->
             <n-button type="primary" dashed @click="addUpstream" mb-5>
               {{ $gettext('Add Upstream') }}
             </n-button>
@@ -599,7 +570,6 @@ const removeCustomConfig = (index: number) => {
         </n-tab-pane>
         <n-tab-pane name="proxies" :tab="$gettext('Proxies')">
           <n-flex vertical>
-            <!-- 代理卡片列表 -->
             <draggable
               v-model="setting.proxies"
               item-key="_id"
@@ -618,12 +588,10 @@ const removeCustomConfig = (index: number) => {
               </template>
             </draggable>
 
-            <!-- 空状态 -->
             <n-empty v-if="!setting.proxies || setting.proxies.length === 0">
               {{ $gettext('No proxy rules configured') }}
             </n-empty>
 
-            <!-- 添加按钮 -->
             <n-button type="primary" dashed @click="addProxy" mb-5>
               {{ $gettext('Add Proxy Rule') }}
             </n-button>
@@ -730,7 +698,6 @@ const removeCustomConfig = (index: number) => {
         </n-tab-pane>
         <n-tab-pane name="redirects" :tab="$gettext('Redirects')">
           <n-flex vertical>
-            <!-- 重定向卡片列表 -->
             <draggable
               v-model="setting.redirects"
               item-key="_id"
@@ -742,7 +709,6 @@ const removeCustomConfig = (index: number) => {
                 <n-card closable @close="removeRedirect(index)" mb-4>
                   <template #header>
                     <n-flex align="center" :size="8">
-                      <!-- 拖拽手柄 -->
                       <div class="drag-handle" cursor-grab>
                         <the-icon icon="mdi:drag" :size="20" />
                       </div>
@@ -815,12 +781,10 @@ const removeCustomConfig = (index: number) => {
               </template>
             </draggable>
 
-            <!-- 空状态 -->
             <n-empty v-if="!setting.redirects || setting.redirects.length === 0">
               {{ $gettext('No redirect rules configured') }}
             </n-empty>
 
-            <!-- 添加按钮 -->
             <n-button type="primary" dashed @click="addRedirect" mb-5>
               {{ $gettext('Add Redirect Rule') }}
             </n-button>
@@ -838,7 +802,6 @@ const removeCustomConfig = (index: number) => {
         </n-tab-pane>
         <n-tab-pane name="custom_configs" :tab="$gettext('Custom Configs')">
           <n-flex vertical>
-            <!-- 自定义配置列表 -->
             <draggable
               v-model="setting.custom_configs"
               item-key="_id"
@@ -850,7 +813,6 @@ const removeCustomConfig = (index: number) => {
                 <n-card closable @close="removeCustomConfig(index)" mb-4>
                   <template #header>
                     <n-flex align="center" :size="8">
-                      <!-- 拖拽手柄 -->
                       <div class="drag-handle" cursor-grab>
                         <the-icon icon="mdi:drag" :size="20" />
                       </div>
@@ -889,12 +851,10 @@ const removeCustomConfig = (index: number) => {
               </template>
             </draggable>
 
-            <!-- 空状态 -->
             <n-empty v-if="!setting.custom_configs || setting.custom_configs.length === 0">
               {{ $gettext('No custom configs') }}
             </n-empty>
 
-            <!-- 添加按钮 -->
             <n-button type="primary" dashed @click="addCustomConfig" mb-5>
               {{ $gettext('Add Custom Config') }}
             </n-button>
@@ -1012,7 +972,6 @@ const removeCustomConfig = (index: number) => {
 </template>
 
 <style scoped>
-/* 拖拽时的占位卡片 */
 :deep(.ghost-card) {
   opacity: 0.5;
 }

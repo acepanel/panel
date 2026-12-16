@@ -10,7 +10,6 @@ export interface FileFavorite {
   remark: string
 }
 
-// 文件信息接口，用于权限编辑和属性显示
 export interface FileInfo {
   name: string
   full: string

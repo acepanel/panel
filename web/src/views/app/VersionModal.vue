@@ -31,7 +31,6 @@ const options = computed(() => {
 
 const handleSubmit = async () => {
   try {
-    // 编译型应用先保存自定义参数再触发安装
     if (customFormRef.value) {
       await customFormRef.value.save()
     }

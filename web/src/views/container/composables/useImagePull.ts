@@ -2,9 +2,7 @@ import { useGettext } from 'vue3-gettext'
 
 import ws from '@/api/ws'
 
-/**
- * 前台拉取镜像：经 WebSocket 接收分层进度，拉取完成后调用 onSuccess
- */
+/** 前台拉取镜像，经 WebSocket 接收分层进度 */
 export function useImagePull(onSuccess: () => void) {
   const { $gettext } = useGettext()
 
@@ -24,7 +22,7 @@ export function useImagePull(onSuccess: () => void) {
     return total > 0 ? Math.round((completed / total) * 100) : 0
   })
 
-  // 中止拉取，已有的进度和错误保留在界面上
+  // 只断开连接，保留进度和错误
   const cancel = () => {
     if (socket) {
       socket.onmessage = null

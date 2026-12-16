@@ -13,7 +13,7 @@ const emit = defineEmits<{ remove: [] }>()
 const { $gettext } = useGettext()
 const formLayout = useFormLayout(140)
 
-// 上游负载均衡算法选项，纯算法名不翻译
+// 纯算法名不翻译
 const algoLabels: Record<string, () => string> = {
   '': () => $gettext('Round Robin (default)'),
 }
@@ -37,7 +37,6 @@ const serverAddresses = computed({
   <n-card closable @close="emit('remove')" mb-4>
     <template #header>
       <n-flex align="center" :size="8">
-        <!-- 拖拽手柄 -->
         <div class="drag-handle" cursor-grab>
           <the-icon icon="mdi:drag" :size="20" />
         </div>

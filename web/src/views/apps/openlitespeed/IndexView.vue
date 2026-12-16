@@ -23,7 +23,7 @@ const { data: realIP } = useRequest(openlitespeed.realIP, {
   initialData: { enabled: false, trusted: [] },
 })
 
-// 可信代理列表，多行文本与数组双向转换；输入时清理空行会吞掉行尾回车，留到保存时清理
+// 空行留到保存时清理，输入时过滤会吞掉回车
 const realIPTrusted = computed({
   get: () => (realIP.value.trusted ?? []).join('\n'),
   set: (value: string) => {

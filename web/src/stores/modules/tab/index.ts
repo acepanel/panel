@@ -36,13 +36,13 @@ export const useTabStore = defineStore('tab', {
       const findItem = this.tabs.find((item) => item.path === path)
       if (!findItem) return
       const keepLive = findItem.keepAlive
-      findItem.keepAlive = false // 取消keepAlive
+      findItem.keepAlive = false
       window.$loadingBar.start()
       this.reloading = true
       await nextTick()
       this.reloading = false
       await nextTick()
-      findItem.keepAlive = keepLive // 恢复keepAlive原状态
+      findItem.keepAlive = keepLive
       setTimeout(() => {
         document.documentElement.scrollTo({ left: 0, top: 0 })
         window.$loadingBar.finish()

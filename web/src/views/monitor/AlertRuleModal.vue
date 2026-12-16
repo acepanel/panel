@@ -33,7 +33,6 @@ const model = ref({
 const channels = ref<{ label: string; value: number }[]>([])
 
 const currentMetric = computed(() => metricOf(model.value.type))
-// 状态类规则语义固定为「不在运行」，无需运算符与阈值
 const isStatus = computed(() => isStatusMetric(model.value.type))
 
 const loadChannels = () => {
@@ -42,7 +41,6 @@ const loadChannels = () => {
   })
 }
 
-// 各指标的默认条件，未列出的按使用率类默认 90%
 const defaultConditions: Record<string, { operator: string; threshold: number }> = {
   cert_expire: { operator: 'lt', threshold: 7 },
   website_expire: { operator: 'lt', threshold: 7 },
@@ -57,7 +55,6 @@ const defaultConditions: Record<string, { operator: string; threshold: number }>
   website_error: { operator: 'gt', threshold: 5 },
 }
 
-// 切换指标时给出符合语义的默认条件
 const handleTypeChange = (value: string) => {
   model.value.target = ''
   if (isStatusMetric(value)) {
@@ -112,7 +109,7 @@ const save = async () => {
   emit('saved')
 }
 
-// 校验不通过时同步返回，避免保存按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleSubmit = () => {
   if (currentMetric.value.target === 'required' && !model.value.target) {
     window.$message.error($gettext('Please enter the target'))

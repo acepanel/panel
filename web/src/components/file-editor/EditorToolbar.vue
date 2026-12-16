@@ -22,7 +22,7 @@ const emit = defineEmits<{
 const saving = ref(false)
 const savingAll = ref(false)
 
-// 保存当前文件，快捷键不受按钮加载态限制，进行中直接返回
+// 快捷键不受按钮加载态限制，须自行防重
 async function handleSave() {
   if (saving.value) return
   const tab = editorStore.activeTab
@@ -43,7 +43,6 @@ async function handleSave() {
   saving.value = false
 }
 
-// 保存所有文件
 async function handleSaveAll() {
   if (savingAll.value) return
   const paths = editorStore.unsavedTabs.map((t) => t.path)
@@ -68,7 +67,6 @@ async function handleSaveAll() {
   }
 }
 
-// 刷新当前文件
 function handleRefresh() {
   const tab = editorStore.activeTab
   if (!tab || tab.loading) return
@@ -91,45 +89,37 @@ async function doRefresh(path: string) {
   }
 }
 
-// 搜索
 function handleSearch() {
   emit('search')
 }
 
-// 替换
 function handleReplace() {
   emit('replace')
 }
 
-// 跳转行
 function handleGoto() {
   emit('goto')
 }
 
-// 设置
 function handleSettings() {
   emit('settings')
 }
 
-// 字体大小调整
 function handleFontSizeChange(value: number | null) {
   if (value !== null) {
     editorStore.updateSettings({ fontSize: value })
   }
 }
 
-// 切换小地图
 function handleToggleMinimap() {
   editorStore.updateSettings({ minimap: !editorStore.settings.minimap })
 }
 
-// 切换自动换行
 function handleToggleWordWrap() {
   const current = editorStore.settings.wordWrap
   editorStore.updateSettings({ wordWrap: current === 'on' ? 'off' : 'on' })
 }
 
-// 暴露方法供外部调用
 defineExpose({
   save: handleSave,
   saveAll: handleSaveAll,
@@ -140,7 +130,6 @@ defineExpose({
 <template>
   <div class="editor-toolbar">
     <n-flex align="center">
-      <!-- 文件操作 -->
       <n-button-group size="small">
         <n-button
           @click="handleSave"
@@ -178,7 +167,6 @@ defineExpose({
 
       <n-divider vertical />
 
-      <!-- 编辑操作 -->
       <n-button-group size="small">
         <n-button
           @click="handleSearch"
@@ -214,7 +202,6 @@ defineExpose({
 
       <n-divider vertical />
 
-      <!-- 视图操作 -->
       <n-input-number
         :value="editorStore.settings.fontSize"
         @update:value="handleFontSizeChange"
@@ -257,7 +244,6 @@ defineExpose({
 
       <div class="spacer" />
 
-      <!-- 设置 -->
       <n-button size="small" quaternary @click="handleSettings" :title="$gettext('Settings')">
         <template #icon>
           <i-mdi-cog />

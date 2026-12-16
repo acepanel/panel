@@ -100,9 +100,8 @@ const saveNtpServers = async (servers: string[]) => {
   window.$message.success($gettext('Saved successfully'))
 }
 
-// 校验不通过时同步返回，避免保存按钮闪一下加载图标
+// 校验不通过时同步返回，避免按钮闪现加载态
 const handleSaveNtpServers = () => {
-  // 过滤空字符串
   const servers = editingNtpServers.value.filter((s) => s.trim() !== '')
   if (servers.length === 0) {
     window.$message.error($gettext('At least one NTP server is required'))
@@ -199,7 +198,6 @@ const handleSaveNtpServers = () => {
     </n-tab-pane>
   </n-tabs>
 
-  <!-- NTP 服务器配置弹窗 -->
   <app-modal v-model:show="showNtpModal" :title="$gettext('System NTP Server Configuration')">
     <n-flex vertical>
       <n-alert v-if="ntpServiceType === 'unknown'" type="warning">

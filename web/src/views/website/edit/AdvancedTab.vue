@@ -23,7 +23,6 @@ const { $gettext } = useGettext()
 const { confirmAction } = useConfirm()
 const formLayout = useFormLayout(140)
 
-// ========== 网站类型切换 ==========
 const targetType = ref('')
 const targetPHP = ref<number | null>(null)
 const targetProxy = ref('')
@@ -75,12 +74,9 @@ const handleSwitchType = async () => {
   })
 }
 
-// ========== 日志设置、限流限速、真实 IP ==========
-// 默认日志路径
 const defaultAccessLog = computed(() => `/opt/ace/sites/${setting.value.name}/log/access.log`)
 const defaultErrorLog = computed(() => `/opt/ace/sites/${setting.value.name}/log/error.log`)
 
-// 日志路径选项
 const accessLogOptions = computed(() => [
   { label: $gettext('Disabled'), value: 'off' },
   { label: $gettext('Default Path'), value: defaultAccessLog.value },
@@ -90,7 +86,6 @@ const errorLogOptions = computed(() => [
   { label: $gettext('Default Path'), value: defaultErrorLog.value },
 ])
 
-// 限流限速是否启用
 const rateLimitEnabled = computed({
   get: () => setting.value.rate_limit !== null,
   set: (value: boolean) => {
@@ -106,7 +101,6 @@ const rateLimitEnabled = computed({
   },
 })
 
-// 真实 IP 是否启用
 const realIPEnabled = computed({
   get: () => setting.value.real_ip !== null,
   set: (value: boolean) => {
@@ -122,7 +116,7 @@ const realIPEnabled = computed({
   },
 })
 
-// 真实 IP 来源列表，多行文本与数组双向转换，空行与空白在保存时清理
+// 空行与空白在保存时清理
 const realIPFrom = computed({
   get: () => setting.value.real_ip?.from?.join('\n') ?? '',
   set: (value: string) => {
@@ -132,24 +126,20 @@ const realIPFrom = computed({
   },
 })
 
-// ========== 基本认证 ==========
-// 是否已存在其他整站规则（整站规则最多一条）
+// 整站规则最多一条
 const hasSiteBasicAuth = (self?: any) =>
   setting.value.basic_auth.some((a: any) => a !== self && a._scope === 'site')
 
-// 添加基本认证规则
 const addBasicAuth = () => {
   const rule: any = { _id: generateId(), users: {} }
   setBasicAuthScope(rule, hasSiteBasicAuth() ? 'dir' : 'site')
   setting.value.basic_auth.push(rule)
 }
 
-// 删除基本认证规则
 const removeBasicAuth = (index: number) => {
   setting.value.basic_auth.splice(index, 1)
 }
 
-// 切换基本认证规则的生效范围
 const setBasicAuthScope = (auth: any, scope: string) => {
   auth._scope = scope
   auth.path = scope === 'site' ? '/' : ''
@@ -201,7 +191,6 @@ const setBasicAuthScope = (auth: any, scope: string) => {
       </n-form>
     </n-collapse-item>
 
-    <!-- 访问统计 -->
     <n-collapse-item
       v-if="features.stat"
       :title="$gettext('Access Statistics')"
@@ -214,7 +203,6 @@ const setBasicAuthScope = (auth: any, scope: string) => {
       </n-form>
     </n-collapse-item>
 
-    <!-- LiteSpeed 页面缓存 -->
     <n-collapse-item v-if="features.lsCache" title="LSCache" name="lscache_settings">
       <n-alert type="info" mb-4>
         {{
@@ -230,7 +218,6 @@ const setBasicAuthScope = (auth: any, scope: string) => {
       </n-form>
     </n-collapse-item>
 
-    <!-- 日志设置 -->
     <n-collapse-item :title="$gettext('Log Settings')" name="log_settings">
       <n-form v-bind="formLayout">
         <n-form-item :label="$gettext('Access Log')">
@@ -254,7 +241,6 @@ const setBasicAuthScope = (auth: any, scope: string) => {
       </n-form>
     </n-collapse-item>
 
-    <!-- 限流限速设置 -->
     <n-collapse-item v-if="features.rateLimit" :title="$gettext('Rate Limiting')" name="rate_limit">
       <n-form v-bind="formLayout">
         <n-form-item :label="$gettext('Enable Rate Limiting')">
@@ -304,7 +290,6 @@ const setBasicAuthScope = (auth: any, scope: string) => {
       </n-form>
     </n-collapse-item>
 
-    <!-- 真实 IP 设置 -->
     <n-collapse-item v-if="features.realIP" :title="$gettext('Real IP')" name="real_ip">
       <n-alert type="info" mb-4>
         {{
@@ -356,7 +341,6 @@ const setBasicAuthScope = (auth: any, scope: string) => {
       </n-form>
     </n-collapse-item>
 
-    <!-- 基本认证设置 -->
     <n-collapse-item :title="$gettext('Basic Authentication')" name="basic_auth">
       <n-flex vertical>
         <n-card

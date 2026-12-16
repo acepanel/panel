@@ -14,7 +14,7 @@ const widths: Record<Size, { width: string; maxWidth?: string }> = {
   full: { width: '90vw' },
 }
 
-// n-card 自带 width: 100%，用行内 style 才能稳定覆盖；调用方的 style（如高度）由 Vue 自动合并
+// 行内 style 才能覆盖 n-card 的宽度
 const widthStyle = computed(() =>
   themeStore.isMobile ? { width: 'calc(100vw - 24px)' } : widths[props.size],
 )

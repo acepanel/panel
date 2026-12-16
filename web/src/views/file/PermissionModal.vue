@@ -20,18 +20,15 @@ const checkbox = ref({
   other: ['read', 'execute'],
 })
 
-// 规范化 mode 字符串，确保为3位数字
+// 去掉多余的前导 0，补足至少 3 位
 const normalizeMode = (modeStr: string): string => {
-  // 去掉前导0，但保留至少一位数字
   const trimmed = modeStr.replace(/^0+(?=\d)/, '')
-  // 确保 mode 至少有3位，不足则左补0
   return trimmed.padStart(3, '0') || '755'
 }
 
-// 初值返回前表单还是上次的值，期间遮住表单，避免按旧值提交
+// 初值返回前遮住表单，避免按旧值提交
 const infoLoading = ref(false)
 
-// 打开弹窗时拉取第一个选中文件的信息作为初值，避免依赖调用方传入导致残留旧值
 watch(
   () => show.value,
   (newVal) => {
@@ -52,7 +49,7 @@ watch(
 )
 
 const handlePermission = async () => {
-  // allSettled 保证部分失败时也刷新列表，失败的错误弹窗由全局拦截器负责
+  // allSettled 保证部分失败时也刷新列表
   const results = await Promise.allSettled(
     selected.value.map((path) =>
       file.permission(path, `0${mode.value}`, owner.value, group.value, recursive.value),

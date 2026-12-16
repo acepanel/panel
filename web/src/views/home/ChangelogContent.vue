@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { VNodeChild } from 'vue'
 
-// 上游的更新日志是 Markdown 的一个小子集：标题、有序与无序列表、段落，行内有代码、加粗和链接
+// 只解析更新日志用到的 Markdown 子集
 export default defineComponent({
   props: {
     content: { type: String, required: true },

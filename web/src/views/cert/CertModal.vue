@@ -30,7 +30,6 @@ const defaultModel = () => ({
 const model = ref<any>(defaultModel())
 const aliasList = ref<{ key: string; value: string }[]>([])
 
-// alias list ↔ model.alias 同步
 watch(
   aliasList,
   (list) => {

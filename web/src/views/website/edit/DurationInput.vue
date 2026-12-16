@@ -22,7 +22,7 @@ const unitOptions = [
   { label: $gettext('Hours'), value: 'h' },
 ]
 
-// 初始单位取能整除的最大单位，之后切换单位只改显示，不改纳秒值
+// 切换单位只改显示，不改纳秒值
 const inferUnit = (ns: number): Unit => {
   if (!(ns > 0)) return 's'
   if (ns % factors.h === 0) return 'h'

@@ -34,37 +34,30 @@ export const useThemeStore = defineStore('theme', {
     setIsMobile(isMobile: boolean) {
       this.isMobile = isMobile
     },
-    /** 设置暗黑模式 */
     setDarkMode(darkMode: boolean) {
       this.darkMode = darkMode
       this.applyDarkClass()
     },
-    /** 切换/关闭 暗黑模式 */
     toggleDarkMode() {
       this.setDarkMode(!this.darkMode)
     },
-    /** 同步 html.dark class,作为 CSS 变量切换的中枢 */
+    /** 同步 html.dark class，CSS 变量据此切换 */
     applyDarkClass() {
       if (typeof document === 'undefined') return
       document.documentElement.classList.toggle('dark', this.darkMode)
     },
-    /** 切换/关闭 折叠侧边栏 */
     toggleCollapsed() {
       this.sider.collapsed = !this.sider.collapsed
     },
-    /** 设置 折叠侧边栏 */
     setCollapsed(collapsed: boolean) {
       this.sider.collapsed = collapsed
     },
-    /** 设置语言 */
     setLocale(locale: string) {
       this.locale = locale
     },
-    /** 设置名称 */
     setName(name: string) {
       this.name = name
     },
-    /** 设置 Logo */
     setLogo(logo: string) {
       this.logo = logo
     },

@@ -8,7 +8,7 @@ interface Option {
   value: string
 }
 
-// 数据库类备份按对应应用是否安装提供，任一 slug 已安装即可，MySQL 兼容 MariaDB 和 Percona
+// slugs 中任一应用已安装即提供该备份类型
 export const databaseTypes = [
   { name: 'mysql', label: 'MySQL', slugs: 'mysql,mariadb,percona' },
   { name: 'postgresql', label: 'PostgreSQL', slugs: 'postgresql' },
@@ -17,9 +17,7 @@ export const databaseTypes = [
   { name: 'valkey', label: 'Valkey', slugs: 'valkey' },
 ]
 
-/**
- * 已安装的数据库类备份类型，元素为 databaseTypes 的 name
- */
+/** 已安装的数据库类备份类型 name 集合 */
 export function useBackupTypes() {
   const installed = reactive(new Set<string>())
   for (const { name, slugs } of databaseTypes) {
@@ -30,9 +28,7 @@ export function useBackupTypes() {
   return installed
 }
 
-/**
- * 备份目标与存储的下拉选项：网站和存储加载一次，数据库按类型调用 loadDatabases 加载
- */
+/** 备份目标与存储的下拉选项 */
 export function useBackupTargets() {
   const websites = ref<Option[]>([])
   fetchWebsites().then((items) => {
@@ -44,7 +40,7 @@ export function useBackupTargets() {
     storages.value = data.items.map((item: any) => ({ label: item.name, value: item.id }))
   })
 
-  // 连续切换类型时只认最后一次请求，先发后到的结果不能覆盖列表或提前结束加载态
+  // 连续切换类型时只采用最后一次请求的结果
   const databases = ref<Option[]>([])
   const databasesLoading = ref(false)
   let databasesSeq = 0
@@ -55,7 +51,7 @@ export function useBackupTargets() {
     useRequest(database.list(1, 10000, type))
       .onSuccess(({ data }: { data: any }) => {
         if (current !== databasesSeq) return
-        // 备份只对本机内置实例生效，其它服务器上的库不列出
+        // 备份只支持本机内置实例
         databases.value = data.items
           .filter((item: any) => item.server === `local_${type}`)
           .map((item: any) => ({ label: item.name, value: item.name }))

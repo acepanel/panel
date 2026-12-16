@@ -21,7 +21,6 @@ const { data: databases } = useRequest(postgresql.databases, {
   initialData: [],
 }).onSuccess(({ data }) => {
   if (data?.length && !selectedDatabase.value) {
-    // 默认选中 postgres 库
     selectedDatabase.value = data.includes('postgres') ? 'postgres' : data[0]
   }
 })
@@ -70,7 +69,7 @@ const handleDatabaseChange = () => {
   checkedTables.value = []
   bloatPage.value = 1
 }
-// 未选数据库时同步返回，避免刷新按钮闪一下加载图标
+// 未选数据库时同步返回，避免按钮闪现加载态
 const refreshBloat = () => {
   checkedTables.value = []
   if (selectedDatabase.value) return sendBloat()
