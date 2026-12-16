@@ -32,8 +32,7 @@ export default {
   ) => http.Put(`/database_user/${id}`, data),
   userDelete: (id: number) => http.Delete(`/database_user/${id}`),
   userRemark: (id: number, remark: string) => http.Put(`/database_user/${id}/remark`, { remark }),
-  // 返回数据库数量
-  redisDatabases: (server_id: number) =>
+  redisDatabaseCount: (server_id: number) =>
     http.Get('/database_redis/databases', { params: { server_id } }),
   redisData: (server_id: number, db: number, page: number, limit: number, search?: string) =>
     http.Get('/database_redis/data', { params: { server_id, db, page, limit, search } }),

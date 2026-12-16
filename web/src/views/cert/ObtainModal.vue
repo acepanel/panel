@@ -27,7 +27,6 @@ const errorMsg = ref('')
 const isComplete = ref(false)
 let currentWs: WebSocket | null = null
 
-// 刷新共用续签接口，后端按证书来源处理
 const texts = computed(() => {
   switch (props.mode) {
     case 'renew':
@@ -62,6 +61,7 @@ const handleWsObtainOrRenew = () => {
   loading.value = true
   resetState()
 
+  // 刷新共用续签接口，后端按证书来源处理
   const wsFactory = props.mode === 'obtain' ? ws.certObtain : ws.certRenew
   wsFactory(id.value)
     .then((socket) => {

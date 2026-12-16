@@ -5,8 +5,6 @@ import { useThemeStore } from '@/stores'
 
 const themeStore = useThemeStore()
 
-themeStore.applyDarkClass()
-
 watch(
   () => themeStore.darkMode,
   () => themeStore.applyDarkClass(),

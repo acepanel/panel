@@ -71,7 +71,7 @@ watch(
     :min-width="minWidth"
     :min-height="minHeight"
     :before-close="handleBeforeClose"
-    :close-on-overlay="false"
+    :minimize-on-overlay="false"
   >
     <FileEditorView :initial-path="initialPath" :active="!minimized" />
   </DraggableWindow>

@@ -18,7 +18,7 @@ const props = withDefaults(
     defaultWidth?: number
     defaultHeight?: number
     beforeClose?: () => Promise<boolean> | boolean // 返回 false 取消关闭
-    closeOnOverlay?: boolean // 点击遮罩层时最小化而非关闭
+    minimizeOnOverlay?: boolean
   }>(),
   {
     title: '',
@@ -26,7 +26,7 @@ const props = withDefaults(
     minHeight: 300,
     defaultWidth: 800,
     defaultHeight: 600,
-    closeOnOverlay: true,
+    minimizeOnOverlay: true,
   },
 )
 
@@ -203,7 +203,7 @@ function restore() {
 }
 
 function handleOverlayClick() {
-  if (props.closeOnOverlay) {
+  if (props.minimizeOnOverlay) {
     minimize()
   }
 }

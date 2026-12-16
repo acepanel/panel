@@ -69,7 +69,7 @@ watch(selectedServer, (val) => {
   const current = ++dbSeq
   selectedDB.value = 0
   dbLoading.value = true
-  useRequest(database.redisDatabases(val))
+  useRequest(database.redisDatabaseCount(val))
     .onSuccess(({ data }: { data: any }) => {
       if (current !== dbSeq) return
       dbCount.value = data || 16
