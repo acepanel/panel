@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/db"
 )
 
-// DatabaseRedisRoutes Redis 路由
 func DatabaseRedisRoutes(databaseRedisService *service.DatabaseRedisService) Endpoints {
 	svc := databaseRedisService
 

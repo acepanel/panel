@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// DatabaseRoutes 数据库路由
 func DatabaseRoutes(databaseService *service.DatabaseService) Endpoints {
 	svc := databaseService
 

@@ -13,13 +13,12 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 )
 
-// 规范 host 后指向同一账号的记录只留一条，再建唯一索引；重跑不出错
 func TestNormalizeDatabaseUsers(t *testing.T) {
-	// 密码落库前会用 app.Key 加密
+	// 密码加密依赖 app.Key
 	app.Key = "0123456789abcdef0123456789abcdef"
 	db, err := gorm.Open(sqlite.Open("file::memory:"), &gorm.Config{SkipDefaultTransaction: true})
 	must.NoError(t, err)
-	// file::memory: 每连接独立库，和面板库一样用单连接
+	// file::memory: 每个连接是独立的库
 	sqlDB, err := db.DB()
 	must.NoError(t, err)
 	sqlDB.SetMaxOpenConns(1)
@@ -61,9 +60,7 @@ func TestNormalizeDatabaseUsers(t *testing.T) {
 	}
 	want := []row{
 		{ID: users[0].ID, Host: "", Password: "p1"},
-		// 有密码的优先于 id 小的
 		{ID: users[2].ID, Host: "%", Password: "p2"},
-		// 都有密码时留 id 小的
 		{ID: users[3].ID, Host: "", Password: "p3"},
 		{ID: users[5].ID, Host: "localhost", Password: "p5"},
 	}

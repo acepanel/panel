@@ -6,9 +6,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// notExists 验证一个值在某个表中的字段中不存在，支持同时判断多个字段
-// 用法：not_exists:表名称,字段名称,字段名称
-// 例子：not_exists:users,phone,email
+// notExists 用法 not_exists:表,字段[,字段]
 type notExists struct {
 	db *gorm.DB
 	t  *gotext.Locale

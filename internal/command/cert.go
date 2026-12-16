@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// CertCommand 证书管理命令组
 func CertCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:  "cert",

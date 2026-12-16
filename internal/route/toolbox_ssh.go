@@ -6,7 +6,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// ToolboxSSHRoutes 工具箱-SSH 路由
 func ToolboxSSHRoutes(toolboxSSHService *service.ToolboxSSHService) Endpoints {
 	svc := toolboxSSHService
 

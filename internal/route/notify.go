@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// NotifyRoutes 通知渠道路由
 func NotifyRoutes(notifyService *service.NotifyService) Endpoints {
 	svc := notifyService
 

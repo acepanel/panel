@@ -9,7 +9,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 )
 
-// Tamper 防篡改后台任务:落库拦截日志、清理过期、面板重启后恢复保护
+// Tamper 防篡改后台任务
 type Tamper struct {
 	log        *slog.Logger
 	tamperRepo *biz.TamperUsecase
@@ -17,11 +17,10 @@ type Tamper struct {
 	reconciled bool
 }
 
-// NewTamper 构造防篡改任务
 func NewTamper(tamperUsecase *biz.TamperUsecase, t *gotext.Locale, log *slog.Logger) Job {
 	return Job{
 		Spec: "* * * * *",
-		// 启动后立即恢复保护,不给防篡改留一分钟的空窗
+		// 启动后立即恢复保护
 		Immediate: true,
 		Task: &Tamper{
 			log:        log,
@@ -32,7 +31,7 @@ func NewTamper(tamperUsecase *biz.TamperUsecase, t *gotext.Locale, log *slog.Log
 }
 
 func (r *Tamper) Run(_ context.Context) error {
-	// 按持久化设置恢复保护(面板重启后 eBPF 程序需重新挂载),失败则下一分钟重试
+	// 面板重启后需重新挂载 eBPF 程序，失败时下次重试
 	if !r.reconciled {
 		if err := r.tamperRepo.Reconcile(); err != nil {
 			r.log.Warn(r.t.Get("failed to reconcile tamper protection"), slog.Any("err", err))
@@ -41,7 +40,6 @@ func (r *Tamper) Run(_ context.Context) error {
 		}
 	}
 
-	// 落库拦截日志并清理过期
 	r.tamperRepo.FlushLogs()
 	r.tamperRepo.CleanupLogs()
 	return nil

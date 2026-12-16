@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/db"
 )
 
-// DatabaseElasticsearchRoutes Elasticsearch 路由
 func DatabaseElasticsearchRoutes(databaseElasticsearchService *service.DatabaseElasticsearchService) Endpoints {
 	svc := databaseElasticsearchService
 

@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// ProjectRoutes 项目相关路由
 func ProjectRoutes(projectService *service.ProjectService) Endpoints {
 	svc := projectService
 

@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// BackupCommand 数据备份命令组
 func BackupCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:  "backup",

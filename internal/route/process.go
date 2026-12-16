@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// ProcessRoutes 进程路由
 func ProcessRoutes(processService *service.ProcessService) Endpoints {
 	svc := processService
 

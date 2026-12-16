@@ -14,12 +14,12 @@ import (
 
 // Job 声明一个定时任务
 type Job struct {
-	Spec      string   // cron 表达式
-	Task      cron.Job // 任务体
-	Immediate bool     // 调度器启动后立即执行一次,不等首个调度点
+	Spec      string // cron 表达式
+	Task      cron.Job
+	Immediate bool // 调度器启动后立即执行一次
 }
 
-// Dependencies 汇总定时任务依赖，Wire 会在生成期校验完整性。
+// Dependencies 定时任务的依赖
 type Dependencies struct {
 	Alert                *biz.AlertUsecase
 	Backup               *biz.BackupUsecase

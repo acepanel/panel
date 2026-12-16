@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// EnvironmentRoutes 运行环境路由
 func EnvironmentRoutes(
 	environmentPHP *service.EnvironmentPHPService,
 	environment *service.EnvironmentService,
@@ -15,7 +14,6 @@ func EnvironmentRoutes(
 	tags := []string{"运行环境"}
 
 	return Endpoints{
-		// 顶层
 		{Method: http.MethodGet, Path: "/api/environment/types", Handler: environment.Types,
 			Summary: "运行环境类型", Tags: tags},
 		{Method: http.MethodGet, Path: "/api/environment/list", Handler: environment.List,
@@ -29,7 +27,6 @@ func EnvironmentRoutes(
 		{Method: http.MethodGet, Path: "/api/environment/is_installed", Handler: environment.IsInstalled,
 			Summary: "检查运行环境是否已安装", Tags: tags, Document: DescribeReq[request.EnvironmentAction]()},
 
-		// Go
 		{Method: http.MethodPost, Path: "/api/environment/go/{slug}/set_cli", Handler: environment.SetGoCli,
 			Summary: "设置 Go 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
 		{Method: http.MethodGet, Path: "/api/environment/go/{slug}/proxy", Handler: environment.GetGoProxy,
@@ -37,11 +34,9 @@ func EnvironmentRoutes(
 		{Method: http.MethodPost, Path: "/api/environment/go/{slug}/proxy", Handler: environment.SetGoProxy,
 			Summary: "设置 Go 代理", Tags: tags, Document: DescribeReq[request.EnvironmentProxy]()},
 
-		// Java
 		{Method: http.MethodPost, Path: "/api/environment/java/{slug}/set_cli", Handler: environment.SetJavaCli,
 			Summary: "设置 Java 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
 
-		// Node.js
 		{Method: http.MethodPost, Path: "/api/environment/nodejs/{slug}/set_cli", Handler: environment.SetNodejsCli,
 			Summary: "设置 Node.js 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
 		{Method: http.MethodGet, Path: "/api/environment/nodejs/{slug}/registry", Handler: environment.GetNodejsRegistry,
@@ -49,7 +44,6 @@ func EnvironmentRoutes(
 		{Method: http.MethodPost, Path: "/api/environment/nodejs/{slug}/registry", Handler: environment.SetNodejsRegistry,
 			Summary: "设置 Node.js 镜像源", Tags: tags, Document: DescribeReq[request.EnvironmentRegistry]()},
 
-		// PHP
 		{Method: http.MethodPost, Path: "/api/environment/php/{version}/set_cli", Handler: environmentPHP.SetCli,
 			Summary: "设置 PHP 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentPHPVersion]()},
 		{Method: http.MethodGet, Path: "/api/environment/php/{version}/phpinfo", Handler: environmentPHP.PHPInfo,
@@ -93,7 +87,6 @@ func EnvironmentRoutes(
 		{Method: http.MethodPost, Path: "/api/environment/php/{version}/composer/mirror", Handler: environmentPHP.SetComposerMirror,
 			Summary: "设置 Composer 镜像源", Tags: tags, Document: DescribeReq[request.EnvironmentPHPComposerMirror]()},
 
-		// Python
 		{Method: http.MethodPost, Path: "/api/environment/python/{slug}/set_cli", Handler: environment.SetPythonCli,
 			Summary: "设置 Python 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
 		{Method: http.MethodGet, Path: "/api/environment/python/{slug}/mirror", Handler: environment.GetPythonMirror,
@@ -101,7 +94,6 @@ func EnvironmentRoutes(
 		{Method: http.MethodPost, Path: "/api/environment/python/{slug}/mirror", Handler: environment.SetPythonMirror,
 			Summary: "设置 Python 镜像源", Tags: tags, Document: DescribeReq[request.EnvironmentMirror]()},
 
-		// .NET
 		{Method: http.MethodPost, Path: "/api/environment/dotnet/{slug}/set_cli", Handler: environment.SetDotnetCli,
 			Summary: "设置 .NET 命令行", Tags: tags, Document: DescribeReq[request.EnvironmentSlug]()},
 	}

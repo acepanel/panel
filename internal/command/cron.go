@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// CronCommand 计划任务命令组
 func CronCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:  "cron",

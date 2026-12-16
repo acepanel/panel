@@ -20,7 +20,6 @@ type WebsiteExpire struct {
 	t           *gotext.Locale
 }
 
-// NewWebsiteExpire 构造网站到期检查任务
 func NewWebsiteExpire(
 	notifyUsecase *biz.NotifyUsecase,
 	websiteUsecase *biz.WebsiteUsecase,
@@ -43,7 +42,6 @@ func NewWebsiteExpire(
 func (r *WebsiteExpire) Run(ctx context.Context) error {
 	var websites []biz.Website
 	now := time.Now()
-	// 直接查询已到期且仍在运行的网站
 	if err := r.db.Where("expire_at IS NOT NULL AND expire_at <= ? AND status = ?", now, true).Find(&websites).Error; err != nil {
 		r.log.Warn(r.t.Get("failed to query expired websites"), slog.Any("err", err))
 		return nil

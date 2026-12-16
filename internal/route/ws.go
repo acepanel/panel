@@ -6,7 +6,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// WsRoutes WebSocket 路由
 func WsRoutes(toolboxMigrationService *service.ToolboxMigrationService, wsService *service.WsService) Endpoints {
 	ws := wsService
 	toolboxMigration := toolboxMigrationService

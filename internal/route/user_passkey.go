@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// UserPasskeyRoutes 通行密钥管理路由
 func UserPasskeyRoutes(userPasskeyService *service.UserPasskeyService) Endpoints {
 	svc := userPasskeyService
 

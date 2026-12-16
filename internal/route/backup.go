@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// BackupRoutes 备份路由
 func BackupRoutes(backupService *service.BackupService) Endpoints {
 	backup := backupService
 

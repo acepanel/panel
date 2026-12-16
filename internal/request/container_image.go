@@ -6,7 +6,7 @@ type ContainerImageID struct {
 
 type ContainerImageExport struct {
 	ID   string `uri:"id" validate:"required"`
-	Path string `form:"path" json:"path" validate:"unix_path"` // 保存目录，留空用备份目录下的 image
+	Path string `form:"path" json:"path" validate:"unix_path"` // 保存目录，留空为备份目录下的 image
 }
 
 type ContainerImageImport struct {

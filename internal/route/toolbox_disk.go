@@ -6,7 +6,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// ToolboxDiskRoutes 工具箱-磁盘 路由
 func ToolboxDiskRoutes(toolboxDiskService *service.ToolboxDiskService) Endpoints {
 	svc := toolboxDiskService
 

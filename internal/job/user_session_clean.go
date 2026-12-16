@@ -16,7 +16,6 @@ type UserSessionClean struct {
 	t               *gotext.Locale
 }
 
-// NewUserSessionClean 构造过期登录会话清理任务
 func NewUserSessionClean(userSessionUsecase *biz.UserSessionUsecase, t *gotext.Locale, log *slog.Logger) Job {
 	return Job{
 		Spec: "0 * * * *",

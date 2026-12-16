@@ -17,13 +17,13 @@ type SSHUpdate struct {
 	SSHCreate
 }
 
-// SSHFile 文件浏览请求,ID 为 0 表示面板本机
+// SSHFile ID 为 0 表示面板本机
 type SSHFile struct {
 	ID   uint   `json:"id" form:"id" uri:"id"`
 	Path string `json:"path" form:"path" query:"path" validate:"required"`
 }
 
-// SSHTransfer 文件传输请求,ID 为 0 表示面板本机
+// SSHTransfer ID 为 0 表示面板本机
 type SSHTransfer struct {
 	SrcID   uint   `json:"src_id"`
 	SrcPath string `json:"src_path"`

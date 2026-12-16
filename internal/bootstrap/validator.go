@@ -11,7 +11,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/config"
 )
 
-// NewValidator 构建校验器
 func NewValidator(conf *config.Config, db *gorm.DB, t *gotext.Locale) *validator.Validator {
 	opts := []validator.Option{
 		validator.WithStrictRequired(),

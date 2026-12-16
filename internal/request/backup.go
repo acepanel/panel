@@ -13,7 +13,7 @@ type BackupCreate struct {
 }
 
 type BackupUpload struct {
-	Type string                `uri:"type" form:"type"` // 校验没有必要，因为根本没经过验证器
+	Type string                `uri:"type" form:"type"` // 不经过验证器
 	File *multipart.FileHeader `form:"file"`
 }
 

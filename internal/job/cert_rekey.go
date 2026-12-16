@@ -17,7 +17,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/tools"
 )
 
-// CertRekey 自签名证书换了密钥算法后，把旧算法签发的存量证书重新签发
+// CertRekey 重新签发旧算法的自签名证书
 type CertRekey struct {
 	conf        *config.Config
 	db          *gorm.DB
@@ -27,7 +27,6 @@ type CertRekey struct {
 	t           *gotext.Locale
 }
 
-// NewCertRekey 构造自签名证书重新签发任务
 func NewCertRekey(
 	certUsecase *biz.CertUsecase,
 	settingUsecase *biz.SettingUsecase,
@@ -37,7 +36,7 @@ func NewCertRekey(
 	log *slog.Logger,
 ) Job {
 	return Job{
-		// 升级后首次启动就换完，每日一次只为重试上回没换成的
+		// 启动时执行，每日执行仅用于重试
 		Spec:      "30 4 * * *",
 		Immediate: true,
 		Task: &CertRekey{
@@ -70,7 +69,7 @@ func (r *CertRekey) Run(ctx context.Context) error {
 		}
 	}
 
-	// 面板证书在 ACME 失败时也会回退成自签；custom 模式的证书由用户自己维护，不动
+	// ACME 失败会回退为自签，custom 由用户维护
 	if !r.conf.HTTP.IsHTTPS() || r.conf.HTTP.TLS == "custom" {
 		return nil
 	}
@@ -96,7 +95,7 @@ func (r *CertRekey) Run(ctx context.Context) error {
 	return nil
 }
 
-// outdated 判断 PEM 证书是否为旧算法签发的自签名证书
+// outdated 判断 PEM 证书是否为旧算法自签证书
 func (r *CertRekey) outdated(crt []byte) bool {
 	parsed, err := pkgcert.ParseCert(crt)
 	return err == nil && pkgcert.Outdated(parsed)

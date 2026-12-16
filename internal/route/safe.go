@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// SafeRoutes 安全路由
 func SafeRoutes(safeService *service.SafeService) Endpoints {
 	svc := safeService
 

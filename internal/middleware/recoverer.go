@@ -11,7 +11,7 @@ import (
 	"github.com/leonelquinteros/gotext"
 )
 
-// recoverer 捕获 panic，记录日志并返回 JSON 错误响应
+// recoverer 捕获 panic 并返回 JSON 错误
 func recoverer(t *gotext.Locale) func(next http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

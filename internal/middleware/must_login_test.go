@@ -35,7 +35,7 @@ func TestMustLoginLimitsSignedBody(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// 与真实实现一样，验签前读完请求体
+			// 模拟验签时读完请求体
 			tokens := &mocks.UserTokenRepo{ValidateReqFunc: func(r *http.Request) (uint, error) {
 				if _, err := io.Copy(io.Discard, r.Body); err != nil {
 					return 0, err
@@ -102,7 +102,6 @@ func TestMustLoginSession(t *testing.T) {
 	}
 }
 
-// 活跃的会话每次请求都顺延 Cookie 的有效期
 func TestMustLoginRefreshesSessionCookie(t *testing.T) {
 	sessions := &mocks.UserSessionRepo{AuthenticateFunc: func(string, string) (*biz.UserSession, error) {
 		return &biz.UserSession{UserID: 7}, nil

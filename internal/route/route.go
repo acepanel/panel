@@ -14,7 +14,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/config"
 )
 
-// Services 汇总所有路由所需的服务，Wire 会在生成期校验依赖完整性。
+// Services 路由所需的全部服务
 type Services struct {
 	Alert                 *service.AlertService
 	App                   *service.AppService
@@ -71,6 +71,51 @@ type Services struct {
 	Ws                    *service.WsService
 }
 
+// ThrottleRule 端点级限流规则
+type ThrottleRule struct {
+	Tokens   uint64
+	Interval time.Duration
+}
+
+// Documentation 将端点登记到 OpenAPI 生成器
+type Documentation func(g *openapi.Generator, method, path, summary string, tags []string) error
+
+// Describe 按请求与响应类型登记文档，状态码为 200
+func Describe[Request, Response any]() Documentation {
+	return func(g *openapi.Generator, method, path, summary string, tags []string) error {
+		return g.Add[Request](method, path,
+			openapi.WithSummary(summary),
+			openapi.WithTags(tags...),
+			openapi.WithResponse[Response](http.StatusOK),
+		)
+	}
+}
+
+// DescribeReq 登记只有请求体的端点
+func DescribeReq[Request any]() Documentation {
+	return Describe[Request, openapi.NoBody]()
+}
+
+// DescribeResp 登记只有响应体的端点
+func DescribeResp[Response any]() Documentation {
+	return Describe[openapi.NoBody, Response]()
+}
+
+// Endpoint HTTP 端点，无 Document 时不生成文档
+type Endpoint struct {
+	Method   string
+	Path     string // 绝对路径，如 /api/users
+	Handler  http.HandlerFunc
+	Summary  string
+	Tags     []string
+	Document Documentation
+	Public   bool          // 免登录
+	Throttle *ThrottleRule // 非 nil 时启用端点级限流
+}
+
+// Endpoints 一个模块的端点集合
+type Endpoints []Endpoint
+
 func NewEndpoints(s *Services) []Endpoints {
 	return []Endpoints{
 		UserRoutes(s.UserPasskey, s.User),
@@ -120,53 +165,7 @@ func NewEndpoints(s *Services) []Endpoints {
 	}
 }
 
-// ThrottleRule 端点级限流规则。
-type ThrottleRule struct {
-	Tokens   uint64
-	Interval time.Duration
-}
-
-// Documentation 将端点登记到 OpenAPI 生成器。
-type Documentation func(g *openapi.Generator, method, path, summary string, tags []string) error
-
-// Describe 以请求与响应样本类型登记文档，响应固定 200。
-func Describe[Request, Response any]() Documentation {
-	return func(g *openapi.Generator, method, path, summary string, tags []string) error {
-		return g.Add[Request](method, path,
-			openapi.WithSummary(summary),
-			openapi.WithTags(tags...),
-			openapi.WithResponse[Response](http.StatusOK),
-		)
-	}
-}
-
-// DescribeReq 登记只有请求体的端点。
-func DescribeReq[Request any]() Documentation {
-	return Describe[Request, openapi.NoBody]()
-}
-
-// DescribeResp 登记只有响应体的端点。
-func DescribeResp[Response any]() Documentation {
-	return Describe[openapi.NoBody, Response]()
-}
-
-// Endpoint 声明一个 HTTP 端点：如何服务，以及（经 Document）如何生成文档。
-// 无 Document 的端点（探针、WebSocket）不进 OpenAPI 文档。
-type Endpoint struct {
-	Method   string
-	Path     string // 绝对路径，如 "/api/users"
-	Handler  http.HandlerFunc
-	Summary  string
-	Tags     []string
-	Document Documentation
-	Public   bool          // 登录白名单（MustLogin 放行）
-	Throttle *ThrottleRule // 非 nil 时端点级限流
-}
-
-// Endpoints 是一个模块对 HTTP 路由的贡献。
-type Endpoints []Endpoint
-
-// HTTP 将全部路由贡献注册到 r。
+// HTTP 将全部端点注册到 r
 func HTTP(conf *config.Config, groups []Endpoints, r chi.Router) {
 	for _, endpoints := range groups {
 		for _, e := range endpoints {
@@ -179,7 +178,7 @@ func HTTP(conf *config.Config, groups []Endpoints, r chi.Router) {
 	}
 }
 
-// PublicPaths 收集去重后的登录白名单路径，供 MustLogin 中间件放行。
+// PublicPaths 返回去重后的免登录路径
 func PublicPaths(groups []Endpoints) []string {
 	seen := make(map[string]struct{})
 	paths := make([]string, 0)
@@ -199,7 +198,7 @@ func PublicPaths(groups []Endpoints) []string {
 	return paths
 }
 
-// SpecJSON 从每个带文档的端点组装 OpenAPI 3 文档。
+// SpecJSON 生成 OpenAPI 3 文档
 func SpecJSON(groups []Endpoints, title string, v *validator.Validator) ([]byte, error) {
 	g, err := openapi.New(title, buildVersion(),
 		openapi.WithValidator(v),

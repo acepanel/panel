@@ -16,7 +16,6 @@ type Alert struct {
 	t         *gotext.Locale
 }
 
-// NewAlert 构造告警评估任务
 func NewAlert(alertUsecase *biz.AlertUsecase, t *gotext.Locale, log *slog.Logger) Job {
 	return Job{
 		Spec: "* * * * *",

@@ -8,7 +8,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/app"
 )
 
-// status 检查程序状态
+// status 面板升级期间拒绝请求
 func status(t *gotext.Locale) func(next http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

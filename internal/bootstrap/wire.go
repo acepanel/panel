@@ -23,7 +23,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/websitestat"
 )
 
-// Module 装配基础设施层，*Logger、*middleware.Middlewares 与 *chi.Mux 仅本层内部使用，不导出
+// Module 装配基础设施层
 var Module = wire.New().
 	Provide(NewConf).
 	Provide(NewT).

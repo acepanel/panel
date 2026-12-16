@@ -17,9 +17,8 @@ import (
 	"github.com/acepanel/panel/v3/pkg/config"
 )
 
-// NewDB 打开面板数据库，返回的 cleanup 在进程退出时关闭连接
+// NewDB 打开面板数据库
 func NewDB(conf *config.Config) (*gorm.DB, func() error, error) {
-	// db 日志写入轮转文件
 	w, err := logrotate.New(filepath.Join(app.Root, "panel/storage/logs/db.log"),
 		logrotate.WithMaxSize(10*logrotate.MB),
 		logrotate.WithMaxAge(30*logrotate.Day),

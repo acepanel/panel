@@ -34,7 +34,6 @@ func initGlobal(conf *config.Config) error {
 	}
 	app.Locale = conf.App.Locale
 
-	// 初始化时区
 	loc, err := time.LoadLocation(conf.App.Timezone)
 	if err != nil {
 		return fmt.Errorf("failed to load timezone: %w", err)

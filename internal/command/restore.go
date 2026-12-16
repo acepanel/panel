@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// RestoreCommand 数据恢复命令组
 func RestoreCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:  "restore",

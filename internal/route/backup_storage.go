@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// BackupStorageRoutes 备份存储路由
 func BackupStorageRoutes(backupStorageService *service.BackupStorageService) Endpoints {
 	backupStorage := backupStorageService
 

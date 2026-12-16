@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 )
 
-// SystemctlRoutes 系统服务路由
 func SystemctlRoutes(systemctlService *service.SystemctlService) Endpoints {
 	svc := systemctlService
 

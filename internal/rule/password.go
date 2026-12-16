@@ -47,7 +47,7 @@ func (r *password) Passes(f *validator.Field) bool {
 		}
 	}
 
-	// 至少包含两类字符组合
+	// 至少包含两类字符
 	return (hasUpper && hasLower) ||
 		(hasUpper && hasNumber) ||
 		(hasUpper && hasSpecial) ||

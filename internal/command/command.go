@@ -7,7 +7,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// Commands 组装全部 CLI 命令。
+// Commands 组装全部 CLI 命令
 func Commands(t *gotext.Locale, cliService *service.CliService) []*cli.Command {
 	return []*cli.Command{
 		StatusCommand(t, cliService),
@@ -42,7 +42,7 @@ func Commands(t *gotext.Locale, cliService *service.CliService) []*cli.Command {
 	}
 }
 
-// 位置参数的用法文本沿用帮助输出的括号约定：尖括号必填、方括号可选，交互模式据此判断是否必填
+// 尖括号表示必填、方括号表示可选，交互模式依此判断
 
 // arg 必填的单值位置参数
 func arg(name, usage string) cli.Argument {

@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// AppRoutes 应用商店路由
 func AppRoutes(appService *service.AppService) Endpoints {
 	app := appService
 

@@ -30,7 +30,6 @@ func NewMiddlewares(
 	userSessionRepo biz.UserSessionRepo,
 	userTokenRepo biz.UserTokenRepo,
 ) (*Middlewares, func() error, error) {
-	// http 访问日志写入轮转文件
 	w, err := logrotate.New(filepath.Join(app.Root, "panel/storage/logs/http.log"),
 		logrotate.WithMaxSize(10*logrotate.MB),
 		logrotate.WithMaxAge(30*logrotate.Day),
@@ -51,7 +50,7 @@ func NewMiddlewares(
 	}, w.Close, nil
 }
 
-// Globals 全局中间件集合，应用到每个请求；whitelist 为登录白名单路径。
+// Globals 全局中间件，whitelist 为免登录路径
 func (r *Middlewares) Globals(t *gotext.Locale, whitelist []string) []func(http.Handler) http.Handler {
 	compressor := chimiddleware.NewCompressor(6)
 

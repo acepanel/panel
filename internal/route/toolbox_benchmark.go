@@ -6,7 +6,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// ToolboxBenchmarkRoutes 工具箱-跑分 路由
 func ToolboxBenchmarkRoutes(toolboxBenchmarkService *service.ToolboxBenchmarkService) Endpoints {
 	svc := toolboxBenchmarkService
 

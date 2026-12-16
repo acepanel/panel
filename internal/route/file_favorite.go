@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// FileFavoriteRoutes 文件收藏路由
 func FileFavoriteRoutes(fileFavoriteService *service.FileFavoriteService) Endpoints {
 	svc := fileFavoriteService
 

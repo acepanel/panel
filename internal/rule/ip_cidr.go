@@ -8,7 +8,7 @@ import (
 	"github.com/spf13/cast"
 )
 
-// ipCIDR 验证一个值是否是有效的 IP 或 CIDR
+// ipCIDR 校验 IP 或 CIDR
 type ipCIDR struct {
 	t *gotext.Locale
 }

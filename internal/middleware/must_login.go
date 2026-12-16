@@ -18,7 +18,7 @@ import (
 // maxSignedBody API 令牌请求的请求体上限
 const maxSignedBody = 32 << 20
 
-// SessionCookie 存放登录会话令牌的 Cookie 名
+// SessionCookie 会话令牌的 Cookie 名
 const SessionCookie = "ace_session"
 
 // mustLogin 确保已登录
@@ -31,7 +31,6 @@ func mustLogin(
 ) func(next http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// 对白名单和非 API 请求放行
 			if slices.Contains(whitelist, r.URL.Path) || !strings.HasPrefix(r.URL.Path, "/api") {
 				next.ServeHTTP(w, r)
 				return
@@ -39,14 +38,12 @@ func mustLogin(
 
 			var userID uint
 			if r.Header.Get("Authorization") != "" {
-				// 禁止访问 ws 相关的接口
 				if strings.HasPrefix(r.URL.Path, "/api/ws") {
 					abort(w, http.StatusForbidden, t.Get("ws not allowed"))
 					return
 				}
-				// 验签要先读完请求体，限制大小避免未认证的请求占满内存
+				// 验签需读取完整请求体，限制大小以防耗尽内存
 				r.Body = http.MaxBytesReader(w, r.Body, maxSignedBody)
-				// API 请求验证
 				id, err := userToken.ValidateReq(r)
 				if err != nil {
 					if errors.As(err, new(*http.MaxBytesError)) {

@@ -9,14 +9,14 @@ import (
 	"github.com/spf13/cast"
 )
 
-// cron 校验规则
+// cron 校验 cron 表达式
 type cron struct {
 	t  *gotext.Locale
 	re *regexp.Regexp
 }
 
 func newCron(t *gotext.Locale) *cron {
-	// 每个字段是逗号分隔的若干项，每项是 *、数字或月份星期的英文缩写，可带范围与步长；整串 5 到 7 个字段
+	// 字段项为 *、数字或月份星期缩写，可带范围与步长
 	const (
 		atom  = `(?:\d+|(?i:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|SUN|MON|TUE|WED|THU|FRI|SAT))`
 		item  = `(?:\*|` + atom + `(?:-` + atom + `)?)(?:/\d+)?`

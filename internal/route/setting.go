@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// SettingRoutes 面板设置路由
 func SettingRoutes(settingService *service.SettingService) Endpoints {
 	svc := settingService
 

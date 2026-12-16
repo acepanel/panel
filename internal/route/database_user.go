@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// DatabaseUserRoutes 数据库用户路由
 func DatabaseUserRoutes(databaseUserService *service.DatabaseUserService) Endpoints {
 	svc := databaseUserService
 

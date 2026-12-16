@@ -21,7 +21,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/punycode"
 )
 
-// entranceCookie 存放入口凭证的 Cookie 名
+// entranceCookie 入口凭证的 Cookie 名
 const entranceCookie = "ace_entrance"
 
 // entrance 确保通过正确的入口访问
@@ -34,7 +34,6 @@ func entrance(conf *config.Config) func(next http.Handler) http.Handler {
 				entrance = "/" + entrance
 			}
 
-			// 情况一：设置了绑定域名、IP、UA，且请求不符合要求，返回错误
 			host, _, err := net.SplitHostPort(r.Host)
 			if err != nil {
 				host = r.Host
@@ -58,7 +57,6 @@ func entrance(conf *config.Config) func(next http.Handler) http.Handler {
 				return
 			}
 
-			// 情况二：访问入口路径，下发入口凭证并重定向到登录页
 			if entrance != "/" && strings.TrimSuffix(r.URL.Path, "/") == entrance && r.Header.Get("Authorization") == "" {
 				cookie.Set(w, r, entranceCookie, entrancePass(conf, entrance, time.Now().Add(ttl)), ttl)
 				render := chix.NewRender(w, r)
@@ -67,7 +65,7 @@ func entrance(conf *config.Config) func(next http.Handler) http.Handler {
 				return
 			}
 
-			// 情况三：通过 APIKey+入口路径访问 API，重写请求路径并跳过入口验证
+			// 带入口前缀的 API 请求去掉前缀并跳过入口验证
 			apiPath, ok := trimEntranceAPIPath(r.URL.Path, entrance)
 			if ok && r.Header.Get("Authorization") != "" {
 				if rctx := chi.RouteContext(r.Context()); rctx != nil {
@@ -78,13 +76,11 @@ func entrance(conf *config.Config) func(next http.Handler) http.Handler {
 				return
 			}
 
-			// 情况四：Webhook 与文件分享下载访问，跳过验证
 			if isPublicPath(r.URL.Path) {
 				next.ServeHTTP(w, r)
 				return
 			}
 
-			// 情况五：设置了入口时，非调试模式下没有有效凭证的请求返回错误
 			if entrance != "/" && !conf.App.Debug && r.URL.Path != "/robots.txt" {
 				expires := entranceExpires(conf, entrance, cookie.Get(r, entranceCookie))
 				if expires.IsZero() {
@@ -115,7 +111,6 @@ func AbortEntrance(w http.ResponseWriter, r *http.Request, conf *config.Config) 
 				return
 			}
 		}
-		// 如果无法 hijack，则返回空响应
 		w.WriteHeader(http.StatusTeapot)
 		return
 	case "nginx":
@@ -142,7 +137,7 @@ func AbortEntrance(w http.ResponseWriter, r *http.Request, conf *config.Config) 
 	}
 }
 
-// entrancePass 签发入口凭证，对入口路径和过期时间签名
+// entrancePass 对入口路径和过期时间签发凭证
 func entrancePass(conf *config.Config, entrance string, expires time.Time) string {
 	unix := strconv.FormatInt(expires.Unix(), 10)
 	mac := hmac.New(sha256.New, []byte(conf.App.Key))
@@ -150,7 +145,7 @@ func entrancePass(conf *config.Config, entrance string, expires time.Time) strin
 	return unix + "." + hex.EncodeToString(mac.Sum(nil))
 }
 
-// entranceExpires 返回入口凭证的过期时间，凭证无效或已过期时返回零值
+// entranceExpires 返回凭证过期时间，无效时为零值
 func entranceExpires(conf *config.Config, entrance string, pass string) time.Time {
 	unix, _, _ := strings.Cut(pass, ".")
 	seconds, err := strconv.ParseInt(unix, 10, 64)
@@ -166,7 +161,7 @@ func entranceExpires(conf *config.Config, entrance string, pass string) time.Tim
 	return expires
 }
 
-// isPublicPath 判断是否为 Webhook 回调或文件分享下载
+// isPublicPath 匹配 Webhook 回调与分享下载
 func isPublicPath(path string) bool {
 	for _, prefix := range []string{"/webhook/", "/download/"} {
 		if rest, ok := strings.CutPrefix(path, prefix); ok {

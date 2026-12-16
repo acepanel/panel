@@ -15,7 +15,7 @@ type Logger struct {
 	*slog.Logger
 }
 
-// NewLogger 构建写入轮转文件的应用日志。
+// NewLogger 构建写入轮转文件的应用日志
 func NewLogger(conf *config.Config) (*Logger, func() error, error) {
 	w, err := logrotate.New(filepath.Join(app.Root, "panel/storage/logs/app.log"),
 		logrotate.WithMaxSize(10*logrotate.MB),
@@ -41,7 +41,7 @@ func NewLogger(conf *config.Config) (*Logger, func() error, error) {
 	return &Logger{Logger: log}, w.Close, nil
 }
 
-// NewSlog 解包出纯 *slog.Logger 供应用其余部分使用。
+// NewSlog 解包出 *slog.Logger
 func NewSlog(logger *Logger) *slog.Logger {
 	return logger.Logger
 }

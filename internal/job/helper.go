@@ -13,7 +13,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/geoip"
 )
 
-// refreshGeoIP 检查 IPDB 文件变化并热更新 GeoIP 实例
+// refreshGeoIP 在 IPDB 文件变化时重新加载
 func refreshGeoIP(
 	setting *biz.SettingUsecase,
 	current *geoip.GeoIP,
@@ -24,7 +24,7 @@ func refreshGeoIP(
 ) (*geoip.GeoIP, string, time.Time) {
 	path := resolveIPDBPath(setting)
 
-	// 禁用模式，释放内存
+	// IPDB 已禁用
 	if path == "" {
 		_ = current.Close()
 		return nil, "", time.Time{}
@@ -41,12 +41,10 @@ func refreshGeoIP(
 
 	modTime := info.ModTime()
 
-	// 路径和修改时间都没变，无需更新
 	if current != nil && path == curPath && modTime.Equal(curModTime) {
 		return current, path, modTime
 	}
 
-	// 同路径文件更新，使用 Reload
 	if current != nil && path == curPath {
 		if err = current.Reload(path); err != nil {
 			log.Warn(t.Get("failed to reload ipdb"), slog.String("path", path), slog.Any("err", err))
@@ -56,7 +54,6 @@ func refreshGeoIP(
 		return current, path, modTime
 	}
 
-	// 路径变化，重新初始化
 	_ = current.Close()
 	g, err := geoip.NewGeoIP(path)
 	if err != nil {
@@ -67,7 +64,7 @@ func refreshGeoIP(
 	return g, path, modTime
 }
 
-// resolveIPDBPath 根据设置返回 IPDB 文件路径
+// resolveIPDBPath 按设置返回 IPDB 路径
 func resolveIPDBPath(setting *biz.SettingUsecase) string {
 	ipdbType, _ := setting.Get(biz.SettingKeyIPDBType)
 	switch ipdbType {

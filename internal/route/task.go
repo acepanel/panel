@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// TaskRoutes 后台任务路由
 func TaskRoutes(taskService *service.TaskService) Endpoints {
 	svc := taskService
 

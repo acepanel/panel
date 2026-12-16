@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// HttpsCommand 面板 HTTPS 管理命令组
 func HttpsCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:  "https",

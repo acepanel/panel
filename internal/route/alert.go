@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// AlertRoutes 告警路由
 func AlertRoutes(alertService *service.AlertService) Endpoints {
 	svc := alertService
 

@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// ContainerRoutes 容器路由
 func ContainerRoutes(
 	containerComposeService *service.ContainerComposeService,
 	containerImageService *service.ContainerImageService,
@@ -23,7 +22,6 @@ func ContainerRoutes(
 	volume := containerVolumeService
 
 	return Endpoints{
-		// 容器
 		{Method: http.MethodGet, Path: "/api/container/container", Handler: container.List,
 			Summary: "容器列表", Tags: []string{"容器"},
 			Document: DescribeResp[service.Envelope[service.Page[types.Container]]]()},
@@ -63,7 +61,6 @@ func ContainerRoutes(
 		{Method: http.MethodPost, Path: "/api/container/container/prune", Handler: container.Prune,
 			Summary: "清理容器", Tags: []string{"容器"}},
 
-		// 编排
 		{Method: http.MethodGet, Path: "/api/container/compose", Handler: compose.List,
 			Summary: "编排列表", Tags: []string{"容器编排"},
 			Document: DescribeResp[service.Envelope[service.Page[types.ContainerCompose]]]()},
@@ -86,7 +83,6 @@ func ContainerRoutes(
 			Summary: "删除编排", Tags: []string{"容器编排"},
 			Document: DescribeReq[request.ContainerComposeRemove]()},
 
-		// 网络
 		{Method: http.MethodGet, Path: "/api/container/network", Handler: network.List,
 			Summary: "网络列表", Tags: []string{"容器网络"},
 			Document: DescribeResp[service.Envelope[service.Page[types.ContainerNetwork]]]()},
@@ -99,7 +95,6 @@ func ContainerRoutes(
 		{Method: http.MethodPost, Path: "/api/container/network/prune", Handler: network.Prune,
 			Summary: "清理网络", Tags: []string{"容器网络"}},
 
-		// 镜像
 		{Method: http.MethodGet, Path: "/api/container/image", Handler: image.List,
 			Summary: "镜像列表", Tags: []string{"容器镜像"},
 			Document: DescribeResp[service.Envelope[service.Page[types.ContainerImage]]]()},
@@ -121,7 +116,6 @@ func ContainerRoutes(
 		{Method: http.MethodPost, Path: "/api/container/image/prune", Handler: image.Prune,
 			Summary: "清理镜像", Tags: []string{"容器镜像"}},
 
-		// 存储卷
 		{Method: http.MethodGet, Path: "/api/container/volume", Handler: volume.List,
 			Summary: "存储卷列表", Tags: []string{"容器存储卷"},
 			Document: DescribeResp[service.Envelope[service.Page[types.ContainerVolume]]]()},

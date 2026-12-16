@@ -6,7 +6,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// ToolboxSystemRoutes 工具箱-系统 路由
 func ToolboxSystemRoutes(toolboxSystemService *service.ToolboxSystemService) Endpoints {
 	svc := toolboxSystemService
 

@@ -12,7 +12,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/websitestat"
 )
 
-// 命令行删站清不到面板进程的聚合器，落库前要按现有网站丢掉已删站点的数据
 func TestWebsiteStatPruneDeleted(t *testing.T) {
 	aggregator := websitestat.NewAggregator()
 	aggregator.Record(&websitestat.LogEntry{Site: "kept", URI: "/", Status: 200})

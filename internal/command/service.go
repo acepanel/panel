@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// StatusCommand 查询服务状态
 func StatusCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:   "status",
@@ -16,7 +15,6 @@ func StatusCommand(t *gotext.Locale, cliService *service.CliService) *cli.Comman
 	}
 }
 
-// RestartCommand 重启服务
 func RestartCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:   "restart",
@@ -25,7 +23,6 @@ func RestartCommand(t *gotext.Locale, cliService *service.CliService) *cli.Comma
 	}
 }
 
-// StopCommand 停止服务
 func StopCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:   "stop",
@@ -34,7 +31,6 @@ func StopCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command 
 	}
 }
 
-// StartCommand 启动服务
 func StartCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:   "start",

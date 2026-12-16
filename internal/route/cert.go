@@ -9,7 +9,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// CertRoutes 证书、DNS、账户路由
 func CertRoutes(
 	certAccountService *service.CertAccountService,
 	certDNSService *service.CertDNSService,
@@ -20,11 +19,9 @@ func CertRoutes(
 	certAccount := certAccountService
 
 	return Endpoints{
-		// 顶层选项
 		{Method: http.MethodGet, Path: "/api/cert/ca_providers", Handler: cert.CAProviders, Summary: "CA 提供商列表", Tags: []string{"证书"}},
 		{Method: http.MethodGet, Path: "/api/cert/dns_providers", Handler: cert.DNSProviders, Summary: "DNS 提供商列表", Tags: []string{"证书"}},
 		{Method: http.MethodGet, Path: "/api/cert/algorithms", Handler: cert.Algorithms, Summary: "密钥算法列表", Tags: []string{"证书"}},
-		// 证书
 		{Method: http.MethodGet, Path: "/api/cert/cert", Handler: cert.List, Summary: "证书列表", Tags: []string{"证书"},
 			Document: Describe[request.Paginate, service.Envelope[service.Page[*types.CertList]]]()},
 		{Method: http.MethodPost, Path: "/api/cert/cert", Handler: cert.Create, Summary: "创建证书", Tags: []string{"证书"},
@@ -45,7 +42,6 @@ func CertRoutes(
 			Document: DescribeReq[request.ID]()},
 		{Method: http.MethodPost, Path: "/api/cert/cert/{id}/deploy", Handler: cert.Deploy, Summary: "部署证书", Tags: []string{"证书"},
 			Document: DescribeReq[request.CertDeploy]()},
-		// DNS
 		{Method: http.MethodGet, Path: "/api/cert/dns", Handler: certDNS.List, Summary: "DNS 列表", Tags: []string{"证书"},
 			Document: Describe[request.Paginate, service.Envelope[service.Page[*biz.CertDNS]]]()},
 		{Method: http.MethodPost, Path: "/api/cert/dns", Handler: certDNS.Create, Summary: "创建 DNS", Tags: []string{"证书"},
@@ -56,7 +52,6 @@ func CertRoutes(
 			Document: Describe[request.ID, service.Envelope[biz.CertDNS]]()},
 		{Method: http.MethodDelete, Path: "/api/cert/dns/{id}", Handler: certDNS.Delete, Summary: "删除 DNS", Tags: []string{"证书"},
 			Document: DescribeReq[request.ID]()},
-		// 账户
 		{Method: http.MethodGet, Path: "/api/cert/account", Handler: certAccount.List, Summary: "账户列表", Tags: []string{"证书"},
 			Document: Describe[request.Paginate, service.Envelope[service.Page[*biz.CertAccount]]]()},
 		{Method: http.MethodPost, Path: "/api/cert/account", Handler: certAccount.Create, Summary: "创建账户", Tags: []string{"证书"},

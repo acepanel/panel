@@ -16,7 +16,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/websitestat"
 )
 
-// healthKeyStatDB 网站统计辅助数据库健康问题上报 key
+// healthKeyStatDB 网站统计库的健康问题 key
 const healthKeyStatDB = "database:stat"
 
 // WebsiteStat 网站统计后台任务
@@ -34,7 +34,6 @@ type WebsiteStat struct {
 	cleanedAt    time.Time
 }
 
-// NewWebsiteStat 构造网站统计任务
 func NewWebsiteStat(
 	settingUsecase *biz.SettingUsecase,
 	websiteUsecase *biz.WebsiteUsecase,
@@ -67,9 +66,8 @@ func (r *WebsiteStat) Run(_ context.Context) error {
 	return nil
 }
 
-// ensureListener 确保 listener goroutine 已启动
+// ensureListener 确保监听协程已启动
 func (r *WebsiteStat) ensureListener() {
-	// 防止重复启动
 	if !r.started.CompareAndSwap(false, true) {
 		return
 	}
@@ -120,7 +118,7 @@ func (r *WebsiteStat) readLoop(listener *websitestat.Listener) {
 	}
 }
 
-// pruneDeleted 落库前丢弃已删网站的内存数据：命令行删站清不到本进程的聚合器，reload 后旧 worker 也还会上报
+// pruneDeleted 丢弃已删除网站的内存统计
 func (r *WebsiteStat) pruneDeleted() {
 	websites, err := r.website.All()
 	if err != nil {
@@ -133,7 +131,7 @@ func (r *WebsiteStat) pruneDeleted() {
 	})
 }
 
-// flush 将增量快照写入数据库（含每日汇总和小时数据）
+// flush 将增量快照写入数据库
 func (r *WebsiteStat) flush() {
 	snapshotsByDate, commit := r.aggregator.DrainSnapshot()
 	if len(snapshotsByDate) == 0 {
@@ -143,7 +141,7 @@ func (r *WebsiteStat) flush() {
 	now := time.Now()
 	var stats []*biz.WebsiteStat
 
-	// 每日汇总行 hour = -1，每小时行 hour = 0-23
+	// 每日汇总行 hour 为 -1，小时行为 0-23
 	add := func(site, date string, hour int, c websitestat.Counters) {
 		if c == (websitestat.Counters{}) {
 			return
@@ -187,7 +185,7 @@ func (r *WebsiteStat) flush() {
 	if err := r.statRepo.Upsert(stats); err != nil {
 		r.log.Warn(r.t.Get("failed to upsert website stats"), slog.Any("err", err))
 		app.Health.Report(healthKeyStatDB, app.HealthLevelError, err.Error())
-		// 直接丢弃已 drain 的增量，避免 DB 长期不可写时内存无界累积
+		// 写入失败也丢弃增量，避免内存无界增长
 		commit()
 		return
 	}
@@ -219,7 +217,7 @@ func (r *WebsiteStat) flushErrors() {
 	if err := r.statRepo.InsertErrors(errors); err != nil {
 		r.log.Warn(r.t.Get("failed to insert website error logs"), slog.Any("err", err))
 		app.Health.Report(healthKeyStatDB, app.HealthLevelError, err.Error())
-		// 直接丢弃已 snapshot 的错误缓冲，避免内存无界累积
+		// 写入失败也丢弃，避免内存无界增长
 		commit()
 		return
 	}
@@ -227,7 +225,7 @@ func (r *WebsiteStat) flushErrors() {
 	app.Health.Clear(healthKeyStatDB)
 }
 
-// flushDetails 将详细统计增量写入数据库（蜘蛛/客户端/IP/URI）
+// flushDetails 将明细统计增量写入数据库
 func (r *WebsiteStat) flushDetails() {
 	detailsByDate, commit := r.aggregator.DrainDetailStats()
 	if len(detailsByDate) == 0 {
@@ -320,7 +318,7 @@ func (r *WebsiteStat) flushDetails() {
 		r.log.Warn(r.t.Get("failed to upsert uri stats"), slog.Any("err", err))
 		lastErr = err
 	}
-	// 无论成败都 commit：成功→减去已入库增量；失败→直接丢弃，避免内存无界累积
+	// 无论成败都提交，避免内存无界增长
 	commit()
 	if lastErr != nil {
 		app.Health.Report(healthKeyStatDB, app.HealthLevelError, lastErr.Error())
@@ -329,8 +327,7 @@ func (r *WebsiteStat) flushDetails() {
 	}
 }
 
-// cleanup 清理过期数据
-// 任务每分钟触发，但数据按天过期，故限流到 6 小时一次，避免高频 DELETE 抢占单连接写锁
+// cleanup 清理过期数据，最多每 6 小时执行一次
 func (r *WebsiteStat) cleanup() {
 	if time.Since(r.cleanedAt) < 6*time.Hour {
 		return

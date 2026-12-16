@@ -41,24 +41,19 @@ func NewRouter(
 ) (*chi.Mux, error) {
 	mws := middlewares
 
-	// 供 service.Bind 使用
 	service.SetValidator(v)
 
-	// 数据驱动的登录白名单
 	public := route.PublicPaths(endpoints)
 
 	r := chi.NewRouter()
 	r.Use(mws.Globals(t, public)...)
 
-	// 注册各域路由
 	route.HTTP(conf, endpoints, r)
 
-	// 动态应用子路由
 	r.Route("/api/apps", func(r chi.Router) {
 		loader.Register(r)
 	})
 
-	// 仅调试模式挂载 OpenAPI 文档
 	if conf.App.Debug {
 		spec, err := route.SpecJSON(endpoints, "AcePanel", v)
 		if err != nil {
@@ -78,12 +73,10 @@ func NewRouter(
 	frontend, _ := fs.Sub(embed.PublicFS, "frontend")
 	spa := newPrecompressedSPAHandler(http.FS(frontend))
 	r.NotFound(func(w http.ResponseWriter, req *http.Request) {
-		// /api 开头的返回 404
 		if strings.HasPrefix(req.URL.Path, "/api") {
 			http.NotFound(w, req)
 			return
 		}
-		// 其他返回前端页面
 		spa.ServeHTTP(w, req)
 	})
 
@@ -114,7 +107,7 @@ func NewHttp(router *chi.Mux, conf *config.Config, reloader *tlscert.Reloader, l
 		Handler:           mux,
 		MaxHeaderBytes:    4 << 20,
 		ReadHeaderTimeout: 30 * time.Second,
-		// 标准库的 TLS 握手失败等内部噪音只在调试模式下落日志，否则会刷满操作日志
+		// TLS 握手失败等内部日志仅在调试级别输出
 		ErrorLog: slog.NewLogLogger(log.Handler(), slog.LevelDebug),
 	})
 	srv.Listen80RedirectTo443 = true
@@ -138,14 +131,12 @@ func newPrecompressedSPAHandler(fsys http.FileSystem) http.HandlerFunc {
 			return
 		}
 
-		// 文件不存在，SPA fallback 到 index.html
 		serveFileWithBr(w, r, fsys, "/index.html", acceptBr)
 	}
 }
 
 func serveFileWithBr(w http.ResponseWriter, r *http.Request, fsys http.FileSystem, path string, acceptBr bool) bool {
 	name := filepath.Base(path)
-	// 尝试打开 .br 版本
 	if f, err := fsys.Open(path + ".br"); err == nil {
 		defer func(f http.File) { _ = f.Close() }(f)
 		fi, err := f.Stat()
@@ -162,11 +153,10 @@ func serveFileWithBr(w http.ResponseWriter, r *http.Request, fsys http.FileSyste
 		setCacheControl(w, path)
 
 		if acceptBr {
-			// 客户端支持 br，直接透传
 			w.Header().Set("Content-Encoding", "br")
 			http.ServeContent(w, r, name, fi.ModTime(), f)
 		} else {
-			// 客户端不支持 br，解压后返回（由中间件处理 gzip）
+			// gzip 由中间件处理
 			decoded, err := io.ReadAll(brrr.NewReader(f))
 			if err != nil {
 				return false
@@ -176,7 +166,7 @@ func serveFileWithBr(w http.ResponseWriter, r *http.Request, fsys http.FileSyste
 		return true
 	}
 
-	// 回退到原始文件（字体、图片等未压缩的资源）
+	// 字体、图片等资源未预压缩
 	f, err := fsys.Open(path)
 	if err != nil {
 		return false
@@ -191,8 +181,7 @@ func serveFileWithBr(w http.ResponseWriter, r *http.Request, fsys http.FileSyste
 	return true
 }
 
-// setCacheControl embed 的文件没有修改时间，浏览器拿不到任何缓存依据：
-// /assets/ 下是文件名带内容哈希的构建产物，可永久缓存；入口页每次都要重新验证
+// setCacheControl 带哈希的构建产物永久缓存
 func setCacheControl(w http.ResponseWriter, path string) {
 	switch {
 	case strings.HasPrefix(path, "/assets/"):

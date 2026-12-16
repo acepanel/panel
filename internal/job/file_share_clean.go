@@ -16,7 +16,6 @@ type FileShareClean struct {
 	t             *gotext.Locale
 }
 
-// NewFileShareClean 构造过期文件分享清理任务
 func NewFileShareClean(fileShareUsecase *biz.FileShareUsecase, t *gotext.Locale, log *slog.Logger) Job {
 	return Job{
 		Spec: "0 * * * *",

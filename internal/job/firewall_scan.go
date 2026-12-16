@@ -40,15 +40,14 @@ type FirewallScan struct {
 	geoIP        *geoip.GeoIP
 	geoIPPath    string
 	geoIPModTime time.Time
-	buffer       map[string]*biz.ScanEvent // key: "ip:port:proto:date"
-	ipCounters   map[string]*ipCounter     // per-IP 扫描计数
+	buffer       map[string]*biz.ScanEvent // 键为 ip:port:proto:date
+	ipCounters   map[string]*ipCounter
 	cleanedAt    time.Time
 	mu           sync.Mutex
 
-	unsupportedLogged bool // 内核不支持仅告警一次
+	unsupportedLogged bool
 }
 
-// NewFirewallScan 构造防火墙扫描感知任务
 func NewFirewallScan(
 	scanEventUsecase *biz.ScanEventUsecase,
 	settingUsecase *biz.SettingUsecase,
@@ -83,7 +82,7 @@ func newFirewallScan(
 }
 
 func (r *FirewallScan) Run(ctx context.Context) error {
-	// 到期解封不看开关：关掉自动屏蔽后，已有的限时屏蔽照常到期
+	// 到期解封不受开关影响
 	r.unblockExpired(ctx)
 
 	setting, err := r.scanRepo.GetSetting()
@@ -104,7 +103,7 @@ func (r *FirewallScan) Run(ctx context.Context) error {
 	return nil
 }
 
-// unblockExpired 解封到期的限时屏蔽，直接同步到 nftables 过滤表
+// unblockExpired 解封到期的限时屏蔽
 func (r *FirewallScan) unblockExpired(ctx context.Context) {
 	blocks, err := r.scanRepo.ExpiredBlocks(time.Now())
 	if err != nil {
@@ -115,7 +114,7 @@ func (r *FirewallScan) unblockExpired(ctx context.Context) {
 		return
 	}
 
-	// 过滤表只认没到期的记录，下发成功再删，失败的下次重试
+	// 过滤表只含未到期记录，下发成功后再删除
 	if err = r.filter.Sync(ctx); err != nil {
 		r.log.Warn(r.t.Get("failed to unblock IP"), slog.Int("count", len(blocks)), slog.Any("err", err))
 		return
@@ -130,13 +129,12 @@ func (r *FirewallScan) unblockExpired(ctx context.Context) {
 	}
 }
 
-// ensureScanner 确保 scanner 挂在设置的网卡上
+// ensureScanner 按设置的网卡挂载 scanner
 func (r *FirewallScan) ensureScanner(ifaces []string) {
 	if r.scanner != nil {
 		if slices.Equal(ifaces, r.ifaces) {
 			return
 		}
-		// 监听网卡改了，重建
 		r.stopScanner()
 	}
 
@@ -156,11 +154,9 @@ func (r *FirewallScan) ensureScanner(ifaces []string) {
 
 	r.scanner, r.ifaces = scanner, ifaces
 
-	// 启动后台事件聚合
 	go r.aggregate(scanner.Events())
 }
 
-// stopScanner 停止 scanner
 func (r *FirewallScan) stopScanner() {
 	if r.scanner == nil {
 		return
@@ -182,7 +178,7 @@ func (r *FirewallScan) resetCounters() {
 
 // aggregate 持续读取 eBPF 事件并聚合到内存缓冲
 func (r *FirewallScan) aggregate(events <-chan scan.Event) {
-	// maxScanEntries 聚合缓冲/计数器条目上限,防伪造源 IP 洪水耗尽内存
+	// maxScanEntries 防止伪造源 IP 耗尽内存
 	const maxScanEntries = 100000
 
 	for evt := range events {
@@ -205,7 +201,6 @@ func (r *FirewallScan) aggregate(events <-chan scan.Event) {
 			}
 		}
 
-		// per-IP 计数递增
 		if counter, ok := r.ipCounters[evt.SourceIP]; ok {
 			counter.count++
 		} else if len(r.ipCounters) < maxScanEntries {
@@ -220,7 +215,7 @@ func (r *FirewallScan) aggregate(events <-chan scan.Event) {
 
 // flush 将内存缓冲写入数据库
 func (r *FirewallScan) flush() {
-	// healthKeyScanDB 扫描事件辅助数据库健康问题上报 key
+	// healthKeyScanDB 扫描事件库的健康问题 key
 	const healthKeyScanDB = "database:scan"
 
 	r.mu.Lock()
@@ -233,7 +228,6 @@ func (r *FirewallScan) flush() {
 	r.buffer = make(map[string]*biz.ScanEvent)
 	r.mu.Unlock()
 
-	// 解析 IP 地理位置
 	if r.geoIP != nil {
 		for _, evt := range events {
 			geo := r.geoIP.Lookup(evt.SourceIP)
@@ -255,19 +249,17 @@ func (r *FirewallScan) flush() {
 // autoBlock 自动屏蔽超阈值 IP
 func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) {
 	if !setting.AutoBlock {
-		// 未启用时清空计数器，防止无界增长
 		r.resetCounters()
 		return
 	}
 
 	running, err := r.fw.Status(ctx)
 	if err != nil {
-		// 查询失败不等于防火墙没运行，清空计数器会丢掉本轮窗口内累计的扫描次数
+		// 查询失败时保留计数器
 		r.log.Warn(r.t.Get("failed to get firewall status"), slog.Any("err", err))
 		return
 	}
 	if !running {
-		// 防火墙未运行时也要清理计数器，防止无界增长
 		r.resetCounters()
 		return
 	}
@@ -275,7 +267,6 @@ func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) 
 	now := time.Now()
 	window := time.Duration(setting.BlockWindow) * time.Minute //nolint:gosec
 
-	// 遍历计数器，清除过期窗口，收集超阈值 IP
 	counts := make(map[string]uint)
 	r.mu.Lock()
 	for ip, counter := range r.ipCounters {
@@ -285,7 +276,6 @@ func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) 
 		}
 		if counter.count >= setting.BlockThreshold {
 			counts[ip] = counter.count
-			// 触发后重置计数器
 			delete(r.ipCounters, ip)
 		}
 	}
@@ -301,7 +291,7 @@ func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) 
 		return
 	}
 
-	// TCX 挂在 netfilter 之前，已屏蔽的 IP 仍会继续计数，过滤掉已生效的自动屏蔽与手动屏蔽段
+	// TCX 先于 netfilter，已屏蔽的 IP 仍会计数
 	active, err := r.scanRepo.ActiveBlocks(now)
 	if err != nil {
 		r.log.Warn(r.t.Get("failed to read scan blocks"), slog.Any("err", err))
@@ -336,7 +326,7 @@ func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) 
 	}
 	ips := lo.Keys(counts)
 
-	// 先落库再同步 nftables 过滤表，下发失败时撤回本次新增记录
+	// 先落库再下发，下发失败时撤回
 	if err = r.scanRepo.AddBlocks(lo.Map(ips, func(ip string, _ int) *biz.ScanBlock {
 		return &biz.ScanBlock{IP: ip, ExpiresAt: expiresAt, Outbound: setting.BlockOutbound}
 	})); err != nil {
@@ -353,8 +343,7 @@ func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) 
 	}
 }
 
-// cleanup 清理过期数据
-// 任务每 2 分钟触发，但数据按天过期，故限流到 6 小时一次
+// cleanup 清理过期数据，最多每 6 小时执行一次
 func (r *FirewallScan) cleanup() {
 	if time.Since(r.cleanedAt) < 6*time.Hour {
 		return
@@ -372,7 +361,7 @@ func (r *FirewallScan) cleanup() {
 	}
 }
 
-// blockedAddresses 防火墙里入站全端口丢弃的 IP 或地址段，手动加的规则也算
+// blockedAddresses 返回入站全端口丢弃的地址
 func (r *FirewallScan) blockedAddresses(ctx context.Context) ([]string, error) {
 	rules, err := r.fw.ListRule(ctx)
 	if err != nil {
@@ -384,7 +373,6 @@ func (r *FirewallScan) blockedAddresses(ctx context.Context) ([]string, error) {
 	}), nil
 }
 
-// isWhitelisted 检查 IP 是否在白名单中
 func (r *FirewallScan) isWhitelisted(ip string, whitelist []string) bool {
 	parsed := net.ParseIP(ip)
 	if parsed == nil {

@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// UserTokenRoutes 用户令牌路由
 func UserTokenRoutes(userTokenService *service.UserTokenService) Endpoints {
 	svc := userTokenService
 

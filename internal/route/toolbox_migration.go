@@ -6,7 +6,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// ToolboxMigrationRoutes 工具箱-迁移 路由
 func ToolboxMigrationRoutes(toolboxMigrationService *service.ToolboxMigrationService) Endpoints {
 	svc := toolboxMigrationService
 

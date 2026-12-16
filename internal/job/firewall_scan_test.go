@@ -20,7 +20,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/firewall/scan"
 )
 
-// scanBlockStore 顶替扫描库里的屏蔽记录，不随任务实例消失
+// scanBlockStore 模拟扫描库中的屏蔽记录
 type scanBlockStore map[string]*biz.ScanBlock
 
 func (s scanBlockStore) repo() biz.ScanEventRepo {
@@ -51,7 +51,7 @@ func (s scanBlockStore) repo() biz.ScanEventRepo {
 	}
 }
 
-// fakeFirewall 只提供系统防火墙运行状态和手动规则，自动屏蔽去改系统防火墙就会 panic
+// fakeFirewall 只实现 Status 和 ListRule
 type fakeFirewall struct {
 	firewall.Firewall
 	running bool
@@ -135,7 +135,6 @@ func (r *FirewallScan) autoBlockForTest(t *testing.T) {
 	r.autoBlock(t.Context(), setting)
 }
 
-// 屏蔽记录在库里，面板重启丢了内存状态后到期照样解封；此时扫描感知已关也不影响
 func TestFirewallScanUnblocksAfterRestart(t *testing.T) {
 	store := scanBlockStore{}
 	fw := &fakeFirewall{running: true}
@@ -153,7 +152,6 @@ func TestFirewallScanUnblocksAfterRestart(t *testing.T) {
 		check.LessOrEqual(t, block.ExpiresAt, time.Now().Add(time.Hour).Unix())
 	}
 
-	// 没到期不解封
 	settings[biz.SettingKeyScanAware] = "false"
 	after := newFirewallScanForTest(store, settings, fw, filter)
 	must.NoError(t, after.Run(t.Context()))
@@ -168,7 +166,6 @@ func TestFirewallScanUnblocksAfterRestart(t *testing.T) {
 	check.Equal(t, filter.syncs, 2)
 }
 
-// 关掉自动屏蔽后，之前的限时屏蔽到期仍解封，永久屏蔽和没到期的不动
 func TestFirewallScanUnblocksWithAutoBlockOff(t *testing.T) {
 	store := scanBlockStore{
 		"198.51.100.1": {IP: "198.51.100.1", ExpiresAt: time.Now().Add(-time.Minute).Unix()},
@@ -181,7 +178,7 @@ func TestFirewallScanUnblocksWithAutoBlockOff(t *testing.T) {
 	settings[biz.SettingKeyScanAwareAutoBlock] = "false"
 
 	task := newFirewallScanForTest(store, settings, fw, filter)
-	// 占位，让任务认为检测器已在运行，测试里不真的挂 eBPF
+	// 占位，避免测试中挂载 eBPF
 	task.scanner = new(scan.Scanner)
 	task.ipCounters["198.51.100.9"] = &ipCounter{count: 20, firstSeen: time.Now()}
 	must.NoError(t, task.Run(t.Context()))
@@ -193,7 +190,6 @@ func TestFirewallScanUnblocksWithAutoBlockOff(t *testing.T) {
 	check.Len(t, task.ipCounters, 0)
 }
 
-// 防火墙未运行时到期记录直接清理，避免防火墙重新开启后又把过期记录下发回内核
 func TestFirewallScanUnblocksWhileFirewallDown(t *testing.T) {
 	store := scanBlockStore{"198.51.100.1": {IP: "198.51.100.1", ExpiresAt: time.Now().Add(-time.Minute).Unix()}}
 	fw := &fakeFirewall{running: false}
@@ -205,7 +201,6 @@ func TestFirewallScanUnblocksWhileFirewallDown(t *testing.T) {
 	check.Equal(t, filter.syncs, 1)
 }
 
-// 下发失败时记录留着，下次重试
 func TestFirewallScanUnblockRetries(t *testing.T) {
 	store := scanBlockStore{"198.51.100.1": {IP: "198.51.100.1", ExpiresAt: time.Now().Add(-time.Minute).Unix()}}
 	filter := &fakeFilter{syncErr: errors.New("nft failed")}
@@ -228,10 +223,10 @@ func TestFirewallScanAutoBlock(t *testing.T) {
 	now := time.Now()
 	task.ipCounters = map[string]*ipCounter{
 		"198.51.100.1": {count: 10, firstSeen: now},
-		"198.51.100.2": {count: 9, firstSeen: now},                         // 没到阈值
+		"198.51.100.2": {count: 9, firstSeen: now},                         // 未达阈值
 		"198.51.100.3": {count: 50, firstSeen: now.Add(-10 * time.Minute)}, // 窗口已过期
 		"198.51.100.4": {count: 50, firstSeen: now},                        // 已在自动屏蔽中
-		"203.0.113.9":  {count: 50, firstSeen: now},                        // 落在手动屏蔽的网段里
+		"203.0.113.9":  {count: 50, firstSeen: now},                        // 位于手动屏蔽网段
 		"192.0.2.8":    {count: 50, firstSeen: now},                        // 白名单
 	}
 	task.autoBlockForTest(t)
@@ -243,14 +238,12 @@ func TestFirewallScanAutoBlock(t *testing.T) {
 	check.Equal(t, store["198.51.100.4"].ExpiresAt, int64(0), check.Msgf("已有的永久屏蔽不被改成限时"))
 	check.DeepEqual(t, lo.Keys(task.ipCounters), []string{"198.51.100.2"})
 
-	// nftables 下发失败时撤回，不留下没有生效的记录
 	filter.syncErr = errors.New("nftables is not installed")
 	task.ipCounters["198.51.100.5"] = &ipCounter{count: 10, firstSeen: now}
 	task.autoBlockForTest(t)
 	check.MapNotContainsKey(t, store, "198.51.100.5")
 }
 
-// 开了出站屏蔽后记录 Outbound 标志，关掉开关后新屏蔽的不带 Outbound
 func TestFirewallScanBlockOutbound(t *testing.T) {
 	store := scanBlockStore{}
 	fw := &fakeFirewall{running: true}

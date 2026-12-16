@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// WebHookRoutes WebHook 管理与回调路由
 func WebHookRoutes(webHookService *service.WebHookService) Endpoints {
 	svc := webHookService
 
@@ -18,7 +17,7 @@ func WebHookRoutes(webHookService *service.WebHookService) Endpoints {
 		{Method: http.MethodPut, Path: "/api/webhook/{id}", Handler: svc.Update, Summary: "更新 WebHook", Tags: []string{"WebHook"}, Document: DescribeReq[request.WebHookUpdate]()},
 		{Method: http.MethodGet, Path: "/api/webhook/{id}", Handler: svc.Get, Summary: "获取 WebHook", Tags: []string{"WebHook"}, Document: Describe[request.ID, service.Envelope[biz.WebHook]]()},
 		{Method: http.MethodDelete, Path: "/api/webhook/{id}", Handler: svc.Delete, Summary: "删除 WebHook", Tags: []string{"WebHook"}, Document: DescribeReq[request.ID]()},
-		// 顶层回调
+		// 顶层路径，免登录
 		{Method: http.MethodGet, Path: "/webhook/{key}", Handler: svc.Call},
 		{Method: http.MethodPost, Path: "/webhook/{key}", Handler: svc.Call},
 	}

@@ -33,7 +33,7 @@ type AppUpdateConfig struct {
 	Config string `form:"config" json:"config" validate:"required"`
 }
 
-// AppUpdateCert 应用访问证书设置，panel 跟随面板证书，custom 使用自定义证书
+// AppUpdateCert panel 模式跟随面板证书
 type AppUpdateCert struct {
 	Mode string `json:"mode" form:"mode" validate:"required && in:panel,custom"`
 	Cert string `json:"cert" form:"cert" validate:"required_if:Mode,custom"`

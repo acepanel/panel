@@ -28,7 +28,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/config"
 )
 
-// selfSignedP256 仿旧版本签发一张 P-256 自签名证书，cn 不是 AcePanel 时充当用户自己的证书
+// selfSignedP256 按旧算法签发自签名证书
 func selfSignedP256(t *testing.T, cn string) string {
 	t.Helper()
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -45,7 +45,6 @@ func selfSignedP256(t *testing.T, cn string) string {
 	return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}))
 }
 
-// newCertRekeyForTest 面板根目录指向临时目录，证书表放在内存库里
 func newCertRekeyForTest(t *testing.T, tls string) (*CertRekey, *mocks.CertRepo) {
 	t.Helper()
 	root := app.Root
@@ -82,7 +81,6 @@ func newCertRekeyForTest(t *testing.T, tls string) (*CertRekey, *mocks.CertRepo)
 	}, certRepo
 }
 
-// 证书管理里只有旧算法签发的自签名证书会被重新签发
 func TestCertRekeyCerts(t *testing.T) {
 	task, certRepo := newCertRekeyForTest(t, "off")
 
@@ -107,12 +105,10 @@ func TestCertRekeyCerts(t *testing.T) {
 	must.NoError(t, task.db.First(&untouched, foreign.ID).Error)
 	check.Equal(t, untouched.Cert, foreign.Cert)
 
-	// 换完之后再跑是空操作
 	must.NoError(t, task.Run(t.Context()))
 	check.Len(t, certRepo.GenerateSelfSignedCalls(), 1)
 }
 
-// 面板证书只在由面板自己维护时才换，ACME 失败回退的自签证书也算
 func TestCertRekeyPanel(t *testing.T) {
 	current, _, err := pkgcert.GenerateSelfSigned([]string{"haozi.dev"})
 	must.NoError(t, err)

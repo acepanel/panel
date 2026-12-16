@@ -13,7 +13,6 @@ import (
 	mocks "github.com/acepanel/panel/v3/internal/mocks/biz"
 )
 
-// 首次对账失败不算完成，下一轮要重试
 func TestTamperRetriesReconcile(t *testing.T) {
 	failing := true
 	tamperRepo := &mocks.TamperRepo{
@@ -43,7 +42,6 @@ func TestTamperRetriesReconcile(t *testing.T) {
 	check.True(t, task.reconciled)
 	check.Len(t, tamperRepo.ListRulesCalls(), 2)
 
-	// 成功后不再对账
 	must.NoError(t, task.Run(t.Context()))
 	check.Len(t, tamperRepo.ListRulesCalls(), 2)
 }

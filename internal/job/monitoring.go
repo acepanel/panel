@@ -12,7 +12,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/tools"
 )
 
-// Monitoring 系统监控
 type Monitoring struct {
 	log         *slog.Logger
 	monitorRepo *biz.MonitorUsecase
@@ -22,7 +21,6 @@ type Monitoring struct {
 	cleanedAt   time.Time
 }
 
-// NewMonitoring 构造系统监控任务
 func NewMonitoring(
 	monitorUsecase *biz.MonitorUsecase,
 	settingUsecase *biz.SettingUsecase,
@@ -46,7 +44,6 @@ func (r *Monitoring) Run(_ context.Context) error {
 		return nil //nolint:nilerr
 	}
 
-	// 根据采集间隔判断是否该采集
 	interval, _ := r.settingRepo.GetInt(biz.SettingKeyMonitorInterval, 1)
 	if interval < 1 {
 		interval = 1
@@ -59,7 +56,7 @@ func (r *Monitoring) Run(_ context.Context) error {
 	info := tools.CurrentInfo(nil, nil)
 	info.TopProcesses = tools.CollectTopProcesses(true)
 
-	// 去除部分数据以减少数据库存储
+	// 去除部分数据以减少存储
 	info.Disk = nil
 	info.Cpus = nil
 
@@ -68,7 +65,7 @@ func (r *Monitoring) Run(_ context.Context) error {
 		return nil
 	}
 
-	// 删除过期数据，按天过期故限流到 6 小时一次，避免每分钟一次 DELETE
+	// 数据按天过期，清理最多每 6 小时一次
 	if time.Since(r.cleanedAt) < 6*time.Hour {
 		return nil
 	}

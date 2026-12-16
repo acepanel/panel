@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// HomeRoutes 首页路由
 func HomeRoutes(homeService *service.HomeService) Endpoints {
 	svc := homeService
 

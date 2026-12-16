@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// LogRoutes 日志路由
 func LogRoutes(logService *service.LogService) Endpoints {
 	svc := logService
 

@@ -16,7 +16,7 @@ type WebsiteDefaultConfig struct {
 type WebsiteList struct {
 	Type      string `json:"type" form:"type" validate:"required && in:all,proxy,static,php"`
 	Keyword   string `json:"keyword" form:"keyword" query:"keyword"`
-	ProjectID uint   `json:"project_id" form:"project_id" query:"project_id"` // 只看绑定到该项目的网站，0 为不限
+	ProjectID uint   `json:"project_id" form:"project_id" query:"project_id"` // 0 表示不限
 	Paginate
 }
 
@@ -33,9 +33,9 @@ type WebsiteCreate struct {
 	DBPassword string   `form:"db_password" json:"db_password" validate:"required_if:DB,true"`
 	Remark     string   `form:"remark" json:"remark"`
 
-	PHP       uint   `form:"php" json:"php"`                                             // 仅 PHP 网站需要，0 为不使用 PHP
-	Proxy     string `form:"proxy" json:"proxy" validate:"required_if:Type,proxy"`       // 仅反向代理网站需要
-	ProjectID uint   `form:"project_id" json:"project_id" validate:"exists:projects,id"` // 绑定的项目，0 为不绑定
+	PHP       uint   `form:"php" json:"php"` // 0 表示不使用 PHP
+	Proxy     string `form:"proxy" json:"proxy" validate:"required_if:Type,proxy"`
+	ProjectID uint   `form:"project_id" json:"project_id" validate:"exists:projects,id"` // 0 表示不绑定
 }
 
 type WebsiteDelete struct {
@@ -52,7 +52,6 @@ type WebsiteUpdate struct {
 	Root    string         `form:"root" json:"root" validate:"required && unix_path"` // 运行目录
 	Index   []string       `form:"index" json:"index" validate:"required && unique && dive && required"`
 
-	// SSL 相关
 	SSL          bool     `form:"ssl" json:"ssl"`
 	SSLCert      string   `json:"ssl_cert"`
 	SSLKey       string   `json:"ssl_key"`
@@ -61,43 +60,37 @@ type WebsiteUpdate struct {
 	HTTPRedirect bool     `form:"http_redirect" json:"http_redirect"`
 	SSLProtocols []string `json:"ssl_protocols"`
 
-	// PHP 相关
 	PHP         uint    `form:"php" json:"php"`
-	Rewrite     *string `form:"rewrite" json:"rewrite"` // 不传则不动现有规则
+	Rewrite     *string `form:"rewrite" json:"rewrite"` // nil 表示不修改
 	OpenBasedir bool    `form:"open_basedir" json:"open_basedir"`
 
-	// 反向代理
 	Upstreams []types.Upstream `json:"upstreams"`
 	Proxies   []types.Proxy    `json:"proxies"`
 
-	// 重定向
 	Redirects []types.Redirect `json:"redirects"`
 
-	// 高级设置
-	StatEnabled bool                          `json:"stat_enabled"` // 是否启用访问统计
-	LSCache     bool                          `json:"lscache"`      // LiteSpeed 页面缓存
-	AccessLog   string                        `json:"access_log"`   // 访问日志路径
-	ErrorLog    string                        `json:"error_log"`    // 错误日志路径
-	RateLimit   *types.RateLimit              `json:"rate_limit"`   // 限流限速配置
-	RealIP      *types.RealIP                 `json:"real_ip"`      // 真实 IP 配置
-	BasicAuth   []paneltypes.WebsiteBasicAuth `json:"basic_auth"`   // 基本认证规则
+	StatEnabled bool                          `json:"stat_enabled"`
+	LSCache     bool                          `json:"lscache"` // LiteSpeed 页面缓存
+	AccessLog   string                        `json:"access_log"`
+	ErrorLog    string                        `json:"error_log"`
+	RateLimit   *types.RateLimit              `json:"rate_limit"`
+	RealIP      *types.RealIP                 `json:"real_ip"`
+	BasicAuth   []paneltypes.WebsiteBasicAuth `json:"basic_auth"`
 
-	// 自定义配置
 	CustomConfigs []WebsiteCustomConfig `json:"custom_configs"`
 }
 
 type WebsiteSwitchType struct {
 	ID    uint   `form:"id" json:"id" uri:"id" validate:"required && exists:websites,id"`
 	Type  string `form:"type" json:"type" validate:"required && in:proxy,static,php"`
-	PHP   uint   `form:"php" json:"php"` // 0 为不使用 PHP
+	PHP   uint   `form:"php" json:"php"` // 0 表示不使用 PHP
 	Proxy string `form:"proxy" json:"proxy" validate:"required_if:Type,proxy"`
 }
 
-// WebsiteCustomConfig 网站自定义配置请求
 type WebsiteCustomConfig struct {
-	Name    string `json:"name" validate:"required && regex:\"^[a-zA-Z0-9_-]+$\""` // 配置名称
-	Scope   string `json:"scope" validate:"required && in:site,shared"`            // 作用域: site(此网站), shared(全局)
-	Content string `json:"content"`                                                // 配置内容
+	Name    string `json:"name" validate:"required && regex:\"^[a-zA-Z0-9_-]+$\""`
+	Scope   string `json:"scope" validate:"required && in:site,shared"` // site 为此网站，shared 为全局
+	Content string `json:"content"`
 }
 
 type WebsiteUpdateRemark struct {
@@ -107,7 +100,7 @@ type WebsiteUpdateRemark struct {
 
 type WebsiteUpdateProject struct {
 	ID        uint `form:"id" json:"id" validate:"required && exists:websites,id"`
-	ProjectID uint `form:"project_id" json:"project_id" validate:"exists:projects,id"` // 0 为解除绑定
+	ProjectID uint `form:"project_id" json:"project_id" validate:"exists:projects,id"` // 0 表示解除绑定
 }
 
 type WebsiteUpdateStatus struct {
@@ -117,7 +110,7 @@ type WebsiteUpdateStatus struct {
 
 type WebsiteUpdateExpireAt struct {
 	ID       uint   `json:"id" form:"id" validate:"required && exists:websites,id"`
-	ExpireAt string `json:"expire_at" form:"expire_at"` // 为空表示清除到期时间（不限时）
+	ExpireAt string `json:"expire_at" form:"expire_at"` // 空表示不限时
 }
 
 type WebsiteUpdateCert struct {

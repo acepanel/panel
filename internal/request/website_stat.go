@@ -8,7 +8,6 @@ import (
 	"github.com/samber/lo"
 )
 
-// WebsiteStatSetting 网站统计设置
 type WebsiteStatSetting struct {
 	Days          uint `json:"days" validate:"required && min:1 && max:365"`
 	ErrBufMax     int  `json:"err_buf_max" validate:"min:0 && max:1000000"`
@@ -18,7 +17,6 @@ type WebsiteStatSetting struct {
 	BodyEnabled   bool `json:"body_enabled"`
 }
 
-// WebsiteStatDateRange 统计日期范围查询参数
 type WebsiteStatDateRange struct {
 	Start string `json:"start" form:"start" query:"start" validate:"datetime:2006-01-02"`
 	End   string `json:"end" form:"end" query:"end" validate:"datetime:2006-01-02 && after_or_equal:Start"`
@@ -47,7 +45,6 @@ func (r *WebsiteStatDateRange) SiteList() []string {
 	})
 }
 
-// WebsiteStatPaginate 统计分页查询参数
 type WebsiteStatPaginate struct {
 	WebsiteStatDateRange
 	Page  uint `json:"page" form:"page" query:"page"`
@@ -67,7 +64,6 @@ func (r *WebsiteStatPaginate) Prepare(req *http.Request) error {
 	return nil
 }
 
-// WebsiteStatGeo 地理位置统计查询参数
 type WebsiteStatGeo struct {
 	WebsiteStatDateRange
 	GroupBy string `json:"group_by" form:"group_by" query:"group_by"`
@@ -85,13 +81,11 @@ func (r *WebsiteStatGeo) Prepare(req *http.Request) error {
 	return nil
 }
 
-// WebsiteStatSlowURIs 慢请求统计查询参数
 type WebsiteStatSlowURIs struct {
 	WebsiteStatPaginate
 	Threshold uint `json:"threshold" form:"threshold" query:"threshold"`
 }
 
-// WebsiteStatErrors 错误日志查询参数
 type WebsiteStatErrors struct {
 	WebsiteStatPaginate
 	Status int `json:"status" form:"status" query:"status"`

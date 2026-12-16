@@ -13,7 +13,7 @@ type FirewallScanSetting struct {
 	Whitelist      []string `json:"whitelist" validate:"unique && dive && ipcidr"`
 }
 
-// FirewallScanUnblock 解封扫描感知自动屏蔽的 IP
+// FirewallScanUnblock 解封自动屏蔽的 IP
 type FirewallScanUnblock struct {
 	IPs []string `json:"ips" validate:"required && dive && ip"`
 }

@@ -6,9 +6,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// exists 验证一个值在某个表中的字段中存在，支持同时判断多个字段
-// 用法：exists:表名称,字段名称,字段名称
-// 例子：exists:users,phone,email
+// exists 用法 exists:表,字段[,字段]
 type exists struct {
 	db *gorm.DB
 	t  *gotext.Locale

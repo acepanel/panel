@@ -19,7 +19,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/tools"
 )
 
-// CertRenew 证书续签
 type CertRenew struct {
 	conf            *config.Config
 	db              *gorm.DB
@@ -31,7 +30,6 @@ type CertRenew struct {
 	t               *gotext.Locale
 }
 
-// NewCertRenew 构造证书续签任务
 func NewCertRenew(
 	certAccountUsecase *biz.CertAccountUsecase,
 	certUsecase *biz.CertUsecase,
@@ -65,19 +63,17 @@ func (r *CertRenew) Run(ctx context.Context) error {
 	}
 
 	for _, cert := range certs {
-		// 面板重启会取消 ctx，剩余证书只会瞬间失败，继续跑只是刷出一串假告警
 		if err := ctx.Err(); err != nil {
 			return err
 		}
 
-		// 跳过未开启自动续签的证书，粘贴上传的证书没有可续签的来源
+		// 粘贴上传的证书没有续签来源
 		if !cert.AutoRenewal || (cert.Type == "upload" && cert.CertPath == "") {
 			continue
 		}
 
-		// 从路径导入的证书每次都重新读取文件，其余证书等到建议的续签时间
+		// 从路径导入的证书每次都重新读取
 		if cert.Type != "upload" {
-			// 刷新续签信息
 			if cert.RenewalInfo.NeedsRefresh() {
 				renewInfo, err := r.certRepo.RefreshRenewalInfo(ctx, cert.ID)
 				if err != nil {
@@ -93,20 +89,18 @@ func (r *CertRenew) Run(ctx context.Context) error {
 
 		if _, err := r.certRepo.RenewWithProgressCallback(ctx, cert.ID, nil); err != nil {
 			r.log.Warn(r.t.Get("failed to renew certificate"), slog.String("type", biz.OperationTypeCert), slog.Uint64("operator_id", 0), slog.Uint64("id", uint64(cert.ID)), slog.Any("domains", cert.Domains), slog.Any("err", err))
-			// ctx 取消不是证书本身的问题，告警了也只是噪音
+			// ctx 取消引起的失败不告警
 			if ctx.Err() == nil {
 				r.notifyFailed(strings.Join(cert.Domains, ", "), err)
 			}
 		}
 	}
 
-	// 面板证书续签
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	switch r.conf.HTTP.TLS {
 	case "self-signed":
-		// 自签证书续签
 		crt, _ := os.ReadFile(filepath.Join(app.Root, "panel/storage/cert.pem"))
 		decode, err := pkgcert.ParseCert(crt)
 		if err == nil {
@@ -134,7 +128,7 @@ func (r *CertRenew) Run(ctx context.Context) error {
 		r.log.Info(r.t.Get("panel self-signed certificate renewed"), slog.String("type", biz.OperationTypeCert), slog.Uint64("operator_id", 0))
 
 	case "off", "custom":
-		// off/custom 不需要自动续签
+		// 无需续签
 
 	default:
 		// ACME 模式
@@ -149,7 +143,7 @@ func (r *CertRenew) Run(ctx context.Context) error {
 				return nil
 			}
 		} else {
-			// 解析失败则继续续签流程，可能是证书格式不对或者文件不存在
+			// 解析失败时继续续签
 			r.log.Warn(r.t.Get("failed to parse panel certificate"), slog.String("type", biz.OperationTypeCert), slog.Uint64("operator_id", 0), slog.Any("err", err))
 		}
 

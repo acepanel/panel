@@ -22,7 +22,7 @@ type ProjectCreate struct {
 
 type ProjectDelete struct {
 	ID       uint `form:"id" json:"id" validate:"required && exists:projects,id"`
-	Websites bool `form:"websites" json:"websites"` // 同时删除绑定的网站，否则只解除绑定
+	Websites bool `form:"websites" json:"websites"` // 同时删除绑定的网站
 }
 
 type ProjectUpdate struct {

@@ -9,13 +9,11 @@ import (
 const (
 	// HealthLevelError 需要用户立即处理
 	HealthLevelError = "error"
-	// HealthLevelWarning 提示性问题，通常已被系统自动降级处理
+	// HealthLevelWarning 已自动降级的提示性问题
 	HealthLevelWarning = "warning"
 )
 
-// HealthIssue 单条健康问题
-// Key 为稳定标识符（如 database:stat），前端据此选择翻译文案
-// Message 为原始错误详情，供诊断参考
+// HealthIssue 健康问题，Key 用于前端翻译
 type HealthIssue struct {
 	Key     string    `json:"key"`
 	Level   string    `json:"level"`
@@ -28,11 +26,10 @@ type healthRegistry struct {
 	issues map[string]HealthIssue
 }
 
-// Health 全局健康状态注册表，供各后台任务上报/清除故障
+// Health 全局健康状态注册表
 var Health = &healthRegistry{issues: make(map[string]HealthIssue)}
 
-// Report 上报或更新一条健康问题
-// 同 key 重复上报时保留首次上报时间，仅更新 message 和 level
+// Report 上报健康问题，同 key 重复上报保留首次时间
 func (h *healthRegistry) Report(key, level, message string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -58,7 +55,7 @@ func (h *healthRegistry) Clear(key string) {
 	delete(h.issues, key)
 }
 
-// Snapshot 返回当前所有健康问题，按 Since 升序（越早发生越靠前）
+// Snapshot 返回所有健康问题，按 Since 升序
 func (h *healthRegistry) Snapshot() []HealthIssue {
 	h.mu.RLock()
 	defer h.mu.RUnlock()

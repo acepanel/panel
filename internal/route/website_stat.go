@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// WebsiteStatRoutes 网站统计相关路由
 func WebsiteStatRoutes(websiteStatService *service.WebsiteStatService) Endpoints {
 	svc := websiteStatService
 

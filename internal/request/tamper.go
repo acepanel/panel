@@ -8,7 +8,6 @@ type TamperSetting struct {
 	LogDays       uint   `json:"log_days" form:"log_days"`
 }
 
-// TamperRuleCreate 新增保护规则
 type TamperRuleCreate struct {
 	Name     string   `json:"name" form:"name" validate:"required"`
 	Path     string   `json:"path" form:"path" validate:"required"`
@@ -28,7 +27,6 @@ type TamperProtect struct {
 	Protect bool   `json:"protect" form:"protect"`
 }
 
-// TamperRuleUpdate 更新保护规则
 type TamperRuleUpdate struct {
 	ID       uint     `json:"id" form:"id" uri:"id" validate:"required"`
 	Path     string   `json:"path" form:"path" validate:"required"`

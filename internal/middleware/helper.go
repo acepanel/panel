@@ -10,7 +10,7 @@ import (
 func abort(w http.ResponseWriter, code int, format string, args ...any) {
 	render := chix.NewRender(w)
 	defer render.Release()
-	render.Header(chix.HeaderContentType, chix.MIMEApplicationJSONCharsetUTF8) // must before Status()
+	render.Header(chix.HeaderContentType, chix.MIMEApplicationJSONCharsetUTF8) // 必须在 Status() 之前设置
 	render.Status(code)
 	if len(args) > 0 {
 		format = fmt.Sprintf(format, args...)

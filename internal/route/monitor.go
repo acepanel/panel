@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// MonitorRoutes 监控路由
 func MonitorRoutes(monitorService *service.MonitorService) Endpoints {
 	svc := monitorService
 

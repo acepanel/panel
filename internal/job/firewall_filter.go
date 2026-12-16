@@ -10,18 +10,16 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 )
 
-// FirewallFilter 防火墙过滤表的下发与 IP 列表订阅的更新任务
+// FirewallFilter 下发过滤表并更新 IP 订阅
 type FirewallFilter struct {
 	log          *slog.Logger
 	filter       *biz.FirewallFilterUsecase
 	subscription *biz.FirewallSubscriptionUsecase
 	t            *gotext.Locale
 	syncedAt     time.Time
-	syncErr      string // 上次下发失败的原因，同一个原因只记一次日志
+	syncErr      string // 上次下发失败的原因
 }
 
-// NewFirewallFilter 构造防火墙过滤表任务
-// 过滤表不落盘，重启后要靠面板启动时立即执行的这一次重新下发
 func NewFirewallFilter(
 	filterUsecase *biz.FirewallFilterUsecase,
 	subscriptionUsecase *biz.FirewallSubscriptionUsecase,
@@ -29,7 +27,8 @@ func NewFirewallFilter(
 	log *slog.Logger,
 ) Job {
 	return Job{
-		Spec:      "* * * * *",
+		Spec: "* * * * *",
+		// 过滤表不持久化，启动时需立即下发
 		Immediate: true,
 		Task: &FirewallFilter{
 			log:          log,
@@ -41,10 +40,10 @@ func NewFirewallFilter(
 }
 
 func (r *FirewallFilter) Run(ctx context.Context) error {
-	// syncInterval 没有订阅更新时的下发间隔，用来跟上面板之外的变化：防火墙启停、命令行改的规则、表被清掉
+	// syncInterval 定期下发以同步面板外的变更
 	const syncInterval = 5 * time.Minute
 
-	// 先按现有缓存下发再去拉取：重启后表是空的，规则的恢复不能等在列表源的响应上
+	// 先按缓存下发，规则恢复不等待列表源响应
 	if time.Since(r.syncedAt) >= syncInterval {
 		r.sync(ctx)
 	}
@@ -55,7 +54,7 @@ func (r *FirewallFilter) Run(ctx context.Context) error {
 	return nil
 }
 
-// sync 下发一次，同一个失败原因只记一次日志
+// sync 下发过滤表，相同错误只记一次日志
 func (r *FirewallFilter) sync(ctx context.Context) {
 	r.syncedAt = time.Now()
 

@@ -37,7 +37,7 @@ type FileTail struct {
 	Offset    int    `json:"offset" form:"offset"`
 	Limit     int    `json:"limit" form:"limit"`
 	Cursor    string `json:"cursor" form:"cursor"`
-	// Size 为首屏返回的文件大小，翻页时回传作为反向分页锚点，避免日志持续写入导致错位
+	// Size 首屏返回的文件大小，作为反向分页锚点
 	Size int64 `json:"size" form:"size"`
 }
 
@@ -45,7 +45,7 @@ type FileFollow struct {
 	Path      string `json:"path" form:"path"`
 	Service   string `json:"service" form:"service"`
 	Container string `json:"container" form:"container"`
-	// Offset 为首屏锚点字节位置，从该处开始跟踪以衔接首屏与实时流，避免中间写入的日志丢失
+	// Offset 首屏锚点的字节位置，从此处开始跟踪
 	Offset int64 `json:"offset" form:"offset"`
 }
 
@@ -93,8 +93,8 @@ type FileUnCompress struct {
 
 type FileShareCreate struct {
 	Path         string `form:"path" json:"path" validate:"required && unix_path"`
-	MaxDownloads uint   `form:"max_downloads" json:"max_downloads"`                                        // 最大下载次数（0 不限）
-	ExpireHours  uint   `form:"expire_hours" json:"expire_hours" validate:"required && min:1 && max:8760"` // 有效期（小时）
+	MaxDownloads uint   `form:"max_downloads" json:"max_downloads"` // 0 表示不限
+	ExpireHours  uint   `form:"expire_hours" json:"expire_hours" validate:"required && min:1 && max:8760"`
 }
 
 type FileFavoriteCreate struct {
@@ -115,39 +115,35 @@ type FileShareToken struct {
 	Token string `json:"token" form:"token" uri:"token" validate:"required"`
 }
 
-// FileUpload 上传文件请求
 type FileUpload struct {
-	Path  string                `form:"path" validate:"required && unix_path"` // 目标路径
-	Force bool                  `form:"force"`                                 // 是否覆盖已存在文件
-	File  *multipart.FileHeader `form:"file" validate:"required"`              // 文件
+	Path  string                `form:"path" validate:"required && unix_path"`
+	Force bool                  `form:"force"` // 覆盖已存在的文件
+	File  *multipart.FileHeader `form:"file" validate:"required"`
 }
 
-// ChunkUploadFile 分块上传的文件标识，各接口共用
+// ChunkUploadFile 分块上传的文件标识
 type ChunkUploadFile struct {
-	Path     string `json:"path" form:"path" validate:"required && unix_path"`        // 目标目录
-	FileName string `json:"file_name" form:"file_name" validate:"required"`           // 文件名
-	FileHash string `json:"file_hash" form:"file_hash" validate:"required && len:64"` // 文件SHA256
+	Path     string `json:"path" form:"path" validate:"required && unix_path"` // 目标目录
+	FileName string `json:"file_name" form:"file_name" validate:"required"`
+	FileHash string `json:"file_hash" form:"file_hash" validate:"required && len:64"` // SHA256
 }
 
-// ChunkUploadStart 分块上传开始请求
 type ChunkUploadStart struct {
 	ChunkUploadFile
-	ChunkCount int  `json:"chunk_count" validate:"required && min:1"` // 分块总数
-	ChunkSize  int  `json:"chunk_size" validate:"required && min:1"`  // 分块大小（字节）
-	Force      bool `json:"force"`                                    // 是否覆盖已存在文件
+	ChunkCount int  `json:"chunk_count" validate:"required && min:1"`
+	ChunkSize  int  `json:"chunk_size" validate:"required && min:1"` // 单位字节
+	Force      bool `json:"force"`                                   // 覆盖已存在的文件
 }
 
-// ChunkUpload 上传分块请求
 type ChunkUpload struct {
 	ChunkUploadFile
-	ChunkIndex int                   `form:"chunk_index" validate:"min:0"` // 分块下标
-	ChunkHash  string                `form:"chunk_hash"`                   // 分块SHA256，为空则不校验
-	File       *multipart.FileHeader `form:"file" validate:"required"`     // 分块数据
+	ChunkIndex int                   `form:"chunk_index" validate:"min:0"`
+	ChunkHash  string                `form:"chunk_hash"` // SHA256，为空时不校验
+	File       *multipart.FileHeader `form:"file" validate:"required"`
 }
 
-// ChunkUploadFinish 分块上传完成请求
 type ChunkUploadFinish struct {
 	ChunkUploadFile
-	ChunkCount int  `json:"chunk_count" validate:"required && min:1"` // 分块总数
-	Force      bool `json:"force"`                                    // 是否覆盖已存在文件
+	ChunkCount int  `json:"chunk_count" validate:"required && min:1"`
+	Force      bool `json:"force"` // 覆盖已存在的文件
 }

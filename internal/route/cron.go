@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// CronRoutes 计划任务路由
 func CronRoutes(cronService *service.CronService) Endpoints {
 	svc := cronService
 

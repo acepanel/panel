@@ -153,7 +153,7 @@ func init() {
 				return err
 			}
 
-			// 之前项目按同名约定创建反代网站，没有关联字段，按名称补上绑定
+			// 按同名约定为反代网站补上项目关联
 			return tx.Exec(`UPDATE websites SET project_id = (
 				SELECT projects.id FROM projects WHERE projects.name = websites.name
 			) WHERE type = 'proxy' AND EXISTS (SELECT 1 FROM projects WHERE projects.name = websites.name)`).Error
@@ -162,7 +162,7 @@ func init() {
 	Migrations = append(Migrations, &gormigrate.Migration{
 		ID: "20261028-user-hard-delete",
 		Migrate: func(tx *gorm.DB) error {
-			// 用户和通行密钥改为硬删除，软删除残留的行会占住唯一的用户名
+			// 清除软删除残留，避免占用唯一用户名
 			for _, table := range []string{"users", "user_passkeys"} {
 				if !tx.Migrator().HasColumn(table, "deleted_at") {
 					continue
@@ -178,7 +178,7 @@ func init() {
 				}
 			}
 
-			// 之前删除用户没有真正删掉令牌和通行密钥
+			// 清理已删除用户残留的令牌和通行密钥
 			for _, model := range []any{&biz.UserToken{}, &biz.UserPasskey{}} {
 				if err := tx.Where("user_id NOT IN (SELECT id FROM users)").Delete(model).Error; err != nil {
 					return err
@@ -221,7 +221,7 @@ func init() {
 	Migrations = append(Migrations, &gormigrate.Migration{
 		ID: "20261204-raise-cert-key-types",
 		Migrate: func(tx *gorm.DB) error {
-			// 签发不再提供 P-256 和 RSA 2048，存量证书改记新类型，下次续签时换密钥
+			// P-256 与 RSA 2048 已停用，续签时更换密钥
 			if err := tx.Exec("UPDATE certs SET type = 'P384' WHERE type = 'P256'").Error; err != nil {
 				return err
 			}
@@ -234,11 +234,11 @@ func init() {
 	})
 }
 
-// normalizeDatabaseUsers 规范用户记录的 host、合并指向同一账号的重复记录，再建账号唯一索引
+// normalizeDatabaseUsers 合并重复的用户记录
 func normalizeDatabaseUsers(tx *gorm.DB) error {
-	// 面板库是单连接，事务里只能用回调传入的句柄
+	// 面板库为单连接，事务内只能用回调传入的 tx
 	err := tx.Transaction(func(tx *gorm.DB) error {
-		// 只有 MySQL 的账号带 host，空 host 在引擎里就是 %
+		// 只有 MySQL 账号带 host，空 host 等同于 %
 		if err := tx.Exec("UPDATE database_users SET host = '' WHERE host <> '' AND server_id NOT IN (SELECT id FROM database_servers WHERE type = 'mysql')").Error; err != nil {
 			return err
 		}
@@ -246,7 +246,7 @@ func normalizeDatabaseUsers(tx *gorm.DB) error {
 			return err
 		}
 
-		// 空密码落库后也是密文，要经模型解密才知道有没有密码
+		// 密码为密文，需经模型解密才能判断是否为空
 		var users []*biz.DatabaseUser
 		if err := tx.Order("id").Find(&users).Error; err != nil {
 			return err
@@ -261,7 +261,7 @@ func normalizeDatabaseUsers(tx *gorm.DB) error {
 		})
 		var duplicates []uint
 		for _, group := range groups {
-			// 留有密码的里 id 最小的一条，都没有密码就留 id 最小的
+			// 优先保留有密码且 id 最小的记录
 			keep := lo.FindOrElse(group, group[0], func(user *biz.DatabaseUser) bool { return user.Password != "" })
 			for _, user := range group {
 				if user != keep {
@@ -278,6 +278,6 @@ func normalizeDatabaseUsers(tx *gorm.DB) error {
 		return err
 	}
 
-	// 先合并重复再建索引，否则建索引失败面板起不来
+	// 需先合并重复记录再建唯一索引
 	return tx.AutoMigrate(&biz.DatabaseUser{})
 }

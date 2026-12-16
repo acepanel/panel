@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// FileShareRoutes 文件分享路由
 func FileShareRoutes(fileShareService *service.FileShareService) Endpoints {
 	svc := fileShareService
 
@@ -22,7 +21,7 @@ func FileShareRoutes(fileShareService *service.FileShareService) Endpoints {
 		{Method: http.MethodDelete, Path: "/api/file_share/{id}", Handler: svc.Delete,
 			Summary: "取消文件分享", Tags: []string{"文件"},
 			Document: DescribeReq[request.ID]()},
-		// 顶层免登录下载
+		// 顶层路径，免登录
 		{Method: http.MethodGet, Path: "/download/{token}", Handler: svc.Download},
 	}
 }

@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// TemplateRoutes 模板路由
 func TemplateRoutes(templateService *service.TemplateService) Endpoints {
 	svc := templateService
 

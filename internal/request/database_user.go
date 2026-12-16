@@ -11,9 +11,9 @@ type DatabaseUserCreate struct {
 
 type DatabaseUserUpdate struct {
 	ID       uint     `form:"id" json:"id" validate:"required && exists:database_users,id"`
-	Password string   `form:"password" json:"password"` // 空为不改
-	Grant    []string `form:"grant" json:"grant"`       // 这次要授权的库
-	Revoke   []string `form:"revoke" json:"revoke"`     // 这次要收回的库
+	Password string   `form:"password" json:"password"` // 留空不修改
+	Grant    []string `form:"grant" json:"grant"`       // 新增授权的库
+	Revoke   []string `form:"revoke" json:"revoke"`     // 收回授权的库
 	Remark   string   `form:"remark" json:"remark"`
 }
 

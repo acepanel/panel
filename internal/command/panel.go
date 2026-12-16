@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// UpdateCommand 更新面板
 func UpdateCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:   "update",
@@ -34,7 +33,6 @@ func FixCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	}
 }
 
-// InfoCommand 输出面板基础信息
 func InfoCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:  "info",
@@ -55,7 +53,6 @@ func InfoCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command 
 	}
 }
 
-// PortCommand 修改监听端口
 func PortCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:  "port",
@@ -91,7 +88,6 @@ func ClearTaskCommand(t *gotext.Locale, cliService *service.CliService) *cli.Com
 	}
 }
 
-// InitCommand 初始化面板
 func InitCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command {
 	return &cli.Command{
 		Name:   "init",

@@ -42,7 +42,7 @@ var ScanMigrations = []*gormigrate.Migration{
 				}
 			}
 
-			// 同一 IP 的归属信息取任意一条，扫描来源数量远小于事件数量
+			// 同一 IP 的归属信息取任意一条
 			if err := tx.Exec(`
 				INSERT INTO scan_sources (source_ip, country, region, city, isp)
 				SELECT source_ip, MAX(country), MAX(region), MAX(city), MAX(isp)
@@ -53,7 +53,6 @@ var ScanMigrations = []*gormigrate.Migration{
 				return err
 			}
 
-			// 按主键分批提交
 			var cursor uint
 			if err := tx.Raw("SELECT COALESCE(MAX(id), 0) FROM scan_events").Scan(&cursor).Error; err != nil {
 				return err

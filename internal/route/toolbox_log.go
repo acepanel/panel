@@ -6,7 +6,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// ToolboxLogRoutes 工具箱-日志清理 路由
 func ToolboxLogRoutes(toolboxLogService *service.ToolboxLogService) Endpoints {
 	svc := toolboxLogService
 

@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// FileRoutes 文件管理路由
 func FileRoutes(fileService *service.FileService) Endpoints {
 	file := fileService
 

@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// FirewallRoutes 防火墙路由
 func FirewallRoutes(
 	firewallScanService *service.FirewallScanService,
 	firewallService *service.FirewallService,
@@ -19,7 +18,6 @@ func FirewallRoutes(
 	subscription := firewallSubscriptionService
 
 	return Endpoints{
-		// /api/firewall
 		{Method: http.MethodGet, Path: "/api/firewall/status", Handler: svc.GetStatus,
 			Summary: "获取防火墙状态", Tags: []string{"防火墙"}},
 		{Method: http.MethodPost, Path: "/api/firewall/status", Handler: svc.UpdateStatus,
@@ -64,7 +62,6 @@ func FirewallRoutes(
 		{Method: http.MethodDelete, Path: "/api/firewall/forward", Handler: svc.DeleteForward,
 			Summary: "删除端口转发", Tags: []string{"防火墙"},
 			Document: DescribeReq[request.FirewallForward]()},
-		// /api/firewall/subscription
 		{Method: http.MethodGet, Path: "/api/firewall/subscription", Handler: subscription.List,
 			Summary: "获取 IP 订阅列表", Tags: []string{"防火墙"},
 			Document: Describe[request.Paginate, service.Envelope[service.Page[*biz.FirewallSubscription]]]()},
@@ -80,7 +77,6 @@ func FirewallRoutes(
 		{Method: http.MethodPost, Path: "/api/firewall/subscription/{id}/refresh", Handler: subscription.Refresh,
 			Summary: "立即更新 IP 订阅", Tags: []string{"防火墙"},
 			Document: DescribeReq[request.ID]()},
-		// /api/firewall/scan
 		{Method: http.MethodGet, Path: "/api/firewall/scan/setting", Handler: scan.GetSetting,
 			Summary: "获取扫描感知设置", Tags: []string{"防火墙"},
 			Document: DescribeResp[service.Envelope[biz.ScanSetting]]()},

@@ -9,7 +9,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// WebsiteRoutes 网站相关路由
 func WebsiteRoutes(websiteService *service.WebsiteService) Endpoints {
 	svc := websiteService
 

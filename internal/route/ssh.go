@@ -8,7 +8,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// SSHRoutes SSH 路由
 func SSHRoutes(sshService *service.SSHService) Endpoints {
 	svc := sshService
 

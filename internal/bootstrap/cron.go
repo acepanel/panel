@@ -14,7 +14,7 @@ import (
 )
 
 func NewCron(log *slog.Logger, jobs []job.Job) (*cron.Cron, error) {
-	// 面板任务均为 5 段表达式，不启用 WithSecondsField
+	// 面板任务为 5 段表达式，不启用秒字段
 	c, err := cron.New(
 		cron.WithLogger(log),
 		cron.WithChain(wrap.Recover(), wrap.SkipIfRunning()),
@@ -29,7 +29,7 @@ func NewCron(log *slog.Logger, jobs []job.Job) (*cron.Cron, error) {
 			return nil, err
 		}
 		if j.Immediate {
-			// 调度器随面板启动(数据库迁移完成)后立即触发一次,未启动前重试等待
+			// 等调度器启动后立即触发一次
 			go func(id cron.EntryID) {
 				for {
 					if err := c.Trigger(id); !errors.Is(err, cron.ErrSchedulerNotRunning) {

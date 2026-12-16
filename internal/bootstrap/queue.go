@@ -11,7 +11,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// NewRunner 创建任务运行器
 func NewRunner(notifyUsecase *biz.NotifyUsecase, db *gorm.DB, t *gotext.Locale, log *slog.Logger) types.TaskRunner {
 	return taskqueue.NewRunner(db, log, notifyUsecase, t)
 }

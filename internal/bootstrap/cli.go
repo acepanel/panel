@@ -12,7 +12,7 @@ import (
 )
 
 func NewCli(t *gotext.Locale, cliService *service.CliService) app.CliBuilder {
-	// 单趟替换按位置匹配，GLOBAL OPTIONS 不会被 OPTIONS 截走后半段
+	// 单趟替换，避免 GLOBAL OPTIONS 被截断
 	headings := strings.NewReplacer(
 		"NAME", t.Get("NAME"),
 		"USAGE", t.Get("USAGE"),

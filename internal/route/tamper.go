@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 )
 
-// TamperRoutes 防篡改路由
 func TamperRoutes(tamperService *service.TamperService) Endpoints {
 	svc := tamperService
 

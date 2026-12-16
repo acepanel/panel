@@ -34,7 +34,6 @@ type PanelTask struct {
 	t           *gotext.Locale
 }
 
-// NewPanelTask 构造面板每日任务
 func NewPanelTask(
 	backupUsecase *biz.BackupUsecase,
 	cacheUsecase *biz.CacheUsecase,
@@ -84,15 +83,15 @@ func (r *PanelTask) Run(ctx context.Context) error {
 	return nil
 }
 
-// vacuum 整理主数据库和辅助数据库，期间读写对应库的请求排队等待
+// vacuum 整理主数据库和辅助数据库
 func (r *PanelTask) vacuum() {
-	// healthKeyPanelDB 面板主数据库健康问题上报 key
+	// healthKeyPanelDB 主数据库的健康问题 key
 	const healthKeyPanelDB = "database:panel"
 
-	// 主数据库整理失败只上报，磁盘满时用户还要进面板清理
+	// 失败只上报，磁盘满时用户仍需进入面板清理
 	checkpointErr := r.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)").Error
 	vacuumErr := r.db.Exec("VACUUM").Error
-	// VACUUM 的结果先落在 WAL 里，再 checkpoint 一次才写回主库文件并截断 WAL
+	// VACUUM 写入 WAL，需再次 checkpoint
 	checkpointErr = errors.Join(checkpointErr, r.db.Exec("PRAGMA wal_checkpoint(TRUNCATE)").Error)
 	if checkpointErr != nil {
 		r.log.Warn(r.t.Get("failed to wal checkpoint database"), slog.String("type", biz.OperationTypePanel), slog.Uint64("operator_id", 0), slog.Any("err", checkpointErr))
@@ -175,14 +174,13 @@ func (r *PanelTask) updateCaches() {
 	}
 }
 
-// updatePanel 更新面板
 func (r *PanelTask) updatePanel(ctx context.Context) {
-	// 延后触发且要熬过面板自杀重启，绑可取消 ctx 会让更新与重启中途被杀
+	// 更新与重启不随面板退出而取消
 	ctx = context.WithoutCancel(ctx)
 
-	// 加 360 秒确保在缓存更新后才更新面板
+	// 延后 360 秒，在缓存更新之后执行
 	time.AfterFunc(time.Duration(rand.IntN(300))*time.Second+360*time.Second, func() { //nolint:gosec
-		// 到真正更新时再查，重启会杀掉这几分钟里新起的后台任务
+		// 执行前再检查，重启会中断运行中的后台任务
 		if r.taskRepo.HasRunningTask() {
 			return
 		}
@@ -199,7 +197,6 @@ func (r *PanelTask) updatePanel(ctx context.Context) {
 			r.log.Warn(r.t.Get("failed to update panel"), slog.String("type", biz.OperationTypePanel), slog.Uint64("operator_id", 0), slog.Any("err", err))
 			return
 		}
-		// 成功后由本入口负责重启
 		tools.RestartPanel(ctx)
 	})
 }
