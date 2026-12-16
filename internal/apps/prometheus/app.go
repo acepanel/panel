@@ -269,9 +269,9 @@ func (s *App) queueExporter(w http.ResponseWriter, r *http.Request, action strin
 		return
 	}
 
-	name, msg, level := s.t.Get("Install Prometheus exporter %s", req.Slug), s.t.Get("prometheus exporter installed"), slog.LevelInfo
+	name, msg, level := s.t.Get("Install Prometheus exporter %s", req.Slug), s.t.Get("prometheus exporter install queued"), slog.LevelInfo
 	if action == "uninstall" {
-		name, msg, level = s.t.Get("Uninstall Prometheus exporter %s", req.Slug), s.t.Get("prometheus exporter uninstalled"), slog.LevelWarn
+		name, msg, level = s.t.Get("Uninstall Prometheus exporter %s", req.Slug), s.t.Get("prometheus exporter uninstall queued"), slog.LevelWarn
 	}
 
 	task := new(biz.Task)
