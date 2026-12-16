@@ -21,10 +21,7 @@ const checkbox = ref({
 })
 
 // 去掉多余的前导 0，补足至少 3 位
-const normalizeMode = (modeStr: string): string => {
-  const trimmed = modeStr.replace(/^0+(?=\d)/, '')
-  return trimmed ? trimmed.padStart(3, '0') : '755'
-}
+const normalizeMode = (value: string) => value.replace(/^0+(?=\d)/, '').padStart(3, '0')
 
 // 初值返回前遮住表单，避免按旧值提交
 const infoLoading = ref(false)
@@ -37,7 +34,7 @@ watch(
     infoLoading.value = true
     useRequest(file.info(selected.value[0]!))
       .onSuccess(({ data }) => {
-        mode.value = normalizeMode(data.mode)
+        mode.value = normalizeMode(data.mode || '755')
         owner.value = data.owner || 'www'
         group.value = data.group || 'www'
         updateCheckboxes()
@@ -152,7 +149,9 @@ watch(mode, updateCheckboxes, { immediate: true })
             </n-checkbox>
           </n-form-item>
         </n-form>
-        <app-button type="primary" @click="handlePermission"> {{ $gettext('Modify') }} </app-button>
+        <app-button type="primary" :disabled="!mode" @click="handlePermission">
+          {{ $gettext('Modify') }}
+        </app-button>
       </n-flex>
     </n-spin>
   </app-modal>
