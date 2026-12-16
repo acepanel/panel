@@ -261,13 +261,14 @@ func (v *baseVhost) SetSSLConfig(cfg *types.SSLConfig) error {
 	if err := v.ClearSSL(); err != nil {
 		return err
 	}
-	if len(cfg.Protocols) == 0 {
-		cfg.Protocols = types.DefaultSSLProtocols()
+	protocols := cfg.Protocols
+	if len(protocols) == 0 {
+		protocols = types.DefaultSSLProtocols()
 	}
 
 	v.server.Add("ssl_certificate", cfg.Cert)
 	v.server.Add("ssl_certificate_key", cfg.Key)
-	v.server.Add("ssl_protocols", cfg.Protocols...)
+	v.server.Add("ssl_protocols", protocols...)
 	if cfg.HSTS {
 		v.server.Add("add_header", types.HSTSHeader, types.HSTSValue)
 	}

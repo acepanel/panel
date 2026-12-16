@@ -310,7 +310,7 @@ func (v *baseVhost) loadAuths(body *conf.Block) {
 		}
 		v.Auths = append(v.Auths, types.BasicAuth{
 			Path:     "/" + strings.Trim(strings.TrimSuffix(pattern, "*"), "/"),
-			UserFile: strings.TrimSuffix(imp.Arg(0), ".caddy"),
+			UserFile: strings.TrimSuffix(imp.Arg(0), userFileSuffix),
 		})
 	}
 }
