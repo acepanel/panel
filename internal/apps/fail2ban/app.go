@@ -284,7 +284,7 @@ func (s *App) BanList(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, chix.M{
 		"currently_ban": currentlyBan,
 		"total_ban":     totalBan,
-		"baned_list":    list,
+		"banned_list":   list,
 	})
 }
 

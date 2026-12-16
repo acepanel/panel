@@ -32,7 +32,7 @@ const addJailModel = ref({
 const jailModal = ref(false)
 const jailCurrentlyBan = ref(0)
 const jailTotalBan = ref(0)
-const jailBanedList = ref<any[]>([])
+const jailBannedList = ref<any[]>([])
 
 const editJailModal = ref(false)
 const editJailModel = ref({
@@ -128,7 +128,7 @@ const jailsColumns: any = [
   },
 ]
 
-const banedIPColumns: any = [
+const bannedIPColumns: any = [
   {
     title: 'IP',
     key: 'ip',
@@ -220,7 +220,7 @@ const getJailInfo = async (name: string) => {
   const data = await fail2ban.jail(name)
   jailCurrentlyBan.value = data.currently_ban
   jailTotalBan.value = data.total_ban
-  jailBanedList.value = data.baned_list
+  jailBannedList.value = data.banned_list
 }
 
 const handleUnBan = async (name: string, ip: string) => {
@@ -430,8 +430,8 @@ onMounted(() => {
           remote
           :scroll-x="300"
           :loading="false"
-          :columns="banedIPColumns"
-          :data="jailBanedList"
+          :columns="bannedIPColumns"
+          :data="jailBannedList"
           :row-key="(row: any) => row.ip"
           :pagination="false"
         />
