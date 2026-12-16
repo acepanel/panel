@@ -189,9 +189,9 @@ export const useFileStore = defineStore('file', {
       }
     },
   },
-  // 选中项与剪贴板仅在本次会话有效
+  // 选中项与剪贴板仅在本次会话有效，收藏以后端为准
   persist: {
-    pick: ['tabs', 'activeTabId', 'favorites', 'showHidden', 'viewType', 'sortKey', 'sortOrder'],
+    pick: ['tabs', 'activeTabId', 'showHidden', 'viewType', 'sortKey', 'sortOrder'],
     afterHydrate(ctx: any) {
       const store = ctx.store as ReturnType<typeof useFileStore>
       if (!store.tabs || store.tabs.length === 0) {
