@@ -297,7 +297,7 @@ func (s *App) save(ctx context.Context, prefix, name string, confD ConfD) error 
 		return err
 	}
 
-	return systemctl.Restart(ctx, "frpc")
+	return systemctl.Restart(context.WithoutCancel(ctx), "frpc")
 }
 
 // itemKind 描述 conf.d 中的一类条目
