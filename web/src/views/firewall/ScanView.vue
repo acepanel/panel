@@ -14,7 +14,7 @@ import { useConfirm } from '@/components/system/composables/useConfirm'
 import { usePagedTable } from '@/components/system/composables/usePagedTable'
 import { formatDateTime } from '@/utils'
 
-import { codeToName } from '../website/stats/country-name-map'
+import { countryName } from '../website/stats/country-name-map'
 
 const { $gettext, $pgettext } = useGettext()
 const { confirmAction } = useConfirm()
@@ -286,8 +286,7 @@ const topIPColumns: any = [
     key: 'country',
     minWidth: 120,
     render: (row: any) =>
-      [codeToName[row.country] || row.country, row.region, row.city].filter(Boolean).join(' ') ||
-      '-',
+      [countryName(row.country), row.region, row.city].filter(Boolean).join(' ') || '-',
   },
   { title: $gettext('Scan Count'), key: 'total_count', width: 120, sorter: 'default' },
   { title: $gettext('Port Count'), key: 'port_count', width: 120 },
@@ -314,8 +313,7 @@ const eventColumns: any = [
     key: 'country',
     minWidth: 120,
     render: (row: any) =>
-      [codeToName[row.country] || row.country, row.region, row.city].filter(Boolean).join(' ') ||
-      '-',
+      [countryName(row.country), row.region, row.city].filter(Boolean).join(' ') || '-',
   },
   { title: $gettext('Port'), key: 'port', width: 100 },
   { title: $gettext('Protocol'), key: 'protocol', width: 100 },

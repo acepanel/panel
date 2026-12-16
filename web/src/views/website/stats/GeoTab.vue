@@ -16,7 +16,7 @@ import website from '@/api/panel/website'
 import { useThemeStore } from '@/stores'
 import { formatBytes } from '@/utils/file'
 
-import { codeToGeoName, codeToName } from './country-name-map'
+import { codeToGeoName, countryName } from './country-name-map'
 import { useStatQuery } from './useStatQuery'
 
 const { $gettext } = useGettext()
@@ -70,7 +70,7 @@ const columns = computed(() => [
     render: (row: any) => {
       const val = row[nameColumn.value.key]
       if (nameColumn.value.key === 'country') {
-        return codeToName[val] || val || $gettext('Unknown')
+        return countryName(val) || $gettext('Unknown')
       }
       return val || $gettext('Unknown')
     },
@@ -118,7 +118,7 @@ const mapChartOption = computed<EChartsOption>(() => {
     name: item.geoName,
     value: item.requests,
     bandwidth: item.bandwidth,
-    originalName: codeToName[item.country] || item.country,
+    originalName: countryName(item.country),
   }))
 
   const maxValue = data.reduce((max, d) => Math.max(max, d.value), 0)

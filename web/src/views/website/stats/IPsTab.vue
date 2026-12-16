@@ -10,7 +10,7 @@ import { useGettext } from 'vue3-gettext'
 import website from '@/api/panel/website'
 import { formatBytes } from '@/utils/file'
 
-import { codeToName } from './country-name-map'
+import { countryName } from './country-name-map'
 import { useStatQuery } from './useStatQuery'
 
 const { $gettext } = useGettext()
@@ -60,7 +60,7 @@ const ispBarOption = computed<EChartsOption>(() => {
 })
 
 const formatGeo = (row: any) => {
-  const country = codeToName[row.country] || row.country
+  const country = countryName(row.country)
   const parts = [country, row.region, row.city].filter((s) => s && s !== '')
   return parts.join(' ') || '-'
 }

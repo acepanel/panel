@@ -1,3 +1,5 @@
+import { gettext } from '@/utils/gettext'
+
 // ISO 国家代码到 world.json 区域名的映射
 export const codeToGeoName: Record<string, string> = {
   AF: 'Afghanistan',
@@ -211,7 +213,7 @@ export const codeToGeoName: Record<string, string> = {
 }
 
 // ISO 国家代码到中文显示名的映射
-export const codeToName: Record<string, string> = {
+const codeToName: Record<string, string> = {
   AF: '阿富汗',
   AX: '奥兰群岛',
   AL: '阿尔巴尼亚',
@@ -420,4 +422,20 @@ export const codeToName: Record<string, string> = {
   ZW: '津巴布韦',
   HK: '中国香港',
   MO: '中国澳门',
+}
+
+const regionNames = new Map<string, Intl.DisplayNames>()
+
+// 按界面语言返回国家名，未知代码原样返回
+export function countryName(code: string): string {
+  const locale: string = gettext.current
+  if (locale.startsWith('zh')) return codeToName[code] || code
+  if (!/^[A-Z]{2}$/.test(code)) return code
+
+  let names = regionNames.get(locale)
+  if (!names) {
+    names = new Intl.DisplayNames([locale.replace('_', '-')], { type: 'region', fallback: 'none' })
+    regionNames.set(locale, names)
+  }
+  return names.of(code) || code
 }
