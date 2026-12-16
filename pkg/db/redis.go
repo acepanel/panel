@@ -38,8 +38,8 @@ func (r *Redis) Exec(command string, args ...any) (any, error) {
 	return r.conn.Do(command, args...)
 }
 
-// Database 返回数据库数量
-func (r *Redis) Database() (int, error) {
+// DatabaseCount 返回数据库数量
+func (r *Redis) DatabaseCount() (int, error) {
 	values, err := redis.Strings(r.conn.Do("CONFIG", "GET", "databases"))
 	if err != nil {
 		return 0, err

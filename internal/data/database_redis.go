@@ -31,7 +31,7 @@ func (r *databaseRedisRepo) Databases(ctx context.Context, req *request.Database
 	}
 	defer client.Close()
 
-	return client.Database()
+	return client.DatabaseCount()
 }
 
 func (r *databaseRedisRepo) Data(ctx context.Context, req *request.DatabaseRedisData) ([]db.RedisKV, int, error) {

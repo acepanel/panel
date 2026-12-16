@@ -201,7 +201,7 @@ func (r *WebsiteStat) flushErrors() {
 	}
 
 	now := time.Now()
-	errors := lo.Map(entries, func(e *websitestat.ErrorEntry, _ int) *biz.WebsiteErrorLog {
+	logs := lo.Map(entries, func(e *websitestat.ErrorEntry, _ int) *biz.WebsiteErrorLog {
 		return &biz.WebsiteErrorLog{
 			Site:      e.Site,
 			URI:       e.URI,
@@ -214,7 +214,7 @@ func (r *WebsiteStat) flushErrors() {
 		}
 	})
 
-	if err := r.statRepo.InsertErrors(errors); err != nil {
+	if err := r.statRepo.InsertErrors(logs); err != nil {
 		r.log.Warn(r.t.Get("failed to insert website error logs"), slog.Any("err", err))
 		app.Health.Report(healthKeyStatDB, app.HealthLevelError, err.Error())
 		// 写入失败也丢弃，避免内存无界增长

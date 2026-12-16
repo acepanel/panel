@@ -32,7 +32,7 @@ func (s *SSHService) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	cron, total, err := s.sshRepo.List(req.Page, req.Limit)
+	hosts, total, err := s.sshRepo.List(req.Page, req.Limit)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -42,7 +42,7 @@ func (s *SSHService) List(w http.ResponseWriter, r *http.Request) {
 
 	Success(w, chix.M{
 		"total": total,
-		"items": cron,
+		"items": hosts,
 	})
 }
 
@@ -83,15 +83,15 @@ func (s *SSHService) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	cron, err := s.sshRepo.Get(req.ID)
+	host, err := s.sshRepo.Get(req.ID)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
-	s.log.Info(s.t.Get("ssh host viewed"), slog.String("type", biz.OperationTypeSSH), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("id", uint64(cron.ID)), slog.String("name", cron.Name), slog.String("host", cron.Host))
+	s.log.Info(s.t.Get("ssh host viewed"), slog.String("type", biz.OperationTypeSSH), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("id", uint64(host.ID)), slog.String("name", host.Name), slog.String("host", host.Host))
 
-	Success(w, cron)
+	Success(w, host)
 }
 
 func (s *SSHService) Delete(w http.ResponseWriter, r *http.Request) {

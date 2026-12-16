@@ -136,7 +136,7 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	var heapInit, heapMax string
 	for _, file := range s.heapFiles {
-		raw, _ := io.Read(s.configDir(file))
+		raw, _ := io.Read(s.configFile(file))
 		if heapInit, heapMax = confval.JVMHeap(raw); heapInit != "" || heapMax != "" {
 			break
 		}
@@ -187,7 +187,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if req.HeapInitSize != "" || req.HeapMaxSize != "" {
-		heapPath := s.configDir(s.heapFiles[0])
+		heapPath := s.configFile(s.heapFiles[0])
 		heapRaw, _ := io.Read(heapPath)
 		if err = io.Write(heapPath, s.setJVMHeap(heapRaw, req.HeapInitSize, req.HeapMaxSize), 0644); err != nil {
 			service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -223,11 +223,11 @@ func (s *App) port() string {
 }
 
 func (s *App) configPath() string {
-	return s.configDir(s.slug + ".yml")
+	return s.configFile(s.slug + ".yml")
 }
 
-// configDir 返回 config 目录下的文件路径
-func (s *App) configDir(file string) string {
+// configFile 返回 config 目录下的文件路径
+func (s *App) configFile(file string) string {
 	return filepath.Join(app.Root, "server", s.slug, "config", file)
 }
 
