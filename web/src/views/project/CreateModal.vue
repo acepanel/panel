@@ -135,9 +135,12 @@ const generatedCommand = computed(() => {
   return preset?.command ? `${runtimeName.value} ${preset.command}` : ''
 })
 
-// 生成结果变化时才覆盖手改的命令
-watch(generatedCommand, (command) => {
-  if (command) createModel.value.exec_start = command
+// 目录变化不覆盖手改过的命令
+watch([generatedCommand, projectDir], ([command, dir], [previous, previousDir]) => {
+  const current = createModel.value.exec_start
+  const edited = current !== '' && current !== previous
+  if (!command || command === previous || (dir !== previousDir && edited)) return
+  createModel.value.exec_start = command
 })
 
 watch(
