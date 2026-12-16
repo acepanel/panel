@@ -71,7 +71,6 @@ func (r *migrationRemoteRepo) Upload(
 	local, remote string,
 	progress types.MigrationProgress,
 ) error {
-	// migrationChunkSize 分片上传的单片大小
 	const migrationChunkSize = 10 << 20
 
 	file, err := os.Open(local)
@@ -107,7 +106,7 @@ func (r *migrationRemoteRepo) Upload(
 	client := r.client(conn, 30*time.Minute)
 	defer func() { _ = client.Close() }()
 
-	// ReadFull 保证除末片外读满分片大小，避免短读导致分片错位
+	// ReadFull 保证除末片外每片读满
 	var transferred int64
 	buffer := make([]byte, migrationChunkSize)
 	for index := range chunks {
@@ -115,7 +114,7 @@ func (r *migrationRemoteRepo) Upload(
 		if readErr != nil && !errors.Is(readErr, io.EOF) && !errors.Is(readErr, io.ErrUnexpectedEOF) {
 			return fmt.Errorf("read chunk %d: %w", index, readErr)
 		}
-		// 断点续传时已传分片同样计入进度，否则进度会从中途重新爬
+		// 已上传的分片也计入进度
 		transferred += int64(n)
 		if slices.Contains(uploaded, index) {
 			continue
@@ -136,7 +135,7 @@ func (r *migrationRemoteRepo) Upload(
 	return nil
 }
 
-// Exec 调用目标面板的 SSE 接口执行命令，直到收到完成或错误事件
+// Exec 通过目标面板的 SSE 接口执行命令并等待结束
 func (r *migrationRemoteRepo) Exec(
 	ctx context.Context,
 	conn *request.ToolboxMigrationConnection,
@@ -159,7 +158,7 @@ func (r *migrationRemoteRepo) Exec(
 		return fmt.Errorf("status %d: %s", resp.StatusCode(), strings.TrimSpace(string(body)))
 	}
 
-	// 命令报错时单行输出可能很长（如数据库导入错误附带语句内容），加大行缓冲
+	// 报错行可能很长，加大行缓冲
 	scanner := bufio.NewScanner(resp.Body)
 	scanner.Buffer(make([]byte, 64<<10), 1<<20)
 	for scanner.Scan() {
@@ -189,7 +188,7 @@ func (r *migrationRemoteRepo) client(conn *request.ToolboxMigrationConnection, t
 		client.SetTimeout(timeout)
 	}
 
-	// 签名中间件放在 MiddlewareRequestCreate 之后，此时 RawRequest 已构建完毕
+	// 须排在 MiddlewareRequestCreate 之后
 	sign := resty.RequestMiddleware(func(_ *resty.Client, req *resty.Request) error {
 		raw := req.RawRequest
 		var body []byte
@@ -198,7 +197,7 @@ func (r *migrationRemoteRepo) client(conn *request.ToolboxMigrationConnection, t
 			raw.Body = io.NopCloser(bytes.NewReader(body))
 		}
 
-		// 签名路径必须是 /api/... 部分（服务端验签时入口前缀已被 strip）
+		// 签名路径从 /api/ 开始，服务端验签时不含入口前缀
 		path := raw.URL.Path
 		if index := strings.Index(path, "/api/"); index > 0 {
 			path = path[index:]

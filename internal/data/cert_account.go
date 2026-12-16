@@ -59,7 +59,6 @@ func (r certAccountRepo) Delete(id uint) error {
 	return r.db.Model(&biz.CertAccount{}).Where("id = ?", id).Delete(&biz.CertAccount{}).Error
 }
 
-// RegisterAccount 注册 ACME 账户
 func (r certAccountRepo) RegisterAccount(
 	ctx context.Context,
 	email, ca string,
@@ -69,7 +68,6 @@ func (r certAccountRepo) RegisterAccount(
 	return acme.NewRegisterAccount(ctx, email, ca, eab, keyType, r.log)
 }
 
-// GetGoogleEAB 获取 Google EAB
 func (r certAccountRepo) GetGoogleEAB() (*acme.EAB, error) {
 	type data struct {
 		Msg  string `json:"msg"`
@@ -84,7 +82,7 @@ func (r certAccountRepo) GetGoogleEAB() (*acme.EAB, error) {
 	client.SetRetryCount(3)
 
 	resp, err := client.R().SetResult(&data{}).Get("https://gts.rat.dev/eab")
-	// 请求通了但状态码不对时 err 是 nil，报错里要带上状态
+	// 非 2xx 响应时 err 为 nil
 	if err == nil && !resp.IsStatusSuccess() {
 		err = errors.New(resp.Status())
 	}
@@ -102,7 +100,6 @@ func (r certAccountRepo) GetGoogleEAB() (*acme.EAB, error) {
 	return &acme.EAB{KeyID: eab.Data.KeyId, MACKey: eab.Data.MacKey}, nil
 }
 
-// GetZeroSSLEAB 获取 ZeroSSL EAB
 func (r certAccountRepo) GetZeroSSLEAB(email string) (*acme.EAB, error) {
 	type data struct {
 		Success    bool   `json:"success"`
@@ -117,7 +114,7 @@ func (r certAccountRepo) GetZeroSSLEAB(email string) (*acme.EAB, error) {
 	resp, err := client.R().SetFormData(map[string]string{
 		"email": email,
 	}).SetResult(&data{}).Post("https://api.zerossl.com/acme/eab-credentials-email")
-	// 请求通了但状态码不对时 err 是 nil，报错里要带上状态
+	// 非 2xx 响应时 err 为 nil
 	if err == nil && !resp.IsStatusSuccess() {
 		err = errors.New(resp.Status())
 	}

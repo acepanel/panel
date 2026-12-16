@@ -14,7 +14,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 )
 
-// 删除服务器连同它的用户记录，别的服务器原样保留
 func TestDatabaseServerDelete(t *testing.T) {
 	db := newDatabaseDBForTest(t)
 	must.NoError(t, db.Create(&biz.DatabaseServer{Name: "remote", Type: biz.DatabaseTypeRedis}).Error)
@@ -37,7 +36,6 @@ func TestDatabaseServerDelete(t *testing.T) {
 	check.Len(t, users, 1)
 }
 
-// 连不上时返回驱动给出的原因
 func TestDatabaseServerCheckServer(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	must.NoError(t, err)
@@ -53,7 +51,6 @@ func TestDatabaseServerCheckServer(t *testing.T) {
 	check.ErrorIs(t, err, errors.ErrUnsupported)
 }
 
-// SQLite 只认已存在的普通文件，路径写错时不会建出空文件
 func TestDatabaseServerCheckSQLite(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "app.db")

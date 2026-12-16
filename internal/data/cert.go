@@ -148,7 +148,7 @@ func (r *certRepo) Delete(id uint) error {
 }
 
 func (r *certRepo) Save(cert *biz.Cert) error {
-	// 跳过关联，否则会连带回写网站表，且预加载的 Account、DNS 会把外键改回旧值
+	// 不保存关联，预加载的关联会覆盖外键
 	return r.db.Omit(clause.Associations).Save(cert).Error
 }
 
@@ -175,7 +175,6 @@ func (r *certRepo) RunScript(ctx context.Context, cert *biz.Cert) error {
 	}
 	defer func() { _ = os.Remove(f.Name()) }()
 
-	// 替换变量
 	script := strings.ReplaceAll(cert.Script, "{cert}", cert.Cert)
 	script = strings.ReplaceAll(script, "{key}", cert.Key)
 
@@ -200,7 +199,7 @@ func (r *certRepo) ObtainPanel(
 		return nil, nil, err
 	}
 
-	// 未安装 Web 服务器时不传 writer，由内置 HTTP 服务器完成验证
+	// 未安装 Web 服务器时由内置 HTTP 服务器验证
 	var conf string
 	var writer acme.HTTPChallengeWriter
 	if d, err := webserver.Get(webserver.Type(webServer)); err == nil {
@@ -218,7 +217,7 @@ func (r *certRepo) ObtainPanel(
 	return ssl.ChainPEM, ssl.PrivateKey, nil
 }
 
-// LoadWebsites 根据 ID 列表加载网站
+// LoadWebsites 加载网站，任一 ID 不存在时报错
 func (r *certRepo) LoadWebsites(websiteIDs []uint) ([]*biz.Website, error) {
 	websiteIDs = lo.Uniq(websiteIDs)
 	if len(websiteIDs) == 0 {
@@ -236,7 +235,7 @@ func (r *certRepo) LoadWebsites(websiteIDs []uint) ([]*biz.Website, error) {
 	return websites, nil
 }
 
-// BindWebsites 绑定证书的部署网站
+// BindWebsites 整体替换证书绑定的网站
 func (r *certRepo) BindWebsites(certID uint, websiteIDs []uint) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Model(&biz.Website{}).Where("cert_id = ?", certID).Update("cert_id", 0).Error; err != nil {
@@ -246,12 +245,12 @@ func (r *certRepo) BindWebsites(certID uint, websiteIDs []uint) error {
 	})
 }
 
-// RebindWebsite 网站仍绑定 fromCertID 时改绑到 toCertID，已被改绑到别处则不动
+// RebindWebsite 以 CAS 方式改绑网站证书
 func (r *certRepo) RebindWebsite(websiteID, fromCertID, toCertID uint) error {
 	return r.db.Model(&biz.Website{}).Where("id = ? AND cert_id = ?", websiteID, fromCertID).Update("cert_id", toCertID).Error
 }
 
-// HTTPConfs 构建证书关联网站的「域名 → acme 配置文件」映射以及全部配置文件列表
+// HTTPConfs 收集网站的 acme 配置文件路径
 func (r *certRepo) HTTPConfs(cert *biz.Cert, webServer string) (map[string]string, []string) {
 	confs := make(map[string]string)
 	fallback := make([]string, 0, len(cert.Websites))
@@ -276,7 +275,6 @@ func (r *certRepo) HTTPConfs(cert *biz.Cert, webServer string) (map[string]strin
 	return confs, fallback
 }
 
-// ReadCertFiles 读取证书与私钥文件
 func (r *certRepo) ReadCertFiles(certPath, keyPath string) (string, string, error) {
 	crt, err := io.Read(certPath)
 	if err != nil {
@@ -290,7 +288,6 @@ func (r *certRepo) ReadCertFiles(certPath, keyPath string) (string, string, erro
 	return crt, key, nil
 }
 
-// WriteCertFiles 写入证书与私钥文件
 func (r *certRepo) WriteCertFiles(cert *biz.Cert, certPath, keyPath string) error {
 	if err := io.Write(certPath, cert.Cert, 0600); err != nil {
 		return err
@@ -301,7 +298,6 @@ func (r *certRepo) WriteCertFiles(cert *biz.Cert, certPath, keyPath string) erro
 	return nil
 }
 
-// EnableWebsiteSSL 为网站开启 HTTPS
 func (r *certRepo) EnableWebsiteSSL(
 	website *biz.Website,
 	certPath, keyPath, webServer string,
@@ -317,12 +313,10 @@ func (r *certRepo) EnableWebsiteSSL(
 		return err
 	}
 
-	// 添加 443 监听
 	if err = vhost.SetListen(d.MergeHTTPSListens(vhost.Listen(), listenIPv6)); err != nil {
 		return err
 	}
 
-	// 配置 SSL
 	if err = vhost.SetSSLConfig(&webservertypes.SSLConfig{
 		Cert:      certPath,
 		Key:       keyPath,
@@ -343,7 +337,6 @@ func (r *certRepo) EnableWebsiteSSL(
 	return nil
 }
 
-// ReloadWebserver 重载 Web 服务器
 func (r *certRepo) ReloadWebserver(ctx context.Context, webServer string) error {
 	d, err := webserver.Get(webserver.Type(webServer))
 	if err != nil {

@@ -17,7 +17,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 )
 
-// logArchivePattern 轮转归档的文件名，时间戳是该文件内日志的结束时刻
+// logArchivePattern 匹配轮转归档文件名
 var logArchivePattern = regexp.MustCompile(`^(app|db|http)-(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3})(?:\.\d+)?\.log$`)
 
 // logFile 日志文件及其内日志所属的日期
@@ -37,10 +37,7 @@ func NewLogRepo(db *gorm.DB) biz.LogRepo {
 	}
 }
 
-// List 获取日志列表
-// date 格式为 YYYY-MM-DD，空字符串表示当天日志
-// level 为日志级别（DEBUG/INFO/WARN/ERROR），空字符串表示不过滤
-// keyword 不区分大小写匹配整条日志，空字符串表示不过滤
+// List 按时间倒序返回日志，空 date 表示当天
 func (r *logRepo) List(logType string, limit int, date, level, keyword string) ([]biz.LogEntry, error) {
 	if date == "" {
 		date = time.Now().Format(time.DateOnly)
@@ -51,7 +48,7 @@ func (r *logRepo) List(logType string, limit int, date, level, keyword string) (
 		return nil, err
 	}
 
-	// 一天可能因为大小轮转分成多个文件，从最新的往前读，先过滤再计数，凑够 limit 条为止，最新的在前面
+	// 同一天可能有多个轮转文件，从最新的往前读
 	entries := []biz.LogEntry{}
 	for i := len(files) - 1; i >= 0 && len(entries) < limit; i-- {
 		if files[i].date != date {
@@ -73,7 +70,6 @@ func (r *logRepo) List(logType string, limit int, date, level, keyword string) (
 		}
 	}
 
-	// 如果是app日志，查询用户名
 	if logType == biz.LogTypeApp {
 		r.fillOperatorNames(entries)
 	}
@@ -81,7 +77,7 @@ func (r *logRepo) List(logType string, limit int, date, level, keyword string) (
 	return entries, nil
 }
 
-// ListDates 获取可用的日志日期列表，当天由 List 的空日期覆盖，不在其中
+// ListDates 列出除当天外的日志日期
 func (r *logRepo) ListDates(logType string) ([]string, error) {
 	files, err := r.files(logType)
 	if err != nil {
@@ -93,13 +89,12 @@ func (r *logRepo) ListDates(logType string) ([]string, error) {
 		return file.date, file.date != today
 	}))
 
-	// 按日期倒序排列，最新的在前面
 	sort.Sort(sort.Reverse(sort.StringSlice(dates)))
 
 	return dates, nil
 }
 
-// Clean 清理指定日期及之前的日志，当前文件还在写入，只能清空
+// Clean 清理 date 及之前的日志，当前文件只清空
 func (r *logRepo) Clean(logType string, date string) error {
 	files, err := r.files(logType)
 	if err != nil {
@@ -141,14 +136,14 @@ func (r *logRepo) files(logType string) ([]logFile, error) {
 		if err != nil {
 			continue
 		}
-		// 零点轮转的归档时间戳是次日零点，往前退一点才是日志所属的日期
+		// 零点轮转的归档时间戳为次日零点
 		files = append(files, logFile{
 			path: filepath.Join(dir, entry.Name()),
 			date: end.Add(-time.Nanosecond).Format(time.DateOnly),
 		})
 	}
 
-	// 当前文件名里没有时间戳，按最后写入时间算
+	// 当前文件按修改时间取日期
 	current := filepath.Join(dir, logType+".log")
 	if info, err := os.Stat(current); err == nil {
 		files = append(files, logFile{path: current, date: info.ModTime().Format(time.DateOnly), current: true})
@@ -171,7 +166,6 @@ func (r *logRepo) readLines(path string) ([]string, error) {
 
 	var lines []string
 	scanner := bufio.NewScanner(file)
-	// 增加缓冲区大小以处理较长的日志行
 	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 	for scanner.Scan() {
 		if line := scanner.Text(); strings.TrimSpace(line) != "" {
@@ -182,7 +176,6 @@ func (r *logRepo) readLines(path string) ([]string, error) {
 	return lines, scanner.Err()
 }
 
-// parseLine 解析日志行
 func (r *logRepo) parseLine(line string, logType string) (biz.LogEntry, error) {
 	var rawEntry map[string]any
 	if err := json.Unmarshal([]byte(line), &rawEntry); err != nil {
@@ -193,7 +186,6 @@ func (r *logRepo) parseLine(line string, logType string) (biz.LogEntry, error) {
 		Extra: make(map[string]any),
 	}
 
-	// 解析通用字段
 	if t, ok := rawEntry["time"].(string); ok {
 		if parsed, err := time.Parse(time.RFC3339Nano, t); err == nil {
 			entry.Time = parsed
@@ -206,7 +198,6 @@ func (r *logRepo) parseLine(line string, logType string) (biz.LogEntry, error) {
 		entry.Msg = msg
 	}
 
-	// 解析操作日志特有字段
 	if logType == biz.LogTypeApp {
 		if t, ok := rawEntry["type"].(string); ok {
 			entry.Type = t
@@ -216,7 +207,6 @@ func (r *logRepo) parseLine(line string, logType string) (biz.LogEntry, error) {
 		}
 	}
 
-	// 其他字段放入Extra
 	excludeKeys := map[string]bool{
 		"time": true, "level": true, "msg": true, "type": true, "operator_id": true,
 	}
@@ -229,9 +219,7 @@ func (r *logRepo) parseLine(line string, logType string) (biz.LogEntry, error) {
 	return entry, nil
 }
 
-// fillOperatorNames 填充操作员用户名
 func (r *logRepo) fillOperatorNames(entries []biz.LogEntry) {
-	// 收集所有用户ID
 	userIDs := make(map[uint]bool)
 	for _, entry := range entries {
 		if entry.OperatorID > 0 {
@@ -243,18 +231,15 @@ func (r *logRepo) fillOperatorNames(entries []biz.LogEntry) {
 		return
 	}
 
-	// 批量查询用户名
 	ids := lo.Keys(userIDs)
 
 	var users []biz.User
 	r.db.Select("id", "username").Where("id IN ?", ids).Find(&users)
 
-	// 构建ID到用户名的映射
 	userMap := lo.SliceToMap(users, func(user biz.User) (uint, string) {
 		return user.ID, user.Username
 	})
 
-	// 填充用户名
 	for i := range entries {
 		if entries[i].OperatorID > 0 {
 			if username, ok := userMap[entries[i].OperatorID]; ok {

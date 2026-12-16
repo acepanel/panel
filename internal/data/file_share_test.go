@@ -52,14 +52,12 @@ func TestFileShareConsume(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// 续传分块请求只校验不计数
 	for range 5 {
 		if _, err = repo.Consume(share.Token, false); err != nil {
 			t.Fatalf("Consume without count: %v", err)
 		}
 	}
 
-	// 计数两次后达到上限
 	for range 2 {
 		if _, err = repo.Consume(share.Token, true); err != nil {
 			t.Fatalf("Consume with count: %v", err)
@@ -72,7 +70,6 @@ func TestFileShareConsume(t *testing.T) {
 		t.Fatal("Consume without count should also fail after limit reached")
 	}
 
-	// 不存在的 token
 	if _, err = repo.Consume("nonexistent", true); err == nil {
 		t.Fatal("Consume should fail for unknown token")
 	}

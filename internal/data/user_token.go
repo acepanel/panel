@@ -64,7 +64,7 @@ func (r userTokenRepo) Create(userID uint, ips []string, expired time.Time) (*bi
 		return nil, err
 	}
 
-	userToken.Token = token // 返回的值是加密的，这里覆盖为原始值
+	userToken.Token = token // 存储值已加密，返回原始令牌
 
 	return userToken, nil
 }
@@ -95,7 +95,7 @@ func (r userTokenRepo) Delete(id uint) error {
 }
 
 func (r userTokenRepo) ValidateReq(req *http.Request) (uint, error) {
-	// Authorization: HMAC-SHA256 Credential=<token_id>, Signature=<signature>
+	// 格式为 HMAC-SHA256 Credential=<token_id>, Signature=<signature>
 	var algorithm string
 	var id uint
 	var signature string
@@ -106,16 +106,14 @@ func (r userTokenRepo) ValidateReq(req *http.Request) (uint, error) {
 		return 0, errors.New(r.t.Get("invalid signature"))
 	}
 
-	// 获取用户令牌
 	userToken, err := r.Get(id)
 	if err != nil {
-		return 0, errors.New(r.t.Get("invalid signature")) // 不应返回原始报错，防止猜测令牌ID
+		return 0, errors.New(r.t.Get("invalid signature")) // 不返回原始错误，防止探测令牌 ID
 	}
 	if userToken.ExpiredAt.Before(time.Now()) {
 		return 0, errors.New(r.t.Get("token expired"))
 	}
 
-	// 步骤一：验证时间戳与来源 IP
 	timestamp := cast.ToInt64(req.Header.Get("X-Timestamp"))
 	if skew := time.Now().Unix() - timestamp; skew > 300 || skew < -300 {
 		return 0, errors.New(r.t.Get("signature expired"))
@@ -127,7 +125,6 @@ func (r userTokenRepo) ValidateReq(req *http.Request) (uint, error) {
 		}
 	}
 
-	// 步骤二：构造规范化请求
 	body, err := io.ReadAll(req.Body)
 	if err != nil {
 		return 0, err
@@ -135,10 +132,8 @@ func (r userTokenRepo) ValidateReq(req *http.Request) (uint, error) {
 	req.Body = io.NopCloser(bytes.NewReader(body))
 	canonicalRequest := fmt.Sprintf("%s\n%s\n%s\n%s", req.Method, req.URL.Path, req.URL.Query().Encode(), str.SHA256(string(body)))
 
-	// 步骤三：构造待签名字符串
 	stringToSign := fmt.Sprintf("%s\n%d\n%s", "HMAC-SHA256", timestamp, str.SHA256(canonicalRequest))
 
-	// 步骤四：计算并验证签名
 	validSignature := r.hmacsha256(stringToSign, userToken.Token)
 	if subtle.ConstantTimeCompare([]byte(signature), []byte(validSignature)) != 1 {
 		return 0, errors.New(r.t.Get("invalid signature"))

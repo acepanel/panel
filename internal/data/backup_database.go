@@ -22,19 +22,18 @@ import (
 	"github.com/acepanel/panel/v3/pkg/tools"
 )
 
-// redisLikeConf redis/valkey 的连接与持久化参数
+// redisLikeConf 从配置文件读取的实例参数
 type redisLikeConf struct {
-	kind       string // redis / valkey
-	cli        string // redis-cli / valkey-cli
-	authEnv    string // REDISCLI_AUTH / VALKEYCLI_AUTH
-	dataDir    string // {app.Root}/server/{kind}
+	kind       string // redis 或 valkey
+	cli        string
+	authEnv    string
+	dataDir    string
 	confPath   string
 	port       string
 	password   string
 	appendonly bool
 }
 
-// createMySQL 创建 MySQL 备份
 func (r *backupRepo) createMySQL(ctx context.Context, name string, storage storage.Storage, target string) error {
 	mysql, rootPassword, err := r.openMySQL(ctx, target)
 	if err != nil {
@@ -42,7 +41,6 @@ func (r *backupRepo) createMySQL(ctx context.Context, name string, storage stora
 	}
 	defer mysql.Close()
 
-	// 创建用于压缩的临时目录
 	tmpDir, err := r.tmpDir()
 	if err != nil {
 		return err
@@ -53,7 +51,6 @@ func (r *backupRepo) createMySQL(ctx context.Context, name string, storage stora
 		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
 	}
 
-	// 导出数据库
 	var gtidMode string
 	dumpArgs := "--single-transaction --quick --routines --events --max-allowed-packet=1G"
 	if mysql.QueryRow(ctx, `SELECT @@gtid_mode`).Scan(&gtidMode) == nil {
@@ -73,7 +70,6 @@ func (r *backupRepo) createMySQL(ctx context.Context, name string, storage stora
 	return r.compressUpload(ctx, storage, biz.BackupTypeMySQL, tmpDir, name, tmpDir, []string{name})
 }
 
-// restoreMySQL 恢复 MySQL 备份
 func (r *backupRepo) restoreMySQL(ctx context.Context, backup, target string) error {
 	mysql, rootPassword, err := r.openMySQL(ctx, target)
 	if err != nil {
@@ -98,7 +94,7 @@ func (r *backupRepo) restoreMySQL(ctx context.Context, backup, target string) er
 	return r.importFile(ctx, backup, "mysql", []string{"MYSQL_PWD=" + rootPassword}, []string{"-u", "root", "--max-allowed-packet=1G", "--database=" + target})
 }
 
-// openMySQL 以 root 连接本机 MySQL 并确认目标库存在，返回连接与 root 密码
+// openMySQL 以 root 连接并确认目标库存在
 func (r *backupRepo) openMySQL(ctx context.Context, target string) (*db.MySQL, string, error) {
 	password, err := r.setting.Get(biz.SettingKeyMySQLRootPassword)
 	if err != nil {
@@ -116,14 +112,12 @@ func (r *backupRepo) openMySQL(ctx context.Context, target string) (*db.MySQL, s
 	return mysql, password, nil
 }
 
-// createPostgres 创建 PostgreSQL 备份
 func (r *backupRepo) createPostgres(ctx context.Context, name string, storage storage.Storage, target string) error {
 	postgresPassword, port, err := r.checkPostgres(ctx, target)
 	if err != nil {
 		return err
 	}
 
-	// 创建用于压缩的临时目录
 	tmpDir, err := r.tmpDir()
 	if err != nil {
 		return err
@@ -134,7 +128,6 @@ func (r *backupRepo) createPostgres(ctx context.Context, name string, storage st
 		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
 	}
 
-	// 导出数据库
 	name += ".sql"
 	if _, err = shell.ExecfWithEnv(
 		ctx, []string{"PGPASSWORD=" + postgresPassword},
@@ -149,7 +142,6 @@ func (r *backupRepo) createPostgres(ctx context.Context, name string, storage st
 	return r.compressUpload(ctx, storage, biz.BackupTypePostgres, tmpDir, name, tmpDir, []string{name})
 }
 
-// restorePostgres 恢复 PostgreSQL 备份
 func (r *backupRepo) restorePostgres(ctx context.Context, backup, target string) error {
 	postgresPassword, port, err := r.checkPostgres(ctx, target)
 	if err != nil {
@@ -187,7 +179,7 @@ func (r *backupRepo) restorePostgres(ctx context.Context, backup, target string)
 		[]string{"-h", "127.0.0.1", "-p", cast.ToString(port), "-U", "postgres", "-v", "ON_ERROR_STOP=1", "--single-transaction", "--dbname=" + target})
 }
 
-// checkPostgres 以 postgres 连接本机 PostgreSQL 确认目标库存在，返回 postgres 密码与端口
+// checkPostgres 确认目标库存在并返回密码与端口
 func (r *backupRepo) checkPostgres(ctx context.Context, target string) (string, uint, error) {
 	password, err := r.setting.Get(biz.SettingKeyPostgresPassword)
 	if err != nil {
@@ -206,14 +198,12 @@ func (r *backupRepo) checkPostgres(ctx context.Context, target string) (string, 
 	return password, port, nil
 }
 
-// createClickHouse 创建 ClickHouse 备份
 func (r *backupRepo) createClickHouse(ctx context.Context, name string, storage storage.Storage, target string) error {
 	conn, _, err := r.clickHouseConn(ctx, target)
 	if err != nil {
 		return err
 	}
 
-	// 创建用于压缩的临时目录
 	tmpDir, err := r.tmpDir()
 	if err != nil {
 		return err
@@ -224,7 +214,7 @@ func (r *backupRepo) createClickHouse(ctx context.Context, name string, storage 
 		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
 	}
 
-	// 数据表（含数据）在前，视图（仅结构）在后
+	// 视图须排在数据表之后
 	dataTables, err := r.clickHouseTables(ctx, conn, target, false)
 	if err != nil {
 		return err
@@ -234,7 +224,7 @@ func (r *backupRepo) createClickHouse(ctx context.Context, name string, storage 
 		return err
 	}
 
-	// 导出结构到 schema.sql，去掉库名限定（恢复时由 --database 指定目标库）
+	// 去掉库名限定，恢复时由 --database 指定目标库
 	objects := make([]string, 0, len(dataTables)+len(views))
 	objects = append(objects, dataTables...)
 	objects = append(objects, views...)
@@ -254,7 +244,6 @@ func (r *backupRepo) createClickHouse(ctx context.Context, name string, storage 
 		return err
 	}
 
-	// 导出数据（仅数据表，Native 格式）
 	files := []string{"schema.sql"}
 	for _, tbl := range dataTables {
 		dataFile := tbl + ".native"
@@ -267,7 +256,7 @@ func (r *backupRepo) createClickHouse(ctx context.Context, name string, storage 
 	return r.compressUpload(ctx, storage, biz.BackupTypeClickHouse, tmpDir, name, tmpDir, files)
 }
 
-// clickHouseTables 列出库中对象名，onlyView 为 true 时仅返回视图，否则返回非视图数据表
+// clickHouseTables 列出库中的数据表或视图
 func (r *backupRepo) clickHouseTables(ctx context.Context, conn, database string, onlyView bool) ([]string, error) {
 	op := "NOT LIKE"
 	if onlyView {
@@ -287,7 +276,6 @@ func (r *backupRepo) clickHouseTables(ctx context.Context, conn, database string
 	return tables, nil
 }
 
-// restoreClickHouse 恢复 ClickHouse 备份
 func (r *backupRepo) restoreClickHouse(ctx context.Context, backup, target string) error {
 	_, password, err := r.clickHouseConn(ctx, target)
 	if err != nil {
@@ -295,7 +283,6 @@ func (r *backupRepo) restoreClickHouse(ctx context.Context, backup, target strin
 	}
 	connArgs := []string{"--host", "127.0.0.1", "--port", "9000", "--user", "default", "--password", password}
 
-	// 纯 SQL 文件直接执行
 	if strings.HasSuffix(backup, ".sql") {
 		if app.IsCli {
 			fmt.Println(r.t.Get("|-Importing SQL into database..."))
@@ -303,7 +290,6 @@ func (r *backupRepo) restoreClickHouse(ctx context.Context, backup, target strin
 		return r.importFile(ctx, backup, "clickhouse-client", nil, append(slices.Clone(connArgs), "--database", target, "--multiquery"))
 	}
 
-	// 解压到临时目录
 	tmpDir, err := r.tmpDir()
 	if err != nil {
 		return err
@@ -318,7 +304,6 @@ func (r *backupRepo) restoreClickHouse(ctx context.Context, backup, target strin
 		return err
 	}
 
-	// 先恢复结构（视图已排在末尾，源表先建好，规避物化视图依赖顺序问题）
 	schemaPath := filepath.Join(tmpDir, "schema.sql")
 	if io.Exists(schemaPath) {
 		if app.IsCli {
@@ -329,7 +314,6 @@ func (r *backupRepo) restoreClickHouse(ctx context.Context, backup, target strin
 		}
 	}
 
-	// 再导入数据
 	entries, err := os.ReadDir(tmpDir)
 	if err != nil {
 		return err
@@ -351,13 +335,12 @@ func (r *backupRepo) restoreClickHouse(ctx context.Context, backup, target strin
 	return nil
 }
 
-// clickHouseConn 确认目标库存在，返回 clickhouse-client 的连接参数与 default 密码
+// clickHouseConn 确认库存在并返回连接参数
 func (r *backupRepo) clickHouseConn(ctx context.Context, target string) (string, string, error) {
 	password, err := r.setting.Get(biz.SettingKeyClickHouseDefaultPassword)
 	if err != nil {
 		return "", "", err
 	}
-	// clickhouse-client 走 native 9000 端口，本地 default 用户
 	conn := fmt.Sprintf("--host 127.0.0.1 --port 9000 --user default --password '%s'", password)
 
 	exist, err := shell.Execf(ctx, "clickhouse-client %s --query \"SELECT count() FROM system.databases WHERE name = '%s'\"", conn, target)
@@ -371,8 +354,7 @@ func (r *backupRepo) clickHouseConn(ctx context.Context, target string) (string,
 	return conn, password, nil
 }
 
-// createRedisLike 创建 Redis/Valkey 整实例备份（{kind}-cli --rdb 导出快照）
-// redis 与 valkey 共用本实现，kind 为 "redis" 或 "valkey"
+// createRedisLike 导出整实例 RDB 快照
 func (r *backupRepo) createRedisLike(ctx context.Context, name string, storage storage.Storage, kind string) error {
 	conf, err := r.loadRedisLikeConf(kind)
 	if err != nil {
@@ -384,7 +366,6 @@ func (r *backupRepo) createRedisLike(ctx context.Context, name string, storage s
 		env = append(env, conf.authEnv+"="+conf.password)
 	}
 
-	// 创建用于压缩的临时目录
 	tmpDir, err := r.tmpDir()
 	if err != nil {
 		return err
@@ -395,7 +376,6 @@ func (r *backupRepo) createRedisLike(ctx context.Context, name string, storage s
 		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
 	}
 
-	// 通过复制协议拉取整实例 RDB 快照到本地文件
 	rdb := filepath.Join(tmpDir, "dump.rdb")
 	if _, err = shell.ExecfWithEnv(ctx, env, "%s -h 127.0.0.1 -p %s --rdb '%s'", conf.cli, conf.port, rdb); err != nil {
 		return err
@@ -407,15 +387,13 @@ func (r *backupRepo) createRedisLike(ctx context.Context, name string, storage s
 	return r.compressUpload(ctx, storage, biz.BackupType(kind), tmpDir, name, tmpDir, []string{"dump.rdb"})
 }
 
-// restoreRedisLike 恢复 Redis/Valkey 整实例备份
-// 停服务 → 替换 dump.rdb → 启动；妥善处理 AOF 优先级陷阱（appendonly=yes 时 AOF 会盖过 RDB）
+// restoreRedisLike 恢复整实例 RDB 快照
 func (r *backupRepo) restoreRedisLike(ctx context.Context, backup, kind string) error {
 	conf, err := r.loadRedisLikeConf(kind)
 	if err != nil {
 		return err
 	}
 
-	// 准备 dump.rdb：裸 .rdb 直接用，否则解压取包内的 dump.rdb
 	rdb := backup
 	if !strings.HasSuffix(backup, ".rdb") {
 		tmpDir, err := r.tmpDir()
@@ -439,29 +417,28 @@ func (r *backupRepo) restoreRedisLike(ctx context.Context, backup, kind string) 
 	if app.IsCli {
 		fmt.Println(r.t.Get("|-Stopping %s service...", conf.kind))
 	}
-	// 停服到重新启动之间被取消会让实例停在半替换状态，这段全程不可取消
+	// 停服到重启期间不可取消
 	restoreCtx := context.WithoutCancel(ctx)
 	if err = systemctl.Stop(restoreCtx, conf.kind); err != nil {
 		return err
 	}
 
-	// 清理旧 AOF（多部件目录与旧式单文件），避免 AOF 优先于 RDB 被加载
+	// 删除旧 AOF，避免其优先于 RDB 加载
 	_ = io.Remove(filepath.Join(conf.dataDir, "appendonlydir"))
 	_ = io.Remove(filepath.Join(conf.dataDir, "appendonly.aof"))
 
 	if app.IsCli {
 		fmt.Println(r.t.Get("|-Replacing dump.rdb..."))
 	}
-	// 覆盖 dump.rdb
 	target := filepath.Join(conf.dataDir, "dump.rdb")
 	if err = io.Cp(restoreCtx, rdb, target); err != nil {
-		_ = systemctl.Start(restoreCtx, conf.kind) // 尽力恢复服务
+		_ = systemctl.Start(restoreCtx, conf.kind)
 		return err
 	}
 	_ = io.Chown(target, kind, kind)
 	_ = io.Chmod(target, 0640)
 
-	// 若原本开启 AOF，必须先以 appendonly no 启动加载 RDB，否则会建空 AOF 以空库覆盖
+	// 以 appendonly no 启动才会加载 RDB
 	if conf.appendonly {
 		if err = r.disableAppendonly(conf.confPath); err != nil {
 			_ = systemctl.Start(restoreCtx, conf.kind)
@@ -472,12 +449,11 @@ func (r *backupRepo) restoreRedisLike(ctx context.Context, backup, kind string) 
 	if app.IsCli {
 		fmt.Println(r.t.Get("|-Starting %s service (loading RDB)...", conf.kind))
 	}
-	// 启动服务（Type=notify，返回即已加载 RDB）
+	// Type=notify，返回时 RDB 已加载
 	if err = systemctl.Start(restoreCtx, conf.kind); err != nil {
 		return err
 	}
 
-	// 原本开启 AOF 的，在线转回并持久化配置
 	if conf.appendonly {
 		if app.IsCli {
 			fmt.Println(r.t.Get("|-Re-enabling AOF..."))
@@ -493,7 +469,6 @@ func (r *backupRepo) restoreRedisLike(ctx context.Context, backup, kind string) 
 	return nil
 }
 
-// loadRedisLikeConf 从 {kind}.conf 读取连接与持久化参数
 func (r *backupRepo) loadRedisLikeConf(kind string) (*redisLikeConf, error) {
 	dataDir := fmt.Sprintf("%s/server/%s", app.Root, kind)
 	confPath := fmt.Sprintf("%s/%s.conf", dataDir, kind)
@@ -523,7 +498,6 @@ func (r *backupRepo) loadRedisLikeConf(kind string) (*redisLikeConf, error) {
 	}, nil
 }
 
-// redisLikeValue 从 redis/valkey 配置内容中读取指定键的有效值（忽略注释行）
 func (r *backupRepo) redisLikeValue(content, key string) string {
 	for line := range strings.SplitSeq(content, "\n") {
 		trimmed := strings.TrimSpace(line)
@@ -538,7 +512,6 @@ func (r *backupRepo) redisLikeValue(content, key string) string {
 	return ""
 }
 
-// disableAppendonly 将 redis/valkey 配置中的 appendonly 临时改为 no
 func (r *backupRepo) disableAppendonly(confPath string) error {
 	content, err := io.Read(confPath)
 	if err != nil {
@@ -565,8 +538,7 @@ func (r *backupRepo) disableAppendonly(confPath string) error {
 	return io.Write(confPath, strings.Join(lines, "\n"), 0644)
 }
 
-// importFile 把备份文件喂给数据库客户端 stdin，并按秒级周期打印大致进度
-// pipe 有背压，已写入字节数 ≈ 客户端已消费字节数，足以作为进度参考
+// importFile 经 stdin 导入备份并打印进度
 func (r *backupRepo) importFile(ctx context.Context, path, name string, env, args []string) error {
 	f, err := os.Open(path)
 	if err != nil {

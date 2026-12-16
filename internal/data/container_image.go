@@ -36,7 +36,6 @@ func NewContainerImageRepo(setting biz.SettingRepo) biz.ContainerImageRepo {
 	return &containerImageRepo{dockerRepo{setting}}
 }
 
-// List 列出镜像
 func (r *containerImageRepo) List(ctx context.Context) ([]types.ContainerImage, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -70,7 +69,6 @@ func (r *containerImageRepo) List(ctx context.Context) ([]types.ContainerImage, 
 	return images, nil
 }
 
-// Exist 检查镜像是否存在
 func (r *containerImageRepo) Exist(ctx context.Context, name string) (bool, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -89,7 +87,6 @@ func (r *containerImageRepo) Exist(ctx context.Context, name string) (bool, erro
 	return true, nil
 }
 
-// Pull 拉取镜像
 func (r *containerImageRepo) Pull(ctx context.Context, req *request.ContainerImagePull) error {
 	apiClient, out, err := r.pull(ctx, req)
 	if err != nil {
@@ -101,7 +98,7 @@ func (r *containerImageRepo) Pull(ctx context.Context, req *request.ContainerIma
 	return out.Wait(ctx)
 }
 
-// PullStream 发起镜像拉取并返回进度流，流读到结束时释放连接
+// PullStream 返回镜像拉取进度流，读完时释放连接
 func (r *containerImageRepo) PullStream(
 	ctx context.Context,
 	req *request.ContainerImagePull,
@@ -117,7 +114,7 @@ func (r *containerImageRepo) PullStream(
 	}, nil
 }
 
-// pull 发起镜像拉取，成功时调用方负责关闭返回的客户端
+// pull 成功时由调用方关闭返回的客户端
 func (r *containerImageRepo) pull(
 	ctx context.Context,
 	req *request.ContainerImagePull,
@@ -150,7 +147,7 @@ func (r *containerImageRepo) pull(
 	return apiClient, out, nil
 }
 
-// PullShell 生成拉取镜像的命令，需要认证时返回配套的清理命令
+// PullShell 生成拉取命令，需认证时附带清理命令
 func (r *containerImageRepo) PullShell(req *request.ContainerImagePull) (string, string, error) {
 	if !req.Auth {
 		return r.command("pull", req.Name), "", nil
@@ -174,7 +171,7 @@ func (r *containerImageRepo) PullShell(req *request.ContainerImagePull) (string,
 	return shell, cleanup, nil
 }
 
-// ExportShell 生成导出镜像的命令和取消时的清理命令，一并返回归档路径
+// ExportShell 返回归档路径、导出命令和清理命令
 func (r *containerImageRepo) ExportShell(ctx context.Context, id, dir string) (string, string, string, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -186,7 +183,7 @@ func (r *containerImageRepo) ExportShell(ctx context.Context, id, dir string) (s
 	if err != nil {
 		return "", "", "", err
 	}
-	// 按标签导出，归档里才带镜像名，导入后不会变成无名镜像
+	// 按标签导出才能保留镜像名
 	refs := resp.RepoTags
 	if len(refs) == 0 {
 		refs = []string{resp.ID}
@@ -205,12 +202,10 @@ func (r *containerImageRepo) ExportShell(ctx context.Context, id, dir string) (s
 	return path, r.command(append([]string{"save", "--output", path}, refs...)...), "rm -f " + shell.Quote(path), nil
 }
 
-// ImportShell 生成从归档导入镜像的命令
 func (r *containerImageRepo) ImportShell(path string) string {
 	return r.command("load", "--input", path)
 }
 
-// Remove 删除镜像
 func (r *containerImageRepo) Remove(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -218,7 +213,7 @@ func (r *containerImageRepo) Remove(ctx context.Context, id string) error {
 	}
 	defer func(apiClient *client.Client) { _ = apiClient.Close() }(apiClient)
 
-	// 级联删除父层，中途取消会留下删了一半的镜像链
+	// 中途取消会留下删了一半的镜像链
 	_, err = apiClient.ImageRemove(context.WithoutCancel(ctx), id, client.ImageRemoveOptions{
 		Force:         true,
 		PruneChildren: true,
@@ -226,7 +221,7 @@ func (r *containerImageRepo) Remove(ctx context.Context, id string) error {
 	return err
 }
 
-// Prune 清理未使用的镜像
+// Prune 清理未使用且非面板创建的镜像
 func (r *containerImageRepo) Prune(ctx context.Context) error {
 	apiClient, err := r.client()
 	if err != nil {

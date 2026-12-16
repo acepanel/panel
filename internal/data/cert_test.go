@@ -27,7 +27,6 @@ func TestCertSaveKeepsForeignKeys(t *testing.T) {
 	created, err := repo.Create(&request.CertCreate{AccountID: account.ID, DNSID: oldDNS.ID, Domains: []string{"example.com"}})
 	must.NoError(t, err)
 
-	// 预加载了 Account 和 DNS 的证书改了外键再保存，外键不能被关联对象改回旧值
 	cert, err := repo.Get(created.ID)
 	must.NoError(t, err)
 	must.NotNil(t, cert.DNS)
@@ -56,12 +55,10 @@ func TestCertRebindWebsite(t *testing.T) {
 		return got.CertID
 	}
 
-	// 只改指定的网站
 	must.NoError(t, repo.RebindWebsite(site.ID, 2, 1))
 	check.Equal(t, certID(site), uint(1))
 	check.Equal(t, certID(other), uint(2))
 
-	// 网站已不在 from 证书上时不动，不覆盖别处的改绑
 	must.NoError(t, repo.RebindWebsite(site.ID, 2, 3))
 	check.Equal(t, certID(site), uint(1))
 }
@@ -78,15 +75,12 @@ func TestCertRunScript(t *testing.T) {
 	got, err := os.ReadFile(out)
 	must.NoError(t, err)
 	check.Equal(t, string(got), "CERT|KEY")
-	// 同一个对象随后还要交给钩子，脚本模板不能被展开后的证书和私钥覆盖
 	check.Equal(t, cert.Script, script)
 
-	// 带私钥的临时脚本不能留在磁盘上
 	entries, err := os.ReadDir(dir)
 	must.NoError(t, err)
 	check.Equal(t, len(entries), 1)
 
-	// 运行期间也只有属主可读
 	cert.Script = `ls -l "$0" | cut -c1-10 > ` + out
 	must.NoError(t, new(certRepo).RunScript(t.Context(), cert))
 	got, err = os.ReadFile(out)

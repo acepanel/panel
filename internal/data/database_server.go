@@ -14,6 +14,18 @@ import (
 	"github.com/acepanel/panel/v3/pkg/db"
 )
 
+var (
+	_ biz.DatabaseManager   = (*db.MySQL)(nil)
+	_ biz.DatabaseGranter   = (*db.MySQL)(nil)
+	_ biz.DatabaseManager   = (*db.Postgres)(nil)
+	_ biz.DatabaseOwner     = (*db.Postgres)(nil)
+	_ biz.DatabaseCommenter = (*db.Postgres)(nil)
+	_ biz.DatabaseManager   = (*db.ClickHouse)(nil)
+	_ biz.DatabaseGranter   = (*db.ClickHouse)(nil)
+	_ biz.DatabaseManager   = (*db.MongoDB)(nil)
+	_ biz.DatabaseGranter   = (*db.MongoDB)(nil)
+)
+
 type databaseServerRepo struct {
 	db *gorm.DB
 }
@@ -59,12 +71,10 @@ func (r *databaseServerRepo) FindByName(name string) (*biz.DatabaseServer, error
 	return server, nil
 }
 
-// Create 创建服务器记录
 func (r *databaseServerRepo) Create(server *biz.DatabaseServer) error {
 	return r.db.Create(server).Error
 }
 
-// Save 保存服务器记录
 func (r *databaseServerRepo) Save(server *biz.DatabaseServer) error {
 	return r.db.Save(server).Error
 }
@@ -107,7 +117,6 @@ func (r *databaseServerRepo) ListUsers(serverID uint) ([]*biz.DatabaseUser, erro
 	return users, nil
 }
 
-// CreateUser 创建同步用户记录
 func (r *databaseServerRepo) CreateUser(user *biz.DatabaseUser) error {
 	return r.db.Create(user).Error
 }
@@ -117,7 +126,7 @@ func (r *databaseServerRepo) Manager(ctx context.Context, server *biz.DatabaseSe
 	return newManager(ctx, server)
 }
 
-// CheckServer 建一次连接探测连通性，ctx 取消时立即放弃
+// CheckServer 建立一次连接以探测连通性
 func (r *databaseServerRepo) CheckServer(ctx context.Context, server *biz.DatabaseServer) error {
 	switch server.Type {
 	case biz.DatabaseTypeRedis:
@@ -135,7 +144,7 @@ func (r *databaseServerRepo) CheckServer(ctx context.Context, server *biz.Databa
 	case biz.DatabaseTypeMongoDB:
 		return db.NewMongoDB(server.Username, server.Password, server.Address()).Ping(ctx)
 	case biz.DatabaseTypeSQLite:
-		// 只看文件，不打开：打开不存在的路径会建出一个空库
+		// 打开不存在的路径会建出空库
 		info, err := os.Stat(server.Host)
 		if err != nil {
 			return err
@@ -154,24 +163,11 @@ func (r *databaseServerRepo) CheckServer(ctx context.Context, server *biz.Databa
 	return nil
 }
 
-// 引擎类型与接口的对应由编译器守着
-var (
-	_ biz.DatabaseManager   = (*db.MySQL)(nil)
-	_ biz.DatabaseGranter   = (*db.MySQL)(nil)
-	_ biz.DatabaseManager   = (*db.Postgres)(nil)
-	_ biz.DatabaseOwner     = (*db.Postgres)(nil)
-	_ biz.DatabaseCommenter = (*db.Postgres)(nil)
-	_ biz.DatabaseManager   = (*db.ClickHouse)(nil)
-	_ biz.DatabaseGranter   = (*db.ClickHouse)(nil)
-	_ biz.DatabaseManager   = (*db.MongoDB)(nil)
-	_ biz.DatabaseGranter   = (*db.MongoDB)(nil)
-)
-
-// newManager 按服务器类型构建管理句柄；每个分支先判 err，否则 nil 指针会被装进非 nil 的接口
+// newManager 出错时须返回 nil 接口
 func newManager(ctx context.Context, server *biz.DatabaseServer) (biz.DatabaseManager, error) {
 	switch server.Type {
 	case biz.DatabaseTypeMysql:
-		// 面板自带的实例优先走 unix socket：开启 skip-name-resolve 后 TCP 127.0.0.1 反解不到 localhost，root@localhost 会匹配失败
+		// skip-name-resolve 下 TCP 匹配不到 root@localhost
 		if server.Name == "local_mysql" {
 			if sock := db.MySQLSocket(app.Root); sock != "" {
 				if mysql, err := db.NewMySQL(ctx, server.Username, server.Password, sock, "unix"); err == nil {

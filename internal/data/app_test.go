@@ -23,9 +23,7 @@ func TestAppPreCheckPending(t *testing.T) {
 	phpmyadmin := &api.App{Slug: "phpmyadmin", Name: "phpMyAdmin", Depends: `("nginx" in installed || "openresty" in installed) ? "ok" : "requires a Web server"`}
 
 	check.NoError(t, repo.PreCheck(apache, nil, nil))
-	// 排队中的互斥应用同样拦截
 	check.ErrorContains(t, repo.PreCheck(apache, nil, []string{"openresty"}), "can't coexist with openresty")
-	// 排队中的依赖还没装好，不算满足
 	check.ErrorContains(t, repo.PreCheck(phpmyadmin, nil, []string{"openresty"}), "requires a Web server")
 
 	must.NoError(t, db.Create(&biz.App{Slug: "openresty"}).Error)

@@ -42,7 +42,6 @@ func TestScanBlocks(t *testing.T) {
 		{IP: "2.2.2.2", ExpiresAt: now.Add(time.Hour).Unix()},
 		{IP: "2001:db8::1"},
 	}))
-	// 已有记录的按这次的重新计时
 	must.NoError(t, repo.AddBlocks([]*biz.ScanBlock{{IP: "1.1.1.1", ExpiresAt: now.Add(-time.Minute).Unix(), Outbound: true}}))
 	check.Equal(t, count(), 3)
 
@@ -53,7 +52,6 @@ func TestScanBlocks(t *testing.T) {
 	check.True(t, expired[0].Outbound)
 	check.True(t, expired[0].CreatedAt.After(now.Add(-time.Minute)))
 
-	// 永久屏蔽不会到期
 	expired, err = repo.ExpiredBlocks(now.AddDate(100, 0, 0))
 	must.NoError(t, err)
 	check.Len(t, expired, 2)
@@ -74,7 +72,6 @@ func TestScanBlocks(t *testing.T) {
 	must.Len(t, listed, 1)
 	check.Equal(t, listed[0].IP, "2.2.2.2")
 
-	// 超过单批上限时分批处理
 	ips := make([]string, 0, 2*upsertBatchSize+5)
 	blocks := make([]*biz.ScanBlock, 0, cap(ips))
 	for i := range cap(ips) {

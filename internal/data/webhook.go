@@ -132,7 +132,6 @@ func (r *webhookRepo) Call(key string) (string, error) {
 	raw, _ := os.ReadFile(out.Name())
 	output := string(raw)
 
-	// 更新调用统计
 	_ = r.db.Model(&biz.WebHook{}).Where("`key` = ?", key).Updates(map[string]any{
 		"call_count":   gorm.Expr("call_count + 1"),
 		"last_call_at": time.Now(),
@@ -145,12 +144,10 @@ func (r *webhookRepo) Call(key string) (string, error) {
 	return output, nil
 }
 
-// webhookDir 返回 webhook 脚本存储目录
 func (r *webhookRepo) webhookDir() string {
 	return filepath.Join(app.Root, "server", "webhook")
 }
 
-// scriptPath 返回指定 key 的脚本路径
 func (r *webhookRepo) scriptPath(key string) string {
 	return filepath.Join(r.webhookDir(), key+".sh")
 }

@@ -10,7 +10,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/config"
 )
 
-// 列表类设置为空串时不应让整个面板设置读取失败
 func TestSettingGetPanelEmptyList(t *testing.T) {
 	repo := &settingRepo{db: newDBForTest(t), conf: &config.Config{}}
 	must.NoError(t, repo.Set(biz.SettingKeyPublicIPs, ""))

@@ -29,7 +29,7 @@ func newWebsiteStatRepoForTest(t *testing.T) *websiteStatRepo {
 	return &websiteStatRepo{db: db}
 }
 
-// statRow 第 i 个计数列的值为 base+i，每列取值不同才能发现列错位
+// statRow 第 i 个计数列的值为 base+i
 func statRow(site, date string, hour int, base uint64) *biz.WebsiteStat {
 	return &biz.WebsiteStat{
 		Site: site, Date: date, Hour: hour,
@@ -67,7 +67,6 @@ func TestWebsiteStatAggregate(t *testing.T) {
 		statRow("b", "2026-02-18", -1, 1000),
 		statRow("b", "2026-02-18", 3, 30),
 	}))
-	// 同键再写一次走累加
 	must.NoError(t, repo.Upsert([]*biz.WebsiteStat{statRow("a", "2026-02-18", 3, 10)}))
 
 	sites, err := repo.ListSiteStats("2026-02-18", "2026-02-19", nil)
@@ -102,7 +101,6 @@ func TestWebsiteStatAggregate(t *testing.T) {
 func TestWebsiteStatDetailRanks(t *testing.T) {
 	repo := newWebsiteStatRepoForTest(t)
 
-	// 2026-02-20 在查询范围之外
 	must.NoError(t, repo.UpsertSpiders([]*biz.WebsiteStatSpider{
 		{Site: "a", Date: "2026-02-18", Spider: "Googlebot", Requests: 1},
 		{Site: "a", Date: "2026-02-19", Spider: "Googlebot", Requests: 2},
@@ -136,7 +134,6 @@ func TestWebsiteStatDetailRanks(t *testing.T) {
 		{Site: "b", Date: "2026-02-19", IP: "2.2.2.2", Country: "Y", Region: "R2", City: "C2", ISP: "I2", Requests: 10, Bandwidth: 1},
 		{Site: "a", Date: "2026-02-20", IP: "3.3.3.3", Country: "Y", Region: "R2", City: "C2", ISP: "I2", Requests: 100, Bandwidth: 100},
 	}))
-	// 同键再写一次：计数累加，归属地取新值
 	must.NoError(t, repo.UpsertIPs([]*biz.WebsiteStatIP{{Site: "a", Date: "2026-02-18", IP: "1.1.1.1", Country: "Y", Region: "R1", City: "C1", ISP: "I1", Requests: 2, Bandwidth: 20}}))
 	ip1 := &biz.WebsiteStatIPRank{IP: "1.1.1.1", Country: "Y", Region: "R1", City: "C1", ISP: "I1", Requests: 3, Bandwidth: 30}
 	ip2 := &biz.WebsiteStatIPRank{IP: "2.2.2.2", Country: "Y", Region: "R2", City: "C2", ISP: "I2", Requests: 10, Bandwidth: 1}
@@ -186,7 +183,6 @@ func TestWebsiteStatDetailRanks(t *testing.T) {
 	must.Equal(t, total, uint(1))
 	must.DeepEqual(t, uris, []*biz.WebsiteStatURIRank{uriA})
 
-	// 没有耗时样本的 /c 不参与慢请求排名
 	uris, total, err = repo.TopSlowURIs("2026-02-18", "2026-02-19", nil, 0, 1, 10)
 	must.NoError(t, err)
 	must.Equal(t, total, uint(2))
@@ -212,7 +208,6 @@ func TestWebsiteStatDelete(t *testing.T) {
 		return result
 	}
 
-	// 超过一批，分批写入不能丢
 	errors := make([]*biz.WebsiteErrorLog, 0, 2*upsertBatchSize+50)
 	for i := range cap(errors) {
 		errors = append(errors, &biz.WebsiteErrorLog{Site: []string{"a", "b"}[i%2], URI: "/", Method: "GET", Status: 500})
@@ -234,7 +229,6 @@ func TestWebsiteStatDelete(t *testing.T) {
 	must.NoError(t, repo.Clear())
 	must.DeepEqual(t, counts(), []int64{0, 0, 0, 0, 0, 0})
 
-	// 截止点当天的数据保留，错误日志按记录时间比较
 	cutoff := time.Date(2026, 2, 18, 8, 0, 0, 0, time.Local)
 	for _, date := range []string{"2026-02-17", "2026-02-18"} {
 		must.NoError(t, repo.Upsert([]*biz.WebsiteStat{statRow("a", date, -1, 0)}))

@@ -56,7 +56,7 @@ func (r backupAccountRepo) Delete(id uint) error {
 	return r.db.Model(&biz.BackupStorage{}).Where("id = ?", id).Delete(&biz.BackupStorage{}).Error
 }
 
-// Check 实际连一次存储器，凭据或路径不对在保存前就能发现
+// Check 连接一次存储器以验证配置
 func (r backupAccountRepo) Check(ctx context.Context, account *biz.BackupStorage) error {
 	client, err := newStorage(r.t, account)
 	if err == nil {

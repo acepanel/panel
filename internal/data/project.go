@@ -74,7 +74,7 @@ func (r *projectRepo) GetEntity(id uint) (*biz.Project, error) {
 	return project, nil
 }
 
-// ParseDetail 从数据库记录和 systemd unit 文件解析项目详情
+// ParseDetail 从记录与 unit 文件解析项目详情
 func (r *projectRepo) ParseDetail(ctx context.Context, project *biz.Project) (*types.ProjectDetail, error) {
 	detail := &types.ProjectDetail{
 		ID:      project.ID,
@@ -83,7 +83,6 @@ func (r *projectRepo) ParseDetail(ctx context.Context, project *biz.Project) (*t
 		RootDir: project.Path,
 	}
 
-	// 读取并解析 systemd unit 文件
 	unitPath := r.unitFilePath(project.Name)
 	file, err := os.Open(unitPath)
 	if err != nil {
@@ -99,7 +98,6 @@ func (r *projectRepo) ParseDetail(ctx context.Context, project *biz.Project) (*t
 		return nil, fmt.Errorf("%s: %w", r.t.Get("failed to parse systemd config"), err)
 	}
 
-	// 解析各个字段
 	for _, opt := range options {
 		switch opt.Section {
 		case "Unit":
@@ -109,7 +107,6 @@ func (r *projectRepo) ParseDetail(ctx context.Context, project *biz.Project) (*t
 		}
 	}
 
-	// 获取运行状态
 	if info, err := systemctl.GetServiceInfo(ctx, project.Name); err == nil {
 		detail.Status = info.Status
 		detail.PID = info.PID
@@ -118,7 +115,6 @@ func (r *projectRepo) ParseDetail(ctx context.Context, project *biz.Project) (*t
 		detail.Uptime = info.Uptime
 	}
 
-	// 获取是否自启动
 	if enabled, err := systemctl.IsEnabled(ctx, project.Name); err == nil {
 		detail.Enabled = enabled
 	}
@@ -126,7 +122,6 @@ func (r *projectRepo) ParseDetail(ctx context.Context, project *biz.Project) (*t
 	return detail, nil
 }
 
-// parseUnitSection 解析 [Unit] 部分
 func (r *projectRepo) parseUnitSection(detail *types.ProjectDetail, opt *unit.UnitOption) {
 	switch opt.Name {
 	case "Description":
@@ -142,7 +137,6 @@ func (r *projectRepo) parseUnitSection(detail *types.ProjectDetail, opt *unit.Un
 	}
 }
 
-// parseServiceSection 解析 [Service] 部分
 func (r *projectRepo) parseServiceSection(detail *types.ProjectDetail, opt *unit.UnitOption) {
 	switch opt.Name {
 	case "WorkingDirectory":
@@ -176,7 +170,6 @@ func (r *projectRepo) parseServiceSection(detail *types.ProjectDetail, opt *unit
 			detail.TimeoutStopSec = v
 		}
 	case "Environment":
-		// 格式: KEY=VALUE
 		if kv := r.parseEnvironment(opt.Value); kv != nil {
 			detail.Environments = append(detail.Environments, *kv)
 		}
@@ -207,7 +200,7 @@ func (r *projectRepo) parseServiceSection(detail *types.ProjectDetail, opt *unit
 	}
 }
 
-// parseEnvironment 解析环境变量，兼容 "KEY=VALUE" 和 KEY="VALUE" 两种引号格式
+// parseEnvironment 解析 "K=V" 与 K="V" 两种写法
 func (r *projectRepo) parseEnvironment(value string) *types.KV {
 	parts := strings.SplitN(r.unquoteEnvironment(value), "=", 2)
 	if len(parts) != 2 {
@@ -254,7 +247,6 @@ func (r *projectRepo) parsePercent(value string) (float64, error) {
 	return strconv.ParseFloat(value, 64)
 }
 
-// NameExists 检查项目名是否已存在
 func (r *projectRepo) NameExists(name string) (bool, error) {
 	var count int64
 	if err := r.db.Model(&biz.Project{}).Where("name = ?", name).Count(&count).Error; err != nil {
@@ -265,17 +257,14 @@ func (r *projectRepo) NameExists(name string) (bool, error) {
 
 func (r *projectRepo) Create(ctx context.Context, project *biz.Project, req *request.ProjectCreate) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
-		// 创建数据库记录
 		if err := tx.Create(project).Error; err != nil {
 			return err
 		}
 
-		// 创建项目目录
 		if err := os.MkdirAll(project.Path, 0755); err != nil {
 			return fmt.Errorf("%s: %w", r.t.Get("failed to create project directory"), err)
 		}
 
-		// 生成 systemd unit 文件
 		if err := r.generateUnitFile(ctx, req); err != nil {
 			return fmt.Errorf("%s: %w", r.t.Get("failed to generate systemd config"), err)
 		}
@@ -284,7 +273,6 @@ func (r *projectRepo) Create(ctx context.Context, project *biz.Project, req *req
 	})
 }
 
-// generateUnitFile 生成 systemd unit 文件
 func (r *projectRepo) generateUnitFile(ctx context.Context, req *request.ProjectCreate) error {
 	return r.writeUnit(ctx, req.Name, r.createUnitOptions(req))
 }
@@ -300,7 +288,7 @@ func (r *projectRepo) createUnitOptions(req *request.ProjectCreate) []*unit.Unit
 		Environments: req.Environments,
 	}, nil)
 	if req.Type == types.ProjectTypeJava {
-		// JVM 捕获 SIGTERM 后主动以 143 (128+15) 退出，需视为正常退出
+		// JVM 被 SIGTERM 终止时退出码为 143
 		i := slices.IndexFunc(options, func(opt *unit.UnitOption) bool { return opt.Name == "Restart" })
 		options = slices.Insert(options, i+1, unit.NewUnitOption("Service", "SuccessExitStatus", "143"))
 	}
@@ -315,7 +303,6 @@ func (r *projectRepo) Delete(project *biz.Project) error {
 	return r.db.Delete(project).Error
 }
 
-// RenameUnitFile 重命名 systemd unit 文件
 func (r *projectRepo) RenameUnitFile(oldName, newName string) error {
 	oldPath := r.unitFilePath(oldName)
 	newPath := r.unitFilePath(newName)
@@ -325,7 +312,6 @@ func (r *projectRepo) RenameUnitFile(oldName, newName string) error {
 	return nil
 }
 
-// RemoveUnitFile 删除 systemd unit 文件
 func (r *projectRepo) RemoveUnitFile(name string) error {
 	unitPath := r.unitFilePath(name)
 	if err := os.Remove(unitPath); err != nil && !os.IsNotExist(err) {
@@ -334,7 +320,6 @@ func (r *projectRepo) RemoveUnitFile(name string) error {
 	return nil
 }
 
-// UpdateUnitFile 更新 systemd unit 文件
 func (r *projectRepo) UpdateUnitFile(ctx context.Context, name string, req *request.ProjectUpdate) error {
 	// 解析失败时直接重写
 	var existing []*unit.UnitOption
@@ -348,7 +333,7 @@ func (r *projectRepo) UpdateUnitFile(ctx context.Context, name string, req *requ
 	return r.writeUnit(ctx, name, r.unitOptions(req, existing))
 }
 
-// unitOptions 生成 unit 配置项，existing 中面板未托管的配置项（如 SuccessExitStatus、LimitNOFILE 等）原样保留
+// unitOptions 生成 unit 配置项，保留未托管的已有项
 func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.UnitOption) []*unit.UnitOption {
 	rootDir := lo.If(!strings.HasPrefix(req.RootDir, "/"), filepath.Join("/", req.RootDir)).Else(req.RootDir)
 	workingDir := cmp.Or(req.WorkingDir, rootDir)
@@ -360,7 +345,6 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 			options = append(options, unit.NewUnitOption(section, name, value))
 		}
 	}
-	// 空值不写入
 	set := func(name, value string) {
 		if value != "" {
 			add("Service", name, value)
@@ -401,13 +385,11 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 	set("StandardOutput", req.StandardOutput)
 	set("StandardError", req.StandardError)
 
-	// 资源限制
 	if req.MemoryLimit > 0 {
 		add("Service", "MemoryLimit", r.formatBytes(req.MemoryLimit))
 	}
 	set("CPUQuota", req.CPUQuota)
 
-	// 安全选项
 	if req.NoNewPrivileges {
 		add("Service", "NoNewPrivileges", "true")
 	}
@@ -423,7 +405,6 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 
 	add("Install", "WantedBy", "multi-user.target")
 
-	// managedUnitKeys 面板托管的 unit 配置项，更新时整体重写，文件中的其余配置项原样保留
 	managedUnitKeys := map[string]map[string]bool{
 		"Unit": {
 			"Description": true,
@@ -453,7 +434,7 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 			"CPUQuota":         true,
 			"NoNewPrivileges":  true,
 			"PrivateTmp":       true,
-			"ProtectTmp":       true, // 旧版本写入的无效项，保存时清掉
+			"ProtectTmp":       true, // 旧版本写入的无效项，保存时清除
 			"ProtectHome":      true,
 			"ProtectSystem":    true,
 			"ReadWritePaths":   true,
@@ -477,13 +458,12 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 	return options
 }
 
-// quoteEnvironment 序列化环境变量，加双引号以支持值中包含空格
+// quoteEnvironment 加引号以支持含空格的值
 func (r *projectRepo) quoteEnvironment(env types.KV) string {
 	value := strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(env.Value)
 	return fmt.Sprintf(`"%s=%s"`, env.Key, value)
 }
 
-// formatBytes 格式化字节大小
 func (r *projectRepo) formatBytes(bytes float64) string {
 	b := int64(bytes)
 	if b >= 1024*1024*1024 && b%(1024*1024*1024) == 0 {
@@ -525,7 +505,6 @@ func (r *projectRepo) writeUnit(ctx context.Context, name string, options []*uni
 	return systemctl.DaemonReload(ctx)
 }
 
-// unitFilePath 返回 systemd unit 文件路径
 func (r *projectRepo) unitFilePath(name string) string {
 	return filepath.Join("/etc/systemd/system", name+".service")
 }

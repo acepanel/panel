@@ -36,7 +36,7 @@ func newUserTokenRepoForTest(t *testing.T) userTokenRepo {
 	return userTokenRepo{t: gotext.NewLocale("", "en"), conf: &config.Config{}, db: db}
 }
 
-// signedRequest 按文档的签名算法构造一个 API 请求
+// signedRequest 按文档的签名算法构造请求
 func signedRequest(repo userTokenRepo, token *biz.UserToken, timestamp int64, body string) *http.Request {
 	req := httptest.NewRequest(http.MethodPost, "/api/website?page=1", strings.NewReader(body))
 	canonical := fmt.Sprintf("%s\n%s\n%s\n%s", req.Method, req.URL.Path, req.URL.Query().Encode(), str.SHA256(body))
@@ -88,7 +88,6 @@ func TestUserTokenValidateReqRejectsTamperedBody(t *testing.T) {
 	check.Error(t, err)
 }
 
-// 中间件靠 *http.MaxBytesError 识别请求体超限，这里不能把它换成别的错误
 func TestUserTokenValidateReqKeepsBodyLimitError(t *testing.T) {
 	repo := newUserTokenRepoForTest(t)
 	token, err := repo.Create(7, nil, time.Now().Add(time.Hour))

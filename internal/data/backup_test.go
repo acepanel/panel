@@ -23,7 +23,7 @@ import (
 func TestClearExpiredKeepsNewest(t *testing.T) {
 	dir := t.TempDir()
 	now := time.Now()
-	// 文件名里的时间与新旧相反，确认取舍看的是修改时间
+	// 文件名时间与修改时间相反
 	for i, name := range []string{
 		"site_20260101000001.tar.gz",
 		"site_20260101000002.tar.gz",
@@ -43,7 +43,6 @@ func TestClearExpiredKeepsNewest(t *testing.T) {
 		return lo.Map(entries, func(entry os.DirEntry, _ int) string { return entry.Name() })
 	}
 
-	// 备份名称整段相等才算同一份，site_test 和 site2 不受 site 的清理影响
 	repo := &backupRepo{t: gotext.NewLocale("", "en")}
 	must.NoError(t, repo.ClearExpired(dir, "site", 2))
 	check.DeepEqual(t, remaining(), []string{
@@ -54,12 +53,10 @@ func TestClearExpiredKeepsNewest(t *testing.T) {
 		"site_test_20260101000001.tar.gz",
 	})
 
-	// 备份名称为空时目录内所有备份一起计份
 	must.NoError(t, repo.ClearExpired(dir, "", 1))
 	check.DeepEqual(t, remaining(), []string{"site_20260101000001.tar.gz", "site_20260101000004.txt"})
 }
 
-// 归档名带全局设置的扩展名，上传到存储器里对应类型的目录
 func TestCreatePathUploadsArchive(t *testing.T) {
 	t.Setenv("TMPDIR", t.TempDir())
 	target := t.TempDir()
@@ -77,7 +74,6 @@ func TestCreatePathUploadsArchive(t *testing.T) {
 	check.DeepEqual(t, lo.Map(entries, func(entry os.DirEntry, _ int) string { return entry.Name() }), []string{"data_20260101000000.tar.gz"})
 }
 
-// 当前目录下的相对路径要先转成绝对路径，解压只接受绝对路径
 func TestRestoreWebsiteFromRelativePath(t *testing.T) {
 	sitePath := filepath.Join(t.TempDir(), "site")
 	must.NoError(t, os.MkdirAll(sitePath, 0755))

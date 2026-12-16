@@ -57,7 +57,6 @@ func TestUserSessionStoresOnlyTokenHash(t *testing.T) {
 	must.NoError(t, repo.db.Model(&biz.UserSession{}).Pluck("token", &stored).Error)
 	check.NotEqual(t, stored, token)
 
-	// 库里的值不能当令牌用
 	_, err = repo.Authenticate(stored, "203.0.113.7")
 	check.Error(t, err)
 }
@@ -71,7 +70,6 @@ func TestUserSessionExpires(t *testing.T) {
 	_, err = repo.Authenticate(token, "203.0.113.7")
 	must.NoError(t, err)
 
-	// 上一次校验刷新了活跃时间，会话从那时起重新计时
 	var session biz.UserSession
 	must.NoError(t, repo.db.First(&session).Error)
 	check.True(t, time.Since(session.LastActiveAt) < time.Minute)
@@ -92,7 +90,6 @@ func TestUserSessionSafeLoginBindsIP(t *testing.T) {
 	_, err = repo.Authenticate(token, "198.51.100.9")
 	check.Error(t, err)
 
-	// 换过 IP 的会话已被删除，回到原 IP 也不能再用
 	_, err = repo.Authenticate(token, "203.0.113.7")
 	check.Error(t, err)
 }

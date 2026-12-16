@@ -12,11 +12,6 @@ import (
 	"gorm.io/gorm/schema"
 )
 
-type zstdSerializer struct {
-	encoder *zstd.Encoder
-	decoder *zstd.Decoder
-}
-
 var registerZstdSerializer = sync.OnceValue(func() error {
 	encoder, err := zstd.NewWriter(nil,
 		zstd.WithEncoderLevel(zstd.SpeedBetterCompression),
@@ -32,6 +27,11 @@ var registerZstdSerializer = sync.OnceValue(func() error {
 	schema.RegisterSerializer("zstd", &zstdSerializer{encoder: encoder, decoder: decoder})
 	return nil
 })
+
+type zstdSerializer struct {
+	encoder *zstd.Encoder
+	decoder *zstd.Decoder
+}
 
 func (s *zstdSerializer) Scan(ctx context.Context, field *schema.Field, dst reflect.Value, dbValue any) error {
 	zstdFrameMagic := []byte{0x28, 0xb5, 0x2f, 0xfd}

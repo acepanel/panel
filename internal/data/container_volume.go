@@ -22,7 +22,6 @@ func NewContainerVolumeRepo(setting biz.SettingRepo) biz.ContainerVolumeRepo {
 	return &containerVolumeRepo{dockerRepo{setting}}
 }
 
-// List 列出存储卷
 func (r *containerVolumeRepo) List(ctx context.Context) ([]types.ContainerVolume, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -64,7 +63,6 @@ func (r *containerVolumeRepo) List(ctx context.Context) ([]types.ContainerVolume
 	return volumes, nil
 }
 
-// Create 创建存储卷
 func (r *containerVolumeRepo) Create(ctx context.Context, req *request.ContainerVolumeCreate) (string, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -85,7 +83,6 @@ func (r *containerVolumeRepo) Create(ctx context.Context, req *request.Container
 	return resp.Volume.Name, nil
 }
 
-// Remove 删除存储卷
 func (r *containerVolumeRepo) Remove(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -100,7 +97,7 @@ func (r *containerVolumeRepo) Remove(ctx context.Context, id string) error {
 	return err
 }
 
-// Prune 清理未使用的存储卷
+// Prune 清理未使用且非面板创建的存储卷
 func (r *containerVolumeRepo) Prune(ctx context.Context) error {
 	apiClient, err := r.client()
 	if err != nil {

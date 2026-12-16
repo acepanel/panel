@@ -24,7 +24,7 @@ import (
 	webservertypes "github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// configBackup 重建会动到配置目录、库字段与 .user.ini，三者都留底才能整体回滚
+// configBackup 重建前的配置快照
 type configBackup struct {
 	website       biz.Website
 	configDir     string
@@ -61,7 +61,7 @@ func (r *websiteRepo) SwitchType(ctx context.Context, req *request.WebsiteSwitch
 	if err != nil {
 		return nil, err
 	}
-	// 回滚需还原备份的配置目录，被取消会把站点配置留在中间态
+	// 回滚不随请求取消，避免配置停在中间态
 	restoreCtx := context.WithoutCancel(ctx)
 
 	oldType := website.Type
@@ -144,7 +144,7 @@ func (r *websiteRepo) ResetConfig(ctx context.Context, id uint) error {
 	default:
 	}
 
-	// 配置目录是删掉重建的，中途取消会让站点配置凭空消失且无处可恢复，这段不可取消
+	// 配置目录被删除重建，这段不可取消
 	resetCtx := context.WithoutCancel(ctx)
 	backup, err := r.backupConfig(website, setting, "reset")
 	if err != nil {
@@ -168,7 +168,7 @@ func (r *websiteRepo) ResetConfig(ctx context.Context, id uint) error {
 	return r.ReloadWebServer(resetCtx)
 }
 
-// Rebuild 用上一个 Web 服务器留下的配置为当前 Web 服务器重建站点配置，返回是否重建及需人工处理的提示
+// Rebuild 为当前 Web 服务器重建站点配置
 func (r *websiteRepo) Rebuild(ctx context.Context, website *biz.Website) (bool, []string, error) {
 	d, err := r.dialect()
 	if err != nil {
@@ -219,7 +219,7 @@ func (r *websiteRepo) Rebuild(ctx context.Context, website *biz.Website) (bool, 
 	update.Proxies = setting.Proxies
 	update.StatEnabled = d.Features().Stat
 
-	// 只迁移各服务器通用的设置，伪静态、自定义配置（含代理规则的自定义指令）、限流与真实 IP 是各自的语法或语义，直接丢弃
+	// 伪静态、自定义配置、限流与真实 IP 不跨服务器迁移
 	var notes []string
 	// 两边都把伪静态写在 .htaccess 时规则原样可用
 	rewriteLost := setting.Rewrite != "" && (!source.Features().Htaccess || !d.Features().Htaccess)
@@ -239,7 +239,7 @@ func (r *websiteRepo) Rebuild(ctx context.Context, website *biz.Website) (bool, 
 	return true, notes, nil
 }
 
-// RebuildPHPMyAdmin phpMyAdmin 的站点不在库里，沿用原端口为当前 Web 服务器重建，返回是否重建
+// RebuildPHPMyAdmin 沿用原端口重建 phpMyAdmin 站点
 func (r *websiteRepo) RebuildPHPMyAdmin() (bool, error) {
 	d, err := r.dialect()
 	if err != nil {
@@ -251,7 +251,7 @@ func (r *websiteRepo) RebuildPHPMyAdmin() (bool, error) {
 		return false, nil
 	}
 
-	// 没有 PHP 时生成的站点会把源码当静态文件输出
+	// 无 PHP 时站点会把源码当静态文件输出
 	php := r.latestPHP()
 	if php == 0 {
 		return false, errors.New(r.t.Get("PHP is not installed"))
@@ -274,7 +274,7 @@ func (r *websiteRepo) RebuildPHPMyAdmin() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	// 站点没有域名，靠默认站点标志接住端口上的全部请求，路径与安装脚本一致
+	// 站点无域名，以默认站点接收请求，路径须与安装脚本一致
 	logFile := filepath.Join(filepath.Dir(configDir), "log", "phpmyadmin.log")
 	if err = errors.Join(
 		vhost.SetListen(listens),
@@ -294,7 +294,7 @@ func (r *websiteRepo) RebuildPHPMyAdmin() (bool, error) {
 	return true, nil
 }
 
-// sourceDialect 按站点目录里最新修改的主配置文件识别上一个 Web 服务器
+// sourceDialect 按最新的主配置文件识别原 Web 服务器
 func (r *websiteRepo) sourceDialect(configDir string) (webserver.Dialect, bool) {
 	var latest webserver.Dialect
 	var modTime time.Time
@@ -313,7 +313,7 @@ func (r *websiteRepo) sourceDialect(configDir string) (webserver.Dialect, bool) 
 	return latest, !modTime.IsZero()
 }
 
-// latestPHP 取已安装的最高 PHP 版本，没有安装时为 0
+// latestPHP 返回已安装的最高 PHP 版本，无则为 0
 func (r *websiteRepo) latestPHP() uint {
 	bins, _ := filepath.Glob(filepath.Join(app.Root, "server", "php", "*", "bin", "php"))
 	return lo.Max(lo.Map(bins, func(bin string, _ int) uint {
@@ -321,7 +321,7 @@ func (r *websiteRepo) latestPHP() uint {
 	}))
 }
 
-// switchTypeUpdate 组装类型切换后的更新请求，保留通用设置并剔除旧类型的专属配置
+// switchTypeUpdate 组装类型切换后的更新请求
 func (r *websiteRepo) switchTypeUpdate(
 	d webserver.Dialect,
 	oldType, targetType biz.WebsiteType,
@@ -338,9 +338,7 @@ func (r *websiteRepo) switchTypeUpdate(
 	update.RealIP = setting.RealIP
 	defaultSPA := strings.TrimSpace(d.SPAConf())
 	update.CustomConfigs = lo.FilterMap(setting.CustomConfigs, func(config types.WebsiteCustomConfig, _ int) (request.WebsiteCustomConfig, bool) {
-		// 纯静态站点自带的 site/spa 属于静态类型专属配置：切出静态站点时丢弃，
-		// 避免转反代时与 location ^~ / 冲突（duplicate location /），或转 PHP 时干扰路由与伪静态；
-		// 从旧版本遗留的默认 SPA 片段切入反代时也一并清理
+		// 丢弃静态专属的 site/spa 和遗留的默认 SPA
 		if isSiteSPAConfig(config.Scope, config.Name) &&
 			(oldType == biz.WebsiteTypeStatic || (targetType == biz.WebsiteTypeProxy && strings.TrimSpace(config.Content) == defaultSPA)) {
 			return request.WebsiteCustomConfig{}, false
@@ -365,14 +363,14 @@ func (r *websiteRepo) switchTypeUpdate(
 	default:
 		// 静态站点沿用默认配置
 	}
-	// 整站反代是反代站点的类型本身：切入时只留新的根规则，切出时丢弃；静态与 PHP 互切时子路径反代随通用设置保留
+	// 静态与 PHP 互切时保留原有反代规则
 	if oldType != biz.WebsiteTypeProxy && targetType != biz.WebsiteTypeProxy {
 		update.Proxies = setting.Proxies
 	}
 	return update
 }
 
-// carryOverUpdate 只含类型切换与换服务器重建都原样沿用的设置，其余字段由两边各自取舍
+// carryOverUpdate 返回切换与重建共用的设置
 func (r *websiteRepo) carryOverUpdate(setting *types.WebsiteSetting) *request.WebsiteUpdate {
 	return &request.WebsiteUpdate{
 		ID:           setting.ID,
@@ -392,7 +390,7 @@ func (r *websiteRepo) carryOverUpdate(setting *types.WebsiteSetting) *request.We
 	}
 }
 
-// backupConfig 返回后配置目录是空的，setting 必须在调用前读出
+// backupConfig 备份并清空配置目录，须先读出 setting
 func (r *websiteRepo) backupConfig(
 	website *biz.Website,
 	setting *types.WebsiteSetting,
@@ -423,7 +421,7 @@ func (r *websiteRepo) backupConfig(
 	return backup, nil
 }
 
-// restoreConfig 不区分失败在哪一步，库字段一律按快照写回；返回并入了还原错误的 cause
+// restoreConfig 按快照还原，返回合并后的错误
 func (r *websiteRepo) restoreConfig(ctx context.Context, backup *configBackup, cause error) error {
 	err := errors.Join(
 		cause,
@@ -450,15 +448,14 @@ func (r *websiteRepo) restoreConfig(ctx context.Context, backup *configBackup, c
 	return err
 }
 
-// rebuildVhost 配置目录是空的，applyUpdate 之外还要补上建站时才写的默认片段和停用标记
+// rebuildVhost 在空配置目录中重建 vhost
 func (r *websiteRepo) rebuildVhost(
 	ctx context.Context,
 	d webserver.Dialect,
 	website *biz.Website,
 	update *request.WebsiteUpdate,
 ) error {
-	// 静态站点的默认 SPA 回退落在 800-999 自定义配置段，切入或重建时并入自定义配置统一编号，
-	// 避免后续写入 800-spa.conf 与已有 800-*.conf 撞号或重复生成
+	// 默认 SPA 回退并入自定义配置统一编号，避免撞号
 	if website.Type == biz.WebsiteTypeStatic && !slices.ContainsFunc(update.CustomConfigs, func(cfg request.WebsiteCustomConfig) bool {
 		return isSiteSPAConfig(cfg.Scope, cfg.Name)
 	}) {

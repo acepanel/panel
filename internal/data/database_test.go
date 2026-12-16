@@ -16,7 +16,7 @@ import (
 
 func newDatabaseDBForTest(t *testing.T) *gorm.DB {
 	t.Helper()
-	// 密码落库前会用 app.Key 加密
+	// 密码落库前用 app.Key 加密
 	app.Key = "0123456789abcdef0123456789abcdef"
 	db, err := gorm.Open(sqlite.Open("file::memory:"), &gorm.Config{SkipDefaultTransaction: true})
 	must.NoError(t, err)
@@ -25,7 +25,6 @@ func newDatabaseDBForTest(t *testing.T) *gorm.DB {
 	return db
 }
 
-// 同一 (server_id, username, host) 重复 Upsert 只更新已有记录，不新增
 func TestDatabaseUserUpsert(t *testing.T) {
 	repo := &databaseUserRepo{db: newDatabaseDBForTest(t)}
 
@@ -37,7 +36,6 @@ func TestDatabaseUserUpsert(t *testing.T) {
 	must.NoError(t, repo.Upsert(second))
 	check.Equal(t, second.ID, first.ID)
 
-	// 空 host 也是键的一部分，不能并到同名的其他 host 上
 	other := &biz.DatabaseUser{ServerID: 1, Username: "app", Password: "any"}
 	must.NoError(t, repo.Upsert(other))
 	check.NotEqual(t, other.ID, first.ID)
@@ -54,7 +52,6 @@ func TestDatabaseUserUpsert(t *testing.T) {
 	}
 }
 
-// 改备注只动 remark 列，不连数据库，密码原样保留
 func TestDatabaseUserUpdateRemark(t *testing.T) {
 	repo := &databaseUserRepo{db: newDatabaseDBForTest(t)}
 
@@ -71,7 +68,6 @@ func TestDatabaseUserUpdateRemark(t *testing.T) {
 	check.ErrorIs(t, err, gorm.ErrRecordNotFound)
 }
 
-// 列表和单条都带上解密后的服务器记录，服务器已不存在的记录不返回
 func TestDatabaseUserListWithServer(t *testing.T) {
 	db := newDatabaseDBForTest(t)
 	repo := &databaseUserRepo{db: db}
@@ -98,7 +94,6 @@ func TestDatabaseUserListWithServer(t *testing.T) {
 	check.ErrorIs(t, err, gorm.ErrRecordNotFound)
 }
 
-// 主查询之后、Preload 之前有人删掉服务器，读出的 Server 也不能是 nil
 func TestDatabaseUserServerDeletedDuringRead(t *testing.T) {
 	reads := map[string]func(repo *databaseUserRepo) ([]*biz.DatabaseUser, error){
 		"list": func(repo *databaseUserRepo) ([]*biz.DatabaseUser, error) {
@@ -115,7 +110,7 @@ func TestDatabaseUserServerDeletedDuringRead(t *testing.T) {
 			db := newDatabaseDBForTest(t)
 			sqlDB, err := db.DB()
 			must.NoError(t, err)
-			sqlDB.SetMaxOpenConns(1) // 与面板一致，内存库的每条新连接都是空库
+			sqlDB.SetMaxOpenConns(1) // 内存库的每条新连接都是空库
 			must.NoError(t, db.Create(&biz.DatabaseUser{ServerID: 1, Username: "app"}).Error)
 
 			deleted := make(chan error, 1)
@@ -127,7 +122,7 @@ func TestDatabaseUserServerDeletedDuringRead(t *testing.T) {
 				injected = true
 				waits := sqlDB.Stats().WaitCount
 				go func() { deleted <- (&databaseServerRepo{db: db}).Delete(1) }()
-				// 删除要么已经完成，要么在排队等连接
+				// 等到删除完成或开始排队等连接
 				for len(deleted) == 0 && sqlDB.Stats().WaitCount == waits {
 					time.Sleep(time.Millisecond)
 				}
@@ -143,7 +138,6 @@ func TestDatabaseUserServerDeletedDuringRead(t *testing.T) {
 	}
 }
 
-// 改密要经过加密钩子，库里不能留明文
 func TestDatabaseServerUpdatePassword(t *testing.T) {
 	db := newDatabaseDBForTest(t)
 	repo := &databaseServerRepo{db: db}
@@ -160,7 +154,6 @@ func TestDatabaseServerUpdatePassword(t *testing.T) {
 
 	check.ErrorIs(t, repo.UpdatePassword("missing", "new"), gorm.ErrRecordNotFound)
 
-	// 库里已有的明文密码照样能读出来
 	must.NoError(t, db.Table("database_servers").Where("name = ?", "local_mysql").Update("password", "plain").Error)
 	server, err = repo.FindByName("local_mysql")
 	must.NoError(t, err)

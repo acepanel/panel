@@ -80,7 +80,6 @@ Restart=on-failure
 WantedBy=multi-user.target
 `)
 
-	// 未托管的配置项与自定义段落保留，旧版本写入的 ProtectTmp 被清掉
 	existing, err := unit.DeserializeOptions(strings.NewReader(`[Unit]
 Description=old
 After=network.target

@@ -23,11 +23,9 @@ import (
 )
 
 const (
-	// customConfigStartNum 自定义配置起始序号
 	customConfigStartNum = 800
-	// customConfigEndNum 自定义配置结束序号
-	customConfigEndNum = 999
-	// spaCustomConfigName 纯静态站点默认的 SPA 回退自定义配置名
+	customConfigEndNum   = 999
+	// spaCustomConfigName 静态站点的 SPA 回退配置名
 	spaCustomConfigName = "spa"
 )
 
@@ -60,7 +58,7 @@ func (r *websiteRepo) makeConfigDirs(configDir string) error {
 	return nil
 }
 
-// writeTypeConfigs 写入站点类型对应的默认片段：404 页面、PHP 缓存或静态 SPA 回退
+// writeTypeConfigs 写入站点类型的默认配置片段
 func (r *websiteRepo) writeTypeConfigs(d webserver.Dialect, vhost webservertypes.Vhost, website *biz.Website) error {
 	if err := vhost.SetConfig("010-error-404.conf", webservertypes.ScopeSite, d.ErrorPageConf()); err != nil {
 		return err
@@ -81,19 +79,14 @@ func (r *websiteRepo) writeTypeConfigs(d webserver.Dialect, vhost webservertypes
 	return nil
 }
 
-// isSiteSPAConfig 判断自定义配置是否为纯静态站点自带的 site/spa 片段
-func isSiteSPAConfig(scope, name string) bool {
-	return scope == string(webservertypes.ScopeSite) && name == spaCustomConfigName
-}
-
-// hasSiteSPAConfig 判断站点配置目录中是否已存在 site/spa 自定义配置
+// hasSiteSPAConfig 判断是否已有 site/spa 配置
 func (r *websiteRepo) hasSiteSPAConfig(configDir string) bool {
 	return slices.ContainsFunc(r.getCustomConfigs(configDir), func(cfg types.WebsiteCustomConfig) bool {
 		return isSiteSPAConfig(cfg.Scope, cfg.Name)
 	})
 }
 
-// enableStat 共享级片段只有部分服务器需要
+// enableStat 写入访问统计配置
 func (r *websiteRepo) enableStat(d webserver.Dialect, vhost webservertypes.Vhost, name string) error {
 	shared, site := d.StatConf(name)
 	if shared != "" {
@@ -104,7 +97,7 @@ func (r *websiteRepo) enableStat(d webserver.Dialect, vhost webservertypes.Vhost
 	return vhost.SetConfig("021-stats-log.conf", webservertypes.ScopeSite, site)
 }
 
-// checkDomains 域名与监听端口同时重叠才算被占用：nginx 只是警告，Caddy 会整份配置拒载
+// checkDomains 检查域名在相同端口上是否已被占用
 func (r *websiteRepo) checkDomains(
 	d webserver.Dialect,
 	exclude string,
@@ -117,7 +110,7 @@ func (r *websiteRepo) checkDomains(
 		return err
 	}
 	for _, website := range websites {
-		// 切换服务器重建途中，尚未重建的站点没有当前方言的配置，跳过以免拿默认域名误判
+		// 跳过尚未按当前服务器重建的站点
 		if website.Name == exclude || !io.Exists(filepath.Join(app.Root, "sites", website.Name, "config", d.ConfigFile())) {
 			continue
 		}
@@ -134,7 +127,7 @@ func (r *websiteRepo) checkDomains(
 	return nil
 }
 
-// listenPorts 取监听端口，忽略 `80`、`0.0.0.0:80`、`[::]:80` 的地址形式差异
+// listenPorts 提取监听地址中的端口
 func (r *websiteRepo) listenPorts(listens []webservertypes.Listen) []string {
 	return lo.Uniq(lo.Map(listens, func(listen webservertypes.Listen, _ int) string {
 		if _, port, err := net.SplitHostPort(listen.Address); err == nil {
@@ -144,7 +137,7 @@ func (r *websiteRepo) listenPorts(listens []webservertypes.Listen) []string {
 	}))
 }
 
-// readBasicAuthUsers 读取 htpasswd 文件中的用户列表
+// readBasicAuthUsers 读取 htpasswd 中的用户
 func (r *websiteRepo) readBasicAuthUsers(htpasswdPath string) map[string]string {
 	if !io.Exists(htpasswdPath) {
 		return make(map[string]string)
@@ -163,7 +156,7 @@ func (r *websiteRepo) readBasicAuthUsers(htpasswdPath string) map[string]string 
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		// htpasswd 格式: username:{PLAIN}password或直接username:password
+		// 格式为 user:{PLAIN}pass 或 user:pass
 		parts := strings.SplitN(line, ":", 2)
 		if len(parts) == 2 {
 			users[parts[0]] = strings.TrimPrefix(parts[1], "{PLAIN}")
@@ -176,7 +169,7 @@ func (r *websiteRepo) readBasicAuthUsers(htpasswdPath string) map[string]string 
 	return users
 }
 
-// writeBasicAuthUsers 将用户凭证写入 htpasswd 文件
+// writeBasicAuthUsers 写入 htpasswd 文件
 func (r *websiteRepo) writeBasicAuthUsers(d webserver.Dialect, htpasswdPath string, users map[string]string) error {
 	var lines []string
 	for username, password := range users {
@@ -190,10 +183,10 @@ func (r *websiteRepo) writeBasicAuthUsers(d webserver.Dialect, htpasswdPath stri
 	if content != "" {
 		content += "\n"
 	}
-	return io.Write(htpasswdPath, content, 0644) // 必须 0644，Nginx 在运行中以 www 用户读取
+	return io.Write(htpasswdPath, content, 0644) // Web 服务器以 www 用户读取，须为 0644
 }
 
-// removeBasicAuthFiles 删除站点的所有 htpasswd 文件
+// removeBasicAuthFiles 删除站点的 htpasswd 文件
 func (r *websiteRepo) removeBasicAuthFiles(siteName string) {
 	matches, _ := filepath.Glob(filepath.Join(app.Root, "sites", siteName, "htpasswd*"))
 	for _, match := range matches {
@@ -201,11 +194,9 @@ func (r *websiteRepo) removeBasicAuthFiles(siteName string) {
 	}
 }
 
-// getCustomConfigs 获取网站自定义配置列表
 func (r *websiteRepo) getCustomConfigs(configDir string) []types.WebsiteCustomConfig {
 	var configs []types.WebsiteCustomConfig
 
-	// 从 site 和 shared 目录读取自定义配置
 	for _, scope := range []string{"site", "shared"} {
 		scopeDir := filepath.Join(configDir, scope)
 		entries, err := os.ReadDir(scopeDir)
@@ -222,7 +213,6 @@ func (r *websiteRepo) getCustomConfigs(configDir string) []types.WebsiteCustomCo
 			if !ok || configName == "" {
 				continue
 			}
-			// 读取配置内容
 			content, err := io.Read(filepath.Join(scopeDir, name))
 			if err != nil {
 				continue
@@ -239,13 +229,12 @@ func (r *websiteRepo) getCustomConfigs(configDir string) []types.WebsiteCustomCo
 	return configs
 }
 
-// saveCustomConfigs 保存网站自定义配置
+// saveCustomConfigs 覆盖写入自定义配置
 func (r *websiteRepo) saveCustomConfigs(configDir string, configs []request.WebsiteCustomConfig) error {
 	if err := r.clearCustomConfigs(configDir); err != nil {
 		return err
 	}
 
-	// 分别跟踪 site 和 shared 目录的序号
 	siteNum := customConfigStartNum
 	sharedNum := customConfigStartNum
 
@@ -277,7 +266,6 @@ func (r *websiteRepo) saveCustomConfigs(configDir string, configs []request.Webs
 	return nil
 }
 
-// clearCustomConfigs 清除网站自定义配置文件
 func (r *websiteRepo) clearCustomConfigs(configDir string) error {
 	for _, scope := range []string{"site", "shared"} {
 		scopeDir := filepath.Join(configDir, scope)
@@ -308,7 +296,7 @@ func (r *websiteRepo) clearCustomConfigs(configDir string) error {
 	return nil
 }
 
-// customConfigName 自定义配置文件形如 800-name.conf，序号落在自定义配置段内才算
+// customConfigName 解析 800-name.conf 中的配置名
 func (r *websiteRepo) customConfigName(fileName string) (string, bool) {
 	if !strings.HasSuffix(fileName, ".conf") {
 		return "", false
@@ -323,6 +311,11 @@ func (r *websiteRepo) customConfigName(fileName string) (string, bool) {
 	}
 
 	return strings.TrimSuffix(parts[1], ".conf"), true
+}
+
+// isSiteSPAConfig 判断是否为 site/spa 配置
+func isSiteSPAConfig(scope, name string) bool {
+	return scope == string(webservertypes.ScopeSite) && name == spaCustomConfigName
 }
 
 // newVhost 按网站类型构造站点 vhost

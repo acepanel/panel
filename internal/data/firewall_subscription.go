@@ -18,7 +18,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/firewall/ipset"
 )
 
-// firewallSubscriptionCache 订阅列表的本地缓存，内容是合并后的地址段
+// firewallSubscriptionCache 订阅列表缓存
 type firewallSubscriptionCache struct{}
 
 func (firewallSubscriptionCache) path(id uint) string {
@@ -87,7 +87,7 @@ func (r *firewallSubscriptionRepo) Delete(sub *biz.FirewallSubscription) error {
 }
 
 func (r *firewallSubscriptionRepo) Fetch(ctx context.Context, sub *biz.FirewallSubscription) error {
-	// maxListSize 列表体积上限，几十万条的列表也就十来兆
+	// maxListSize 列表体积上限
 	const maxListSize = 64 << 20
 
 	client := resty.New().SetTimeout(time.Minute)
@@ -105,7 +105,7 @@ func (r *firewallSubscriptionRepo) Fetch(ctx context.Context, sub *biz.FirewallS
 	if err != nil {
 		return err
 	}
-	// 一条都解析不出来多半是地址错了或返回了报错页面，不能拿它覆盖掉还能用的旧列表
+	// 空结果不能覆盖旧列表
 	if set.Len() == 0 {
 		return errors.New(r.t.Get("no valid IP address found in the list"))
 	}
@@ -116,7 +116,7 @@ func (r *firewallSubscriptionRepo) Fetch(ctx context.Context, sub *biz.FirewallS
 	}
 	sub.Count = uint(set.Len())
 
-	// 内容没变就不重写，缓存的修改时间不动，过滤表也就不用重新下发
+	// 内容不变时保留修改时间，避免重新下发过滤表
 	path := r.cache.path(sub.ID)
 	if old, readErr := os.ReadFile(path); readErr == nil && bytes.Equal(old, content.Bytes()) {
 		return nil

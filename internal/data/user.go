@@ -113,7 +113,6 @@ func (r *userRepo) UpdatePassword(id uint, password string) error {
 		return err
 	}
 
-	// 改密码后该用户的全部会话随之失效
 	user.Password = value
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Where("user_id = ?", id).Delete(&biz.UserSession{}).Error; err != nil {

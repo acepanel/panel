@@ -28,7 +28,6 @@ func TestSSHLocalFileOps(t *testing.T) {
 	repo := &sshRepo{t: gotext.NewLocale("", "en"), conns: make(map[uint]*sftpConn)}
 	dir := t.TempDir()
 
-	// 准备源文件
 	data := make([]byte, 2<<20)
 	_, _ = rand.Read(data)
 	src := filepath.Join(dir, "src.bin")
@@ -36,7 +35,6 @@ func TestSSHLocalFileOps(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// 列目录
 	files, err := repo.ListFiles(0, dir)
 	if err != nil {
 		t.Fatalf("ListFiles: %v", err)
@@ -45,13 +43,11 @@ func TestSSHLocalFileOps(t *testing.T) {
 		t.Fatalf("unexpected files: %+v", files[0])
 	}
 
-	// 创建目录
 	sub := filepath.Join(dir, "sub/deep")
 	if err = repo.Mkdir(0, sub); err != nil {
 		t.Fatalf("Mkdir: %v", err)
 	}
 
-	// 本机到本机传输
 	dst := filepath.Join(sub, "dst.bin")
 	var calls int
 	var lastTransferred, lastTotal int64
@@ -76,7 +72,6 @@ func TestSSHLocalFileOps(t *testing.T) {
 		t.Fatalf("mode not preserved: %v", stat.Mode())
 	}
 
-	// 目录递归传输:重建目录树、内容一致、进度按全树累计
 	tree := filepath.Join(dir, "tree")
 	if err = os.MkdirAll(filepath.Join(tree, "a/b"), 0755); err != nil {
 		t.Fatal(err)
@@ -107,7 +102,6 @@ func TestSSHLocalFileOps(t *testing.T) {
 		t.Fatalf("directory file mode not preserved: %v", stat.Mode())
 	}
 
-	// 取消传输
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if err = repo.TransferFile(ctx, 0, src, 0, filepath.Join(dir, "cancelled.bin"), func(int64, int64) {}); err == nil {
@@ -115,7 +109,6 @@ func TestSSHLocalFileOps(t *testing.T) {
 	}
 }
 
-// 主机改指向后浏览不再复用旧机器的缓存连接,删除主机后缓存连接随之关闭
 func TestSSHCachedConnDroppedOnUpdateAndDelete(t *testing.T) {
 	db := newDBForTest(t)
 	must.NoError(t, db.AutoMigrate(&biz.SSH{}))
@@ -152,7 +145,6 @@ func TestSSHCachedConnDroppedOnUpdateAndDelete(t *testing.T) {
 	check.Error(t, err)
 }
 
-// 对端静默失联(不回包也不断开)时删除主机不能卡在关闭缓存连接上
 func TestSSHDropConnSilentPeer(t *testing.T) {
 	db := newDBForTest(t)
 	must.NoError(t, db.AutoMigrate(&biz.SSH{}))
@@ -179,7 +171,6 @@ func TestSSHDropConnSilentPeer(t *testing.T) {
 	}
 }
 
-// 浏览静默失联的主机时探活要超时、重连失败即返回,不能一直占着缓存锁让删除别的主机跟着卡住
 func TestSSHProbeSilentPeer(t *testing.T) {
 	db := newDBForTest(t)
 	must.NoError(t, db.AutoMigrate(&biz.SSH{}))
@@ -204,7 +195,7 @@ func TestSSHProbeSilentPeer(t *testing.T) {
 		_, err := repo.ListFiles(a, ".")
 		listed <- err
 	}()
-	// 等浏览请求卡在探活上、占住缓存锁
+	// 等待 ListFiles 阻塞在探活上并持有缓存锁
 	for repo.mu.TryLock() {
 		repo.mu.Unlock()
 		select {
@@ -225,7 +216,7 @@ func TestSSHProbeSilentPeer(t *testing.T) {
 	}
 }
 
-// newSFTPServerForTest 在本机起一个只提供 sftp 子系统、接受任意密码的 SSH 服务,返回监听端口
+// newSFTPServerForTest 启动本地 SFTP 服务并返回端口
 func newSFTPServerForTest(t *testing.T, root string) uint {
 	t.Helper()
 	_, key, err := ed25519.GenerateKey(rand.Reader)
@@ -253,7 +244,7 @@ func newSFTPServerForTest(t *testing.T, root string) uint {
 	return uint(netip.MustParseAddrPort(ln.Addr().String()).Port())
 }
 
-// newSilentProxyForTest 转发到本机 target 端口,silent 置位后已有连接双向丢弃数据但不断开、新连接直接关闭,任一端关闭时两端一起关
+// newSilentProxyForTest 启动可静默丢包的转发代理
 func newSilentProxyForTest(t *testing.T, target uint, silent *atomic.Bool) uint {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -313,7 +304,7 @@ func serveSFTPForTest(conn net.Conn, config *cryptossh.ServerConfig, root string
 		}
 		go func() {
 			for req := range requests {
-				// subsystem 请求的负载是带 4 字节长度前缀的子系统名
+				// 负载为带 4 字节长度前缀的子系统名
 				ok := req.Type == "subsystem" && len(req.Payload) > 4 && string(req.Payload[4:]) == "sftp"
 				_ = req.Reply(ok, nil)
 				if !ok {

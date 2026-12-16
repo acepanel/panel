@@ -58,8 +58,7 @@ func (r *notifyChannelRepo) Update(channel *biz.NotifyChannel) error {
 	return r.db.Save(channel).Error
 }
 
-// Delete 删除渠道，同时清理告警规则与事件设置中的引用
-// 残留引用不会报错，只会让通知静默失效，因此必须一并清除
+// Delete 删除渠道并清理告警规则与事件设置中的引用
 func (r *notifyChannelRepo) Delete(id uint) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Where("id = ?", id).Delete(&biz.NotifyChannel{}).Error; err != nil {
@@ -85,7 +84,6 @@ func (r *notifyChannelRepo) Delete(id uint) error {
 	})
 }
 
-// removeEventChannel 从系统事件通知设置中移除指定渠道
 func (r *notifyChannelRepo) removeEventChannel(tx *gorm.DB, id uint) error {
 	setting := new(biz.Setting)
 	if err := tx.Where("key = ?", biz.SettingKeyNotifyEventChannels).First(setting).Error; err != nil {

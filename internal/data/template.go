@@ -51,7 +51,6 @@ func (r *templateRepo) LoadLocalTemplates() api.Templates {
 		slug := entry.Name()
 		tplDir := filepath.Join(dir, slug)
 
-		// 读取 data.yml
 		dataPath := filepath.Join(tplDir, "data.yml")
 		dataBytes, err := os.ReadFile(dataPath)
 		if err != nil {
@@ -65,7 +64,6 @@ func (r *templateRepo) LoadLocalTemplates() api.Templates {
 			continue
 		}
 
-		// 读取 docker-compose.yml
 		composePath := filepath.Join(tplDir, "docker-compose.yml")
 		composeBytes, err := os.ReadFile(composePath)
 		if err != nil {
@@ -73,7 +71,6 @@ func (r *templateRepo) LoadLocalTemplates() api.Templates {
 			continue
 		}
 
-		// 构建模板
 		t := &api.Template{
 			Slug:          slug,
 			Name:          r.resolveLocale(data.Name),
@@ -85,7 +82,7 @@ func (r *templateRepo) LoadLocalTemplates() api.Templates {
 			Local:         true,
 		}
 
-		// 转换环境变量，从 map 格式转为数组格式，保留 YAML 定义顺序
+		// 环境变量保持 YAML 中的定义顺序
 		names := r.extractEnvKeyOrder(dataBytes, "environments")
 		for _, name := range names {
 			env := data.Environments[name]
@@ -104,7 +101,6 @@ func (r *templateRepo) LoadLocalTemplates() api.Templates {
 			})
 		}
 
-		// 读取 logo
 		if icon := r.readLogo(tplDir); icon != "" {
 			t.Icon = icon
 		}
@@ -134,7 +130,7 @@ func (r *templateRepo) resolveLocale(m map[string]string) string {
 	return ""
 }
 
-// extractEnvKeyOrder 从原始 YAML 数据中提取指定 mapping 字段的键定义顺序
+// extractEnvKeyOrder 按定义顺序返回 field 下的键
 func (r *templateRepo) extractEnvKeyOrder(data []byte, field string) []string {
 	var node yaml.Node
 	if err := yaml.Unmarshal(data, &node); err != nil {
@@ -166,7 +162,7 @@ func (r *templateRepo) extractEnvKeyOrder(data []byte, field string) []string {
 	return nil
 }
 
-// readLogo 读取模板目录中的 logo 文件并返回 base64 data URI
+// readLogo 以 data URI 返回模板 logo
 func (r *templateRepo) readLogo(dir string) string {
 	candidates := []struct {
 		name string
@@ -190,7 +186,6 @@ func (r *templateRepo) Callback(slug string) error {
 	return r.api.TemplateCallback(slug)
 }
 
-// WriteCompose 写入编排文件
 func (r *templateRepo) WriteCompose(name, compose string, envs []types.KV) (string, error) {
 	dir := filepath.Join(app.Root, "compose", name)
 

@@ -70,7 +70,7 @@ func (r *fileShareRepo) Consume(token string, count bool) (*biz.FileShare, error
 		return share, nil
 	}
 
-	// 原子计数，条件不满足时零行更新即视为次数用尽
+	// 原子计数，零行更新即次数用尽
 	result := r.db.Model(&biz.FileShare{}).
 		Where("token = ? AND (max_downloads = 0 OR downloads < max_downloads)", token).
 		Update("downloads", gorm.Expr("downloads + 1"))

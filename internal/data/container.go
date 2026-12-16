@@ -24,7 +24,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// dockerRepo 按面板设置的容器 socket 访问 Docker，四个容器仓储共用
+// dockerRepo 容器仓储共用的 Docker 客户端
 type dockerRepo struct {
 	setting biz.SettingRepo
 }
@@ -37,7 +37,7 @@ func (r dockerRepo) client() (*client.Client, error) {
 	return client.New(client.WithHost(r.sock()))
 }
 
-// command 拼接指向面板所设 socket 的 docker 命令，各参数均做转义
+// command 拼接 docker 命令并转义各参数
 func (r dockerRepo) command(args ...string) string {
 	args = append([]string{"docker", "--host", r.sock()}, args...)
 	for i := range args {
@@ -54,7 +54,6 @@ func NewContainerRepo(setting biz.SettingRepo) biz.ContainerRepo {
 	return &containerRepo{dockerRepo{setting}}
 }
 
-// ListAll 列出所有容器
 func (r *containerRepo) ListAll(ctx context.Context) ([]types.Container, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -120,7 +119,7 @@ func (r *containerRepo) ListAll(ctx context.Context) ([]types.Container, error) 
 		}
 		containers = append(containers, types.Container{
 			ID:        item.ID,
-			Name:      strings.TrimPrefix(item.Names[0], "/"), // https://github.com/moby/moby/issues/7519
+			Name:      strings.TrimPrefix(item.Names[0], "/"), // Docker 返回的名称带前导 /
 			Image:     item.Image,
 			ImageID:   item.ImageID,
 			Command:   item.Command,
@@ -139,7 +138,6 @@ func (r *containerRepo) ListAll(ctx context.Context) ([]types.Container, error) 
 	return containers, nil
 }
 
-// Inspect 获取容器详细信息
 func (r *containerRepo) Inspect(ctx context.Context, id string) (any, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -155,7 +153,6 @@ func (r *containerRepo) Inspect(ctx context.Context, id string) (any, error) {
 	return resp.Container, nil
 }
 
-// Create 创建容器
 func (r *containerRepo) Create(ctx context.Context, req *request.ContainerCreate) (string, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -163,12 +160,10 @@ func (r *containerRepo) Create(ctx context.Context, req *request.ContainerCreate
 	}
 	defer func(apiClient *client.Client) { _ = apiClient.Close() }(apiClient)
 
-	// 获取镜像信息
 	image, err := apiClient.ImageInspect(ctx, req.Image)
 	if err != nil {
 		return "", fmt.Errorf("failed to inspect image: %w", err)
 	}
-	// 兼容一些没有指定命令和入口点的镜像
 	if image.Config != nil {
 		if len(req.Command) == 0 && len(image.Config.Cmd) > 0 {
 			req.Command = image.Config.Cmd
@@ -178,7 +173,6 @@ func (r *containerRepo) Create(ctx context.Context, req *request.ContainerCreate
 		}
 	}
 
-	// 构建容器配置
 	config := &container.Config{
 		Image:        req.Image,
 		Hostname:     req.Hostname,
@@ -205,7 +199,6 @@ func (r *containerRepo) Create(ctx context.Context, req *request.ContainerCreate
 		}
 	}
 
-	// 构建主机配置
 	hostConfig := &container.HostConfig{
 		AutoRemove:      req.AutoRemove,
 		Privileged:      req.Privileged,
@@ -229,7 +222,7 @@ func (r *containerRepo) Create(ctx context.Context, req *request.ContainerCreate
 		}
 		hostConfig.DNS = append(hostConfig.DNS, address)
 	}
-	// 与 docker run --device 的默认值对齐，API 收到空权限会让容器无法启动
+	// API 收到空权限时容器无法启动
 	for _, device := range req.Devices {
 		hostConfig.Devices = append(hostConfig.Devices, container.DeviceMapping{
 			PathOnHost: device.Host, PathInContainer: cmp.Or(device.Container, device.Host), CgroupPermissions: cmp.Or(device.Permissions, "rwm"),
@@ -239,7 +232,7 @@ func (r *containerRepo) Create(ctx context.Context, req *request.ContainerCreate
 		hostConfig.Ulimits = append(hostConfig.Ulimits, &container.Ulimit{Name: ulimit.Name, Soft: ulimit.Soft, Hard: ulimit.Hard})
 	}
 
-	// 同 docker run：网络名兼作 NetworkMode 与端点 key，预置网络上的别名和静态 IP 交给 Docker 报错
+	// 网络名兼作 NetworkMode 与端点 key
 	networkConfig := &network.NetworkingConfig{}
 	if req.Network != "" {
 		endpoint := &network.EndpointSettings{Aliases: req.NetworkAliases}
@@ -248,7 +241,7 @@ func (r *containerRepo) Create(ctx context.Context, req *request.ContainerCreate
 			if parseErr != nil {
 				return "", fmt.Errorf("invalid static IP address: %w", parseErr)
 			}
-			// IPAddress 只是运行时回显，指定的 IP 要写在 IPAMConfig 里才生效
+			// 静态 IP 须写在 IPAMConfig 中
 			endpoint.IPAMConfig = &network.EndpointIPAMConfig{IPv4Address: address}
 			if address.Is6() {
 				endpoint.IPAMConfig = &network.EndpointIPAMConfig{IPv6Address: address}
@@ -258,7 +251,6 @@ func (r *containerRepo) Create(ctx context.Context, req *request.ContainerCreate
 		networkConfig.EndpointsConfig = map[string]*network.EndpointSettings{req.Network: endpoint}
 	}
 
-	// 设置端口映射
 	if !req.PublishAllPorts && len(req.Ports) > 0 {
 		portMap := make(network.PortMap)
 		for _, port := range req.Ports {
@@ -286,25 +278,21 @@ func (r *containerRepo) Create(ctx context.Context, req *request.ContainerCreate
 		config.ExposedPorts = exposed
 		hostConfig.PortBindings = portMap
 	}
-	// 设置卷挂载
 	volumes := make(map[string]struct{})
 	for _, v := range req.Volumes {
 		volumes[v.Container] = struct{}{}
 		hostConfig.Binds = append(hostConfig.Binds, fmt.Sprintf("%s:%s:%s", v.Host, v.Container, v.Mode))
 	}
 	config.Volumes = volumes
-	// 设置重启策略
 	hostConfig.RestartPolicy = container.RestartPolicy{Name: container.RestartPolicyMode(req.RestartPolicy)}
 	if req.RestartPolicy == "on-failure" {
 		hostConfig.RestartPolicy.MaximumRetryCount = 5
 	}
-	// 设置资源限制
 	hostConfig.CPUShares = req.CPUShares
 	hostConfig.NanoCPUs = int64(req.CPUs * 1e9)
 	hostConfig.Memory = req.Memory * 1024 * 1024
 	hostConfig.MemorySwap = 0
 
-	// 创建容器
 	resp, err := apiClient.ContainerCreate(ctx, client.ContainerCreateOptions{
 		Name:             req.Name,
 		Config:           config,
@@ -396,7 +384,7 @@ func (r *containerRepo) CreateShell(req *request.ContainerCreate) (string, error
 	if hc := req.Healthcheck; hc != nil && len(hc.Test) > 0 && hc.Test[0] == "NONE" {
 		args = append(args, "--no-healthcheck")
 	} else if hc != nil {
-		// Test 为空表示沿用镜像的检查命令，只覆盖时长与次数
+		// Test 为空时沿用镜像的检查命令
 		if len(hc.Test) > 0 {
 			test := hc.Test
 			if test[0] == "CMD" || test[0] == "CMD-SHELL" {
@@ -494,8 +482,7 @@ func (r *containerRepo) CreateShell(req *request.ContainerCreate) (string, error
 	return r.command(args...), nil
 }
 
-// mountSpec 拼接 docker 的 源:目标[:选项] 形式，
-// 选项为空时不能留下尾随冒号，否则 docker 报 empty section between colons
+// mountSpec 拼接 源:目标[:选项]，不留尾随冒号
 func (r *containerRepo) mountSpec(source, target, option string) string {
 	spec := source + ":" + target
 	if option != "" {
@@ -519,7 +506,6 @@ func (r *containerRepo) UpdateShell(id string, req *request.ContainerCreate) (st
 	}, "\n"), nil
 }
 
-// Remove 移除容器
 func (r *containerRepo) Remove(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -527,14 +513,13 @@ func (r *containerRepo) Remove(ctx context.Context, id string) error {
 	}
 	defer func(apiClient *client.Client) { _ = apiClient.Close() }(apiClient)
 
-	// 中途取消会把容器留在删除中的半状态
+	// 中途取消会留下半删除的容器
 	_, err = apiClient.ContainerRemove(context.WithoutCancel(ctx), id, client.ContainerRemoveOptions{
 		Force: true,
 	})
 	return err
 }
 
-// Start 启动容器
 func (r *containerRepo) Start(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -546,7 +531,6 @@ func (r *containerRepo) Start(ctx context.Context, id string) error {
 	return err
 }
 
-// Stop 停止容器
 func (r *containerRepo) Stop(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -554,12 +538,11 @@ func (r *containerRepo) Stop(ctx context.Context, id string) error {
 	}
 	defer func(apiClient *client.Client) { _ = apiClient.Close() }(apiClient)
 
-	// 内部是 SIGTERM 到超时后 SIGKILL 的序列，中途取消会把容器留在中间态
+	// 中途取消会让容器停在中间态
 	_, err = apiClient.ContainerStop(context.WithoutCancel(ctx), id, client.ContainerStopOptions{})
 	return err
 }
 
-// Restart 重启容器
 func (r *containerRepo) Restart(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -567,12 +550,11 @@ func (r *containerRepo) Restart(ctx context.Context, id string) error {
 	}
 	defer func(apiClient *client.Client) { _ = apiClient.Close() }(apiClient)
 
-	// 内部先停后启，中途取消会把容器留在停止状态
+	// 中途取消会让容器停在停止状态
 	_, err = apiClient.ContainerRestart(context.WithoutCancel(ctx), id, client.ContainerRestartOptions{})
 	return err
 }
 
-// Pause 暂停容器
 func (r *containerRepo) Pause(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -584,7 +566,6 @@ func (r *containerRepo) Pause(ctx context.Context, id string) error {
 	return err
 }
 
-// Unpause 恢复容器
 func (r *containerRepo) Unpause(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -596,7 +577,6 @@ func (r *containerRepo) Unpause(ctx context.Context, id string) error {
 	return err
 }
 
-// Kill 杀死容器
 func (r *containerRepo) Kill(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -610,7 +590,6 @@ func (r *containerRepo) Kill(ctx context.Context, id string) error {
 	return err
 }
 
-// Rename 重命名容器
 func (r *containerRepo) Rename(ctx context.Context, id string, newName string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -650,7 +629,7 @@ func (r *containerRepo) Logs(ctx context.Context, id string, tail int) (string, 
 	return buf.String(), nil
 }
 
-// FollowLogs 把容器新增的日志持续写入 w，直到日志流结束或 ctx 取消
+// FollowLogs 持续把新增日志写入 w
 func (r *containerRepo) FollowLogs(ctx context.Context, id string, w io.Writer) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -658,7 +637,7 @@ func (r *containerRepo) FollowLogs(ctx context.Context, id string, w io.Writer) 
 	}
 	defer func(apiClient *client.Client) { _ = apiClient.Close() }(apiClient)
 
-	// Tail "0" 表示只推送新增日志，历史由调用方另行分页加载
+	// Tail "0" 只推送新增日志
 	reader, tty, err := r.openLogs(ctx, apiClient, id, client.ContainerLogsOptions{
 		ShowStdout: true,
 		ShowStderr: true,
@@ -670,12 +649,12 @@ func (r *containerRepo) FollowLogs(ctx context.Context, id string, w io.Writer) 
 	}
 	defer func(reader client.ContainerLogsResult) { _ = reader.Close() }(reader)
 
-	// 容器停止、连接中断或写入失败都只意味着跟随结束
+	// 复制出错即视为跟随结束
 	_ = docker.CopyLogs(w, reader, tty)
 	return nil
 }
 
-// openLogs 打开容器日志流，非 TTY 容器的日志是多路复用流，一并返回是否 TTY 供解复用
+// openLogs 打开日志流并返回是否 TTY，用于解复用
 func (r *containerRepo) openLogs(
 	ctx context.Context,
 	apiClient *client.Client,
@@ -692,7 +671,7 @@ func (r *containerRepo) openLogs(
 	return reader, tty, err
 }
 
-// Prune 清理未使用的容器
+// Prune 清理未使用且非面板创建的容器
 func (r *containerRepo) Prune(ctx context.Context) error {
 	apiClient, err := r.client()
 	if err != nil {

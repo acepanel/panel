@@ -23,7 +23,6 @@ func TestFirewallFilterAllowedRules(t *testing.T) {
 
 	allPorts, got := new(firewallFilterRepo).allowedRules(append([]firewall.FireInfo{
 		rule("192.0.2.1", 1, 65535, firewall.ProtocolTCPUDP),
-		// 不限来源的放行不算豁免
 		rule("", 443, 443, firewall.ProtocolTCP),
 		rule("0.0.0.0/0", 443, 443, firewall.ProtocolTCP),
 		rule("::/0", 1, 65535, firewall.ProtocolTCPUDP),

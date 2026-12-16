@@ -20,7 +20,7 @@ import (
 
 func newUserRepoForTest(t *testing.T) biz.UserRepo {
 	t.Helper()
-	// 2FA 密钥落库前会用 app.Key 加密
+	// 2FA 密钥用 app.Key 加密存储
 	app.Key = "0123456789abcdef0123456789abcdef"
 	db, err := gorm.Open(sqlite.Open("file::memory:"), &gorm.Config{SkipDefaultTransaction: true})
 	must.NoError(t, err)
@@ -31,7 +31,6 @@ func newUserRepoForTest(t *testing.T) biz.UserRepo {
 func TestUserLookup(t *testing.T) {
 	repo := newUserRepoForTest(t)
 
-	// CLI 靠 gorm.ErrRecordNotFound 区分“用户不存在”与查询失败
 	_, err := repo.First()
 	check.ErrorIs(t, err, gorm.ErrRecordNotFound)
 	_, err = repo.GetByUsername("admin")
@@ -51,7 +50,6 @@ func TestUserLookup(t *testing.T) {
 	check.Equal(t, got.ID, second.ID)
 }
 
-// Create 接收明文并自行哈希，调用方预先哈希会让真实密码变成哈希串
 func TestUserCreateHashesPlainPassword(t *testing.T) {
 	repo := newUserRepoForTest(t)
 
@@ -88,7 +86,6 @@ func TestUserTwoFAEncryptedAtRest(t *testing.T) {
 	check.Equal(t, got.TwoFA, secret)
 	check.True(t, got.TwoFAEnabled)
 
-	// 关闭后读回为空
 	must.NoError(t, repo.UpdateTwoFA(user.ID, "", ""))
 	got, err = repo.Get(user.ID)
 	must.NoError(t, err)
@@ -96,7 +93,6 @@ func TestUserTwoFAEncryptedAtRest(t *testing.T) {
 	check.False(t, got.TwoFAEnabled)
 }
 
-// 加密上线前落库的明文密钥仍然可用
 func TestUserTwoFALegacyPlaintext(t *testing.T) {
 	repo := newUserRepoForTest(t)
 	user, err := repo.Create("admin", "secret-1", "admin@example.com")
@@ -129,7 +125,6 @@ func TestUserJSONHidesSecrets(t *testing.T) {
 	check.False(t, strings.Contains(string(raw), got.Password))
 }
 
-// 改密码或删除用户后该用户的会话全部失效，其他用户的不受影响
 func TestUserCredentialChangeRevokesSessions(t *testing.T) {
 	repo := newUserRepoForTest(t)
 	impl, ok := repo.(*userRepo)

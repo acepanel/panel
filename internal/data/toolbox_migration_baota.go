@@ -29,39 +29,6 @@ type baotaAdapter struct {
 	*migrationClient
 }
 
-// newBaotaClient 宝塔以表单提交，认证为 md5(时间戳 + md5(接口密钥))
-func newBaotaClient(conn *request.ToolboxMigrationConnection, client *resty.Client) *migrationClient {
-	return &migrationClient{
-		client: client,
-		url:    conn.URL,
-		form:   true,
-		// 认证一律走 query，resty 在签名时还未确定请求方法，无法按方法分流
-		sign: func(req *resty.Request) {
-			timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-			secret := md5.Sum([]byte(conn.APIKey))                              //nolint:gosec
-			token := md5.Sum([]byte(timestamp + hex.EncodeToString(secret[:]))) //nolint:gosec
-			req.SetQueryParams(map[string]string{"request_time": timestamp, "request_token": hex.EncodeToString(token[:])})
-		},
-		// 宝塔失败响应为 {status: false, msg: "..."}，部分接口的业务数据也含 status 字段，需同时判断 msg
-		unwrap: func(body []byte) (any, error) {
-			var raw any
-			if err := json.Unmarshal(body, &raw); err != nil {
-				return nil, fmt.Errorf("invalid response: %w", err)
-			}
-			result := cast.ToStringMap(raw)
-			if status, ok := result["status"].(bool); ok && !status && result["msg"] != nil {
-				return nil, errors.New(cast.ToString(result["msg"]))
-			}
-			if data, ok := result["data"]; ok {
-				return data, nil
-			}
-			return raw, nil
-		},
-		downloadPath:  "/download",
-		downloadParam: "filename",
-	}
-}
-
 func (a *baotaAdapter) Probe(ctx context.Context) (*types.MigrationSource, error) {
 	data, err := a.call(ctx, http.MethodPost, "/system?action=GetSystemTotal", nil)
 	if err != nil {
@@ -103,7 +70,7 @@ func (a *baotaAdapter) websiteItems(ctx context.Context) ([]types.MigrationItem,
 		if id == "" || name == "" {
 			continue
 		}
-		// PHP / WP2 为 PHP 站点，HTML 为静态站点，Proxy 为反代站点，其余是项目
+		// 其余 project_type 是项目
 		var subtype string
 		switch strings.ToLower(cast.ToString(row["project_type"])) {
 		case "php", "wp2":
@@ -120,15 +87,14 @@ func (a *baotaAdapter) websiteItems(ctx context.Context) ([]types.MigrationItem,
 			Status:     lo.Ternary(cast.ToString(row["status"]) == "1", "running", "stopped"),
 			Size:       cast.ToInt64(cast.ToStringMap(row["quota"])["used"]),
 			TargetName: name, SourceID: id, SourcePath: cast.ToString(row["path"]),
-			// 预检阶段据此提示目标是否缺少对应 PHP 版本
+			// 预检据此检查目标是否有对应 PHP 版本
 			Version: lo.Ternary(subtype == "php", cast.ToString(row["php_version"]), ""),
 		})
 	}
 	return items, nil
 }
 
-// dockerWebsiteItems 列出 Docker 模块里的反代网站，它们存在 Docker 自己的库里，站点表读不到
-// 容器里跑 PHP 的站点没有代理目标，不在迁移范围
+// dockerWebsiteItems 列出 Docker 模块的反代网站
 func (a *baotaAdapter) dockerWebsiteItems(ctx context.Context) []types.MigrationItem {
 	data, err := a.call(ctx, http.MethodPost, "/mod/docker/com/get_site_list", map[string]any{
 		"type": "all", "p": 1, "row": 10000,
@@ -152,7 +118,7 @@ func (a *baotaAdapter) dockerWebsiteItems(ctx context.Context) []types.Migration
 	return items
 }
 
-// databaseRows 读取 databases 表与本机 MySQL 的实际分支
+// databaseRows 读取数据库表与 MySQL 分支
 func (a *baotaAdapter) databaseRows(ctx context.Context) ([]map[string]any, string) {
 	data, err := a.call(ctx, http.MethodPost, "/data?action=getData", map[string]any{
 		"table": "databases", "p": 1, "limit": 10000,
@@ -163,7 +129,7 @@ func (a *baotaAdapter) databaseRows(ctx context.Context) ([]map[string]any, stri
 	return a.rows(data), a.mysqlSubtype(ctx)
 }
 
-// mysqlSubtype 宝塔的 MySQL 可能实际是 MariaDB，版本文件里能区分
+// mysqlSubtype 区分 MySQL 与 MariaDB
 func (a *baotaAdapter) mysqlSubtype(ctx context.Context) string {
 	version, err := a.fileContent(ctx, "/www/server/mysql/version.pl")
 	if err == nil && strings.Contains(strings.ToLower(version), "mariadb") {
@@ -178,7 +144,7 @@ func (a *baotaAdapter) databaseItems(rows []map[string]any, subtype string) []ty
 	items := make([]types.MigrationItem, 0)
 	for _, row := range rows {
 		id, name := cast.ToString(row["id"]), cast.ToString(row["name"])
-		// db_type 与 sid 非 0 表示远程数据库，不在迁移范围内
+		// db_type 或 sid 非 0 为远程数据库
 		if id == "" || name == "" || !strings.EqualFold(cast.ToString(row["type"]), "mysql") ||
 			cast.ToInt(row["db_type"]) != 0 || cast.ToInt(row["sid"]) != 0 {
 			continue
@@ -191,7 +157,6 @@ func (a *baotaAdapter) databaseItems(rows []map[string]any, subtype string) []ty
 	return items
 }
 
-// databaseUserItems 列出数据库用户
 func (a *baotaAdapter) databaseUserItems(rows []map[string]any, subtype string) []types.MigrationItem {
 	items := make([]types.MigrationItem, 0)
 	for _, row := range rows {
@@ -215,7 +180,7 @@ func (a *baotaAdapter) databaseUserItems(rows []map[string]any, subtype string) 
 
 // projectItems 列出各语言项目
 func (a *baotaAdapter) projectItems(ctx context.Context) []types.MigrationItem {
-	// 宝塔项目模块与 AcePanel 项目类型的对应关系，nodejs 等模块名同时用于拼接接口路径
+	// 键为宝塔模块名，同时用于拼接接口路径
 	baotaProjectModules := map[string]types.ProjectType{
 		"nodejs": types.ProjectTypeNodejs,
 		"python": types.ProjectTypePython,
@@ -242,7 +207,7 @@ func (a *baotaAdapter) projectItems(ctx context.Context) []types.MigrationItem {
 				TargetName: name, SourceID: id, SourcePath: cast.ToString(row["path"]),
 				SourceGroup: module, Version: a.projectVersion(config, module),
 			}
-			// Tomcat 项目的部署形态与 AcePanel 的 systemd 项目不兼容
+			// Tomcat 项目无法迁移为 systemd 项目
 			if module == "java" && !strings.EqualFold(cast.ToString(config["java_type"]), "springboot") &&
 				cast.ToString(config["java_type"]) != "" {
 				item.Blockers = []string{a.t.Get("Tomcat projects are not supported for automatic migration")}
@@ -261,7 +226,7 @@ func (a *baotaAdapter) projectVersion(config map[string]any, module string) stri
 	case "python":
 		return lo.CoalesceOrEmpty(cast.ToString(config["version"]), cast.ToString(config["python_bin"]))
 	case "java":
-		// 取 JDK 目录名而非完整路径，避免路径中的其他数字被当成版本号
+		// 只取 JDK 目录名，避免路径中的数字被误认为版本号
 		if home := cast.ToString(config["jdk_path"]); home != "" {
 			return filepath.Base(home)
 		}
@@ -302,7 +267,7 @@ func (a *baotaAdapter) websiteDetail(ctx context.Context, item types.MigrationIt
 		Index: []string{"index.php", "index.html", "index.htm"}, Enabled: item.Status == "running",
 	}
 
-	// 备注与到期时间来自站点表，停止的站点还会把原运行目录存进 project_config
+	// 停止的站点把原运行目录存在 project_config 中
 	var stoppedRunPath string
 	if data, err := a.call(ctx, http.MethodPost, "/data?action=getData", map[string]any{
 		"table": "sites", "p": 1, "limit": 10000, "search": item.Name,
@@ -330,13 +295,13 @@ func (a *baotaAdapter) websiteDetail(ctx context.Context, item types.MigrationIt
 		website.Type = "php"
 	}
 
-	// 运行目录相对站点目录，同时带出 open_basedir 状态
+	// 运行目录相对于站点目录
 	if data, err := a.call(ctx, http.MethodPost, "/site?action=GetDirUserINI", map[string]any{
 		"id": item.SourceID, "path": website.Path,
 	}); err == nil {
 		info := cast.ToStringMap(data)
 		website.OpenBasedir = cast.ToBool(info["userini"])
-		// 站点停止时根目录被指向 /www/server/stop，改用 project_config 中保存的原值
+		// 停止的站点根目录指向 /www/server/stop
 		run := cast.ToStringMap(info["runPath"])
 		runPath := cast.ToString(run["runPath"])
 		if stoppedRunPath != "" {
@@ -365,8 +330,7 @@ func (a *baotaAdapter) websiteDetail(ctx context.Context, item types.MigrationIt
 	return website
 }
 
-// dockerWebsiteDetail 读取 Docker 网站的配置
-// 站点接口多按 ID 查站点表，对它不可用，域名与端口改从它自己的配置文件里取
+// dockerWebsiteDetail 从模块配置读取 Docker 网站
 func (a *baotaAdapter) dockerWebsiteDetail(ctx context.Context, item types.MigrationItem) *types.MigrationWebsite {
 	config := a.moduleConfig(ctx, "/www/dk_project/sites", item.Name)
 	website := &types.MigrationWebsite{
@@ -384,7 +348,7 @@ func (a *baotaAdapter) dockerWebsiteDetail(ctx context.Context, item types.Migra
 	return website
 }
 
-// parseDate 解析宝塔的日期字段，0000-00-00 表示未设置
+// parseDate 解析日期，0000-00-00 表示未设置
 func (a *baotaAdapter) parseDate(value string) *time.Time {
 	value = strings.TrimSpace(value)
 	if value == "" || value == "0000-00-00" {
@@ -442,8 +406,7 @@ func (a *baotaAdapter) rewrite(ctx context.Context, item types.MigrationItem) st
 	return ""
 }
 
-// proxies 读取站点反向代理规则
-// 反代站点有新旧两代：新版的规则归代理模块管，旧版的和普通站点同一格式，只是存在项目接口下
+// proxies 读取站点反向代理规则，兼容新旧两代反代站点
 func (a *baotaAdapter) proxies(ctx context.Context, item types.MigrationItem) []types.MigrationProxy {
 	if item.Subtype != "proxy" {
 		return a.listProxies(ctx, "/site?action=GetProxyList", item.Name)
@@ -480,8 +443,7 @@ func (a *baotaAdapter) listProxies(ctx context.Context, path, name string) []typ
 	return proxies
 }
 
-// moduleConfig 读取代理模块或 Docker 模块为站点保存的配置
-// 直接读配置文件：模块接口在面板未绑定账号时会被重定向到绑定页
+// moduleConfig 直接读取模块为站点保存的配置文件
 func (a *baotaAdapter) moduleConfig(ctx context.Context, dir, name string) map[string]any {
 	content, err := a.fileContent(ctx, filepath.Join(dir, name, name+".json"))
 	if err != nil {
@@ -513,7 +475,7 @@ func (a *baotaAdapter) moduleProxies(config map[string]any) []types.MigrationPro
 	return proxies
 }
 
-// proxyLocation 宝塔的反代规则一律生成 location ^~，照此还原才不会被站点里的正则 location 抢走请求
+// proxyLocation 沿用宝塔的 ^~ 前缀匹配
 func (a *baotaAdapter) proxyLocation(path string) string {
 	return "^~ " + lo.CoalesceOrEmpty(path, "/")
 }
@@ -600,7 +562,7 @@ func (a *baotaAdapter) databaseDetail(ctx context.Context, item types.MigrationI
 	return database, nil
 }
 
-// databaseUserDetail 重新读取用户密码，迁移执行时密码可能已被改过
+// databaseUserDetail 重新读取可能已变更的密码
 func (a *baotaAdapter) databaseUserDetail(
 	ctx context.Context,
 	item types.MigrationItem,
@@ -653,7 +615,7 @@ func (a *baotaAdapter) projectDetail(ctx context.Context, item types.MigrationIt
 	return project, nil
 }
 
-// projectRoot 各语言项目的代码目录字段不同
+// projectRoot 按模块取项目代码目录
 func (a *baotaAdapter) projectRoot(row, config map[string]any, module string) string {
 	path := cast.ToString(row["path"])
 	switch module {
@@ -666,7 +628,7 @@ func (a *baotaAdapter) projectRoot(row, config map[string]any, module string) st
 	case "java":
 		return lo.CoalesceOrEmpty(cast.ToString(config["jar_path"]), filepath.Dir(cast.ToString(config["project_jar"])), path)
 	default:
-		// 其他项目的 project_exe 即项目目录，与 path 同值
+		// 其他项目的 path 即项目目录
 		return path
 	}
 }
@@ -687,14 +649,13 @@ func (a *baotaAdapter) projectExecStart(ctx context.Context, config map[string]a
 }
 
 // nodejsExecStart 还原 Node.js 项目启动命令
-// 传统与 PM2 模式的 project_script 存的是整段启动脚本，只有入口文件字段可用
 func (a *baotaAdapter) nodejsExecStart(ctx context.Context, config map[string]any, path string) string {
 	if file := cast.ToString(config["project_file"]); file != "" {
 		return strings.TrimSpace("node " + file + " " + cast.ToString(config["project_args"]))
 	}
 
 	script := cast.ToString(config["project_script"])
-	// 进程管理交给 systemd，剥掉 pm2 只留入口
+	// 进程由 systemd 管理，去掉 pm2 start
 	if fields := strings.Fields(script); len(fields) > 2 && fields[0] == "pm2" && fields[1] == "start" {
 		script = strings.Join(fields[2:], " ")
 	}
@@ -718,8 +679,7 @@ func (a *baotaAdapter) nodejsExecStart(ctx context.Context, config map[string]an
 	return script
 }
 
-// pythonExecStart Python 项目按部署方式生成启动命令
-// 不复用宝塔生成的配置文件：日志目录是写死的，uwsgi.ini 还带 daemonize 会让 systemd 判定启动失败
+// pythonExecStart 生成启动命令，不复用宝塔的配置文件
 func (a *baotaAdapter) pythonExecStart(config map[string]any, path string) string {
 	entry := cast.ToString(config["rfile"])
 	listen := "0.0.0.0:" + cast.ToString(config["port"])
@@ -745,8 +705,7 @@ func (a *baotaAdapter) pythonExecStart(config map[string]any, path string) strin
 	}
 }
 
-// projectEnvironments 合并项目配置与环境变量文件中的变量
-// Python 与 Go 用 {key,value} 列表 env_list，Node.js 用 env，其他项目用 environment
+// projectEnvironments 合并配置与环境文件中的变量
 func (a *baotaAdapter) projectEnvironments(ctx context.Context, config map[string]any) []types.KV {
 	values := lo.FilterMap(a.rows(config["env_list"]), func(row map[string]any, _ int) (types.KV, bool) {
 		key := cast.ToString(row["key"])
@@ -763,7 +722,7 @@ func (a *baotaAdapter) projectEnvironments(ctx context.Context, config map[strin
 	return values
 }
 
-// environments 把 KEY=VALUE 文本解析为环境变量
+// environments 解析 KEY=VALUE 文本
 func (a *baotaAdapter) environments(content string) []types.KV {
 	return types.SliceToKV(lo.FilterMap(strings.Split(content, "\n"), func(line string, _ int) (string, bool) {
 		line = strings.TrimSpace(line)
@@ -796,7 +755,7 @@ func (a *baotaAdapter) SetRunning(ctx context.Context, item types.MigrationItem,
 
 func (a *baotaAdapter) Backup(ctx context.Context, detail *types.MigrationDetail) (string, error) {
 	item := detail.Item
-	// 面板的网站备份按 ID 查站点表，Docker 网站不在其中，改为直接打包目录
+	// Docker 网站不在站点表中，直接打包目录
 	if item.SourceGroup == "docker" {
 		return a.archive(ctx, item.Name, detail.Website.Path)
 	}
@@ -818,12 +777,12 @@ func (a *baotaAdapter) panelBackup(ctx context.Context, item types.MigrationItem
 		return "", err
 	}
 	path := lo.Ternary(item.Type == "database", "/database?action=ToBackup", "/site?action=ToBackup")
-	// 网站备份接口是同步的，站点稍大就会超过默认超时
+	// 网站备份接口是同步的，需延长超时
 	if _, err = a.callTimeout(ctx, http.MethodPost, path, map[string]any{"id": item.SourceID}, 30*time.Minute); err != nil {
 		return "", err
 	}
 
-	// 备份为后台任务，轮询备份表直到出现新文件
+	// 备份在后台执行，轮询直到出现新文件
 	for range 600 {
 		select {
 		case <-ctx.Done():
@@ -886,7 +845,7 @@ func (a *baotaAdapter) archive(ctx context.Context, name, path string) (string, 
 	return target, nil
 }
 
-// safeName 过滤出可安全用于文件名的字符
+// safeName 把不能用于文件名的字符替换为下划线
 func (a *baotaAdapter) safeName(name string) string {
 	var result strings.Builder
 	for _, char := range name {
@@ -931,7 +890,7 @@ func (a *baotaAdapter) Download(ctx context.Context, remote, local string, progr
 	return a.download(ctx, remote, local, progress)
 }
 
-// projectPath 拼接项目接口路径，python 模块的方法名与其他模块不同
+// projectPath 拼接项目接口路径，python 模块方法名不同
 func (a *baotaAdapter) projectPath(module, action string) string {
 	name := map[string]string{"list": "get_project_list", "start": "start_project", "stop": "stop_project"}[action]
 	if module == "python" && action == "list" {
@@ -947,4 +906,37 @@ func (a *baotaAdapter) fileContent(ctx context.Context, path string) (string, er
 		return "", err
 	}
 	return cast.ToString(data), nil
+}
+
+// newBaotaClient 签名为 md5(时间戳 + md5(密钥))
+func newBaotaClient(conn *request.ToolboxMigrationConnection, client *resty.Client) *migrationClient {
+	return &migrationClient{
+		client: client,
+		url:    conn.URL,
+		form:   true,
+		// 签名放在 query，签名时请求方法尚未确定
+		sign: func(req *resty.Request) {
+			timestamp := strconv.FormatInt(time.Now().Unix(), 10)
+			secret := md5.Sum([]byte(conn.APIKey))                              //nolint:gosec
+			token := md5.Sum([]byte(timestamp + hex.EncodeToString(secret[:]))) //nolint:gosec
+			req.SetQueryParams(map[string]string{"request_time": timestamp, "request_token": hex.EncodeToString(token[:])})
+		},
+		// 部分接口的业务数据也含 status，需同时判断 msg
+		unwrap: func(body []byte) (any, error) {
+			var raw any
+			if err := json.Unmarshal(body, &raw); err != nil {
+				return nil, fmt.Errorf("invalid response: %w", err)
+			}
+			result := cast.ToStringMap(raw)
+			if status, ok := result["status"].(bool); ok && !status && result["msg"] != nil {
+				return nil, errors.New(cast.ToString(result["msg"]))
+			}
+			if data, ok := result["data"]; ok {
+				return data, nil
+			}
+			return raw, nil
+		},
+		downloadPath:  "/download",
+		downloadParam: "filename",
+	}
 }

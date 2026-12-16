@@ -85,7 +85,7 @@ func (r *userSessionRepo) deadline() time.Time {
 	return time.Now().Add(-r.conf.Session.TTL())
 }
 
-// hash 库里只存令牌的哈希
+// hash 计算令牌哈希，库中只存哈希值
 func (r *userSessionRepo) hash(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])

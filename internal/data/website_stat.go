@@ -24,7 +24,6 @@ type websiteStatRepo struct {
 	db *gorm.DB
 }
 
-// NewWebsiteStatRepo 创建网站统计数据访问实例
 func NewWebsiteStatRepo() (biz.WebsiteStatRepo, error) {
 	statDB, err := openSharedDB("stat")
 	if err != nil {
@@ -67,7 +66,7 @@ func (r *websiteStatRepo) HourlySeries(date string, sites []string) ([]*biz.Webs
 	return series, err
 }
 
-// ClearBefore 错误日志按记录时间、其余按日期清理，单表失败不影响其余
+// ClearBefore 清理早于 t 的统计数据，单表失败不影响其余
 func (r *websiteStatRepo) ClearBefore(t time.Time) error {
 	date := t.Format(time.DateOnly)
 	return errors.Join(
@@ -92,7 +91,7 @@ func (r *websiteStatRepo) DeleteBySite(site string) error {
 	return r.deleteAll("site = ?", site)
 }
 
-// deleteAll 在六张统计表中删除符合条件的行
+// deleteAll 在所有统计表中删除符合条件的行
 func (r *websiteStatRepo) deleteAll(query string, args ...any) error {
 	models := []any{
 		&biz.WebsiteStat{}, &biz.WebsiteErrorLog{},
@@ -112,7 +111,7 @@ func (r *websiteStatRepo) VacuumDB() error {
 	return vacuumDB(r.db)
 }
 
-// inRange 按日期区间和站点过滤；返回的查询链会被后续子句原地修改，计数与取数要各调一次
+// inRange 按日期区间和站点过滤，计数与取数须各调用一次
 func (r *websiteStatRepo) inRange(model any, start, end string, sites []string) *gorm.DB {
 	q := r.db.Model(model).Where("date BETWEEN ? AND ?", start, end)
 	if len(sites) > 0 {
@@ -128,7 +127,7 @@ func (r *websiteStatRepo) sums(columns []string) string {
 	}), ", ")
 }
 
-// accumulate 唯一键冲突时各计数列累加，updated_at 取新值
+// accumulate 冲突时累加计数列，updated_at 取新值
 func (r *websiteStatRepo) accumulate(table string, columns ...string) map[string]any {
 	updates := map[string]any{"updated_at": gorm.Expr("excluded.updated_at")}
 	for _, column := range columns {
@@ -136,8 +135,6 @@ func (r *websiteStatRepo) accumulate(table string, columns ...string) map[string
 	}
 	return updates
 }
-
-// ========== 蜘蛛统计 ==========
 
 func (r *websiteStatRepo) UpsertSpiders(stats []*biz.WebsiteStatSpider) error {
 	if len(stats) == 0 {
@@ -157,8 +154,6 @@ func (r *websiteStatRepo) TopSpiders(start, end string, sites []string) ([]*biz.
 	return items, err
 }
 
-// ========== 客户端统计 ==========
-
 func (r *websiteStatRepo) UpsertClients(stats []*biz.WebsiteStatClient) error {
 	if len(stats) == 0 {
 		return nil
@@ -176,8 +171,6 @@ func (r *websiteStatRepo) TopClients(start, end string, sites []string) ([]*biz.
 		Group("browser, os").Order("requests DESC").Scan(&items).Error
 	return items, err
 }
-
-// ========== IP 统计 ==========
 
 func (r *websiteStatRepo) UpsertIPs(stats []*biz.WebsiteStatIP) error {
 	if len(stats) == 0 {
@@ -199,7 +192,6 @@ func (r *websiteStatRepo) TopIPs(
 	sites []string,
 	page, limit uint,
 ) ([]*biz.WebsiteStatIPRank, uint, error) {
-	// 计算唯一 IP 总数
 	var total int64
 	countQ := r.db.Table("(?) as sub",
 		r.inRange(&biz.WebsiteStatIP{}, start, end, sites).Select("ip").Group("ip"),
@@ -235,7 +227,7 @@ func (r *websiteStatRepo) TopGeos(
 	case "isp":
 		q = q.Select("isp as country, '' as region, '' as city, SUM(requests) as requests, SUM(bandwidth) as bandwidth")
 		q = q.Group("isp")
-	default: // country
+	default: // 按国家
 		q = q.Select("country, '' as region, '' as city, SUM(requests) as requests, SUM(bandwidth) as bandwidth")
 		q = q.Group("country")
 	}
@@ -248,8 +240,6 @@ func (r *websiteStatRepo) TopGeos(
 	err := q.Scan(&items).Error
 	return items, err
 }
-
-// ========== URI 统计 ==========
 
 func (r *websiteStatRepo) UpsertURIs(stats []*biz.WebsiteStatURI) error {
 	if len(stats) == 0 {
@@ -266,7 +256,6 @@ func (r *websiteStatRepo) TopURIs(
 	sites []string,
 	page, limit uint,
 ) ([]*biz.WebsiteStatURIRank, uint, error) {
-	// 计算唯一 URI 总数
 	var total int64
 	countQ := r.db.Table("(?) as sub",
 		r.inRange(&biz.WebsiteStatURI{}, start, end, sites).Select("uri").Group("uri"),
@@ -288,7 +277,7 @@ func (r *websiteStatRepo) TopSlowURIs(
 	sites []string,
 	threshold, page, limit uint,
 ) ([]*biz.WebsiteStatURIRank, uint, error) {
-	// HAVING 条件：平均响应时间 >= threshold（ms）
+	// 按平均响应时间过滤，threshold 单位为毫秒
 	having := "SUM(request_time_count) > 0"
 	var havingArgs []any
 	if threshold > 0 {
@@ -296,7 +285,6 @@ func (r *websiteStatRepo) TopSlowURIs(
 		havingArgs = append(havingArgs, threshold)
 	}
 
-	// 计算符合条件的唯一 URI 总数
 	var total int64
 	countQ := r.db.Table("(?) as sub",
 		r.inRange(&biz.WebsiteStatURI{}, start, end, sites).Where("request_time_count > 0").
@@ -315,8 +303,6 @@ func (r *websiteStatRepo) TopSlowURIs(
 		Offset(int(offset)).Limit(int(limit)).Scan(&items).Error
 	return items, uint(total), err //nolint:gosec
 }
-
-// ========== 错误日志查询 ==========
 
 func (r *websiteStatRepo) ListErrors(
 	start, end string,
@@ -342,8 +328,6 @@ func (r *websiteStatRepo) ListErrors(
 	err := q.Order("created_at DESC").Offset(int(offset)).Limit(int(limit)).Find(&items).Error
 	return items, uint(total), err //nolint:gosec
 }
-
-// ========== 网站维度汇总 ==========
 
 func (r *websiteStatRepo) ListSiteStats(start, end string, sites []string) ([]*biz.WebsiteStatSiteItem, error) {
 	var items []*biz.WebsiteStatSiteItem

@@ -13,7 +13,7 @@ import (
 
 func newDBForTest(t *testing.T) *gorm.DB {
 	t.Helper()
-	// 渠道配置落库前会用 app.Key 加密
+	// 渠道配置落库前用 app.Key 加密
 	app.Key = "0123456789abcdef0123456789abcdef"
 	db, err := gorm.Open(sqlite.Open("file::memory:"), &gorm.Config{SkipDefaultTransaction: true})
 	if err != nil {
@@ -25,7 +25,6 @@ func newDBForTest(t *testing.T) *gorm.DB {
 	return db
 }
 
-// 渠道配置以原始 JSON 存取，读回后应与写入完全一致
 func TestNotifyChannelConfigRoundTrip(t *testing.T) {
 	repo := &notifyChannelRepo{db: newDBForTest(t)}
 
@@ -52,7 +51,6 @@ func TestNotifyChannelConfigRoundTrip(t *testing.T) {
 	}
 }
 
-// 告警规则的渠道列表以 JSON 序列化存储
 func TestAlertRuleChannelsRoundTrip(t *testing.T) {
 	repo := &alertRepo{db: newDBForTest(t)}
 
@@ -70,7 +68,6 @@ func TestAlertRuleChannelsRoundTrip(t *testing.T) {
 	}
 }
 
-// 删除渠道后，告警规则与事件设置中的引用应一并清除，否则通知会静默失效
 func TestNotifyChannelDeleteCleansReferences(t *testing.T) {
 	db := newDBForTest(t)
 	channels := &notifyChannelRepo{db: db}

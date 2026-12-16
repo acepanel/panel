@@ -36,7 +36,7 @@ type backupRepo struct {
 	setting  biz.SettingRepo
 	website  biz.WebsiteRepo
 	account  biz.BackupAccountRepo
-	updating atomic.Bool // 面板升级进行中标志，防止并发触发
+	updating atomic.Bool
 }
 
 func NewBackupRepo(
@@ -60,7 +60,6 @@ func NewBackupRepo(
 	}
 }
 
-// List 备份列表
 func (r *backupRepo) List(typ biz.BackupType) ([]*types.BackupFile, error) {
 	path := r.GetDefaultPath(typ)
 	files, err := os.ReadDir(path)
@@ -92,25 +91,16 @@ func (r *backupRepo) List(typ biz.BackupType) ([]*types.BackupFile, error) {
 	return list, nil
 }
 
-// Create 创建备份
-// typ 备份类型
-// target 目标名称
-// storage 备份存储ID
 func (r *backupRepo) Create(ctx context.Context, typ biz.BackupType, target string, storage uint) error {
 	return r.create(ctx, typ, target, target, storage)
 }
 
-// CreatePath 创建目录备份
-// path 目录绝对路径
-// name 备份名称
-// storage 备份存储ID
+// CreatePath 备份目录，path 为绝对路径
 func (r *backupRepo) CreatePath(ctx context.Context, path, name string, storage uint) error {
 	return r.create(ctx, biz.BackupTypePath, path, name, storage)
 }
 
-// create 备份 target，归档命名为 {name}_{时间}
 func (r *backupRepo) create(ctx context.Context, typ biz.BackupType, target, name string, storage uint) error {
-	// 取备份存储，0 为本地备份
 	var backupStorage *biz.BackupStorage
 	if storage != 0 {
 		var err error
@@ -123,7 +113,7 @@ func (r *backupRepo) create(ctx context.Context, typ biz.BackupType, target, nam
 			Name: r.t.Get("Local Storage"),
 			Type: biz.BackupStorageTypeLocal,
 			Info: types.BackupStorageInfo{
-				Path: filepath.Dir(r.GetDefaultPath(typ)), // 需要取根目录
+				Path: filepath.Dir(r.GetDefaultPath(typ)), // 上传时会再拼类型子目录
 			},
 		}
 	}
@@ -197,14 +187,12 @@ func (r *backupRepo) create(ctx context.Context, typ biz.BackupType, target, nam
 	return err
 }
 
-// createWebsite 创建网站备份
 func (r *backupRepo) createWebsite(ctx context.Context, name string, storage storage.Storage, target string) error {
 	website, err := r.website.GetByName(target)
 	if err != nil {
 		return err
 	}
 
-	// 创建用于压缩的临时目录
 	tmpDir, err := r.tmpDir()
 	if err != nil {
 		return err
@@ -218,7 +206,6 @@ func (r *backupRepo) createWebsite(ctx context.Context, name string, storage sto
 	return r.compressUpload(ctx, storage, biz.BackupTypeWebsite, tmpDir, name, website.Path, nil)
 }
 
-// createPath 创建目录备份
 func (r *backupRepo) createPath(ctx context.Context, name string, storage storage.Storage, target string) error {
 	if !io.Exists(target) {
 		return errors.New(r.t.Get("path does not exist: %s", target))
@@ -227,7 +214,6 @@ func (r *backupRepo) createPath(ctx context.Context, name string, storage storag
 		return errors.New(r.t.Get("path is not a directory: %s", target))
 	}
 
-	// 创建用于压缩的临时目录
 	tmpDir, err := r.tmpDir()
 	if err != nil {
 		return err
@@ -241,7 +227,6 @@ func (r *backupRepo) createPath(ctx context.Context, name string, storage storag
 	return r.compressUpload(ctx, storage, biz.BackupTypePath, tmpDir, name, target, nil)
 }
 
-// Delete 删除备份
 func (r *backupRepo) Delete(ctx context.Context, typ biz.BackupType, name string) error {
 	path := r.GetDefaultPath(typ)
 
@@ -253,10 +238,7 @@ func (r *backupRepo) Delete(ctx context.Context, typ biz.BackupType, name string
 	return nil
 }
 
-// Restore 恢复备份
-// typ 备份类型
-// backup 备份压缩包，可以是绝对路径或者相对路径
-// target 目标名称
+// Restore 恢复备份，backup 可相对于备份目录
 func (r *backupRepo) Restore(ctx context.Context, typ biz.BackupType, backup, target string) error {
 	if !io.Exists(backup) {
 		backup = filepath.Join(r.GetDefaultPath(typ), backup)
@@ -315,15 +297,13 @@ func (r *backupRepo) Restore(ctx context.Context, typ biz.BackupType, backup, ta
 	return err
 }
 
-// restoreWebsite 恢复网站备份
 func (r *backupRepo) restoreWebsite(ctx context.Context, backup, target string) error {
 	website, err := r.website.GetByName(target)
 	if err != nil {
 		return err
 	}
 
-	// 先解压到同级暂存目录，确认产物有效后再替换，避免解压失败把原站点清空
-	// 放同级目录保证与网站目录同分区，rename 才是原子的
+	// 暂存目录须与网站目录同分区，rename 才是原子的
 	stage, err := os.MkdirTemp(filepath.Dir(website.Path), ".ace-restore-*")
 	if err != nil {
 		return err
@@ -354,7 +334,7 @@ func (r *backupRepo) restoreWebsite(ctx context.Context, backup, target string) 
 	if app.IsCli {
 		fmt.Println(r.t.Get("|-Replacing website files..."))
 	}
-	// 站点目录已删、暂存产物还没就位时被取消，会连 defer 一起把还原内容也清掉，这段不可取消
+	// 替换网站目录期间不可取消
 	replaceCtx := context.WithoutCancel(ctx)
 	if err = io.Remove(website.Path); err != nil {
 		return err
@@ -374,12 +354,9 @@ func (r *backupRepo) restoreWebsite(ctx context.Context, backup, target string) 
 	return nil
 }
 
-// ClearExpired 清理过期备份
-// path 备份目录绝对路径
-// name 备份名称，为空时目录内所有备份一起计份
-// save 保存份数
+// ClearExpired 清理本地过期备份
 func (r *backupRepo) ClearExpired(path, name string, save uint) error {
-	// path 是绝对路径，以 / 为根的本地存储器就能和备份账号走同一套清理
+	// path 为绝对路径，以 / 为根复用存储器清理逻辑
 	client, err := storage.NewLocal("/")
 	if err != nil {
 		return err
@@ -389,9 +366,6 @@ func (r *backupRepo) ClearExpired(path, name string, save uint) error {
 }
 
 // ClearStorageExpired 清理备份账号过期备份
-// dir 存储器内的目标目录，备份为 <类型>，切割日志为 cutoff/<类型>/<目标>
-// name 备份名称，为空时目录内所有备份一起计份
-// save 保存份数
 func (r *backupRepo) ClearStorageExpired(ctx context.Context, account uint, dir, name string, save uint) error {
 	client, err := r.remoteStorage(account)
 	if err != nil {
@@ -407,12 +381,11 @@ func (r *backupRepo) clearExpired(ctx context.Context, client storage.Storage, d
 		return err
 	}
 
-	// 备份名称须整段相等，只比前缀会把 app 和 app_test 的备份算作同一份
+	// 名称须整段相等，不能按前缀匹配
 	files = lo.Filter(files, func(file storage.File, _ int) bool {
 		backupName, _, ok := biz.ParseBackupName(file.Name)
 		return ok && (name == "" || backupName == name) && r.isBackupArchive(file.Name)
 	})
-	// 排序所有备份文件，从新到旧
 	slices.SortFunc(files, func(a, b storage.File) int {
 		return b.ModTime.Compare(a.ModTime)
 	})
@@ -420,8 +393,7 @@ func (r *backupRepo) clearExpired(ctx context.Context, client storage.Storage, d
 		return nil
 	}
 
-	// 切片保留 save 份，删除剩余
-	// 已判定过期的文件删到一半就停会留下无人认领的残留，这段不可取消
+	// 删除过程不可取消
 	deleteCtx := context.WithoutCancel(ctx)
 	for _, file := range files[save:] {
 		filePath := filepath.Join(dir, file.Name)
@@ -436,9 +408,7 @@ func (r *backupRepo) clearExpired(ctx context.Context, client storage.Storage, d
 	return nil
 }
 
-// CutoffLog 切割日志
-// path 保存目录绝对路径
-// target 待切割日志文件绝对路径
+// CutoffLog 归档日志 target 并清空原文件
 func (r *backupRepo) CutoffLog(ctx context.Context, path, target string) (string, error) {
 	if !io.Exists(target) {
 		return "", errors.New(r.t.Get("log file %s not exists", target))
@@ -450,7 +420,7 @@ func (r *backupRepo) CutoffLog(ctx context.Context, path, target string) (string
 		return "", err
 	}
 
-	// 原文件不能直接删除，直接删的话仍会占用空间直到重启相关的应用
+	// 原文件只能清空，删除后进程仍占用空间
 	if _, err := shell.Execf(ctx, "cat /dev/null > '%s'", target); err != nil {
 		return "", err
 	}
@@ -458,7 +428,7 @@ func (r *backupRepo) CutoffLog(ctx context.Context, path, target string) (string
 	return to, nil
 }
 
-// CutoffUpload 将指定的切割日志文件上传到远程存储
+// CutoffUpload 上传切割日志到备份账号
 func (r *backupRepo) CutoffUpload(
 	ctx context.Context,
 	account uint,
@@ -487,7 +457,6 @@ func (r *backupRepo) CutoffUpload(
 	return nil
 }
 
-// GetDefaultPath 获取默认备份路径
 func (r *backupRepo) GetDefaultPath(typ biz.BackupType) string {
 	backupPath, err := r.setting.Get(biz.SettingKeyBackupPath)
 	if err != nil {
@@ -498,8 +467,7 @@ func (r *backupRepo) GetDefaultPath(typ biz.BackupType) string {
 	return path
 }
 
-// tmpDir 创建备份临时目录，优先使用 TMPDIR（任务队列为取消清理设置的独享目录），
-// 未设置时使用面板目录，避免大文件撑爆 /tmp（常为内存盘）
+// tmpDir 回退到面板目录而非 /tmp
 func (r *backupRepo) tmpDir() (string, error) {
 	base := os.Getenv("TMPDIR")
 	if base == "" {
@@ -517,7 +485,7 @@ func (r *backupRepo) backupExt() string {
 	return "." + format
 }
 
-// compressUpload 把 dir 下的 files（为空时整个目录）压缩到 tmpDir，再上传到存储器里 typ 对应的目录
+// compressUpload 压缩 dir 后上传到存储器
 func (r *backupRepo) compressUpload(ctx context.Context, client storage.Storage, typ biz.BackupType, tmpDir, name, dir string, files []string) error {
 	name += r.backupExt()
 	archive := filepath.Join(tmpDir, name)
@@ -542,9 +510,7 @@ func (r *backupRepo) compressUpload(ctx context.Context, client storage.Storage,
 	return nil
 }
 
-// upload 上传备份文件到存储器
-// 中断留下的截断文件会被只认前缀和后缀的过期清理当成有效备份，因此先传临时名、成功后再改名
-// S3 不支持改名也不需要：分片上传在失败时 abort 清理，对象在 complete 之前不存在
+// upload 先传临时名再改名，避免截断文件被当成备份
 func (r *backupRepo) upload(ctx context.Context, client storage.Storage, path string, content stdio.Reader) error {
 	renamer, ok := client.(storage.Renamer)
 	if !ok {
@@ -557,7 +523,7 @@ func (r *backupRepo) upload(ctx context.Context, client storage.Storage, path st
 		err = renamer.Rename(ctx, tmp, path)
 	}
 	if err != nil {
-		// 清理不跟随取消，否则远端会留下无人认领的半截文件
+		// 清理不跟随取消
 		_ = client.Delete(context.WithoutCancel(ctx), tmp)
 	}
 
@@ -573,7 +539,6 @@ func (r *backupRepo) remoteStorage(id uint) (storage.Storage, error) {
 	return newStorage(r.t, account)
 }
 
-// isBackupArchive 判断文件名是否是已知的备份压缩包后缀
 func (r *backupRepo) isBackupArchive(name string) bool {
 	for _, ext := range []string{".tar.xz", ".tar.gz", ".tar.zst", ".zip", ".7z"} {
 		if strings.HasSuffix(name, ext) {

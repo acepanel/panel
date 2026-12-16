@@ -17,7 +17,6 @@ type scanEventRepo struct {
 	db *gorm.DB
 }
 
-// NewScanEventRepo 创建扫描事件数据访问实例
 func NewScanEventRepo() (biz.ScanEventRepo, error) {
 	scanDB, err := openSharedDB("scan")
 	if err != nil {
@@ -150,7 +149,7 @@ func (r *scanEventRepo) TopSourceIPs(start, end string, limit uint) ([]*biz.Scan
 	return ranks, err
 }
 
-// parseTimeStr 解析 Go time.String() 格式并转为 RFC3339
+// parseTimeStr 把 time.String() 格式转为 RFC3339
 func (r *scanEventRepo) parseTimeStr(s string) string {
 	if idx := strings.Index(s, " m="); idx > 0 {
 		s = s[:idx]

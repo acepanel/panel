@@ -109,7 +109,6 @@ func (r *databaseRedisRepo) Clear(ctx context.Context, req *request.DatabaseRedi
 	return client.Clear()
 }
 
-// getClient 根据服务器 ID 创建 Redis 客户端并选择指定数据库
 func (r *databaseRedisRepo) getClient(ctx context.Context, serverID uint, dbIndex int) (*db.Redis, error) {
 	server := new(biz.DatabaseServer)
 	if err := r.orm.Where("id = ?", serverID).First(server).Error; err != nil {

@@ -14,16 +14,10 @@ import (
 
 type alertRepo struct {
 	db     *gorm.DB
-	statDB *gorm.DB // 网站统计独立库
+	statDB *gorm.DB
 
 	certMu    sync.Mutex
-	certCache map[uint]certExpiry // 证书 ID → 解析结果
-}
-
-// certExpiry 缓存的证书到期信息，updatedAt 变化时失效
-type certExpiry struct {
-	updatedAt time.Time
-	notAfter  time.Time
+	certCache map[uint]certExpiry // 键为证书 ID
 }
 
 func NewAlertRepo(db *gorm.DB) (biz.AlertRepo, error) {
@@ -96,7 +90,6 @@ func (r *alertRepo) CertExpiry() ([]*biz.AlertMetric, error) {
 		return nil, err
 	}
 
-	// PEM 解析缓存
 	r.certMu.Lock()
 	defer r.certMu.Unlock()
 
@@ -116,13 +109,13 @@ func (r *alertRepo) CertExpiry() ([]*biz.AlertMetric, error) {
 		}
 		live[item.ID] = cached
 
-		// 一张证书一条指标，目标是逗号分隔的全部域名，规则可用其中任一域名匹配
+		// 规则可匹配其中任一域名
 		metrics = append(metrics, &biz.AlertMetric{
 			Target: strings.Join(item.Domains, ","),
 			Value:  time.Until(cached.notAfter).Hours() / 24,
 		})
 	}
-	// 用本轮结果整体替换，顺带淘汰已删除的证书
+	// 整体替换以淘汰已删除的证书
 	r.certCache = live
 
 	return metrics, nil
@@ -151,8 +144,7 @@ func (r *alertRepo) ProjectNames() ([]string, error) {
 	return names, err
 }
 
-// WebsiteHourStats 取各网站当前自然小时的请求统计
-// 统计按自然小时聚合，整点归零，因此规则语义是「本小时累计」而非滚动一小时
+// WebsiteHourStats 取各网站本小时的累计统计
 func (r *alertRepo) WebsiteHourStats() ([]*biz.WebsiteHourStat, error) {
 	now := time.Now()
 	stats := make([]*biz.WebsiteStat, 0)
@@ -168,4 +160,10 @@ func (r *alertRepo) WebsiteHourStats() ([]*biz.WebsiteHourStat, error) {
 			Status5xx: item.Status5xx,
 		}
 	}), nil
+}
+
+// certExpiry 证书到期时间缓存
+type certExpiry struct {
+	updatedAt time.Time
+	notAfter  time.Time
 }

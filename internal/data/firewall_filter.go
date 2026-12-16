@@ -53,7 +53,7 @@ func (r *firewallFilterRepo) Sync(ctx context.Context) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	// 客户端断连也要下发完，否则系统防火墙的规则改了而过滤表没跟上
+	// 下发不可取消，过滤表须与系统规则一致
 	ctx = context.WithoutCancel(ctx)
 
 	subs, err := r.subscription.ListEnabled()
@@ -75,7 +75,7 @@ func (r *firewallFilterRepo) Sync(ctx context.Context) error {
 		return errors.New(r.t.Get("nftables is not installed, please install it first (e.g., apt install nftables or dnf install nftables)"))
 	}
 
-	// 系统防火墙没在运行时过滤表也不生效，和页面上「防火墙已关闭」的状态保持一致
+	// 与系统防火墙的启停状态保持一致
 	running, err := r.fw.Status(ctx)
 	if err != nil {
 		return err
@@ -136,7 +136,7 @@ func (r *firewallFilterRepo) remove(ctx context.Context) error {
 	return r.table.Delete(ctx)
 }
 
-// allowedRules 拆分自定义放行入站规则：全端口全协议的进全局白名单集合，带端口或协议限制的按精确规则豁免
+// allowedRules 拆分全端口放行地址与限定端口的规则
 func (r *firewallFilterRepo) allowedRules(rules []firewall.FireInfo) ([]string, []firewall.FireInfo) {
 	var allPorts []string
 	var scoped []firewall.FireInfo
@@ -144,7 +144,7 @@ func (r *firewallFilterRepo) allowedRules(rules []firewall.FireInfo) ([]string, 
 		if rule.Direction != firewall.DirectionIn || rule.Strategy != firewall.StrategyAccept {
 			continue
 		}
-		// 不限来源的放行（不带地址或写成 0.0.0.0/0、::/0）不算豁免，否则黑名单对这些端口就没用了
+		// 不限来源的放行不算豁免，以免黑名单失效
 		if rule.Address == "" || strings.HasSuffix(rule.Address, "/0") {
 			continue
 		}
@@ -157,7 +157,7 @@ func (r *firewallFilterRepo) allowedRules(rules []firewall.FireInfo) ([]string, 
 	return allPorts, scoped
 }
 
-// fingerprint 决定下发内容的全部输入：启用的订阅缓存、扫描自动屏蔽、容器端口管控开关、自定义规则
+// fingerprint 须涵盖决定下发内容的全部输入
 func (r *firewallFilterRepo) fingerprint(
 	subs []*biz.FirewallSubscription,
 	blocks []*biz.ScanBlock,

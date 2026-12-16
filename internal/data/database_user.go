@@ -37,15 +37,14 @@ func (r *databaseUserRepo) Find(id uint) (*biz.DatabaseUser, error) {
 	return user, nil
 }
 
-// withServer 预加载服务器并跳过服务器已不存在的记录，读出的 Server 恒非空
+// withServer 预加载服务器并跳过孤立记录
 func (r *databaseUserRepo) withServer(query func(tx *gorm.DB) error) error {
-	// Preload 是主查询之后的另一条语句，不在同一事务里时中间删掉的服务器会读成 nil
+	// Preload 是独立语句，须与主查询同处一个事务
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		return query(tx.Model(&biz.DatabaseUser{}).Preload("Server").Where("server_id IN (?)", tx.Model(&biz.DatabaseServer{}).Select("id")))
 	})
 }
 
-// ListByNames 查询指定服务器下匹配用户名的用户记录
 func (r *databaseUserRepo) ListByNames(serverID uint, names []string) ([]*biz.DatabaseUser, error) {
 	users := make([]*biz.DatabaseUser, 0)
 	if err := r.db.Where("server_id = ? AND username IN ?", serverID, names).Find(&users).Error; err != nil {
@@ -55,9 +54,9 @@ func (r *databaseUserRepo) ListByNames(serverID uint, names []string) ([]*biz.Da
 	return users, nil
 }
 
-// Upsert 按 (server_id, username, host) 创建或更新用户记录（FirstOrInit + Save，非原子保留）
+// Upsert 按服务器、用户名和 host 创建或更新记录
 func (r *databaseUserRepo) Upsert(user *biz.DatabaseUser) error {
-	// 条件用 map：结构体条件会跳过空 host，从而匹配到同名的其他 host
+	// 结构体条件会忽略空 host，须用 map
 	key := map[string]any{"server_id": user.ServerID, "username": user.Username, "host": user.Host}
 	record := new(biz.DatabaseUser)
 	if err := r.db.Where(key).FirstOrInit(record).Error; err != nil {
@@ -74,7 +73,6 @@ func (r *databaseUserRepo) Upsert(user *biz.DatabaseUser) error {
 	return nil
 }
 
-// Save 保存用户记录
 func (r *databaseUserRepo) Save(user *biz.DatabaseUser) error {
 	return r.db.Omit("Server").Save(user).Error
 }
@@ -83,7 +81,6 @@ func (r *databaseUserRepo) UpdateRemark(req *request.DatabaseUserUpdateRemark) e
 	return r.db.Model(&biz.DatabaseUser{}).Where("id = ?", req.ID).Update("remark", req.Remark).Error
 }
 
-// DeleteByID 按 ID 删除用户记录
 func (r *databaseUserRepo) DeleteByID(id uint) error {
 	return r.db.Where("id = ?", id).Delete(&biz.DatabaseUser{}).Error
 }

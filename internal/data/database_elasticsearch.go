@@ -103,7 +103,6 @@ func (r *databaseElasticsearchRepo) DocumentDelete(ctx context.Context, req *req
 	return client.DocumentDelete(ctx, req.Index, req.ID)
 }
 
-// getClient 根据服务器 ID 创建 Elasticsearch 客户端
 func (r *databaseElasticsearchRepo) getClient(ctx context.Context, serverID uint) (*db.Elasticsearch, error) {
 	server := new(biz.DatabaseServer)
 	if err := r.orm.Where("id = ?", serverID).First(server).Error; err != nil {

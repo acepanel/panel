@@ -73,7 +73,6 @@ func (r *settingRepo) GetSlice(key biz.SettingKey, defaultValue ...[]string) ([]
 		return nil, err
 	}
 
-	// 设置值为空时提前返回
 	slice := make([]string, 0)
 	if value == "" {
 		if len(defaultValue) > 0 {
@@ -221,7 +220,7 @@ func (r *settingRepo) getMany(keys ...biz.SettingKey) (map[biz.SettingKey]string
 	return values, nil
 }
 
-// getRaw 从数据库获取设置项的原始字符串值
+// getRaw 返回设置项的原始值，不存在时为空串
 func (r *settingRepo) getRaw(key biz.SettingKey) (string, error) {
 	setting := new(biz.Setting)
 	if err := r.db.Where("key = ?", key).First(setting).Error; err != nil {

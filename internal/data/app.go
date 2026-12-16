@@ -101,7 +101,6 @@ func (r *appRepo) UpdateOrder(slugs []string) error {
 }
 
 func (r *appRepo) DownloadCallback(slug string) {
-	// 下载回调
 	if err := r.api.AppCallback(slug); err != nil {
 		r.log.Warn(r.t.Get("download callback failed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", 0), slog.String("app", slug), slog.Any("err", err))
 	}
@@ -149,12 +148,11 @@ func (r *appRepo) ResolveScript(item *api.App, matchChannel, action, execVersion
 	return shell.RemoteScript(shellUrl, shellChannel, shellVersion), nil
 }
 
-// ExecScript 执行脚本
 func (r *appRepo) ExecScript(ctx context.Context, script string) error {
 	return shell.ExecWithOutput(ctx, script)
 }
 
-// PreCheck 校验依赖表达式，pending 为有排队任务的应用
+// PreCheck 按已安装和排队中的应用校验依赖表达式
 func (r *appRepo) PreCheck(app *api.App, catalog api.Apps, pending []string) error {
 	if strings.TrimSpace(app.Depends) == "" {
 		return nil
@@ -180,7 +178,7 @@ func (r *appRepo) PreCheck(app *api.App, catalog api.Apps, pending []string) err
 		env := map[string]any{
 			"apps":      apps,
 			"installed": state,
-			"self":      app.Slug, // 让同一互斥组的应用共用一条表达式
+			"self":      app.Slug, // 同一互斥组的应用共用一条表达式
 		}
 		output, err := expr.Eval(app.Depends, env)
 		if err != nil {
@@ -210,7 +208,6 @@ func (r *appRepo) GetCustom(slug string) (*biz.AppCustom, error) {
 
 func (r *appRepo) SaveCustom(ctx context.Context, slug string, custom *biz.AppCustom) error {
 	dir := r.customDir(slug)
-	// 全部为空时直接清理目录
 	if strings.TrimSpace(custom.PreScript) == "" && strings.TrimSpace(custom.Args) == "" {
 		return io.Remove(dir)
 	}
@@ -242,7 +239,7 @@ func (r *appRepo) SaveCustom(ctx context.Context, slug string, custom *biz.AppCu
 	return nil
 }
 
-// customDir 自定义编译参数存放目录,安装脚本在编译时直接读取
+// customDir 自定义编译参数目录，安装脚本直接读取
 func (r *appRepo) customDir(slug string) string {
 	return filepath.Join(app.Root, "panel", "storage", "customize", slug)
 }

@@ -23,7 +23,7 @@ func TestEnvironmentInstalledVersionCache(t *testing.T) {
 
 	bin := filepath.Join(root, "server", "nodejs", "20", "bin", "node")
 	counter := filepath.Join(root, "probes")
-	// 先删再建，与安装、更新脚本重新解包一致；每次执行在 counter 里记一笔
+	// 先删再建，模拟安装脚本重新解包
 	install := func(version string) {
 		t.Helper()
 		_ = os.Remove(bin)
@@ -42,7 +42,7 @@ func TestEnvironmentInstalledVersionCache(t *testing.T) {
 	check.Equal(t, repo.InstalledVersion(t.Context(), "nodejs", "20"), "20.1.0")
 	check.Equal(t, probes(), 1, check.Msgf("文件没变时应复用缓存"))
 
-	// tar 会把 mtime 还原成归档里的时间，大小也可能相同，换了文件仍要重新探测
+	// 模拟 tar 还原 mtime
 	info, err := os.Stat(bin)
 	must.NoError(t, err)
 	time.Sleep(20 * time.Millisecond) // ctime 的精度是内核时钟节拍

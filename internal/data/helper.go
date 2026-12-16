@@ -12,7 +12,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/app"
 )
 
-// upsert 分批大小
 const upsertBatchSize = 100
 
 var (
@@ -38,7 +37,6 @@ func openSharedDB(name string) (*gorm.DB, error) {
 	return db, nil
 }
 
-// openDB 打开数据库
 func openDB(name string) (*gorm.DB, error) {
 	if err := registerZstdSerializer(); err != nil {
 		return nil, err
@@ -59,7 +57,6 @@ func openDB(name string) (*gorm.DB, error) {
 	return db, nil
 }
 
-// batchUpsert 通用分批 upsert 辅助函数
 func batchUpsert[T any](db *gorm.DB, items []T, conflict clause.OnConflict) error {
 	for i := 0; i < len(items); i += upsertBatchSize {
 		end := min(i+upsertBatchSize, len(items))

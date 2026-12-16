@@ -27,40 +27,8 @@ type onePanelAdapter struct {
 	t *gotext.Locale
 	*migrationClient
 
-	v1    bool // 来源面板为 1Panel v1
-	known bool // 大版本已确定，不再回落重试
-}
-
-type onePanelDatabaseServer struct {
-	subtype, name, version string
-}
-
-// newOnePanelClient 1Panel 以 JSON 提交，认证为请求头中的 md5("1panel" + 接口密钥 + 时间戳)
-func newOnePanelClient(conn *request.ToolboxMigrationConnection, client *resty.Client) *migrationClient {
-	return &migrationClient{
-		client: client,
-		url:    conn.URL,
-		sign: func(req *resty.Request) {
-			timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-			token := md5.Sum([]byte("1panel" + conn.APIKey + timestamp)) //nolint:gosec
-			req.SetHeader("1Panel-Timestamp", timestamp).SetHeader("1Panel-Token", hex.EncodeToString(token[:]))
-		},
-		unwrap: func(body []byte) (any, error) {
-			var result struct {
-				Code    int    `json:"code"`
-				Message string `json:"message"`
-				Data    any    `json:"data"`
-			}
-			if err := json.Unmarshal(body, &result); err != nil {
-				return nil, fmt.Errorf("invalid response: %w", err)
-			}
-			if result.Code != http.StatusOK {
-				return nil, errors.New(result.Message)
-			}
-			return result.Data, nil
-		},
-		downloadParam: "path",
-	}
+	v1    bool
+	known bool // 大版本已确定
 }
 
 func (a *onePanelAdapter) Probe(ctx context.Context) (*types.MigrationSource, error) {
@@ -80,9 +48,9 @@ func (a *onePanelAdapter) Items(ctx context.Context) ([]types.MigrationItem, err
 	return slices.Concat(websites, a.databaseItems(ctx, servers), a.databaseUserItems(ctx, servers)), nil
 }
 
-// websiteItems 列出静态、反代与 PHP 运行环境网站
+// websiteItems 列出网站，不支持的类型标记为阻断
 func (a *onePanelAdapter) websiteItems(ctx context.Context) ([]types.MigrationItem, error) {
-	// orderBy 用 created_at：v1 只接受下划线写法，v2 两种都接受
+	// v1 只接受下划线写法的 orderBy
 	data, err := a.api(ctx, http.MethodPost, "/websites/search", map[string]any{
 		"page": 1, "pageSize": 10000, "name": "", "orderBy": "created_at", "order": "descending",
 	})
@@ -103,7 +71,7 @@ func (a *onePanelAdapter) websiteItems(ctx context.Context) ([]types.MigrationIt
 			Status:     lo.Ternary(strings.EqualFold(cast.ToString(row["status"]), "running"), "running", "stopped"),
 			TargetName: name, SourceID: id, SourcePath: cast.ToString(row["sitePath"]),
 		}
-		// PHP 站点跑在 1Panel 运行环境容器里，其余运行环境与应用商店站点依赖容器编排，无法迁移到 systemd 形态
+		// 仅 PHP 运行环境可迁移，其余依赖容器编排
 		switch typ := strings.ToLower(cast.ToString(row["type"])); typ {
 		case "static":
 			item.Subtype = "static"
@@ -114,9 +82,8 @@ func (a *onePanelAdapter) websiteItems(ctx context.Context) ([]types.MigrationIt
 			if !strings.EqualFold(cast.ToString(row["runtimeType"]), "php") {
 				item.Blockers = []string{a.t.Get("only PHP runtime websites can be migrated: %s", cast.ToString(row["runtimeType"]))}
 			}
-			// 网站列表只给运行环境名，版本得从运行环境列表里取
+			// 网站列表只有运行环境名，版本从运行环境列表取
 			item.Version = runtimes[cast.ToString(row["runtimeName"])]
-			// 1Panel 的数据库跑在容器里，提醒修改
 			item.Warnings = []string{a.t.Get("if the site connects to a database, change the host in its config from the 1Panel container name to localhost")}
 		default:
 			item.Subtype = typ
@@ -127,7 +94,7 @@ func (a *onePanelAdapter) websiteItems(ctx context.Context) ([]types.MigrationIt
 	return items, nil
 }
 
-// phpRuntimes 返回 PHP 运行环境名到版本号的映射
+// phpRuntimes 返回运行环境名到版本的映射
 func (a *onePanelAdapter) phpRuntimes(ctx context.Context) map[string]string {
 	data, err := a.api(ctx, http.MethodPost, "/runtimes/search", map[string]any{
 		"page": 1, "pageSize": 10000, "type": "php",
@@ -140,7 +107,7 @@ func (a *onePanelAdapter) phpRuntimes(ctx context.Context) map[string]string {
 	})
 }
 
-// databaseServers 列出本机 MySQL / MariaDB / PostgreSQL 服务
+// databaseServers 列出本机数据库服务
 func (a *onePanelAdapter) databaseServers(ctx context.Context) []onePanelDatabaseServer {
 	var servers []onePanelDatabaseServer
 	for _, subtype := range []string{"mysql", "mariadb", "postgresql"} {
@@ -149,7 +116,7 @@ func (a *onePanelAdapter) databaseServers(ctx context.Context) []onePanelDatabas
 			continue
 		}
 		for _, server := range a.rows(data) {
-			// from 为 remote 表示外部数据库，其数据不在来源服务器上
+			// from 为 remote 的是外部数据库
 			name := cast.ToString(server["database"])
 			if name == "" || strings.EqualFold(cast.ToString(server["from"]), "remote") {
 				continue
@@ -175,7 +142,7 @@ func (a *onePanelAdapter) databasesOf(ctx context.Context, subtype, server, vers
 	if subtype == "postgresql" {
 		path = "/databases/pg/search"
 	}
-	// orderBy 用 name：v1 只接受 created_at，v2 只接受 createdAt，name 两边都收
+	// orderBy 用 name，v1 与 v2 都接受
 	data, err := a.api(ctx, http.MethodPost, path, map[string]any{
 		"page": 1, "pageSize": 10000, "info": "", "database": server, "orderBy": "name", "order": "descending",
 	})
@@ -197,7 +164,7 @@ func (a *onePanelAdapter) databasesOf(ctx context.Context, subtype, server, vers
 	return items
 }
 
-// databaseUserItems 列出各数据库服务下的用户，1Panel 的用户接口直接返回明文密码
+// databaseUserItems 列出各数据库服务下的用户
 func (a *onePanelAdapter) databaseUserItems(
 	ctx context.Context,
 	servers []onePanelDatabaseServer,
@@ -224,7 +191,7 @@ func (a *onePanelAdapter) usersOf(ctx context.Context, subtype, server string) [
 	items := make([]types.MigrationItem, 0)
 	for _, row := range a.rows(data) {
 		username, password := cast.ToString(row["username"]), cast.ToString(row["password"])
-		// 密码不可见的用户迁过去也连不上，不如不迁
+		// 密码不可见的用户迁移后无法使用
 		if username == "" || password == "" {
 			continue
 		}
@@ -264,7 +231,7 @@ func (a *onePanelAdapter) websiteDetail(
 	}
 	row := cast.ToStringMap(data)
 
-	// 站点目录下的 index 才是网站文件根，siteDir 则是相对它的运行目录
+	// 文件根是 sitePath/index，siteDir 相对于它
 	path := strings.TrimRight(cast.ToString(row["sitePath"]), "/") + "/index"
 	website := &types.MigrationWebsite{
 		Type: item.Subtype, Path: path, Root: path, Remark: cast.ToString(row["remark"]),
@@ -282,7 +249,7 @@ func (a *onePanelAdapter) websiteDetail(
 	}
 	website.Domains, website.Listens = a.domains(ctx, item.SourceID)
 	website.Proxies = a.proxies(ctx, item.SourceID)
-	// 反代站点的根代理写在 proxy 字段，与代理列表重复时以列表为准
+	// 根代理在 proxy 字段，与列表重复时以列表为准
 	if item.Subtype == "proxy" && !slices.ContainsFunc(website.Proxies, func(proxy types.MigrationProxy) bool {
 		return proxy.Location == "/"
 	}) {
@@ -295,7 +262,7 @@ func (a *onePanelAdapter) websiteDetail(
 	return website, nil
 }
 
-// runtimePHP 读取运行环境的 PHP 版本，version 可能只有主版本号，params 中的才完整
+// runtimePHP 读取运行环境的 PHP 版本，优先取 params
 func (a *onePanelAdapter) runtimePHP(ctx context.Context, runtimeID string) uint {
 	if runtimeID == "" || runtimeID == "0" {
 		return 0
@@ -352,7 +319,7 @@ func (a *onePanelAdapter) proxies(ctx context.Context, websiteID string) []types
 	return proxies
 }
 
-// proxyPass 补全代理目标的协议，1Panel 的 proxy 字段可能只有 host:port
+// proxyPass 为只有 host:port 的代理目标补全协议
 func (a *onePanelAdapter) proxyPass(pass string) string {
 	if strings.Contains(pass, "://") {
 		return pass
@@ -361,7 +328,7 @@ func (a *onePanelAdapter) proxyPass(pass string) string {
 	return "http://" + pass
 }
 
-// redirects 读取站点重定向规则，v1 与 v2 都按站点 ID 查询
+// redirects 读取站点重定向规则
 func (a *onePanelAdapter) redirects(ctx context.Context, websiteID string) []types.MigrationRedirect {
 	data, err := a.api(ctx, http.MethodPost, "/websites/redirect", map[string]any{"websiteId": cast.ToUint(websiteID)})
 	if err != nil {
@@ -442,7 +409,7 @@ func (a *onePanelAdapter) databaseDetail(
 	}, nil
 }
 
-// databaseUserDetail 重新读取用户密码，迁移执行时密码可能已被改过
+// databaseUserDetail 重新读取可能已变更的密码
 func (a *onePanelAdapter) databaseUserDetail(
 	ctx context.Context,
 	item types.MigrationItem,
@@ -477,7 +444,7 @@ func (a *onePanelAdapter) SetRunning(ctx context.Context, item types.MigrationIt
 func (a *onePanelAdapter) Backup(ctx context.Context, detail *types.MigrationDetail) (string, error) {
 	item := detail.Item
 	name := item.Name
-	// 备份记录查询无条件按 name 过滤，而网站记录的 name 在 v1 存主域名、v2 存别名；先读一次站点，顺带确定版本
+	// 先读站点以确定版本，v1 备份记录的 name 是主域名
 	if item.Type == "website" {
 		data, err := a.api(ctx, http.MethodGet, "/websites/"+item.SourceID, nil)
 		if err != nil {
@@ -498,7 +465,7 @@ func (a *onePanelAdapter) Backup(ctx context.Context, detail *types.MigrationDet
 		return "", errors.New(a.t.Get("unsupported migration resource type: %s", item.Type))
 	}
 
-	// v1 的备份接口是同步的，站点稍大就会超过默认超时；v2 立即返回，放宽超时没有副作用
+	// v1 的备份接口是同步的，需延长超时
 	if err := a.tryVersions(func() error {
 		_, err := a.callTimeout(ctx, http.MethodPost, a.resolve("/backups/backup"), backup, 30*time.Minute)
 		return err
@@ -510,7 +477,7 @@ func (a *onePanelAdapter) Backup(ctx context.Context, detail *types.MigrationDet
 		return "", err
 	}
 
-	// 记录里只有目录与文件名，需换取绝对路径；备份账号 v1 用 source、v2 用 downloadAccountID
+	// 账号字段 v1 为 source，v2 为 downloadAccountID
 	path, err := a.api(ctx, http.MethodPost, "/backups/record/download", map[string]any{
 		"source": "LOCAL", "downloadAccountID": 1,
 		"fileDir": record["fileDir"], "fileName": record["fileName"],
@@ -521,7 +488,7 @@ func (a *onePanelAdapter) Backup(ctx context.Context, detail *types.MigrationDet
 	return cast.ToString(path), nil
 }
 
-// waitBackup 轮询最新一条备份记录直到写盘完成，v2 的备份接口只是把任务丢进后台就返回
+// waitBackup 轮询最新的备份记录直到备份完成
 func (a *onePanelAdapter) waitBackup(ctx context.Context, backup map[string]any) (map[string]any, error) {
 	for range 3600 {
 		data, err := a.api(ctx, http.MethodPost, "/backups/record/search", map[string]any{
@@ -531,7 +498,7 @@ func (a *onePanelAdapter) waitBackup(ctx context.Context, backup map[string]any)
 			return nil, err
 		}
 		if records := a.rows(cast.ToStringMap(data)["items"]); len(records) > 0 {
-			// v1 的备份记录没有 status，记录出现即代表备份已完成
+			// v1 的备份记录没有 status，出现即已完成
 			switch cast.ToString(records[0]["status"]) {
 			case "", "Success":
 				return records[0], nil
@@ -557,7 +524,7 @@ func (a *onePanelAdapter) Download(ctx context.Context, remote, local string, pr
 	})
 }
 
-// api 调用 1Panel 接口
+// api 调用 1Panel 接口，自动识别大版本
 func (a *onePanelAdapter) api(ctx context.Context, method, path string, body map[string]any) (any, error) {
 	var data any
 	err := a.tryVersions(func() error {
@@ -569,7 +536,7 @@ func (a *onePanelAdapter) api(ctx context.Context, method, path string, body map
 	return data, err
 }
 
-// resolve 拼接接口路径，v1 与 v2 的前缀不同，且备份接口在 v1 挂在 /settings 下
+// resolve 按大版本拼接接口路径
 func (a *onePanelAdapter) resolve(path string) string {
 	if !a.v1 {
 		return "/api/v2" + path
@@ -581,7 +548,7 @@ func (a *onePanelAdapter) resolve(path string) string {
 	return "/api/v1" + path
 }
 
-// tryVersions 大版本未确定时先按 v2 再按 v1 尝试，两版都失败则同时上报两个错误
+// tryVersions 版本未确定时依次尝试 v2、v1
 func (a *onePanelAdapter) tryVersions(run func() error) error {
 	err := run()
 	if err == nil {
@@ -600,6 +567,38 @@ func (a *onePanelAdapter) tryVersions(run func() error) error {
 	}
 	a.v1 = false
 
-	// v2 在 v1 面板上只会拿到未认证守卫页（如 416），真实原因通常在后一条
+	// v1 面板对 v2 请求只返回守卫页，需保留两条错误
 	return fmt.Errorf("v2: %w; v1: %w", err, retry)
+}
+
+type onePanelDatabaseServer struct {
+	subtype, name, version string
+}
+
+// newOnePanelClient 签名为 md5("1panel" + 密钥 + 时间戳)
+func newOnePanelClient(conn *request.ToolboxMigrationConnection, client *resty.Client) *migrationClient {
+	return &migrationClient{
+		client: client,
+		url:    conn.URL,
+		sign: func(req *resty.Request) {
+			timestamp := strconv.FormatInt(time.Now().Unix(), 10)
+			token := md5.Sum([]byte("1panel" + conn.APIKey + timestamp)) //nolint:gosec
+			req.SetHeader("1Panel-Timestamp", timestamp).SetHeader("1Panel-Token", hex.EncodeToString(token[:]))
+		},
+		unwrap: func(body []byte) (any, error) {
+			var result struct {
+				Code    int    `json:"code"`
+				Message string `json:"message"`
+				Data    any    `json:"data"`
+			}
+			if err := json.Unmarshal(body, &result); err != nil {
+				return nil, fmt.Errorf("invalid response: %w", err)
+			}
+			if result.Code != http.StatusOK {
+				return nil, errors.New(result.Message)
+			}
+			return result.Data, nil
+		},
+		downloadParam: "path",
+	}
 }

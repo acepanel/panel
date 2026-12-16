@@ -45,7 +45,6 @@ func TestMigrationSourceClientReusesConnectionWithoutCookies(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	repo := NewMigrationSourceRepo(gotext.NewLocale("", "en"))
-	// 地址带安全入口路径，接口请求应落在根路径上
 	conn := &request.ToolboxMigrationConnection{SourcePanel: "baota", URL: srv.URL + "/entrance", APIKey: "key"}
 	for range 3 {
 		source, err := repo.Probe(t.Context(), conn)

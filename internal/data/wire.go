@@ -8,7 +8,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 )
 
-// Module 装配数据访问层，对外导出 biz 中定义的仓储接口
+// Module 装配数据访问层
 var Module = wire.New().
 	Provide(NewAlertRepo).
 	Provide(NewAppRepo).

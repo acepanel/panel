@@ -38,7 +38,7 @@ func (r *taskRepo) List(page, limit uint) ([]*biz.Task, int64, error) {
 	return tasks, total, err
 }
 
-// ListActive 等待中和运行中的任务，运行中的最早入队，排在最前
+// ListActive 按入队顺序返回等待中和运行中的任务
 func (r *taskRepo) ListActive() ([]*biz.Task, error) {
 	tasks := make([]*biz.Task, 0)
 	err := r.db.Where("status IN ?", []biz.TaskStatus{biz.TaskStatusWaiting, biz.TaskStatusRunning}).Order("id asc").Find(&tasks).Error
@@ -66,7 +66,6 @@ func (r *taskRepo) Delete(id uint) error {
 		return errors.New(r.t.Get("please cancel the task first"))
 	}
 
-	// 清理任务日志文件
 	if task.Log != "" {
 		_ = os.Remove(task.Log)
 	}
@@ -75,7 +74,7 @@ func (r *taskRepo) Delete(id uint) error {
 }
 
 func (r *taskRepo) Cancel(id uint) error {
-	// 等待中的任务直接原子标记取消，避免与运行器取任务竞争
+	// 原子地取消等待中的任务，避免与运行器竞争
 	result := r.db.Model(&biz.Task{}).Where("id = ? AND status = ?", id, biz.TaskStatusWaiting).Update("status", biz.TaskStatusCanceled)
 	if result.Error != nil {
 		return result.Error
@@ -92,7 +91,6 @@ func (r *taskRepo) Cancel(id uint) error {
 		return errors.New(r.t.Get("task is not waiting or running"))
 	}
 
-	// 运行中的任务交由运行器杀死进程组
 	if !r.runner.Cancel(id) {
 		return errors.New(r.t.Get("task has already finished"))
 	}
@@ -100,7 +98,7 @@ func (r *taskRepo) Cancel(id uint) error {
 }
 
 func (r *taskRepo) Push(task *biz.Task) error {
-	// 防止有人喜欢酒吧点炒饭，按语言无关的任务标识去重
+	// 按与语言无关的 Key 去重
 	if task.Key != "" {
 		var count int64
 		if err := r.db.Model(&biz.Task{}).Where("`key` = ? and (status = ? or status = ?)", task.Key, biz.TaskStatusWaiting, biz.TaskStatusRunning).Count(&count).Error; err != nil {

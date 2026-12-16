@@ -24,7 +24,6 @@ func NewContainerNetworkRepo(setting biz.SettingRepo) biz.ContainerNetworkRepo {
 	return &containerNetworkRepo{dockerRepo{setting}}
 }
 
-// List 列出网络
 func (r *containerNetworkRepo) List(ctx context.Context) ([]types.ContainerNetwork, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -75,7 +74,6 @@ func (r *containerNetworkRepo) List(ctx context.Context) ([]types.ContainerNetwo
 	return networks, nil
 }
 
-// Create 创建网络
 func (r *containerNetworkRepo) Create(ctx context.Context, req *request.ContainerNetworkCreate) (string, error) {
 	apiClient, err := r.client()
 	if err != nil {
@@ -135,7 +133,6 @@ func (r *containerNetworkRepo) Create(ctx context.Context, req *request.Containe
 	return resp.ID, err
 }
 
-// Remove 删除网络
 func (r *containerNetworkRepo) Remove(ctx context.Context, id string) error {
 	apiClient, err := r.client()
 	if err != nil {
@@ -143,7 +140,6 @@ func (r *containerNetworkRepo) Remove(ctx context.Context, id string) error {
 	}
 	defer func(apiClient *client.Client) { _ = apiClient.Close() }(apiClient)
 
-	// 拦截受保护网络的删除
 	info, err := apiClient.NetworkInspect(ctx, id, client.NetworkInspectOptions{})
 	if err != nil {
 		return err
@@ -157,7 +153,7 @@ func (r *containerNetworkRepo) Remove(ctx context.Context, id string) error {
 	return err
 }
 
-// Prune 清理未使用的网络
+// Prune 清理未使用且非面板创建的网络
 func (r *containerNetworkRepo) Prune(ctx context.Context) error {
 	apiClient, err := r.client()
 	if err != nil {

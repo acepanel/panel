@@ -36,7 +36,6 @@ func newTaskRepoForTest(t *testing.T) *taskRepo {
 func TestTaskPushDedup(t *testing.T) {
 	repo := newTaskRepoForTest(t)
 
-	// shell 含随机片段也按 key 去重
 	if err := repo.Push(&biz.Task{Key: "backup:website:a", Name: "备份", Status: biz.TaskStatusWaiting, Shell: "echo 1"}); err != nil {
 		t.Fatalf("first Push: %v", err)
 	}
@@ -44,12 +43,10 @@ func TestTaskPushDedup(t *testing.T) {
 		t.Fatal("duplicate key should be rejected")
 	}
 
-	// 不同 key 放行
 	if err := repo.Push(&biz.Task{Key: "backup:website:b", Name: "Backup", Status: biz.TaskStatusWaiting, Shell: "echo 3"}); err != nil {
 		t.Fatalf("different key should pass: %v", err)
 	}
 
-	// 终态后同 key 放行
 	if err := repo.db.Model(&biz.Task{}).Where("`key` = ?", "backup:website:a").Update("status", biz.TaskStatusCanceled).Error; err != nil {
 		t.Fatal(err)
 	}

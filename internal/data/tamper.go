@@ -11,11 +11,10 @@ import (
 )
 
 type tamperRepo struct {
-	db    *gorm.DB // 主库存规则
-	logDB *gorm.DB // 独立库存拦截日志(高频写入)
+	db    *gorm.DB
+	logDB *gorm.DB
 }
 
-// NewTamperRepo 创建防篡改数据访问实例
 func NewTamperRepo(db *gorm.DB) (biz.TamperRepo, error) {
 	logDB, err := openSharedDB("tamper")
 	if err != nil {

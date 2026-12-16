@@ -19,7 +19,7 @@ func NewMigrationArchiveRepo() biz.MigrationArchiveRepo {
 	return &migrationArchiveRepo{}
 }
 
-// TempDir 在面板目录下创建临时目录，避免大文件撑爆 /tmp（常为内存盘）
+// TempDir 在面板目录下创建临时目录，不用 /tmp
 func (r *migrationArchiveRepo) TempDir() (string, error) {
 	base := filepath.Join(app.Root, "tmp")
 	if err := os.MkdirAll(base, 0755); err != nil {
@@ -28,7 +28,7 @@ func (r *migrationArchiveRepo) TempDir() (string, error) {
 	return os.MkdirTemp(base, "migration-*")
 }
 
-// Extract 解包归档，返回真实内容根目录（归档常带一层同名目录）
+// Extract 解包归档，只有一个顶层目录时返回该目录
 func (r *migrationArchiveRepo) Extract(ctx context.Context, archive, target string) (string, error) {
 	if err := os.MkdirAll(target, 0755); err != nil {
 		return "", err
