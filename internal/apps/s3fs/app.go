@@ -45,7 +45,6 @@ func (s *App) Status(ctx context.Context) string {
 	return types.AppStatusNA
 }
 
-// List 所有 S3fs 挂载
 func (s *App) List(w http.ResponseWriter, r *http.Request) {
 	list, err := s.mounts(r.Context())
 	if err != nil {
@@ -62,7 +61,6 @@ func (s *App) List(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Create 添加 S3fs 挂载
 func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[Create](r)
 	if err != nil {
@@ -70,15 +68,13 @@ func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 检查下地域节点中是否包含bucket，如果包含了，肯定是错误的；只看主机名前缀与路径，
-	// 子串匹配会把名字恰好是地址片段（如 oss、cn）的存储桶拒掉
+	// 只比较主机名前缀与路径，不做子串匹配
 	if endpoint, _ := url.Parse(req.URL); endpoint != nil &&
 		(strings.HasPrefix(endpoint.Hostname(), req.Bucket+".") || strings.Trim(endpoint.Path, "/") == req.Bucket) {
 		service.Error(w, http.StatusUnprocessableEntity, s.t.Get("endpoint should not contain bucket"))
 		return
 	}
 
-	// 检查挂载目录是否存在且为空
 	if !io.Exists(req.Path) {
 		if err = os.MkdirAll(req.Path, 0755); err != nil {
 			service.Error(w, http.StatusUnprocessableEntity, s.t.Get("failed to create mount path: %v", err))
@@ -107,7 +103,7 @@ func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusInternalServerError, s.t.Get("failed to create passwd file: %v", err))
 		return
 	}
-	// 挂载失败要回滚 fstab 与密码文件，回滚被取消会残留脏行导致下次开机挂载失败
+	// 挂载与回滚须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	if _, err = shell.Execf(ctx, `echo 's3fs#%s %s fuse3 _netdev,allow_other,url=%s,passwd_file=/etc/passwd-s3fs-%s 0 0' >> /etc/fstab`, req.Bucket, req.Path, req.URL, cast.ToString(id)); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -130,7 +126,6 @@ func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// Delete 删除 S3fs 挂载
 func (s *App) Delete(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[Delete](r)
 	if err != nil {
@@ -150,11 +145,10 @@ func (s *App) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 卸载后还要清 fstab 与密码文件，中途取消会留下脏行和残留凭据
+	// 卸载与清理须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	_, _ = shell.Execf(ctx, `fusermount3 -uz '%s'`, mount.Path)
 	_, err2 := shell.Execf(ctx, `umount -lf '%s'`, mount.Path)
-	// 卸载之后再检查下是否还有挂载
 	if _, err = shell.Execf(ctx, "mountpoint -q %s", shell.Quote(mount.Path)); err == nil {
 		service.Error(w, http.StatusUnprocessableEntity, s.t.Get("failed to unmount: %v", err2))
 		return

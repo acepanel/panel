@@ -26,8 +26,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// passwordPipe 把密码源源不断地喂给 pure-pw 的两次密码提示
-// 密码取自环境变量 FTP_PASSWORD，不进命令行也就不受 shell 元字符影响
+// passwordPipe 从 FTP_PASSWORD 向 pure-pw 重复输入密码
 const passwordPipe = `while printf '%%s\n' "$FTP_PASSWORD"; do :; done | `
 
 type App struct {
@@ -58,7 +57,6 @@ func (s *App) Status(ctx context.Context) string {
 	return types.AggregateAppStatus(ok)
 }
 
-// List 获取用户列表
 func (s *App) List(w http.ResponseWriter, r *http.Request) {
 	listRaw, err := shell.Execf(r.Context(), "pure-pw list")
 	if err != nil {
@@ -90,7 +88,6 @@ func (s *App) List(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Create 创建用户
 func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[Create](r)
 	if err != nil {
@@ -106,7 +103,7 @@ func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// mkdb 被取消会让文本库已改、二进制库未重建，FTP 认证与面板显示不一致
+	// useradd 与 mkdb 须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	if _, err = shell.ExecfWithEnv(ctx, s.passwordEnv(req.Password), passwordPipe+`pure-pw useradd %s -u www -g www -d %s`, shell.Quote(req.Username), shell.Quote(req.Path)); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -121,7 +118,6 @@ func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// Delete 删除用户
 func (s *App) Delete(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[Delete](r)
 	if err != nil {
@@ -129,7 +125,7 @@ func (s *App) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// mkdb 被取消会让二进制库里仍留着已删的用户，FTP 照旧认证通过
+	// userdel 与 mkdb 须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	if _, err = shell.Execf(ctx, "pure-pw userdel '%s' -m", req.Username); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -144,7 +140,6 @@ func (s *App) Delete(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// ChangePassword 修改密码
 func (s *App) ChangePassword(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ChangePassword](r)
 	if err != nil {
@@ -152,7 +147,7 @@ func (s *App) ChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// mkdb 被取消会让二进制库仍是旧密码，FTP 认的还是改前的密码
+	// passwd 与 mkdb 须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	if _, err = shell.ExecfWithEnv(ctx, s.passwordEnv(req.Password), passwordPipe+`pure-pw passwd %s -m`, shell.Quote(req.Username)); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -167,7 +162,6 @@ func (s *App) ChangePassword(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// GetPort 获取端口
 func (s *App) GetPort(w http.ResponseWriter, r *http.Request) {
 	config, err := io.Read(s.ConfPath())
 	if err != nil {
@@ -179,7 +173,6 @@ func (s *App) GetPort(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, s.Port(config))
 }
 
-// UpdatePort 设置端口
 func (s *App) UpdatePort(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[UpdatePort](r)
 	if err != nil {
@@ -199,7 +192,7 @@ func (s *App) UpdatePort(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 端口已改写入盘，放行与重启不跟随请求取消，否则新端口不通
+	// 端口已写入配置，放行与重启不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	running, err := firewall.OpenPort(ctx, req.Port, "")
 	if err != nil {
@@ -216,7 +209,6 @@ func (s *App) UpdatePort(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// GetConfigTune 获取 Pure-FTPd 配置调整参数
 func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	confPath := s.ConfPath()
 	config, err := io.Read(confPath)
@@ -232,7 +224,6 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, tune)
 }
 
-// UpdateConfigTune 更新 Pure-FTPd 配置调整参数
 func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ConfigTune](r)
 	if err != nil {
@@ -252,12 +243,11 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	common.WriteTune(w, r, s.log, s.t, "pureftpd", confPath, config, 0644, common.Restart("pure-ftpd"), slog.String("max_clients_number", req.MaxClientsNumber), slog.String("max_clients_per_ip", req.MaxClientsPerIP), slog.String("max_idle_time", req.MaxIdleTime), slog.String("max_load", req.MaxLoad), slog.String("passive_port_range", req.PassivePortRange), slog.String("anonymous_only", req.AnonymousOnly), slog.String("no_anonymous", req.NoAnonymous), slog.String("max_disk_usage", req.MaxDiskUsage))
 }
 
-// ConfPath 主配置文件路径
 func (s *App) ConfPath() string {
 	return app.Root + "/server/pure-ftpd/etc/pure-ftpd.conf"
 }
 
-// Port 从配置内容解析监听端口，Bind 形如 "0.0.0.0,21"，未指定端口时为默认的 21
+// Port 解析 Bind 中的端口，未指定时为 21
 func (s *App) Port(config string) int {
 	bind := strings.Trim(confval.FTP.Get(config, "Bind"), `"'`)
 	if _, port, ok := strings.Cut(bind, ","); ok {

@@ -15,7 +15,7 @@ type JailName struct {
 	Name string `form:"name" json:"name" validate:"required && regex:\"^[a-zA-Z0-9_.-]+$\""`
 }
 
-// Update 只允许改这几项，过滤器、端口与日志路径随规则文件原样保留
+// Update 不含过滤器、端口与日志路径
 type Update struct {
 	Name     string `form:"name" json:"name" validate:"required && regex:\"^[a-zA-Z0-9_.-]+$\""`
 	Enabled  bool   `json:"enabled"`

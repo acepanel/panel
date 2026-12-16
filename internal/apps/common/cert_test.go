@@ -23,7 +23,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/config"
 )
 
-// certFixture 面板根目录指向临时目录，applied 记录最近一次交给应用的证书
 type certFixture struct {
 	cert      *Cert
 	dir       string
@@ -110,7 +109,6 @@ func TestCertSync(t *testing.T) {
 		return f.logs.String()
 	}
 
-	// 有改动记一条，失败记一条告警
 	check.Equal(t, strings.Count(run(), "app cert synced"), 1)
 	f.applyErr = errors.New("config test failed")
 	logs := run()
@@ -128,7 +126,6 @@ func TestCertUpdate(t *testing.T) {
 		check.Equal(t, f.update(t, custom).Code, http.StatusOK)
 		check.Equal(t, f.applied, [2]string{string(customCert), string(customKey)})
 
-		// 改回跟随后自定义证书不留在盘上
 		check.Equal(t, f.update(t, map[string]string{"mode": "panel"}).Code, http.StatusOK)
 		check.Equal(t, f.applied, [2]string{"", ""})
 		_, err := os.Stat(filepath.Join(f.dir, "custom.key"))

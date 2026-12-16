@@ -6,28 +6,24 @@ type SetRootPassword struct {
 	Password string `form:"password" json:"password" validate:"required && password"`
 }
 
-// ConfigTune MySQL 配置调整
 type ConfigTune struct {
-	// 常规设置
-	Port                 string `form:"port" json:"port" validate:"number && min:1 && max:65535"`
-	MaxConnections       string `form:"max_connections" json:"max_connections"`
-	MaxConnectErrors     string `form:"max_connect_errors" json:"max_connect_errors"`
-	DefaultStorageEngine string `form:"default_storage_engine" json:"default_storage_engine"`
-	TableOpenCache       string `form:"table_open_cache" json:"table_open_cache"`
-	MaxAllowedPacket     string `form:"max_allowed_packet" json:"max_allowed_packet"`
-	OpenFilesLimit       string `form:"open_files_limit" json:"open_files_limit"`
-	// 性能调整
-	KeyBufferSize        string `form:"key_buffer_size" json:"key_buffer_size"`
-	SortBufferSize       string `form:"sort_buffer_size" json:"sort_buffer_size"`
-	ReadBufferSize       string `form:"read_buffer_size" json:"read_buffer_size"`
-	ReadRndBufferSize    string `form:"read_rnd_buffer_size" json:"read_rnd_buffer_size"`
-	JoinBufferSize       string `form:"join_buffer_size" json:"join_buffer_size"`
-	ThreadCacheSize      string `form:"thread_cache_size" json:"thread_cache_size"`
-	ThreadStack          string `form:"thread_stack" json:"thread_stack"`
-	TmpTableSize         string `form:"tmp_table_size" json:"tmp_table_size"`
-	MaxHeapTableSize     string `form:"max_heap_table_size" json:"max_heap_table_size"`
-	MyisamSortBufferSize string `form:"myisam_sort_buffer_size" json:"myisam_sort_buffer_size"`
-	// InnoDB
+	Port                      string `form:"port" json:"port" validate:"number && min:1 && max:65535"`
+	MaxConnections            string `form:"max_connections" json:"max_connections"`
+	MaxConnectErrors          string `form:"max_connect_errors" json:"max_connect_errors"`
+	DefaultStorageEngine      string `form:"default_storage_engine" json:"default_storage_engine"`
+	TableOpenCache            string `form:"table_open_cache" json:"table_open_cache"`
+	MaxAllowedPacket          string `form:"max_allowed_packet" json:"max_allowed_packet"`
+	OpenFilesLimit            string `form:"open_files_limit" json:"open_files_limit"`
+	KeyBufferSize             string `form:"key_buffer_size" json:"key_buffer_size"`
+	SortBufferSize            string `form:"sort_buffer_size" json:"sort_buffer_size"`
+	ReadBufferSize            string `form:"read_buffer_size" json:"read_buffer_size"`
+	ReadRndBufferSize         string `form:"read_rnd_buffer_size" json:"read_rnd_buffer_size"`
+	JoinBufferSize            string `form:"join_buffer_size" json:"join_buffer_size"`
+	ThreadCacheSize           string `form:"thread_cache_size" json:"thread_cache_size"`
+	ThreadStack               string `form:"thread_stack" json:"thread_stack"`
+	TmpTableSize              string `form:"tmp_table_size" json:"tmp_table_size"`
+	MaxHeapTableSize          string `form:"max_heap_table_size" json:"max_heap_table_size"`
+	MyisamSortBufferSize      string `form:"myisam_sort_buffer_size" json:"myisam_sort_buffer_size"`
 	InnodbBufferPoolSize      string `form:"innodb_buffer_pool_size" json:"innodb_buffer_pool_size"`
 	InnodbLogBufferSize       string `form:"innodb_log_buffer_size" json:"innodb_log_buffer_size"`
 	InnodbFlushLogAtTrxCommit string `form:"innodb_flush_log_at_trx_commit" json:"innodb_flush_log_at_trx_commit" validate:"in:0,1,2"`
@@ -35,12 +31,10 @@ type ConfigTune struct {
 	InnodbMaxDirtyPagesPct    string `form:"innodb_max_dirty_pages_pct" json:"innodb_max_dirty_pages_pct"`
 	InnodbReadIoThreads       string `form:"innodb_read_io_threads" json:"innodb_read_io_threads"`
 	InnodbWriteIoThreads      string `form:"innodb_write_io_threads" json:"innodb_write_io_threads"`
-	// 日志
-	SlowQueryLog  string `form:"slow_query_log" json:"slow_query_log"`
-	LongQueryTime string `form:"long_query_time" json:"long_query_time"`
+	SlowQueryLog              string `form:"slow_query_log" json:"slow_query_log"`
+	LongQueryTime             string `form:"long_query_time" json:"long_query_time"`
 }
 
-// TableQuery 表维护列表查询请求
 type TableQuery struct {
 	request.Paginate
 	Database string `form:"database" json:"database"`
@@ -48,24 +42,20 @@ type TableQuery struct {
 	Order    string `form:"order" json:"order" query:"order" validate:"in:asc,desc"`
 }
 
-// MaintenanceTable 维护操作的目标表
 type MaintenanceTable struct {
 	Database string `form:"database" json:"database" validate:"required"`
 	Table    string `form:"table" json:"table" validate:"required"`
 }
 
-// MaintenanceRun 表维护操作请求
 type MaintenanceRun struct {
 	Tables    []MaintenanceTable `form:"tables" json:"tables"`
 	Operation string             `form:"operation" json:"operation" validate:"required"`
 }
 
-// BinlogPurge binlog 清理请求
 type BinlogPurge struct {
 	File string `form:"file" json:"file" validate:"required"`
 }
 
-// Process 数据库进程信息
 type Process struct {
 	ID      int64  `json:"id"`
 	User    string `json:"user"`
@@ -77,7 +67,6 @@ type Process struct {
 	Info    string `json:"info"`
 }
 
-// Transaction InnoDB 事务信息
 type Transaction struct {
 	ID           string `json:"id"`
 	ThreadID     int64  `json:"thread_id"`
@@ -88,7 +77,6 @@ type Transaction struct {
 	RowsModified int64  `json:"rows_modified"`
 }
 
-// LockWait 锁等待对
 type LockWait struct {
 	WaitingThreadID  int64  `json:"waiting_thread_id"`
 	WaitingQuery     string `json:"waiting_query"`
@@ -96,20 +84,17 @@ type LockWait struct {
 	BlockingQuery    string `json:"blocking_query"`
 }
 
-// Transactions 事务与锁等待响应
 type Transactions struct {
 	Transactions []Transaction `json:"transactions"`
 	LockWaits    []LockWait    `json:"lock_waits"`
 }
 
-// TopSQLQuery Top SQL 查询请求
 type TopSQLQuery struct {
 	request.Paginate
 	Sort  string `form:"sort" json:"sort" query:"sort" validate:"in:calls,total_ms,mean_ms,rows_sent,rows_examined"`
 	Order string `form:"order" json:"order" query:"order" validate:"in:asc,desc"`
 }
 
-// TopSQLItem Top SQL 统计项
 type TopSQLItem struct {
 	Database     string  `json:"database"`
 	Calls        int64   `json:"calls"`
@@ -120,7 +105,6 @@ type TopSQLItem struct {
 	Query        string  `json:"query"`
 }
 
-// TopSQL Top SQL 响应
 type TopSQL struct {
 	Supported      bool         `json:"supported"`
 	Enabled        bool         `json:"enabled"`
@@ -129,7 +113,6 @@ type TopSQL struct {
 	Items          []TopSQLItem `json:"items"`
 }
 
-// TableInfo 表维护信息
 type TableInfo struct {
 	Database     string  `json:"database"`
 	Table        string  `json:"table"`
@@ -140,21 +123,18 @@ type TableInfo struct {
 	FragmentRate float64 `json:"fragment_rate"`
 }
 
-// BinlogFile binlog 文件信息
 type BinlogFile struct {
 	Name      string `json:"name"`
 	Size      string `json:"size"`
 	SizeBytes int64  `json:"size_bytes"`
 }
 
-// Binlog binlog 状态响应
 type Binlog struct {
 	Enabled   bool         `json:"enabled"`
 	TotalSize string       `json:"total_size"`
 	Items     []BinlogFile `json:"items"`
 }
 
-// Replication 复制状态响应
 type Replication struct {
 	Enabled       bool   `json:"enabled"`
 	IORunning     string `json:"io_running"`

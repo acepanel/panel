@@ -7,7 +7,7 @@ var (
 	heapMaxRegexp  = regexp.MustCompile(`(?m)^[^#\n]*?-Xmx(\S+)`)
 )
 
-// JVMHeap 从 JVM 参数中取出 -Xms 与 -Xmx 的值，jvm.options 里被注释掉的示例行不算
+// JVMHeap 取出 -Xms 与 -Xmx 的值，忽略注释行
 func JVMHeap(opts string) (initSize, maxSize string) {
 	if m := heapInitRegexp.FindStringSubmatch(opts); m != nil {
 		initSize = m[1]

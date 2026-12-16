@@ -18,7 +18,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 )
 
-// ServeConfig 记录查看日志并返回配置文件原始内容，文件不存在时视为空内容，app 是操作日志里的应用标识
+// ServeConfig 返回配置文件内容，文件不存在时返回空
 func ServeConfig(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -37,7 +37,7 @@ func ServeConfig(
 	service.Success(w, config)
 }
 
-// SaveConfig 绑定请求后写入配置文件并让其生效，app 是操作日志里的应用标识
+// SaveConfig 保存请求中的配置并使其生效
 func SaveConfig(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -56,7 +56,7 @@ func SaveConfig(
 	WriteConfig(w, r, log, t, app, path, req.Config, perm, apply)
 }
 
-// WriteConfig 写入配置文件并让其生效，app 是操作日志里的应用标识
+// WriteConfig 写入配置文件并使其生效
 func WriteConfig(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -69,7 +69,7 @@ func WriteConfig(
 	writeConfig(w, r, log, t.Get("app config saved"), app, path, content, perm, apply)
 }
 
-// WriteTune 写入调整参数后的配置文件并让其生效，attrs 是操作日志里附带的调整参数
+// WriteTune 写入调整后的配置并使其生效
 func WriteTune(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -97,7 +97,7 @@ func writeConfig(
 		return
 	}
 
-	// 配置已落盘，生效过程不跟随请求取消，否则磁盘配置与运行中的服务不一致
+	// 配置落盘后的生效过程不随请求取消
 	if err := apply(context.WithoutCancel(r.Context())); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -113,7 +113,7 @@ func writeConfig(
 	service.Success(w, nil)
 }
 
-// Restart 返回依次重启各服务的生效函数，供 SaveConfig、WriteConfig、WriteTune 使用
+// Restart 返回依次重启各服务的生效函数
 func Restart(units ...string) func(context.Context) error {
 	return func(ctx context.Context) error {
 		for _, unit := range units {

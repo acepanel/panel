@@ -10,7 +10,7 @@ import (
 type Codec struct {
 	// Delim 读取时分隔键与值的字符，空表示按空白切分
 	Delim string
-	// Assign 写入时的键值分隔符，如 " "、"="、" = "
+	// Assign 写入时的键值分隔符
 	Assign string
 	// Terminator 行尾终止符，如 nginx 的 ";"
 	Terminator string
@@ -20,11 +20,9 @@ type Codec struct {
 	Comments []string
 	// Sections 是否按 [section] 分组匹配
 	Sections bool
-	// InlineComment 该格式支持行尾注释
-	// 仅对确实支持的格式开启：redis.conf 与 java properties 不支持，
-	// 值里的 "#" 是数据（如密码），误判会损坏配置
+	// InlineComment 是否识别行尾注释，值可含 # 的格式不能开启
 	InlineComment bool
-	// RequireValue 匹配时要求该行已带值，用于区分「开关」与「键 值」
+	// RequireValue 只匹配带值的行，以区分开关项
 	RequireValue bool
 	// AppendIndent 追加新配置项时使用的缩进
 	AppendIndent string
@@ -32,33 +30,33 @@ type Codec struct {
 
 // line 为一行配置解析后的各组成部分
 type line struct {
-	indent    string // 行首缩进
+	indent    string
 	commented string // 命中的注释前缀，非注释行为空
 	key       string
 	value     string // 已去引号
-	comment   string // 行尾注释（含前缀），无则为空
+	comment   string // 含注释前缀
 	ok        bool   // 是否为可识别的键值行
 }
 
 // 各应用配置文件的书写约定
 var (
-	// Directive 「键 值」，用于 redis、valkey
+	// Directive 「键 值」
 	Directive = Codec{Assign: " ", Comments: []string{"#"}}
 	// FTP 「键 值」，pure-ftpd 的配置项必须带值
 	FTP = Codec{Assign: " ", Comments: []string{"#"}, RequireValue: true}
-	// Properties 「键=值」，用于 kafka、rocketmq
+	// Properties 「键=值」
 	Properties = Codec{Delim: "=", Assign: "=", Comments: []string{"#"}}
 	// Nginx 「键 值;」，支持行尾注释
 	Nginx = Codec{Assign: " ", Terminator: ";", Comments: []string{"#"}, InlineComment: true, RequireValue: true, AppendIndent: "    "}
 	// Postgres 「键 = '值'」，支持行尾注释
 	Postgres = Codec{Delim: "=", Assign: " = ", Quote: "'", Comments: []string{"#"}, InlineComment: true}
-	// SectionINI 分组感知的 INI，用于 grafana
+	// SectionINI 按分组匹配的 INI
 	SectionINI = Codec{Delim: "=", Assign: " = ", Comments: []string{"#", ";"}, Sections: true}
 	// PHPINI PHP 的 ini，注释优先使用 ";"
 	PHPINI = Codec{Delim: "=", Assign: " = ", Comments: []string{";", "#"}}
-	// PHPINIString PHP ini 的字符串项，值用双引号包裹
+	// PHPINIString 值带双引号的 PHP ini 项
 	PHPINIString = Codec{Delim: "=", Assign: " = ", Quote: `"`, Comments: []string{";", "#"}}
-	// Supervisor 「键=值」，注释同时支持 ";" 与 "#"
+	// Supervisor 「键=值」，注释符为 ";" 或 "#"
 	Supervisor = Codec{Delim: "=", Assign: "=", Comments: []string{";", "#"}}
 )
 
@@ -67,7 +65,7 @@ func (c Codec) Get(content, key string) string {
 	return c.GetIn(content, "", key)
 }
 
-// GetIn 在指定分组内读取配置项，section 为空表示不限分组
+// GetIn 在指定分组内读取配置项
 func (c Codec) GetIn(content, section, key string) string {
 	current := ""
 	for raw := range strings.SplitSeq(content, "\n") {
@@ -102,7 +100,7 @@ func (c Codec) SetIn(content, section, key, value string) string {
 	result := make([]string, 0, len(raws)+3)
 	current := ""
 	found := false
-	// 目标分组最后一行在 result 中的位置，用于在组内补插新项
+	// 目标分组末行在 result 中的下标
 	sectionEnd := -1
 
 	for _, raw := range raws {
@@ -126,14 +124,13 @@ func (c Codec) SetIn(content, section, key, value string) string {
 			continue
 		}
 
-		// 同名项只保留第一处，后续重复行丢弃
+		// 重复的同名项只保留第一处
 		if found {
 			continue
 		}
 		found = true
 
 		if value == "" {
-			// 值为空时注释掉该配置项，已注释的原样保留
 			if parsed.commented == "" {
 				result = append(result, parsed.indent+c.comment()+" "+strings.TrimSpace(raw))
 			} else {
@@ -142,7 +139,6 @@ func (c Codec) SetIn(content, section, key, value string) string {
 			continue
 		}
 
-		// 保留原行的缩进与行尾注释，只替换值
 		result = append(result, parsed.indent+c.format(key, value)+trailing(parsed.comment))
 		if c.Sections {
 			sectionEnd = len(result) - 1
@@ -160,7 +156,6 @@ func (c Codec) SetIn(content, section, key, value string) string {
 	case sectionEnd >= 0:
 		result = slices.Insert(result, sectionEnd+1, newLine)
 	default:
-		// 分组不存在，在文件末尾补建
 		result = append(result, "", "["+section+"]", newLine)
 	}
 
@@ -217,7 +212,7 @@ func (c Codec) split(body string) (key, value string, ok bool) {
 	return parts[0], strings.Join(parts[1:], " "), true
 }
 
-// cutComment 切出行尾注释，引号内的注释符是数据而非注释
+// cutComment 切出行尾注释，忽略引号内的注释符
 func (c Codec) cutComment(body string) (string, string) {
 	inSingle, inDouble := false, false
 	for i := range len(body) {

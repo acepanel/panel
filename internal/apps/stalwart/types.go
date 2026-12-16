@@ -2,8 +2,6 @@ package stalwart
 
 import "time"
 
-// Stalwart 对象（字段名与管理 API 一致）
-
 type swDomain struct {
 	ID              string          `json:"id"`
 	Name            string          `json:"name"`
@@ -100,8 +98,6 @@ type swQueuedMessage struct {
 	Size       uint64                 `json:"size"`
 }
 
-// 面板返回给前端的结构
-
 type Status struct {
 	Installed   bool   `json:"installed"`
 	Initialized bool   `json:"initialized"`
@@ -110,7 +106,7 @@ type Status struct {
 	DomainCount uint   `json:"domain_count"`
 	HTTPPort    int    `json:"http_port"`
 	LogPath     string `json:"log_path"`
-	// 一键创建的反代网站，0 表示尚未创建；缺失的主机名说明新增域名后还没同步
+	// 反代网站，ID 为 0 表示尚未创建
 	ProxyWebsiteID      uint     `json:"proxy_website_id"`
 	ProxyWebsiteName    string   `json:"proxy_website_name"`
 	ProxyDomains        []string `json:"proxy_domains"`
@@ -154,16 +150,16 @@ type QueueMessage struct {
 	Recipients []QueueRecipient `json:"recipients"`
 }
 
-// DNSRecord 是从 Stalwart 区域文件解析出的一条待发布记录及其线上状态
+// DNSRecord 待发布的 DNS 记录及其解析状态
 type DNSRecord struct {
 	ID     string `json:"id"`
 	Type   string `json:"type"`
 	Name   string `json:"name"`
 	Value  string `json:"value"`
-	Group  string `json:"group"`  // required / optional
-	Status string `json:"status"` // ok / missing / mismatch / unknown
+	Group  string `json:"group"`  // 取值 required、optional
+	Status string `json:"status"` // 取值 ok、missing、mismatch、unknown
 	Found  string `json:"found"`
-	// 发布用的结构化字段，不返回前端
+	// 发布用的结构化字段
 	priority uint16
 	weight   uint16
 	port     uint16
@@ -177,7 +173,7 @@ type DNSResult struct {
 
 type CheckItem struct {
 	Key    string `json:"key"`
-	Status string `json:"status"` // ok / warn / fail / skip
+	Status string `json:"status"` // 取值 ok、warn、fail、skip
 	Title  string `json:"title"`
 	Detail string `json:"detail"`
 }

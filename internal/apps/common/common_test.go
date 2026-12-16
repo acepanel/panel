@@ -43,7 +43,6 @@ func TestServeConfig(t *testing.T) {
 		return rec
 	}
 
-	// 文件不存在当作空内容，docker 的 daemon.json 默认就不存在
 	rec := serve(path)
 	check.Equal(t, rec.Code, http.StatusOK)
 	_, data := decode(t, rec)
@@ -54,7 +53,6 @@ func TestServeConfig(t *testing.T) {
 	_, data = decode(t, rec)
 	check.Equal(t, data, "{}\n")
 
-	// 其它读取错误要报出来，不能当成空配置让用户保存覆盖
 	rec = serve(dir)
 	check.Equal(t, rec.Code, http.StatusInternalServerError)
 
@@ -62,7 +60,6 @@ func TestServeConfig(t *testing.T) {
 	check.Contains(t, logs.String(), `"app":"docker","path":"`+path+`"`)
 }
 
-// saveConfig 经路由调用 SaveConfig，cancel 用来在生效途中掐断请求
 func saveConfig(
 	t *testing.T,
 	path, body string,
@@ -93,7 +90,6 @@ func TestSaveConfigAppliesWithoutCancel(t *testing.T) {
 	applied := false
 	rec := saveConfig(t, path, `{"config":"port 6380\n"}`, func(ctx context.Context, cancel context.CancelFunc) error {
 		applied = true
-		// 配置已落盘，生效不能跟着请求一起被取消
 		cancel()
 		check.NoError(t, ctx.Err())
 		content, err := os.ReadFile(path)
@@ -129,7 +125,6 @@ func TestWriteTune(t *testing.T) {
 	applied := false
 	WriteTune(rec, req, slog.New(slog.NewJSONHandler(&logs, nil)), gotext.NewLocale("", "en"), "test", path, "port 6380\n", 0600, func(ctx context.Context) error {
 		applied = true
-		// 配置已落盘，生效不能跟着请求一起被取消
 		cancel()
 		check.NoError(t, ctx.Err())
 		content, err := os.ReadFile(path)
@@ -159,7 +154,6 @@ func TestWebServerClearErrorLog(t *testing.T) {
 	logPath := filepath.Join(dir, "error.log")
 	s := NewWebServer(gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), "nginx", webserver.TypeNginx, filepath.Join(dir, "nginx.conf"), logPath)
 
-	// 日志还没生成时没有可清的内容
 	rec := httptest.NewRecorder()
 	s.ClearErrorLog(rec, httptest.NewRequest(http.MethodPost, "/clear_error_log", nil))
 	check.Equal(t, rec.Code, http.StatusOK)

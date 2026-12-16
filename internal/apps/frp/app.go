@@ -148,7 +148,6 @@ func (s *App) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// GetServer 获取 frps 可视化参数
 func (s *App) GetServer(w http.ResponseWriter, r *http.Request) {
 	path := s.confPath("frps")
 	config, err := io.Read(path)
@@ -165,7 +164,6 @@ func (s *App) GetServer(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, tune)
 }
 
-// UpdateServer 更新 frps 可视化参数
 func (s *App) UpdateServer(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ServerTune](r)
 	if err != nil {
@@ -183,7 +181,6 @@ func (s *App) UpdateServer(w http.ResponseWriter, r *http.Request) {
 	common.WriteTune(w, r, s.log, s.t, "frp", path, confval.WriteTOML(config, s.serverFields(req)), 0644, common.Restart("frps"), slog.String("service", "frps"), slog.String("bind_port", req.BindPort), slog.String("vhost_http_port", req.VhostHTTPPort), slog.String("vhost_https_port", req.VhostHTTPSPort))
 }
 
-// GetClient 获取 frpc 可视化公共参数
 func (s *App) GetClient(w http.ResponseWriter, r *http.Request) {
 	path := s.confPath("frpc")
 	config, err := io.Read(path)
@@ -200,7 +197,6 @@ func (s *App) GetClient(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, tune)
 }
 
-// UpdateClient 更新 frpc 可视化公共参数
 func (s *App) UpdateClient(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ClientTune](r)
 	if err != nil {
@@ -216,21 +212,6 @@ func (s *App) UpdateClient(w http.ResponseWriter, r *http.Request) {
 	}
 
 	common.WriteTune(w, r, s.log, s.t, "frp", path, confval.WriteTOML(config, s.clientFields(req)), 0644, common.Restart("frpc"), slog.String("service", "frpc"), slog.String("server_addr", req.ServerAddr), slog.String("server_port", req.ServerPort))
-}
-
-// itemKind 描述 conf.d 里的一类条目，代理与访问者的增删改查流程相同，只有文件名前缀、所在字段、日志字段与文案不同
-type itemKind[T any] struct {
-	prefix string
-	name   func(*T) string
-	wrap   func(T) ConfD
-	pick   func(ConfD) []T
-	// attrs 新增与更新日志里的业务字段
-	attrs func(*T) []any
-
-	// 以下文案都是未带参数的翻译模板
-	listViewed, viewed        string
-	exists, notFound          string
-	created, updated, deleted string
 }
 
 func (s *App) proxyKind() itemKind[Proxy] {
@@ -271,54 +252,67 @@ func (s *App) visitorKind() itemKind[Visitor] {
 	}
 }
 
-// Proxies 代理列表
 func (s *App) Proxies(w http.ResponseWriter, r *http.Request) {
 	listItems(s, s.proxyKind(), w, r)
 }
 
-// CreateProxy 新增代理
 func (s *App) CreateProxy(w http.ResponseWriter, r *http.Request) {
 	saveItem(s, s.proxyKind(), true, w, r)
 }
 
-// GetProxy 获取单个代理
 func (s *App) GetProxy(w http.ResponseWriter, r *http.Request) {
 	getItem(s, s.proxyKind(), w, r)
 }
 
-// UpdateProxy 更新代理
 func (s *App) UpdateProxy(w http.ResponseWriter, r *http.Request) {
 	saveItem(s, s.proxyKind(), false, w, r)
 }
 
-// DeleteProxy 删除代理
 func (s *App) DeleteProxy(w http.ResponseWriter, r *http.Request) {
 	deleteItem(s, s.proxyKind(), w, r)
 }
 
-// Visitors 访问者列表
 func (s *App) Visitors(w http.ResponseWriter, r *http.Request) {
 	listItems(s, s.visitorKind(), w, r)
 }
 
-// CreateVisitor 新增访问者
 func (s *App) CreateVisitor(w http.ResponseWriter, r *http.Request) {
 	saveItem(s, s.visitorKind(), true, w, r)
 }
 
-// GetVisitor 获取单个访问者
 func (s *App) GetVisitor(w http.ResponseWriter, r *http.Request) {
 	getItem(s, s.visitorKind(), w, r)
 }
 
-// UpdateVisitor 更新访问者
 func (s *App) UpdateVisitor(w http.ResponseWriter, r *http.Request) {
 	saveItem(s, s.visitorKind(), false, w, r)
 }
 
-// DeleteVisitor 删除访问者
 func (s *App) DeleteVisitor(w http.ResponseWriter, r *http.Request) {
 	deleteItem(s, s.visitorKind(), w, r)
+}
+
+func (s *App) save(ctx context.Context, prefix, name string, confD ConfD) error {
+	if err := s.writeConfD(prefix, name, confD); err != nil {
+		return err
+	}
+
+	return systemctl.Restart(ctx, "frpc")
+}
+
+// itemKind 描述 conf.d 中的一类条目
+type itemKind[T any] struct {
+	prefix string
+	name   func(*T) string
+	wrap   func(T) ConfD
+	pick   func(ConfD) []T
+	// attrs 新增与更新日志里的业务字段
+	attrs func(*T) []any
+
+	// 以下为未填参数的翻译模板
+	listViewed, viewed        string
+	exists, notFound          string
+	created, updated, deleted string
 }
 
 func listItems[T any](s *App, k itemKind[T], w http.ResponseWriter, r *http.Request) {
@@ -390,7 +384,7 @@ func deleteItem[T any](s *App, k itemKind[T], w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	// 配置已删除，重启不跟随请求取消，否则条目仍在运行的 frpc 里生效
+	// 配置删除后的重启不随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	path := s.itemPath(k.prefix, req.Name)
 	if err = io.Remove(path); err != nil {
@@ -406,12 +400,4 @@ func deleteItem[T any](s *App, k itemKind[T], w http.ResponseWriter, r *http.Req
 	s.log.Warn(k.deleted, slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "frp"), slog.String("name", req.Name), slog.String("path", path))
 
 	service.Success(w, nil)
-}
-
-func (s *App) save(ctx context.Context, prefix, name string, confD ConfD) error {
-	if err := s.writeConfD(prefix, name, confD); err != nil {
-		return err
-	}
-
-	return systemctl.Restart(ctx, "frpc")
 }

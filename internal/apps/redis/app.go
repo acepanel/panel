@@ -72,7 +72,6 @@ func (s *App) Route(r chi.Router) {
 	r.Post("/config", s.UpdateConfig)
 	r.Get("/config_tune", s.GetConfigTune)
 	r.Post("/config_tune", s.UpdateConfigTune)
-	// 性能诊断
 	r.Get("/slow_log", s.SlowLog)
 	r.Post("/slow_log/reset", s.ResetSlowLog)
 	r.Get("/clients", s.ClientList)
@@ -145,7 +144,6 @@ func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 	common.SaveConfig(w, r, s.log, s.t, s.slug, s.confPath(), 0644, s.apply)
 }
 
-// GetConfigTune 获取配置调整参数
 func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	config, err := io.Read(s.confPath())
 	if err != nil {
@@ -161,7 +159,6 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, tune)
 }
 
-// UpdateConfigTune 更新配置调整参数
 func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ConfigTune](r)
 	if err != nil {
@@ -181,7 +178,6 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	common.WriteTune(w, r, s.log, s.t, s.slug, confPath, config, 0644, s.apply, slog.String("bind", req.Bind), slog.String("port", req.Port), slog.String("databases", req.Databases), slog.String("maxmemory", req.Maxmemory), slog.String("maxmemory_policy", req.MaxmemoryPolicy), slog.String("appendonly", req.Appendonly), slog.String("appendfsync", req.Appendfsync))
 }
 
-// SlowLog 获取慢日志
 func (s *App) SlowLog(w http.ResponseWriter, r *http.Request) {
 	conn, err := s.connect(r.Context())
 	if err != nil {
@@ -227,7 +223,6 @@ func (s *App) SlowLog(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, entries)
 }
 
-// ResetSlowLog 重置慢日志
 func (s *App) ResetSlowLog(w http.ResponseWriter, r *http.Request) {
 	conn, err := s.connect(r.Context())
 	if err != nil {
@@ -246,7 +241,6 @@ func (s *App) ResetSlowLog(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// ClientList 获取客户端连接列表
 func (s *App) ClientList(w http.ResponseWriter, r *http.Request) {
 	conn, err := s.connect(r.Context())
 	if err != nil {
@@ -286,7 +280,6 @@ func (s *App) ClientList(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, clients)
 }
 
-// KillClient 踢除客户端连接
 func (s *App) KillClient(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ClientKill](r)
 	if err != nil {
@@ -331,12 +324,11 @@ func (s *App) MemoryStatus(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	// 空库与无问题时返回的是电影梗彩蛋文案，无展示价值
+	// 空库或无问题时返回的是彩蛋文案
 	if strings.HasPrefix(memory.Doctor, "Hi Sam,") || strings.Contains(memory.Doctor, "can't find any memory issue") {
 		memory.Doctor = ""
 	}
 
-	// 未限制内存上限时给出预警
 	if maxmemory, mmErr := redigo.Strings(conn.Exec("CONFIG", "GET", "maxmemory")); mmErr == nil && len(maxmemory) == 2 && maxmemory[1] == "0" {
 		memory.NoLimit = true
 	}
@@ -357,7 +349,7 @@ func (s *App) MemoryStatus(w http.ResponseWriter, r *http.Request) {
 		if keyErr != nil {
 			continue
 		}
-		// 值可能为整数或字符串，嵌套数组（如 db.0）跳过
+		// 值为整数或字符串，跳过嵌套数组
 		if v, vErr := redigo.Int64(values[i+1], nil); vErr == nil {
 			stats[key] = cast.ToString(v)
 			continue
@@ -367,7 +359,7 @@ func (s *App) MemoryStatus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// 各版本键名存在差异，仅展示存在的指标
+	// 各版本键名不同，只展示存在的指标
 	items := []struct {
 		key   string
 		name  string
@@ -397,7 +389,7 @@ func (s *App) MemoryStatus(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, memory)
 }
 
-// ScanBigKeys 扫描大 Key（异步任务）
+// ScanBigKeys 以后台任务扫描大 Key
 func (s *App) ScanBigKeys(w http.ResponseWriter, r *http.Request) {
 	task := new(biz.Task)
 	task.Key = s.slug + ":bigkeys"
@@ -425,7 +417,7 @@ func (s *App) connect(ctx context.Context) (*db.Redis, error) {
 	return db.NewRedis(ctx, "", password, net.JoinHostPort("127.0.0.1", s.port(config)))
 }
 
-// apply 重启服务，并把磁盘配置里的端口与密码同步到面板内置的数据库服务器记录
+// apply 重启服务并把端口与密码同步到数据库服务器记录
 func (s *App) apply(ctx context.Context) error {
 	if err := systemctl.Restart(ctx, s.slug); err != nil {
 		return err
@@ -447,7 +439,7 @@ func (s *App) confPath() string {
 	return filepath.Join(app.Root, "server", s.slug, s.slug+".conf")
 }
 
-// port 从配置内容读取监听端口，未配置时为默认端口
+// port 返回监听端口，未配置时为默认端口
 func (s *App) port(config string) string {
 	if port := confval.Directive.Get(config, "port"); port != "" {
 		return port

@@ -1,6 +1,6 @@
 package docker
 
-// DaemonConfig daemon.json 中由面板管理的配置项
+// DaemonConfig 面板管理的 daemon.json 配置项
 type DaemonConfig struct {
 	RegistryMirrors    []string          `json:"registry-mirrors,omitempty"`
 	InsecureRegistries []string          `json:"insecure-registries,omitempty"`

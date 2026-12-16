@@ -10,8 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// 对真实 Stalwart 实例跑一遍面板用到的管理调用，需要设置
-// STALWART_TEST_URL=http://127.0.0.1:18080/jmap/ STALWART_TEST_USER=... STALWART_TEST_PASS=...
+// integrationClient 需设置 STALWART_TEST_* 环境变量
 func integrationClient(t *testing.T) *client {
 	t.Helper()
 	url := os.Getenv("STALWART_TEST_URL")
@@ -72,7 +71,6 @@ func TestIntegrationObjects(t *testing.T) {
 		assert.False(t, m.CreatedAt.IsZero())
 	}
 
-	// 创建再删除一个临时账户，覆盖 set 的 create/update/destroy 与错误解析
 	id, err := c.create(ctx, "Account", map[string]any{
 		"@type": "User", "name": "paneltest", "domainId": settings.DefaultDomainID,
 		"credentials": map[string]any{"0": map[string]any{"@type": "Password", "secret": "Panel-Test-Passw0rd"}},

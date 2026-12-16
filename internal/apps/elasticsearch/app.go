@@ -34,18 +34,17 @@ type App struct {
 	t                  *gotext.Locale
 	log                *slog.Logger
 	databaseServerRepo biz.DatabaseServerRepo
-	slug               string   // 服务名与安装目录名，如 elasticsearch、opensearch
-	name               string   // 展示名，如 Elasticsearch、OpenSearch
+	slug               string   // 服务名兼安装目录名
+	name               string   // 展示名
 	heapFiles          []string // 相对 config 目录的 JVM 堆内存配置文件
 }
 
 func NewApp(t *gotext.Locale, log *slog.Logger, databaseServerRepo biz.DatabaseServerRepo) *App {
-	// ES 9.x 不再在 jvm.options 中设置堆内存，改为 jvm.options.d/heap.options，旧版本的仍留在 jvm.options
+	// ES 9.x 起堆内存移至 heap.options
 	return New("elasticsearch", "Elasticsearch", []string{"jvm.options.d/heap.options", "jvm.options"}, t, log, databaseServerRepo)
 }
 
-// New 构造 Elasticsearch 协议兼容服务的应用
-// heapFiles 读取时按顺序取第一个带堆内存设置的文件，写入时只写第一个
+// New 构造 Elasticsearch 兼容服务的应用
 func New(
 	slug, name string,
 	heapFiles []string,
@@ -132,7 +131,6 @@ func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 	common.SaveConfig(w, r, s.log, s.t, s.slug, s.configPath(), 0644, s.apply)
 }
 
-// GetConfigTune 获取配置调整参数
 func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	cfg, _ := confval.LoadYAML(s.configPath())
 
@@ -161,7 +159,6 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, tune)
 }
 
-// UpdateConfigTune 更新配置调整参数
 func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ConfigTune](r)
 	if err != nil {
@@ -201,13 +198,13 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	common.WriteTune(w, r, s.log, s.t, s.slug, s.configPath(), string(data), 0644, s.apply, slog.String("cluster_name", req.ClusterName), slog.String("node_name", req.NodeName), slog.String("network_host", req.NetworkHost), slog.String("http_port", req.HTTPPort), slog.String("discovery_type", req.DiscoveryType), slog.String("path_data", req.PathData), slog.String("path_logs", req.PathLogs), slog.String("heap_init_size", req.HeapInitSize), slog.String("heap_max_size", req.HeapMaxSize))
 }
 
-// apply 重启服务，并把磁盘配置里的 HTTP 端口同步到面板内置的数据库服务器记录
+// apply 重启服务并同步 HTTP 端口到数据库服务器记录
 func (s *App) apply(ctx context.Context) error {
 	if err := systemctl.Restart(ctx, s.slug); err != nil {
 		return err
 	}
 
-	// http.port 可以写成端口范围，解析不出单个端口时不动面板记录
+	// http.port 可为端口范围，此时不更新记录
 	if port := cast.ToUint(s.port()); port > 0 {
 		return s.databaseServerRepo.UpdatePort("local_"+s.slug, port)
 	}
@@ -225,7 +222,6 @@ func (s *App) port() string {
 	return "9200"
 }
 
-// configPath 返回主配置文件路径
 func (s *App) configPath() string {
 	return s.configDir(s.slug + ".yml")
 }
@@ -235,7 +231,7 @@ func (s *App) configDir(file string) string {
 	return filepath.Join(app.Root, "server", s.slug, "config", file)
 }
 
-// setJVMHeap 替换 jvm.options 格式内容中的堆内存配置，没有则追加
+// setJVMHeap 替换或追加 -Xms 与 -Xmx 行
 func (s *App) setJVMHeap(content string, initSize, maxSize string) string {
 	if initSize != "" {
 		if heapInitLineRegexp.MatchString(content) {

@@ -1,5 +1,4 @@
-// Package stalwart 把 Stalwart 邮件服务器接成面板子应用：安装脚本只放二进制与 systemd 单元，
-// 初始化与日常管理全部通过它的 JMAP 管理接口完成
+// Package stalwart 通过 JMAP 集成 Stalwart 邮件服务器
 package stalwart
 
 import (
@@ -31,9 +30,9 @@ import (
 const (
 	slug = "stalwart"
 	unit = "stalwart"
-	// 管理接口与 WebUI 的明文 HTTP 端口，初始化后只绑定 127.0.0.1，由面板 nginx 反代对外
+	// httpPort 管理接口与 WebUI 的端口，仅绑定 127.0.0.1
 	httpPort = 8080
-	// 安装脚本写进 env 文件的引导凭据变量名，初始化完成后由面板删除
+	// recoveryEnv env 文件中的引导凭据变量名
 	recoveryEnv = "STALWART_RECOVERY_ADMIN"
 )
 
@@ -105,7 +104,7 @@ func (s *App) Status(ctx context.Context) string {
 	return types.AggregateAppStatus(ok)
 }
 
-// GetStatus 返回初始化状态与概览，前端据此决定显示初始化向导还是管理页
+// GetStatus 返回初始化状态与概览
 func (s *App) GetStatus(w http.ResponseWriter, r *http.Request) {
 	status := Status{
 		Installed:   io.Exists(filepath.Join(s.dir(), "bin", "stalwart")),
@@ -130,9 +129,7 @@ func (s *App) GetStatus(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, status)
 }
 
-// Init 代替 Stalwart 的网页向导完成首次初始化：
-// 无配置文件启动即进入引导模式，用引导凭据调用 x:Bootstrap/set 写入配置并拿到永久管理员，
-// 随后删除引导凭据、按面板需要调整监听器与离线资源地址
+// Init 通过引导模式的 Bootstrap 接口完成首次初始化
 func (s *App) Init(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[Init](r)
 	if err != nil {
@@ -148,7 +145,7 @@ func (s *App) Init(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	// 服务已在引导模式下运行时 8080 是它自己占的，只在未启动时查冲突
+	// 运行中的引导模式服务自身占用端口，只在未运行时检查
 	if running, _ := systemctl.Status(r.Context(), unit); !running {
 		if occupied := s.occupiedPorts(r.Context()); len(occupied) > 0 {
 			service.Error(w, http.StatusUnprocessableEntity, s.t.Get("ports %s are occupied by other programs, please stop them first", strings.Join(occupied, ", ")))
@@ -156,7 +153,7 @@ func (s *App) Init(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// 初始化要跨多次重启，中途取消会留下半初始化状态
+	// 初始化须完整执行，不跟随请求取消
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Minute)
 	defer cancel()
 
@@ -207,7 +204,7 @@ func (s *App) Init(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 引导模式不会自动切换，必须重启才会读取新配置
+	// 引导模式须重启才会读取新配置
 	if err = systemctl.Stop(ctx, unit); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -243,7 +240,7 @@ func (s *App) Init(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// GetAdmin 返回 Stalwart 管理员凭据，供用户登录它自带的 WebUI
+// GetAdmin 返回登录 WebUI 用的管理员凭据
 func (s *App) GetAdmin(w http.ResponseWriter, r *http.Request) {
 	user, _ := s.settingRepo.Get(biz.SettingKeyStalwartAdminUser)
 	pass, _ := s.settingRepo.Get(biz.SettingKeyStalwartAdminPassword)
@@ -263,13 +260,13 @@ func (s *App) dataDir() string      { return filepath.Join(s.dir(), "data") + "/
 func (s *App) logDir() string       { return filepath.Join(s.dir(), "logs") + "/" }
 func (s *App) resourcesDir() string { return filepath.Join(s.dir(), "resources") }
 
-// initialized 以面板已保存管理员凭据且配置文件存在为准
+// initialized 判断管理员凭据已保存且配置文件存在
 func (s *App) initialized() bool {
 	user, _ := s.settingRepo.Get(biz.SettingKeyStalwartAdminUser)
 	return user != "" && io.Exists(s.configPath())
 }
 
-// adminClient 用初始化时保存的管理员凭据构造客户端
+// adminClient 用已保存的管理员凭据构造客户端
 func (s *App) adminClient() (*client, error) {
 	user, _ := s.settingRepo.Get(biz.SettingKeyStalwartAdminUser)
 	pass, _ := s.settingRepo.Get(biz.SettingKeyStalwartAdminPassword)
@@ -279,7 +276,7 @@ func (s *App) adminClient() (*client, error) {
 	return newClient(user, pass), nil
 }
 
-// recoveryAdmin 读取安装脚本写入 env 文件的引导凭据
+// recoveryAdmin 读取 env 文件中的引导凭据
 func (s *App) recoveryAdmin() (string, string, error) {
 	content, err := io.Read(s.envPath())
 	if err != nil {
@@ -296,7 +293,7 @@ func (s *App) recoveryAdmin() (string, string, error) {
 	return "", "", errors.New(s.t.Get("recovery credential not found in %s, please reinstall the app", s.envPath()))
 }
 
-// removeRecoveryAdmin 初始化完成后删掉引导凭据，它是一个绕过目录的全权限账号
+// removeRecoveryAdmin 删除具有全部权限的引导凭据
 func (s *App) removeRecoveryAdmin() error {
 	content, err := io.Read(s.envPath())
 	if err != nil {
@@ -312,7 +309,7 @@ func (s *App) removeRecoveryAdmin() error {
 	return io.Write(s.envPath(), strings.TrimRight(strings.Join(kept, "\n"), "\n")+"\n", 0640)
 }
 
-// latestLogPath 返回当前日志文件，Stalwart 按天轮转文件名带日期后缀
+// latestLogPath 返回按天轮转的最新日志文件
 func (s *App) latestLogPath() string {
 	entries, err := os.ReadDir(s.logDir())
 	if err != nil {
@@ -331,8 +328,7 @@ func (s *App) latestLogPath() string {
 	return filepath.Join(s.logDir(), names[len(names)-1])
 }
 
-// applyPanelDefaults 把默认监听与资源地址改成面板形态：
-// 443 让给面板 web 服务器，HTTP 只听本机，WebUI 与反垃圾规则改用安装脚本预下载的本地文件
+// applyPanelDefaults 让出 443、HTTP 只听本机、资源改用本地文件
 func (s *App) applyPanelDefaults(ctx context.Context, c *client) error {
 	listeners, err := get[swListener](ctx, c, "NetworkListener", nil, []string{"name", "bind"})
 	if err != nil {
@@ -380,7 +376,7 @@ func (s *App) applyPanelDefaults(ctx context.Context, c *client) error {
 		}
 	}
 
-	// HTTP 只听本机、全部经面板反代进来，不信任转发头的话登录失败封禁会落在 127.0.0.1 上封掉反代自己
+	// 请求经面板反代，需信任转发头以免封禁 127.0.0.1
 	if err = c.update(ctx, "Http", singleton, map[string]any{"clientIpSource": "xForwardedFor"}); err != nil {
 		s.log.Warn(s.t.Get("failed to configure mail server proxy headers"), slog.String("type", biz.OperationTypeApp), slog.String("app", slug), slog.Any("err", err))
 	}
@@ -388,7 +384,7 @@ func (s *App) applyPanelDefaults(ctx context.Context, c *client) error {
 	return nil
 }
 
-// occupiedPorts 检查邮件端口是否已被其它程序监听，常见是系统自带的 postfix
+// occupiedPorts 返回已被其它程序监听的邮件端口
 func (s *App) occupiedPorts(ctx context.Context) []string {
 	var occupied []string
 	dialer := net.Dialer{Timeout: time.Second}

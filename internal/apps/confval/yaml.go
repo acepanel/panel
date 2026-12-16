@@ -10,7 +10,7 @@ import (
 	"go.yaml.in/yaml/v4"
 )
 
-// LoadYAML 读取 YAML 配置文件，文件不存在、内容为空或只有注释时得到空 map，返回的 map 始终非 nil
+// LoadYAML 读取 YAML 文件，返回的 map 始终非 nil
 func LoadYAML(path string) (map[string]any, error) {
 	cfg := make(map[string]any)
 
@@ -32,7 +32,7 @@ func LoadYAML(path string) (map[string]any, error) {
 	return cfg, nil
 }
 
-// GetYAML 读取 YAML 配置项，优先平铺键（安装脚本用 sed 生成的格式），回退到嵌套键
+// GetYAML 读取配置项，平铺键优先于嵌套键
 func GetYAML(cfg map[string]any, key string) string {
 	if val, ok := cfg[key]; ok {
 		return cast.ToString(val)
@@ -54,7 +54,7 @@ func GetYAML(cfg map[string]any, key string) string {
 	return GetYAML(child, rest)
 }
 
-// SetYAML 以平铺键写入 YAML 配置项，同时清理可能残留的同名嵌套键
+// SetYAML 以平铺键写入配置项并清理同名嵌套键
 func SetYAML(cfg map[string]any, key string, value string) {
 	if value == "" {
 		return
@@ -75,7 +75,7 @@ func SetYAML(cfg map[string]any, key string, value string) {
 	}
 }
 
-// SetYAMLNested 以嵌套键写入 YAML 配置项，逐层补建 map，同时清理可能残留的同名平铺键
+// SetYAMLNested 以嵌套键写入配置项并清理同名平铺键
 func SetYAMLNested(cfg map[string]any, key string, value string) {
 	if value == "" {
 		return
@@ -87,7 +87,7 @@ func SetYAMLNested(cfg map[string]any, key string, value string) {
 		return
 	}
 
-	// GetYAML 优先读平铺键，留着会盖住刚写入的嵌套值
+	// GetYAML 优先读平铺键，须先删除
 	delete(cfg, key)
 	child, ok := cfg[prefix].(map[string]any)
 	if !ok {

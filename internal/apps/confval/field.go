@@ -2,7 +2,7 @@ package confval
 
 import "github.com/spf13/cast"
 
-// Kind 字段写回 TOML 时的字面量类型，表单一律用字符串收值
+// Kind 字段写回 TOML 时的字面量类型
 type Kind uint8
 
 const (
@@ -11,7 +11,7 @@ const (
 	Bool
 )
 
-// Field 一个配置项与承载其值的表单字段的对应关系
+// Field 配置项与表单字段的映射
 type Field struct {
 	// Section 所在分组，仅分组感知的 Codec 使用
 	Section string

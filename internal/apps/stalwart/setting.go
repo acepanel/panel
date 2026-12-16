@@ -17,7 +17,7 @@ import (
 
 const relayRoute = "smarthost"
 
-// GetSettings 汇总主机名、证书绑定、可选监听器与出站中继
+// GetSettings 返回主机名、证书、监听器与中继设置
 func (s *App) GetSettings(w http.ResponseWriter, r *http.Request) {
 	c, err := s.adminClient()
 	if err != nil {
@@ -57,7 +57,7 @@ func (s *App) GetSettings(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// UpdateHostname 修改对外主机名，影响 EHLO、MX 记录与自动配置
+// UpdateHostname 修改用于 EHLO 与 MX 的对外主机名
 func (s *App) UpdateHostname(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[SettingHostname](r)
 	if err != nil {
@@ -84,7 +84,7 @@ func (s *App) UpdateHostname(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// UpdateCert 绑定面板证书作为默认 TLS 证书，cert_id 为 0 时解绑
+// UpdateCert 绑定默认 TLS 证书，cert_id 为 0 时解绑
 func (s *App) UpdateCert(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[SettingCert](r)
 	if err != nil {
@@ -130,7 +130,7 @@ func (s *App) UpdateCert(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// UpdateListeners 开关 STARTTLS 端口，监听器只在启动时生效所以要重启
+// UpdateListeners 开关 STARTTLS 监听器，需重启生效
 func (s *App) UpdateListeners(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[SettingListeners](r)
 	if err != nil {
@@ -142,7 +142,7 @@ func (s *App) UpdateListeners(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusUnprocessableEntity, "%v", err)
 		return
 	}
-	// 改到一半取消会让监听器与防火墙状态不一致
+	// 监听器与防火墙须同步修改，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 
 	listeners, err := get[swListener](ctx, c, "NetworkListener", nil, []string{"name"})
@@ -184,7 +184,7 @@ func (s *App) UpdateListeners(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// UpdateRelay 配置出站中继：维护名为 smarthost 的 Relay 路由，并把出站策略的兜底路由指过去
+// UpdateRelay 维护 smarthost 路由并设为出站兜底路由
 func (s *App) UpdateRelay(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[SettingRelay](r)
 	if err != nil {
@@ -240,7 +240,7 @@ func (s *App) UpdateRelay(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// 本地域照常本地投递，其余按开关走中继或直连 MX
+	// 本地域本地投递，其余走中继或直连 MX
 	target := lo.Ternary(req.Enabled, "'"+relayRoute+"'", "'mx'")
 	expr := map[string]any{
 		"match": map[string]any{"0": map[string]any{"if": "is_local_domain(rcpt_domain)", "then": "'local'"}},
@@ -259,7 +259,7 @@ func (s *App) UpdateRelay(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// readRelay 中继是否启用看出站策略的兜底路由是否指向 smarthost
+// readRelay 兜底路由指向 smarthost 即视为启用中继
 func (s *App) readRelay(ctx context.Context, c *client) (*Relay, error) {
 	strategy, err := getOne[swOutboundStrategy](ctx, c, "MtaOutboundStrategy", singleton)
 	if err != nil {
@@ -310,7 +310,7 @@ func (s *App) unbindCert(ctx context.Context, c *client) error {
 	return s.settingRepo.Delete(biz.SettingKeyStalwartCertObject)
 }
 
-// pushCert 把证书内容写进 Stalwart 的证书对象并设为默认，再热加载
+// pushCert 写入证书对象并设为默认后热加载
 func (s *App) pushCert(ctx context.Context, c *client, cert *biz.Cert) error {
 	obj := map[string]any{
 		"certificate": map[string]any{"@type": "Text", "value": cert.Cert},
@@ -319,7 +319,7 @@ func (s *App) pushCert(ctx context.Context, c *client, cert *biz.Cert) error {
 	objectID, _ := s.settingRepo.Get(biz.SettingKeyStalwartCertObject)
 	if objectID != "" {
 		if err := c.update(ctx, "Certificate", objectID, obj); err != nil {
-			// 对象可能已被用户在 WebUI 里删掉，重新创建
+			// 对象可能已在 WebUI 中被删除
 			objectID = ""
 		}
 	}
@@ -339,7 +339,7 @@ func (s *App) pushCert(ctx context.Context, c *client, cert *biz.Cert) error {
 	return c.action(ctx, "ReloadTlsCertificates")
 }
 
-// onCertRenewed 面板证书续签后同步到邮件服务，只处理已绑定的那张
+// onCertRenewed 把续签后的已绑定证书同步到邮件服务
 func (s *App) onCertRenewed(ctx context.Context, cert *biz.Cert) error {
 	boundID, _ := s.settingRepo.GetInt(biz.SettingKeyStalwartCertID)
 	if boundID == 0 || uint(boundID) != cert.ID {
@@ -347,7 +347,7 @@ func (s *App) onCertRenewed(ctx context.Context, cert *biz.Cert) error {
 	}
 	c, err := s.adminClient()
 	if err != nil {
-		return nil //nolint:nilerr // 邮件服务未初始化时没有可同步的目标
+		return nil //nolint:nilerr
 	}
 	if err = s.pushCert(ctx, c, cert); err != nil {
 		return err

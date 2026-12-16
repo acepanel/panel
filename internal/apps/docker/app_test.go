@@ -30,7 +30,6 @@ func TestApplySettingsKeepsUnmanagedKeys(t *testing.T) {
 
 	got, err := json.Marshal(config)
 	must.NoError(t, err)
-	// 面板不管的键与子项原样保留，未设置的项删掉，指针型开关显式写出 false
 	check.Equal(t, string(got), `{"data-root":"/data/docker","default-ulimits":{"nofile":{"Hard":65535,"Name":"nofile","Soft":65535}},"exec-opts":["native.umask=normal","native.cgroupdriver=systemd"],"ipv6":false,"log-driver":"json-file","log-opts":{"compress":"true","max-size":"20m"}}`)
 }
 

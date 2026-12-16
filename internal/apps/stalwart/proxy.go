@@ -20,8 +20,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// CreateProxy 一键创建（或同步）反代站点：没有就以主机名建一个 proxy 类型网站指向 Stalwart 的 HTTP 监听，
-// 已有则补齐新增域名的子域；选了证书就部署并开启 HTTPS，邮件服务还没绑证书时顺带绑上
+// CreateProxy 创建或同步反代站点，并按需部署证书
 func (s *App) CreateProxy(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ProxyCreate](r)
 	if err != nil {
@@ -39,7 +38,7 @@ func (s *App) CreateProxy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 建站、部署证书、重载 Web 服务器是多步落盘操作，中途取消会留下半成品
+	// 多步写入须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	var warnings []string
 	website := s.proxyWebsite(hostname)
@@ -119,7 +118,7 @@ func (s *App) fillProxyStatus(ctx context.Context, c *client, status *Status) {
 	})
 }
 
-// proxyDomains 返回反代站点应覆盖的全部主机名：服务器主机名加每个邮件域的子域
+// proxyDomains 返回反代站点应覆盖的主机名
 func (s *App) proxyDomains(ctx context.Context, c *client) (string, []string, error) {
 	settings, err := getOne[swSystemSettings](ctx, c, "SystemSettings", singleton)
 	if err != nil {
@@ -129,7 +128,7 @@ func (s *App) proxyDomains(ctx context.Context, c *client) (string, []string, er
 	if err != nil {
 		return "", nil, err
 	}
-	// 每个邮件域名下需要经面板 Web 服务器反代到 Stalwart 的子域：客户端自动配置与 MTA-STS 策略
+	// 客户端自动配置与 MTA-STS 所需的子域
 	proxySubdomains := []string{"autoconfig", "autodiscover", "mta-sts", "ua-auto-config"}
 	hosts := []string{settings.DefaultHostname}
 	for _, d := range domains {
@@ -140,7 +139,7 @@ func (s *App) proxyDomains(ctx context.Context, c *client) (string, []string, er
 	return settings.DefaultHostname, lo.Uniq(hosts), nil
 }
 
-// proxyWebsite 找到一键创建的反代站点：先按记录的 ID，再按主机名兜底，都没有返回 nil
+// proxyWebsite 按记录的 ID 或主机名查找反代站点
 func (s *App) proxyWebsite(hostname string) *types.WebsiteSetting {
 	if id, _ := s.settingRepo.GetInt(biz.SettingKeyStalwartProxyWebsite); id > 0 {
 		if website, err := s.website.Get(uint(id)); err == nil {
@@ -156,7 +155,7 @@ func (s *App) proxyWebsite(hostname string) *types.WebsiteSetting {
 
 func (s *App) proxyUpstream() string { return fmt.Sprintf("http://127.0.0.1:%d", httpPort) }
 
-// toWebsiteUpdate 网站设置与更新请求字段同名，走一次 JSON 转换即可原样回写
+// toWebsiteUpdate 经 JSON 把网站设置转为更新请求
 func toWebsiteUpdate(setting *types.WebsiteSetting) (*request.WebsiteUpdate, error) {
 	raw, err := json.Marshal(setting)
 	if err != nil {

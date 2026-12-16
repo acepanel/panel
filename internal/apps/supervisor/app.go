@@ -56,7 +56,7 @@ func (s *App) Route(r chi.Router) {
 	r.Delete("/processes/{process}", s.DeleteProcess)
 }
 
-// Service 获取服务名称
+// Service 返回 supervisor 的 systemd 服务名
 func (s *App) Service(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, s.name)
 }
@@ -66,17 +66,14 @@ func (s *App) Status(ctx context.Context) string {
 	return types.AggregateAppStatus(ok)
 }
 
-// GetConfig 获取配置
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
 	common.ServeConfig(w, r, s.log, s.t, "supervisor", s.mainConfPath())
 }
 
-// UpdateConfig 保存配置
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 	common.SaveConfig(w, r, s.log, s.t, "supervisor", s.mainConfPath(), 0644, common.Restart(s.name))
 }
 
-// Processes 进程列表
 func (s *App) Processes(w http.ResponseWriter, r *http.Request) {
 	out, err := shell.Execf(r.Context(), `supervisorctl status`)
 	if err != nil && out == "" {
@@ -97,7 +94,7 @@ func (s *App) Processes(w http.ResponseWriter, r *http.Request) {
 			Pid:    "-",
 			Uptime: "-",
 		}
-		// RUNNING 行格式：name RUNNING pid 1234, uptime 1:23:45 （超过 1 天为 "1 day, 1:23:45"）
+		// 形如 name RUNNING pid 1234, uptime 1 day, 1:23:45
 		if p.Status == "RUNNING" {
 			if _, rest, ok := strings.Cut(line, "pid "); ok {
 				if pid, _, ok := strings.Cut(rest, ","); ok {
@@ -121,22 +118,19 @@ func (s *App) Processes(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// StartProcess 启动进程
 func (s *App) StartProcess(w http.ResponseWriter, r *http.Request) {
 	s.control(w, r, "start", s.t.Get("supervisor process started"))
 }
 
-// StopProcess 停止进程
 func (s *App) StopProcess(w http.ResponseWriter, r *http.Request) {
 	s.control(w, r, "stop", s.t.Get("supervisor process stopped"))
 }
 
-// RestartProcess 重启进程
 func (s *App) RestartProcess(w http.ResponseWriter, r *http.Request) {
 	s.control(w, r, "restart", s.t.Get("supervisor process restarted"))
 }
 
-// ProcessLog 进程日志
+// ProcessLog 返回进程的日志文件路径
 func (s *App) ProcessLog(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ProcessName](r)
 	if err != nil {
@@ -250,7 +244,6 @@ func (s *App) UpdateProcessSetting(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// CreateProcess 添加进程
 func (s *App) CreateProcess(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[CreateProcess](r)
 	if err != nil {
@@ -283,10 +276,10 @@ stdout_logfile_maxbytes=2MB
 		return
 	}
 
-	// 三步序列中途取消会让新进程注册了却没起来
+	// reread、update、start 须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	if err = s.supervisorctl(ctx, "reread", "update", "start "+shell.Quote(req.Name+":")); err != nil {
-		// 没能生效就撤掉配置，否则留下一个起不来的进程，重新添加还会报已存在
+		// 启动失败时撤销配置
 		_ = io.Remove(path)
 		_ = s.supervisorctl(ctx, "update")
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -298,7 +291,6 @@ stdout_logfile_maxbytes=2MB
 	service.Success(w, nil)
 }
 
-// DeleteProcess 删除进程
 func (s *App) DeleteProcess(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ProcessName](r)
 	if err != nil {
@@ -306,7 +298,7 @@ func (s *App) DeleteProcess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 停进程→删配置→reread/update 中途取消会让配置已删而 supervisord 仍挂着该进程
+	// 停止、删除与 update 须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	name := s.programName(req.Process)
 	if err = s.supervisorctl(ctx, "stop "+shell.Quote(name+":")); err != nil {
@@ -325,7 +317,7 @@ func (s *App) DeleteProcess(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	// stdout_logfile 用户可改，指向 /dev/null 这类设备节点或某个目录时不能跟着删
+	// 日志可能指向 /dev/null 或目录，只删除普通文件
 	if info, statErr := stdos.Lstat(logPath); statErr == nil && info.Mode().IsRegular() {
 		if err = io.Remove(logPath); err != nil {
 			service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -351,7 +343,7 @@ func (s *App) control(w http.ResponseWriter, r *http.Request, action, msg string
 		return
 	}
 
-	// 变更不跟随请求取消，restart 更是 stop+start 两步，中途取消会把进程停在已停止态
+	// restart 分 stop 与 start 两步，不跟随请求取消
 	if err = s.supervisorctl(context.WithoutCancel(r.Context()), action+" "+shell.Quote(req.Process)); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -372,11 +364,11 @@ func (s *App) processLog(process string) (string, error) {
 }
 
 func (s *App) reload(ctx context.Context, name string) error {
-	// reread→update→restart 中途取消会让进程停在半启动态
+	// reread、update、restart 须完整执行，不跟随请求取消
 	return s.supervisorctl(context.WithoutCancel(ctx), "reread", "update", "restart "+shell.Quote(name+":"))
 }
 
-// supervisorctl 依次执行各条 supervisorctl 命令，遇错即停并带上命令输出
+// supervisorctl 依次执行命令，遇错即停并附带输出
 func (s *App) supervisorctl(ctx context.Context, commands ...string) error {
 	for _, command := range commands {
 		if out, err := shell.Exec(ctx, "supervisorctl "+command); err != nil {
@@ -387,7 +379,7 @@ func (s *App) supervisorctl(ctx context.Context, commands ...string) error {
 	return nil
 }
 
-// programName 从 supervisorctl 的显示名还原出程序名，program 名本身不允许含 ":"，切分无歧义
+// programName 从 group:name 形式的显示名取出程序名
 func (s *App) programName(process string) string {
 	name, _, _ := strings.Cut(process, ":")
 	return name

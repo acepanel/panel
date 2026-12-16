@@ -36,31 +36,15 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
+// certEnv gunicorn 读取附加命令行参数的环境变量
+const certEnv = "GUNICORN_CMD_ARGS="
+
 type App struct {
 	*common.Cert
 	t                  *gotext.Locale
 	log                *slog.Logger
 	conf               *config.Config
 	databaseServerRepo biz.DatabaseServerRepo
-}
-
-// certEnv gunicorn 从这个环境变量读取追加的命令行参数，证书经它传入
-const certEnv = "GUNICORN_CMD_ARGS="
-
-// serversFile pgAdmin dump-servers/load-servers 的 JSON 结构
-type serversFile struct {
-	Servers map[string]serverEntry `json:"Servers"`
-}
-
-type serverEntry struct {
-	Name          string `json:"Name"`
-	Group         string `json:"Group"`
-	Host          string `json:"Host"`
-	Port          int    `json:"Port"`
-	MaintenanceDB string `json:"MaintenanceDB"`
-	Username      string `json:"Username"`
-	SSLMode       string `json:"SSLMode,omitempty"`
-	PassFile      string `json:"PassFile,omitempty"`
 }
 
 func NewApp(
@@ -96,7 +80,7 @@ func (s *App) Status(ctx context.Context) string {
 }
 
 func (s *App) Info(w http.ResponseWriter, r *http.Request) {
-	// 新装的应用靠这一步用上证书，改的是磁盘配置，不跟随请求取消
+	// 修改磁盘配置，不跟随请求取消
 	s.SyncCert(context.WithoutCancel(r.Context()))
 
 	port, err := s.port()
@@ -135,7 +119,7 @@ func (s *App) UpdatePort(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 端口已改写入盘，放行与重启不跟随请求取消，否则新端口不通
+	// 端口已写入配置，放行与重启不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	running, err := firewall.OpenPort(ctx, req.Port, "")
 	if err != nil {
@@ -153,10 +137,9 @@ func (s *App) UpdatePort(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// Login 同步面板全部 PostgreSQL 服务器后代理登录 pgAdmin 并将会话 Cookie 转发给浏览器
-// 面板与 pgAdmin 同主机不同端口,Cookie 按主机共享,浏览器凭转发的 Cookie 即为已登录态
+// Login 同步服务器后代理登录 pgAdmin 并转发会话 Cookie
 func (s *App) Login(w http.ResponseWriter, r *http.Request) {
-	// 从数据库页直接登录时可能还没打开过应用页面
+	// 从数据库页登录时证书可能尚未同步
 	s.SyncCert(context.WithoutCancel(r.Context()))
 
 	port, err := s.port()
@@ -179,7 +162,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	baseURL := fmt.Sprintf("%s://127.0.0.1:%d", lo.Ternary(https, "https", "http"), port)
 	client := &http.Client{
 		Timeout: 30 * time.Second,
-		// 走回环直连本机的 pgAdmin，证书是签给对外地址的，校验必然不过
+		// 回环地址与证书域名不符，无法校验
 		Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}, //nolint:gosec
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			return http.ErrUseLastResponse
@@ -187,12 +170,10 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	}
 	defer client.CloseIdleConnections()
 
-	// 透传浏览器 IP 与 UA,pgAdmin 增强 Cookie 保护将会话绑定到 sha256(IP|UA),
-	// 伪装成浏览器身份登录后浏览器直连即可通过校验,无需关闭该保护
+	// 透传浏览器 IP 与 UA，pgAdmin 把会话绑定到 sha256(IP|UA)
 	clientIP := s.clientIP(r)
 	clientUA := r.UserAgent()
 
-	// 获取登录页以取得会话 Cookie 与 CSRF token
 	pageReq, err := http.NewRequestWithContext(r.Context(), http.MethodGet, baseURL+"/login", nil)
 	if err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -212,7 +193,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 登录页为 React 渲染,CSRF token 在内嵌 JSON 中,保留 input 形态兼容旧版本
+	// 新版 CSRF token 在内嵌 JSON 中，旧版在 input 中
 	csrf := regexp.MustCompile(`"csrfToken":\s*"([^"]+)"`).FindStringSubmatch(string(page))
 	if len(csrf) < 2 {
 		csrf = regexp.MustCompile(`name="csrf_token"[^>]*value="([^"]+)"`).FindStringSubmatch(string(page))
@@ -226,7 +207,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	form.Set("csrf_token", csrf[1])
 	form.Set("email", email)
 	form.Set("password", password)
-	// 语言跟随面板设置,pgAdmin 会将 language 字段固化进会话
+	// pgAdmin 在登录时把 language 固化进会话
 	if lang := s.pgadminLanguage(); lang != "" {
 		form.Set("language", lang)
 	}
@@ -251,14 +232,14 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	defer func() { _ = loginResp.Body.Close() }()
 	_, _ = stdio.Copy(stdio.Discard, stdio.LimitReader(loginResp.Body, 4<<20))
 
-	// 登录成功时 pgAdmin 返回 302 且跳转目标不是登录页
+	// 登录成功返回 302 且不跳回登录页
 	location := loginResp.Header.Get("Location")
 	if loginResp.StatusCode != http.StatusFound || strings.Contains(location, "/login") {
 		service.Error(w, http.StatusInternalServerError, s.t.Get("failed to login pgAdmin, please check the credential of pgAdmin"))
 		return
 	}
 
-	// 改写 SameSite 以兼容面板 https 跳转 http 的场景；面板自身是明文时浏览器不收 Secure 的 Cookie
+	// 适配面板与 pgAdmin 协议不同的情况
 	for _, cookie := range append(pageResp.Cookies(), loginResp.Cookies()...) {
 		cookie.SameSite = http.SameSiteLaxMode
 		cookie.Secure = https && r.TLS != nil
@@ -273,7 +254,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// UpdateUsername 修改管理员账号,迁移服务器配置与用户存储目录
+// UpdateUsername 修改管理员账号并迁移其数据
 func (s *App) UpdateUsername(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[UpdateUsername](r)
 	if err != nil {
@@ -291,16 +272,14 @@ func (s *App) UpdateUsername(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 账号迁移中途取消会留下两个账号或凭据文件指向已删账号，整段不跟随请求取消
+	// 迁移须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 
-	// 以当前密码创建新管理员账号
 	if out, err := shell.ExecfWithEnv(ctx, []string{"NEW_PASSWORD=" + password}, `%s/cli add-user %s "$NEW_PASSWORD" --admin`, s.path(), shell.Quote(req.Username)); err != nil {
 		service.Error(w, http.StatusInternalServerError, s.t.Get("failed to create new account: %v", errors.Join(err, errors.New(out))))
 		return
 	}
 
-	// 迁移服务器连接配置到新账号
 	dump := filepath.Join(os.TempDir(), "pgadmin-servers-migrate.json")
 	defer func() { _ = io.Remove(dump) }()
 	_, _ = shell.Execf(ctx, "%s/cli dump-servers '%s' --user '%s'", s.path(), dump, oldEmail)
@@ -308,26 +287,23 @@ func (s *App) UpdateUsername(w http.ResponseWriter, r *http.Request) {
 		_, _ = shell.Execf(ctx, "%s/cli load-servers '%s' --user '%s'", s.path(), dump, req.Username)
 	}
 
-	// 删除旧账号
 	if out, err := shell.Execf(ctx, "%s/cli delete-user '%s' --yes", s.path(), oldEmail); err != nil {
 		service.Error(w, http.StatusInternalServerError, s.t.Get("failed to delete old account: %v", errors.Join(err, errors.New(out))))
 		return
 	}
 
-	// 迁移用户存储目录(pgpass 等),目录名为邮箱 @ 转 _
 	oldDir := fmt.Sprintf("%s/data/storage/%s", s.path(), strings.ReplaceAll(oldEmail, "@", "_"))
 	newDir := fmt.Sprintf("%s/data/storage/%s", s.path(), strings.ReplaceAll(req.Username, "@", "_"))
 	if io.Exists(oldDir) && !io.Exists(newDir) {
 		_ = os.Rename(oldDir, newDir)
 	}
 
-	// CLI 以 root 运行,修正数据目录属主避免服务写入失败
+	// CLI 以 root 运行，需修正数据目录属主
 	if _, err = shell.Execf(ctx, "chown -R www:www %s/data", s.path()); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
-	// 更新凭据文件,下次登录按新账号重新同步
 	if err = io.Write(s.path()+"/credential", req.Username+"\n"+password+"\n", 0600); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -338,7 +314,7 @@ func (s *App) UpdateUsername(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// ResetPassword 通过 CLI 重置管理员密码并同步凭据文件
+// ResetPassword 重置管理员密码并更新凭据文件
 func (s *App) ResetPassword(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ResetPassword](r)
 	if err != nil {
@@ -352,15 +328,15 @@ func (s *App) ResetPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 改密后还要 chown 与回写凭据文件，中途取消会让面板存的密码与实际不符
+	// 改密与回写凭据须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 
-	// cli 为安装脚本生成的稳定入口,屏蔽上游命令名随大版本变化
+	// cli 为安装脚本生成的入口，屏蔽上游命令名的变化
 	if out, err := shell.ExecfWithEnv(ctx, []string{"NEW_PASSWORD=" + req.Password}, `%s/cli update-user %s --password "$NEW_PASSWORD"`, s.path(), shell.Quote(email)); err != nil {
 		service.Error(w, http.StatusInternalServerError, s.t.Get("failed to reset password: %v", errors.Join(err, errors.New(out))))
 		return
 	}
-	// CLI 以 root 运行,修正数据目录属主避免服务写入失败
+	// CLI 以 root 运行，需修正数据目录属主
 	if _, err = shell.Execf(ctx, "chown -R www:www %s/data", s.path()); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -390,7 +366,7 @@ func (s *App) port() (uint, error) {
 	return cast.ToUint(match[1]), nil
 }
 
-// credential 读取安装时生成的初始凭据(邮箱与密码)
+// credential 返回凭据文件中的邮箱与密码
 func (s *App) credential() (string, string) {
 	raw, err := io.Read(s.path() + "/credential")
 	if err != nil {
@@ -408,15 +384,15 @@ func (s *App) path() string {
 	return app.Root + "/server/pgadmin"
 }
 
-// https 判断 pgAdmin 当前是否以 HTTPS 对外服务
+// https 判断 pgAdmin 是否启用 HTTPS
 func (s *App) https() bool {
 	conf, _ := io.Read(s.path() + "/pgadmin.conf")
 	return strings.Contains(conf, certEnv)
 }
 
-// applyCert 把证书用到 gunicorn 上，证书为空表示关闭 HTTPS
+// applyCert 为 gunicorn 配置证书，cert 为空时关闭 HTTPS
 func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
-	// 环境文件不在说明还没安装
+	// 环境文件不存在表示未安装
 	confPath := s.path() + "/pgadmin.conf"
 	if !io.Exists(confPath) {
 		return false, nil
@@ -436,7 +412,7 @@ func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
 	if cert == "" {
 		err = errors.Join(io.Remove(certPath), io.Remove(keyPath))
 	} else {
-		// gunicorn 以 www 身份运行，证书得归它才读得到
+		// gunicorn 以 www 身份运行
 		err = errors.Join(
 			io.Write(certPath, cert, 0600),
 			io.Write(keyPath, key, 0600),
@@ -451,7 +427,7 @@ func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
 		return false, err
 	}
 
-	// 用户停掉的服务不替他拉起来，配置留到下次启动生效
+	// 不拉起用户已停止的服务
 	if running, _ := systemctl.Status(ctx, "pgadmin"); !running {
 		return true, nil
 	}
@@ -471,8 +447,7 @@ func (s *App) certConf(conf, certPath, keyPath string, enabled bool) string {
 	return strings.Join(lines, "\n") + "\n"
 }
 
-// syncServers 将面板中全部 PostgreSQL 服务器合并注册到 pgAdmin,凭据写入 pgpass 实现免密
-// 仅追加 pgAdmin 中缺失的服务器,不影响用户在 pgAdmin 中手动添加的内容
+// syncServers 向 pgAdmin 补齐面板的 PostgreSQL 服务器
 func (s *App) syncServers(ctx context.Context, email string) error {
 	servers, err := s.databaseServerRepo.All(string(biz.DatabaseTypePostgresql))
 	if err != nil {
@@ -482,11 +457,11 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 		return nil
 	}
 
-	// pgAdmin server 模式下 PassFile 以用户 storage 目录为根,目录名为邮箱 @ 转 _
+	// server 模式下 PassFile 以用户 storage 目录为根
 	storageDir := fmt.Sprintf("%s/data/storage/%s", s.path(), strings.ReplaceAll(email, "@", "_"))
 	pgpass := filepath.Join(storageDir, "pgpass")
 
-	// 重写 pgpass 中面板服务器的凭据行,保留其他行
+	// 只替换面板服务器的凭据行
 	prefixes := make([]string, 0, len(servers))
 	entries := make([]string, 0, len(servers))
 	for _, server := range servers {
@@ -520,13 +495,11 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 		return err
 	}
 
-	// 查询 pgAdmin 已有服务器用于查缺,直读配置库,异常时回退 CLI 导出
 	existing, err := s.existingServers(ctx, email)
 	if err != nil {
 		existing = s.dumpExistingServers(ctx, email)
 	}
 
-	// 一次性合并导入缺失的服务器
 	missing := make(map[string]serverEntry)
 	for i, server := range servers {
 		if _, ok := existing[fmt.Sprintf("%s:%d:%s", server.Host, server.Port, server.Username)]; ok {
@@ -553,12 +526,12 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 		if err = io.Write(load, string(payload), 0600); err != nil {
 			return err
 		}
-		// 导入与随后的 chown 必须成对完成，否则数据目录属主错误导致服务写不进去
+		// 导入与 chown 须成对完成，不跟随请求取消
 		loadCtx := context.WithoutCancel(ctx)
 		if out, err := shell.Execf(loadCtx, "%s/cli load-servers '%s' --user '%s'", s.path(), load, email); err != nil {
 			return errors.Join(err, errors.New(out))
 		}
-		// CLI 以 root 运行,修正数据目录属主避免服务写入失败
+		// CLI 以 root 运行，需修正数据目录属主
 		if _, err = shell.Execf(loadCtx, "chown -R www:www %s/data", s.path()); err != nil {
 			return err
 		}
@@ -568,7 +541,7 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 	return io.ChownR(ctx, storageDir, "www", "www")
 }
 
-// existingServers 只读 pgAdmin 配置库查询 Servers 组内已注册的服务器
+// existingServers 从配置库查询 Servers 组的服务器
 func (s *App) existingServers(ctx context.Context, email string) (map[string]struct{}, error) {
 	db, err := sql.Open("sqlite", fmt.Sprintf("file:%s/data/pgadmin.db?mode=ro", s.path()))
 	if err != nil {
@@ -597,7 +570,7 @@ func (s *App) existingServers(ctx context.Context, email string) (map[string]str
 	return existing, rows.Err()
 }
 
-// dumpExistingServers 通过 CLI 导出查询已注册服务器,直读配置库失败时的回退路径
+// dumpExistingServers 通过 CLI 导出查询 Servers 组的服务器
 func (s *App) dumpExistingServers(ctx context.Context, email string) map[string]struct{} {
 	dump := filepath.Join(os.TempDir(), "pgadmin-servers.json")
 	defer func() { _ = io.Remove(dump) }()
@@ -608,7 +581,6 @@ func (s *App) dumpExistingServers(ctx context.Context, email string) map[string]
 		var dumped serversFile
 		if err = json.Unmarshal([]byte(raw), &dumped); err == nil {
 			for _, item := range dumped.Servers {
-				// 只认默认 Servers 组内的条目,历史版本同步进其他分组的会在此组补齐
 				if item.Group != "Servers" {
 					continue
 				}
@@ -619,12 +591,11 @@ func (s *App) dumpExistingServers(ctx context.Context, email string) map[string]
 	return existing
 }
 
-// clientIP 获取请求来源 IP,面板位于反代之后时优先取配置的 IP 头
 func (s *App) clientIP(r *http.Request) string {
 	return clientip.FromRequest(r, s.conf.HTTP.IPHeader, s.conf.HTTP.TrustedProxies)
 }
 
-// pgadminLanguage 面板语言映射为 pgAdmin 语言代码
+// pgadminLanguage 把面板语言映射为 pgAdmin 语言代码
 func (s *App) pgadminLanguage() string {
 	switch s.conf.App.Locale {
 	case "":
@@ -636,6 +607,22 @@ func (s *App) pgadminLanguage() string {
 	default:
 		return s.conf.App.Locale
 	}
+}
+
+// serversFile dump-servers 的 JSON 格式
+type serversFile struct {
+	Servers map[string]serverEntry `json:"Servers"`
+}
+
+type serverEntry struct {
+	Name          string `json:"Name"`
+	Group         string `json:"Group"`
+	Host          string `json:"Host"`
+	Port          int    `json:"Port"`
+	MaintenanceDB string `json:"MaintenanceDB"`
+	Username      string `json:"Username"`
+	SSLMode       string `json:"SSLMode,omitempty"`
+	PassFile      string `json:"PassFile,omitempty"`
 }
 
 // escapePgpass 转义 pgpass 字段中的反斜杠与冒号

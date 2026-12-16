@@ -15,7 +15,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver"
 )
 
-// WebServer Web 服务器子应用共用的主配置、错误日志与重载处理，由各应用内嵌
+// WebServer Web 服务器应用的公共处理
 type WebServer struct {
 	t            *gotext.Locale
 	log          *slog.Logger
@@ -25,7 +25,6 @@ type WebServer struct {
 	errorLogPath string
 }
 
-// NewWebServer slug 是操作日志里的应用标识，typ 决定重载走哪个方言
 func NewWebServer(
 	t *gotext.Locale,
 	log *slog.Logger,
@@ -56,7 +55,6 @@ func (s *WebServer) ErrorLog(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *WebServer) ClearErrorLog(w http.ResponseWriter, r *http.Request) {
-	// 日志还没生成时没有可清的内容，不算失败
 	if err := os.Truncate(s.errorLogPath, 0); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -67,13 +65,13 @@ func (s *WebServer) ClearErrorLog(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// Reload 经方言重载，错误里已带服务名与配置检查输出
+// Reload 经方言重载，返回的错误已含配置检查输出
 func (s *WebServer) Reload(ctx context.Context) error {
 	d, err := webserver.Get(s.typ)
 	if err != nil {
 		return err
 	}
 
-	// 配置已落盘，重载不跟随请求取消，否则磁盘配置与运行中的服务不一致
+	// 配置落盘后的重载不随请求取消
 	return d.Reload(context.WithoutCancel(ctx))
 }

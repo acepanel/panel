@@ -1,6 +1,5 @@
 package memcached
 
-// ConfigTune Memcached 配置调整
 type ConfigTune struct {
 	Port           string `form:"port" json:"port" validate:"number && min:1 && max:65535"`
 	UDPPort        string `form:"udp_port" json:"udp_port" validate:"number && min:0 && max:65535"`

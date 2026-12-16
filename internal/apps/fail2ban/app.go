@@ -57,7 +57,6 @@ func (s *App) Status(ctx context.Context) string {
 	return types.AggregateAppStatus(ok)
 }
 
-// List 所有规则
 func (s *App) List(w http.ResponseWriter, r *http.Request) {
 	jails, err := s.listJails()
 	if err != nil {
@@ -74,7 +73,6 @@ func (s *App) List(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Create 添加规则
 func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[Add](r)
 	if err != nil {
@@ -118,7 +116,7 @@ func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 			filter = "mysqld-auth"
 			var config string
 			config, err = io.Read(app.Root + "/server/mysql/conf/my.cnf")
-			// [client] 段也有 port，服务端口只认 [mysqld] 段
+			// my.cnf 的 [client] 段也有 port
 			port = confval.SectionINI.GetIn(config, "mysqld", "port")
 		case "pure-ftpd":
 			filter = "pure-ftpd"
@@ -144,7 +142,7 @@ func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 网站规则的过滤器由面板生成，服务规则复用 fail2ban 自带的
+	// 服务规则复用 fail2ban 自带的过滤器
 	if req.Type == "website" {
 		failRegex := `^<HOST>\s-.*HTTP/.*$`
 		if req.WebsiteMode == "path" {
@@ -171,7 +169,6 @@ func (s *App) Create(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// Update 修改规则
 func (s *App) Update(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[Update](r)
 	if err != nil {
@@ -204,7 +201,6 @@ func (s *App) Update(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// Delete 删除规则
 func (s *App) Delete(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[JailName](r)
 	if err != nil {
@@ -218,13 +214,13 @@ func (s *App) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 规则与配套过滤器要一起删掉，中途取消会留下孤立的过滤器文件
+	// 规则与过滤器须一并删除，不随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	if err = io.Remove(s.jailPath(jail.Name)); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	// 面板生成的过滤器随规则一起删除，fail2ban 自带的保留
+	// 只删除面板生成的过滤器
 	if strings.HasPrefix(jail.Filter, panelFilterPrefix) {
 		if err = io.Remove(s.filterPath(jail.Filter)); err != nil {
 			service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -241,7 +237,6 @@ func (s *App) Delete(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// BanList 获取封禁列表
 func (s *App) BanList(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[JailName](r)
 	if err != nil {
@@ -251,7 +246,7 @@ func (s *App) BanList(w http.ResponseWriter, r *http.Request) {
 
 	out, err := shell.Execf(r.Context(), "fail2ban-client status %s", req.Name)
 	if err != nil {
-		// 规则文件在但 fail2ban 没加载，多是写入后没重载，重启 fail2ban 即可
+		// 规则文件存在但未被 fail2ban 加载
 		if strings.Contains(out, "does not exist") {
 			service.Error(w, http.StatusUnprocessableEntity, s.t.Get("rule %s is not running, please try restarting Fail2ban", req.Name))
 			return
@@ -260,7 +255,7 @@ func (s *App) BanList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 输出形如 "   |- Currently banned:	1"，行首有树状前缀，按首个冒号切分后比对尾部
+	// 标签行首带 "|-" 等树状前缀
 	var currentlyBan, totalBan, bannedIP string
 	for line := range strings.SplitSeq(out, "\n") {
 		label, value, ok := strings.Cut(line, ":")
@@ -293,7 +288,6 @@ func (s *App) BanList(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Unban 解封
 func (s *App) Unban(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[Unban](r)
 	if err != nil {
@@ -301,7 +295,7 @@ func (s *App) Unban(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 解封一旦下发就无法回滚，中途取消只会让面板报错而 IP 实际已解封
+	// 解封无法回滚，不随请求取消
 	if _, err = shell.Execf(context.WithoutCancel(r.Context()), "fail2ban-client set %s unbanip %s", req.Name, req.IP); err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -311,7 +305,6 @@ func (s *App) Unban(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// SetWhiteList 设置白名单
 func (s *App) SetWhiteList(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[SetWhiteList](r)
 	if err != nil {
@@ -334,7 +327,6 @@ func (s *App) SetWhiteList(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// GetWhiteList 获取白名单
 func (s *App) GetWhiteList(w http.ResponseWriter, r *http.Request) {
 	raw, _ := io.Read(jailLocal)
 
@@ -343,7 +335,7 @@ func (s *App) GetWhiteList(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *App) reload(ctx context.Context) error {
-	// 规则已落盘，重载不跟随请求取消，否则磁盘规则与运行中的 fail2ban 不一致
+	// 规则落盘后的重载不随请求取消
 	_, err := shell.Execf(context.WithoutCancel(ctx), "fail2ban-client reload")
 	return err
 }

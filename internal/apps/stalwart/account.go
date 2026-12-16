@@ -18,7 +18,7 @@ import (
 
 var accountProps = []string{"name", "domainId", "emailAddress", "description", "quotas", "usedDiskQuota", "aliases", "createdAt", "@type"}
 
-// AccountList 邮箱账户列表，分页由 JMAP query 完成
+// AccountList 通过 JMAP query 分页查询邮箱账户
 func (s *App) AccountList(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[AccountList](r)
 	if err != nil {
@@ -62,7 +62,7 @@ func (s *App) AccountList(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// AccountCreate 创建邮箱账户，密码明文提交由 Stalwart 自行哈希
+// AccountCreate 创建邮箱账户，密码由 Stalwart 哈希
 func (s *App) AccountCreate(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[AccountCreate](r)
 	if err != nil {
@@ -155,7 +155,7 @@ func (s *App) AccountUpdate(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// AccountPassword 重置账户密码，会替换掉该账户的全部登录凭据
+// AccountPassword 重置密码并替换账户的全部凭据
 func (s *App) AccountPassword(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[AccountPassword](r)
 	if err != nil {
@@ -178,7 +178,7 @@ func (s *App) AccountPassword(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	// 面板自己用的管理员改了密码要同步保存，否则下次请求就登不上
+	// 同步保存面板所用管理员的密码
 	if adminUser, _ := s.settingRepo.Get(biz.SettingKeyStalwartAdminUser); adminUser == account.EmailAddress {
 		if err = s.settingRepo.Set(biz.SettingKeyStalwartAdminPassword, req.Password); err != nil {
 			service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -221,7 +221,7 @@ func (s *App) AccountDelete(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// domainNames 返回域名 id 与名称的双向映射，别名要靠它把邮箱地址换成 domainId
+// domainNames 返回域名 ID 与名称的双向映射
 func (s *App) domainNames(ctx context.Context, c *client) (map[string]string, map[string]string, error) {
 	domains, err := get[swDomain](ctx, c, "Domain", nil, []string{"name"})
 	if err != nil {
@@ -236,7 +236,7 @@ func (s *App) domainNames(ctx context.Context, c *client) (map[string]string, ma
 	return byID, byName, nil
 }
 
-// buildAliases 把 user@example.com 形式的别名换成 Stalwart 的别名对象
+// buildAliases 把邮箱地址形式的别名转为 Stalwart 别名对象
 func (s *App) buildAliases(aliases []string, byName map[string]string, selfEmail string) (map[string]any, error) {
 	result := map[string]any{}
 	for _, alias := range aliases {
@@ -282,7 +282,7 @@ func toAccount(a swAccount, byID map[string]string) Account {
 	}
 }
 
-// quotaMap 0 表示不限，Stalwart 侧用空映射表示
+// quotaMap 0 表示不限，对应 Stalwart 的空映射
 func quotaMap(quota uint64) map[string]any {
 	if quota == 0 {
 		return map[string]any{}

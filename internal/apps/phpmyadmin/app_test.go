@@ -18,7 +18,7 @@ import (
 	webservertypes "github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-// nginxConf 安装脚本为 nginx 写下的站点配置
+// nginxConf 安装脚本生成的 nginx 站点配置
 const nginxConf = `server
 {
     listen 888;
@@ -63,7 +63,7 @@ func TestWriteCert(t *testing.T) {
 			if typ == webserver.TypeNginx {
 				must.NoError(t, os.WriteFile(s.configPath(d), []byte(nginxConf), 0644))
 			} else {
-				// 其余服务器照换 Web 服务器时的重建方式生成站点
+				// 按切换 Web 服务器时的方式重建站点
 				vhost, err := d.NewPHPVhost(s.configDir())
 				must.NoError(t, err)
 				must.NoError(t, vhost.SetListen([]webservertypes.Listen{{Address: "888"}}))
@@ -86,7 +86,6 @@ func TestWriteCert(t *testing.T) {
 			}
 			certPath, keyPath := s.certPaths()
 
-			// 刚装好是明文，与「没有证书」一致
 			check.True(t, s.certSynced(load(), "", ""))
 			check.False(t, s.certSynced(load(), string(cert), string(key)))
 
@@ -100,14 +99,12 @@ func TestWriteCert(t *testing.T) {
 			check.Contains(t, string(conf), keyPath)
 			check.True(t, s.certSynced(vhost, string(cert), string(key)))
 
-			// 面板证书续签后内容变了，要重新对齐
 			check.False(t, s.certSynced(vhost, string(renewed), string(renewedKey)))
 			must.NoError(t, s.writeCert(vhost, string(renewed), string(renewedKey)))
 			vhost = load()
 			check.True(t, secure(vhost))
 			check.True(t, s.certSynced(vhost, string(renewed), string(renewedKey)))
 
-			// 面板关掉 HTTPS 后改回明文
 			must.NoError(t, s.writeCert(vhost, "", ""))
 			vhost = load()
 			check.False(t, vhost.SSL())

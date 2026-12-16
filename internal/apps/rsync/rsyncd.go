@@ -21,7 +21,7 @@ func (s *App) modulePath(name string) string {
 	return filepath.Join(rsyncdDir, name+".conf")
 }
 
-// secretsPath 一个模块独立的密钥文件，.secrets 后缀不会被 rsyncd 当作模块读入
+// secretsPath 返回模块密钥文件，.secrets 后缀不会被 rsyncd 读入
 func (s *App) secretsPath(name string) string {
 	return filepath.Join(rsyncdDir, name+".secrets")
 }
@@ -47,7 +47,6 @@ func (s *App) readModule(name string) (Module, error) {
 }
 
 func (s *App) listModules() ([]Module, error) {
-	// Glob 在目录不存在时返回空，无需额外判断
 	paths, err := filepath.Glob(s.modulePath("*"))
 	if err != nil {
 		return nil, err

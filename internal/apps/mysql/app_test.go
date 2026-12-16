@@ -12,7 +12,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// 安装脚本生成的 my.cnf 样式：[client] 与 [mysqld] 都有 port，[mysqld] 与 [mysqldump] 都有 max_allowed_packet
+// installedConf 安装脚本生成的 my.cnf
 const installedConf = `[client]
 port = 3306
 socket = /tmp/mysql.sock
@@ -45,7 +45,6 @@ func TestTuneReadsMysqldSection(t *testing.T) {
 	check.Equal(t, tune.Port, "3307")
 	check.Equal(t, tune.MaxAllowedPacket, "256M")
 	check.Equal(t, tune.InnodbBufferPoolSize, "128M")
-	// 模板里没有的项读出空串
 	check.Empty(t, tune.ThreadStack)
 }
 
@@ -70,7 +69,6 @@ func TestTuneWritesOnlyMysqldSection(t *testing.T) {
 	check.Equal(t, confval.SectionINI.GetIn(got, "mysqld", "port"), "3307")
 	check.Equal(t, confval.SectionINI.GetIn(got, "mysqld", "max_allowed_packet"), "512M")
 	check.Equal(t, confval.SectionINI.GetIn(got, "mysqld", "thread_stack"), "512K")
-	// 其它段的同名项原样保留，新增项不能漏进文件末尾的 [mysqldump] 段
 	check.Equal(t, confval.SectionINI.GetIn(got, "client", "port"), "3306")
 	check.Equal(t, confval.SectionINI.GetIn(got, "mysqldump", "max_allowed_packet"), "1G")
 	check.Empty(t, confval.SectionINI.GetIn(got, "mysqldump", "thread_stack"))
@@ -111,7 +109,6 @@ func TestLoadItemsComputesHitRatesByName(t *testing.T) {
 	check.Equal(t, load["Index Hit Rate"], "90.00%")
 	check.Equal(t, load["Innodb Index Hit Rate"], "95.00%")
 	check.Equal(t, load["Open Tables"], "64")
-	// 实例没有查询缓存时不展示相关项
 	_, ok := load["Query Cache Hit Rate"]
 	check.False(t, ok)
 }

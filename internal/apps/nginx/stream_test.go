@@ -45,7 +45,6 @@ func TestFormatNginxDuration(t *testing.T) {
 	}
 	for d, want := range cases {
 		check.Equal(t, formatNginxDuration(d), want)
-		// 写出去的值读回来不能变
 		check.Equal(t, parseNginxDuration(want), d)
 	}
 }
@@ -70,12 +69,10 @@ func bindStreamServer(t *testing.T, pathName, body string) (*StreamServer, error
 func TestStreamServerNameNotOverriddenByPath(t *testing.T) {
 	got, err := bindStreamServer(t, "original", `{"name":"renamed","listen":"12345","proxy_pass":"127.0.0.1:3306"}`)
 	must.NoError(t, err)
-	// 路径里的是旧名，请求体里的新名不能被它盖掉，否则重命名永远不生效
 	check.Equal(t, got.Name, "renamed")
 }
 
 func TestStreamServerNameRejectsUpstreamPrefix(t *testing.T) {
-	// upstream_ 前缀的文件会被当成 Upstream 配置
 	_, err := bindStreamServer(t, "original", `{"name":"upstream_db","listen":"12345","proxy_pass":"127.0.0.1:3306"}`)
 	check.Error(t, err)
 

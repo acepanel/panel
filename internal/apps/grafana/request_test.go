@@ -27,6 +27,5 @@ func TestDataSourceNameNotOverriddenByPath(t *testing.T) {
 	router.ServeHTTP(httptest.NewRecorder(), req)
 
 	must.NoError(t, bindErr)
-	// 路径里的是旧名，请求体里的新名不能被它盖掉，否则重命名永远不生效
 	check.Equal(t, got.Name, "renamed")
 }

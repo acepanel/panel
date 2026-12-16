@@ -61,7 +61,6 @@ func (s *App) Status(ctx context.Context) string {
 	return types.AggregateAppStatus(ok)
 }
 
-// Load 获取 MongoDB 运行状态
 func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 	status, _ := systemctl.Status(r.Context(), "mongod")
 	if !status {
@@ -117,17 +116,14 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, data)
 }
 
-// GetConfig 获取配置
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
 	common.ServeConfig(w, r, s.log, s.t, "mongodb", s.configPath())
 }
 
-// UpdateConfig 更新配置
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 	common.SaveConfig(w, r, s.log, s.t, "mongodb", s.configPath(), 0644, s.apply)
 }
 
-// GetConfigTune 获取配置调整参数
 func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	cfg, _ := confval.LoadYAML(s.configPath())
 
@@ -145,7 +141,6 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, tune)
 }
 
-// UpdateConfigTune 更新配置调整参数
 func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ConfigTune](r)
 	if err != nil {
@@ -175,7 +170,6 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	common.WriteTune(w, r, s.log, s.t, "mongodb", s.configPath(), string(data), 0644, s.apply, slog.String("db_path", req.DbPath), slog.String("cache_size_gb", req.CacheSizeGB), slog.String("port", req.Port), slog.String("bind_ip", req.BindIp), slog.String("system_log_path", req.SystemLogPath), slog.String("authorization", req.Authorization))
 }
 
-// GetAdminPassword 获取 admin 密码
 func (s *App) GetAdminPassword(w http.ResponseWriter, r *http.Request) {
 	password, err := s.settingRepo.Get(biz.SettingKeyMongoDBAdminPassword)
 	if err != nil {
@@ -188,7 +182,6 @@ func (s *App) GetAdminPassword(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, password)
 }
 
-// SetAdminPassword 设置 admin 密码
 func (s *App) SetAdminPassword(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[SetAdminPassword](r)
 	if err != nil {
@@ -198,15 +191,13 @@ func (s *App) SetAdminPassword(w http.ResponseWriter, r *http.Request) {
 
 	oldPassword, _ := s.settingRepo.Get(biz.SettingKeyMongoDBAdminPassword)
 
-	// 回退路径会临时起一个无认证 mongod，中途取消轻则服务不起，重则留下裸奔实例
+	// 回退流程会临时启动无认证 mongod，不随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	admin, address := db.User{Name: "admin"}, s.address()
 
-	// 尝试用旧密码连接修改
 	err = db.NewMongoDB("admin", oldPassword, address).UserPassword(ctx, admin, req.Password)
 	fallback := err != nil
 	if fallback {
-		// 回退：停止服务，无认证模式修改
 		_ = systemctl.Stop(ctx, "mongod")
 		_, _ = shell.Execf(ctx, `su -s /bin/bash mongod -c "mongod --config %s --noauth --fork --logpath /tmp/mongod_reset.log"`, s.configPath())
 		resetErr := db.NewMongoDB("", "", address).UserPassword(ctx, admin, req.Password)
@@ -230,7 +221,7 @@ func (s *App) SetAdminPassword(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// apply 重启服务，并把磁盘配置里的端口同步到面板内置的数据库服务器记录
+// apply 重启服务并同步端口到数据库服务器记录
 func (s *App) apply(ctx context.Context) error {
 	if err := systemctl.Restart(ctx, "mongod"); err != nil {
 		return err
@@ -244,19 +235,18 @@ func (s *App) apply(ctx context.Context) error {
 	return s.databaseServerRepo.UpdatePort("local_mongodb", port)
 }
 
-// address 本机 mongod 的连接地址，配置文件读不出时按默认端口
+// address 返回本机 mongod 的连接地址
 func (s *App) address() string {
 	port, _ := s.port()
 	return net.JoinHostPort("127.0.0.1", strconv.FormatUint(uint64(port), 10))
 }
 
-// port 配置文件里 mongod 的端口，没配或读不出时按默认的 27017，读不出时同时返回错误
+// port 返回 mongod 端口，读取失败时仍返回默认值
 func (s *App) port() (uint, error) {
 	cfg, err := confval.LoadYAML(s.configPath())
 	return cmp.Or(cast.ToUint(confval.GetYAML(cfg, "net.port")), 27017), err
 }
 
-// configPath 返回配置文件路径
 func (s *App) configPath() string {
 	return app.Root + "/server/mongodb/mongod.conf"
 }

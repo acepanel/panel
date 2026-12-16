@@ -12,14 +12,14 @@ import (
 )
 
 const (
-	// jailLocal 只承载 [DEFAULT] 全局项，规则一律放 jail.d
+	// jailLocal 只存放 [DEFAULT] 全局项
 	jailLocal = "/etc/fail2ban/jail.local"
-	// panelFilterPrefix 面板为网站规则生成的过滤器前缀，用于区分 fail2ban 自带的过滤器
+	// panelFilterPrefix 面板生成的过滤器前缀
 	panelFilterPrefix = "haozi-"
 )
 
 func (s *App) jailPath(name string) string {
-	// jailDDir fail2ban 原生的 drop-in 目录，.local 后缀的读取优先级最高
+	// jailDDir 下 .local 文件的优先级最高
 	const jailDDir = "/etc/fail2ban/jail.d"
 	return filepath.Join(jailDDir, name+".local")
 }
@@ -47,7 +47,7 @@ func (s *App) readJail(name string) (Jail, error) {
 	}, nil
 }
 
-// truthy fail2ban 的布尔值除了 true、1 还认 yes、on，手写的配置里常见
+// truthy 按 fail2ban 规则解析布尔值
 func (s *App) truthy(value string) bool {
 	switch strings.ToLower(strings.TrimSpace(value)) {
 	case "1", "true", "yes", "on":
@@ -58,7 +58,6 @@ func (s *App) truthy(value string) bool {
 }
 
 func (s *App) listJails() ([]Jail, error) {
-	// Glob 在目录不存在时返回空，无需额外判断
 	paths, err := filepath.Glob(s.jailPath("*"))
 	if err != nil {
 		return nil, err

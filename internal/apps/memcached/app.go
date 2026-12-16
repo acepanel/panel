@@ -20,7 +20,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
-// servicePath Memcached 没有独立配置文件，参数都在 systemd 单元的 ExecStart 里
+// servicePath 参数在单元文件的 ExecStart 中
 const servicePath = "/etc/systemd/system/memcached.service"
 
 type App struct {
@@ -113,7 +113,6 @@ func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 	common.SaveConfig(w, r, s.log, s.t, "memcached", servicePath, 0644, s.restart)
 }
 
-// GetConfigTune 获取 Memcached 配置调整参数
 func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	config, err := io.Read(servicePath)
 	if err != nil {
@@ -135,7 +134,6 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, tune)
 }
 
-// UpdateConfigTune 更新 Memcached 配置调整参数
 func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ConfigTune](r)
 	if err != nil {
@@ -159,7 +157,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	common.WriteTune(w, r, s.log, s.t, "memcached", servicePath, config, 0644, s.restart, slog.String("port", req.Port), slog.String("udp_port", req.UDPPort), slog.String("listen_address", req.ListenAddress), slog.String("memory", req.Memory), slog.String("max_connections", req.MaxConnections), slog.String("threads", req.Threads))
 }
 
-// getExecStartArg 从 systemd service 文件的 ExecStart 行中获取指定参数值
+// getExecStartArg 读取 ExecStart 中指定参数的值
 func (s *App) getExecStartArg(content string, flag string) string {
 	lines := strings.SplitSeq(content, "\n")
 	for line := range lines {
@@ -177,7 +175,7 @@ func (s *App) getExecStartArg(content string, flag string) string {
 	return ""
 }
 
-// setExecStartArg 在 systemd service 文件的 ExecStart 行中设置指定参数值
+// setExecStartArg 设置 ExecStart 中的参数，值为空时删除
 func (s *App) setExecStartArg(content string, flag string, value string) string {
 	value = strings.ReplaceAll(value, "\n", "")
 	value = strings.ReplaceAll(value, "\r", "")
@@ -197,7 +195,6 @@ func (s *App) setExecStartArg(content string, flag string, value string) string 
 			if args[i] == flag && i+1 < len(args) {
 				i++ // 跳过旧值
 				found = true
-				// 值为空时删除该参数
 				if value != "" {
 					newArgs = append(newArgs, flag, value)
 				}
@@ -213,7 +210,7 @@ func (s *App) setExecStartArg(content string, flag string, value string) string 
 	return strings.Join(result, "\n")
 }
 
-// restart 单元文件改动后必须先 daemon-reload，否则 systemd 仍按旧的 ExecStart 启动
+// restart 单元文件改动后须先 daemon-reload
 func (s *App) restart(ctx context.Context) error {
 	if err := systemctl.DaemonReload(ctx); err != nil {
 		return err

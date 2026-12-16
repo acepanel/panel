@@ -23,7 +23,6 @@ func TestFieldsReadAndWrite(t *testing.T) {
 	check.Empty(t, maxmemory)
 	check.Empty(t, timeout)
 
-	// 原样写回不改动内容
 	check.Equal(t, Directive.Write(conf, fields), conf)
 
 	port, maxmemory, timeout = "", "200mb", "30"
@@ -40,7 +39,6 @@ func TestFieldsHonorSection(t *testing.T) {
 	}
 	SectionINI.Read(conf, fields)
 	check.Equal(t, port, "3306")
-	// 其它分组的同名项不算
 	check.Empty(t, packet)
 
 	port, packet = "3307", "256M"
@@ -63,14 +61,12 @@ func TestTOMLFieldsKeepLiteralKind(t *testing.T) {
 	check.Empty(t, mux)
 
 	port, token, mux = "7001", "new", "true"
-	// 整数与布尔不加引号，空值的新项不写入
 	check.Equal(t, WriteTOML(conf, fields), "bindPort = 7001\nauth.token = \"new\"\n\ntransport.tcpMux = true")
 }
 
 func TestLoadYAMLAlwaysReturnsMap(t *testing.T) {
 	dir := t.TempDir()
 
-	// 文件不存在、内容为空、只有注释、显式 null，更新路径随后都要往 map 里写
 	cfg, err := LoadYAML(filepath.Join(dir, "absent.yml"))
 	must.NoError(t, err)
 	must.NotNil(t, cfg)
@@ -92,7 +88,6 @@ func TestLoadYAMLAlwaysReturnsMap(t *testing.T) {
 	check.Equal(t, GetYAML(cfg, "http.port"), "9200")
 	check.Equal(t, GetYAML(cfg, "net.port"), "27017")
 
-	// 格式错误时报错而不是当成空配置，否则保存会把原文件整个覆盖掉
 	must.NoError(t, os.WriteFile(path, []byte("net:\n  port: [\n"), 0600))
 	cfg, err = LoadYAML(path)
 	check.Error(t, err)
@@ -119,18 +114,15 @@ func TestSetYAMLNestedClearsFlatKey(t *testing.T) {
 	cfg := map[string]any{"logger.level": "trace"}
 	SetYAMLNested(cfg, "logger.level", "warning")
 
-	// 平铺键不清掉的话 GetYAML 读到的还是旧值
 	check.DeepEqual(t, cfg, map[string]any{"logger": map[string]any{"level": "warning"}})
 	check.Equal(t, GetYAML(cfg, "logger.level"), "warning")
 }
 
 func TestJVMHeap(t *testing.T) {
-	// jvm.options 里注释掉的示例行不算
 	initSize, maxSize := JVMHeap("## -Xms4g\n## -Xmx4g\n-Xms1g\n-Xmx2g\n")
 	check.Equal(t, initSize, "1g")
 	check.Equal(t, maxSize, "2g")
 
-	// 环境变量取值形式，两项在同一行，后面可以带别的参数
 	initSize, maxSize = JVMHeap("-Xms512m -Xmx1g -Dtls.server.mode=disabled")
 	check.Equal(t, initSize, "512m")
 	check.Equal(t, maxSize, "1g")

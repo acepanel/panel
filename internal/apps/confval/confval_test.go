@@ -11,7 +11,6 @@ func TestDirectiveGet(t *testing.T) {
 
 	check.Equal(t, Directive.Get(conf, "bind"), "127.0.0.1 ::1")
 	check.Equal(t, Directive.Get(conf, "port"), "6379")
-	// 注释掉的项不应被读出
 	check.Empty(t, Directive.Get(conf, "maxmemory"))
 	check.Empty(t, Directive.Get(conf, "absent"))
 }
@@ -26,7 +25,6 @@ func TestDirectiveSetAppendsWhenMissing(t *testing.T) {
 
 func TestDirectiveSetCommentsOutEmptyValue(t *testing.T) {
 	check.Equal(t, Directive.Set("port 6379", "port", ""), "# port 6379")
-	// 已注释的保持原样，不重复加注释符
 	check.Equal(t, Directive.Set("# port 6379", "port", ""), "# port 6379")
 }
 
@@ -43,7 +41,6 @@ func TestSetStripsNewlinesFromValue(t *testing.T) {
 }
 
 func TestFTPRequiresValueToMatch(t *testing.T) {
-	// 裸键行不算配置项，避免把开关误判为键值对
 	check.Empty(t, FTP.Get("NoAnonymous\n", "NoAnonymous"))
 	check.Equal(t, FTP.Get("NoAnonymous yes\n", "NoAnonymous"), "yes")
 }
@@ -59,7 +56,6 @@ func TestNginxTerminatorAndIndent(t *testing.T) {
 	conf := "http {\n    keepalive_timeout  60;\n}"
 
 	check.Equal(t, Nginx.Get(conf, "keepalive_timeout"), "60")
-	// 缩进保留，行尾分号补回
 	check.Equal(t, Nginx.Set(conf, "keepalive_timeout", "75"), "http {\n    keepalive_timeout 75;\n}")
 }
 
@@ -70,13 +66,11 @@ func TestNginxIgnoresLinesWithoutTerminator(t *testing.T) {
 func TestNginxKeepsTrailingComment(t *testing.T) {
 	conf := "http {\n    keepalive_timeout  60; # 保持连接\n}"
 
-	// 注释在分号之后，读取时不能混进值里
 	check.Equal(t, Nginx.Get(conf, "keepalive_timeout"), "60")
 	check.Equal(t, Nginx.Set(conf, "keepalive_timeout", "75"), "http {\n    keepalive_timeout 75; # 保持连接\n}")
 }
 
 func TestCommentOutKeepsWholeLine(t *testing.T) {
-	// 注释掉时整行保留，行尾注释不丢
 	check.Equal(t, Postgres.Set("max_connections = 100 # note", "max_connections", ""), "# max_connections = 100 # note")
 }
 
@@ -89,15 +83,12 @@ func TestPostgresQuotesAndInlineComment(t *testing.T) {
 
 	check.Equal(t, Postgres.Get(conf, "max_connections"), "100")
 	check.Equal(t, Postgres.Get(conf, "listen_addresses"), "*")
-	// 只替换值，行尾注释保留
 	check.Equal(t, Postgres.Set(conf, "max_connections", "200"), "max_connections = '200' # note\nlisten_addresses = '*'\n")
 }
 
 func TestInlineCommentNotAppliedWhereUnsupported(t *testing.T) {
-	// redis.conf 不支持行尾注释，密码里的 # 是数据不能当注释切掉
 	check.Equal(t, Directive.Get("requirepass p@ss#word\n", "requirepass"), "p@ss#word")
 	check.Equal(t, Directive.Set("requirepass p@ss#word", "requirepass", "a#b"), "requirepass a#b")
-	// java properties 同理
 	check.Equal(t, Properties.Get("pass=a#b\n", "pass"), "a#b")
 }
 
@@ -111,7 +102,6 @@ func TestFlatINIIgnoresSectionHeaders(t *testing.T) {
 
 	check.Equal(t, PHPINI.Get(conf, "port"), "3306")
 	check.Empty(t, PHPINI.Get(conf, "mysqld"))
-	// 分号注释同样能被重新启用
 	check.Equal(t, PHPINI.Set(conf, "skip-name-resolve", "2"), "[mysqld]\nport = 3306\nskip-name-resolve = 2\n")
 }
 
@@ -132,7 +122,6 @@ func TestSectionINIInsertsInsideSection(t *testing.T) {
 
 	got := SectionINI.SetIn(conf, "server", "domain", "example.com")
 	check.Equal(t, SectionINI.GetIn(got, "server", "domain"), "example.com")
-	// 新项必须落在 server 段内，不能漏进 database 段
 	check.Empty(t, SectionINI.GetIn(got, "database", "domain"))
 }
 
@@ -148,13 +137,11 @@ func TestPHPINICommentsWithSemicolon(t *testing.T) {
 }
 
 func TestPHPINIStringQuotesValue(t *testing.T) {
-	// 未加引号的值里 "=" 会让 PHP 报语法错误
 	conf := "session.save_path = tcp://127.0.0.1:6379?auth=a=b\n"
 	check.Equal(t, PHPINIString.Get(conf, "session.save_path"), "tcp://127.0.0.1:6379?auth=a=b")
 
 	got := PHPINIString.Set(conf, "session.save_path", "tcp://127.0.0.1:6379?auth=it's'")
 	check.Equal(t, got, "session.save_path = \"tcp://127.0.0.1:6379?auth=it's'\"\n")
-	// 只去掉成对包裹的引号，值末尾的引号是数据
 	check.Equal(t, PHPINIString.Get(got, "session.save_path"), "tcp://127.0.0.1:6379?auth=it's'")
 	check.Equal(t, PHPINIString.Get("session.save_path = '5;/tmp'\n", "session.save_path"), "5;/tmp")
 }
@@ -169,7 +156,6 @@ func TestSetYAMLFlattensAndClearsNested(t *testing.T) {
 	cfg := map[string]any{"discovery": map[string]any{"type": "old"}}
 	SetYAML(cfg, "discovery.type", "single-node")
 
-	// 扁平键写入，嵌套键清空后整个父键一并移除
 	check.DeepEqual(t, cfg, map[string]any{"discovery.type": "single-node"})
 }
 

@@ -26,7 +26,7 @@ const (
 	certModeCustom = "custom"
 )
 
-// Cert 应用对外入口的证书：目录里存了自定义证书就用它，否则跟随面板证书，由各应用内嵌
+// Cert 管理应用的 HTTPS 证书，未自定义时跟随面板证书
 type Cert struct {
 	t     *gotext.Locale
 	log   *slog.Logger
@@ -38,8 +38,7 @@ type Cert struct {
 	mu sync.Mutex
 }
 
-// NewCert dir 是自定义证书的存放目录，随应用卸载一起清掉；apply 把证书用到应用上并返回是否有改动，
-// 证书与私钥为空表示关闭 HTTPS，应用未安装或证书已生效时应当什么都不做
+// NewCert apply 以空证书表示关闭 HTTPS
 func NewCert(
 	t *gotext.Locale,
 	log *slog.Logger,
@@ -82,9 +81,9 @@ func (c *Cert) UpdateCert(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 应用不上的证书不能留在盘上，否则设置里显示的与应用实际用的对不上，失败时用原来的证书再对齐一遍
+	// 应用失败时回滚到原证书
 	oldCert, oldKey, _ := c.custom()
-	// 证书已落盘，生效过程不跟随请求取消
+	// 证书落盘后的生效过程不随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	if err = c.store(req.Cert, req.Key); err == nil {
 		_, err = c.align(ctx)
@@ -101,7 +100,7 @@ func (c *Cert) UpdateCert(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, nil)
 }
 
-// SyncCert 让应用用上当前设置对应的证书，面板启动、面板证书变化、打开应用页面和一键登录时调用，结果只记日志
+// SyncCert 把当前设置的证书同步给应用
 func (c *Cert) SyncCert(ctx context.Context) {
 	changed, err := c.align(ctx)
 	if err != nil {
@@ -113,7 +112,7 @@ func (c *Cert) SyncCert(ctx context.Context) {
 	}
 }
 
-// align 把证书对齐到当前设置并返回是否有改动，几个触发点可能同时到，串行执行
+// align 把证书对齐到当前设置并返回是否有改动
 func (c *Cert) align(ctx context.Context) (bool, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -128,7 +127,7 @@ func (c *Cert) align(ctx context.Context) (bool, error) {
 			return false, err
 		}
 	}
-	// 面板证书可能正写到一半，不成对的证书不能交给应用
+	// 面板证书可能尚未写完，需校验配对
 	if cert != "" || key != "" {
 		if err := c.validate(cert, key); err != nil {
 			return false, err

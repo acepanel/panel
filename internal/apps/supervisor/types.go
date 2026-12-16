@@ -7,7 +7,7 @@ type Process struct {
 	Uptime string `json:"uptime"`
 }
 
-// ProcessSetting 进程的可视化参数，留空表示注释掉该项、走 supervisor 默认值
+// ProcessSetting 留空的项使用 supervisor 默认值
 type ProcessSetting struct {
 	Command               string `form:"command" json:"command" validate:"required"`
 	Directory             string `form:"directory" json:"directory"`

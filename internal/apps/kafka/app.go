@@ -75,7 +75,6 @@ func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
 	common.SaveConfig(w, r, s.log, s.t, "kafka", s.configPath(), 0644, common.Restart("kafka"))
 }
 
-// GetConfigTune 获取 Kafka 配置调整参数
 func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	config, _ := io.Read(s.configPath())
 
@@ -90,7 +89,6 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, tune)
 }
 
-// UpdateConfigTune 更新 Kafka 配置调整参数
 func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ConfigTune](r)
 	if err != nil {
@@ -102,7 +100,6 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	config = confval.Properties.Write(config, s.tuneFields(req))
 
-	// 更新 JVM 堆内存
 	if req.HeapInitSize != "" || req.HeapMaxSize != "" {
 		heapRaw, _ := io.Read(s.heapEnvPath())
 		if err = io.Write(s.heapEnvPath(), s.setHeapEnv(heapRaw, req.HeapInitSize, req.HeapMaxSize), 0644); err != nil {
@@ -114,12 +111,10 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	common.WriteTune(w, r, s.log, s.t, "kafka", s.configPath(), config, 0644, common.Restart("kafka"), slog.String("node_id", req.NodeID), slog.String("listeners", req.Listeners), slog.String("log_dirs", req.LogDirs), slog.String("num_partitions", req.NumPartitions), slog.String("retention_hours", req.RetentionHours), slog.String("log_segment_bytes", req.LogSegmentBytes), slog.String("heap_init_size", req.HeapInitSize), slog.String("heap_max_size", req.HeapMaxSize))
 }
 
-// configPath 返回配置文件路径
 func (s *App) configPath() string {
 	return app.Root + "/server/kafka/config/server.properties"
 }
 
-// heapEnvPath 返回 JVM 堆内存配置文件路径
 func (s *App) heapEnvPath() string {
 	return app.Root + "/server/kafka/config/heap.env"
 }
@@ -135,12 +130,11 @@ func (s *App) tuneFields(t *ConfigTune) []confval.Field {
 	}
 }
 
-// heapOpts 从 heap.env 中提取堆内存配置
 func (s *App) heapOpts(content string) (initSize, maxSize string) {
 	return confval.JVMHeap(confval.Properties.Get(content, "KAFKA_HEAP_OPTS"))
 }
 
-// setHeapEnv 生成 heap.env 的内容，未填的项沿用已有值
+// setHeapEnv 生成 heap.env 内容，未填项沿用原值
 func (s *App) setHeapEnv(content string, initSize, maxSize string) string {
 	oldInit, oldMax := s.heapOpts(content)
 

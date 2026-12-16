@@ -85,7 +85,6 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 		Value: mem,
 	})
 
-	// Parse server-status output
 	if match := regexp.MustCompile(`Total Accesses:\s*(\d+)`).FindStringSubmatch(status); len(match) == 2 {
 		data = append(data, types.NV{
 			Name:  s.t.Get("Total Accesses"),
@@ -131,7 +130,6 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, data)
 }
 
-// GetConfigTune 获取 Apache 配置调整参数
 func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	confPath := app.Root + "/server/apache/conf/extra/httpd-default.conf"
 	defaultConf, err := io.Read(confPath)
@@ -145,7 +143,7 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 		eventBlock = m[1]
 	}
 
-	// 面板统一写入 httpd-default.conf，未写入过的从 httpd-mpm.conf 的 event 块读取默认值
+	// 未设置的参数取 httpd-mpm.conf 的默认值
 	tune := new(ConfigTune)
 	fields := s.tuneFields(tune)
 	confval.Directive.Read(defaultConf, fields)
@@ -160,7 +158,6 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, tune)
 }
 
-// UpdateConfigTune 更新 Apache 配置调整参数
 func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[ConfigTune](r)
 	if err != nil {
@@ -175,7 +172,7 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// MPM 参数一并写入 httpd-default.conf，其 Include 顺序在 httpd-mpm.conf 之后，顶层定义覆盖块内默认值
+	// httpd-default.conf 中的 MPM 参数覆盖 httpd-mpm.conf
 	config = confval.Directive.Write(config, s.tuneFields(req))
 
 	common.WriteTune(w, r, s.log, s.t, "apache", confPath, config, 0644, s.Reload,
@@ -194,14 +191,12 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 func (s *App) tuneFields(t *ConfigTune) []confval.Field {
 	return []confval.Field{
-		// MPM 事件模型
 		{Key: "StartServers", Value: &t.StartServers},
 		{Key: "MinSpareThreads", Value: &t.MinSpareThreads},
 		{Key: "MaxSpareThreads", Value: &t.MaxSpareThreads},
 		{Key: "ThreadsPerChild", Value: &t.ThreadsPerChild},
 		{Key: "MaxRequestWorkers", Value: &t.MaxRequestWorkers},
 		{Key: "MaxConnectionsPerChild", Value: &t.MaxConnectionsPerChild},
-		// 连接设置
 		{Key: "Timeout", Value: &t.Timeout},
 		{Key: "KeepAlive", Value: &t.KeepAlive},
 		{Key: "MaxKeepAliveRequests", Value: &t.MaxKeepAliveRequests},

@@ -55,7 +55,7 @@ func (s *App) Status(ctx context.Context) string {
 }
 
 func (s *App) Load(w http.ResponseWriter, r *http.Request) {
-	// rtReport 实时状态报告，由 OpenLiteSpeed 每 10 秒刷新
+	// rtReport 由 OpenLiteSpeed 每 10 秒刷新
 	const rtReport = "/tmp/lshttpd/.rtreport"
 
 	report, err := io.Read(rtReport)
@@ -108,7 +108,7 @@ func (s *App) PHPList(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, list)
 }
 
-// SetPHP 切换 PHP 版本运行协议，lsphp 不存在时提示重装 PHP
+// SetPHP 切换 PHP 版本的运行协议
 func (s *App) SetPHP(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[SetPHP](r)
 	if err != nil {

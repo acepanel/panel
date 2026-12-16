@@ -45,13 +45,6 @@ type App struct {
 	settingRepo        biz.SettingRepo
 }
 
-// access phpMyAdmin 的访问目录、端口与是否走 HTTPS
-type access struct {
-	Path  string `json:"path"`
-	Port  int    `json:"port"`
-	HTTPS bool   `json:"https"`
-}
-
 func NewApp(
 	conf *config.Config,
 	t *gotext.Locale,
@@ -81,7 +74,7 @@ func (s *App) Route(r chi.Router) {
 	r.Post("/cert", s.UpdateCert)
 }
 
-// Status phpMyAdmin 由 Web 服务器站点承载，运行状态与 Web 服务器一致
+// Status 返回承载站点的 Web 服务器状态
 func (s *App) Status(ctx context.Context) string {
 	d, err := s.dialect()
 	if err != nil {
@@ -92,7 +85,7 @@ func (s *App) Status(ctx context.Context) string {
 }
 
 func (s *App) Info(w http.ResponseWriter, r *http.Request) {
-	// 新装的应用靠这一步用上证书，改的是磁盘配置，不跟随请求取消
+	// 修改磁盘配置，不跟随请求取消
 	s.SyncCert(context.WithoutCancel(r.Context()))
 
 	info, err := s.info()
@@ -104,8 +97,7 @@ func (s *App) Info(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, info)
 }
 
-// Login 代理登录 phpMyAdmin 并将会话 Cookie 转发给浏览器
-// 面板与 phpMyAdmin 同主机不同端口,Cookie 按主机共享,浏览器凭转发的 Cookie 即为已登录态
+// Login 代理登录 phpMyAdmin 并转发会话 Cookie
 func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[Login](r)
 	if err != nil {
@@ -123,7 +115,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 从数据库页直接登录时可能还没打开过应用页面
+	// 从数据库页登录时证书可能尚未同步
 	s.SyncCert(context.WithoutCancel(r.Context()))
 
 	info, err := s.info()
@@ -140,7 +132,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	loginURL := fmt.Sprintf("%s://127.0.0.1:%d/%s/index.php?route=/", lo.Ternary(info.HTTPS, "https", "http"), info.Port, info.Path)
 	client := &http.Client{
 		Timeout: 30 * time.Second,
-		// 走回环直连本机的 phpMyAdmin，证书是签给对外地址的，校验必然不过
+		// 回环地址与证书域名不符，无法校验
 		Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}, //nolint:gosec
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			return http.ErrUseLastResponse
@@ -148,8 +140,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	}
 	defer client.CloseIdleConnections()
 
-	// 获取登录页以取得会话 Cookie 与 CSRF token
-	// 转发浏览器语言,避免语言协商落空后回落英文
+	// 转发 Accept-Language，以免语言回落为英文
 	pageReq, err := http.NewRequestWithContext(r.Context(), http.MethodGet, loginURL, nil)
 	if err != nil {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -177,7 +168,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 
 	form := url.Values{}
 	form.Set("route", "/")
-	// 语言跟随面板设置,登录后固化进 phpMyAdmin 会话
+	// lang 在登录时固化进会话
 	if s.conf.App.Locale != "" {
 		form.Set("lang", s.conf.App.Locale)
 	}
@@ -188,8 +179,7 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	form.Set("pma_username", server.Username)
 	form.Set("pma_password", server.Password)
 	form.Set("server", "1")
-	// 本地默认端口走 phpMyAdmin 默认配置(socket 连接),其余场景显式指定目标服务器
-	// host 为 localhost 但端口非默认时须用 127.0.0.1 强制走 TCP,否则 mysqli 会忽略端口走 socket
+	// mysqli 遇 localhost 会忽略端口改走 socket
 	isLocal := server.Host == "localhost" || server.Host == "127.0.0.1"
 	if !isLocal || server.Port != 3306 {
 		host := server.Host
@@ -218,13 +208,13 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	defer func() { _ = loginResp.Body.Close() }()
 	_, _ = stdio.Copy(stdio.Discard, stdio.LimitReader(loginResp.Body, 4<<20))
 
-	// 登录成功时 phpMyAdmin 返回 302 并携带会话 Cookie
+	// 登录成功返回 302
 	if loginResp.StatusCode != http.StatusFound {
 		service.Error(w, http.StatusInternalServerError, s.t.Get("failed to login phpMyAdmin, please check the credentials and status of server %s", server.Name))
 		return
 	}
 
-	// 改写 SameSite 以兼容面板 https 跳转 http 的场景；面板自身是明文时浏览器不收 Secure 的 Cookie
+	// 适配面板与 phpMyAdmin 协议不同的情况
 	for _, cookie := range append(pageResp.Cookies(), loginResp.Cookies()...) {
 		cookie.SameSite = http.SameSiteLaxMode
 		cookie.Secure = info.HTTPS && r.TLS != nil
@@ -253,7 +243,7 @@ func (s *App) UpdatePort(w http.ResponseWriter, r *http.Request) {
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	// 沿用原监听的参数，HTTPS 标记不能随改端口丢掉
+	// 保留原监听参数中的 ssl 标记
 	args := []string{}
 	if listens := vhost.Listen(); len(listens) > 0 {
 		args = listens[0].Args
@@ -267,7 +257,7 @@ func (s *App) UpdatePort(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 站点配置已落盘，放行与重载不跟随请求取消，否则新端口不通
+	// 配置已写入，放行与重载不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
 	running, err := firewall.OpenPort(ctx, req.Port, "")
 	if err != nil {
@@ -315,7 +305,7 @@ func (s *App) dialect() (webserver.Dialect, error) {
 	return webserver.Get(webserver.Type(webServer))
 }
 
-// info 获取 phpMyAdmin 的访问目录、端口与是否走 HTTPS
+// info 返回 phpMyAdmin 的访问信息
 func (s *App) info() (*access, error) {
 	files, err := os.ReadDir(app.Root + "/server/phpmyadmin")
 	if err != nil {
@@ -352,9 +342,9 @@ func (s *App) info() (*access, error) {
 	}, nil
 }
 
-// applyCert 把证书用到站点上，证书为空表示关闭 HTTPS
+// applyCert 为站点配置证书，cert 为空时关闭 HTTPS
 func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
-	// 未安装时不动
+	// 未安装时跳过
 	if !io.Exists(s.configDir()) {
 		return false, nil
 	}
@@ -362,7 +352,7 @@ func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	// 刚换 Web 服务器、站点还没重建时也不动，凭空写出新服务器的配置会让重建误以为已经建好而跳过
+	// 站点尚未按新 Web 服务器重建，不能抢先写配置
 	if !io.Exists(s.configPath(d)) {
 		return false, nil
 	}
@@ -380,7 +370,7 @@ func (s *App) applyCert(ctx context.Context, cert, key string) (bool, error) {
 	return true, d.ReloadIfRunning(ctx)
 }
 
-// certSynced 站点现有的证书文件与 HTTPS 开关是否已和给定证书一致
+// certSynced 判断站点证书与 HTTPS 开关是否已一致
 func (s *App) certSynced(vhost webservertypes.PHPVhost, cert, key string) bool {
 	certPath, keyPath := s.certPaths()
 	currentCert, _ := io.Read(certPath)
@@ -422,17 +412,16 @@ func (s *App) writeCert(vhost webservertypes.PHPVhost, cert, key string) error {
 	return vhost.Save()
 }
 
-// configDir phpMyAdmin 站点的配置目录
 func (s *App) configDir() string {
 	return filepath.Join(app.Root, "sites/phpmyadmin/config")
 }
 
-// certPaths 站点实际加载的证书与私钥，位置与普通网站一致
+// certPaths 返回证书与私钥路径，与普通网站一致
 func (s *App) certPaths() (string, string) {
 	return filepath.Join(s.configDir(), "fullchain.pem"), filepath.Join(s.configDir(), "private.key")
 }
 
-// ensureConfig 为存量安装补写 config.inc.php,允许登录到任意 MySQL 服务器
+// ensureConfig 补写允许登录任意服务器的 config.inc.php
 func (s *App) ensureConfig(path string) error {
 	config := fmt.Sprintf("%s/server/phpmyadmin/%s/config.inc.php", app.Root, path)
 	if io.Exists(config) {
@@ -447,7 +436,14 @@ $cfg['AllowArbitraryServer'] = true;
 	return io.Write(config, content, 0644)
 }
 
-// configPath phpMyAdmin 站点在当前 Web 服务器下的配置文件
+// configPath 返回当前 Web 服务器的站点配置文件
 func (s *App) configPath(d webserver.Dialect) string {
 	return filepath.Join(s.configDir(), d.ConfigFile())
+}
+
+// access phpMyAdmin 的访问信息
+type access struct {
+	Path  string `json:"path"`
+	Port  int    `json:"port"`
+	HTTPS bool   `json:"https"`
 }

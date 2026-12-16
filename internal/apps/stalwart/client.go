@@ -11,57 +11,12 @@ import (
 	"time"
 )
 
-// 管理 API 走 JMAP：所有对象都是 x:<Type>/get|set|query，单例对象 id 固定为 singleton
+// 管理 API 方法形如 x:<Type>/get，单例 id 为 singleton
 const (
 	jmapCore     = "urn:ietf:params:jmap:core"
 	jmapStalwart = "urn:stalwart:jmap"
 	singleton    = "singleton"
 )
-
-// setError 是 /set 响应里 notCreated、notUpdated、notDestroyed 的条目
-type setError struct {
-	Type             string `json:"type"`
-	Description      string `json:"description"`
-	ValidationErrors []struct {
-		Type     string `json:"type"`
-		Property string `json:"property"`
-	} `json:"validationErrors"`
-	LinkedObjects []struct {
-		Object string `json:"object"`
-		ID     string `json:"id"`
-	} `json:"linkedObjects"`
-}
-
-func (e setError) Error() string {
-	var parts []string
-	if e.Description != "" {
-		parts = append(parts, e.Description)
-	}
-	for _, v := range e.ValidationErrors {
-		parts = append(parts, fmt.Sprintf("%s: %s", v.Property, v.Type))
-	}
-	for _, l := range e.LinkedObjects {
-		parts = append(parts, fmt.Sprintf("linked %s %s", l.Object, l.ID))
-	}
-	if len(parts) == 0 {
-		return e.Type
-	}
-	return e.Type + ": " + strings.Join(parts, ", ")
-}
-
-type setResponse struct {
-	Created      map[string]struct{ ID string }
-	Updated      map[string]json.RawMessage
-	Destroyed    []string
-	NotCreated   map[string]setError
-	NotUpdated   map[string]setError
-	NotDestroyed map[string]setError
-}
-
-type queryResult struct {
-	IDs   []string `json:"ids"`
-	Total uint     `json:"total"`
-}
 
 type client struct {
 	url      string
@@ -192,7 +147,7 @@ func (c *client) destroy(ctx context.Context, typ string, ids []string) error {
 	return err
 }
 
-// action 触发一个服务端动作，如 ReloadSettings、ReloadTlsCertificates
+// action 触发服务端动作，如 ReloadSettings
 func (c *client) action(ctx context.Context, name string) error {
 	_, err := c.create(ctx, "Action", map[string]any{"@type": name})
 	return err
@@ -224,7 +179,7 @@ func (c *client) query(
 	return &result, nil
 }
 
-// waitReady 轮询直到管理接口可用，服务启动与重启后都需要等待
+// waitReady 轮询直到管理接口可用
 func (c *client) waitReady(ctx context.Context, method string, timeout time.Duration) error {
 	deadline := time.Now().Add(timeout)
 	for {
@@ -243,6 +198,51 @@ func (c *client) waitReady(ctx context.Context, method string, timeout time.Dura
 		case <-time.After(time.Second):
 		}
 	}
+}
+
+// setError /set 响应中 notCreated 等字段的条目
+type setError struct {
+	Type             string `json:"type"`
+	Description      string `json:"description"`
+	ValidationErrors []struct {
+		Type     string `json:"type"`
+		Property string `json:"property"`
+	} `json:"validationErrors"`
+	LinkedObjects []struct {
+		Object string `json:"object"`
+		ID     string `json:"id"`
+	} `json:"linkedObjects"`
+}
+
+func (e setError) Error() string {
+	var parts []string
+	if e.Description != "" {
+		parts = append(parts, e.Description)
+	}
+	for _, v := range e.ValidationErrors {
+		parts = append(parts, fmt.Sprintf("%s: %s", v.Property, v.Type))
+	}
+	for _, l := range e.LinkedObjects {
+		parts = append(parts, fmt.Sprintf("linked %s %s", l.Object, l.ID))
+	}
+	if len(parts) == 0 {
+		return e.Type
+	}
+	return e.Type + ": " + strings.Join(parts, ", ")
+}
+
+type setResponse struct {
+	Created      map[string]struct{ ID string }
+	Updated      map[string]json.RawMessage
+	Destroyed    []string
+	NotCreated   map[string]setError
+	NotUpdated   map[string]setError
+	NotDestroyed map[string]setError
+}
+
+type queryResult struct {
+	IDs   []string `json:"ids"`
+	Total uint     `json:"total"`
 }
 
 // get 按 id 读取对象，ids 为 nil 时读取全部
@@ -276,7 +276,7 @@ func getOne[T any](ctx context.Context, c *client, typ, id string) (*T, error) {
 	return &list[0], nil
 }
 
-// queryGet 查询后直接取回对象，分页由 JMAP 完成
+// queryGet 分页查询并取回对象
 func queryGet[T any](
 	ctx context.Context,
 	c *client,

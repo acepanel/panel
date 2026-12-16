@@ -24,7 +24,7 @@ import (
 
 var quotedRe = regexp.MustCompile(`"((?:[^"\\]|\\.)*)"`)
 
-// DomainDNS 返回域名需要发布的 DNS 记录及其当前解析状态
+// DomainDNS 返回需发布的 DNS 记录及其解析状态
 func (s *App) DomainDNS(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[DomainID](r)
 	if err != nil {
@@ -52,7 +52,7 @@ func (s *App) DomainDNS(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, DNSResult{Zone: zone, Records: records})
 }
 
-// DomainDNSPublish 用面板已配置的 DNS 账号把选中的记录写进解析商
+// DomainDNSPublish 通过面板的 DNS 账号发布选中的记录
 func (s *App) DomainDNSPublish(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[DomainDNSPublish](r)
 	if err != nil {
@@ -137,7 +137,7 @@ func (s *App) DomainDNSPublish(w http.ResponseWriter, r *http.Request) {
 	service.Success(w, map[string]int{"published": len(created)})
 }
 
-// parseZoneFile 解析 Stalwart 生成的 BIND 区域文本，括号包裹的多行 TXT 会先并成一行
+// parseZoneFile 解析 Stalwart 生成的 BIND 区域文本
 func parseZoneFile(zone string) []DNSRecord {
 	var logical []string
 	var buf strings.Builder
@@ -218,7 +218,7 @@ func parseUint16(v string) uint16 {
 	return uint16(n)
 }
 
-// checkRecords 并发查询每条记录当前的解析结果并标注状态
+// checkRecords 并发查询各记录的解析结果并标注状态
 func checkRecords(ctx context.Context, records []DNSRecord) []DNSRecord {
 	resolver := net.DefaultResolver
 	return lop.Map(records, func(rec DNSRecord, _ int) DNSRecord {
@@ -238,7 +238,7 @@ func lookupRecord(ctx context.Context, resolver *net.Resolver, rec DNSRecord) (s
 			return lookupStatus(err), ""
 		}
 		want := strings.ReplaceAll(rec.Value, " ", "")
-		// 同类记录看开头的版本标记（v=spf1、v=DKIM1 等），SPF 里没有分号，按空格也要断开
+		// 按开头的版本标记识别同类记录，SPF 以空格分隔
 		prefix := strings.ToLower(rec.Value)
 		if i := strings.IndexAny(prefix, "; "); i >= 0 {
 			prefix = prefix[:i]

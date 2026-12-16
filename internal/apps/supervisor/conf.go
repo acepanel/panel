@@ -7,7 +7,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/os"
 )
 
-// mainConfPath supervisor 主配置，RHEL 系与 Debian 系的路径不同
 func (s *App) mainConfPath() string {
 	return lo.Ternary(os.IsRHEL(), "/etc/supervisord.conf", "/etc/supervisor/supervisord.conf")
 }
@@ -38,7 +37,7 @@ func (s *App) settingFields(setting *ProcessSetting) []confval.Field {
 	}
 }
 
-// writeSetting numprocs 大于 1 时 process_name 必须带上 process_num，否则 supervisor 会拒绝加载
+// writeSetting 多进程时 process_name 须含 process_num
 func (s *App) writeSetting(config string, setting *ProcessSetting) string {
 	config = confval.Supervisor.Write(config, s.settingFields(setting))
 

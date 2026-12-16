@@ -19,7 +19,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/tools"
 )
 
-// Check 自检：出站 25、主机名解析、PTR、黑名单、本机监听与冲突服务
+// Check 并发执行邮件服务器自检
 func (s *App) Check(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
 	defer cancel()
@@ -38,7 +38,7 @@ func (s *App) Check(w http.ResponseWriter, r *http.Request) {
 	}
 	ipv4 := lo.Filter(publicIPs, func(ip string, _ int) bool { parsed := net.ParseIP(ip); return parsed != nil && parsed.To4() != nil })
 
-	// 各项并发执行，结果按这里的展示顺序返回
+	// 结果顺序即展示顺序
 	items := lop.Map([]func() CheckItem{
 		func() CheckItem { return s.checkOutbound(ctx) },
 		func() CheckItem { return s.checkHostname(ctx, hostname, publicIPs) },
@@ -54,7 +54,7 @@ func (s *App) Check(w http.ResponseWriter, r *http.Request) {
 
 func (s *App) checkOutbound(ctx context.Context) CheckItem {
 	item := CheckItem{Key: "outbound_25", Title: s.t.Get("Outbound port 25")}
-	// 出站 25 端口探测目标：国内外各取大厂 MX，任一可连通即认为未被封
+	// 任一 MX 可连通即视为 25 端口未被封
 	outboundProbes := []string{"mx1.qq.com:25", "aspmx.l.google.com:25", "outlook-com.olc.protection.outlook.com:25"}
 	dialer := net.Dialer{Timeout: 5 * time.Second}
 	var reached []string
@@ -141,7 +141,6 @@ func (s *App) checkDNSBL(ctx context.Context, ipv4 []string) CheckItem {
 		item.Detail = s.t.Get("No public IPv4 address to check")
 		return item
 	}
-	// 常见 DNSBL，Spamhaus 对公共解析器返回 127.255.x 表示拒答
 	dnsbls := []string{"zen.spamhaus.org", "bl.spamcop.net", "b.barracudacentral.org"}
 	var listed, unknown []string
 	for _, ip := range ipv4 {
@@ -153,7 +152,7 @@ func (s *App) checkDNSBL(ctx context.Context, ipv4 []string) CheckItem {
 			if err != nil {
 				continue
 			}
-			// Spamhaus 用 127.255.255.x 表示查询被拒绝，不代表被列入
+			// Spamhaus 用 127.255.255.x 表示拒绝查询，不代表被列入
 			if lo.SomeBy(addrs, func(a string) bool { return strings.HasPrefix(a, "127.255.") }) {
 				unknown = append(unknown, bl)
 				continue

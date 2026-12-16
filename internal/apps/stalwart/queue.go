@@ -16,7 +16,6 @@ import (
 
 var queueProps = []string{"createdAt", "nextRetry", "returnPath", "recipients", "size"}
 
-// QueueList 待投递队列
 func (s *App) QueueList(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[QueueList](r)
 	if err != nil {
@@ -52,7 +51,7 @@ func (s *App) QueueList(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// QueueRetry 立即重投，永久失败的收件人要先改回待投递状态
+// QueueRetry 立即重投，永久失败的收件人先改回待投递
 func (s *App) QueueRetry(w http.ResponseWriter, r *http.Request) {
 	req, err := service.Bind[QueueID](r)
 	if err != nil {

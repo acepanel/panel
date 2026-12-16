@@ -37,7 +37,6 @@ func TestQueryRows(t *testing.T) {
 	must.NoError(t, err)
 	check.DeepEqual(t, items, []item{{1, "a"}, {2, "b"}})
 
-	// 无结果时是空切片而不是 nil，序列化成 [] 而不是 null
 	items, err = QueryRows(t.Context(), q, dest, `SELECT id, name FROM item WHERE id > 9`)
 	must.NoError(t, err)
 	check.NotNil(t, items)
@@ -46,7 +45,6 @@ func TestQueryRows(t *testing.T) {
 	_, err = QueryRows(t.Context(), q, dest, `SELECT id, name FROM missing`)
 	check.Error(t, err)
 
-	// 扫描失败时整体报错，不返回不完整的结果
 	items, err = QueryRows(t.Context(), q, func(i *item) []any { return []any{&i.ID} }, `SELECT id, name FROM item`)
 	check.Error(t, err)
 	check.Nil(t, items)

@@ -2,7 +2,7 @@ package frp
 
 import "github.com/acepanel/panel/v3/internal/apps/confval"
 
-// serverFields 可视化参数与 TOML 键的对应关系，表单一律用字符串收值，Kind 决定写回时的字面量类型
+// serverFields 可视化参数与 TOML 键的映射
 func (s *App) serverFields(t *ServerTune) []confval.Field {
 	return []confval.Field{
 		{Key: "bindAddr", Value: &t.BindAddr},

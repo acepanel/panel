@@ -19,7 +19,6 @@ type UpdatePort struct {
 	Port uint `form:"port" json:"port" validate:"required && number && min:1 && max:65535"`
 }
 
-// ConfigTune Pure-FTPd 配置调整
 type ConfigTune struct {
 	MaxClientsNumber string `form:"max_clients_number" json:"max_clients_number" validate:"number && min:1"`
 	MaxClientsPerIP  string `form:"max_clients_per_ip" json:"max_clients_per_ip" validate:"number && min:1"`

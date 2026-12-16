@@ -24,7 +24,7 @@ import (
 	webserverNginx "github.com/acepanel/panel/v3/pkg/webserver/nginx"
 )
 
-// upstreamPrefix Upstream 配置文件名的前缀，同目录下其余 .conf 都是 Server
+// upstreamPrefix Upstream 配置的文件名前缀
 const upstreamPrefix = "upstream_"
 
 var (
@@ -42,21 +42,51 @@ var (
 	}
 )
 
-// streamKind 描述一类 stream 配置，Server 与 Upstream 的增删改查流程相同，只有文件名、读写方式与文案不同
+// streamKind 一类 stream 配置的读写方式与文案
 type streamKind[T any] struct {
 	prefix string
 	name   func(*T) string
-	// render 生成配置文件内容
 	render func(*T) string
 	parse  func(path, name string) (*T, error)
-	// attrs 创建与更新日志里的业务字段
+	// attrs 创建与更新日志的附加字段
 	attrs func(*T) []any
 
-	// 以下文案都是未带参数的翻译模板
+	// 以下为未填参数的翻译模板
 	listFailed, listViewed    string
 	exists, notFound          string
 	writeFailed, deleteFailed string
 	created, updated, deleted string
+}
+
+func (k streamKind[T]) path(name string) string {
+	return filepath.Join(streamDir(), k.prefix+name+".conf")
+}
+
+// list 按名称排序返回该类全部配置，跳过解析失败的文件
+func (k streamKind[T]) list() ([]T, error) {
+	entries, err := os.ReadDir(streamDir())
+	if err != nil {
+		return nil, err
+	}
+
+	names := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		fileName := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(fileName, ".conf") || strings.HasPrefix(fileName, upstreamPrefix) != (k.prefix == upstreamPrefix) {
+			continue
+		}
+		names = append(names, strings.TrimSuffix(strings.TrimPrefix(fileName, k.prefix), ".conf"))
+	}
+	slices.Sort(names)
+
+	items := make([]T, 0, len(names))
+	for _, name := range names {
+		if item, err := k.parse(k.path(name), name); err == nil {
+			items = append(items, *item)
+		}
+	}
+
+	return items, nil
 }
 
 func (s *App) streamServer() streamKind[StreamServer] {
@@ -100,76 +130,36 @@ func (s *App) streamUpstream() streamKind[StreamUpstream] {
 	}
 }
 
-// ListStreamServers 获取 Stream Server 列表
 func (s *App) ListStreamServers(w http.ResponseWriter, r *http.Request) {
 	listStream(s, s.streamServer(), w, r)
 }
 
-// CreateStreamServer 创建 Stream Server
 func (s *App) CreateStreamServer(w http.ResponseWriter, r *http.Request) {
 	createStream(s, s.streamServer(), w, r)
 }
 
-// UpdateStreamServer 更新 Stream Server
 func (s *App) UpdateStreamServer(w http.ResponseWriter, r *http.Request) {
 	updateStream(s, s.streamServer(), w, r)
 }
 
-// DeleteStreamServer 删除 Stream Server
 func (s *App) DeleteStreamServer(w http.ResponseWriter, r *http.Request) {
 	deleteStream(s, s.streamServer(), w, r)
 }
 
-// ListStreamUpstreams 获取 Stream Upstream 列表
 func (s *App) ListStreamUpstreams(w http.ResponseWriter, r *http.Request) {
 	listStream(s, s.streamUpstream(), w, r)
 }
 
-// CreateStreamUpstream 创建 Stream Upstream
 func (s *App) CreateStreamUpstream(w http.ResponseWriter, r *http.Request) {
 	createStream(s, s.streamUpstream(), w, r)
 }
 
-// UpdateStreamUpstream 更新 Stream Upstream
 func (s *App) UpdateStreamUpstream(w http.ResponseWriter, r *http.Request) {
 	updateStream(s, s.streamUpstream(), w, r)
 }
 
-// DeleteStreamUpstream 删除 Stream Upstream
 func (s *App) DeleteStreamUpstream(w http.ResponseWriter, r *http.Request) {
 	deleteStream(s, s.streamUpstream(), w, r)
-}
-
-// path 返回该类配置下名为 name 的配置文件路径
-func (k streamKind[T]) path(name string) string {
-	return filepath.Join(streamDir(), k.prefix+name+".conf")
-}
-
-// list 解析目录下属于该类的全部配置，按名称排序，解析失败的文件跳过
-func (k streamKind[T]) list() ([]T, error) {
-	entries, err := os.ReadDir(streamDir())
-	if err != nil {
-		return nil, err
-	}
-
-	names := make([]string, 0, len(entries))
-	for _, entry := range entries {
-		fileName := entry.Name()
-		if entry.IsDir() || !strings.HasSuffix(fileName, ".conf") || strings.HasPrefix(fileName, upstreamPrefix) != (k.prefix == upstreamPrefix) {
-			continue
-		}
-		names = append(names, strings.TrimSuffix(strings.TrimPrefix(fileName, k.prefix), ".conf"))
-	}
-	slices.Sort(names)
-
-	items := make([]T, 0, len(names))
-	for _, name := range names {
-		if item, err := k.parse(k.path(name), name); err == nil {
-			items = append(items, *item)
-		}
-	}
-
-	return items, nil
 }
 
 func listStream[T any](s *App, k streamKind[T], w http.ResponseWriter, r *http.Request) {
@@ -258,7 +248,7 @@ func updateStream[T any](s *App, k streamKind[T], w http.ResponseWriter, r *http
 	}
 
 	if err = s.Reload(r.Context()); err != nil {
-		// 新配置没通过检查，磁盘恢复成改动前的样子，否则其它模块的重载会一直被它拖垮
+		// 回滚未通过检查的配置，以免阻塞后续重载
 		if renamed {
 			_ = os.Remove(path)
 		}
@@ -297,7 +287,7 @@ func deleteStream[T any](s *App, k streamKind[T], w http.ResponseWriter, r *http
 	}
 
 	if err = s.Reload(r.Context()); err != nil {
-		// 多半是删掉了仍被引用的 upstream，放回去，否则其它模块的重载会一直被它拖垮
+		// 回滚删除，以免阻塞后续重载
 		_ = os.WriteFile(path, old, 0600)
 		service.Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -308,7 +298,6 @@ func deleteStream[T any](s *App, k streamKind[T], w http.ResponseWriter, r *http
 	service.Success(w, nil)
 }
 
-// parseStreamServerFile 解析单个 Stream Server 配置文件
 func parseStreamServerFile(filePath string, name string) (*StreamServer, error) {
 	cfg, err := webserverNginx.ParseFile(filePath)
 	if err != nil {
@@ -343,7 +332,6 @@ func parseStreamServerFile(filePath string, name string) (*StreamServer, error) 
 	return server, nil
 }
 
-// parseStreamUpstreamFile 解析单个 Stream Upstream 配置文件
 func parseStreamUpstreamFile(filePath string, expectedName string) (*StreamUpstream, error) {
 	cfg, err := webserverNginx.ParseFile(filePath)
 	if err != nil {
@@ -395,7 +383,6 @@ func parseStreamUpstreamFile(filePath string, expectedName string) (*StreamUpstr
 	return upstream, nil
 }
 
-// renderStreamServer 生成 Stream Server 配置
 func renderStreamServer(server *StreamServer) string {
 	cfg := &conf.Config{}
 	srv := cfg.AddBlock("server")
@@ -430,17 +417,14 @@ func renderStreamServer(server *StreamServer) string {
 	return webserverNginx.Export(cfg)
 }
 
-// renderStreamUpstream 生成 Stream Upstream 配置
 func renderStreamUpstream(upstream *StreamUpstream) string {
 	var sb strings.Builder
 	_, _ = fmt.Fprintf(&sb, "upstream %s {\n", upstream.Name)
 
-	// 负载均衡算法
 	if upstream.Algo != "" {
 		_, _ = fmt.Fprintf(&sb, "    %s;\n", upstream.Algo)
 	}
 
-	// resolver 配置
 	if len(upstream.Resolver) > 0 {
 		_, _ = fmt.Fprintf(&sb, "    resolver %s;\n", strings.Join(upstream.Resolver, " "))
 		if upstream.ResolverTimeout > 0 {
@@ -448,7 +432,6 @@ func renderStreamUpstream(upstream *StreamUpstream) string {
 		}
 	}
 
-	// 服务器列表
 	addrs := lo.Keys(upstream.Servers)
 	slices.Sort(addrs)
 
@@ -466,7 +449,7 @@ func renderStreamUpstream(upstream *StreamUpstream) string {
 	return sb.String()
 }
 
-// parseNginxDuration 解析 Nginx 时间格式（如 500ms、10s、1h 30m），不带单位按秒计
+// parseNginxDuration 解析 Nginx 时间，无单位按秒计
 func parseNginxDuration(value string) time.Duration {
 	var total time.Duration
 	for _, match := range nginxDurationRegexp.FindAllStringSubmatch(value, -1) {
@@ -477,7 +460,7 @@ func parseNginxDuration(value string) time.Duration {
 	return total
 }
 
-// formatNginxDuration 格式化时间为 Nginx 格式，取能整除的最大单位
+// formatNginxDuration 按能整除的最大单位格式化时间
 func formatNginxDuration(d time.Duration) string {
 	switch {
 	case d%time.Hour == 0:
@@ -491,7 +474,6 @@ func formatNginxDuration(d time.Duration) string {
 	}
 }
 
-// streamDir 返回 stream 配置目录
 func streamDir() string {
 	return filepath.Join(app.Root, "server/nginx/conf/stream")
 }

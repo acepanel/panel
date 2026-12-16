@@ -2,7 +2,7 @@ package frp
 
 import "github.com/acepanel/panel/v3/internal/apps/confval"
 
-// unitFile systemd 单元文件，按分组读写，写入时沿用 systemd 惯用的「键=值」
+// unitFile systemd 单元文件的书写约定
 var unitFile = confval.Codec{Delim: "=", Assign: "=", Comments: []string{"#", ";"}, Sections: true}
 
 type UserInfo struct {
@@ -10,13 +10,13 @@ type UserInfo struct {
 	Group string `json:"group"`
 }
 
-// ConfD conf.d 目录下的配置文件，只承载代理与访问者
+// ConfD conf.d 下的代理与访问者配置
 type ConfD struct {
 	Proxies  []Proxy   `toml:"proxies,omitempty"`
 	Visitors []Visitor `toml:"visitors,omitempty"`
 }
 
-// Proxy 代理配置，字段对齐 frp pkg/config/v1 的 ProxyConfigurer 实现
+// Proxy 代理配置，字段对齐 frp v1 配置
 type Proxy struct {
 	Name    string `toml:"name" form:"name" json:"name" validate:"required && regex:\"^[a-zA-Z0-9_.-]+$\""`
 	Type    string `toml:"type" json:"type" validate:"required && in:tcp,udp,http,https,tcpmux,stcp,sudp,xtcp"`
@@ -59,7 +59,7 @@ type Proxy struct {
 	Annotations map[string]string `toml:"annotations,omitempty" json:"annotations"`
 }
 
-// Visitor 访问者配置，对应 stcp、sudp、xtcp 的客户端一侧
+// Visitor stcp、sudp、xtcp 的访问端配置
 type Visitor struct {
 	Name    string `toml:"name" form:"name" json:"name" validate:"required && regex:\"^[a-zA-Z0-9_.-]+$\""`
 	Type    string `toml:"type" json:"type" validate:"required && in:stcp,sudp,xtcp"`

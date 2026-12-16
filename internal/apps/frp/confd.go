@@ -44,7 +44,6 @@ func (s *App) readConfD(path string) (ConfD, error) {
 func (s *App) listConfD() (ConfD, error) {
 	var all ConfD
 
-	// Glob 在目录不存在时返回空，无需额外判断
 	paths, err := filepath.Glob(s.confDGlob())
 	if err != nil {
 		return all, err
