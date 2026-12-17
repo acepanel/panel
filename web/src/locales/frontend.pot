@@ -955,12 +955,12 @@ msgid "Are you sure you want to clear the log?"
 msgstr ""
 
 #: src/components/common/ServiceStatus.vue:28
-#: src/views/home/IndexView.vue:813
-#: src/views/home/IndexView.vue:821
-#: src/views/home/IndexView.vue:828
-#: src/views/home/IndexView.vue:834
-#: src/views/home/IndexView.vue:845
-#: src/views/home/IndexView.vue:857
+#: src/views/home/IndexView.vue:811
+#: src/views/home/IndexView.vue:819
+#: src/views/home/IndexView.vue:826
+#: src/views/home/IndexView.vue:832
+#: src/views/home/IndexView.vue:843
+#: src/views/home/IndexView.vue:855
 msgid "Loading..."
 msgstr ""
 
@@ -2874,7 +2874,7 @@ msgstr ""
 #: src/views/container/ContainerCreate.vue:494
 #: src/views/container/ContainerInfoModal.vue:123
 #: src/views/home/IndexView.vue:173
-#: src/views/home/IndexView.vue:872
+#: src/views/home/IndexView.vue:870
 #: src/views/monitor/SystemView.vue:606
 #: src/views/toolbox/IndexView.vue:28
 msgid "Network"
@@ -10029,7 +10029,7 @@ msgstr ""
 #: src/views/file/PermissionModal.vue:131
 #: src/views/home/IndexView.vue:197
 #: src/views/home/IndexView.vue:213
-#: src/views/home/IndexView.vue:917
+#: src/views/home/IndexView.vue:915
 #: src/views/monitor/SystemView.vue:494
 msgid "Read"
 msgstr ""
@@ -10039,7 +10039,7 @@ msgstr ""
 #: src/views/file/PermissionModal.vue:132
 #: src/views/home/IndexView.vue:197
 #: src/views/home/IndexView.vue:237
-#: src/views/home/IndexView.vue:918
+#: src/views/home/IndexView.vue:916
 #: src/views/monitor/SystemView.vue:503
 msgid "Write"
 msgstr ""
@@ -10928,8 +10928,8 @@ msgid "Running smoothly"
 msgstr ""
 
 #: src/views/home/IndexView.vue:173
-#: src/views/home/IndexView.vue:873
-#: src/views/home/IndexView.vue:893
+#: src/views/home/IndexView.vue:871
+#: src/views/home/IndexView.vue:891
 #: src/views/toolbox/BenchmarkView.vue:34
 #: src/views/toolbox/BenchmarkView.vue:96
 #: src/views/toolbox/BenchmarkView.vue:307
@@ -11117,72 +11117,72 @@ msgstr ""
 msgid "Quick Apps"
 msgstr ""
 
-#: src/views/home/IndexView.vue:804
+#: src/views/home/IndexView.vue:802
 msgid "You have not set any apps to display here!"
 msgstr ""
 
-#: src/views/home/IndexView.vue:808
+#: src/views/home/IndexView.vue:806
 msgid "Environment Information"
 msgstr ""
 
-#: src/views/home/IndexView.vue:811
+#: src/views/home/IndexView.vue:809
 #: src/views/toolbox/SystemView.vue:142
 msgid "System Hostname"
 msgstr ""
 
-#: src/views/home/IndexView.vue:817
+#: src/views/home/IndexView.vue:815
 msgid "System Version"
 msgstr ""
 
-#: src/views/home/IndexView.vue:826
+#: src/views/home/IndexView.vue:824
 msgid "System Kernel Version"
 msgstr ""
 
-#: src/views/home/IndexView.vue:832
+#: src/views/home/IndexView.vue:830
 msgid "System Uptime"
 msgstr ""
 
-#: src/views/home/IndexView.vue:838
+#: src/views/home/IndexView.vue:836
 msgid "Panel Internal Version"
 msgstr ""
 
-#: src/views/home/IndexView.vue:850
+#: src/views/home/IndexView.vue:848
 msgid "Panel Compile Information"
 msgstr ""
 
-#: src/views/home/IndexView.vue:867
+#: src/views/home/IndexView.vue:865
 msgid "Real-time Monitoring"
 msgstr ""
 
-#: src/views/home/IndexView.vue:876
+#: src/views/home/IndexView.vue:874
 msgid "Unit"
 msgstr ""
 
-#: src/views/home/IndexView.vue:884
+#: src/views/home/IndexView.vue:882
 msgid "Network Card"
 msgstr ""
 
-#: src/views/home/IndexView.vue:904
+#: src/views/home/IndexView.vue:902
 msgid "Total Sent"
 msgstr ""
 
-#: src/views/home/IndexView.vue:906
+#: src/views/home/IndexView.vue:904
 msgid "Total Received"
 msgstr ""
 
-#: src/views/home/IndexView.vue:909
+#: src/views/home/IndexView.vue:907
 msgid "Real-time Sent"
 msgstr ""
 
-#: src/views/home/IndexView.vue:913
+#: src/views/home/IndexView.vue:911
 msgid "Real-time Received"
 msgstr ""
 
-#: src/views/home/IndexView.vue:920
+#: src/views/home/IndexView.vue:918
 msgid "Real-time Read/Write"
 msgstr ""
 
-#: src/views/home/IndexView.vue:923
+#: src/views/home/IndexView.vue:921
 msgid "Read/Write Latency"
 msgstr ""
 
