@@ -779,21 +779,19 @@ watch(homeVisibility, (state) => {
                             <div class="drag-handle" cursor-grab>
                               <the-icon icon="mdi:drag" :size="20" />
                             </div>
-                            <n-flex>
-                              <n-thing>
-                                <template #avatar>
-                                  <div class="mt-2">
-                                    <the-icon-local type="app" :size="30" :icon="item.slug" />
-                                  </div>
-                                </template>
-                                <template #header>
-                                  {{ item.name }}
-                                </template>
-                                <template #description>
-                                  {{ item.version }}
-                                </template>
-                              </n-thing>
-                            </n-flex>
+                            <n-thing pr-3>
+                              <template #avatar>
+                                <div class="mt-2">
+                                  <the-icon-local type="app" :size="30" :icon="item.slug" />
+                                </div>
+                              </template>
+                              <template #header>
+                                <n-ellipsis>{{ item.name }}</n-ellipsis>
+                              </template>
+                              <template #description>
+                                {{ item.version }}
+                              </template>
+                            </n-thing>
                           </n-card>
                         </div>
                       </template>
@@ -944,31 +942,19 @@ watch(homeVisibility, (state) => {
 
 .app-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
   padding: 10px;
 }
 
-@media (max-width: 1200px) {
-  .app-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 900px) {
-  .app-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .app-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .app-card {
+  height: 100%;
   transition: box-shadow 0.3s ease;
+}
+
+.app-card :deep(.n-thing-main),
+.app-card :deep(.n-thing-header__title) {
+  min-width: 0;
 }
 
 .app-card:hover {
