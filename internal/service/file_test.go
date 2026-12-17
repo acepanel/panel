@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -23,6 +24,32 @@ import (
 	"github.com/acepanel/panel/v3/internal/rule"
 	pkgio "github.com/acepanel/panel/v3/pkg/io"
 )
+
+func TestJournalMessageUnmarshal(t *testing.T) {
+	cases := map[string]string{
+		`{"MESSAGE":"ready"}`:           "ready",
+		`{"MESSAGE":[7,97,10,98]}`:      "\aa\nb",
+		`{"MESSAGE":null}`:              "",
+		`{"MESSAGE":[27,91,51,49,109]}`: "\x1b[31m",
+	}
+	for in, want := range cases {
+		var e struct {
+			Message journalMessage `json:"MESSAGE"`
+		}
+		must.NoError(t, json.Unmarshal([]byte(in), &e))
+		check.Equal(t, e.Message.Text, want)
+	}
+}
+
+func TestFormatJournalLines(t *testing.T) {
+	s := new(FileService)
+	check.DeepEqual(t, s.formatJournalLines("", "host", "app", "", "12", "ready"), []string{"host app[12]: ready"})
+	check.DeepEqual(t, s.formatJournalLines("", "host", "app", "", "12", "ready\n"), []string{"host app[12]: ready"})
+	check.DeepEqual(t, s.formatJournalLines("", "host", "", "app", "", "panic\n  at foo()"), []string{
+		"host app: panic",
+		"            at foo()",
+	})
+}
 
 func TestFormatEntry(t *testing.T) {
 	dir := t.TempDir()

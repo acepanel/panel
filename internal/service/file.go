@@ -1,7 +1,6 @@
 package service
 
 import (
-	"bufio"
 	"bytes"
 	"cmp"
 	"context"
@@ -845,10 +844,27 @@ func (s *FileService) setPermission(path string, mode stdos.FileMode, owner, gro
 	_ = io.Chown(path, owner, group)
 }
 
+// journalMessage 兼容字节数组形式的 MESSAGE
+type journalMessage struct {
+	Text string
+}
+
+func (m *journalMessage) UnmarshalJSON(data []byte) error {
+	if data[0] == '"' {
+		return json.Unmarshal(data, &m.Text)
+	}
+	var b []byte
+	if err := json.Unmarshal(data, &b); err != nil {
+		return err
+	}
+	m.Text = string(b)
+	return nil
+}
+
 // tailService 反向分页读取 systemd 服务日志
 func (s *FileService) tailService(ctx context.Context, w http.ResponseWriter, req *request.FileTail) {
 	// 倒序时 --after-cursor 取游标之前的条目
-	cmd := fmt.Sprintf("journalctl --no-pager -o json -u %s -r -n %d", req.Service, req.Limit)
+	cmd := fmt.Sprintf("journalctl --no-pager --all -o json --output-fields=MESSAGE,_HOSTNAME,SYSLOG_IDENTIFIER,_COMM,_PID -u %s -r -n %d", req.Service, req.Limit)
 	if req.Cursor != "" {
 		cmd += fmt.Sprintf(" --after-cursor %q", req.Cursor)
 	}
@@ -859,13 +875,13 @@ func (s *FileService) tailService(ctx context.Context, w http.ResponseWriter, re
 	}
 
 	type entry struct {
-		Cursor    string `json:"__CURSOR"`
-		Timestamp string `json:"__REALTIME_TIMESTAMP"`
-		Hostname  string `json:"_HOSTNAME"`
-		Ident     string `json:"SYSLOG_IDENTIFIER"`
-		Comm      string `json:"_COMM"`
-		PID       string `json:"_PID"`
-		Message   string `json:"MESSAGE"`
+		Cursor    string         `json:"__CURSOR"`
+		Timestamp string         `json:"__REALTIME_TIMESTAMP"`
+		Hostname  string         `json:"_HOSTNAME"`
+		Ident     string         `json:"SYSLOG_IDENTIFIER"`
+		Comm      string         `json:"_COMM"`
+		PID       string         `json:"_PID"`
+		Message   journalMessage `json:"MESSAGE"`
 	}
 
 	// 清空日志只记录时刻，早于它的条目不返回
@@ -873,11 +889,9 @@ func (s *FileService) tailService(ctx context.Context, w http.ResponseWriter, re
 	clearedAt, _ := strconv.ParseInt(cleared, 10, 64)
 
 	entries := make([]entry, 0, req.Limit)
-	scanner := bufio.NewScanner(strings.NewReader(out))
-	scanner.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
-	for scanner.Scan() {
+	for line := range strings.Lines(out) {
 		var e entry
-		if json.Unmarshal(scanner.Bytes(), &e) != nil {
+		if json.Unmarshal([]byte(line), &e) != nil {
 			continue
 		}
 		if at, _ := strconv.ParseInt(e.Timestamp, 10, 64); at < clearedAt {
@@ -889,7 +903,7 @@ func (s *FileService) tailService(ctx context.Context, w http.ResponseWriter, re
 
 	lines := make([]string, 0, len(entries))
 	for _, e := range entries {
-		lines = append(lines, s.formatJournalLine(e.Timestamp, e.Hostname, e.Ident, e.Comm, e.PID, e.Message))
+		lines = append(lines, s.formatJournalLines(e.Timestamp, e.Hostname, e.Ident, e.Comm, e.PID, e.Message.Text)...)
 	}
 
 	// next_cursor 取本页最早一条的 cursor
@@ -897,7 +911,7 @@ func (s *FileService) tailService(ctx context.Context, w http.ResponseWriter, re
 	if len(entries) > 0 {
 		nextCursor = entries[0].Cursor
 	}
-	hasMore := len(lines) >= req.Limit
+	hasMore := len(entries) >= req.Limit
 
 	if req.Cursor == "" {
 		s.log.Info(s.t.Get("service log viewed"), slog.String("type", biz.OperationTypeSystem), slog.Uint64("operator_id", biz.OperatorID(ctx)), slog.String("service", req.Service))
@@ -910,8 +924,8 @@ func (s *FileService) tailService(ctx context.Context, w http.ResponseWriter, re
 	})
 }
 
-// formatJournalLine 按 syslog 风格拼装单行日志
-func (s *FileService) formatJournalLine(ts, hostname, ident, comm, pid, message string) string {
+// formatJournalLines 按 syslog 风格拼装日志行
+func (s *FileService) formatJournalLines(ts, hostname, ident, comm, pid, message string) []string {
 	var sb strings.Builder
 	if us, err := strconv.ParseInt(ts, 10, 64); err == nil {
 		sb.WriteString(time.Unix(0, us*int64(time.Microsecond)).Format("Jan 02 15:04:05"))
@@ -933,8 +947,13 @@ func (s *FileService) formatJournalLine(ts, hostname, ident, comm, pid, message 
 		}
 		sb.WriteString(": ")
 	}
-	sb.WriteString(message)
-	return sb.String()
+	indent := strings.Repeat(" ", sb.Len())
+	lines := strings.Split(strings.TrimSuffix(message, "\n"), "\n")
+	lines[0] = sb.String() + lines[0]
+	for i := 1; i < len(lines); i++ {
+		lines[i] = indent + lines[i]
+	}
+	return lines
 }
 
 // tailContainer 反向读取容器末尾日志

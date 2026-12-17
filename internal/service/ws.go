@@ -137,7 +137,7 @@ func (s *WsService) Follow(w http.ResponseWriter, r *http.Request) {
 	var cmd *exec.Cmd
 	switch {
 	case req.Service != "":
-		cmd = shell.Command(ctx, "journalctl", "--no-pager", "-n", "0", "-f", "-u", req.Service)
+		cmd = shell.Command(ctx, "journalctl", "--no-pager", "--all", "-n", "0", "-f", "-u", req.Service)
 	case req.Offset > 0:
 		// 从首屏末尾续读，tail -c 的偏移从 1 开始
 		cmd = shell.Command(ctx, "tail", "-c", fmt.Sprintf("+%d", req.Offset+1), "-F", req.Path)
