@@ -902,6 +902,12 @@ func (s *EnvironmentPHPService) modules(version uint) []types.EnvironmentPHPModu
 			return module.Slug == "Zend OPcache"
 		})
 	}
+	// ionCube 和 Swoole 暂不支持 PHP 8.6
+	if version >= 86 {
+		modules = slices.DeleteFunc(modules, func(module types.EnvironmentPHPModule) bool {
+			return module.Slug == "ionCube Loader" || module.Slug == "swoole"
+		})
+	}
 
 	return modules
 }
