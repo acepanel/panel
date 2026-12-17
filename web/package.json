@@ -48,11 +48,11 @@
     "monaco-editor-nginx": "2.0.2",
     "node-forge": "1.4.5",
     "p-limit": "7.3.3",
-    "pinia": "4.1.0",
+    "pinia": "4.1.1",
     "pinia-plugin-persistedstate": "4.7.1",
     "vue": "3.5.47",
     "vue-echarts": "8.4.0",
-    "vue-router": "5.7.1",
+    "vue-router": "5.7.2",
     "vue3-gettext": "4.0.1",
     "vuedraggable": "4.1.0"
   },
