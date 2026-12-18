@@ -561,7 +561,7 @@ msgstr ""
 msgid "Composer is not installed"
 msgstr ""
 
-#: internal/service/file.go:547
+#: internal/service/file.go:546
 msgid "Compress %v"
 msgstr ""
 
@@ -884,7 +884,7 @@ msgstr ""
 msgid "Download file check failed"
 msgstr ""
 
-#: internal/service/file.go:444
+#: internal/service/file.go:443
 msgid "Download remote file %v"
 msgstr ""
 
@@ -3068,7 +3068,7 @@ msgstr ""
 msgid "Unassigned Shards"
 msgstr ""
 
-#: internal/service/file.go:576
+#: internal/service/file.go:575
 msgid "Uncompress %v"
 msgstr ""
 
@@ -3831,7 +3831,7 @@ msgid "built-in servers are managed by the panel, please uninstall the correspon
 msgstr ""
 
 #: internal/service/backup.go:168
-#: internal/service/file.go:425
+#: internal/service/file.go:424
 msgid "can't download a directory"
 msgstr ""
 
@@ -3951,7 +3951,7 @@ msgstr ""
 msgid "certificate renewal failed"
 msgstr ""
 
-#: internal/service/file.go:292
+#: internal/service/file.go:291
 msgid "character %s on line %d cannot be saved as %s"
 msgstr ""
 
@@ -3960,27 +3960,27 @@ msgstr ""
 msgid "check server connection failed"
 msgstr ""
 
-#: internal/service/file.go:806
+#: internal/service/file.go:805
 msgid "chunk %d is missing"
 msgstr ""
 
-#: internal/service/file.go:769
+#: internal/service/file.go:768
 msgid "chunk hash mismatch"
 msgstr ""
 
-#: internal/service/file.go:735
+#: internal/service/file.go:734
 msgid "chunk index out of range"
 msgstr ""
 
-#: internal/service/file.go:765
+#: internal/service/file.go:764
 msgid "chunk size mismatch"
 msgstr ""
 
-#: internal/service/file.go:729
+#: internal/service/file.go:728
 msgid "chunk upload not started"
 msgstr ""
 
-#: internal/service/file.go:801
+#: internal/service/file.go:800
 msgid "chunk upload not started or chunk count mismatch"
 msgstr ""
 
@@ -4071,7 +4071,7 @@ msgstr ""
 msgid "container list viewed"
 msgstr ""
 
-#: internal/service/file.go:965
+#: internal/service/file.go:984
 msgid "container log viewed"
 msgstr ""
 
@@ -4120,8 +4120,8 @@ msgstr ""
 msgid "could not find database backup file"
 msgstr ""
 
-#: internal/service/file.go:350
-#: internal/service/file.go:687
+#: internal/service/file.go:349
+#: internal/service/file.go:686
 msgid "create directory error: %v"
 msgstr ""
 
@@ -5573,27 +5573,27 @@ msgstr ""
 msgid "failed to write webhook script: %v"
 msgstr ""
 
-#: internal/service/file.go:557
+#: internal/service/file.go:556
 msgid "file compress task created"
 msgstr ""
 
-#: internal/service/file.go:139
+#: internal/service/file.go:138
 msgid "file content viewed"
 msgstr ""
 
-#: internal/service/file.go:409
+#: internal/service/file.go:408
 msgid "file copied"
 msgstr ""
 
-#: internal/service/file.go:95
+#: internal/service/file.go:94
 msgid "file created"
 msgstr ""
 
-#: internal/service/file.go:333
+#: internal/service/file.go:332
 msgid "file deleted"
 msgstr ""
 
-#: internal/service/file.go:429
+#: internal/service/file.go:428
 msgid "file downloaded"
 msgstr ""
 
@@ -5613,27 +5613,27 @@ msgstr ""
 msgid "file is required"
 msgstr ""
 
-#: internal/service/file.go:116
+#: internal/service/file.go:115
 msgid "file is too large, please download it to view"
 msgstr ""
 
-#: internal/service/file.go:666
+#: internal/service/file.go:665
 msgid "file list viewed"
 msgstr ""
 
-#: internal/service/file.go:192
+#: internal/service/file.go:191
 msgid "file log viewed"
 msgstr ""
 
-#: internal/service/file.go:405
+#: internal/service/file.go:404
 msgid "file moved"
 msgstr ""
 
-#: internal/service/file.go:528
+#: internal/service/file.go:527
 msgid "file permission updated"
 msgstr ""
 
-#: internal/service/file.go:308
+#: internal/service/file.go:307
 msgid "file saved"
 msgstr ""
 
@@ -5649,16 +5649,16 @@ msgstr ""
 msgid "file share downloaded"
 msgstr ""
 
-#: internal/service/file.go:272
+#: internal/service/file.go:271
 msgid "file truncated"
 msgstr ""
 
-#: internal/service/file.go:588
+#: internal/service/file.go:587
 msgid "file uncompress task created"
 msgstr ""
 
-#: internal/service/file.go:382
-#: internal/service/file.go:822
+#: internal/service/file.go:381
+#: internal/service/file.go:821
 msgid "file uploaded"
 msgstr ""
 
@@ -6111,7 +6111,7 @@ msgstr ""
 msgid "mail server cert bound"
 msgstr ""
 
-#: internal/apps/stalwart/setting.go:355
+#: internal/apps/stalwart/setting.go:359
 msgid "mail server cert synced"
 msgstr ""
 
@@ -6148,7 +6148,7 @@ msgstr ""
 msgid "mail server proxy website synced"
 msgstr ""
 
-#: internal/apps/stalwart/setting.go:258
+#: internal/apps/stalwart/setting.go:262
 msgid "mail server relay updated"
 msgstr ""
 
@@ -6214,7 +6214,7 @@ msgid "module %s already exists"
 msgstr ""
 
 #: internal/apps/rsync/app.go:87
-#: internal/service/environment_php.go:923
+#: internal/service/environment_php.go:929
 msgid "module %s does not exist"
 msgstr ""
 
@@ -6467,11 +6467,11 @@ msgstr ""
 msgid "only PHP runtime websites can be migrated: %s"
 msgstr ""
 
-#: internal/service/file.go:357
+#: internal/service/file.go:356
 msgid "open file error: %v"
 msgstr ""
 
-#: internal/service/file.go:741
+#: internal/service/file.go:740
 msgid "open upload file error: %v"
 msgstr ""
 
@@ -6601,7 +6601,7 @@ msgstr ""
 msgid "path is not a directory: %s"
 msgstr ""
 
-#: internal/service/file.go:164
+#: internal/service/file.go:163
 #: internal/service/ws.go:118
 msgid "path, service or container is required"
 msgstr ""
@@ -6718,8 +6718,8 @@ msgid "please connect to the source server first"
 msgstr ""
 
 #: internal/biz/user.go:154
-#: internal/service/file.go:1008
-#: internal/service/file.go:320
+#: internal/service/file.go:1027
+#: internal/service/file.go:319
 #: internal/service/website.go:149
 #: internal/service/website.go:187
 msgid "please don't do this"
@@ -6925,11 +6925,11 @@ msgstr ""
 msgid "redis key viewed"
 msgstr ""
 
-#: internal/apps/stalwart/setting.go:221
+#: internal/apps/stalwart/setting.go:229
 msgid "relay password is required"
 msgstr ""
 
-#: internal/service/file.go:460
+#: internal/service/file.go:459
 msgid "remote download task created"
 msgstr ""
 
@@ -7022,11 +7022,11 @@ msgstr ""
 msgid "s3fs mount list viewed"
 msgstr ""
 
-#: internal/service/file.go:700
-#: internal/service/file.go:748
-#: internal/service/file.go:758
-#: internal/service/file.go:776
-#: internal/service/file.go:781
+#: internal/service/file.go:699
+#: internal/service/file.go:747
+#: internal/service/file.go:757
+#: internal/service/file.go:775
+#: internal/service/file.go:780
 msgid "save chunk error: %v"
 msgstr ""
 
@@ -7095,7 +7095,7 @@ msgstr ""
 msgid "service log cleared"
 msgstr ""
 
-#: internal/service/file.go:903
+#: internal/service/file.go:917
 msgid "service log viewed"
 msgstr ""
 
@@ -7405,13 +7405,13 @@ msgstr ""
 msgid "target import failed: %v"
 msgstr ""
 
-#: internal/service/file.go:112
+#: internal/service/file.go:111
 msgid "target is a directory"
 msgstr ""
 
-#: internal/service/file.go:344
-#: internal/service/file.go:683
-#: internal/service/file.go:813
+#: internal/service/file.go:343
+#: internal/service/file.go:682
+#: internal/service/file.go:812
 msgid "target path %s already exists"
 msgstr ""
 
@@ -7749,7 +7749,7 @@ msgstr ""
 msgid "upload certificate cannot be set to auto renewal"
 msgstr ""
 
-#: internal/service/file.go:367
+#: internal/service/file.go:366
 msgid "upload file error: %v"
 msgstr ""
 
@@ -8054,9 +8054,9 @@ msgstr ""
 msgid "write cert progress error"
 msgstr ""
 
-#: internal/service/file.go:374
-#: internal/service/file.go:378
-#: internal/service/file.go:817
+#: internal/service/file.go:373
+#: internal/service/file.go:377
+#: internal/service/file.go:816
 msgid "write file error: %v"
 msgstr ""
 
