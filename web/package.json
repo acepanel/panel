@@ -88,5 +88,5 @@
     "vite-plugin-vue-devtools": "8.2.1",
     "vue-tsc": "3.4.3"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }
