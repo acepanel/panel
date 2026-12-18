@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
-"PO-Revision-Date: 2026-12-17 13:47\n"
+"PO-Revision-Date: 2026-12-18 14:22\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -569,7 +569,7 @@ msgstr "编排"
 msgid "Composer is not installed"
 msgstr "未安装 Composer"
 
-#: internal/service/file.go:547
+#: internal/service/file.go:546
 msgid "Compress %v"
 msgstr "压缩 %v"
 
@@ -892,7 +892,7 @@ msgstr "下载失败：%v"
 msgid "Download file check failed"
 msgstr "下载文件检查失败"
 
-#: internal/service/file.go:444
+#: internal/service/file.go:443
 msgid "Download remote file %v"
 msgstr "下载远程文件 %v"
 
@@ -3076,7 +3076,7 @@ msgstr "无法在离线模式下更新应用列表缓存"
 msgid "Unassigned Shards"
 msgstr "未分配的分片"
 
-#: internal/service/file.go:576
+#: internal/service/file.go:575
 msgid "Uncompress %v"
 msgstr "解压 %v"
 
@@ -3839,7 +3839,7 @@ msgid "built-in servers are managed by the panel, please uninstall the correspon
 msgstr "内置服务器由面板管理，请卸载对应的应用以删除"
 
 #: internal/service/backup.go:168
-#: internal/service/file.go:425
+#: internal/service/file.go:424
 msgid "can't download a directory"
 msgstr "无法下载目录"
 
@@ -3959,7 +3959,7 @@ msgstr "证书文件没有变化"
 msgid "certificate renewal failed"
 msgstr "证书续签失败"
 
-#: internal/service/file.go:292
+#: internal/service/file.go:291
 msgid "character %s on line %d cannot be saved as %s"
 msgstr "无法将第 %d 行的字符 %s 储存为 %s"
 
@@ -3968,27 +3968,27 @@ msgstr "无法将第 %d 行的字符 %s 储存为 %s"
 msgid "check server connection failed"
 msgstr "检查服务器连接失败"
 
-#: internal/service/file.go:806
+#: internal/service/file.go:805
 msgid "chunk %d is missing"
 msgstr "缺少分块 %d"
 
-#: internal/service/file.go:769
+#: internal/service/file.go:768
 msgid "chunk hash mismatch"
 msgstr "分块哈希不匹配"
 
-#: internal/service/file.go:735
+#: internal/service/file.go:734
 msgid "chunk index out of range"
 msgstr "分块索引超出范围"
 
-#: internal/service/file.go:765
+#: internal/service/file.go:764
 msgid "chunk size mismatch"
 msgstr "分块大小不匹配"
 
-#: internal/service/file.go:729
+#: internal/service/file.go:728
 msgid "chunk upload not started"
 msgstr "分块上传未开始"
 
-#: internal/service/file.go:801
+#: internal/service/file.go:800
 msgid "chunk upload not started or chunk count mismatch"
 msgstr "分块上传未开始或分块数量不匹配"
 
@@ -4079,7 +4079,7 @@ msgstr "容器已强制停止"
 msgid "container list viewed"
 msgstr "已查看容器列表"
 
-#: internal/service/file.go:965
+#: internal/service/file.go:984
 msgid "container log viewed"
 msgstr "已查看容器日志"
 
@@ -4128,8 +4128,8 @@ msgstr "容器已清理"
 msgid "could not find database backup file"
 msgstr "找不到数据库备份文件"
 
-#: internal/service/file.go:350
-#: internal/service/file.go:687
+#: internal/service/file.go:349
+#: internal/service/file.go:686
 msgid "create directory error: %v"
 msgstr "创建目录错误：%v"
 
@@ -5581,27 +5581,27 @@ msgstr "写入 Memcache 失败： %v"
 msgid "failed to write webhook script: %v"
 msgstr "写入 Web 钩子脚本失败：%v"
 
-#: internal/service/file.go:557
+#: internal/service/file.go:556
 msgid "file compress task created"
 msgstr "文件压缩任务已创建"
 
-#: internal/service/file.go:139
+#: internal/service/file.go:138
 msgid "file content viewed"
 msgstr "已查看文件内容"
 
-#: internal/service/file.go:409
+#: internal/service/file.go:408
 msgid "file copied"
 msgstr "文件已复制"
 
-#: internal/service/file.go:95
+#: internal/service/file.go:94
 msgid "file created"
 msgstr "文件已创建"
 
-#: internal/service/file.go:333
+#: internal/service/file.go:332
 msgid "file deleted"
 msgstr "文件已删除"
 
-#: internal/service/file.go:429
+#: internal/service/file.go:428
 msgid "file downloaded"
 msgstr "文件已下载"
 
@@ -5621,27 +5621,27 @@ msgstr "文件收藏已更新"
 msgid "file is required"
 msgstr "文件是必填项"
 
-#: internal/service/file.go:116
+#: internal/service/file.go:115
 msgid "file is too large, please download it to view"
 msgstr "文件太大，请下载后查看"
 
-#: internal/service/file.go:666
+#: internal/service/file.go:665
 msgid "file list viewed"
 msgstr "已查看文件列表"
 
-#: internal/service/file.go:192
+#: internal/service/file.go:191
 msgid "file log viewed"
 msgstr "已查看日志文件"
 
-#: internal/service/file.go:405
+#: internal/service/file.go:404
 msgid "file moved"
 msgstr "文件已移动"
 
-#: internal/service/file.go:528
+#: internal/service/file.go:527
 msgid "file permission updated"
 msgstr "文件权限已更新"
 
-#: internal/service/file.go:308
+#: internal/service/file.go:307
 msgid "file saved"
 msgstr "文件已保存"
 
@@ -5657,16 +5657,16 @@ msgstr "文件分享已删除"
 msgid "file share downloaded"
 msgstr "分享文件已下载"
 
-#: internal/service/file.go:272
+#: internal/service/file.go:271
 msgid "file truncated"
 msgstr "文件已清空"
 
-#: internal/service/file.go:588
+#: internal/service/file.go:587
 msgid "file uncompress task created"
 msgstr "文件解压任务已创建"
 
-#: internal/service/file.go:382
-#: internal/service/file.go:822
+#: internal/service/file.go:381
+#: internal/service/file.go:821
 msgid "file uploaded"
 msgstr "文件已上传"
 
@@ -6119,7 +6119,7 @@ msgstr "已查看邮件队列"
 msgid "mail server cert bound"
 msgstr "邮件服务器证书已绑定"
 
-#: internal/apps/stalwart/setting.go:355
+#: internal/apps/stalwart/setting.go:359
 msgid "mail server cert synced"
 msgstr "邮件服务器证书已同步"
 
@@ -6156,7 +6156,7 @@ msgstr "邮件服务器监听端口已更新"
 msgid "mail server proxy website synced"
 msgstr "邮件服务器反代网站已同步"
 
-#: internal/apps/stalwart/setting.go:258
+#: internal/apps/stalwart/setting.go:262
 msgid "mail server relay updated"
 msgstr "邮件服务器出站中继已更新"
 
@@ -6222,7 +6222,7 @@ msgid "module %s already exists"
 msgstr "模块 %s 已存在"
 
 #: internal/apps/rsync/app.go:87
-#: internal/service/environment_php.go:923
+#: internal/service/environment_php.go:929
 msgid "module %s does not exist"
 msgstr "模块 %s 不存在"
 
@@ -6475,11 +6475,11 @@ msgstr "获取并保存证书"
 msgid "only PHP runtime websites can be migrated: %s"
 msgstr "只能迁移 PHP 运行环境网站：%s"
 
-#: internal/service/file.go:357
+#: internal/service/file.go:356
 msgid "open file error: %v"
 msgstr "打开文件错误： %v"
 
-#: internal/service/file.go:741
+#: internal/service/file.go:740
 msgid "open upload file error: %v"
 msgstr "打开上传文件错误：%v"
 
@@ -6609,7 +6609,7 @@ msgstr "路径不存在：%s"
 msgid "path is not a directory: %s"
 msgstr "路径不是目录：%s"
 
-#: internal/service/file.go:164
+#: internal/service/file.go:163
 #: internal/service/ws.go:118
 msgid "path, service or container is required"
 msgstr "路径、服务或容器是必填项"
@@ -6726,8 +6726,8 @@ msgid "please connect to the source server first"
 msgstr "请先连接源服务器"
 
 #: internal/biz/user.go:154
-#: internal/service/file.go:1008
-#: internal/service/file.go:320
+#: internal/service/file.go:1027
+#: internal/service/file.go:319
 #: internal/service/website.go:149
 #: internal/service/website.go:187
 msgid "please don't do this"
@@ -6933,11 +6933,11 @@ msgstr "Redis 键 TTL 已更新"
 msgid "redis key viewed"
 msgstr "已查看 Redis 键"
 
-#: internal/apps/stalwart/setting.go:221
+#: internal/apps/stalwart/setting.go:229
 msgid "relay password is required"
 msgstr "请填写中继密码"
 
-#: internal/service/file.go:460
+#: internal/service/file.go:459
 msgid "remote download task created"
 msgstr "远程下载任务已创建"
 
@@ -7030,11 +7030,11 @@ msgstr "S3fs 挂载已删除"
 msgid "s3fs mount list viewed"
 msgstr "已查看 S3fs 挂载列表"
 
-#: internal/service/file.go:700
-#: internal/service/file.go:748
-#: internal/service/file.go:758
-#: internal/service/file.go:776
-#: internal/service/file.go:781
+#: internal/service/file.go:699
+#: internal/service/file.go:747
+#: internal/service/file.go:757
+#: internal/service/file.go:775
+#: internal/service/file.go:780
 msgid "save chunk error: %v"
 msgstr "保存分块错误：%v"
 
@@ -7103,7 +7103,7 @@ msgstr "服务已启用"
 msgid "service log cleared"
 msgstr "服务日志已清除"
 
-#: internal/service/file.go:903
+#: internal/service/file.go:917
 msgid "service log viewed"
 msgstr "已查看服务日志"
 
@@ -7413,13 +7413,13 @@ msgstr "目标端命令执行失败"
 msgid "target import failed: %v"
 msgstr "目标端导入失败：%v"
 
-#: internal/service/file.go:112
+#: internal/service/file.go:111
 msgid "target is a directory"
 msgstr "目标是一个目录"
 
-#: internal/service/file.go:344
-#: internal/service/file.go:683
-#: internal/service/file.go:813
+#: internal/service/file.go:343
+#: internal/service/file.go:682
+#: internal/service/file.go:812
 msgid "target path %s already exists"
 msgstr "目标路径 %s 已存在"
 
@@ -7757,7 +7757,7 @@ msgstr "SSH 传输 WebSocket 升级错误"
 msgid "upload certificate cannot be set to auto renewal"
 msgstr "上传的证书无法设置为自动续签"
 
-#: internal/service/file.go:367
+#: internal/service/file.go:366
 msgid "upload file error: %v"
 msgstr "上传文件错误：%v"
 
@@ -8062,9 +8062,9 @@ msgstr "通配符域名需要 DNS 验证，请选择一个 DNS 提供商"
 msgid "write cert progress error"
 msgstr "写入证书进度错误"
 
-#: internal/service/file.go:374
-#: internal/service/file.go:378
-#: internal/service/file.go:817
+#: internal/service/file.go:373
+#: internal/service/file.go:377
+#: internal/service/file.go:816
 msgid "write file error: %v"
 msgstr "写入文件错误：%v"
 
