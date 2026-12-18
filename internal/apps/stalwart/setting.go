@@ -213,17 +213,21 @@ func (s *App) UpdateRelay(w http.ResponseWriter, r *http.Request) {
 			"port":        req.Port,
 			"implicitTls": req.ImplicitTLS,
 		}
-		if req.Username != "" {
-			obj["authUsername"] = req.Username
-			if req.Password != "" {
-				obj["authSecret"] = map[string]any{"@type": "Value", "secret": req.Password}
-			} else if route == nil {
-				service.Error(w, http.StatusUnprocessableEntity, s.t.Get("relay password is required"))
-				return
+		switch {
+		case req.Username == "":
+			obj["auth"] = map[string]any{"@type": "None"}
+		case req.Password != "":
+			obj["auth"] = map[string]any{
+				"@type":    "Basic",
+				"username": req.Username,
+				"secret":   map[string]any{"@type": "Value", "secret": req.Password},
 			}
-		} else {
-			obj["authUsername"] = nil
-			obj["authSecret"] = map[string]any{"@type": "None"}
+		case route != nil && route.Auth.Type == "Basic":
+			// 密码留空则保留原密码
+			obj["auth/username"] = req.Username
+		default:
+			service.Error(w, http.StatusUnprocessableEntity, s.t.Get("relay password is required"))
+			return
 		}
 		if route == nil {
 			if _, err = c.create(ctx, "MtaRoute", obj); err != nil {
@@ -273,14 +277,14 @@ func (s *App) readRelay(ctx context.Context, c *client) (*Relay, error) {
 	if route != nil {
 		relay.Host = route.Host
 		relay.Port = route.Port
-		relay.Username = lo.FromPtr(route.AuthUsername)
+		relay.Username = route.Auth.Username
 		relay.ImplicitTLS = route.ImplicitTLS
 	}
 	return relay, nil
 }
 
 func (s *App) findRelayRoute(ctx context.Context, c *client) (*swRoute, error) {
-	routes, err := get[swRoute](ctx, c, "MtaRoute", nil, []string{"name", "host", "port", "authUsername", "implicitTls", "@type"})
+	routes, err := get[swRoute](ctx, c, "MtaRoute", nil, []string{"name", "host", "port", "auth", "implicitTls", "@type"})
 	if err != nil {
 		return nil, err
 	}

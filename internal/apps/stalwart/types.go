@@ -54,13 +54,16 @@ type swApplication struct {
 }
 
 type swRoute struct {
-	ID           string  `json:"id"`
-	Type         string  `json:"@type"`
-	Name         string  `json:"name"`
-	Host         string  `json:"host"`
-	Port         uint    `json:"port"`
-	AuthUsername *string `json:"authUsername"`
-	ImplicitTLS  bool    `json:"implicitTls"`
+	ID   string `json:"id"`
+	Type string `json:"@type"`
+	Name string `json:"name"`
+	Host string `json:"host"`
+	Port uint   `json:"port"`
+	Auth struct {
+		Type     string `json:"@type"`
+		Username string `json:"username"`
+	} `json:"auth"`
+	ImplicitTLS bool `json:"implicitTls"`
 }
 
 type swExpression struct {

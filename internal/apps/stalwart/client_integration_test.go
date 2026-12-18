@@ -60,7 +60,7 @@ func TestIntegrationObjects(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEmpty(t, strategy.Route.Else)
 
-	routes, err := get[swRoute](ctx, c, "MtaRoute", nil, []string{"name", "host", "port", "authUsername", "implicitTls", "@type"})
+	routes, err := get[swRoute](ctx, c, "MtaRoute", nil, []string{"name", "host", "port", "auth", "implicitTls", "@type"})
 	require.NoError(t, err)
 	assert.NotEmpty(t, routes)
 
