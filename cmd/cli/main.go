@@ -4,15 +4,21 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	_ "time/tzdata"
 
 	"github.com/gookit/color"
+	"golang.org/x/term"
 )
 
 func main() {
 	if err := run(); err != nil {
-		color.Errorf("|-%v\n", err)
+		msg := "|-" + err.Error()
+		if term.IsTerminal(int(os.Stderr.Fd())) {
+			msg = color.Error.Sprint(msg)
+		}
+		_, _ = fmt.Fprintln(os.Stderr, msg)
 		os.Exit(1)
 	}
 }
