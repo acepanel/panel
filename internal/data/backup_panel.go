@@ -190,17 +190,19 @@ func (r *backupRepo) restorePanel(ctx context.Context, backup string) error {
 	if app.IsCli {
 		fmt.Println(r.t.Get("|-Unzip backup file..."))
 	}
-	if err := io.Remove("/tmp/panel-fix"); err != nil {
-		return errors.New(r.t.Get("Cleaning temporary directory failed: %v", err))
+	tmp, err := os.MkdirTemp(app.Root, ".panel-fix-*")
+	if err != nil {
+		return errors.New(r.t.Get("Failed to create temporary directory: %v", err))
 	}
-	if err := io.UnCompress(ctx, backup, "/tmp/panel-fix"); err != nil {
+	defer func() { _ = io.Remove(tmp) }()
+	if err = io.UnCompress(ctx, backup, tmp); err != nil {
 		return errors.New(r.t.Get("Unzip backup file failed: %v", err))
 	}
 
 	if app.IsCli {
 		fmt.Println(r.t.Get("|-Move backup file..."))
 	}
-	if io.Exists(filepath.Join("/tmp/panel-fix", "panel")) && io.IsDir(filepath.Join("/tmp/panel-fix", "panel")) {
+	if io.Exists(filepath.Join(tmp, "panel")) && io.IsDir(filepath.Join(tmp, "panel")) {
 		// 保留当前的自定义编译参数
 		customize := filepath.Join(app.Root, "panel", "storage", "customize")
 		keep := filepath.Join(app.Root, ".customize-keep")
@@ -211,7 +213,7 @@ func (r *backupRepo) restorePanel(ctx context.Context, backup string) error {
 		if err := io.Remove(filepath.Join(app.Root, "panel")); err != nil {
 			return errors.New(r.t.Get("Remove panel file failed: %v", err))
 		}
-		if err := io.Mv(ctx, filepath.Join("/tmp/panel-fix", "panel"), filepath.Join(app.Root, "panel")); err != nil {
+		if err := io.Mv(ctx, filepath.Join(tmp, "panel"), filepath.Join(app.Root, "panel")); err != nil {
 			return errors.New(r.t.Get("Move panel file failed: %v", err))
 		}
 		if io.Exists(keep) {
@@ -219,8 +221,8 @@ func (r *backupRepo) restorePanel(ctx context.Context, backup string) error {
 			_ = io.Mv(ctx, keep, customize)
 		}
 	}
-	if io.Exists(filepath.Join("/tmp/panel-fix", "acepanel")) {
-		if err := io.Mv(ctx, filepath.Join("/tmp/panel-fix", "acepanel"), "/usr/local/sbin/acepanel"); err != nil {
+	if io.Exists(filepath.Join(tmp, "acepanel")) {
+		if err := io.Mv(ctx, filepath.Join(tmp, "acepanel"), "/usr/local/sbin/acepanel"); err != nil {
 			return errors.New(r.t.Get("Move acepanel file failed: %v", err))
 		}
 	}
@@ -247,10 +249,6 @@ func (r *backupRepo) restorePanel(ctx context.Context, backup string) error {
 		return err
 	}
 	if err := io.Chmod("/usr/local/sbin/acepanel", 0700); err != nil {
-		return err
-	}
-
-	if err := io.Remove("/tmp/panel-fix"); err != nil {
 		return err
 	}
 

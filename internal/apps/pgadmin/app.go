@@ -280,11 +280,12 @@ func (s *App) UpdateUsername(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dump := filepath.Join(os.TempDir(), "pgadmin-servers-migrate.json")
-	defer func() { _ = io.Remove(dump) }()
-	_, _ = shell.Execf(ctx, "%s/cli dump-servers '%s' --user '%s'", s.path(), dump, oldEmail)
-	if io.Exists(dump) {
-		_, _ = shell.Execf(ctx, "%s/cli load-servers '%s' --user '%s'", s.path(), dump, req.Username)
+	if dump, cleanup, tmpErr := s.tempFile("servers.json"); tmpErr == nil {
+		_, _ = shell.Execf(ctx, "%s/cli dump-servers '%s' --user '%s'", s.path(), dump, oldEmail)
+		if io.Exists(dump) {
+			_, _ = shell.Execf(ctx, "%s/cli load-servers '%s' --user '%s'", s.path(), dump, req.Username)
+		}
+		cleanup()
 	}
 
 	if out, err := shell.Execf(ctx, "%s/cli delete-user '%s' --yes", s.path(), oldEmail); err != nil {
@@ -517,8 +518,11 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 		}
 	}
 	if len(missing) > 0 {
-		load := filepath.Join(os.TempDir(), "pgadmin-servers-add.json")
-		defer func() { _ = io.Remove(load) }()
+		load, cleanup, err := s.tempFile("servers.json")
+		if err != nil {
+			return err
+		}
+		defer cleanup()
 		payload, err := json.Marshal(serversFile{Servers: missing})
 		if err != nil {
 			return err
@@ -572,11 +576,14 @@ func (s *App) existingServers(ctx context.Context, email string) (map[string]str
 
 // dumpExistingServers 通过 CLI 导出查询 Servers 组的服务器
 func (s *App) dumpExistingServers(ctx context.Context, email string) map[string]struct{} {
-	dump := filepath.Join(os.TempDir(), "pgadmin-servers.json")
-	defer func() { _ = io.Remove(dump) }()
+	existing := make(map[string]struct{})
+	dump, cleanup, err := s.tempFile("servers.json")
+	if err != nil {
+		return existing
+	}
+	defer cleanup()
 	_, _ = shell.Execf(ctx, "%s/cli dump-servers '%s' --user '%s'", s.path(), dump, email)
 
-	existing := make(map[string]struct{})
 	if raw, err := io.Read(dump); err == nil {
 		var dumped serversFile
 		if err = json.Unmarshal([]byte(raw), &dumped); err == nil {
@@ -589,6 +596,15 @@ func (s *App) dumpExistingServers(ctx context.Context, email string) map[string]
 		}
 	}
 	return existing
+}
+
+// tempFile 返回随机临时目录下的文件路径，cleanup 删除该目录
+func (s *App) tempFile(name string) (string, func(), error) {
+	dir, err := os.MkdirTemp("", "pgadmin-*")
+	if err != nil {
+		return "", nil, err
+	}
+	return filepath.Join(dir, name), func() { _ = io.Remove(dir) }, nil
 }
 
 func (s *App) clientIP(r *http.Request) string {

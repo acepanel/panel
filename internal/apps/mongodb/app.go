@@ -199,7 +199,7 @@ func (s *App) SetAdminPassword(w http.ResponseWriter, r *http.Request) {
 	fallback := err != nil
 	if fallback {
 		_ = systemctl.Stop(ctx, "mongod")
-		_, _ = shell.Execf(ctx, `su -s /bin/bash mongod -c "mongod --config %s --noauth --fork --logpath /tmp/mongod_reset.log"`, s.configPath())
+		_, _ = shell.Execf(ctx, `su -s /bin/bash mongod -c "mongod --config %s --noauth --fork"`, s.configPath())
 		resetErr := db.NewMongoDB("", "", address).UserPassword(ctx, admin, req.Password)
 		_, _ = shell.Execf(ctx, `su -s /bin/bash mongod -c "mongod --config %s --shutdown" 2>/dev/null; pkill -f 'mongod --config.*--noauth' 2>/dev/null`, s.configPath())
 		_ = systemctl.Start(ctx, "mongod")

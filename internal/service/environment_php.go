@@ -9,13 +9,13 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
-	"github.com/libtnb/utils/str"
 	"github.com/samber/lo"
 	"github.com/spf13/cast"
 	"resty.dev/v3"
@@ -1011,7 +1011,6 @@ func (s *EnvironmentPHPService) phpFPMSocket(version uint) string {
 
 // opcacheProbe 在 PHP 后端执行 OPcache 探针脚本
 func (s *EnvironmentPHPService) opcacheProbe(ctx context.Context, version uint, query string) ([]byte, error) {
-	probePath := "/tmp/acepanel_opcache_probe.php"
 	probe := `<?php
 if (($_GET['action'] ?? '') === 'reset') {
     echo json_encode(['reset' => function_exists('opcache_reset') && opcache_reset()]);
@@ -1019,12 +1018,20 @@ if (($_GET['action'] ?? '') === 'reset') {
 }
 echo json_encode(function_exists('opcache_get_status') ? opcache_get_status(false) : null);
 `
-	tmpPath := probePath + "." + str.Random(8)
-	if err := io.Write(tmpPath, probe, 0644); err != nil {
+	file, err := os.CreateTemp("/tmp", "acepanel-opcache-probe-*.php")
+	if err != nil {
 		return nil, err
 	}
-	if err := os.Rename(tmpPath, probePath); err != nil {
-		_ = os.Remove(tmpPath)
+	probePath := file.Name()
+	defer func() { _ = os.Remove(probePath) }()
+	_, err = file.WriteString(probe)
+	if err == nil {
+		err = file.Chmod(0644) // PHP 进程要能读取
+	}
+	if closeErr := file.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
 		return nil, err
 	}
 
@@ -1034,7 +1041,7 @@ echo json_encode(function_exists('opcache_get_status') ? opcache_get_status(fals
 	socket, viaLSAPI := s.probeSocket(version)
 	params := map[string]string{
 		"SCRIPT_FILENAME":   probePath,
-		"SCRIPT_NAME":       "/acepanel_opcache_probe.php",
+		"SCRIPT_NAME":       "/" + filepath.Base(probePath),
 		"REQUEST_METHOD":    "GET",
 		"QUERY_STRING":      query,
 		"SERVER_PROTOCOL":   "HTTP/1.1",

@@ -16,7 +16,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/webserver/types"
 )
 
-const panelTokenDir = "/tmp/acme-challenge"
+const panelTokenDir = ServerRoot + "/acme-challenge"
 
 const phpCacheConf = `# browser cache
 <IfModule mod_expires.c>
