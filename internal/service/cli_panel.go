@@ -236,11 +236,6 @@ func (s *CliService) Init(ctx context.Context, cmd *cli.Command) error {
 		return errors.New(s.t.Get("Initialization failed: %v", err))
 	}
 
-	_, err = s.userRepo.Create(ctx, "admin", str.Random(32), str.Random(8)+"@yourdomain.com")
-	if err != nil {
-		return errors.New(s.t.Get("Initialization failed: %v", err))
-	}
-
 	conf, err := config.Load()
 	if err != nil {
 		return err
@@ -274,6 +269,11 @@ checkPort:
 
 	if err = config.Save(conf); err != nil {
 		return err
+	}
+
+	app.Key = conf.App.Key // 加密字段要用新密钥
+	if _, err = s.userRepo.Create(ctx, "admin", str.Random(32), str.Random(8)+"@yourdomain.com"); err != nil {
+		return errors.New(s.t.Get("Initialization failed: %v", err))
 	}
 
 	s.conf = conf // HTTPSGenerate 按 s.conf 选择证书来源
