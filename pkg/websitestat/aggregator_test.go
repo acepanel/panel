@@ -23,7 +23,7 @@ var (
 		{Site: "s", URI: "/app.js", Status: 304, ReqLength: 20, IP: "1.1.1.1", UA: "a"},
 		{Site: "s", URI: "/missing", Status: 404, Bytes: 5, ReqLength: 30, RequestTime: 0.125, IP: "2.2.2.2", UA: "curl/8.0", ContentType: "application/json"},
 		{Site: "s", URI: "/api", Status: 502, Bytes: 7, ReqLength: 40, RequestTime: 1.5, IP: "3.3.3.3", UA: "b"},
-		{Site: "s", URI: "/ws", Status: 101, IP: "1.1.1.1", UA: "c"},
+		{Site: "s", URI: "/ws", Status: 101, RequestTime: 3600, IP: "1.1.1.1", UA: "c"},
 		{Site: "s", URI: "/logo.png", Status: 200, Bytes: 200, RequestTime: 0.5, IP: "4.4.4.4", UA: "curl/8.0"},
 		{Site: "s", URI: "/style.css", Status: 404, Bytes: 3, IP: "5.5.5.5", UA: "d"},
 		{Site: "s", URI: "/admin", Status: 403, RequestTime: 0.375, IP: "6.6.6.6", UA: "curl/8.0"},

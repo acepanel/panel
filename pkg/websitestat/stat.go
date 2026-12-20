@@ -1,5 +1,7 @@
 package websitestat
 
+import "net/http"
+
 // LogEntry 解析后的访问日志条目
 type LogEntry struct {
 	Site        string // 缺省时取 syslog tag
@@ -24,7 +26,8 @@ func (e *LogEntry) counters(isSpider bool) Counters {
 	if isSpider {
 		c.Spiders = 1
 	}
-	if e.RequestTime > 0 {
+	// WebSocket 等长连接的时长不计入响应时间
+	if e.RequestTime > 0 && e.Status != http.StatusSwitchingProtocols {
 		c.RequestTimeSum = uint64(e.RequestTime * 1000)
 		c.RequestTimeCount = 1
 	}
