@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
-"PO-Revision-Date: 2026-12-18 14:22\n"
+"PO-Revision-Date: 2026-12-20 11:12\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -257,11 +257,11 @@ msgstr "应用程序池"
 msgid "Application management"
 msgstr "应用管理"
 
-#: internal/data/backup_panel.go:336
+#: internal/data/backup_panel.go:334
 msgid "Applying update failed: %v"
 msgstr "应用更新失败：%v"
 
-#: internal/data/backup_panel.go:334
+#: internal/data/backup_panel.go:332
 msgid "Applying update..."
 msgstr "应用更新……"
 
@@ -277,7 +277,7 @@ msgstr "授权"
 msgid "Automated partition management"
 msgstr "自动化分区管理"
 
-#: internal/data/backup_panel.go:296
+#: internal/data/backup_panel.go:294
 msgid "Backing up panel data..."
 msgstr "备份面板数据……"
 
@@ -511,10 +511,6 @@ msgstr "分块数量"
 #: internal/service/cli_backup.go:71
 msgid "Cleaning failed: %v"
 msgstr "清理失败：%v"
-
-#: internal/data/backup_panel.go:194
-msgid "Cleaning temporary directory failed: %v"
-msgstr "清理临时目录失败：%v"
 
 #: internal/data/backup.go:404
 msgid "Cleanup failed: %v"
@@ -883,12 +879,12 @@ msgstr "完成"
 msgid "Download URL is empty"
 msgstr "下载 URL 为空"
 
-#: internal/data/backup_panel.go:306
-#: internal/data/backup_panel.go:309
+#: internal/data/backup_panel.go:304
+#: internal/data/backup_panel.go:307
 msgid "Download failed: %v"
 msgstr "下载失败：%v"
 
-#: internal/data/backup_panel.go:312
+#: internal/data/backup_panel.go:310
 msgid "Download file check failed"
 msgstr "下载文件检查失败"
 
@@ -896,7 +892,7 @@ msgstr "下载文件检查失败"
 msgid "Download remote file %v"
 msgstr "下载远程文件 %v"
 
-#: internal/data/backup_panel.go:304
+#: internal/data/backup_panel.go:302
 msgid "Downloading new version..."
 msgstr "正在下载新版本……"
 
@@ -1039,7 +1035,7 @@ msgstr "过期时间"
 msgid "Export image to %s"
 msgstr "导出镜像到 %s"
 
-#: internal/data/backup_panel.go:324
+#: internal/data/backup_panel.go:322
 msgid "Extracting new version..."
 msgstr "正在提取新版本……"
 
@@ -1060,7 +1056,7 @@ msgstr "修改密码失败：%v"
 msgid "Failed to change username: %v"
 msgstr "修改用户名失败：%v"
 
-#: internal/data/backup_panel.go:290
+#: internal/data/backup_panel.go:288
 msgid "Failed to clean up temporary directory: %v"
 msgstr "清理临时目录失败：%v"
 
@@ -1072,7 +1068,8 @@ msgstr "清除通行密钥失败：%v"
 msgid "Failed to clear tasks: %v"
 msgstr "清除任务失败：%v"
 
-#: internal/data/backup_panel.go:302
+#: internal/data/backup_panel.go:195
+#: internal/data/backup_panel.go:300
 msgid "Failed to create temporary directory: %v"
 msgstr "创建临时目录失败：%v"
 
@@ -1152,7 +1149,7 @@ msgstr "获取网站失败：%v"
 msgid "Failed to obtain panel certificate via ACME, using self-signed certificate: %v"
 msgstr "无法通过 ACME 获取面板证书，使用自签名证书：%v"
 
-#: internal/data/backup_panel.go:293
+#: internal/data/backup_panel.go:291
 msgid "Failed to optimize database: %v"
 msgstr "优化数据库失败：%v"
 
@@ -1259,11 +1256,11 @@ msgstr "文件系统类型"
 msgid "Find Time"
 msgstr "查找时间"
 
-#: internal/data/backup_panel.go:339
+#: internal/data/backup_panel.go:337
 msgid "Finishing up..."
 msgstr "正在结束更新……"
 
-#: internal/data/backup_panel.go:341
+#: internal/data/backup_panel.go:339
 msgid "Finishing update failed: %v"
 msgstr "结束更新失败：%v"
 
@@ -1498,7 +1495,7 @@ msgid "Index Hit Rate"
 msgstr "索引命中率"
 
 #: internal/service/cli_panel.go:236
-#: internal/service/cli_panel.go:241
+#: internal/service/cli_panel.go:276
 #: internal/service/cli_panel.go:282
 msgid "Initialization failed: %v"
 msgstr "初始化失败：%v"
@@ -1884,11 +1881,11 @@ msgstr "MongoDB 指标"
 msgid "Mount Point"
 msgstr "挂载点"
 
-#: internal/data/backup_panel.go:224
+#: internal/data/backup_panel.go:226
 msgid "Move acepanel file failed: %v"
 msgstr "移动 acepanel 文件失败：%v"
 
-#: internal/data/backup_panel.go:215
+#: internal/data/backup_panel.go:217
 msgid "Move panel file failed: %v"
 msgstr "移动面板文件失败：%v"
 
@@ -2322,7 +2319,7 @@ msgstr "25、465、993 端口已在本机监听，请确认防火墙与安全组
 msgid "PostgreSQL database metrics"
 msgstr "PostgreSQL 数据库指标"
 
-#: internal/data/backup_panel.go:288
+#: internal/data/backup_panel.go:286
 msgid "Preparing to update to %s..."
 msgstr "正在准备更新到 %s……"
 
@@ -2448,7 +2445,7 @@ msgstr "迁移中的分片"
 msgid "Remove panel application mark (use only under guidance)"
 msgstr "移除面板应用标记（仅在指导下使用）"
 
-#: internal/data/backup_panel.go:212
+#: internal/data/backup_panel.go:214
 msgid "Remove panel file failed: %v"
 msgstr "删除面板文件失败：%v"
 
@@ -3120,15 +3117,15 @@ msgstr "不支持的网站类型：%s"
 msgid "Unused container images: %d"
 msgstr "未使用的容器镜像： %d"
 
-#: internal/data/backup_panel.go:197
+#: internal/data/backup_panel.go:199
 msgid "Unzip backup file failed: %v"
 msgstr "解压备份文件失败：%v"
 
-#: internal/data/backup_panel.go:329
+#: internal/data/backup_panel.go:327
 msgid "Unzip new version failed, missing file"
 msgstr "解压新版本失败，缺少文件"
 
-#: internal/data/backup_panel.go:326
+#: internal/data/backup_panel.go:324
 msgid "Unzip new version failed: %v"
 msgstr "解压新版本失败：%v"
 
@@ -3152,7 +3149,7 @@ msgstr "更新应用 %s"
 msgid "Update application"
 msgstr "更新应用"
 
-#: internal/data/backup_panel.go:345
+#: internal/data/backup_panel.go:343
 msgid "Update completed"
 msgstr "更新完成"
 
@@ -3255,11 +3252,11 @@ msgstr "值"
 msgid "Vector similarity search"
 msgstr "向量相似度搜索"
 
-#: internal/data/backup_panel.go:321
+#: internal/data/backup_panel.go:319
 msgid "Verify download file failed: %v"
 msgstr "验证下载文件失败：%v"
 
-#: internal/data/backup_panel.go:315
+#: internal/data/backup_panel.go:313
 msgid "Verifying download file..."
 msgstr "验证下载文件……"
 
@@ -3664,7 +3661,7 @@ msgstr "应用数据表维护已加入队列"
 #: internal/apps/clickhouse/app.go:222
 #: internal/apps/mongodb/app.go:219
 #: internal/apps/mysql/app.go:174
-#: internal/apps/pgadmin/app.go:350
+#: internal/apps/pgadmin/app.go:351
 #: internal/apps/postgresql/app.go:209
 msgid "app password updated"
 msgstr "应用密码已更新"
@@ -4526,7 +4523,7 @@ msgstr "自动屏蔽 IP 失败"
 msgid "failed to backup panel"
 msgstr "备份面板失败"
 
-#: internal/data/backup_panel.go:298
+#: internal/data/backup_panel.go:296
 msgid "failed to backup panel before update"
 msgstr "更新前备份面板失败"
 
@@ -4677,7 +4674,7 @@ msgstr "删除 fstab 条目失败：%v"
 msgid "failed to delete monitor record"
 msgstr "删除监控记录失败"
 
-#: internal/apps/pgadmin/app.go:291
+#: internal/apps/pgadmin/app.go:292
 msgid "failed to delete old account: %v"
 msgstr "删除旧帐户失败：%v"
 
@@ -5271,7 +5268,7 @@ msgstr "重置 OPcache 失败，可能尚未启用"
 msgid "failed to reset OPcache: %v"
 msgstr "重置 OPcache 失败：%v"
 
-#: internal/apps/pgadmin/app.go:336
+#: internal/apps/pgadmin/app.go:337
 msgid "failed to reset password: %v"
 msgstr "重置密码失败：%v"
 
@@ -6483,7 +6480,7 @@ msgstr "打开文件错误： %v"
 msgid "open upload file error: %v"
 msgstr "打开上传文件错误：%v"
 
-#: internal/data/backup_panel.go:398
+#: internal/data/backup_panel.go:396
 msgid "panel binary is missing after update"
 msgstr "更新后面板二进制文件丢失"
 
@@ -6511,7 +6508,7 @@ msgstr "面板证书已更新"
 msgid "panel goroutines viewed"
 msgstr "已查看面板 Goroutine"
 
-#: internal/data/backup_panel.go:271
+#: internal/data/backup_panel.go:269
 msgid "panel is already updating, please try again later"
 msgstr "面板正在更新，请稍后再试"
 
@@ -6545,7 +6542,7 @@ msgstr "已查看面板运行时信息"
 msgid "panel self-signed certificate renewed"
 msgstr "面板自签名证书已续签"
 
-#: internal/data/backup_panel.go:395
+#: internal/data/backup_panel.go:393
 msgid "panel service file is missing"
 msgstr "面板服务文件丢失"
 
@@ -6628,11 +6625,11 @@ msgstr "此实例不支持 performance_schema"
 
 #: internal/apps/pgadmin/app.go:152
 #: internal/apps/pgadmin/app.go:267
-#: internal/apps/pgadmin/app.go:327
+#: internal/apps/pgadmin/app.go:328
 msgid "pgAdmin credential file not found"
 msgstr "未找到 pgAdmin 凭据文件"
 
-#: internal/apps/pgadmin/app.go:363
+#: internal/apps/pgadmin/app.go:364
 msgid "pgAdmin port not found"
 msgstr "未找到 pgAdmin 端口"
 
@@ -6640,7 +6637,7 @@ msgstr "未找到 pgAdmin 端口"
 msgid "pg_repack is not installed, please install it in the extensions tab first"
 msgstr "未安装 pg_repack，请先在扩展标签页中安装"
 
-#: internal/apps/pgadmin/app.go:312
+#: internal/apps/pgadmin/app.go:313
 msgid "pgadmin username updated"
 msgstr "pgAdmin 用户名已更新"
 
@@ -8191,7 +8188,7 @@ msgid "|-File size: %s"
 msgstr "|-文件大小：%s"
 
 #: internal/data/backup_panel.go:142
-#: internal/data/backup_panel.go:258
+#: internal/data/backup_panel.go:256
 msgid "|-Fix completed"
 msgstr "|-修复完成"
 
@@ -8229,7 +8226,7 @@ msgstr "|-正在导入：%s / %s（%.1f%%，%s/s）"
 msgid "|-Keep count: %d"
 msgstr "|-保留数量：%d"
 
-#: internal/data/backup_panel.go:201
+#: internal/data/backup_panel.go:203
 msgid "|-Move backup file..."
 msgstr "|-移动备份文件……"
 
@@ -8282,7 +8279,7 @@ msgstr "|-轮转类型：website"
 msgid "|-Running cron task: %s"
 msgstr "|-正在运行计划任务：%s"
 
-#: internal/data/backup_panel.go:235
+#: internal/data/backup_panel.go:237
 msgid "|-Set key file permissions..."
 msgstr "|-设置关键文件权限……"
 
