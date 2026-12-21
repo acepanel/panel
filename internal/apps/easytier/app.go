@@ -10,6 +10,8 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/internal/apps/common"
+	"github.com/acepanel/panel/v3/internal/service"
+	"github.com/acepanel/panel/v3/pkg/io"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
@@ -35,15 +37,27 @@ func (s *App) Route(r chi.Router) {
 }
 
 func (s *App) Status(ctx context.Context) string {
-	ok, _ := systemctl.Status(ctx, serviceName)
+	ok, err := systemctl.Status(ctx, serviceName)
+	// 查询失败（如 ctx 取消）时返回 n/a，避免误判为服务停止
+	if err != nil {
+		return types.AppStatusNA
+	}
 	return types.AggregateAppStatus(ok)
 }
 
 func (s *App) GetConfig(w http.ResponseWriter, r *http.Request) {
+	if !io.Exists(s.confPath()) {
+		service.Error(w, http.StatusUnprocessableEntity, s.t.Get("EasyTier configuration file not found"))
+		return
+	}
 	common.ServeConfig(w, r, s.log, s.t, "easytier", s.confPath())
 }
 
 func (s *App) UpdateConfig(w http.ResponseWriter, r *http.Request) {
+	if !io.Exists(s.confPath()) {
+		service.Error(w, http.StatusUnprocessableEntity, s.t.Get("EasyTier configuration file not found"))
+		return
+	}
 	common.SaveConfig(w, r, s.log, s.t, "easytier", s.confPath(), 0600, common.Restart(serviceName))
 }
 
