@@ -30,9 +30,9 @@ Website: [acepanel.net](https://acepanel.net) | QQ Group: [12370907](https://jq.
       <img alt="Try on Leaflow" src="https://leaflow.net/badges/try-en-light.svg" height="40" />
     </picture>
   </a>
+  <br>
+  <sub>Username <kbd>demo</kbd> &nbsp; Password <kbd>demo123456</kbd></sub>
 </p>
-
-<p align="center"><sub>Username: demo · Password: demo123456</sub></p>
 
 ## Why AcePanel
 

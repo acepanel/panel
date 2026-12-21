@@ -30,9 +30,9 @@
       <img alt="在 Leaflow 试用" src="https://leaflow.net/badges/try-zh-light.svg" height="40" />
     </picture>
   </a>
+  <br>
+  <sub>账号 <kbd>demo</kbd> &nbsp; 密码 <kbd>demo123456</kbd></sub>
 </p>
-
-<p align="center"><sub>账号：demo · 密码：demo123456</sub></p>
 
 ## 优势
 
