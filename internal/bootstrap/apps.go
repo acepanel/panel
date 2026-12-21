@@ -6,6 +6,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/apps/clickhouse"
 	"github.com/acepanel/panel/v3/internal/apps/codeserver"
 	"github.com/acepanel/panel/v3/internal/apps/docker"
+	"github.com/acepanel/panel/v3/internal/apps/easytier"
 	"github.com/acepanel/panel/v3/internal/apps/elasticsearch"
 	"github.com/acepanel/panel/v3/internal/apps/fail2ban"
 	"github.com/acepanel/panel/v3/internal/apps/frp"
@@ -44,6 +45,7 @@ func NewLoader(
 	clickhouseApp *clickhouse.App,
 	codeserverApp *codeserver.App,
 	dockerApp *docker.App,
+	easytierApp *easytier.App,
 	elasticsearchApp *elasticsearch.App,
 	fail2banApp *fail2ban.App,
 	frpApp *frp.App,
@@ -81,6 +83,7 @@ func NewLoader(
 		clickhouseApp,
 		codeserverApp,
 		dockerApp,
+		easytierApp,
 		elasticsearchApp,
 		fail2banApp,
 		frpApp,

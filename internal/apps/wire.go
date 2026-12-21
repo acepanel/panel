@@ -10,6 +10,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/apps/clickhouse"
 	"github.com/acepanel/panel/v3/internal/apps/codeserver"
 	"github.com/acepanel/panel/v3/internal/apps/docker"
+	"github.com/acepanel/panel/v3/internal/apps/easytier"
 	"github.com/acepanel/panel/v3/internal/apps/elasticsearch"
 	"github.com/acepanel/panel/v3/internal/apps/fail2ban"
 	"github.com/acepanel/panel/v3/internal/apps/frp"
@@ -48,6 +49,7 @@ var Module = wire.New().
 	Provide(clickhouse.NewApp).
 	Provide(codeserver.NewApp).
 	Provide(docker.NewApp).
+	Provide(easytier.NewApp).
 	Provide(elasticsearch.NewApp).
 	Provide(fail2ban.NewApp).
 	Provide(frp.NewApp).
@@ -82,6 +84,7 @@ var Module = wire.New().
 	Export[*clickhouse.App]().
 	Export[*codeserver.App]().
 	Export[*docker.App]().
+	Export[*easytier.App]().
 	Export[*elasticsearch.App]().
 	Export[*fail2ban.App]().
 	Export[*frp.App]().

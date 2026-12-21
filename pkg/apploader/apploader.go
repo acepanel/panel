@@ -66,6 +66,7 @@ func SupportedSlugs() []string {
 		"clickhouse",
 		"codeserver",
 		"docker",
+		"easytier",
 		"elasticsearch",
 		"fail2ban",
 		"frp",

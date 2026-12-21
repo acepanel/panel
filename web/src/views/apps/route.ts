@@ -10,6 +10,7 @@ const titles: Record<string, string> = {
   clickhouse: 'ClickHouse',
   codeserver: 'Code Server',
   docker: 'Docker',
+  easytier: 'EasyTier',
   elasticsearch: 'ElasticSearch',
   fail2ban: 'Fail2ban Manager',
   frp: 'Frp Manager',

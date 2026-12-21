@@ -13,6 +13,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/apps/clickhouse"
 	"github.com/acepanel/panel/v3/internal/apps/codeserver"
 	"github.com/acepanel/panel/v3/internal/apps/docker"
+	"github.com/acepanel/panel/v3/internal/apps/easytier"
 	"github.com/acepanel/panel/v3/internal/apps/elasticsearch"
 	"github.com/acepanel/panel/v3/internal/apps/fail2ban"
 	"github.com/acepanel/panel/v3/internal/apps/frp"
@@ -86,211 +87,213 @@ func initAce() (*app.Ace, func() error, error) {
 	}
 	wireCleanup.arm(wireResourceCleanup5)
 
-	wireValue119_0 := data.NewNotifyChannelRepo(wireValue5_0)
+	wireValue120_0 := data.NewNotifyChannelRepo(wireValue5_0)
 
-	wireValue123_0 := data.NewSettingRepo(wireValue0_0, wireValue5_0)
+	wireValue124_0 := data.NewSettingRepo(wireValue0_0, wireValue5_0)
 
-	wireValue77_0 := biz.NewNotifyUsecase(wireValue1_0, wireValue4_0, wireValue119_0, wireValue123_0)
+	wireValue78_0 := biz.NewNotifyUsecase(wireValue1_0, wireValue4_0, wireValue120_0, wireValue124_0)
 
 	wireValue17_0 := apache.NewApp(wireValue1_0, wireValue4_0)
 
 	wireValue18_0 := caddy.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue110_0 := data.NewDatabaseServerRepo(wireValue5_0)
+	wireValue111_0 := data.NewDatabaseServerRepo(wireValue5_0)
 
-	wireValue19_0 := clickhouse.NewApp(wireValue1_0, wireValue4_0, wireValue110_0, wireValue123_0)
+	wireValue19_0 := clickhouse.NewApp(wireValue1_0, wireValue4_0, wireValue111_0, wireValue124_0)
 
 	wireValue20_0 := codeserver.NewApp(wireValue1_0, wireValue4_0)
 
 	wireValue21_0 := docker.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue22_0 := elasticsearch.NewApp(wireValue1_0, wireValue4_0, wireValue110_0)
+	wireValue22_0 := easytier.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue133_0 := data.NewWebsiteRepo(wireValue5_0, wireValue1_0, wireValue123_0)
+	wireValue23_0 := elasticsearch.NewApp(wireValue1_0, wireValue4_0, wireValue111_0)
 
-	wireValue43_0 := pureftpd.NewApp(wireValue1_0, wireValue4_0)
+	wireValue134_0 := data.NewWebsiteRepo(wireValue5_0, wireValue1_0, wireValue124_0)
 
-	wireValue23_0 := fail2ban.NewApp(wireValue1_0, wireValue4_0, wireValue133_0, wireValue43_0)
+	wireValue44_0 := pureftpd.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue24_0 := frp.NewApp(wireValue1_0, wireValue4_0)
+	wireValue24_0 := fail2ban.NewApp(wireValue1_0, wireValue4_0, wireValue134_0, wireValue44_0)
 
-	wireValue25_0 := gitea.NewApp(wireValue1_0, wireValue4_0)
+	wireValue25_0 := frp.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue26_0 := grafana.NewApp(wireValue1_0, wireValue4_0)
+	wireValue26_0 := gitea.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue27_0 := kafka.NewApp(wireValue1_0, wireValue4_0)
+	wireValue27_0 := grafana.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue7_0 := bootstrap.NewRunner(wireValue77_0, wireValue5_0, wireValue1_0, wireValue4_0)
+	wireValue28_0 := kafka.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue126_0 := data.NewTaskRepo(wireValue5_0, wireValue1_0, wireValue7_0)
+	wireValue7_0 := bootstrap.NewRunner(wireValue78_0, wireValue5_0, wireValue1_0, wireValue4_0)
 
-	wireValue28_0 := mariadb.NewApp(wireValue1_0, wireValue4_0, wireValue110_0, wireValue123_0, wireValue126_0)
+	wireValue127_0 := data.NewTaskRepo(wireValue5_0, wireValue1_0, wireValue7_0)
 
-	wireValue29_0 := memcached.NewApp(wireValue1_0, wireValue4_0)
+	wireValue29_0 := mariadb.NewApp(wireValue1_0, wireValue4_0, wireValue111_0, wireValue124_0, wireValue127_0)
 
-	wireValue30_0 := minio.NewApp(wireValue1_0, wireValue4_0)
+	wireValue30_0 := memcached.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue31_0 := mongodb.NewApp(wireValue1_0, wireValue4_0, wireValue110_0, wireValue123_0)
+	wireValue31_0 := minio.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue32_0 := mysql.NewApp(wireValue1_0, wireValue4_0, wireValue110_0, wireValue123_0, wireValue126_0)
+	wireValue32_0 := mongodb.NewApp(wireValue1_0, wireValue4_0, wireValue111_0, wireValue124_0)
 
-	wireValue33_0 := nginx.NewApp(wireValue1_0, wireValue4_0)
+	wireValue33_0 := mysql.NewApp(wireValue1_0, wireValue4_0, wireValue111_0, wireValue124_0, wireValue127_0)
 
-	wireValue34_0 := openlitespeed.NewApp(wireValue1_0, wireValue4_0)
+	wireValue34_0 := nginx.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue35_0 := openresty.NewApp(wireValue1_0, wireValue4_0)
+	wireValue35_0 := openlitespeed.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue36_0 := opensearch.NewApp(wireValue1_0, wireValue4_0, wireValue110_0)
+	wireValue36_0 := openresty.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue37_0 := percona.NewApp(wireValue1_0, wireValue4_0, wireValue110_0, wireValue123_0, wireValue126_0)
+	wireValue37_0 := opensearch.NewApp(wireValue1_0, wireValue4_0, wireValue111_0)
 
-	wireValue38_0 := pgadmin.NewApp(wireValue0_0, wireValue1_0, wireValue4_0, wireValue110_0)
+	wireValue38_0 := percona.NewApp(wireValue1_0, wireValue4_0, wireValue111_0, wireValue124_0, wireValue127_0)
 
-	wireValue39_0 := phpmyadmin.NewApp(wireValue0_0, wireValue1_0, wireValue4_0, wireValue110_0, wireValue123_0)
+	wireValue39_0 := pgadmin.NewApp(wireValue0_0, wireValue1_0, wireValue4_0, wireValue111_0)
 
-	wireValue40_0 := podman.NewApp(wireValue1_0, wireValue4_0)
+	wireValue40_0 := phpmyadmin.NewApp(wireValue0_0, wireValue1_0, wireValue4_0, wireValue111_0, wireValue124_0)
 
-	wireValue41_0 := postgresql.NewApp(wireValue1_0, wireValue4_0, wireValue0_0, wireValue110_0, wireValue123_0, wireValue126_0)
+	wireValue41_0 := podman.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue42_0 := prometheus.NewApp(wireValue0_0, wireValue1_0, wireValue4_0, wireValue126_0)
+	wireValue42_0 := postgresql.NewApp(wireValue1_0, wireValue4_0, wireValue0_0, wireValue111_0, wireValue124_0, wireValue127_0)
 
-	wireValue44_0 := redis.NewApp(wireValue1_0, wireValue4_0, wireValue110_0, wireValue126_0)
+	wireValue43_0 := prometheus.NewApp(wireValue0_0, wireValue1_0, wireValue4_0, wireValue127_0)
 
-	wireValue45_0 := rocketmq.NewApp(wireValue1_0, wireValue4_0)
+	wireValue45_0 := redis.NewApp(wireValue1_0, wireValue4_0, wireValue111_0, wireValue127_0)
 
-	wireValue46_0 := rsync.NewApp(wireValue1_0, wireValue4_0)
+	wireValue46_0 := rocketmq.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue47_0 := s3fs.NewApp(wireValue1_0, wireValue4_0)
+	wireValue47_0 := rsync.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue99_0 := data.NewCertRepo(wireValue5_0, wireValue1_0, wireValue4_0)
+	wireValue48_0 := s3fs.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue101_0 := data.NewCertDNSRepo(wireValue5_0)
+	wireValue100_0 := data.NewCertRepo(wireValue5_0, wireValue1_0, wireValue4_0)
 
-	wireValue100_0 := data.NewCertAccountRepo(wireValue5_0, wireValue1_0, wireValue4_0)
+	wireValue102_0 := data.NewCertDNSRepo(wireValue5_0)
 
-	wireValue128_0 := data.NewUserRepo(wireValue5_0, wireValue1_0)
+	wireValue101_0 := data.NewCertAccountRepo(wireValue5_0, wireValue1_0, wireValue4_0)
 
-	wireValue57_0 := biz.NewCertAccountUsecase(wireValue1_0, wireValue4_0, wireValue100_0, wireValue128_0)
+	wireValue129_0 := data.NewUserRepo(wireValue5_0, wireValue1_0)
 
-	wireValue56_0 := biz.NewCertUsecase(wireValue1_0, wireValue4_0, wireValue99_0, wireValue123_0)
+	wireValue58_0 := biz.NewCertAccountUsecase(wireValue1_0, wireValue4_0, wireValue101_0, wireValue129_0)
 
-	wireValue111_0 := data.NewDatabaseUserRepo(wireValue5_0)
+	wireValue57_0 := biz.NewCertUsecase(wireValue1_0, wireValue4_0, wireValue100_0, wireValue124_0)
 
-	wireValue69_0 := biz.NewDatabaseUserUsecase(wireValue1_0, wireValue4_0, wireValue110_0, wireValue111_0)
+	wireValue112_0 := data.NewDatabaseUserRepo(wireValue5_0)
 
-	wireValue65_0 := biz.NewDatabaseUsecase(wireValue69_0, wireValue1_0, wireValue4_0, wireValue110_0)
+	wireValue70_0 := biz.NewDatabaseUserUsecase(wireValue1_0, wireValue4_0, wireValue111_0, wireValue112_0)
 
-	wireValue81_0 := biz.NewSettingUsecase(wireValue1_0, wireValue4_0, wireValue123_0, wireValue126_0)
+	wireValue66_0 := biz.NewDatabaseUsecase(wireValue70_0, wireValue1_0, wireValue4_0, wireValue111_0)
 
-	wireValue125_0, wireErr125 := data.NewTamperRepo(wireValue5_0)
-	if wireErr125 != nil {
+	wireValue82_0 := biz.NewSettingUsecase(wireValue1_0, wireValue4_0, wireValue124_0, wireValue127_0)
+
+	wireValue126_0, wireErr126 := data.NewTamperRepo(wireValue5_0)
+	if wireErr126 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
-		return wireZero0, nil, errors.Join(wireErr125, cleanupErr)
+		return wireZero0, nil, errors.Join(wireErr126, cleanupErr)
 	}
 
-	wireValue83_0 := biz.NewTamperUsecase(wireValue77_0, wireValue81_0, wireValue1_0, wireValue4_0, wireValue125_0)
+	wireValue84_0 := biz.NewTamperUsecase(wireValue78_0, wireValue82_0, wireValue1_0, wireValue4_0, wireValue126_0)
 
-	wireValue134_0, wireErr134 := data.NewWebsiteStatRepo()
-	if wireErr134 != nil {
+	wireValue135_0, wireErr135 := data.NewWebsiteStatRepo()
+	if wireErr135 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
-		return wireZero0, nil, errors.Join(wireErr134, cleanupErr)
+		return wireZero0, nil, errors.Join(wireErr135, cleanupErr)
 	}
 
 	wireValue16_0 := websitestat.NewAggregator()
 
-	wireValue92_0 := biz.NewWebsiteStatUsecase(wireValue1_0, wireValue4_0, wireValue134_0, wireValue16_0)
+	wireValue93_0 := biz.NewWebsiteStatUsecase(wireValue1_0, wireValue4_0, wireValue135_0, wireValue16_0)
 
-	wireValue91_0 := biz.NewWebsiteUsecase(wireValue57_0, wireValue56_0, wireValue65_0, wireValue69_0, wireValue83_0, wireValue92_0, wireValue1_0, wireValue4_0, wireValue110_0, wireValue133_0)
+	wireValue92_0 := biz.NewWebsiteUsecase(wireValue58_0, wireValue57_0, wireValue66_0, wireValue70_0, wireValue84_0, wireValue93_0, wireValue1_0, wireValue4_0, wireValue111_0, wireValue134_0)
 
-	wireValue48_0 := stalwart.NewApp(wireValue1_0, wireValue4_0, wireValue123_0, wireValue99_0, wireValue101_0, wireValue91_0, wireValue56_0)
+	wireValue49_0 := stalwart.NewApp(wireValue1_0, wireValue4_0, wireValue124_0, wireValue100_0, wireValue102_0, wireValue92_0, wireValue57_0)
 
-	wireValue49_0 := supervisor.NewApp(wireValue1_0, wireValue4_0)
+	wireValue50_0 := supervisor.NewApp(wireValue1_0, wireValue4_0)
 
-	wireValue50_0 := valkey.NewApp(wireValue1_0, wireValue4_0, wireValue110_0, wireValue126_0)
+	wireValue51_0 := valkey.NewApp(wireValue1_0, wireValue4_0, wireValue111_0, wireValue127_0)
 
-	wireValue10_0 := bootstrap.NewLoader(wireValue17_0, wireValue18_0, wireValue19_0, wireValue20_0, wireValue21_0, wireValue22_0, wireValue23_0, wireValue24_0, wireValue25_0, wireValue26_0, wireValue27_0, wireValue28_0, wireValue29_0, wireValue30_0, wireValue31_0, wireValue32_0, wireValue33_0, wireValue34_0, wireValue35_0, wireValue36_0, wireValue37_0, wireValue38_0, wireValue39_0, wireValue40_0, wireValue41_0, wireValue42_0, wireValue43_0, wireValue44_0, wireValue45_0, wireValue46_0, wireValue47_0, wireValue48_0, wireValue49_0, wireValue50_0)
+	wireValue10_0 := bootstrap.NewLoader(wireValue17_0, wireValue18_0, wireValue19_0, wireValue20_0, wireValue21_0, wireValue22_0, wireValue23_0, wireValue24_0, wireValue25_0, wireValue26_0, wireValue27_0, wireValue28_0, wireValue29_0, wireValue30_0, wireValue31_0, wireValue32_0, wireValue33_0, wireValue34_0, wireValue35_0, wireValue36_0, wireValue37_0, wireValue38_0, wireValue39_0, wireValue40_0, wireValue41_0, wireValue42_0, wireValue43_0, wireValue44_0, wireValue45_0, wireValue46_0, wireValue47_0, wireValue48_0, wireValue49_0, wireValue50_0, wireValue51_0)
 
-	wireValue94_0, wireErr94 := data.NewAlertRepo(wireValue5_0)
-	if wireErr94 != nil {
+	wireValue95_0, wireErr95 := data.NewAlertRepo(wireValue5_0)
+	if wireErr95 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
-		return wireZero0, nil, errors.Join(wireErr94, cleanupErr)
+		return wireZero0, nil, errors.Join(wireErr95, cleanupErr)
 	}
 
 	wireValue2_0 := bootstrap.NewAPI(wireValue0_0)
 
-	wireValue95_0 := data.NewAppRepo(wireValue2_0, wireValue0_0, wireValue5_0, wireValue1_0, wireValue4_0)
+	wireValue96_0 := data.NewAppRepo(wireValue2_0, wireValue0_0, wireValue5_0, wireValue1_0, wireValue4_0)
 
-	wireValue102_0 := data.NewContainerRepo(wireValue123_0)
+	wireValue103_0 := data.NewContainerRepo(wireValue124_0)
 
-	wireValue51_0 := biz.NewAlertUsecase(wireValue77_0, wireValue10_0, wireValue1_0, wireValue4_0, wireValue94_0, wireValue95_0, wireValue102_0, wireValue110_0, wireValue123_0)
+	wireValue52_0 := biz.NewAlertUsecase(wireValue78_0, wireValue10_0, wireValue1_0, wireValue4_0, wireValue95_0, wireValue96_0, wireValue103_0, wireValue111_0, wireValue124_0)
 
-	wireValue97_0 := data.NewBackupAccountRepo(wireValue5_0, wireValue1_0)
+	wireValue98_0 := data.NewBackupAccountRepo(wireValue5_0, wireValue1_0)
 
-	wireValue96_0 := data.NewBackupRepo(wireValue0_0, wireValue5_0, wireValue1_0, wireValue4_0, wireValue123_0, wireValue133_0, wireValue97_0)
+	wireValue97_0 := data.NewBackupRepo(wireValue0_0, wireValue5_0, wireValue1_0, wireValue4_0, wireValue124_0, wireValue134_0, wireValue98_0)
 
-	wireValue98_0 := data.NewCacheRepo(wireValue2_0, wireValue5_0)
+	wireValue99_0 := data.NewCacheRepo(wireValue2_0, wireValue5_0)
 
-	wireValue53_0 := biz.NewBackupUsecase(wireValue77_0, wireValue0_0, wireValue1_0, wireValue4_0, wireValue96_0, wireValue98_0, wireValue123_0)
+	wireValue54_0 := biz.NewBackupUsecase(wireValue78_0, wireValue0_0, wireValue1_0, wireValue4_0, wireValue97_0, wireValue99_0, wireValue124_0)
 
-	wireValue55_0 := biz.NewCacheUsecase(wireValue98_0)
+	wireValue56_0 := biz.NewCacheUsecase(wireValue99_0)
 
-	wireValue113_0 := data.NewFileShareRepo(wireValue5_0, wireValue1_0)
+	wireValue114_0 := data.NewFileShareRepo(wireValue5_0, wireValue1_0)
 
-	wireValue71_0 := biz.NewFileShareUsecase(wireValue1_0, wireValue4_0, wireValue113_0)
+	wireValue72_0 := biz.NewFileShareUsecase(wireValue1_0, wireValue4_0, wireValue114_0)
 
-	wireValue115_0 := data.NewFirewallSubscriptionRepo(wireValue5_0, wireValue1_0)
+	wireValue116_0 := data.NewFirewallSubscriptionRepo(wireValue5_0, wireValue1_0)
 
-	wireValue122_0, wireErr122 := data.NewScanEventRepo()
-	if wireErr122 != nil {
+	wireValue123_0, wireErr123 := data.NewScanEventRepo()
+	if wireErr123 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
-		return wireZero0, nil, errors.Join(wireErr122, cleanupErr)
+		return wireZero0, nil, errors.Join(wireErr123, cleanupErr)
 	}
 
-	wireValue114_0 := data.NewFirewallFilterRepo(wireValue1_0, wireValue123_0, wireValue115_0, wireValue122_0)
+	wireValue115_0 := data.NewFirewallFilterRepo(wireValue1_0, wireValue124_0, wireValue116_0, wireValue123_0)
 
-	wireValue72_0 := biz.NewFirewallFilterUsecase(wireValue1_0, wireValue4_0, wireValue114_0, wireValue123_0)
+	wireValue73_0 := biz.NewFirewallFilterUsecase(wireValue1_0, wireValue4_0, wireValue115_0, wireValue124_0)
 
-	wireValue73_0 := biz.NewFirewallSubscriptionUsecase(wireValue1_0, wireValue4_0, wireValue115_0, wireValue114_0)
+	wireValue74_0 := biz.NewFirewallSubscriptionUsecase(wireValue1_0, wireValue4_0, wireValue116_0, wireValue115_0)
 
-	wireValue118_0, wireErr118 := data.NewMonitorRepo()
-	if wireErr118 != nil {
+	wireValue119_0, wireErr119 := data.NewMonitorRepo()
+	if wireErr119 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
-		return wireZero0, nil, errors.Join(wireErr118, cleanupErr)
+		return wireZero0, nil, errors.Join(wireErr119, cleanupErr)
 	}
 
-	wireValue76_0 := biz.NewMonitorUsecase(wireValue1_0, wireValue4_0, wireValue118_0, wireValue123_0)
+	wireValue77_0 := biz.NewMonitorUsecase(wireValue1_0, wireValue4_0, wireValue119_0, wireValue124_0)
 
-	wireValue80_0 := biz.NewScanEventUsecase(wireValue1_0, wireValue4_0, wireValue122_0, wireValue123_0, wireValue114_0)
+	wireValue81_0 := biz.NewScanEventUsecase(wireValue1_0, wireValue4_0, wireValue123_0, wireValue124_0, wireValue115_0)
 
-	wireValue84_0 := biz.NewTaskUsecase(wireValue1_0, wireValue4_0, wireValue126_0)
+	wireValue85_0 := biz.NewTaskUsecase(wireValue1_0, wireValue4_0, wireValue127_0)
 
-	wireValue130_0 := data.NewUserSessionRepo(wireValue0_0, wireValue5_0, wireValue1_0)
+	wireValue131_0 := data.NewUserSessionRepo(wireValue0_0, wireValue5_0, wireValue1_0)
 
-	wireValue88_0 := biz.NewUserSessionUsecase(wireValue130_0)
+	wireValue89_0 := biz.NewUserSessionUsecase(wireValue131_0)
 
-	wireValue194_1 := &job.Dependencies{
-		Alert:                wireValue51_0,
-		Backup:               wireValue53_0,
-		Cache:                wireValue55_0,
-		Cert:                 wireValue56_0,
-		CertAccount:          wireValue57_0,
-		FileShare:            wireValue71_0,
-		FirewallFilter:       wireValue72_0,
-		FirewallSubscription: wireValue73_0,
-		Monitor:              wireValue76_0,
-		Notify:               wireValue77_0,
-		ScanEvent:            wireValue80_0,
-		Setting:              wireValue81_0,
-		Tamper:               wireValue83_0,
-		Task:                 wireValue84_0,
-		UserSession:          wireValue88_0,
-		Website:              wireValue91_0,
-		WebsiteStat:          wireValue92_0,
+	wireValue195_1 := &job.Dependencies{
+		Alert:                wireValue52_0,
+		Backup:               wireValue54_0,
+		Cache:                wireValue56_0,
+		Cert:                 wireValue57_0,
+		CertAccount:          wireValue58_0,
+		FileShare:            wireValue72_0,
+		FirewallFilter:       wireValue73_0,
+		FirewallSubscription: wireValue74_0,
+		Monitor:              wireValue77_0,
+		Notify:               wireValue78_0,
+		ScanEvent:            wireValue81_0,
+		Setting:              wireValue82_0,
+		Tamper:               wireValue84_0,
+		Task:                 wireValue85_0,
+		UserSession:          wireValue89_0,
+		Website:              wireValue92_0,
+		WebsiteStat:          wireValue93_0,
 		Conf:                 wireValue0_0,
 		DB:                   wireValue5_0,
 		T:                    wireValue1_0,
@@ -298,9 +301,9 @@ func initAce() (*app.Ace, func() error, error) {
 		Aggregator:           wireValue16_0,
 	}
 
-	wireValue195_0 := job.NewJobs(wireValue194_1)
+	wireValue196_0 := job.NewJobs(wireValue195_1)
 
-	wireValue14_0, wireErr14 := bootstrap.NewCron(wireValue4_0, wireValue195_0)
+	wireValue14_0, wireErr14 := bootstrap.NewCron(wireValue4_0, wireValue196_0)
 	if wireErr14 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
@@ -309,9 +312,9 @@ func initAce() (*app.Ace, func() error, error) {
 
 	wireValue6_0 := bootstrap.NewMigrate(wireValue5_0)
 
-	wireValue131_0 := data.NewUserTokenRepo(wireValue0_0, wireValue5_0, wireValue1_0)
+	wireValue132_0 := data.NewUserTokenRepo(wireValue0_0, wireValue5_0, wireValue1_0)
 
-	wireValue9_0, wireResourceCleanup9, wireErr9 := middleware.NewMiddlewares(wireValue0_0, wireValue95_0, wireValue130_0, wireValue131_0)
+	wireValue9_0, wireResourceCleanup9, wireErr9 := middleware.NewMiddlewares(wireValue0_0, wireValue96_0, wireValue131_0, wireValue132_0)
 	if wireErr9 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
@@ -321,257 +324,257 @@ func initAce() (*app.Ace, func() error, error) {
 
 	wireValue8_0 := bootstrap.NewValidator(wireValue0_0, wireValue5_0, wireValue1_0)
 
-	wireValue138_0 := service.NewAlertService(wireValue51_0)
+	wireValue139_0 := service.NewAlertService(wireValue52_0)
 
-	wireValue52_0 := biz.NewAppUsecase(wireValue1_0, wireValue4_0, wireValue95_0, wireValue98_0, wireValue126_0)
+	wireValue53_0 := biz.NewAppUsecase(wireValue1_0, wireValue4_0, wireValue96_0, wireValue99_0, wireValue127_0)
 
-	wireValue139_0 := service.NewAppService(wireValue10_0, wireValue52_0, wireValue55_0, wireValue81_0, wireValue1_0, wireValue4_0)
+	wireValue140_0 := service.NewAppService(wireValue10_0, wireValue53_0, wireValue56_0, wireValue82_0, wireValue1_0, wireValue4_0)
 
-	wireValue140_0 := service.NewBackupService(wireValue53_0, wireValue84_0, wireValue1_0, wireValue4_0)
+	wireValue141_0 := service.NewBackupService(wireValue54_0, wireValue85_0, wireValue1_0, wireValue4_0)
 
-	wireValue54_0 := biz.NewBackupAccountUsecase(wireValue1_0, wireValue4_0, wireValue97_0, wireValue123_0)
+	wireValue55_0 := biz.NewBackupAccountUsecase(wireValue1_0, wireValue4_0, wireValue98_0, wireValue124_0)
 
-	wireValue141_0 := service.NewBackupStorageService(wireValue54_0, wireValue1_0, wireValue4_0)
+	wireValue142_0 := service.NewBackupStorageService(wireValue55_0, wireValue1_0, wireValue4_0)
 
-	wireValue142_0 := service.NewCertService(wireValue56_0, wireValue1_0, wireValue4_0)
+	wireValue143_0 := service.NewCertService(wireValue57_0, wireValue1_0, wireValue4_0)
 
-	wireValue143_0 := service.NewCertAccountService(wireValue57_0, wireValue1_0, wireValue4_0)
+	wireValue144_0 := service.NewCertAccountService(wireValue58_0, wireValue1_0, wireValue4_0)
 
-	wireValue58_0 := biz.NewCertDNSUsecase(wireValue1_0, wireValue4_0, wireValue101_0)
+	wireValue59_0 := biz.NewCertDNSUsecase(wireValue1_0, wireValue4_0, wireValue102_0)
 
-	wireValue144_0 := service.NewCertDNSService(wireValue58_0, wireValue1_0, wireValue4_0)
+	wireValue145_0 := service.NewCertDNSService(wireValue59_0, wireValue1_0, wireValue4_0)
 
-	wireValue59_0 := biz.NewContainerUsecase(wireValue1_0, wireValue4_0, wireValue102_0, wireValue126_0)
+	wireValue60_0 := biz.NewContainerUsecase(wireValue1_0, wireValue4_0, wireValue103_0, wireValue127_0)
 
-	wireValue146_0 := service.NewContainerService(wireValue59_0)
+	wireValue147_0 := service.NewContainerService(wireValue60_0)
 
-	wireValue103_0 := data.NewContainerComposeRepo()
+	wireValue104_0 := data.NewContainerComposeRepo()
 
-	wireValue60_0 := biz.NewContainerComposeUsecase(wireValue1_0, wireValue4_0, wireValue103_0)
+	wireValue61_0 := biz.NewContainerComposeUsecase(wireValue1_0, wireValue4_0, wireValue104_0)
 
-	wireValue147_0 := service.NewContainerComposeService(wireValue60_0)
+	wireValue148_0 := service.NewContainerComposeService(wireValue61_0)
 
-	wireValue104_0 := data.NewContainerImageRepo(wireValue123_0)
+	wireValue105_0 := data.NewContainerImageRepo(wireValue124_0)
 
-	wireValue61_0 := biz.NewContainerImageUsecase(wireValue1_0, wireValue4_0, wireValue104_0, wireValue126_0)
+	wireValue62_0 := biz.NewContainerImageUsecase(wireValue1_0, wireValue4_0, wireValue105_0, wireValue127_0)
 
-	wireValue148_0 := service.NewContainerImageService(wireValue61_0, wireValue1_0, wireValue4_0)
+	wireValue149_0 := service.NewContainerImageService(wireValue62_0, wireValue1_0, wireValue4_0)
 
-	wireValue105_0 := data.NewContainerNetworkRepo(wireValue123_0)
+	wireValue106_0 := data.NewContainerNetworkRepo(wireValue124_0)
 
-	wireValue62_0 := biz.NewContainerNetworkUsecase(wireValue1_0, wireValue4_0, wireValue105_0)
+	wireValue63_0 := biz.NewContainerNetworkUsecase(wireValue1_0, wireValue4_0, wireValue106_0)
 
-	wireValue149_0 := service.NewContainerNetworkService(wireValue62_0)
+	wireValue150_0 := service.NewContainerNetworkService(wireValue63_0)
 
-	wireValue106_0 := data.NewContainerVolumeRepo(wireValue123_0)
+	wireValue107_0 := data.NewContainerVolumeRepo(wireValue124_0)
 
-	wireValue63_0 := biz.NewContainerVolumeUsecase(wireValue1_0, wireValue4_0, wireValue106_0)
+	wireValue64_0 := biz.NewContainerVolumeUsecase(wireValue1_0, wireValue4_0, wireValue107_0)
 
-	wireValue150_0 := service.NewContainerVolumeService(wireValue63_0)
+	wireValue151_0 := service.NewContainerVolumeService(wireValue64_0)
 
-	wireValue107_0 := data.NewCronRepo(wireValue5_0, wireValue1_0)
+	wireValue108_0 := data.NewCronRepo(wireValue5_0, wireValue1_0)
 
-	wireValue64_0 := biz.NewCronUsecase(wireValue107_0, wireValue1_0, wireValue4_0)
+	wireValue65_0 := biz.NewCronUsecase(wireValue108_0, wireValue1_0, wireValue4_0)
 
-	wireValue151_0 := service.NewCronService(wireValue64_0, wireValue1_0, wireValue4_0)
+	wireValue152_0 := service.NewCronService(wireValue65_0, wireValue1_0, wireValue4_0)
 
-	wireValue152_0 := service.NewDatabaseService(wireValue65_0, wireValue1_0, wireValue4_0)
+	wireValue153_0 := service.NewDatabaseService(wireValue66_0, wireValue1_0, wireValue4_0)
 
-	wireValue109_0 := data.NewDatabaseElasticsearchRepo(wireValue5_0, wireValue1_0)
+	wireValue110_0 := data.NewDatabaseElasticsearchRepo(wireValue5_0, wireValue1_0)
 
-	wireValue67_0 := biz.NewDatabaseElasticsearchUsecase(wireValue1_0, wireValue4_0, wireValue109_0)
+	wireValue68_0 := biz.NewDatabaseElasticsearchUsecase(wireValue1_0, wireValue4_0, wireValue110_0)
 
-	wireValue154_0 := service.NewDatabaseElasticsearchService(wireValue67_0)
+	wireValue155_0 := service.NewDatabaseElasticsearchService(wireValue68_0)
 
-	wireValue108_0 := data.NewDatabaseRedisRepo(wireValue5_0, wireValue1_0)
+	wireValue109_0 := data.NewDatabaseRedisRepo(wireValue5_0, wireValue1_0)
 
-	wireValue66_0 := biz.NewDatabaseRedisUsecase(wireValue1_0, wireValue4_0, wireValue108_0)
+	wireValue67_0 := biz.NewDatabaseRedisUsecase(wireValue1_0, wireValue4_0, wireValue109_0)
 
-	wireValue153_0 := service.NewDatabaseRedisService(wireValue66_0)
+	wireValue154_0 := service.NewDatabaseRedisService(wireValue67_0)
 
-	wireValue68_0 := biz.NewDatabaseServerUsecase(wireValue1_0, wireValue4_0, wireValue110_0)
+	wireValue69_0 := biz.NewDatabaseServerUsecase(wireValue1_0, wireValue4_0, wireValue111_0)
 
-	wireValue155_0 := service.NewDatabaseServerService(wireValue68_0, wireValue1_0, wireValue4_0)
+	wireValue156_0 := service.NewDatabaseServerService(wireValue69_0, wireValue1_0, wireValue4_0)
 
-	wireValue156_0 := service.NewDatabaseUserService(wireValue69_0, wireValue1_0, wireValue4_0)
+	wireValue157_0 := service.NewDatabaseUserService(wireValue70_0, wireValue1_0, wireValue4_0)
 
-	wireValue112_0 := data.NewEnvironmentRepo(wireValue0_0)
+	wireValue113_0 := data.NewEnvironmentRepo(wireValue0_0)
 
-	wireValue70_0 := biz.NewEnvironmentUsecase(wireValue1_0, wireValue4_0, wireValue98_0, wireValue112_0, wireValue126_0)
+	wireValue71_0 := biz.NewEnvironmentUsecase(wireValue1_0, wireValue4_0, wireValue99_0, wireValue113_0, wireValue127_0)
 
-	wireValue157_0 := service.NewEnvironmentService(wireValue70_0, wireValue1_0, wireValue4_0)
+	wireValue158_0 := service.NewEnvironmentService(wireValue71_0, wireValue1_0, wireValue4_0)
 
-	wireValue158_0 := service.NewEnvironmentPHPService(wireValue70_0, wireValue84_0, wireValue0_0, wireValue1_0, wireValue4_0)
+	wireValue159_0 := service.NewEnvironmentPHPService(wireValue71_0, wireValue85_0, wireValue0_0, wireValue1_0, wireValue4_0)
 
-	wireValue159_0 := service.NewFileService(wireValue59_0, wireValue81_0, wireValue83_0, wireValue84_0, wireValue1_0, wireValue4_0)
+	wireValue160_0 := service.NewFileService(wireValue60_0, wireValue82_0, wireValue84_0, wireValue85_0, wireValue1_0, wireValue4_0)
 
-	wireValue160_0 := service.NewFileShareService(wireValue71_0, wireValue1_0, wireValue4_0, wireValue0_0)
+	wireValue161_0 := service.NewFileShareService(wireValue72_0, wireValue1_0, wireValue4_0, wireValue0_0)
 
-	wireValue116_0 := data.NewFileFavoriteRepo(wireValue5_0)
+	wireValue117_0 := data.NewFileFavoriteRepo(wireValue5_0)
 
-	wireValue74_0 := biz.NewFileFavoriteUsecase(wireValue1_0, wireValue4_0, wireValue116_0)
+	wireValue75_0 := biz.NewFileFavoriteUsecase(wireValue1_0, wireValue4_0, wireValue117_0)
 
-	wireValue161_0 := service.NewFileFavoriteService(wireValue74_0)
+	wireValue162_0 := service.NewFileFavoriteService(wireValue75_0)
 
-	wireValue162_0 := service.NewFirewallService(wireValue1_0, wireValue4_0, wireValue72_0)
+	wireValue163_0 := service.NewFirewallService(wireValue1_0, wireValue4_0, wireValue73_0)
 
-	wireValue163_0 := service.NewFirewallScanService(wireValue1_0, wireValue4_0, wireValue80_0)
+	wireValue164_0 := service.NewFirewallScanService(wireValue1_0, wireValue4_0, wireValue81_0)
 
-	wireValue164_0 := service.NewFirewallSubscriptionService(wireValue1_0, wireValue4_0, wireValue73_0)
+	wireValue165_0 := service.NewFirewallSubscriptionService(wireValue1_0, wireValue4_0, wireValue74_0)
 
-	wireValue120_0 := data.NewProjectRepo(wireValue5_0, wireValue1_0)
+	wireValue121_0 := data.NewProjectRepo(wireValue5_0, wireValue1_0)
 
-	wireValue78_0 := biz.NewProjectUsecase(wireValue1_0, wireValue4_0, wireValue120_0, wireValue91_0)
+	wireValue79_0 := biz.NewProjectUsecase(wireValue1_0, wireValue4_0, wireValue121_0, wireValue92_0)
 
-	wireValue165_0 := service.NewHomeService(wireValue52_0, wireValue53_0, wireValue59_0, wireValue64_0, wireValue68_0, wireValue70_0, wireValue78_0, wireValue81_0, wireValue84_0, wireValue91_0, wireValue0_0, wireValue1_0, wireValue4_0)
+	wireValue166_0 := service.NewHomeService(wireValue53_0, wireValue54_0, wireValue60_0, wireValue65_0, wireValue69_0, wireValue71_0, wireValue79_0, wireValue82_0, wireValue85_0, wireValue92_0, wireValue0_0, wireValue1_0, wireValue4_0)
 
-	wireValue117_0 := data.NewLogRepo(wireValue5_0)
+	wireValue118_0 := data.NewLogRepo(wireValue5_0)
 
-	wireValue75_0 := biz.NewLogUsecase(wireValue1_0, wireValue4_0, wireValue117_0)
+	wireValue76_0 := biz.NewLogUsecase(wireValue1_0, wireValue4_0, wireValue118_0)
 
-	wireValue166_0 := service.NewLogService(wireValue75_0, wireValue1_0, wireValue4_0)
+	wireValue167_0 := service.NewLogService(wireValue76_0, wireValue1_0, wireValue4_0)
 
-	wireValue167_0 := service.NewMonitorService(wireValue76_0)
+	wireValue168_0 := service.NewMonitorService(wireValue77_0)
 
-	wireValue168_0 := service.NewNotifyService(wireValue77_0)
+	wireValue169_0 := service.NewNotifyService(wireValue78_0)
 
-	wireValue169_0 := service.NewProcessService(wireValue1_0, wireValue4_0)
+	wireValue170_0 := service.NewProcessService(wireValue1_0, wireValue4_0)
 
-	wireValue170_0 := service.NewProjectService(wireValue78_0, wireValue81_0, wireValue1_0, wireValue4_0)
+	wireValue171_0 := service.NewProjectService(wireValue79_0, wireValue82_0, wireValue1_0, wireValue4_0)
 
-	wireValue121_0 := data.NewSafeRepo()
+	wireValue122_0 := data.NewSafeRepo()
 
-	wireValue79_0 := biz.NewSafeUsecase(wireValue121_0, wireValue1_0, wireValue4_0)
+	wireValue80_0 := biz.NewSafeUsecase(wireValue122_0, wireValue1_0, wireValue4_0)
 
-	wireValue171_0 := service.NewSafeService(wireValue79_0)
+	wireValue172_0 := service.NewSafeService(wireValue80_0)
 
-	wireValue86_0 := biz.NewUserUsecase(wireValue1_0, wireValue4_0, wireValue128_0)
+	wireValue87_0 := biz.NewUserUsecase(wireValue1_0, wireValue4_0, wireValue129_0)
 
-	wireValue172_0 := service.NewSettingService(wireValue57_0, wireValue56_0, wireValue81_0, wireValue86_0, wireValue1_0, wireValue4_0)
+	wireValue173_0 := service.NewSettingService(wireValue58_0, wireValue57_0, wireValue82_0, wireValue87_0, wireValue1_0, wireValue4_0)
 
-	wireValue124_0 := data.NewSSHRepo(wireValue5_0, wireValue1_0)
+	wireValue125_0 := data.NewSSHRepo(wireValue5_0, wireValue1_0)
 
-	wireValue82_0 := biz.NewSSHUsecase(wireValue1_0, wireValue4_0, wireValue124_0)
+	wireValue83_0 := biz.NewSSHUsecase(wireValue1_0, wireValue4_0, wireValue125_0)
 
-	wireValue173_0 := service.NewSSHService(wireValue82_0, wireValue1_0, wireValue4_0)
+	wireValue174_0 := service.NewSSHService(wireValue83_0, wireValue1_0, wireValue4_0)
 
-	wireValue174_0 := service.NewSystemctlService(wireValue81_0, wireValue1_0, wireValue4_0)
+	wireValue175_0 := service.NewSystemctlService(wireValue82_0, wireValue1_0, wireValue4_0)
 
-	wireValue175_0 := service.NewTamperService(wireValue83_0, wireValue1_0, wireValue4_0)
+	wireValue176_0 := service.NewTamperService(wireValue84_0, wireValue1_0, wireValue4_0)
 
-	wireValue176_0 := service.NewTaskService(wireValue84_0)
+	wireValue177_0 := service.NewTaskService(wireValue85_0)
 
-	wireValue127_0 := data.NewTemplateRepo(wireValue2_0, wireValue1_0, wireValue4_0)
+	wireValue128_0 := data.NewTemplateRepo(wireValue2_0, wireValue1_0, wireValue4_0)
 
-	wireValue85_0 := biz.NewTemplateUsecase(wireValue1_0, wireValue4_0, wireValue98_0, wireValue127_0)
+	wireValue86_0 := biz.NewTemplateUsecase(wireValue1_0, wireValue4_0, wireValue99_0, wireValue128_0)
 
-	wireValue177_0 := service.NewTemplateService(wireValue85_0, wireValue1_0, wireValue4_0)
+	wireValue178_0 := service.NewTemplateService(wireValue86_0, wireValue1_0, wireValue4_0)
 
-	wireValue186_0 := service.NewToolboxBenchmarkService(wireValue1_0)
+	wireValue187_0 := service.NewToolboxBenchmarkService(wireValue1_0)
 
-	wireValue188_0 := service.NewToolboxDiskService(wireValue1_0, wireValue4_0)
+	wireValue189_0 := service.NewToolboxDiskService(wireValue1_0, wireValue4_0)
 
-	wireValue189_0 := service.NewToolboxLogService(wireValue61_0, wireValue81_0, wireValue5_0, wireValue1_0, wireValue4_0)
+	wireValue190_0 := service.NewToolboxLogService(wireValue62_0, wireValue82_0, wireValue5_0, wireValue1_0, wireValue4_0)
 
-	wireValue135_0 := data.NewMigrationSourceRepo(wireValue1_0)
+	wireValue136_0 := data.NewMigrationSourceRepo(wireValue1_0)
 
-	wireValue136_0 := data.NewMigrationRemoteRepo(wireValue1_0)
+	wireValue137_0 := data.NewMigrationRemoteRepo(wireValue1_0)
 
-	wireValue137_0 := data.NewMigrationArchiveRepo()
+	wireValue138_0 := data.NewMigrationArchiveRepo()
 
-	wireValue93_0 := biz.NewToolboxMigrationUsecase(wireValue1_0, wireValue4_0, wireValue135_0, wireValue136_0, wireValue137_0, wireValue81_0, wireValue91_0, wireValue65_0, wireValue68_0, wireValue69_0, wireValue53_0, wireValue78_0, wireValue52_0, wireValue70_0)
+	wireValue94_0 := biz.NewToolboxMigrationUsecase(wireValue1_0, wireValue4_0, wireValue136_0, wireValue137_0, wireValue138_0, wireValue82_0, wireValue92_0, wireValue66_0, wireValue69_0, wireValue70_0, wireValue54_0, wireValue79_0, wireValue53_0, wireValue71_0)
 
-	wireValue190_0 := service.NewToolboxMigrationService(wireValue93_0, wireValue0_0, wireValue1_0, wireValue4_0)
+	wireValue191_0 := service.NewToolboxMigrationService(wireValue94_0, wireValue0_0, wireValue1_0, wireValue4_0)
 
-	wireValue184_0 := service.NewToolboxNetworkService(wireValue1_0, wireValue4_0)
+	wireValue185_0 := service.NewToolboxNetworkService(wireValue1_0, wireValue4_0)
 
-	wireValue187_0 := service.NewToolboxSSHService(wireValue1_0, wireValue4_0)
+	wireValue188_0 := service.NewToolboxSSHService(wireValue1_0, wireValue4_0)
 
-	wireValue185_0 := service.NewToolboxSystemService(wireValue1_0, wireValue4_0)
+	wireValue186_0 := service.NewToolboxSystemService(wireValue1_0, wireValue4_0)
 
-	wireValue178_0 := service.NewUserService(wireValue77_0, wireValue88_0, wireValue86_0, wireValue0_0, wireValue1_0, wireValue4_0)
+	wireValue179_0 := service.NewUserService(wireValue78_0, wireValue89_0, wireValue87_0, wireValue0_0, wireValue1_0, wireValue4_0)
 
-	wireValue129_0 := data.NewUserPasskeyRepo(wireValue5_0)
+	wireValue130_0 := data.NewUserPasskeyRepo(wireValue5_0)
 
-	wireValue87_0 := biz.NewUserPasskeyUsecase(wireValue1_0, wireValue4_0, wireValue129_0)
+	wireValue88_0 := biz.NewUserPasskeyUsecase(wireValue1_0, wireValue4_0, wireValue130_0)
 
-	wireValue179_0 := service.NewUserPasskeyService(wireValue77_0, wireValue87_0, wireValue88_0, wireValue86_0, wireValue0_0, wireValue1_0, wireValue4_0)
+	wireValue180_0 := service.NewUserPasskeyService(wireValue78_0, wireValue88_0, wireValue89_0, wireValue87_0, wireValue0_0, wireValue1_0, wireValue4_0)
 
-	wireValue89_0 := biz.NewUserTokenUsecase(wireValue1_0, wireValue4_0, wireValue131_0)
+	wireValue90_0 := biz.NewUserTokenUsecase(wireValue1_0, wireValue4_0, wireValue132_0)
 
-	wireValue180_0 := service.NewUserTokenService(wireValue89_0, wireValue1_0)
+	wireValue181_0 := service.NewUserTokenService(wireValue90_0, wireValue1_0)
 
-	wireValue132_0 := data.NewWebHookRepo(wireValue5_0, wireValue1_0)
+	wireValue133_0 := data.NewWebHookRepo(wireValue5_0, wireValue1_0)
 
-	wireValue90_0 := biz.NewWebHookUsecase(wireValue1_0, wireValue4_0, wireValue132_0)
+	wireValue91_0 := biz.NewWebHookUsecase(wireValue1_0, wireValue4_0, wireValue133_0)
 
-	wireValue181_0 := service.NewWebHookService(wireValue90_0, wireValue0_0, wireValue1_0)
+	wireValue182_0 := service.NewWebHookService(wireValue91_0, wireValue0_0, wireValue1_0)
 
-	wireValue182_0 := service.NewWebsiteService(wireValue81_0, wireValue91_0, wireValue1_0, wireValue4_0)
+	wireValue183_0 := service.NewWebsiteService(wireValue82_0, wireValue92_0, wireValue1_0, wireValue4_0)
 
-	wireValue183_0 := service.NewWebsiteStatService(wireValue1_0, wireValue4_0, wireValue81_0, wireValue92_0, wireValue91_0, wireValue16_0)
+	wireValue184_0 := service.NewWebsiteStatService(wireValue1_0, wireValue4_0, wireValue82_0, wireValue93_0, wireValue92_0, wireValue16_0)
 
-	wireValue191_0 := service.NewWsService(wireValue53_0, wireValue56_0, wireValue61_0, wireValue59_0, wireValue82_0, wireValue81_0, wireValue84_0, wireValue0_0, wireValue1_0, wireValue4_0)
+	wireValue192_0 := service.NewWsService(wireValue54_0, wireValue57_0, wireValue62_0, wireValue60_0, wireValue83_0, wireValue82_0, wireValue85_0, wireValue0_0, wireValue1_0, wireValue4_0)
 
-	wireValue192_1 := &route.Services{
-		Alert:                 wireValue138_0,
-		App:                   wireValue139_0,
-		Backup:                wireValue140_0,
-		BackupStorage:         wireValue141_0,
-		Cert:                  wireValue142_0,
-		CertAccount:           wireValue143_0,
-		CertDNS:               wireValue144_0,
-		Container:             wireValue146_0,
-		ContainerCompose:      wireValue147_0,
-		ContainerImage:        wireValue148_0,
-		ContainerNetwork:      wireValue149_0,
-		ContainerVolume:       wireValue150_0,
-		Cron:                  wireValue151_0,
-		Database:              wireValue152_0,
-		DatabaseElasticsearch: wireValue154_0,
-		DatabaseRedis:         wireValue153_0,
-		DatabaseServer:        wireValue155_0,
-		DatabaseUser:          wireValue156_0,
-		Environment:           wireValue157_0,
-		EnvironmentPHP:        wireValue158_0,
-		File:                  wireValue159_0,
-		FileShare:             wireValue160_0,
-		FileFavorite:          wireValue161_0,
-		Firewall:              wireValue162_0,
-		FirewallScan:          wireValue163_0,
-		FirewallSubscription:  wireValue164_0,
-		Home:                  wireValue165_0,
-		Log:                   wireValue166_0,
-		Monitor:               wireValue167_0,
-		Notify:                wireValue168_0,
-		Process:               wireValue169_0,
-		Project:               wireValue170_0,
-		Safe:                  wireValue171_0,
-		Setting:               wireValue172_0,
-		SSH:                   wireValue173_0,
-		Systemctl:             wireValue174_0,
-		Tamper:                wireValue175_0,
-		Task:                  wireValue176_0,
-		Template:              wireValue177_0,
-		ToolboxBenchmark:      wireValue186_0,
-		ToolboxDisk:           wireValue188_0,
-		ToolboxLog:            wireValue189_0,
-		ToolboxMigration:      wireValue190_0,
-		ToolboxNetwork:        wireValue184_0,
-		ToolboxSSH:            wireValue187_0,
-		ToolboxSystem:         wireValue185_0,
-		User:                  wireValue178_0,
-		UserPasskey:           wireValue179_0,
-		UserToken:             wireValue180_0,
-		WebHook:               wireValue181_0,
-		Website:               wireValue182_0,
-		WebsiteStat:           wireValue183_0,
-		Ws:                    wireValue191_0,
+	wireValue193_1 := &route.Services{
+		Alert:                 wireValue139_0,
+		App:                   wireValue140_0,
+		Backup:                wireValue141_0,
+		BackupStorage:         wireValue142_0,
+		Cert:                  wireValue143_0,
+		CertAccount:           wireValue144_0,
+		CertDNS:               wireValue145_0,
+		Container:             wireValue147_0,
+		ContainerCompose:      wireValue148_0,
+		ContainerImage:        wireValue149_0,
+		ContainerNetwork:      wireValue150_0,
+		ContainerVolume:       wireValue151_0,
+		Cron:                  wireValue152_0,
+		Database:              wireValue153_0,
+		DatabaseElasticsearch: wireValue155_0,
+		DatabaseRedis:         wireValue154_0,
+		DatabaseServer:        wireValue156_0,
+		DatabaseUser:          wireValue157_0,
+		Environment:           wireValue158_0,
+		EnvironmentPHP:        wireValue159_0,
+		File:                  wireValue160_0,
+		FileShare:             wireValue161_0,
+		FileFavorite:          wireValue162_0,
+		Firewall:              wireValue163_0,
+		FirewallScan:          wireValue164_0,
+		FirewallSubscription:  wireValue165_0,
+		Home:                  wireValue166_0,
+		Log:                   wireValue167_0,
+		Monitor:               wireValue168_0,
+		Notify:                wireValue169_0,
+		Process:               wireValue170_0,
+		Project:               wireValue171_0,
+		Safe:                  wireValue172_0,
+		Setting:               wireValue173_0,
+		SSH:                   wireValue174_0,
+		Systemctl:             wireValue175_0,
+		Tamper:                wireValue176_0,
+		Task:                  wireValue177_0,
+		Template:              wireValue178_0,
+		ToolboxBenchmark:      wireValue187_0,
+		ToolboxDisk:           wireValue189_0,
+		ToolboxLog:            wireValue190_0,
+		ToolboxMigration:      wireValue191_0,
+		ToolboxNetwork:        wireValue185_0,
+		ToolboxSSH:            wireValue188_0,
+		ToolboxSystem:         wireValue186_0,
+		User:                  wireValue179_0,
+		UserPasskey:           wireValue180_0,
+		UserToken:             wireValue181_0,
+		WebHook:               wireValue182_0,
+		Website:               wireValue183_0,
+		WebsiteStat:           wireValue184_0,
+		Ws:                    wireValue192_0,
 	}
 
-	wireValue193_0 := route.NewEndpoints(wireValue192_1)
+	wireValue194_0 := route.NewEndpoints(wireValue193_1)
 
-	wireValue11_0, wireErr11 := bootstrap.NewRouter(wireValue10_0, wireValue0_0, wireValue1_0, wireValue9_0, wireValue8_0, wireValue193_0)
+	wireValue11_0, wireErr11 := bootstrap.NewRouter(wireValue10_0, wireValue0_0, wireValue1_0, wireValue9_0, wireValue8_0, wireValue194_0)
 	if wireErr11 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
@@ -587,11 +590,11 @@ func initAce() (*app.Ace, func() error, error) {
 
 	wireValue13_0 := bootstrap.NewHttp(wireValue11_0, wireValue0_0, wireValue12_0, wireValue4_0)
 
-	wireValue196_0 := app.NewAce(wireValue0_0, wireValue14_0, wireValue6_0, wireValue13_0, wireValue12_0, wireValue7_0)
+	wireValue197_0 := app.NewAce(wireValue0_0, wireValue14_0, wireValue6_0, wireValue13_0, wireValue12_0, wireValue7_0)
 
 	wireCommitted = true
 
-	return wireValue196_0, wireCleanup.close, nil
+	return wireValue197_0, wireCleanup.close, nil
 }
 
 func wireRunCleanup(cleanup func() error) (err error, panicValue any) {
