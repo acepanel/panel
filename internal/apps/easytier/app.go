@@ -38,7 +38,7 @@ func (s *App) Route(r chi.Router) {
 
 func (s *App) Status(ctx context.Context) string {
 	ok, err := systemctl.Status(ctx, serviceName)
-	// 查询失败（如 ctx 取消）时返回 n/a，避免误判为服务停止
+	// 查询失败时返回 n/a，避免误判为服务停止
 	if err != nil {
 		return types.AppStatusNA
 	}

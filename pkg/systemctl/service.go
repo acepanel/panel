@@ -112,10 +112,15 @@ func GetServiceInfo(ctx context.Context, name string) (*ServiceInfo, error) {
 
 // Status 判断服务是否运行
 func Status(ctx context.Context, name string) (bool, error) {
-	// 服务未运行时 is-active 返回非零，只把 ctx 错误视为失败
 	output, err := shell.Execf(ctx, "systemctl is-active '%s'", name)
-	if err != nil && ctx.Err() != nil {
-		return false, ctx.Err()
+	if err != nil {
+		if ctx.Err() != nil {
+			return false, ctx.Err()
+		}
+		// 服务未运行返回非零但会输出状态，无输出说明探测失败
+		if output == "" {
+			return false, err
+		}
 	}
 	return output == "active", nil
 }
