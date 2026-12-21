@@ -61,11 +61,12 @@ const handleUpdateHost = async () => {
   window.$message.success($gettext('Saved successfully'))
 }
 
-// 先改时区，所选时间才会按新时区设置
 const handleUpdateTime = async () => {
   await system.updateTimezone(timezone.value)
   if (time.value !== null) {
-    await system.updateTime(String(DateTime.fromMillis(time.value).toISO()))
+    // 所选时间按所选时区理解
+    const picked = DateTime.fromMillis(time.value).setZone(timezone.value, { keepLocalTime: true })
+    await system.updateTime(String(picked.toISO()))
     time.value = null
   }
   window.$message.success($gettext('Saved successfully'))

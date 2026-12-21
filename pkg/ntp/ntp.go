@@ -55,7 +55,7 @@ func Now(address ...string) (time.Time, error) {
 }
 
 func UpdateSystemTime(ctx context.Context, t time.Time) error {
-	_, err := shell.Execf(ctx, `date -s '%s'`, t.Format(time.DateTime))
+	_, err := shell.Execf(ctx, `date -u -s '%s'`, t.UTC().Format(time.DateTime))
 	return err
 }
 
