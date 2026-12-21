@@ -23,7 +23,6 @@
 </div>
 
 <p align="center">
-  在线试用（由 Leaflow 提供，账号 <code>demo</code>，密码 <code>demo123456</code>）<br>
   <a href="https://api-public.leaflow.net/app/acepanel?redirect=1">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://leaflow.net/badges/try-zh-dark.svg" />
@@ -32,6 +31,8 @@
     </picture>
   </a>
 </p>
+
+<p align="center"><sub>账号：demo · 密码：demo123456</sub></p>
 
 ## 优势
 
