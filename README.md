@@ -22,6 +22,17 @@ Website: [acepanel.net](https://acepanel.net) | QQ Group: [12370907](https://jq.
 
 </div>
 
+<p align="center">
+  Try it online (provided by Leaflow, username <code>demo</code>, password <code>demo123456</code>)<br>
+  <a href="https://api-public.leaflow.net/app/acepanel?redirect=1">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://leaflow.net/badges/try-en-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://leaflow.net/badges/try-en-light.svg" />
+      <img alt="Try on Leaflow" src="https://leaflow.net/badges/try-en-light.svg" height="40" />
+    </picture>
+  </a>
+</p>
+
 ## Why AcePanel
 
 1. **Lightweight:** Written in Go and shipped as a single small binary, with a footprint low enough that it won't affect system performance.

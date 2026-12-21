@@ -22,6 +22,17 @@
 
 </div>
 
+<p align="center">
+  在线试用（由 Leaflow 提供，账号 <code>demo</code>，密码 <code>demo123456</code>）<br>
+  <a href="https://api-public.leaflow.net/app/acepanel?redirect=1">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://leaflow.net/badges/try-zh-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://leaflow.net/badges/try-zh-light.svg" />
+      <img alt="在 Leaflow 试用" src="https://leaflow.net/badges/try-zh-light.svg" height="40" />
+    </picture>
+  </a>
+</p>
+
 ## 优势
 
 1. **极低占用:** Go 语言开发，安装包小，占用低，单文件运行，不会对系统性能造成影响
