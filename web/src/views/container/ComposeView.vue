@@ -37,6 +37,25 @@ const upModal = ref(false)
 const upComposeName = ref('')
 const upCommand = ref('')
 
+const logModal = ref(false)
+const logComposeName = ref('')
+const logContainers = ref<any[]>([])
+const logContainer = ref('')
+
+const logContainerOptions = computed(() =>
+  logContainers.value.map((item) => ({
+    label: `${item.name} (${item.state})`,
+    value: item.name,
+  })),
+)
+
+const handleShowLog = async (row: any) => {
+  logContainers.value = await container.composeContainers(row.name)
+  logContainer.value = logContainers.value[0]?.name ?? ''
+  logComposeName.value = row.name
+  logModal.value = true
+}
+
 const handleComposeUp = (row: any, force: boolean) => {
   upComposeName.value = row.name
   let cmd = `docker compose -f ${row.path}/docker-compose.yml up -d`
@@ -101,7 +120,7 @@ const columns: any = [
   {
     title: $gettext('Actions'),
     key: 'actions',
-    width: 280,
+    width: 340,
     hideInExcel: true,
     render(row: any) {
       return h(NFlex, { size: 'small', align: 'center' }, () => [
@@ -120,6 +139,16 @@ const columns: any = [
             },
           },
           { default: () => $gettext('Edit') },
+        ),
+        h(
+          AppButton,
+          {
+            size: 'small',
+            type: 'warning',
+            secondary: true,
+            onClick: () => handleShowLog(row),
+          },
+          { default: () => $gettext('Logs') },
         ),
         h(
           NButton,
@@ -264,7 +293,7 @@ const handleBatchDelete = useBulkDelete(
       striped
       remote
       :loading="loading"
-      :scroll-x="1100"
+      :scroll-x="1160"
       :data="data"
       :columns="columns"
       :row-key="(row: any) => row.name"
@@ -309,6 +338,13 @@ const handleBatchDelete = useBulkDelete(
     <app-button type="info" block @click="handleUpdate">
       {{ $gettext('Submit') }}
     </app-button>
+  </app-modal>
+  <app-modal v-model:show="logModal" size="lg" :title="$gettext('Logs') + ' - ' + logComposeName">
+    <n-flex v-if="logContainer" vertical>
+      <n-select v-model:value="logContainer" :options="logContainerOptions" filterable />
+      <realtime-log :container="logContainer" />
+    </n-flex>
+    <n-empty v-else :description="$gettext('No containers, please start the compose first')" />
   </app-modal>
   <pty-terminal-modal
     v-model:show="upModal"

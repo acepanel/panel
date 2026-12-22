@@ -20,6 +20,7 @@ export default {
   composeList: (page: number, limit: number): any =>
     http.Get('/container/compose', { params: { page, limit } }),
   composeGet: (name: string): any => http.Get(`/container/compose/${name}`),
+  composeContainers: (name: string): any => http.Get(`/container/compose/${name}/containers`),
   composeCreate: (config: any): any => http.Post('/container/compose', config),
   composeUpdate: (name: string, config: any): any => http.Put(`/container/compose/${name}`, config),
   composeRemove: (name: string): any => http.Delete(`/container/compose/${name}`),

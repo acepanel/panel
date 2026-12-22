@@ -6,6 +6,10 @@ type ContainerComposeGet struct {
 	Name string `uri:"name" validate:"required && regex:\"^([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9._-]{0,126}[A-Za-z0-9_-])$\""`
 }
 
+type ContainerComposeContainers struct {
+	Name string `uri:"name" validate:"required && regex:\"^([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9._-]{0,126}[A-Za-z0-9_-])$\""`
+}
+
 type ContainerComposeCreate struct {
 	Name    string     `json:"name" validate:"required && regex:\"^([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9._-]{0,126}[A-Za-z0-9_-])$\""`
 	Compose string     `json:"compose" validate:"required"`

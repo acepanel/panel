@@ -3,9 +3,12 @@ package biz
 import (
 	"context"
 	"log/slog"
+	"path/filepath"
 
 	"github.com/leonelquinteros/gotext"
+	"github.com/samber/lo"
 
+	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
@@ -20,17 +23,19 @@ type ContainerComposeRepo interface {
 }
 
 type ContainerComposeUsecase struct {
-	repo ContainerComposeRepo
-	t    *gotext.Locale
-	log  *slog.Logger
+	repo          ContainerComposeRepo
+	containerRepo ContainerRepo
+	t             *gotext.Locale
+	log           *slog.Logger
 }
 
 func NewContainerComposeUsecase(
 	t *gotext.Locale,
 	log *slog.Logger,
 	repo ContainerComposeRepo,
+	containerRepo ContainerRepo,
 ) *ContainerComposeUsecase {
-	return &ContainerComposeUsecase{repo: repo, t: t, log: log}
+	return &ContainerComposeUsecase{repo: repo, containerRepo: containerRepo, t: t, log: log}
 }
 
 func (uc *ContainerComposeUsecase) List(ctx context.Context) ([]types.ContainerCompose, error) {
@@ -51,6 +56,22 @@ func (uc *ContainerComposeUsecase) Get(ctx context.Context, name string) (string
 
 	uc.log.Info(uc.t.Get("compose viewed"), slog.String("type", OperationTypeContainer), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", name))
 	return compose, envs, nil
+}
+
+// Containers 列出编排下的容器
+func (uc *ContainerComposeUsecase) Containers(ctx context.Context, name string) ([]types.Container, error) {
+	containers, err := uc.containerRepo.ListAll(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	uc.log.Info(uc.t.Get("compose containers viewed"), slog.String("type", OperationTypeContainer), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("name", name))
+
+	// 项目名可被 compose 文件改写，按目录匹配
+	label := types.KV{Key: "com.docker.compose.project.working_dir", Value: filepath.Join(app.Root, "compose", name)}
+	return lo.Filter(containers, func(item types.Container, _ int) bool {
+		return lo.Contains(item.Labels, label)
+	}), nil
 }
 
 func (uc *ContainerComposeUsecase) Create(ctx context.Context, name, compose string, envs []types.KV) error {

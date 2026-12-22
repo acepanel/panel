@@ -53,6 +53,22 @@ func (s *ContainerComposeService) Get(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (s *ContainerComposeService) Containers(w http.ResponseWriter, r *http.Request) {
+	req, err := Bind[request.ContainerComposeContainers](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	containers, err := s.containerComposeRepo.Containers(r.Context(), req.Name)
+	if err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
+
+	Success(w, containers)
+}
+
 func (s *ContainerComposeService) Create(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ContainerComposeCreate](r)
 	if err != nil {

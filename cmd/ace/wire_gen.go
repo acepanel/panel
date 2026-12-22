@@ -347,7 +347,7 @@ func initAce() (*app.Ace, func() error, error) {
 
 	wireValue103_0 := data.NewContainerComposeRepo()
 
-	wireValue60_0 := biz.NewContainerComposeUsecase(wireValue1_0, wireValue4_0, wireValue103_0)
+	wireValue60_0 := biz.NewContainerComposeUsecase(wireValue1_0, wireValue4_0, wireValue103_0, wireValue102_0)
 
 	wireValue147_0 := service.NewContainerComposeService(wireValue60_0)
 
