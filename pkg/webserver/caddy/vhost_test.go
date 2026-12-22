@@ -271,9 +271,11 @@ func TestVhostBasicAuth(t *testing.T) {
 	check.NoError(t, vhost.Save())
 
 	conf := siteConf(t, configDir)
-	check.Contains(t, conf, "\t@ace_auth_0 {\n\t\tpath /*\n\t\tnot path /.well-known/acme-challenge/*\n\t}\n\tbasic_auth @ace_auth_0 {\n\t\timport "+file0+".caddy\n\t}\n")
-	check.Contains(t, conf, "\t@ace_auth_1 path /admin*\n\tbasic_auth @ace_auth_1 {\n\t\timport "+file1+".caddy\n\t}\n")
-	check.Contains(t, conf, "\t@ace_auth_2 path /empty*\n\terror @ace_auth_2 401\n")
+	check.Contains(t, conf, "\t@ace_auth_0 {\n\t\t# ace:path /\n\t\t# ace:userfile "+file0+"\n\t\tpath /*\n\t\tnot path /admin* /empty*\n\t\tnot {\n\t\t\tpath /.well-known/acme-challenge/*\n\t\t\texpression `"+acmeExpression+"`\n\t\t}\n\t}\n\tvars @ace_auth_0 ace_auth 0\n")
+	check.Contains(t, conf, "\t@ace_auth_0_orig {\n\t\tvars ace_auth 0\n\t\tnot path /admin* /empty*\n\t}\n\tbasic_auth @ace_auth_0_orig {\n\t\timport "+file0+".caddy\n\t}\n")
+	check.NotContains(t, conf, "basic_auth @ace_auth_0 {")
+	check.Contains(t, conf, "\tbasic_auth @ace_auth_1 {\n\t\timport "+file1+".caddy\n\t}\n\tbasic_auth @ace_auth_1_orig {\n\t\timport "+file1+".caddy\n\t}\n")
+	check.Contains(t, conf, "\tbasic_auth @ace_auth_2 {\n\t}\n")
 
 	hashed, err := os.ReadFile(file0 + ".caddy")
 	must.NoError(t, err)
@@ -288,11 +290,31 @@ func TestVhostBasicAuth(t *testing.T) {
 	check.DeepEqual(t, reloaded.BasicAuth(), []types.BasicAuth{
 		{Path: "/", UserFile: file0},
 		{Path: "/admin", UserFile: file1},
+		{Path: "/empty", UserFile: file2},
 	})
 
 	check.NoError(t, reloaded.SetBasicAuth(nil))
 	check.NoError(t, reloaded.Save())
-	check.NotContains(t, siteConf(t, configDir), "basic_auth")
+	check.NotContains(t, siteConf(t, configDir), "ace_auth")
+}
+
+func TestVhostBasicAuthNestedDir(t *testing.T) {
+	configDir := newConfigDir(t)
+	vhost, err := newBaseVhost(configDir)
+	must.NoError(t, err)
+	file := filepath.Join(filepath.Dir(configDir), "htpasswd_0")
+	must.NoError(t, os.WriteFile(file, []byte("admin:{PLAIN}secret\n"), 0644))
+	auths := []types.BasicAuth{{Path: "/admin", UserFile: file}, {Path: "/Admin/sub", UserFile: file}, {Path: "/api", UserFile: file}}
+	check.NoError(t, vhost.SetBasicAuth(auths))
+	check.NoError(t, vhost.Save())
+
+	conf := siteConf(t, configDir)
+	check.Contains(t, conf, "\t\tpath /admin*\n\t\tnot path /Admin/sub*\n\t}\n\tvars @ace_auth_0 ")
+	check.Contains(t, conf, "\t\tpath /Admin/sub*\n\t}\n\tvars @ace_auth_1 ")
+
+	reloaded, err := newBaseVhost(configDir)
+	must.NoError(t, err)
+	check.DeepEqual(t, reloaded.BasicAuth(), auths)
 }
 
 func TestVhostRedirects(t *testing.T) {

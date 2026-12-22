@@ -22,8 +22,20 @@
 	import {root}/sites/static/config/site/*.conf
 	@ace_redirect_0 path /old
 	redir @ace_redirect_0 /new 302
-	@ace_auth_0 path /private*
+	@ace_auth_0 {
+		# ace:path /private
+		# ace:userfile {root}/sites/static/htpasswd_0
+		path /private*
+	}
+	vars @ace_auth_0 ace_auth 0
+	@ace_auth_0_orig {
+		vars ace_auth 0
+		not path /private*
+	}
 	basic_auth @ace_auth_0 {
+		import {root}/sites/static/htpasswd_0.caddy
+	}
+	basic_auth @ace_auth_0_orig {
 		import {root}/sites/static/htpasswd_0.caddy
 	}
 

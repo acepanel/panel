@@ -31,14 +31,37 @@
 	@ace_redirect_3 path /docs
 	redir @ace_redirect_3 https://docs.golden.test{uri} 308
 	@ace_auth_0 {
+		# ace:path /
+		# ace:userfile {root}/sites/php/htpasswd_0
 		path /*
-		not path /.well-known/acme-challenge/*
+		not path /admin*
+		not {
+			path /.well-known/acme-challenge/*
+			expression `{http.request.orig_uri.path}.startsWith("/.well-known/acme-challenge/")`
+		}
 	}
-	basic_auth @ace_auth_0 {
+	vars @ace_auth_0 ace_auth 0
+	@ace_auth_0_orig {
+		vars ace_auth 0
+		not path /admin*
+	}
+	basic_auth @ace_auth_0_orig {
 		import {root}/sites/php/htpasswd_0.caddy
 	}
-	@ace_auth_1 path /admin*
+	@ace_auth_1 {
+		# ace:path /admin
+		# ace:userfile {root}/sites/php/htpasswd_1
+		path /admin*
+	}
+	vars @ace_auth_1 ace_auth 1
+	@ace_auth_1_orig {
+		vars ace_auth 1
+		not path /admin*
+	}
 	basic_auth @ace_auth_1 {
+		import {root}/sites/php/htpasswd_1.caddy
+	}
+	basic_auth @ace_auth_1_orig {
 		import {root}/sites/php/htpasswd_1.caddy
 	}
 

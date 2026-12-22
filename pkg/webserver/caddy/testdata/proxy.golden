@@ -33,8 +33,20 @@ import {root}/sites/proxy/config/shared/*.conf
 	}
 
 	import {root}/sites/proxy/config/site/*.conf
-	@ace_auth_0 path /secret*
+	@ace_auth_0 {
+		# ace:path /secret
+		# ace:userfile {root}/sites/proxy/htpasswd_0
+		path /secret*
+	}
+	vars @ace_auth_0 ace_auth 0
+	@ace_auth_0_orig {
+		vars ace_auth 0
+		not path /secret*
+	}
 	basic_auth @ace_auth_0 {
+		import {root}/sites/proxy/htpasswd_0.caddy
+	}
+	basic_auth @ace_auth_0_orig {
 		import {root}/sites/proxy/htpasswd_0.caddy
 	}
 

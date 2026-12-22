@@ -250,11 +250,43 @@ func TestBasicAuth(t *testing.T) {
 	check.DeepEqual(t, vhost.BasicAuth(), auths)
 
 	content := vhost.Config(authConfName, types.ScopeShared)
-	check.Contains(t, content, `~^/admin(/.*)?$ "Restricted";`)
-	check.Contains(t, content, `default "/etc/nginx/htpasswd_0";`)
+	check.Contains(t, content, `~^/admin(/|$) /etc/nginx/htpasswd_1;`)
+	check.Contains(t, content, `default /etc/nginx/htpasswd_0;`)
 
 	check.NoError(t, vhost.SetBasicAuth(nil))
 	check.Nil(t, vhost.BasicAuth())
+	check.False(t, vhost.server.Has("set"))
+}
+
+func TestBasicAuthBeforeRewrite(t *testing.T) {
+	vhost, configDir := setupPHPVhost(t)
+
+	vhost.server.Add("set", "$custom", "1")
+	vhost.server.Add("set", "$ace_auth_init_note", "1")
+	vhost.server.Add("rewrite", "^/v1/(.*)$", "/index.php?s=$1", "last")
+	auths := []types.BasicAuth{{Path: "/admin", UserFile: "/etc/nginx/htpasswd_0"}}
+	check.NoError(t, vhost.SetBasicAuth(auths))
+	check.NoError(t, vhost.Save())
+
+	// 重复保存不应累加
+	reloaded, err := newPHPVhost(configDir)
+	must.NoError(t, err)
+	check.NoError(t, reloaded.SetBasicAuth(reloaded.BasicAuth()))
+	check.NoError(t, reloaded.Save())
+
+	reloaded, err = newPHPVhost(configDir)
+	must.NoError(t, err)
+	sets := reloaded.server.GetAll("set")
+	must.Len(t, sets, 3)
+	check.DeepEqual(t, sets[0].Values(), []string{authVar("init", reloaded.siteName), authVar("orig", reloaded.siteName)})
+	content := Render(reloaded.cfg)
+	check.Less(t, strings.Index(content, "set $ace_auth_init_"), strings.Index(content, "rewrite ^/v1/"))
+
+	check.NoError(t, reloaded.SetBasicAuth(nil))
+	sets = reloaded.server.GetAll("set")
+	must.Len(t, sets, 2)
+	check.Equal(t, sets[0].Arg(0), "$custom")
+	check.Equal(t, sets[1].Arg(0), "$ace_auth_init_note")
 }
 
 func TestBasicAuthDirOnly(t *testing.T) {
@@ -266,7 +298,7 @@ func TestBasicAuthDirOnly(t *testing.T) {
 	check.NoError(t, vhost.SetBasicAuth(auths))
 
 	content := vhost.Config(authConfName, types.ScopeShared)
-	check.Contains(t, content, "default off;")
+	check.Contains(t, content, `"" off;`)
 	check.Contains(t, content, `default "";`)
 
 	check.DeepEqual(t, vhost.BasicAuth(), auths)

@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/samber/lo"
+
 	"github.com/acepanel/panel/v3/pkg/tools"
 	"github.com/acepanel/panel/v3/pkg/webserver/conf"
 	"github.com/acepanel/panel/v3/pkg/webserver/internal/memvhost"
@@ -22,8 +24,14 @@ const (
 	stopMatcher = "@ace_stop"
 )
 
+// acmeExpression 按原始 URI 匹配验证路径
+const acmeExpression = `{http.request.orig_uri.path}.startsWith("` + acmeURI + `")`
+
 // userFileSuffix bcrypt 用户文件的后缀
 const userFileSuffix = ".caddy"
+
+// authVar 记录改写前命中的认证规则
+const authVar = "ace_auth"
 
 // accessLogFormat combined 日志格式
 const accessLogFormat = `{request>remote_ip} - {user_id} [{ts}] "{request>method} {request>uri} {request>proto}" {status} {size} "{request>headers>Referer>[0]}" "{request>headers>User-Agent>[0]}"`
@@ -293,25 +301,12 @@ func (v *baseVhost) loadSSL(sites []*conf.Directive) {
 }
 
 func (v *baseVhost) loadAuths(body *conf.Block) {
-	for _, d := range body.GetAll("basic_auth") {
+	for _, d := range body.GetAll("vars") {
 		m := body.Get(d.Arg(0))
-		if m == nil {
+		if d.Arg(1) != authVar || m == nil {
 			continue
 		}
-		pattern := m.Arg(1)
-		if m.Block != nil {
-			if p := m.Get("path"); p != nil {
-				pattern = p.Arg(0)
-			}
-		}
-		imp := d.Get("import")
-		if imp == nil {
-			continue
-		}
-		v.Auths = append(v.Auths, types.BasicAuth{
-			Path:     "/" + strings.Trim(strings.TrimSuffix(pattern, "*"), "/"),
-			UserFile: strings.TrimSuffix(imp.Arg(0), userFileSuffix),
-		})
+		v.Auths = append(v.Auths, types.BasicAuth{Path: m.Meta("path"), UserFile: m.Meta("userfile")})
 	}
 }
 
@@ -414,31 +409,58 @@ func (v *baseVhost) buildHead(body *conf.Directive) {
 
 	// 匹配原始 URI，root 仅用于 file_server
 	body.Append(&conf.Blank{})
-	body.Add(acmeMatcher, "expression", `{http.request.orig_uri.path}.startsWith("`+acmeURI+`")`)
+	body.Add(acmeMatcher, "expression", acmeExpression)
 	acme := body.AddBlock("handle", acmeMatcher)
 	acme.Add("rewrite", "*", "{http.request.orig_uri.path}")
 	acme.AddBlock("file_server").Add("root", acmeDir)
 }
 
-// buildAuths 整站认证放行验证路径
+// buildAuths 按改写后的路径认证，未命中目录时取改写前命中的规则
 func (v *baseVhost) buildAuths(body *conf.Block, users map[string]bool) {
+	var dirs []string
+	for _, auth := range v.Auths {
+		if auth.Path != "/" {
+			dirs = append(dirs, auth.Path+"*")
+		}
+	}
 	for i, auth := range v.Auths {
-		name := v.authMatcher(i)
-		pattern := "/" + strings.Trim(auth.Path, "/") + "*"
+		id := strconv.Itoa(i)
+		name := "@" + authVar + "_" + id
+		m := body.AddBlock(name)
+		m.AddMeta("path", auth.Path)
+		m.AddMeta("userfile", auth.UserFile)
+		m.Add("path", auth.Path+"*")
+		// 让位给更具体的目录，Caddy 路径匹配不区分大小写
+		excludePaths(m, lo.Filter(dirs, func(dir string, _ int) bool {
+			return len(dir) > len(auth.Path+"*") && strings.HasPrefix(strings.ToLower(dir), strings.ToLower(auth.Path))
+		}))
+		body.Add("vars", name, authVar, id)
+
+		orig := body.AddBlock(name + "_orig")
+		orig.Add("vars", authVar, id)
+		excludePaths(orig, dirs)
+
+		matchers := []string{name, name + "_orig"}
 		if auth.Path == "/" {
-			pattern = "/*"
-			m := body.AddBlock(name)
-			m.Add("path", pattern)
-			m.Add("not", "path", acmeURI+"*")
-		} else {
-			body.Add(name, "path", pattern)
+			// 只在改写前放行验证路径，归一化前后须一致
+			acme := m.AddBlock("not")
+			acme.Add("path", acmeURI+"*")
+			acme.Add("expression", acmeExpression)
+			matchers = matchers[1:]
 		}
-		// 没有用户时返回 401，与 nginx 一致
-		if !users[auth.UserFile] {
-			body.Add("error", name, "401")
-			continue
+		for _, matcher := range matchers {
+			// 没有用户时一律返回 401
+			d := body.AddBlock("basic_auth", matcher)
+			if users[auth.UserFile] {
+				d.Add("import", caddyUserFile(auth.UserFile))
+			}
 		}
-		body.AddBlock("basic_auth", name).Add("import", caddyUserFile(auth.UserFile))
+	}
+}
+
+func excludePaths(m *conf.Directive, paths []string) {
+	if len(paths) > 0 {
+		m.Add("not", append([]string{"path"}, paths...)...)
 	}
 }
 
@@ -491,10 +513,6 @@ func (v *baseVhost) buildTLS(site *conf.Directive) {
 
 func (v *baseVhost) siteSnippet() string {
 	return "ace_site_" + v.safeName
-}
-
-func (v *baseVhost) authMatcher(i int) string {
-	return fmt.Sprintf("@ace_auth_%d", i)
 }
 
 func caddyUserFile(userFile string) string {

@@ -11,10 +11,7 @@ import (
 
 const authConfName = "011-auth.conf"
 
-const (
-	authRealmVarPrefix = "$ace_auth_realm_"
-	authFileVarPrefix  = "$ace_auth_file_"
-)
+const authOrigVarPrefix = "$ace_auth_orig_"
 
 func parseAuthMaps(content string) []types.BasicAuth {
 	cfg, err := Parse(content)
@@ -23,7 +20,7 @@ func parseAuthMaps(content string) []types.BasicAuth {
 	}
 	var auths []types.BasicAuth
 	for _, m := range cfg.Blocks("map") {
-		if !strings.HasPrefix(m.Arg(1), authFileVarPrefix) {
+		if !strings.HasPrefix(m.Arg(1), authOrigVarPrefix) {
 			continue
 		}
 		for _, d := range m.All() {
@@ -40,14 +37,13 @@ func parseAuthMaps(content string) []types.BasicAuth {
 	return auths
 }
 
-// generateAuthMaps 生成目录级认证 map
+// generateAuthMaps 按改写后的路径取用户文件，未命中目录时取改写前的
 func generateAuthMaps(siteName string, auths []types.BasicAuth) string {
-	realmVar, fileVar := authVarNames(siteName)
-	realmDefault, fileDefault := conf.Arg{Value: "off"}, quoted("")
+	siteFile := ""
 	var dirs []types.BasicAuth
 	for _, auth := range auths {
 		if auth.Path == "/" {
-			realmDefault, fileDefault = quoted("Restricted"), quoted(auth.UserFile)
+			siteFile = auth.UserFile
 			continue
 		}
 		dirs = append(dirs, auth)
@@ -57,36 +53,36 @@ func generateAuthMaps(siteName string, auths []types.BasicAuth) string {
 		return len(b.Path) - len(a.Path)
 	})
 
+	origVar, fileVar := authVar("orig", siteName), authVar("file", siteName)
 	cfg := &conf.Config{}
-	realm := cfg.AddBlock("map", "$uri", realmVar)
-	realm.Append(&conf.Directive{Name: "default", Args: []conf.Arg{realmDefault}})
+	orig := cfg.AddBlock("map", "$uri", origVar)
+	orig.Add("default", siteFile)
 	file := cfg.AddBlock("map", "$uri", fileVar)
-	file.Append(&conf.Directive{Name: "default", Args: []conf.Arg{fileDefault}})
+	file.Add("volatile")
+	file.Add("default", origVar)
 	for _, dir := range dirs {
-		pattern := quoted(authPathPattern(dir.Path))
-		realm.Append(&conf.Directive{Name: pattern.Value, Args: []conf.Arg{quoted("Restricted")}})
-		file.Append(&conf.Directive{Name: pattern.Value, Args: []conf.Arg{quoted(dir.UserFile)}})
+		orig.Add(authPathPattern(dir.Path), dir.UserFile)
+		file.Add(authPathPattern(dir.Path), dir.UserFile)
 	}
+	realm := cfg.AddBlock("map", fileVar, authVar("realm", siteName))
+	realm.Add("volatile")
+	realm.Add("default", "Restricted")
+	realm.Add("", "off")
 	return Export(cfg)
 }
 
-// authVarNames 返回站点专属的 map 变量名
-func authVarNames(siteName string) (string, string) {
-	suffix := types.SafeName(siteName)
-	return authRealmVarPrefix + suffix, authFileVarPrefix + suffix
+// authVar 返回站点专属的认证变量名
+func authVar(kind, siteName string) string {
+	return "$ace_auth_" + kind + "_" + types.SafeName(siteName)
 }
 
 // authPathPattern 把路径转为 map 正则
 func authPathPattern(path string) string {
-	return "~^" + regexp.QuoteMeta(path) + "(/.*)?$"
+	return "~^" + regexp.QuoteMeta(path) + "(/|$)"
 }
 
 func authPatternPath(pattern string) string {
 	path := strings.TrimPrefix(pattern, "~^")
-	path = strings.TrimSuffix(path, "(/.*)?$")
+	path = strings.TrimSuffix(path, "(/|$)")
 	return strings.ReplaceAll(path, `\`, "")
-}
-
-func quoted(value string) conf.Arg {
-	return conf.Arg{Value: value, Quote: conf.QuoteDouble}
 }

@@ -365,9 +365,11 @@ func (v *baseVhost) SetBasicAuth(auths []types.BasicAuth) error {
 		return err
 	}
 
-	realmVar, fileVar := authVarNames(v.siteName)
-	v.server.Add("auth_basic", realmVar)
-	v.server.Add("auth_basic_user_file", fileVar)
+	v.server.Add("auth_basic", authVar("realm", v.siteName))
+	v.server.Add("auth_basic_user_file", authVar("file", v.siteName))
+	// 在其他 rewrite 指令之前求值并缓存
+	eval := conf.Dir("set", authVar("init", v.siteName), authVar("orig", v.siteName))
+	v.server.Nodes = slices.Insert(v.server.Nodes, 0, conf.Node(eval))
 	return nil
 }
 
@@ -495,6 +497,7 @@ func (v *baseVhost) setHTTPSRedirect(enable bool) {
 func (v *baseVhost) clearBasicAuth() error {
 	v.server.Remove("auth_basic")
 	v.server.Remove("auth_basic_user_file")
+	v.server.RemoveFunc("set", func(d *conf.Directive) bool { return strings.HasPrefix(d.Arg(1), authOrigVarPrefix) })
 	return v.RemoveConfig(authConfName, types.ScopeShared)
 }
 
