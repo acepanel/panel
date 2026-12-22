@@ -12,7 +12,7 @@ import toolboxNetwork, {
 } from '@/api/panel/toolbox-network'
 import { useConfirm } from '@/components/system/composables/useConfirm'
 
-const { $gettext } = useGettext()
+const { $gettext, $pgettext } = useGettext()
 const { confirmAction } = useConfirm()
 const result = ref<NetworkInterfaces>({ manager: 'unsupported', items: [], pending: false })
 const loading = ref(false)
@@ -163,7 +163,10 @@ const columns = computed<DataTableColumns<NetworkInterface>>(() => [
       return h(
         NTag,
         { type: row.state === 'up' ? 'success' : 'default', size: 'small' },
-        { default: () => (row.state === 'up' ? $gettext('Up') : $gettext('Down')) },
+        {
+          default: () =>
+            row.state === 'up' ? $pgettext('network interface', 'Up') : $gettext('Down'),
+        },
       )
     },
   },
