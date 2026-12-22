@@ -40,13 +40,15 @@ func (v *phpVhost) SetPHP(version uint) error {
 		return v.RemoveConfig("010-php.conf", types.ScopeSite)
 	}
 
-	content := fmt.Sprintf(`location ~ \.php$ {
-    try_files $uri =404;
+	content := fmt.Sprintf(`location ~ \.php(/|$) {
+    fastcgi_split_path_info ^(.+?\.php)(/.*)$;
+    set $path_info $fastcgi_path_info;
+    try_files $fastcgi_script_name =404;
     fastcgi_pass unix:/tmp/php-cgi-%d.sock;
     fastcgi_index index.php;
     fastcgi_param HTTP_HOST $host;
     include fastcgi.conf;
-    include pathinfo.conf;
+    fastcgi_param PATH_INFO $path_info;
 }
 `, version)
 
