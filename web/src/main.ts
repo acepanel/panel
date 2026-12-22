@@ -25,16 +25,18 @@ async function setupApp() {
 const setupPanel = async () => {
   const themeStore = useThemeStore()
   const permissionStore = usePermissionStore()
-  setCurrent(themeStore.locale)
 
   // 请求失败时沿用本地设置继续启动
-  const data = await home
-    .panel()
-    .send()
-    .catch(() => null)
+  const [data] = await Promise.all([
+    home
+      .panel()
+      .send()
+      .catch(() => null),
+    setCurrent(themeStore.locale),
+  ])
   if (!data) return
 
-  setCurrent(data.locale)
+  if (data.locale !== themeStore.locale) await setCurrent(data.locale)
   themeStore.setLocale(data.locale)
   themeStore.setName(data.name)
   themeStore.setLogo(data.custom_logo || '')

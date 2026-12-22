@@ -620,8 +620,10 @@ func (s *App) pgadminLanguage() string {
 		return "zh_Hans_CN"
 	case "zh_TW":
 		return "zh_Hant_TW"
+	case "ru_RU":
+		return "ru"
 	default:
-		return s.conf.App.Locale
+		return "en"
 	}
 }
 

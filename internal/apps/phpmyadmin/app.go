@@ -169,8 +169,8 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 	form := url.Values{}
 	form.Set("route", "/")
 	// lang 在登录时固化进会话
-	if s.conf.App.Locale != "" {
-		form.Set("lang", s.conf.App.Locale)
+	if lang := s.phpmyadminLanguage(); lang != "" {
+		form.Set("lang", lang)
 	}
 	form.Set("token", html.UnescapeString(token[1]))
 	if len(session) >= 2 {
@@ -340,6 +340,18 @@ func (s *App) info() (*access, error) {
 		Port:  cast.ToInt(listens[0].Address[strings.LastIndex(listens[0].Address, ":")+1:]),
 		HTTPS: vhost.SSL(),
 	}, nil
+}
+
+// phpmyadminLanguage 把面板语言映射为 phpMyAdmin 语言代码
+func (s *App) phpmyadminLanguage() string {
+	switch s.conf.App.Locale {
+	case "ru_RU":
+		return "ru"
+	case "vi_VN":
+		return "vi"
+	default:
+		return s.conf.App.Locale
+	}
 }
 
 // applyCert 为站点配置证书，cert 为空时关闭 HTTPS

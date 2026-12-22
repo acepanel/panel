@@ -1,17 +1,21 @@
 import { createGettext as vue3Gettext } from 'vue3-gettext'
 
-import translations from '@/locales/translations.json'
+// 各语言译文，由 gettext:compile 生成
+const translations = import.meta.glob<Record<string, object>>('@/locales/*.json', {
+  import: 'default',
+})
 
 export const locales = {
   en: 'English',
   zh_CN: '简体中文',
   zh_TW: '繁體中文',
+  ru_RU: 'Русский',
+  vi_VN: 'Tiếng Việt',
 }
 
 export const gettext: any = vue3Gettext({
   availableLanguages: locales,
   defaultLanguage: 'zh_CN',
-  translations: translations,
   silent: true,
 })
 
@@ -28,6 +32,7 @@ export function $ngettext(
   return gettext.$ngettext(msgid, plural, n, params)
 }
 
-export function setCurrent(language: string) {
+export async function setCurrent(language: string) {
+  gettext.translations = (await translations[`/src/locales/${language}.json`]?.()) ?? {}
   gettext.current = language
 }

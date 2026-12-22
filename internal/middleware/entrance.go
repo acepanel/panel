@@ -125,11 +125,7 @@ func AbortEntrance(w http.ResponseWriter, r *http.Request, conf *config.Config) 
 		_, _ = w.Write(content)
 		return
 	default:
-		fileName := "error/418.html"
-		if conf.App.Locale == "zh_CN" {
-			fileName = "error/418_zh_CN.html"
-		}
-		content, _ := embed.ErrorFS.ReadFile(fileName)
+		content, _ := embed.Localized(embed.ErrorFS, "error/418.html", conf.App.Locale)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusTeapot)
 		_, _ = w.Write(content)

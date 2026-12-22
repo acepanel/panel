@@ -498,15 +498,7 @@ func (r *websiteRepo) Create(ctx context.Context, req *request.WebsiteCreate) (*
 	if err = os.MkdirAll(req.Path, 0755); err != nil {
 		return nil, err
 	}
-	var index []byte
-	switch app.Locale {
-	case "zh_CN":
-		index, err = embed.WebsiteFS.ReadFile(filepath.Join("website", "index_zh_CN.html"))
-	case "zh_TW":
-		index, err = embed.WebsiteFS.ReadFile(filepath.Join("website", "index_zh_TW.html"))
-	default:
-		index, err = embed.WebsiteFS.ReadFile(filepath.Join("website", "index.html"))
-	}
+	index, err := embed.Localized(embed.WebsiteFS, "website/index.html", app.Locale)
 	if err != nil {
 		return nil, errors.New(r.t.Get("failed to get index template file: %v", err))
 	}
@@ -523,14 +515,7 @@ func (r *websiteRepo) Create(ctx context.Context, req *request.WebsiteCreate) (*
 	if io.Exists(custom404Path) {
 		notFound, _ = os.ReadFile(custom404Path)
 	} else {
-		switch app.Locale {
-		case "zh_CN":
-			notFound, _ = embed.WebsiteFS.ReadFile(filepath.Join("website", "404_zh_CN.html"))
-		case "zh_TW":
-			notFound, _ = embed.WebsiteFS.ReadFile(filepath.Join("website", "404_zh_TW.html"))
-		default:
-			notFound, _ = embed.WebsiteFS.ReadFile(filepath.Join("website", "404.html"))
-		}
+		notFound, _ = embed.Localized(embed.WebsiteFS, "website/404.html", app.Locale)
 	}
 
 	notFoundPath := filepath.Join(req.Path, "404.html")

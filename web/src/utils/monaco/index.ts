@@ -7,6 +7,7 @@ let initPromise: Promise<typeof Monaco> | null = null
 async function loadMonacoLocale(locale: string) {
   if (locale === 'zh_CN') await import('monaco-editor/nls/lang/zh-cn.js')
   if (locale === 'zh_TW') await import('monaco-editor/nls/lang/zh-tw.js')
+  if (locale === 'ru_RU') await import('monaco-editor/nls/lang/ru.js')
 }
 
 async function setupMonacoWorkers() {
