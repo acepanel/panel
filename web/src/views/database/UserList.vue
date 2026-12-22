@@ -21,7 +21,7 @@ const columns: any = [
   {
     title: $gettext('Username'),
     key: 'username',
-    minWidth: 100,
+    minWidth: 120,
     resizable: true,
     ellipsis: { tooltip: true },
     render(row: any) {

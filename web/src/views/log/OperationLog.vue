@@ -59,7 +59,7 @@ const columns = [
   {
     title: $gettext('Level'),
     key: 'level',
-    width: 80,
+    width: 90,
     render: (row: LogEntry) => {
       const typeMap: Record<string, 'success' | 'warning' | 'error' | 'info'> = {
         INFO: 'success',

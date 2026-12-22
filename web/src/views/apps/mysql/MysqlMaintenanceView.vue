@@ -123,7 +123,7 @@ const tableColumns: any = [
   {
     title: $gettext('Fragment Rate'),
     key: 'fragment_rate',
-    width: 130,
+    width: 150,
     sorter: true,
     render(row: any) {
       const rate = Math.round(row.fragment_rate * 10) / 10

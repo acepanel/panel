@@ -79,7 +79,7 @@ const columns = [
   {
     title: $gettext('Duration'),
     key: 'duration',
-    width: 120,
+    width: 125,
     render: (row: LogEntry) => {
       const duration = row.extra?.['event.duration']
       if (duration) {

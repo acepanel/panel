@@ -77,14 +77,14 @@ const streamServerColumns: any = [
   {
     title: $gettext('Listen'),
     key: 'listen',
-    minWidth: 120,
+    minWidth: 140,
     resizable: true,
     ellipsis: { tooltip: true },
   },
   {
     title: $gettext('Protocol'),
     key: 'protocol',
-    minWidth: 80,
+    minWidth: 95,
     render(row: any) {
       return row.udp ? 'UDP' : 'TCP'
     },

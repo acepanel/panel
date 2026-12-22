@@ -238,7 +238,7 @@ const resultColumns = computed<DataTableColumns<MigrationResult>>(() => [
   {
     title: $gettext('Duration'),
     key: 'duration',
-    width: 100,
+    width: 125,
     render: (row) => (row.duration > 0 ? `${row.duration.toFixed(1)}s` : '—'),
   },
   {

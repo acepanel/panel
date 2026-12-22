@@ -176,7 +176,7 @@ const columns = computed<DataTableColumns<UploadItem>>(() => [
   {
     title: $gettext('Priority'),
     key: 'priority',
-    width: 90,
+    width: 100,
     render: (row) =>
       h(
         NPopselect,

@@ -70,7 +70,7 @@ const sessionColumns: any = [
   {
     title: $gettext('Blocked By'),
     key: 'blocked_by',
-    width: 110,
+    width: 125,
     render(row: any) {
       if (!row.blocked_by) return '-'
       return h(NTag, { type: 'error', size: 'small' }, { default: () => row.blocked_by })

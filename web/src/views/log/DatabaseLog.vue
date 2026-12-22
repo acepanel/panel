@@ -30,7 +30,7 @@ const columns = [
   {
     title: $gettext('Level'),
     key: 'level',
-    width: 80,
+    width: 90,
     render: (row: LogEntry) => {
       const typeMap: Record<string, 'success' | 'warning' | 'error' | 'info'> = {
         INFO: 'success',
@@ -54,7 +54,7 @@ const columns = [
   {
     title: $gettext('Duration'),
     key: 'duration',
-    width: 120,
+    width: 125,
     render: (row: LogEntry) => {
       if (row.extra?.duration) {
         // 纳秒转毫秒

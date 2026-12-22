@@ -55,7 +55,7 @@ const columns: any = [
   {
     title: $gettext('Run As User'),
     key: 'user',
-    width: 120,
+    width: 145,
     resizable: true,
     ellipsis: { tooltip: true },
     render(row: any) {

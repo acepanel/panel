@@ -75,7 +75,7 @@ const killButton = (id: number, refresh: () => void) =>
 
 const processColumns: any = [
   { title: 'ID', key: 'id', width: 90, sorter: (a: any, b: any) => a.id - b.id },
-  { title: $gettext('User'), key: 'user', width: 110, ellipsis: { tooltip: true } },
+  { title: $gettext('User'), key: 'user', width: 120, ellipsis: { tooltip: true } },
   { title: $gettext('Host'), key: 'host', width: 150, ellipsis: { tooltip: true } },
   { title: $gettext('Database'), key: 'db', width: 120, ellipsis: { tooltip: true } },
   { title: $gettext('Command'), key: 'command', width: 120, ellipsis: { tooltip: true } },

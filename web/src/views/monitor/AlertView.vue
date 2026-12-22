@@ -68,7 +68,7 @@ const ruleColumns: any = [
   {
     title: $gettext('Trigger After'),
     key: 'duration',
-    width: 110,
+    width: 120,
     render: (row: any) => `${row.duration} ${$gettext('times')}`,
   },
   {
@@ -80,7 +80,7 @@ const ruleColumns: any = [
   {
     title: $gettext('Notify Channels'),
     key: 'channels',
-    width: 110,
+    width: 120,
     render(row: any) {
       const count = row.channels?.length || 0
       return h(NTag, { size: 'small', type: count > 0 ? 'info' : 'default' }, () =>
@@ -153,7 +153,7 @@ const recordColumns: any = [
   {
     title: $gettext('Notified'),
     key: 'notified',
-    width: 100,
+    width: 120,
     render(row: any) {
       return h(NTag, { size: 'small', type: row.notified ? 'success' : 'default' }, () =>
         row.notified ? $gettext('Sent') : $gettext('Not sent'),

@@ -195,7 +195,7 @@ const isNVMe = computed(() => {
 const ataColumns = computed<DataTableColumns>(() => [
   { title: 'ID', key: 'id', width: 60 },
   { title: $gettext('Attribute'), key: 'name', width: 220 },
-  { title: $gettext('Value'), key: 'value', width: 80 },
+  { title: $gettext('Value'), key: 'value', width: 95 },
   { title: $gettext('Worst'), key: 'worst', width: 80 },
   { title: $gettext('Threshold'), key: 'thresh', width: 80 },
   {

@@ -28,7 +28,7 @@ const columns: any = [
   {
     title: $gettext('Username'),
     key: 'username',
-    minWidth: 100,
+    minWidth: 120,
     resizable: true,
     render(row: any) {
       return h(NInput, {

@@ -47,7 +47,7 @@ const columns: any = [
   {
     title: $gettext('Container Count'),
     key: 'containers',
-    width: 100,
+    width: 120,
     resizable: true,
     ellipsis: { tooltip: true },
   },

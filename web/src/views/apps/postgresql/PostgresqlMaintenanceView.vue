@@ -267,7 +267,7 @@ const slotColumns: any = [
 const replicationColumns: any = [
   { title: $gettext('Client'), key: 'client_addr', minWidth: 150 },
   { title: $gettext('State'), key: 'state', width: 120 },
-  { title: $gettext('Sync State'), key: 'sync_state', width: 120 },
+  { title: $gettext('Sync State'), key: 'sync_state', width: 135 },
   { title: $gettext('Lag'), key: 'lag', width: 120 },
 ]
 

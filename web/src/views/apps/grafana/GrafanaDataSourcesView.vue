@@ -83,7 +83,7 @@ const columns: any = [
   {
     title: $gettext('Default'),
     key: 'isDefault',
-    width: 100,
+    width: 110,
     render(row: any) {
       return row.isDefault
         ? h(NTag, { type: 'success', size: 'small' }, { default: () => $gettext('Yes') })

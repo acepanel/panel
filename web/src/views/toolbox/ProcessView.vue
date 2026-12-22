@@ -121,7 +121,7 @@ const columns = computed<any[]>(() => [
   {
     title: $gettext('User'),
     key: 'username',
-    width: 100,
+    width: 120,
     ellipsis: { tooltip: true },
   },
   {

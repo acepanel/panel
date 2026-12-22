@@ -181,7 +181,7 @@ const partitionColumns = computed<DataTableColumns<PartitionData>>(() => [
   {
     title: $gettext('Used'),
     key: 'used',
-    width: 110,
+    width: 125,
     render(row) {
       if (!row.mountpoint) return '-'
       return formatBytes(row.used)
