@@ -59,8 +59,8 @@ msgstr ""
 #: src/views/tamper/TamperView.vue:50
 #: src/views/toolbox/SystemView.vue:56
 #: src/views/toolbox/SystemView.vue:61
-#: src/views/toolbox/SystemView.vue:71
-#: src/views/toolbox/SystemView.vue:100
+#: src/views/toolbox/SystemView.vue:72
+#: src/views/toolbox/SystemView.vue:101
 #: src/views/website/EditModal.vue:184
 msgid "Saved successfully"
 msgstr ""
@@ -144,10 +144,10 @@ msgstr ""
 #: src/views/tamper/RuleModal.vue:123
 #: src/views/task/CreateModal.vue:490
 #: src/views/toolbox/SshView.vue:209
-#: src/views/toolbox/SystemView.vue:135
-#: src/views/toolbox/SystemView.vue:153
-#: src/views/toolbox/SystemView.vue:191
-#: src/views/toolbox/SystemView.vue:254
+#: src/views/toolbox/SystemView.vue:136
+#: src/views/toolbox/SystemView.vue:154
+#: src/views/toolbox/SystemView.vue:192
+#: src/views/toolbox/SystemView.vue:255
 #: src/views/toolbox/WebHookView.vue:304
 #: src/views/website/EditModal.vue:939
 msgid "Save"
@@ -470,7 +470,7 @@ msgstr ""
 #: src/views/apps/docker/IndexView.vue:355
 #: src/views/apps/docker/IndexView.vue:379
 #: src/views/apps/nginx/NginxStreamView.vue:497
-#: src/views/toolbox/SystemView.vue:247
+#: src/views/toolbox/SystemView.vue:248
 msgid "Add"
 msgstr ""
 
@@ -803,7 +803,7 @@ msgstr ""
 #: src/views/task/TaskView.vue:116
 #: src/views/toolbox/MigrationView.vue:350
 #: src/views/toolbox/MigrationView.vue:451
-#: src/views/toolbox/network/InterfaceView.vue:414
+#: src/views/toolbox/network/InterfaceView.vue:417
 #: src/views/website/edit/AdvancedTab.vue:67
 #: src/views/website/EditModal.vue:932
 msgid "Cancel"
@@ -1386,7 +1386,7 @@ msgstr ""
 #: src/views/ssh/SftpBrowser.vue:140
 #: src/views/tamper/TamperView.vue:351
 #: src/views/toolbox/MigrationView.vue:615
-#: src/views/toolbox/network/InterfaceView.vue:340
+#: src/views/toolbox/network/InterfaceView.vue:343
 #: src/views/toolbox/NetworkView.vue:170
 #: src/views/toolbox/PanelView.vue:75
 #: src/views/toolbox/PanelView.vue:209
@@ -2341,7 +2341,7 @@ msgstr ""
 #: src/views/task/TaskView.vue:75
 #: src/views/toolbox/DiskView.vue:239
 #: src/views/toolbox/DiskView.vue:388
-#: src/views/toolbox/network/InterfaceView.vue:196
+#: src/views/toolbox/network/InterfaceView.vue:199
 #: src/views/toolbox/WebHookView.vue:129
 #: src/views/website/ListView.vue:262
 msgid "Actions"
@@ -3073,7 +3073,7 @@ msgstr ""
 
 #: src/views/apps/docker/IndexView.vue:255
 #: src/views/toolbox/network/InterfaceView.vue:80
-#: src/views/toolbox/network/InterfaceView.vue:184
+#: src/views/toolbox/network/InterfaceView.vue:187
 msgid "IPv6"
 msgstr ""
 
@@ -3277,7 +3277,7 @@ msgstr ""
 #: src/views/apps/frp/FrpVisitorView.vue:80
 #: src/views/apps/rsync/IndexView.vue:93
 #: src/views/apps/supervisor/IndexView.vue:128
-#: src/views/toolbox/network/InterfaceView.vue:211
+#: src/views/toolbox/network/InterfaceView.vue:214
 msgid "Configure"
 msgstr ""
 
@@ -5047,7 +5047,7 @@ msgstr ""
 #: src/views/database/ServerModal.vue:127
 #: src/views/database/UserList.vue:64
 #: src/views/ssh/HostModal.vue:75
-#: src/views/toolbox/SystemView.vue:140
+#: src/views/toolbox/SystemView.vue:141
 msgid "Host"
 msgstr ""
 
@@ -6505,7 +6505,7 @@ msgstr ""
 #: src/views/log/SSHLog.vue:56
 #: src/views/monitor/AlertView.vue:137
 #: src/views/tamper/TamperView.vue:176
-#: src/views/toolbox/SystemView.vue:156
+#: src/views/toolbox/SystemView.vue:157
 #: src/views/website/stats/ErrorsTab.vue:54
 msgid "Time"
 msgstr ""
@@ -9161,7 +9161,7 @@ msgid "Are you sure you want to synchronize database users (excluding password) 
 msgstr ""
 
 #: src/views/database/ServerList.vue:189
-#: src/views/toolbox/SystemView.vue:76
+#: src/views/toolbox/SystemView.vue:77
 msgid "Synchronized successfully"
 msgstr ""
 
@@ -9969,7 +9969,6 @@ msgid "Forward"
 msgstr ""
 
 #: src/views/file/PathInput.vue:127
-#: src/views/toolbox/network/InterfaceView.vue:166
 msgid "Up"
 msgstr ""
 
@@ -11126,7 +11125,7 @@ msgid "Environment Information"
 msgstr ""
 
 #: src/views/home/IndexView.vue:809
-#: src/views/toolbox/SystemView.vue:142
+#: src/views/toolbox/SystemView.vue:143
 msgid "System Hostname"
 msgstr ""
 
@@ -12922,7 +12921,7 @@ msgid "Manage Hosts"
 msgstr ""
 
 #: src/views/ssh/IndexView.vue:441
-#: src/views/toolbox/SystemView.vue:148
+#: src/views/toolbox/SystemView.vue:149
 msgid "Hosts"
 msgstr ""
 
@@ -14334,7 +14333,7 @@ msgid "Manual"
 msgstr ""
 
 #: src/views/toolbox/network/InterfaceView.vue:71
-#: src/views/toolbox/network/InterfaceView.vue:177
+#: src/views/toolbox/network/InterfaceView.vue:180
 msgid "IPv4"
 msgstr ""
 
@@ -14442,68 +14441,73 @@ msgstr ""
 msgid "The ifupdown interface has interleaved definitions"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:166
+#: src/views/toolbox/network/InterfaceView.vue:168
+msgctxt "network interface"
+msgid "Up"
+msgstr ""
+
+#: src/views/toolbox/network/InterfaceView.vue:168
 msgid "Down"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:171
+#: src/views/toolbox/network/InterfaceView.vue:174
 msgid "MAC"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:191
-#: src/views/toolbox/network/InterfaceView.vue:359
+#: src/views/toolbox/network/InterfaceView.vue:194
+#: src/views/toolbox/network/InterfaceView.vue:362
 msgid "MTU"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:291
+#: src/views/toolbox/network/InterfaceView.vue:294
 msgid "Confirm Network Configuration Change"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:292
+#: src/views/toolbox/network/InterfaceView.vue:295
 msgid "Changing the primary IP address, gateway, or automatic address assignment may interrupt the panel connection. The change will be rolled back automatically unless you confirm it afterwards. Continue?"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:313
+#: src/views/toolbox/network/InterfaceView.vue:316
 msgid "Network configuration changed. Confirm within %{ seconds }s to keep it, otherwise it will be rolled back automatically."
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:317
+#: src/views/toolbox/network/InterfaceView.vue:320
 msgid "A network configuration change is waiting for confirmation."
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:322
+#: src/views/toolbox/network/InterfaceView.vue:325
 msgid "Keep change"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:325
+#: src/views/toolbox/network/InterfaceView.vue:328
 msgid "Roll back now"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:334
+#: src/views/toolbox/network/InterfaceView.vue:337
 msgid "Current network manager: %{ manager }"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:356
+#: src/views/toolbox/network/InterfaceView.vue:359
 msgid "Configure Network Interface: %{ name }"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:364
+#: src/views/toolbox/network/InterfaceView.vue:367
 msgid "0 follows the system default"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:373
+#: src/views/toolbox/network/InterfaceView.vue:376
 msgid "Address Assignment"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:378
+#: src/views/toolbox/network/InterfaceView.vue:381
 msgid "Default Gateway"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:396
+#: src/views/toolbox/network/InterfaceView.vue:399
 msgid "Accept Automatically Assigned DNS"
 msgstr ""
 
-#: src/views/toolbox/network/InterfaceView.vue:416
+#: src/views/toolbox/network/InterfaceView.vue:419
 msgid "Save and Apply"
 msgstr ""
 
@@ -14913,71 +14917,71 @@ msgstr ""
 msgid "Download Private Key"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:107
+#: src/views/toolbox/SystemView.vue:108
 msgid "At least one NTP server is required"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:120
+#: src/views/toolbox/SystemView.vue:121
 msgid "System total %{ total }, used %{ used }, free %{ free }"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:128
+#: src/views/toolbox/SystemView.vue:129
 msgid "Panel SWAP Size"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:145
+#: src/views/toolbox/SystemView.vue:146
 msgid "Enter hostname, e.g. myserver"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:160
+#: src/views/toolbox/SystemView.vue:161
 msgid "After manually changing the time, it may still be overwritten by system automatic time synchronization."
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:166
+#: src/views/toolbox/SystemView.vue:167
 msgid "Select Timezone"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:169
+#: src/views/toolbox/SystemView.vue:170
 msgid "Please select a timezone"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:173
+#: src/views/toolbox/SystemView.vue:174
 msgid "Modify Time"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:176
+#: src/views/toolbox/SystemView.vue:177
 msgid "NTP Server"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:180
+#: src/views/toolbox/SystemView.vue:181
 msgid "Optional, leave empty to use default servers"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:184
+#: src/views/toolbox/SystemView.vue:185
 msgid "Configure Default Servers"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:194
+#: src/views/toolbox/SystemView.vue:195
 msgid "Synchronize Time"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:201
+#: src/views/toolbox/SystemView.vue:202
 msgid "System NTP Server Configuration"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:205
+#: src/views/toolbox/SystemView.vue:206
 msgid "Unable to detect NTP service. Please ensure chrony or systemd-timesyncd is installed."
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:212
+#: src/views/toolbox/SystemView.vue:213
 msgid "Current NTP service: %{ service }. Changes will be applied to system configuration."
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:225
+#: src/views/toolbox/SystemView.vue:226
 msgid "Enter NTP server address"
 msgstr ""
 
-#: src/views/toolbox/SystemView.vue:250
+#: src/views/toolbox/SystemView.vue:251
 msgid "Reset to Default"
 msgstr ""
 

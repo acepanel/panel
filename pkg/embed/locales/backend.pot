@@ -4872,7 +4872,7 @@ msgstr ""
 msgid "failed to get home apps: %v"
 msgstr ""
 
-#: internal/data/website.go:511
+#: internal/data/website.go:503
 msgid "failed to get index template file: %v"
 msgstr ""
 
@@ -5025,8 +5025,8 @@ msgstr ""
 #: internal/biz/cert.go:374
 #: internal/biz/setting.go:174
 #: internal/biz/setting.go:289
-#: internal/data/website.go:612
-#: internal/data/website.go:921
+#: internal/data/website.go:597
+#: internal/data/website.go:906
 msgid "failed to parse certificate: %v"
 msgstr ""
 
@@ -5047,8 +5047,8 @@ msgstr ""
 #: internal/biz/cert.go:378
 #: internal/biz/setting.go:177
 #: internal/biz/setting.go:292
-#: internal/data/website.go:615
-#: internal/data/website.go:924
+#: internal/data/website.go:600
+#: internal/data/website.go:909
 msgid "failed to parse private key: %v"
 msgstr ""
 
@@ -7003,7 +7003,7 @@ msgstr ""
 msgid "running"
 msgstr ""
 
-#: internal/data/website.go:659
+#: internal/data/website.go:644
 msgid "runtime directory does not exist"
 msgstr ""
 
@@ -7955,7 +7955,7 @@ msgstr ""
 msgid "website deleted"
 msgstr ""
 
-#: internal/data/website.go:673
+#: internal/data/website.go:658
 msgid "website directory does not exist"
 msgstr ""
 
