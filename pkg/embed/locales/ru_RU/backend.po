@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Russian\n"
-"PO-Revision-Date: 2026-12-22 10:31\n"
+"PO-Revision-Date: 2026-12-22 10:56\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -4880,7 +4880,7 @@ msgstr "не удалось получить состояние Grafana: %v"
 msgid "failed to get home apps: %v"
 msgstr "не удалось получить приложения для главной страницы: %v"
 
-#: internal/data/website.go:511
+#: internal/data/website.go:503
 msgid "failed to get index template file: %v"
 msgstr "не удалось получить файл шаблона главной страницы: %v"
 
@@ -5033,8 +5033,8 @@ msgstr "не удалось открыть сеанс SFTP на %s: %v"
 #: internal/biz/cert.go:374
 #: internal/biz/setting.go:174
 #: internal/biz/setting.go:289
-#: internal/data/website.go:612
-#: internal/data/website.go:921
+#: internal/data/website.go:597
+#: internal/data/website.go:906
 msgid "failed to parse certificate: %v"
 msgstr "не удалось разобрать сертификат: %v"
 
@@ -5055,8 +5055,8 @@ msgstr "не удалось разобрать страницу входа phpMy
 #: internal/biz/cert.go:378
 #: internal/biz/setting.go:177
 #: internal/biz/setting.go:292
-#: internal/data/website.go:615
-#: internal/data/website.go:924
+#: internal/data/website.go:600
+#: internal/data/website.go:909
 msgid "failed to parse private key: %v"
 msgstr "не удалось разобрать закрытый ключ: %v"
 
@@ -7011,7 +7011,7 @@ msgstr "правило не найдено"
 msgid "running"
 msgstr "работает"
 
-#: internal/data/website.go:659
+#: internal/data/website.go:644
 msgid "runtime directory does not exist"
 msgstr "рабочий каталог не существует"
 
@@ -7963,7 +7963,7 @@ msgstr "сайт по умолчанию изменен"
 msgid "website deleted"
 msgstr "сайт удален"
 
-#: internal/data/website.go:673
+#: internal/data/website.go:658
 msgid "website directory does not exist"
 msgstr "каталог сайта не существует"
 

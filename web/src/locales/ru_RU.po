@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Russian\n"
 "Language: ru_RU\n"
-"PO-Revision-Date: 2026-12-22 10:31\n"
+"PO-Revision-Date: 2026-12-22 10:56\n"
 
 #: src/components/common/AppCertCard.vue:17
 msgid "Follow Panel Certificate"
@@ -69,8 +69,8 @@ msgstr "Пользовательский сертификат"
 #: src/views/tamper/TamperView.vue:50
 #: src/views/toolbox/SystemView.vue:56
 #: src/views/toolbox/SystemView.vue:61
-#: src/views/toolbox/SystemView.vue:71
-#: src/views/toolbox/SystemView.vue:100
+#: src/views/toolbox/SystemView.vue:72
+#: src/views/toolbox/SystemView.vue:101
 #: src/views/website/EditModal.vue:184
 msgid "Saved successfully"
 msgstr "Сохранено"
@@ -154,10 +154,10 @@ msgstr "Закрытый ключ"
 #: src/views/tamper/RuleModal.vue:123
 #: src/views/task/CreateModal.vue:490
 #: src/views/toolbox/SshView.vue:209
-#: src/views/toolbox/SystemView.vue:135
-#: src/views/toolbox/SystemView.vue:153
-#: src/views/toolbox/SystemView.vue:191
-#: src/views/toolbox/SystemView.vue:254
+#: src/views/toolbox/SystemView.vue:136
+#: src/views/toolbox/SystemView.vue:154
+#: src/views/toolbox/SystemView.vue:192
+#: src/views/toolbox/SystemView.vue:255
 #: src/views/toolbox/WebHookView.vue:304
 #: src/views/website/EditModal.vue:939
 msgid "Save"
@@ -480,7 +480,7 @@ msgstr "Удалить"
 #: src/views/apps/docker/IndexView.vue:355
 #: src/views/apps/docker/IndexView.vue:379
 #: src/views/apps/nginx/NginxStreamView.vue:497
-#: src/views/toolbox/SystemView.vue:247
+#: src/views/toolbox/SystemView.vue:248
 msgid "Add"
 msgstr "Добавить"
 
@@ -813,7 +813,7 @@ msgstr "Возможно, команда еще выполняется. При �
 #: src/views/task/TaskView.vue:116
 #: src/views/toolbox/MigrationView.vue:350
 #: src/views/toolbox/MigrationView.vue:451
-#: src/views/toolbox/network/InterfaceView.vue:414
+#: src/views/toolbox/network/InterfaceView.vue:417
 #: src/views/website/edit/AdvancedTab.vue:67
 #: src/views/website/EditModal.vue:932
 msgid "Cancel"
@@ -1398,7 +1398,7 @@ msgstr "В этом файле есть несохраненные измене�
 #: src/views/ssh/SftpBrowser.vue:140
 #: src/views/tamper/TamperView.vue:351
 #: src/views/toolbox/MigrationView.vue:615
-#: src/views/toolbox/network/InterfaceView.vue:340
+#: src/views/toolbox/network/InterfaceView.vue:343
 #: src/views/toolbox/NetworkView.vue:170
 #: src/views/toolbox/PanelView.vue:75
 #: src/views/toolbox/PanelView.vue:209
@@ -2353,7 +2353,7 @@ msgstr "На главной"
 #: src/views/task/TaskView.vue:75
 #: src/views/toolbox/DiskView.vue:239
 #: src/views/toolbox/DiskView.vue:388
-#: src/views/toolbox/network/InterfaceView.vue:196
+#: src/views/toolbox/network/InterfaceView.vue:199
 #: src/views/toolbox/WebHookView.vue:129
 #: src/views/website/ListView.vue:262
 msgid "Actions"
@@ -3085,7 +3085,7 @@ msgstr "Выберите драйвер cgroup"
 
 #: src/views/apps/docker/IndexView.vue:255
 #: src/views/toolbox/network/InterfaceView.vue:80
-#: src/views/toolbox/network/InterfaceView.vue:184
+#: src/views/toolbox/network/InterfaceView.vue:187
 msgid "IPv6"
 msgstr "IPv6"
 
@@ -3289,7 +3289,7 @@ msgstr "Просмотреть"
 #: src/views/apps/frp/FrpVisitorView.vue:80
 #: src/views/apps/rsync/IndexView.vue:93
 #: src/views/apps/supervisor/IndexView.vue:128
-#: src/views/toolbox/network/InterfaceView.vue:211
+#: src/views/toolbox/network/InterfaceView.vue:214
 msgid "Configure"
 msgstr "Настроить"
 
@@ -5059,7 +5059,7 @@ msgstr "Завершить"
 #: src/views/database/ServerModal.vue:127
 #: src/views/database/UserList.vue:64
 #: src/views/ssh/HostModal.vue:75
-#: src/views/toolbox/SystemView.vue:140
+#: src/views/toolbox/SystemView.vue:141
 msgid "Host"
 msgstr "Хост"
 
@@ -6517,7 +6517,7 @@ msgstr "Постоянное хранилище"
 #: src/views/log/SSHLog.vue:56
 #: src/views/monitor/AlertView.vue:137
 #: src/views/tamper/TamperView.vue:176
-#: src/views/toolbox/SystemView.vue:156
+#: src/views/toolbox/SystemView.vue:157
 #: src/views/website/stats/ErrorsTab.vue:54
 msgid "Time"
 msgstr "Время"
@@ -9173,7 +9173,7 @@ msgid "Are you sure you want to synchronize database users (excluding password) 
 msgstr "Вы действительно хотите синхронизировать пользователей базы данных (без паролей) с панелью?"
 
 #: src/views/database/ServerList.vue:189
-#: src/views/toolbox/SystemView.vue:76
+#: src/views/toolbox/SystemView.vue:77
 msgid "Synchronized successfully"
 msgstr "Синхронизировано"
 
@@ -9981,7 +9981,6 @@ msgid "Forward"
 msgstr "Вперед"
 
 #: src/views/file/PathInput.vue:127
-#: src/views/toolbox/network/InterfaceView.vue:166
 msgid "Up"
 msgstr "Вверх"
 
@@ -11140,7 +11139,7 @@ msgid "Environment Information"
 msgstr "Сведения о системе"
 
 #: src/views/home/IndexView.vue:809
-#: src/views/toolbox/SystemView.vue:142
+#: src/views/toolbox/SystemView.vue:143
 msgid "System Hostname"
 msgstr "Имя хоста"
 
@@ -12936,7 +12935,7 @@ msgid "Manage Hosts"
 msgstr "Управление хостами"
 
 #: src/views/ssh/IndexView.vue:441
-#: src/views/toolbox/SystemView.vue:148
+#: src/views/toolbox/SystemView.vue:149
 msgid "Hosts"
 msgstr "Хосты"
 
@@ -14348,7 +14347,7 @@ msgid "Manual"
 msgstr "Вручную"
 
 #: src/views/toolbox/network/InterfaceView.vue:71
-#: src/views/toolbox/network/InterfaceView.vue:177
+#: src/views/toolbox/network/InterfaceView.vue:180
 msgid "IPv4"
 msgstr "IPv4"
 
@@ -14456,68 +14455,73 @@ msgstr "Конфигурацию наследования ifupdown нельзя 
 msgid "The ifupdown interface has interleaved definitions"
 msgstr "Определения интерфейса ifupdown перемежаются с другими"
 
-#: src/views/toolbox/network/InterfaceView.vue:166
+#: src/views/toolbox/network/InterfaceView.vue:168
+msgctxt "network interface"
+msgid "Up"
+msgstr "Подключен"
+
+#: src/views/toolbox/network/InterfaceView.vue:168
 msgid "Down"
 msgstr "Отключен"
 
-#: src/views/toolbox/network/InterfaceView.vue:171
+#: src/views/toolbox/network/InterfaceView.vue:174
 msgid "MAC"
 msgstr "MAC"
 
-#: src/views/toolbox/network/InterfaceView.vue:191
-#: src/views/toolbox/network/InterfaceView.vue:359
+#: src/views/toolbox/network/InterfaceView.vue:194
+#: src/views/toolbox/network/InterfaceView.vue:362
 msgid "MTU"
 msgstr "MTU"
 
-#: src/views/toolbox/network/InterfaceView.vue:291
+#: src/views/toolbox/network/InterfaceView.vue:294
 msgid "Confirm Network Configuration Change"
 msgstr "Подтверждение изменения сетевой конфигурации"
 
-#: src/views/toolbox/network/InterfaceView.vue:292
+#: src/views/toolbox/network/InterfaceView.vue:295
 msgid "Changing the primary IP address, gateway, or automatic address assignment may interrupt the panel connection. The change will be rolled back automatically unless you confirm it afterwards. Continue?"
 msgstr "Изменение основного IP-адреса, шлюза или автоматического назначения адреса может прервать соединение с панелью. Если после этого не подтвердить изменение, будет выполнен автоматический откат. Продолжить?"
 
-#: src/views/toolbox/network/InterfaceView.vue:313
+#: src/views/toolbox/network/InterfaceView.vue:316
 msgid "Network configuration changed. Confirm within %{ seconds }s to keep it, otherwise it will be rolled back automatically."
 msgstr "Сетевая конфигурация изменена. Чтобы сохранить изменение, подтвердите его в течение %{ seconds } с, иначе будет выполнен автоматический откат."
 
-#: src/views/toolbox/network/InterfaceView.vue:317
+#: src/views/toolbox/network/InterfaceView.vue:320
 msgid "A network configuration change is waiting for confirmation."
 msgstr "Изменение сетевой конфигурации ожидает подтверждения."
 
-#: src/views/toolbox/network/InterfaceView.vue:322
+#: src/views/toolbox/network/InterfaceView.vue:325
 msgid "Keep change"
 msgstr "Оставить изменение"
 
-#: src/views/toolbox/network/InterfaceView.vue:325
+#: src/views/toolbox/network/InterfaceView.vue:328
 msgid "Roll back now"
 msgstr "Откатить сейчас"
 
-#: src/views/toolbox/network/InterfaceView.vue:334
+#: src/views/toolbox/network/InterfaceView.vue:337
 msgid "Current network manager: %{ manager }"
 msgstr "Текущий сетевой менеджер: %{ manager }"
 
-#: src/views/toolbox/network/InterfaceView.vue:356
+#: src/views/toolbox/network/InterfaceView.vue:359
 msgid "Configure Network Interface: %{ name }"
 msgstr "Настройка сетевого интерфейса: %{ name }"
 
-#: src/views/toolbox/network/InterfaceView.vue:364
+#: src/views/toolbox/network/InterfaceView.vue:367
 msgid "0 follows the system default"
 msgstr "0 — системное значение по умолчанию"
 
-#: src/views/toolbox/network/InterfaceView.vue:373
+#: src/views/toolbox/network/InterfaceView.vue:376
 msgid "Address Assignment"
 msgstr "Назначение адреса"
 
-#: src/views/toolbox/network/InterfaceView.vue:378
+#: src/views/toolbox/network/InterfaceView.vue:381
 msgid "Default Gateway"
 msgstr "Шлюз по умолчанию"
 
-#: src/views/toolbox/network/InterfaceView.vue:396
+#: src/views/toolbox/network/InterfaceView.vue:399
 msgid "Accept Automatically Assigned DNS"
 msgstr "Принимать автоматически назначенные DNS"
 
-#: src/views/toolbox/network/InterfaceView.vue:416
+#: src/views/toolbox/network/InterfaceView.vue:419
 msgid "Save and Apply"
 msgstr "Сохранить и применить"
 
@@ -14927,71 +14931,71 @@ msgstr "Создать заново"
 msgid "Download Private Key"
 msgstr "Скачать закрытый ключ"
 
-#: src/views/toolbox/SystemView.vue:107
+#: src/views/toolbox/SystemView.vue:108
 msgid "At least one NTP server is required"
 msgstr "Требуется хотя бы один NTP-сервер"
 
-#: src/views/toolbox/SystemView.vue:120
+#: src/views/toolbox/SystemView.vue:121
 msgid "System total %{ total }, used %{ used }, free %{ free }"
 msgstr "Всего в системе: %{ total }, использовано: %{ used }, свободно: %{ free }"
 
-#: src/views/toolbox/SystemView.vue:128
+#: src/views/toolbox/SystemView.vue:129
 msgid "Panel SWAP Size"
 msgstr "Размер swap панели"
 
-#: src/views/toolbox/SystemView.vue:145
+#: src/views/toolbox/SystemView.vue:146
 msgid "Enter hostname, e.g. myserver"
 msgstr "Введите имя хоста, например myserver"
 
-#: src/views/toolbox/SystemView.vue:160
+#: src/views/toolbox/SystemView.vue:161
 msgid "After manually changing the time, it may still be overwritten by system automatic time synchronization."
 msgstr "Время, измененное вручную, может быть снова перезаписано автоматической синхронизацией времени в системе."
 
-#: src/views/toolbox/SystemView.vue:166
+#: src/views/toolbox/SystemView.vue:167
 msgid "Select Timezone"
 msgstr "Выберите часовой пояс"
 
-#: src/views/toolbox/SystemView.vue:169
+#: src/views/toolbox/SystemView.vue:170
 msgid "Please select a timezone"
 msgstr "Выберите часовой пояс"
 
-#: src/views/toolbox/SystemView.vue:173
+#: src/views/toolbox/SystemView.vue:174
 msgid "Modify Time"
 msgstr "Изменить время"
 
-#: src/views/toolbox/SystemView.vue:176
+#: src/views/toolbox/SystemView.vue:177
 msgid "NTP Server"
 msgstr "NTP-сервер"
 
-#: src/views/toolbox/SystemView.vue:180
+#: src/views/toolbox/SystemView.vue:181
 msgid "Optional, leave empty to use default servers"
 msgstr "Необязательно; оставьте пустым, чтобы использовать серверы по умолчанию"
 
-#: src/views/toolbox/SystemView.vue:184
+#: src/views/toolbox/SystemView.vue:185
 msgid "Configure Default Servers"
 msgstr "Настроить серверы по умолчанию"
 
-#: src/views/toolbox/SystemView.vue:194
+#: src/views/toolbox/SystemView.vue:195
 msgid "Synchronize Time"
 msgstr "Синхронизировать время"
 
-#: src/views/toolbox/SystemView.vue:201
+#: src/views/toolbox/SystemView.vue:202
 msgid "System NTP Server Configuration"
 msgstr "Настройка системных NTP-серверов"
 
-#: src/views/toolbox/SystemView.vue:205
+#: src/views/toolbox/SystemView.vue:206
 msgid "Unable to detect NTP service. Please ensure chrony or systemd-timesyncd is installed."
 msgstr "Не удалось обнаружить службу NTP. Убедитесь, что установлен chrony или systemd-timesyncd."
 
-#: src/views/toolbox/SystemView.vue:212
+#: src/views/toolbox/SystemView.vue:213
 msgid "Current NTP service: %{ service }. Changes will be applied to system configuration."
 msgstr "Текущая служба NTP: %{ service }. Изменения будут применены к конфигурации системы."
 
-#: src/views/toolbox/SystemView.vue:225
+#: src/views/toolbox/SystemView.vue:226
 msgid "Enter NTP server address"
 msgstr "Введите адрес NTP-сервера"
 
-#: src/views/toolbox/SystemView.vue:250
+#: src/views/toolbox/SystemView.vue:251
 msgid "Reset to Default"
 msgstr "Вернуть значения по умолчанию"
 

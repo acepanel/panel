@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
 "Language: vi_VN\n"
-"PO-Revision-Date: 2026-12-22 10:31\n"
+"PO-Revision-Date: 2026-12-22 10:56\n"
 
 #: src/components/common/AppCertCard.vue:17
 msgid "Follow Panel Certificate"
@@ -69,8 +69,8 @@ msgstr "Chứng chỉ tùy chỉnh"
 #: src/views/tamper/TamperView.vue:50
 #: src/views/toolbox/SystemView.vue:56
 #: src/views/toolbox/SystemView.vue:61
-#: src/views/toolbox/SystemView.vue:71
-#: src/views/toolbox/SystemView.vue:100
+#: src/views/toolbox/SystemView.vue:72
+#: src/views/toolbox/SystemView.vue:101
 #: src/views/website/EditModal.vue:184
 msgid "Saved successfully"
 msgstr "Đã lưu"
@@ -154,10 +154,10 @@ msgstr "Khóa riêng"
 #: src/views/tamper/RuleModal.vue:123
 #: src/views/task/CreateModal.vue:490
 #: src/views/toolbox/SshView.vue:209
-#: src/views/toolbox/SystemView.vue:135
-#: src/views/toolbox/SystemView.vue:153
-#: src/views/toolbox/SystemView.vue:191
-#: src/views/toolbox/SystemView.vue:254
+#: src/views/toolbox/SystemView.vue:136
+#: src/views/toolbox/SystemView.vue:154
+#: src/views/toolbox/SystemView.vue:192
+#: src/views/toolbox/SystemView.vue:255
 #: src/views/toolbox/WebHookView.vue:304
 #: src/views/website/EditModal.vue:939
 msgid "Save"
@@ -480,7 +480,7 @@ msgstr "Gỡ bỏ"
 #: src/views/apps/docker/IndexView.vue:355
 #: src/views/apps/docker/IndexView.vue:379
 #: src/views/apps/nginx/NginxStreamView.vue:497
-#: src/views/toolbox/SystemView.vue:247
+#: src/views/toolbox/SystemView.vue:248
 msgid "Add"
 msgstr "Thêm"
 
@@ -813,7 +813,7 @@ msgstr "Lệnh có thể vẫn đang chạy. Đóng cửa sổ sẽ chấm dứt
 #: src/views/task/TaskView.vue:116
 #: src/views/toolbox/MigrationView.vue:350
 #: src/views/toolbox/MigrationView.vue:451
-#: src/views/toolbox/network/InterfaceView.vue:414
+#: src/views/toolbox/network/InterfaceView.vue:417
 #: src/views/website/edit/AdvancedTab.vue:67
 #: src/views/website/EditModal.vue:932
 msgid "Cancel"
@@ -1395,7 +1395,7 @@ msgstr "Tệp này có thay đổi chưa lưu. Làm mới sẽ loại bỏ các 
 #: src/views/ssh/SftpBrowser.vue:140
 #: src/views/tamper/TamperView.vue:351
 #: src/views/toolbox/MigrationView.vue:615
-#: src/views/toolbox/network/InterfaceView.vue:340
+#: src/views/toolbox/network/InterfaceView.vue:343
 #: src/views/toolbox/NetworkView.vue:170
 #: src/views/toolbox/PanelView.vue:75
 #: src/views/toolbox/PanelView.vue:209
@@ -2350,7 +2350,7 @@ msgstr "Hiện ở trang chủ"
 #: src/views/task/TaskView.vue:75
 #: src/views/toolbox/DiskView.vue:239
 #: src/views/toolbox/DiskView.vue:388
-#: src/views/toolbox/network/InterfaceView.vue:196
+#: src/views/toolbox/network/InterfaceView.vue:199
 #: src/views/toolbox/WebHookView.vue:129
 #: src/views/website/ListView.vue:262
 msgid "Actions"
@@ -3082,7 +3082,7 @@ msgstr "Chọn driver cgroup"
 
 #: src/views/apps/docker/IndexView.vue:255
 #: src/views/toolbox/network/InterfaceView.vue:80
-#: src/views/toolbox/network/InterfaceView.vue:184
+#: src/views/toolbox/network/InterfaceView.vue:187
 msgid "IPv6"
 msgstr "IPv6"
 
@@ -3286,7 +3286,7 @@ msgstr "Xem"
 #: src/views/apps/frp/FrpVisitorView.vue:80
 #: src/views/apps/rsync/IndexView.vue:93
 #: src/views/apps/supervisor/IndexView.vue:128
-#: src/views/toolbox/network/InterfaceView.vue:211
+#: src/views/toolbox/network/InterfaceView.vue:214
 msgid "Configure"
 msgstr "Cấu hình"
 
@@ -5056,7 +5056,7 @@ msgstr "Ngắt kết nối"
 #: src/views/database/ServerModal.vue:127
 #: src/views/database/UserList.vue:64
 #: src/views/ssh/HostModal.vue:75
-#: src/views/toolbox/SystemView.vue:140
+#: src/views/toolbox/SystemView.vue:141
 msgid "Host"
 msgstr "Host"
 
@@ -6514,7 +6514,7 @@ msgstr "Lưu trữ bền vững"
 #: src/views/log/SSHLog.vue:56
 #: src/views/monitor/AlertView.vue:137
 #: src/views/tamper/TamperView.vue:176
-#: src/views/toolbox/SystemView.vue:156
+#: src/views/toolbox/SystemView.vue:157
 #: src/views/website/stats/ErrorsTab.vue:54
 msgid "Time"
 msgstr "Thời gian"
@@ -9170,7 +9170,7 @@ msgid "Are you sure you want to synchronize database users (excluding password) 
 msgstr "Bạn có chắc chắn muốn đồng bộ người dùng cơ sở dữ liệu (không bao gồm mật khẩu) vào bảng điều khiển?"
 
 #: src/views/database/ServerList.vue:189
-#: src/views/toolbox/SystemView.vue:76
+#: src/views/toolbox/SystemView.vue:77
 msgid "Synchronized successfully"
 msgstr "Đã đồng bộ"
 
@@ -9978,7 +9978,6 @@ msgid "Forward"
 msgstr "Tiến"
 
 #: src/views/file/PathInput.vue:127
-#: src/views/toolbox/network/InterfaceView.vue:166
 msgid "Up"
 msgstr "Lên"
 
@@ -11134,7 +11133,7 @@ msgid "Environment Information"
 msgstr "Thông tin môi trường"
 
 #: src/views/home/IndexView.vue:809
-#: src/views/toolbox/SystemView.vue:142
+#: src/views/toolbox/SystemView.vue:143
 msgid "System Hostname"
 msgstr "Hostname hệ thống"
 
@@ -12930,7 +12929,7 @@ msgid "Manage Hosts"
 msgstr "Quản lý host"
 
 #: src/views/ssh/IndexView.vue:441
-#: src/views/toolbox/SystemView.vue:148
+#: src/views/toolbox/SystemView.vue:149
 msgid "Hosts"
 msgstr "Danh sách host"
 
@@ -14342,7 +14341,7 @@ msgid "Manual"
 msgstr "Thủ công"
 
 #: src/views/toolbox/network/InterfaceView.vue:71
-#: src/views/toolbox/network/InterfaceView.vue:177
+#: src/views/toolbox/network/InterfaceView.vue:180
 msgid "IPv4"
 msgstr "IPv4"
 
@@ -14450,68 +14449,73 @@ msgstr "Không thể chỉnh sửa an toàn cấu hình kế thừa của ifupdo
 msgid "The ifupdown interface has interleaved definitions"
 msgstr "Các định nghĩa của giao diện ifupdown này nằm xen kẽ nhau"
 
-#: src/views/toolbox/network/InterfaceView.vue:166
+#: src/views/toolbox/network/InterfaceView.vue:168
+msgctxt "network interface"
+msgid "Up"
+msgstr "Đã kết nối"
+
+#: src/views/toolbox/network/InterfaceView.vue:168
 msgid "Down"
 msgstr "Đã ngắt kết nối"
 
-#: src/views/toolbox/network/InterfaceView.vue:171
+#: src/views/toolbox/network/InterfaceView.vue:174
 msgid "MAC"
 msgstr "MAC"
 
-#: src/views/toolbox/network/InterfaceView.vue:191
-#: src/views/toolbox/network/InterfaceView.vue:359
+#: src/views/toolbox/network/InterfaceView.vue:194
+#: src/views/toolbox/network/InterfaceView.vue:362
 msgid "MTU"
 msgstr "MTU"
 
-#: src/views/toolbox/network/InterfaceView.vue:291
+#: src/views/toolbox/network/InterfaceView.vue:294
 msgid "Confirm Network Configuration Change"
 msgstr "Xác nhận thay đổi cấu hình mạng"
 
-#: src/views/toolbox/network/InterfaceView.vue:292
+#: src/views/toolbox/network/InterfaceView.vue:295
 msgid "Changing the primary IP address, gateway, or automatic address assignment may interrupt the panel connection. The change will be rolled back automatically unless you confirm it afterwards. Continue?"
 msgstr "Thay đổi địa chỉ IP chính, gateway hoặc cách gán địa chỉ tự động có thể làm gián đoạn kết nối đến bảng điều khiển. Thay đổi sẽ tự động được hoàn tác nếu sau đó bạn không xác nhận. Tiếp tục?"
 
-#: src/views/toolbox/network/InterfaceView.vue:313
+#: src/views/toolbox/network/InterfaceView.vue:316
 msgid "Network configuration changed. Confirm within %{ seconds }s to keep it, otherwise it will be rolled back automatically."
 msgstr "Cấu hình mạng đã thay đổi. Hãy xác nhận trong vòng %{ seconds } giây để giữ lại, nếu không thay đổi sẽ tự động được hoàn tác."
 
-#: src/views/toolbox/network/InterfaceView.vue:317
+#: src/views/toolbox/network/InterfaceView.vue:320
 msgid "A network configuration change is waiting for confirmation."
 msgstr "Có thay đổi cấu hình mạng đang chờ xác nhận."
 
-#: src/views/toolbox/network/InterfaceView.vue:322
+#: src/views/toolbox/network/InterfaceView.vue:325
 msgid "Keep change"
 msgstr "Giữ thay đổi"
 
-#: src/views/toolbox/network/InterfaceView.vue:325
+#: src/views/toolbox/network/InterfaceView.vue:328
 msgid "Roll back now"
 msgstr "Hoàn tác ngay"
 
-#: src/views/toolbox/network/InterfaceView.vue:334
+#: src/views/toolbox/network/InterfaceView.vue:337
 msgid "Current network manager: %{ manager }"
 msgstr "Trình quản lý mạng hiện tại: %{ manager }"
 
-#: src/views/toolbox/network/InterfaceView.vue:356
+#: src/views/toolbox/network/InterfaceView.vue:359
 msgid "Configure Network Interface: %{ name }"
 msgstr "Cấu hình giao diện mạng: %{ name }"
 
-#: src/views/toolbox/network/InterfaceView.vue:364
+#: src/views/toolbox/network/InterfaceView.vue:367
 msgid "0 follows the system default"
 msgstr "0 nghĩa là dùng giá trị mặc định của hệ thống"
 
-#: src/views/toolbox/network/InterfaceView.vue:373
+#: src/views/toolbox/network/InterfaceView.vue:376
 msgid "Address Assignment"
 msgstr "Cách gán địa chỉ"
 
-#: src/views/toolbox/network/InterfaceView.vue:378
+#: src/views/toolbox/network/InterfaceView.vue:381
 msgid "Default Gateway"
 msgstr "Gateway mặc định"
 
-#: src/views/toolbox/network/InterfaceView.vue:396
+#: src/views/toolbox/network/InterfaceView.vue:399
 msgid "Accept Automatically Assigned DNS"
 msgstr "Chấp nhận DNS được gán tự động"
 
-#: src/views/toolbox/network/InterfaceView.vue:416
+#: src/views/toolbox/network/InterfaceView.vue:419
 msgid "Save and Apply"
 msgstr "Lưu và áp dụng"
 
@@ -14921,71 +14925,71 @@ msgstr "Tạo lại"
 msgid "Download Private Key"
 msgstr "Tải xuống khóa riêng"
 
-#: src/views/toolbox/SystemView.vue:107
+#: src/views/toolbox/SystemView.vue:108
 msgid "At least one NTP server is required"
 msgstr "Cần ít nhất một máy chủ NTP"
 
-#: src/views/toolbox/SystemView.vue:120
+#: src/views/toolbox/SystemView.vue:121
 msgid "System total %{ total }, used %{ used }, free %{ free }"
 msgstr "Toàn hệ thống: tổng %{ total }, đã dùng %{ used }, còn trống %{ free }"
 
-#: src/views/toolbox/SystemView.vue:128
+#: src/views/toolbox/SystemView.vue:129
 msgid "Panel SWAP Size"
 msgstr "Dung lượng swap của bảng điều khiển"
 
-#: src/views/toolbox/SystemView.vue:145
+#: src/views/toolbox/SystemView.vue:146
 msgid "Enter hostname, e.g. myserver"
 msgstr "Nhập hostname, ví dụ: myserver"
 
-#: src/views/toolbox/SystemView.vue:160
+#: src/views/toolbox/SystemView.vue:161
 msgid "After manually changing the time, it may still be overwritten by system automatic time synchronization."
 msgstr "Sau khi chỉnh thủ công, thời gian vẫn có thể bị cơ chế tự động đồng bộ thời gian của hệ thống ghi đè."
 
-#: src/views/toolbox/SystemView.vue:166
+#: src/views/toolbox/SystemView.vue:167
 msgid "Select Timezone"
 msgstr "Chọn múi giờ"
 
-#: src/views/toolbox/SystemView.vue:169
+#: src/views/toolbox/SystemView.vue:170
 msgid "Please select a timezone"
 msgstr "Chọn múi giờ"
 
-#: src/views/toolbox/SystemView.vue:173
+#: src/views/toolbox/SystemView.vue:174
 msgid "Modify Time"
 msgstr "Sửa thời gian"
 
-#: src/views/toolbox/SystemView.vue:176
+#: src/views/toolbox/SystemView.vue:177
 msgid "NTP Server"
 msgstr "Máy chủ NTP"
 
-#: src/views/toolbox/SystemView.vue:180
+#: src/views/toolbox/SystemView.vue:181
 msgid "Optional, leave empty to use default servers"
 msgstr "Không bắt buộc, để trống để dùng máy chủ mặc định"
 
-#: src/views/toolbox/SystemView.vue:184
+#: src/views/toolbox/SystemView.vue:185
 msgid "Configure Default Servers"
 msgstr "Cấu hình máy chủ mặc định"
 
-#: src/views/toolbox/SystemView.vue:194
+#: src/views/toolbox/SystemView.vue:195
 msgid "Synchronize Time"
 msgstr "Đồng bộ thời gian"
 
-#: src/views/toolbox/SystemView.vue:201
+#: src/views/toolbox/SystemView.vue:202
 msgid "System NTP Server Configuration"
 msgstr "Cấu hình máy chủ NTP của hệ thống"
 
-#: src/views/toolbox/SystemView.vue:205
+#: src/views/toolbox/SystemView.vue:206
 msgid "Unable to detect NTP service. Please ensure chrony or systemd-timesyncd is installed."
 msgstr "Không phát hiện được dịch vụ NTP. Vui lòng đảm bảo đã cài đặt chrony hoặc systemd-timesyncd."
 
-#: src/views/toolbox/SystemView.vue:212
+#: src/views/toolbox/SystemView.vue:213
 msgid "Current NTP service: %{ service }. Changes will be applied to system configuration."
 msgstr "Dịch vụ NTP hiện tại: %{ service }. Các thay đổi sẽ được áp dụng vào cấu hình hệ thống."
 
-#: src/views/toolbox/SystemView.vue:225
+#: src/views/toolbox/SystemView.vue:226
 msgid "Enter NTP server address"
 msgstr "Nhập địa chỉ máy chủ NTP"
 
-#: src/views/toolbox/SystemView.vue:250
+#: src/views/toolbox/SystemView.vue:251
 msgid "Reset to Default"
 msgstr "Đặt lại về mặc định"
 

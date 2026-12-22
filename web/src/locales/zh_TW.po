@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
-"PO-Revision-Date: 2026-12-17 13:47\n"
+"PO-Revision-Date: 2026-12-22 10:56\n"
 
 #: src/components/common/AppCertCard.vue:17
 msgid "Follow Panel Certificate"
@@ -69,8 +69,8 @@ msgstr "自訂憑證"
 #: src/views/tamper/TamperView.vue:50
 #: src/views/toolbox/SystemView.vue:56
 #: src/views/toolbox/SystemView.vue:61
-#: src/views/toolbox/SystemView.vue:71
-#: src/views/toolbox/SystemView.vue:100
+#: src/views/toolbox/SystemView.vue:72
+#: src/views/toolbox/SystemView.vue:101
 #: src/views/website/EditModal.vue:184
 msgid "Saved successfully"
 msgstr "儲存成功"
@@ -154,10 +154,10 @@ msgstr "私鑰"
 #: src/views/tamper/RuleModal.vue:123
 #: src/views/task/CreateModal.vue:490
 #: src/views/toolbox/SshView.vue:209
-#: src/views/toolbox/SystemView.vue:135
-#: src/views/toolbox/SystemView.vue:153
-#: src/views/toolbox/SystemView.vue:191
-#: src/views/toolbox/SystemView.vue:254
+#: src/views/toolbox/SystemView.vue:136
+#: src/views/toolbox/SystemView.vue:154
+#: src/views/toolbox/SystemView.vue:192
+#: src/views/toolbox/SystemView.vue:255
 #: src/views/toolbox/WebHookView.vue:304
 #: src/views/website/EditModal.vue:939
 msgid "Save"
@@ -480,7 +480,7 @@ msgstr "移除"
 #: src/views/apps/docker/IndexView.vue:355
 #: src/views/apps/docker/IndexView.vue:379
 #: src/views/apps/nginx/NginxStreamView.vue:497
-#: src/views/toolbox/SystemView.vue:247
+#: src/views/toolbox/SystemView.vue:248
 msgid "Add"
 msgstr "新增"
 
@@ -813,7 +813,7 @@ msgstr "命令可能仍在執行。關閉視窗將終止命令，您確定嗎？
 #: src/views/task/TaskView.vue:116
 #: src/views/toolbox/MigrationView.vue:350
 #: src/views/toolbox/MigrationView.vue:451
-#: src/views/toolbox/network/InterfaceView.vue:414
+#: src/views/toolbox/network/InterfaceView.vue:417
 #: src/views/website/edit/AdvancedTab.vue:67
 #: src/views/website/EditModal.vue:932
 msgid "Cancel"
@@ -1395,7 +1395,7 @@ msgstr "此檔案有未儲存的變更。重新整理將捨棄它們。是否繼
 #: src/views/ssh/SftpBrowser.vue:140
 #: src/views/tamper/TamperView.vue:351
 #: src/views/toolbox/MigrationView.vue:615
-#: src/views/toolbox/network/InterfaceView.vue:340
+#: src/views/toolbox/network/InterfaceView.vue:343
 #: src/views/toolbox/NetworkView.vue:170
 #: src/views/toolbox/PanelView.vue:75
 #: src/views/toolbox/PanelView.vue:209
@@ -2350,7 +2350,7 @@ msgstr "在主頁顯示"
 #: src/views/task/TaskView.vue:75
 #: src/views/toolbox/DiskView.vue:239
 #: src/views/toolbox/DiskView.vue:388
-#: src/views/toolbox/network/InterfaceView.vue:196
+#: src/views/toolbox/network/InterfaceView.vue:199
 #: src/views/toolbox/WebHookView.vue:129
 #: src/views/website/ListView.vue:262
 msgid "Actions"
@@ -3082,7 +3082,7 @@ msgstr "選擇 cgroup 驅動"
 
 #: src/views/apps/docker/IndexView.vue:255
 #: src/views/toolbox/network/InterfaceView.vue:80
-#: src/views/toolbox/network/InterfaceView.vue:184
+#: src/views/toolbox/network/InterfaceView.vue:187
 msgid "IPv6"
 msgstr "IPv6"
 
@@ -3286,7 +3286,7 @@ msgstr "查看"
 #: src/views/apps/frp/FrpVisitorView.vue:80
 #: src/views/apps/rsync/IndexView.vue:93
 #: src/views/apps/supervisor/IndexView.vue:128
-#: src/views/toolbox/network/InterfaceView.vue:211
+#: src/views/toolbox/network/InterfaceView.vue:214
 msgid "Configure"
 msgstr "配置"
 
@@ -5056,7 +5056,7 @@ msgstr "終止"
 #: src/views/database/ServerModal.vue:127
 #: src/views/database/UserList.vue:64
 #: src/views/ssh/HostModal.vue:75
-#: src/views/toolbox/SystemView.vue:140
+#: src/views/toolbox/SystemView.vue:141
 msgid "Host"
 msgstr "主機"
 
@@ -6514,7 +6514,7 @@ msgstr "持久化儲存"
 #: src/views/log/SSHLog.vue:56
 #: src/views/monitor/AlertView.vue:137
 #: src/views/tamper/TamperView.vue:176
-#: src/views/toolbox/SystemView.vue:156
+#: src/views/toolbox/SystemView.vue:157
 #: src/views/website/stats/ErrorsTab.vue:54
 msgid "Time"
 msgstr "時間"
@@ -9170,7 +9170,7 @@ msgid "Are you sure you want to synchronize database users (excluding password) 
 msgstr "您確定要將資料庫使用者（不含密碼）同步到面板嗎？"
 
 #: src/views/database/ServerList.vue:189
-#: src/views/toolbox/SystemView.vue:76
+#: src/views/toolbox/SystemView.vue:77
 msgid "Synchronized successfully"
 msgstr "同步成功"
 
@@ -9978,7 +9978,6 @@ msgid "Forward"
 msgstr "前進"
 
 #: src/views/file/PathInput.vue:127
-#: src/views/toolbox/network/InterfaceView.vue:166
 msgid "Up"
 msgstr "上一級"
 
@@ -11134,7 +11133,7 @@ msgid "Environment Information"
 msgstr "環境資訊"
 
 #: src/views/home/IndexView.vue:809
-#: src/views/toolbox/SystemView.vue:142
+#: src/views/toolbox/SystemView.vue:143
 msgid "System Hostname"
 msgstr "系統主機名"
 
@@ -12930,7 +12929,7 @@ msgid "Manage Hosts"
 msgstr "管理主機"
 
 #: src/views/ssh/IndexView.vue:441
-#: src/views/toolbox/SystemView.vue:148
+#: src/views/toolbox/SystemView.vue:149
 msgid "Hosts"
 msgstr "Hosts"
 
@@ -14342,7 +14341,7 @@ msgid "Manual"
 msgstr "手動"
 
 #: src/views/toolbox/network/InterfaceView.vue:71
-#: src/views/toolbox/network/InterfaceView.vue:177
+#: src/views/toolbox/network/InterfaceView.vue:180
 msgid "IPv4"
 msgstr "IPv4"
 
@@ -14450,68 +14449,73 @@ msgstr "無法安全編輯 ifupdown 繼承配置"
 msgid "The ifupdown interface has interleaved definitions"
 msgstr "ifupdown 介面定義相互交錯"
 
-#: src/views/toolbox/network/InterfaceView.vue:166
+#: src/views/toolbox/network/InterfaceView.vue:168
+msgctxt "network interface"
+msgid "Up"
+msgstr "已連線"
+
+#: src/views/toolbox/network/InterfaceView.vue:168
 msgid "Down"
 msgstr "已斷開"
 
-#: src/views/toolbox/network/InterfaceView.vue:171
+#: src/views/toolbox/network/InterfaceView.vue:174
 msgid "MAC"
 msgstr "MAC"
 
-#: src/views/toolbox/network/InterfaceView.vue:191
-#: src/views/toolbox/network/InterfaceView.vue:359
+#: src/views/toolbox/network/InterfaceView.vue:194
+#: src/views/toolbox/network/InterfaceView.vue:362
 msgid "MTU"
 msgstr "MTU"
 
-#: src/views/toolbox/network/InterfaceView.vue:291
+#: src/views/toolbox/network/InterfaceView.vue:294
 msgid "Confirm Network Configuration Change"
 msgstr "確認更改網路配置"
 
-#: src/views/toolbox/network/InterfaceView.vue:292
+#: src/views/toolbox/network/InterfaceView.vue:295
 msgid "Changing the primary IP address, gateway, or automatic address assignment may interrupt the panel connection. The change will be rolled back automatically unless you confirm it afterwards. Continue?"
 msgstr "更改主 IP 地址、網關或自動地址分配可能會中斷面板連接。除非隨後進行確認，否則更改將自動回滾。是否繼續？"
 
-#: src/views/toolbox/network/InterfaceView.vue:313
+#: src/views/toolbox/network/InterfaceView.vue:316
 msgid "Network configuration changed. Confirm within %{ seconds }s to keep it, otherwise it will be rolled back automatically."
 msgstr "網路配置已更改。請在 %{ seconds } 秒內確認以保留更改，否則將自動回滾。"
 
-#: src/views/toolbox/network/InterfaceView.vue:317
+#: src/views/toolbox/network/InterfaceView.vue:320
 msgid "A network configuration change is waiting for confirmation."
 msgstr "網路配置更改正在等待確認。"
 
-#: src/views/toolbox/network/InterfaceView.vue:322
+#: src/views/toolbox/network/InterfaceView.vue:325
 msgid "Keep change"
 msgstr "保留更改"
 
-#: src/views/toolbox/network/InterfaceView.vue:325
+#: src/views/toolbox/network/InterfaceView.vue:328
 msgid "Roll back now"
 msgstr "立即回滾"
 
-#: src/views/toolbox/network/InterfaceView.vue:334
+#: src/views/toolbox/network/InterfaceView.vue:337
 msgid "Current network manager: %{ manager }"
 msgstr "當前網路管理器：%{ manager }"
 
-#: src/views/toolbox/network/InterfaceView.vue:356
+#: src/views/toolbox/network/InterfaceView.vue:359
 msgid "Configure Network Interface: %{ name }"
 msgstr "配置網路介面：%{ name }"
 
-#: src/views/toolbox/network/InterfaceView.vue:364
+#: src/views/toolbox/network/InterfaceView.vue:367
 msgid "0 follows the system default"
 msgstr "0 表示跟隨系統預設值"
 
-#: src/views/toolbox/network/InterfaceView.vue:373
+#: src/views/toolbox/network/InterfaceView.vue:376
 msgid "Address Assignment"
 msgstr "地址分配"
 
-#: src/views/toolbox/network/InterfaceView.vue:378
+#: src/views/toolbox/network/InterfaceView.vue:381
 msgid "Default Gateway"
 msgstr "預設網關"
 
-#: src/views/toolbox/network/InterfaceView.vue:396
+#: src/views/toolbox/network/InterfaceView.vue:399
 msgid "Accept Automatically Assigned DNS"
 msgstr "接受自動分配的 DNS"
 
-#: src/views/toolbox/network/InterfaceView.vue:416
+#: src/views/toolbox/network/InterfaceView.vue:419
 msgid "Save and Apply"
 msgstr "儲存並應用"
 
@@ -14921,71 +14925,71 @@ msgstr "重新生成"
 msgid "Download Private Key"
 msgstr "下載私鑰"
 
-#: src/views/toolbox/SystemView.vue:107
+#: src/views/toolbox/SystemView.vue:108
 msgid "At least one NTP server is required"
 msgstr "至少需要一台 NTP 伺服器"
 
-#: src/views/toolbox/SystemView.vue:120
+#: src/views/toolbox/SystemView.vue:121
 msgid "System total %{ total }, used %{ used }, free %{ free }"
 msgstr "系統總計 %{ total }，已使用 %{ used }，可用 %{ free }"
 
-#: src/views/toolbox/SystemView.vue:128
+#: src/views/toolbox/SystemView.vue:129
 msgid "Panel SWAP Size"
 msgstr "面板 SWAP 大小"
 
-#: src/views/toolbox/SystemView.vue:145
+#: src/views/toolbox/SystemView.vue:146
 msgid "Enter hostname, e.g. myserver"
 msgstr "輸入主機名，例如 myserver"
 
-#: src/views/toolbox/SystemView.vue:160
+#: src/views/toolbox/SystemView.vue:161
 msgid "After manually changing the time, it may still be overwritten by system automatic time synchronization."
 msgstr "手動更改時間後，仍可能被系統自動時間同步覆蓋。"
 
-#: src/views/toolbox/SystemView.vue:166
+#: src/views/toolbox/SystemView.vue:167
 msgid "Select Timezone"
 msgstr "選擇時區"
 
-#: src/views/toolbox/SystemView.vue:169
+#: src/views/toolbox/SystemView.vue:170
 msgid "Please select a timezone"
 msgstr "請選擇時區"
 
-#: src/views/toolbox/SystemView.vue:173
+#: src/views/toolbox/SystemView.vue:174
 msgid "Modify Time"
 msgstr "修改時間"
 
-#: src/views/toolbox/SystemView.vue:176
+#: src/views/toolbox/SystemView.vue:177
 msgid "NTP Server"
 msgstr "NTP 伺服器"
 
-#: src/views/toolbox/SystemView.vue:180
+#: src/views/toolbox/SystemView.vue:181
 msgid "Optional, leave empty to use default servers"
 msgstr "可選，留空以使用預設伺服器"
 
-#: src/views/toolbox/SystemView.vue:184
+#: src/views/toolbox/SystemView.vue:185
 msgid "Configure Default Servers"
 msgstr "設定預設伺服器"
 
-#: src/views/toolbox/SystemView.vue:194
+#: src/views/toolbox/SystemView.vue:195
 msgid "Synchronize Time"
 msgstr "同步時間"
 
-#: src/views/toolbox/SystemView.vue:201
+#: src/views/toolbox/SystemView.vue:202
 msgid "System NTP Server Configuration"
 msgstr "系統 NTP 伺服器設定"
 
-#: src/views/toolbox/SystemView.vue:205
+#: src/views/toolbox/SystemView.vue:206
 msgid "Unable to detect NTP service. Please ensure chrony or systemd-timesyncd is installed."
 msgstr "無法檢測到 NTP 服務。請確保已安裝 chrony 或 systemd-timesyncd。"
 
-#: src/views/toolbox/SystemView.vue:212
+#: src/views/toolbox/SystemView.vue:213
 msgid "Current NTP service: %{ service }. Changes will be applied to system configuration."
 msgstr "當前 NTP 服務：%{ service }。更改將應用於系統配置。"
 
-#: src/views/toolbox/SystemView.vue:225
+#: src/views/toolbox/SystemView.vue:226
 msgid "Enter NTP server address"
 msgstr "輸入 NTP 伺服器位址"
 
-#: src/views/toolbox/SystemView.vue:250
+#: src/views/toolbox/SystemView.vue:251
 msgid "Reset to Default"
 msgstr "重設為預設值"
 

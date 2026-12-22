@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
-"PO-Revision-Date: 2026-12-22 10:31\n"
+"PO-Revision-Date: 2026-12-22 10:56\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -4880,7 +4880,7 @@ msgstr "không thể lấy trạng thái Grafana: %v"
 msgid "failed to get home apps: %v"
 msgstr "không thể lấy danh sách ứng dụng trên trang chủ: %v"
 
-#: internal/data/website.go:511
+#: internal/data/website.go:503
 msgid "failed to get index template file: %v"
 msgstr "không thể lấy tệp mẫu trang chủ: %v"
 
@@ -5033,8 +5033,8 @@ msgstr "không thể mở phiên SFTP trên %s: %v"
 #: internal/biz/cert.go:374
 #: internal/biz/setting.go:174
 #: internal/biz/setting.go:289
-#: internal/data/website.go:612
-#: internal/data/website.go:921
+#: internal/data/website.go:597
+#: internal/data/website.go:906
 msgid "failed to parse certificate: %v"
 msgstr "không thể phân tích chứng chỉ: %v"
 
@@ -5055,8 +5055,8 @@ msgstr "không thể phân tích trang đăng nhập phpMyAdmin"
 #: internal/biz/cert.go:378
 #: internal/biz/setting.go:177
 #: internal/biz/setting.go:292
-#: internal/data/website.go:615
-#: internal/data/website.go:924
+#: internal/data/website.go:600
+#: internal/data/website.go:909
 msgid "failed to parse private key: %v"
 msgstr "không thể phân tích khóa riêng: %v"
 
@@ -7011,7 +7011,7 @@ msgstr "không tìm thấy quy tắc"
 msgid "running"
 msgstr "đang chạy"
 
-#: internal/data/website.go:659
+#: internal/data/website.go:644
 msgid "runtime directory does not exist"
 msgstr "thư mục chạy không tồn tại"
 
@@ -7963,7 +7963,7 @@ msgstr "đã cập nhật trang web mặc định"
 msgid "website deleted"
 msgstr "đã xóa trang web"
 
-#: internal/data/website.go:673
+#: internal/data/website.go:658
 msgid "website directory does not exist"
 msgstr "thư mục trang web không tồn tại"
 
