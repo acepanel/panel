@@ -51,7 +51,7 @@ require (
 	github.com/libtnb/validator/contrib/openapi v0.3.1
 	github.com/libtnb/wire v0.3.0
 	github.com/medama-io/go-useragent v1.2.5
-	github.com/mholt/acmez/v3 v3.1.7
+	github.com/mholt/acmez/v3 v3.2.0
 	github.com/moby/moby/api v1.57.1
 	github.com/moby/moby/client v0.6.4
 	github.com/molecule-man/go-brrr v1.3.1
@@ -65,7 +65,7 @@ require (
 	github.com/spf13/cast v1.11.0
 	github.com/stretchr/testify v1.12.1
 	github.com/studio-b12/gowebdav v0.13.0
-	github.com/urfave/cli/v3 v3.16.1
+	github.com/urfave/cli/v3 v3.16.2
 	github.com/valyala/fastjson v1.6.10
 	github.com/wneessen/go-mail v0.8.2
 	github.com/xuri/excelize/v2 v2.11.1
