@@ -83,7 +83,7 @@
     "unplugin-auto-import": "21.1.0",
     "unplugin-icons": "24.0.1",
     "unplugin-vue-components": "32.1.0",
-    "vite": "8.4.5",
+    "vite": "8.4.6",
     "vite-plugin-compression2": "2.5.4",
     "vite-plugin-vue-devtools": "8.2.1",
     "vue-tsc": "3.4.4"
