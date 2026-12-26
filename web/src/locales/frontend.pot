@@ -20,6 +20,7 @@ msgstr ""
 #: src/views/monitor/AlertRuleModal.tsx:141
 #: src/views/monitor/ChannelModal.tsx:114
 #: src/views/tamper/RuleModal.tsx:117
+#: src/views/toolbox/disk/FstabModal.tsx:125
 msgid "Add"
 msgstr ""
 
@@ -114,6 +115,7 @@ msgstr ""
 #: src/views/tamper/TamperView.tsx:146
 #: src/views/task/CreateModal.tsx:139
 #: src/views/task/CronView.tsx:62
+#: src/views/toolbox/disk/FstabModal.tsx:77
 #: src/views/toolbox/SystemView.tsx:79
 #: src/views/toolbox/SystemView.tsx:106
 #: src/views/toolbox/SystemView.tsx:158
@@ -259,7 +261,7 @@ msgstr ""
 #: src/views/firewall/scan/BlocksPane.tsx:42
 #: src/views/firewall/scan/EventsPane.tsx:73
 #: src/views/monitor/AlertRecordView.tsx:31
-#: src/views/monitor/SettingView.tsx:130
+#: src/views/monitor/SettingView.tsx:134
 #: src/views/tamper/LogPane.tsx:26
 #: src/views/website/SettingView.tsx:250
 msgid "Cleared successfully"
@@ -634,7 +636,7 @@ msgstr ""
 #: src/views/container/VolumeView.tsx:41
 #: src/views/database/ServerList.tsx:130
 #: src/views/database/ServerModal.tsx:84
-#: src/views/environment/php/ModulesTab.tsx:72
+#: src/views/environment/php/ModulesTab.tsx:75
 #: src/views/file/FileItem.tsx:78
 #: src/views/file/PropertyModal.tsx:42
 #: src/views/file/ToolBar.tsx:216
@@ -1393,6 +1395,7 @@ msgstr ""
 #: src/views/ssh/HostModal.tsx:123
 #: src/views/tamper/RuleModal.tsx:117
 #: src/views/task/CreateModal.tsx:180
+#: src/views/toolbox/disk/FstabModal.tsx:125
 #: src/views/toolbox/SshView.tsx:89
 #: src/views/toolbox/SystemView.tsx:167
 #: src/views/toolbox/WebHookView.tsx:277
@@ -1503,7 +1506,7 @@ msgstr ""
 
 #: src/components/file-editor/EditorSettingsModal.tsx:81
 #: src/views/app/StoreToolbar.tsx:40
-#: src/views/environment/php/ModulesTab.tsx:52
+#: src/views/environment/php/ModulesTab.tsx:55
 #: src/views/firewall/RuleView.tsx:146
 #: src/views/log/FilterSelect.tsx:28
 #: src/views/project/IndexView.tsx:15
@@ -2051,7 +2054,7 @@ msgstr ""
 #: src/views/database/RedisDataView.tsx:125
 #: src/views/database/ServerList.tsx:202
 #: src/views/database/UserList.tsx:139
-#: src/views/environment/php/ModulesTab.tsx:93
+#: src/views/environment/php/ModulesTab.tsx:96
 #: src/views/file/FileItem.tsx:83
 #: src/views/file/FileItem.tsx:367
 #: src/views/file/ShareModal.tsx:231
@@ -2070,7 +2073,7 @@ msgstr ""
 #: src/views/task/CronView.tsx:130
 #: src/views/task/TaskView.tsx:90
 #: src/views/toolbox/disk/DiskList.tsx:179
-#: src/views/toolbox/disk/FstabView.tsx:61
+#: src/views/toolbox/disk/FstabView.tsx:65
 #: src/views/toolbox/disk/LvmView.tsx:97
 #: src/views/toolbox/disk/LvmView.tsx:160
 #: src/views/toolbox/disk/LvmView.tsx:213
@@ -2260,7 +2263,7 @@ msgid "Login"
 msgstr ""
 
 #: src/locales/menu.ts:16
-#: src/views/monitor/SettingView.tsx:82
+#: src/views/monitor/SettingView.tsx:83
 msgid "Monitoring"
 msgstr ""
 
@@ -2286,9 +2289,9 @@ msgid "Toolbox"
 msgstr ""
 
 #: src/locales/menu.ts:22
-#: src/views/app/InstalledView.tsx:97
-#: src/views/app/InstalledView.tsx:101
-#: src/views/app/InstalledView.tsx:101
+#: src/views/app/InstalledView.tsx:99
+#: src/views/app/InstalledView.tsx:103
+#: src/views/app/InstalledView.tsx:103
 #: src/views/app/ItemTable.tsx:107
 #: src/views/app/ItemTable.tsx:111
 #: src/views/environment/php/ComposerTab.tsx:54
@@ -2328,7 +2331,7 @@ msgid "Container engine not installed"
 msgstr ""
 
 #: src/router/guard/app-install-guard.ts:20
-#: src/views/app/InstalledView.tsx:124
+#: src/views/app/InstalledView.tsx:126
 msgid "App not installed"
 msgstr ""
 
@@ -2350,7 +2353,7 @@ msgid "Upload completed"
 msgstr ""
 
 #: src/utils/bulk.ts:32
-#: src/views/app/InstalledView.tsx:69
+#: src/views/app/InstalledView.tsx:74
 #: src/views/firewall/shared.tsx:187
 #: src/views/toolbox/LogView.tsx:183
 #: src/views/toolbox/migration/ProgressStep.tsx:114
@@ -2378,8 +2381,8 @@ msgstr ""
 #: src/utils/common/index.ts:31
 #: src/views/monitor/metrics.ts:102
 #: src/views/monitor/metrics.ts:114
-#: src/views/monitor/SettingView.tsx:94
-#: src/views/monitor/SettingView.tsx:101
+#: src/views/monitor/SettingView.tsx:102
+#: src/views/monitor/SettingView.tsx:109
 msgid "days"
 msgstr ""
 
@@ -2525,18 +2528,18 @@ msgstr ""
 #: src/views/app/IndexView.tsx:33
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:59
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:60
-#: src/views/environment/php/ModulesTab.tsx:53
-#: src/views/environment/php/ModulesTab.tsx:87
+#: src/views/environment/php/ModulesTab.tsx:56
+#: src/views/environment/php/ModulesTab.tsx:90
 msgid "Installed"
 msgstr ""
 
 #: src/views/app/IndexView.tsx:34
-#: src/views/app/InstalledView.tsx:128
+#: src/views/app/InstalledView.tsx:130
 msgid "Native App"
 msgstr ""
 
 #: src/views/app/IndexView.tsx:35
-#: src/views/app/InstalledView.tsx:80
+#: src/views/app/InstalledView.tsx:46
 msgid "Operating Environment"
 msgstr ""
 
@@ -2550,13 +2553,13 @@ msgstr ""
 msgid "Update Cache"
 msgstr ""
 
-#: src/views/app/InstalledView.tsx:93
+#: src/views/app/InstalledView.tsx:95
 #: src/views/app/ItemTable.tsx:109
 #: src/views/container/ContainerCreate.tsx:166
 msgid "Confirm Update"
 msgstr ""
 
-#: src/views/app/InstalledView.tsx:94
+#: src/views/app/InstalledView.tsx:96
 msgid "Updating may reset related configurations to default state, are you sure to update the selected apps and environments?"
 msgstr ""
 
@@ -2602,7 +2605,7 @@ msgstr ""
 #: src/views/container/ImageView.tsx:82
 #: src/views/database/ServerList.tsx:157
 #: src/views/database/UserList.tsx:96
-#: src/views/environment/php/ModulesTab.tsx:81
+#: src/views/environment/php/ModulesTab.tsx:84
 #: src/views/file/UploadTable.tsx:195
 #: src/views/firewall/RuleView.tsx:126
 #: src/views/log/HttpLog.tsx:42
@@ -2641,15 +2644,15 @@ msgstr ""
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:109
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:117
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:122
-#: src/views/environment/php/ModulesTab.tsx:102
-#: src/views/environment/php/ModulesTab.tsx:109
+#: src/views/environment/php/ModulesTab.tsx:106
+#: src/views/environment/php/ModulesTab.tsx:113
 msgid "Uninstall"
 msgstr ""
 
 #: src/views/app/ItemTable.tsx:122
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:104
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:120
-#: src/views/environment/php/ModulesTab.tsx:105
+#: src/views/environment/php/ModulesTab.tsx:109
 msgid "Confirm Uninstall"
 msgstr ""
 
@@ -2662,8 +2665,8 @@ msgstr ""
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:131
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:135
 #: src/views/environment/php/ComposerTab.tsx:45
-#: src/views/environment/php/ModulesTab.tsx:115
-#: src/views/environment/php/ModulesTab.tsx:121
+#: src/views/environment/php/ModulesTab.tsx:119
+#: src/views/environment/php/ModulesTab.tsx:125
 msgid "Install"
 msgstr ""
 
@@ -3328,6 +3331,7 @@ msgstr ""
 #: src/views/apps/stalwart/DomainView.tsx:184
 #: src/views/apps/supervisor/AddProcessModal.tsx:35
 #: src/views/database/ServerModal.tsx:66
+#: src/views/toolbox/disk/FstabModal.tsx:80
 msgid "Added successfully"
 msgstr ""
 
@@ -3493,6 +3497,8 @@ msgstr ""
 #: src/views/ssh/HostDrawer.tsx:75
 #: src/views/tamper/RulePane.tsx:94
 #: src/views/task/CronView.tsx:138
+#: src/views/toolbox/disk/FstabModal.tsx:37
+#: src/views/toolbox/disk/FstabView.tsx:71
 #: src/views/toolbox/WebHookView.tsx:151
 #: src/views/website/ListView.tsx:372
 msgid "Edit"
@@ -5729,7 +5735,7 @@ msgstr ""
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:55
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:233
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:61
-#: src/views/environment/php/ModulesTab.tsx:89
+#: src/views/environment/php/ModulesTab.tsx:92
 #: src/views/firewall/IndexView.tsx:75
 msgid "Not Installed"
 msgstr ""
@@ -5757,14 +5763,14 @@ msgstr ""
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:120
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:133
-#: src/views/environment/php/ModulesTab.tsx:117
+#: src/views/environment/php/ModulesTab.tsx:121
 msgid "Confirm Install"
 msgstr ""
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:121
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:234
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:134
-#: src/views/environment/php/ModulesTab.tsx:118
+#: src/views/environment/php/ModulesTab.tsx:122
 msgid "Are you sure you want to install %{ name }?"
 msgstr ""
 
@@ -5960,7 +5966,7 @@ msgid "Config"
 msgstr ""
 
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:121
-#: src/views/environment/php/ModulesTab.tsx:106
+#: src/views/environment/php/ModulesTab.tsx:110
 msgid "Are you sure you want to uninstall %{ name }?"
 msgstr ""
 
@@ -6353,6 +6359,8 @@ msgstr ""
 
 #: src/views/apps/s3fs/IndexView.tsx:92
 #: src/views/apps/s3fs/IndexView.tsx:114
+#: src/views/toolbox/disk/FstabModal.tsx:37
+#: src/views/toolbox/disk/FstabView.tsx:88
 msgid "Add Mount"
 msgstr ""
 
@@ -6998,7 +7006,7 @@ msgstr ""
 #: src/views/database/RedisDataView.tsx:210
 #: src/views/file/UploadTable.tsx:330
 #: src/views/monitor/AlertRecordView.tsx:76
-#: src/views/monitor/SettingView.tsx:142
+#: src/views/monitor/SettingView.tsx:146
 #: src/views/website/SettingView.tsx:276
 #: src/views/website/SettingView.tsx:279
 msgid "Clear"
@@ -8228,7 +8236,7 @@ msgid "Volumes"
 msgstr ""
 
 #: src/views/container/LabelOptionFields.tsx:22
-#: src/views/toolbox/disk/FstabView.tsx:54
+#: src/views/toolbox/disk/FstabView.tsx:58
 msgid "Options"
 msgstr ""
 
@@ -8325,7 +8333,8 @@ msgstr ""
 #: src/views/home/ResourceOverview.tsx:127
 #: src/views/toolbox/disk/DeviceModal.tsx:160
 #: src/views/toolbox/disk/DiskList.tsx:165
-#: src/views/toolbox/disk/FstabView.tsx:38
+#: src/views/toolbox/disk/FstabModal.tsx:113
+#: src/views/toolbox/disk/FstabView.tsx:42
 msgid "Mount Point"
 msgstr ""
 
@@ -8757,6 +8766,10 @@ msgstr ""
 
 #: src/views/environment/php/LogTab.tsx:34
 msgid "Slow Logs"
+msgstr ""
+
+#: src/views/environment/php/ModulesTab.tsx:90
+msgid "Built-in"
 msgstr ""
 
 #: src/views/environment/php/OpcacheTab.tsx:47
@@ -10766,7 +10779,7 @@ msgstr ""
 
 #: src/views/monitor/AlertRuleModal.tsx:117
 #: src/views/monitor/AlertRuleView.tsx:97
-#: src/views/monitor/SettingView.tsx:91
+#: src/views/monitor/SettingView.tsx:99
 #: src/views/setting/SettingSafe.tsx:59
 msgid "minutes"
 msgstr ""
@@ -10778,7 +10791,7 @@ msgstr ""
 #: src/views/monitor/AlertRuleModal.tsx:127
 #: src/views/monitor/AlertRuleView.tsx:105
 #: src/views/monitor/IndexView.tsx:21
-#: src/views/monitor/SettingView.tsx:115
+#: src/views/monitor/SettingView.tsx:119
 msgid "Notify Channels"
 msgstr ""
 
@@ -11094,41 +11107,41 @@ msgstr ""
 msgid "SSH brute-force attempts"
 msgstr ""
 
-#: src/views/monitor/SettingView.tsx:83
+#: src/views/monitor/SettingView.tsx:89
 #: src/views/monitor/SystemView.tsx:137
 msgid "Enable Monitoring"
 msgstr ""
 
-#: src/views/monitor/SettingView.tsx:88
+#: src/views/monitor/SettingView.tsx:96
 msgid "Collection Interval"
 msgstr ""
 
-#: src/views/monitor/SettingView.tsx:93
+#: src/views/monitor/SettingView.tsx:101
 msgid "Save Days"
 msgstr ""
 
-#: src/views/monitor/SettingView.tsx:98
+#: src/views/monitor/SettingView.tsx:106
 msgid "Alert Record Retention"
 msgstr ""
 
-#: src/views/monitor/SettingView.tsx:104
+#: src/views/monitor/SettingView.tsx:112
 msgid "System Event Notifications"
 msgstr ""
 
-#: src/views/monitor/SettingView.tsx:107
+#: src/views/monitor/SettingView.tsx:113
 msgid "Events"
 msgstr ""
 
-#: src/views/monitor/SettingView.tsx:117
+#: src/views/monitor/SettingView.tsx:121
 msgid "Select channels to receive event notifications"
 msgstr ""
 
-#: src/views/monitor/SettingView.tsx:138
-#: src/views/monitor/SettingView.tsx:145
+#: src/views/monitor/SettingView.tsx:142
+#: src/views/monitor/SettingView.tsx:150
 msgid "Clear Monitoring Records"
 msgstr ""
 
-#: src/views/monitor/SettingView.tsx:139
+#: src/views/monitor/SettingView.tsx:143
 msgid "All collected monitoring data will be permanently deleted. Alert records are not affected."
 msgstr ""
 
@@ -12550,6 +12563,7 @@ msgid "Mounted successfully"
 msgstr ""
 
 #: src/views/toolbox/disk/DeviceModal.tsx:93
+#: src/views/toolbox/disk/FstabModal.tsx:116
 msgid "e.g., /mnt/data"
 msgstr ""
 
@@ -12558,10 +12572,12 @@ msgid "Auto-mount on boot"
 msgstr ""
 
 #: src/views/toolbox/disk/DeviceModal.tsx:108
+#: src/views/toolbox/disk/FstabModal.tsx:121
 msgid "Mount Options"
 msgstr ""
 
 #: src/views/toolbox/disk/DeviceModal.tsx:109
+#: src/views/toolbox/disk/FstabModal.tsx:122
 msgid "e.g., defaults,noatime"
 msgstr ""
 
@@ -12583,7 +12599,8 @@ msgstr ""
 
 #: src/views/toolbox/disk/DeviceModal.tsx:158
 #: src/views/toolbox/disk/DiskList.tsx:133
-#: src/views/toolbox/disk/FstabView.tsx:47
+#: src/views/toolbox/disk/FstabModal.tsx:91
+#: src/views/toolbox/disk/FstabView.tsx:51
 #: src/views/toolbox/disk/LvmModal.tsx:94
 #: src/views/toolbox/disk/LvmView.tsx:77
 #: src/views/toolbox/disk/RaidView.tsx:150
@@ -12592,11 +12609,12 @@ msgstr ""
 
 #: src/views/toolbox/disk/DeviceModal.tsx:167
 #: src/views/toolbox/disk/DiskList.tsx:159
-#: src/views/toolbox/disk/FstabView.tsx:45
+#: src/views/toolbox/disk/FstabView.tsx:49
 msgid "FS"
 msgstr ""
 
 #: src/views/toolbox/disk/DeviceModal.tsx:182
+#: src/views/toolbox/disk/FstabModal.tsx:103
 msgid "Filesystem Type"
 msgstr ""
 
@@ -12624,15 +12642,15 @@ msgstr ""
 msgid "System Disk"
 msgstr ""
 
-#: src/views/toolbox/disk/FstabView.tsx:33
+#: src/views/toolbox/disk/FstabView.tsx:37
 msgid "Fstab entry removed successfully"
 msgstr ""
 
-#: src/views/toolbox/disk/FstabView.tsx:69
+#: src/views/toolbox/disk/FstabView.tsx:74
 msgid "Are you sure you want to remove the fstab entry for %{ mountPoint }? This will prevent auto-mount on boot."
 msgstr ""
 
-#: src/views/toolbox/disk/FstabView.tsx:95
+#: src/views/toolbox/disk/FstabView.tsx:107
 msgid "No fstab entries"
 msgstr ""
 
