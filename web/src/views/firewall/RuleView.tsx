@@ -80,7 +80,7 @@ export default function RuleView() {
     )
     setSelectedRowKeys(unused.map(ruleKey))
     if (unused.length === 0) {
-      message.info($gettext('No inbound allow rules with unoccupied ports'))
+      message.info($gettext('No unused rules'))
     }
   }
 
@@ -173,7 +173,7 @@ export default function RuleView() {
         <Button href={firewall.ruleExportUrl} target="_blank">
           {$gettext('Export')}
         </Button>
-        <AppButton onClick={selectUnused}>{$gettext('Select Unused Port Rules')}</AppButton>
+        <AppButton onClick={selectUnused}>{$gettext('Select Unused')}</AppButton>
         <BulkDeleteButton {...bulkDeleteProps} />
       </TableToolbar>
       {error ? (
