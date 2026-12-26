@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
-"PO-Revision-Date: 2026-12-26 16:23\n"
+"PO-Revision-Date: 2026-12-26 17:33\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -20,10 +20,10 @@ msgstr ""
 #: src/views/apps/frp/FrpVisitorModal.tsx:167
 #: src/views/apps/nginx/StreamServerForm.tsx:100
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:108
-#: src/views/apps/pureftpd/IndexView.tsx:222
+#: src/views/apps/pureftpd/IndexView.tsx:221
 #: src/views/apps/rsync/ModuleModal.tsx:98
-#: src/views/apps/stalwart/AccountView.tsx:297
-#: src/views/apps/stalwart/DomainView.tsx:200
+#: src/views/apps/stalwart/AccountView.tsx:296
+#: src/views/apps/stalwart/DomainView.tsx:199
 #: src/views/apps/supervisor/AddProcessModal.tsx:82
 #: src/views/backup/StorageModal.tsx:112
 #: src/views/database/ServerModal.tsx:93
@@ -64,19 +64,19 @@ msgstr "自訂憑證"
 #: src/views/apps/frp/FrpVisitorModal.tsx:99
 #: src/views/apps/frp/IndexView.tsx:160
 #: src/views/apps/frp/ItemTable.tsx:57
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:191
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:190
 #: src/views/apps/nginx/StreamServerForm.tsx:59
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:62
 #: src/views/apps/openlitespeed/PHPView.tsx:25
 #: src/views/apps/openlitespeed/RealIPView.tsx:58
 #: src/views/apps/pgadmin/IndexView.tsx:113
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:47
-#: src/views/apps/prometheus/PrometheusExportersView.tsx:196
-#: src/views/apps/pureftpd/IndexView.tsx:233
+#: src/views/apps/prometheus/PrometheusExportersView.tsx:190
+#: src/views/apps/pureftpd/IndexView.tsx:232
 #: src/views/apps/rsync/ModuleModal.tsx:57
-#: src/views/apps/stalwart/AccountView.tsx:308
-#: src/views/apps/stalwart/AccountView.tsx:357
-#: src/views/apps/stalwart/DomainView.tsx:215
+#: src/views/apps/stalwart/AccountView.tsx:307
+#: src/views/apps/stalwart/AccountView.tsx:356
+#: src/views/apps/stalwart/DomainView.tsx:214
 #: src/views/apps/stalwart/SettingView.tsx:38
 #: src/views/apps/supervisor/EditProcessModal.tsx:75
 #: src/views/backup/StorageModal.tsx:89
@@ -87,9 +87,9 @@ msgstr "自訂憑證"
 #: src/views/container/ComposeFormModal.tsx:86
 #: src/views/container/ContainerCreate.tsx:195
 #: src/views/database/DatabaseList.tsx:72
-#: src/views/database/DatabaseList.tsx:240
+#: src/views/database/DatabaseList.tsx:239
 #: src/views/database/ElasticsearchDocModal.tsx:85
-#: src/views/database/RedisDataView.tsx:277
+#: src/views/database/RedisDataView.tsx:276
 #: src/views/database/RedisKeyModal.tsx:123
 #: src/views/database/ServerList.tsx:113
 #: src/views/database/ServerModal.tsx:66
@@ -117,7 +117,7 @@ msgstr "自訂憑證"
 #: src/views/project/ProxyModal.tsx:318
 #: src/views/setting/EditModal.tsx:62
 #: src/views/setting/IndexView.tsx:120
-#: src/views/setting/TokenModal.tsx:168
+#: src/views/setting/TokenModal.tsx:167
 #: src/views/ssh/HostModal.tsx:91
 #: src/views/tamper/RuleModal.tsx:79
 #: src/views/tamper/RulePane.tsx:31
@@ -132,7 +132,7 @@ msgstr "自訂憑證"
 #: src/views/toolbox/SystemView.tsx:276
 #: src/views/toolbox/SystemView.tsx:301
 #: src/views/toolbox/WebHookView.tsx:70
-#: src/views/toolbox/WebHookView.tsx:219
+#: src/views/toolbox/WebHookView.tsx:218
 #: src/views/website/EditModal.tsx:241
 #: src/views/website/ListView.tsx:80
 #: src/views/website/ListView.tsx:86
@@ -218,7 +218,7 @@ msgstr "社區"
 msgid "Sponsor"
 msgstr "贊助"
 
-#: src/components/common/AppProvider.tsx:40
+#: src/components/common/AppProvider.tsx:41
 #: src/utils/rules.ts:11
 #: src/views/app/TemplateDeployModal.tsx:340
 #: src/views/container/create/rules.ts:7
@@ -298,7 +298,7 @@ msgstr "放棄"
 #: src/views/tamper/RulePane.tsx:55
 #: src/views/task/CronView.tsx:88
 #: src/views/toolbox/WebHookView.tsx:92
-#: src/views/toolbox/WebHookView.tsx:268
+#: src/views/toolbox/WebHookView.tsx:267
 msgid "Enabled"
 msgstr "已啟用"
 
@@ -312,7 +312,7 @@ msgstr "已啟用"
 #: src/views/toolbox/network/InterfaceForm.tsx:76
 #: src/views/website/edit/AdvancedTab.tsx:210
 #: src/views/website/edit/UpstreamCard.tsx:60
-#: src/views/website/ListView.tsx:320
+#: src/views/website/ListView.tsx:319
 msgid "Disabled"
 msgstr "禁用"
 
@@ -523,7 +523,7 @@ msgstr "最大化"
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:50
 #: src/views/cert/ObtainModal.tsx:256
 #: src/views/file/UploadTable.tsx:332
-#: src/views/setting/TokenModal.tsx:202
+#: src/views/setting/TokenModal.tsx:201
 #: src/views/ssh/IndexView.tsx:146
 msgid "Close"
 msgstr "關閉"
@@ -553,7 +553,7 @@ msgstr "鍵"
 
 #: src/components/common/LoadStatusTable.tsx:49
 #: src/views/apps/nginx/NginxStreamView.tsx:58
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:354
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:352
 #: src/views/apps/rsync/ModulesView.tsx:89
 #: src/views/apps/supervisor/EditProcessModal.tsx:119
 #: src/views/container/ContainerInfoModal.tsx:148
@@ -563,7 +563,7 @@ msgstr "是"
 
 #: src/components/common/LoadStatusTable.tsx:51
 #: src/views/apps/nginx/NginxStreamView.tsx:58
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:354
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:352
 #: src/views/apps/rsync/ModulesView.tsx:89
 #: src/views/apps/supervisor/EditProcessModal.tsx:120
 #: src/views/container/ContainerInfoModal.tsx:148
@@ -572,7 +572,7 @@ msgid "No"
 msgstr "否"
 
 #: src/components/common/LoadStatusTable.tsx:82
-#: src/views/home/ResourceOverview.tsx:75
+#: src/views/home/ResourceOverview.tsx:76
 msgid "Load Status"
 msgstr "負載狀態"
 
@@ -587,7 +587,7 @@ msgstr "負載狀態"
 #: src/views/file/itemActions.ts:92
 #: src/views/file/ToolBar.tsx:253
 #: src/views/toolbox/SshView.tsx:337
-#: src/views/website/ListView.tsx:264
+#: src/views/website/ListView.tsx:263
 msgid "Copy"
 msgstr "複製"
 
@@ -627,12 +627,12 @@ msgstr "選擇檔案"
 #: src/views/apps/frp/FrpVisitorModal.tsx:112
 #: src/views/apps/frp/ItemTable.tsx:68
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:66
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:202
-#: src/views/apps/nginx/StreamList.tsx:82
-#: src/views/apps/nginx/StreamList.tsx:125
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:201
+#: src/views/apps/nginx/StreamList.tsx:81
+#: src/views/apps/nginx/StreamList.tsx:124
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:45
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:49
-#: src/views/apps/redis/RedisPerformanceView.tsx:158
+#: src/views/apps/redis/RedisPerformanceView.tsx:156
 #: src/views/apps/rsync/ModuleModal.tsx:66
 #: src/views/apps/rsync/ModulesView.tsx:51
 #: src/views/apps/stalwart/DNSRecords.tsx:118
@@ -647,7 +647,7 @@ msgstr "選擇檔案"
 #: src/views/container/VolumeView.tsx:41
 #: src/views/database/ServerList.tsx:130
 #: src/views/database/ServerModal.tsx:84
-#: src/views/environment/php/ModulesTab.tsx:75
+#: src/views/environment/php/ModulesTab.tsx:74
 #: src/views/file/FileItem.tsx:78
 #: src/views/file/PropertyModal.tsx:42
 #: src/views/file/ToolBar.tsx:202
@@ -673,7 +673,7 @@ msgstr "選擇檔案"
 #: src/views/toolbox/process/ProcessDetailModal.tsx:183
 #: src/views/toolbox/ProcessView.tsx:127
 #: src/views/toolbox/WebHookView.tsx:81
-#: src/views/toolbox/WebHookView.tsx:249
+#: src/views/toolbox/WebHookView.tsx:248
 #: src/views/website/CreateModal.tsx:158
 #: src/views/website/edit/CustomConfigCard.tsx:37
 msgid "Name"
@@ -689,8 +689,8 @@ msgid "Owner / Group"
 msgstr "所有者 / 群組"
 
 #: src/components/common/PathSelector.tsx:141
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:203
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:306
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:202
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:304
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:154
 #: src/views/apps/stalwart/QueueView.tsx:79
 #: src/views/backup/ListView.tsx:85
@@ -729,7 +729,7 @@ msgid "Modification Time"
 msgstr "修改時間"
 
 #: src/components/common/PathSelector.tsx:174
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:304
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:302
 #: src/views/file/NewButton.tsx:12
 #: src/views/file/PropertyModal.tsx:55
 #: src/views/file/UploadTable.tsx:176
@@ -753,7 +753,7 @@ msgstr "資料夾"
 #: src/views/container/VolumeView.tsx:155
 #: src/views/database/CreateDatabaseModal.tsx:118
 #: src/views/database/CreateUserModal.tsx:95
-#: src/views/database/ElasticsearchDataView.tsx:196
+#: src/views/database/ElasticsearchDataView.tsx:195
 #: src/views/database/ElasticsearchDocModal.tsx:112
 #: src/views/database/RedisKeyModal.tsx:184
 #: src/views/firewall/CreateForwardModal.tsx:63
@@ -764,14 +764,14 @@ msgstr "資料夾"
 #: src/views/project/ProxyModal.tsx:98
 #: src/views/project/ProxyModal.tsx:199
 #: src/views/setting/CreateModal.tsx:51
-#: src/views/setting/TokenModal.tsx:188
+#: src/views/setting/TokenModal.tsx:187
 #: src/views/ssh/HostModal.tsx:123
-#: src/views/ssh/SftpBrowser.tsx:254
+#: src/views/ssh/SftpBrowser.tsx:253
 #: src/views/task/CreateModal.tsx:180
 #: src/views/toolbox/disk/LvmModal.tsx:114
 #: src/views/toolbox/disk/LvmModal.tsx:153
 #: src/views/toolbox/disk/LvmModal.tsx:201
-#: src/views/toolbox/WebHookView.tsx:277
+#: src/views/toolbox/WebHookView.tsx:276
 #: src/views/website/BulkCreateModal.tsx:221
 #: src/views/website/CreateModal.tsx:214
 msgid "Create"
@@ -782,11 +782,11 @@ msgstr "建立"
 msgid "Up"
 msgstr "上一級"
 
-#: src/components/common/PathSelector.tsx:221
+#: src/components/common/PathSelector.tsx:220
 msgid "Select Current Directory"
 msgstr "選擇目前目錄"
 
-#: src/components/common/PathSelector.tsx:242
+#: src/components/common/PathSelector.tsx:241
 #: src/components/file-editor/FileTree.tsx:207
 #: src/views/app/TemplateDeployModal.tsx:64
 #: src/views/backup/StorageModal.tsx:89
@@ -800,22 +800,22 @@ msgstr "選擇目前目錄"
 #: src/views/container/VolumeView.tsx:140
 #: src/views/database/CreateDatabaseModal.tsx:84
 #: src/views/database/CreateUserModal.tsx:75
-#: src/views/database/ElasticsearchDataView.tsx:187
+#: src/views/database/ElasticsearchDataView.tsx:186
 #: src/views/file/hooks/useInlineEdit.ts:43
 #: src/views/firewall/CreateForwardModal.tsx:39
 #: src/views/firewall/CreateIpModal.tsx:60
 #: src/views/firewall/CreateModal.tsx:95
 #: src/views/firewall/SubscriptionModal.tsx:63
 #: src/views/setting/CreateModal.tsx:34
-#: src/views/setting/TokenModal.tsx:198
+#: src/views/setting/TokenModal.tsx:197
 #: src/views/ssh/HostModal.tsx:91
 #: src/views/task/CreateModal.tsx:41
 #: src/views/task/CreateModal.tsx:52
-#: src/views/toolbox/WebHookView.tsx:219
+#: src/views/toolbox/WebHookView.tsx:218
 msgid "Created successfully"
 msgstr "建立成功"
 
-#: src/components/common/PathSelector.tsx:251
+#: src/components/common/PathSelector.tsx:250
 #: src/views/container/create/BasicFields.tsx:45
 #: src/views/file/DownloadModal.tsx:53
 #: src/views/file/hooks/useInlineEdit.ts:33
@@ -823,13 +823,13 @@ msgstr "建立成功"
 msgid "Invalid name"
 msgstr "無效的名稱"
 
-#: src/components/common/PathSelector.tsx:262
+#: src/components/common/PathSelector.tsx:261
 #: src/components/file-editor/FileTree.tsx:268
 #: src/views/file/FileItem.tsx:129
 msgid "Folder name"
 msgstr "資料夾名稱"
 
-#: src/components/common/PathSelector.tsx:262
+#: src/components/common/PathSelector.tsx:261
 #: src/components/file-editor/FileTree.tsx:268
 #: src/views/file/FileItem.tsx:129
 msgid "File name"
@@ -1071,8 +1071,8 @@ msgstr "全螢幕"
 #: src/views/environment/PHPView.tsx:100
 #: src/views/project/EditFields.tsx:294
 #: src/views/project/EditModal.tsx:177
-#: src/views/project/ListView.tsx:243
-#: src/views/project/ListView.tsx:327
+#: src/views/project/ListView.tsx:242
+#: src/views/project/ListView.tsx:326
 #: src/views/task/CronView.tsx:137
 #: src/views/task/TaskView.tsx:98
 #: src/views/website/EditModal.tsx:425
@@ -1086,7 +1086,7 @@ msgstr "正在啟動……"
 #: src/components/common/ServiceStatus.tsx:50
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:90
 #: src/views/apps/supervisor/ProcessesView.tsx:187
-#: src/views/project/ListView.tsx:277
+#: src/views/project/ListView.tsx:276
 #: src/views/project/ProxyModal.tsx:144
 #: src/views/website/ListView.tsx:74
 msgid "Started successfully"
@@ -1099,7 +1099,7 @@ msgstr "停止中..."
 #: src/components/common/ServiceStatus.tsx:52
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:102
 #: src/views/apps/supervisor/ProcessesView.tsx:170
-#: src/views/project/ListView.tsx:283
+#: src/views/project/ListView.tsx:282
 #: src/views/project/ProxyModal.tsx:144
 #: src/views/website/ListView.tsx:74
 msgid "Stopped successfully"
@@ -1115,7 +1115,7 @@ msgstr "重啟中..."
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:53
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:108
 #: src/views/apps/supervisor/ProcessesView.tsx:182
-#: src/views/project/ListView.tsx:292
+#: src/views/project/ListView.tsx:291
 msgid "Restarted successfully"
 msgstr "重啟成功"
 
@@ -1125,7 +1125,7 @@ msgstr "重載中..."
 
 #: src/components/common/ServiceStatus.tsx:56
 #: src/views/environment/PHPView.tsx:38
-#: src/views/project/ListView.tsx:298
+#: src/views/project/ListView.tsx:297
 msgid "Reloaded successfully"
 msgstr "重載成功"
 
@@ -1144,12 +1144,12 @@ msgstr "載入中……"
 #: src/components/common/ServiceStatus.tsx:75
 #: src/utils/task.tsx:16
 #: src/views/app/ItemTable.tsx:50
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:349
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:347
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:64
 #: src/views/apps/supervisor/ProcessesView.tsx:37
 #: src/views/container/containerStatus.ts:18
 #: src/views/firewall/IndexView.tsx:76
-#: src/views/project/ListView.tsx:251
+#: src/views/project/ListView.tsx:250
 #: src/views/toolbox/migration/ProgressStep.tsx:60
 #: src/views/toolbox/migration/ResourceStep.tsx:149
 #: src/views/toolbox/process/ProcessStatus.tsx:7
@@ -1160,12 +1160,12 @@ msgstr "執行中"
 
 #: src/components/common/ServiceStatus.tsx:77
 #: src/views/app/ItemTable.tsx:51
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:351
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:349
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:66
 #: src/views/apps/supervisor/ProcessesView.tsx:43
 #: src/views/container/containerStatus.ts:27
 #: src/views/firewall/IndexView.tsx:76
-#: src/views/project/ListView.tsx:255
+#: src/views/project/ListView.tsx:254
 #: src/views/tamper/TamperView.tsx:97
 #: src/views/toolbox/migration/ResourceStep.tsx:151
 #: src/views/toolbox/process/ProcessStatus.tsx:10
@@ -1180,7 +1180,7 @@ msgstr "已停止"
 #: src/views/container/ComposeView.tsx:175
 #: src/views/container/containerActions.ts:14
 #: src/views/file/UploadTable.tsx:243
-#: src/views/project/ListView.tsx:326
+#: src/views/project/ListView.tsx:325
 msgid "Start"
 msgstr "開始"
 
@@ -1193,7 +1193,7 @@ msgstr "開始"
 #: src/views/container/containerActions.ts:26
 #: src/views/home/IndexView.tsx:173
 #: src/views/home/IndexView.tsx:204
-#: src/views/project/ListView.tsx:329
+#: src/views/project/ListView.tsx:328
 msgid "Restart"
 msgstr "重啟"
 
@@ -1201,14 +1201,14 @@ msgstr "重啟"
 #: src/layouts/tab/components/ContextMenu.tsx:43
 #: src/router/PageError.tsx:20
 #: src/views/environment/PHPView.tsx:48
-#: src/views/project/ListView.tsx:332
+#: src/views/project/ListView.tsx:331
 msgid "Reload"
 msgstr "重載"
 
 #: src/components/common/ServiceStatus.tsx:121
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:96
 #: src/views/container/ContainerView.tsx:121
-#: src/views/project/ListView.tsx:319
+#: src/views/project/ListView.tsx:318
 msgid "Are you sure you want to stop %{ service }?"
 msgstr "您確定要停止 %{ service } 嗎？"
 
@@ -1222,8 +1222,8 @@ msgstr "您確定要停止 %{ service } 嗎？"
 #: src/views/container/ComposeView.tsx:194
 #: src/views/container/containerActions.ts:20
 #: src/views/firewall/SettingView.tsx:50
-#: src/views/project/ListView.tsx:317
-#: src/views/project/ListView.tsx:322
+#: src/views/project/ListView.tsx:316
+#: src/views/project/ListView.tsx:321
 msgid "Stop"
 msgstr "停止"
 
@@ -1244,13 +1244,13 @@ msgid "CPU Usage"
 msgstr "CPU 使用率"
 
 #: src/components/common/ServiceUsage.tsx:158
-#: src/components/common/ServiceUsage.tsx:247
+#: src/components/common/ServiceUsage.tsx:246
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:106
 #: src/views/apps/redis/RedisConfigTuneView.tsx:70
 #: src/views/apps/redis/RedisPerformanceView.tsx:40
 #: src/views/environment/php/OpcacheTab.tsx:87
-#: src/views/environment/php/ProcessCard.tsx:64
-#: src/views/home/ResourceOverview.tsx:100
+#: src/views/environment/php/ProcessCard.tsx:63
+#: src/views/home/ResourceOverview.tsx:101
 #: src/views/home/TopProcesses.tsx:32
 #: src/views/monitor/charts.ts:101
 #: src/views/monitor/charts.ts:115
@@ -1275,7 +1275,7 @@ msgstr "磁碟讀取"
 msgid "Disk Write"
 msgstr "磁碟寫入"
 
-#: src/components/common/ServiceUsage.tsx:222
+#: src/components/common/ServiceUsage.tsx:221
 #: src/views/monitor/charts.ts:344
 #: src/views/tamper/LogPane.tsx:43
 #: src/views/toolbox/IndexView.tsx:23
@@ -1283,10 +1283,10 @@ msgstr "磁碟寫入"
 msgid "Process"
 msgstr "處理程序"
 
-#: src/components/common/ServiceUsage.tsx:225
-#: src/views/apps/redis/RedisPerformanceView.tsx:85
-#: src/views/apps/redis/RedisPerformanceView.tsx:89
-#: src/views/apps/redis/RedisPerformanceView.tsx:167
+#: src/components/common/ServiceUsage.tsx:224
+#: src/views/apps/redis/RedisPerformanceView.tsx:84
+#: src/views/apps/redis/RedisPerformanceView.tsx:88
+#: src/views/apps/redis/RedisPerformanceView.tsx:165
 #: src/views/container/ContainerInfoModal.tsx:164
 #: src/views/container/create/HealthcheckFields.tsx:11
 #: src/views/container/create/StartupFields.tsx:12
@@ -1295,11 +1295,11 @@ msgstr "處理程序"
 msgid "Command"
 msgstr "命令"
 
-#: src/components/common/ServiceUsage.tsx:232
+#: src/components/common/ServiceUsage.tsx:231
 #: src/views/apps/frp/IndexView.tsx:173
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:238
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:135
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:99
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:237
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:134
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:98
 #: src/views/apps/rsync/ModuleModal.tsx:77
 #: src/views/apps/rsync/ModulesView.tsx:69
 #: src/views/container/create/StartupFields.tsx:34
@@ -1312,18 +1312,18 @@ msgstr "命令"
 #: src/views/setting/IndexView.tsx:96
 #: src/views/toolbox/process/ProcessDetailModal.tsx:102
 #: src/views/toolbox/ProcessView.tsx:165
-#: src/views/toolbox/WebHookView.tsx:254
+#: src/views/toolbox/WebHookView.tsx:253
 msgid "User"
 msgstr "使用者"
 
-#: src/components/common/ServiceUsage.tsx:255
+#: src/components/common/ServiceUsage.tsx:254
 #: src/views/toolbox/BenchmarkView.tsx:165
 #: src/views/toolbox/process/ProcessDetailModal.tsx:104
 #: src/views/toolbox/ProcessView.tsx:178
 msgid "Threads"
 msgstr "執行緒"
 
-#: src/components/common/ServiceUsage.tsx:262
+#: src/components/common/ServiceUsage.tsx:261
 #: src/views/toolbox/process/ProcessDetailModal.tsx:117
 #: src/views/toolbox/ProcessView.tsx:187
 msgid "Start Time"
@@ -1336,7 +1336,7 @@ msgstr "目前值：%{ value }"
 
 #: src/components/common/TuneItem.tsx:31
 #: src/components/file-editor/EditorSettingsModal.tsx:77
-#: src/views/cert/CertView.tsx:225
+#: src/views/cert/CertView.tsx:224
 #: src/views/container/create/BasicFields.tsx:73
 #: src/views/database/UserList.tsx:90
 #: src/views/firewall/hooks/useRuleTable.tsx:113
@@ -1396,14 +1396,14 @@ msgstr "返回"
 #: src/views/monitor/AlertRuleModal.tsx:141
 #: src/views/monitor/ChannelModal.tsx:114
 #: src/views/project/ProxyModal.tsx:365
-#: src/views/setting/TokenModal.tsx:188
+#: src/views/setting/TokenModal.tsx:187
 #: src/views/ssh/HostModal.tsx:123
 #: src/views/tamper/RuleModal.tsx:117
 #: src/views/task/CreateModal.tsx:180
 #: src/views/toolbox/disk/FstabModal.tsx:125
 #: src/views/toolbox/SshView.tsx:89
 #: src/views/toolbox/SystemView.tsx:167
-#: src/views/toolbox/WebHookView.tsx:277
+#: src/views/toolbox/WebHookView.tsx:276
 msgid "Save"
 msgstr "儲存"
 
@@ -1769,7 +1769,7 @@ msgid "Target name already exists"
 msgstr "目標名稱已存在"
 
 #: src/components/file-editor/FileTree.tsx:224
-#: src/views/database/RedisDataView.tsx:297
+#: src/views/database/RedisDataView.tsx:296
 msgid "Renamed successfully"
 msgstr "重命名成功"
 
@@ -1790,7 +1790,7 @@ msgstr "刪除"
 
 #: src/components/file-editor/FileTree.tsx:241
 #: src/components/system/deleteAction.ts:18
-#: src/views/cert/CredentialTable.tsx:139
+#: src/views/cert/CredentialTable.tsx:138
 #: src/views/container/ContainerView.tsx:186
 #: src/views/container/hooks/useResourceList.tsx:42
 #: src/views/database/DatabaseList.tsx:149
@@ -1808,7 +1808,7 @@ msgstr "您確定要刪除 %{ name } 嗎？"
 #: src/views/apps/frp/ItemTable.tsx:63
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:61
 #: src/views/apps/nginx/StreamList.tsx:59
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:331
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:330
 #: src/views/apps/pureftpd/IndexView.tsx:107
 #: src/views/apps/rsync/ModulesView.tsx:46
 #: src/views/apps/s3fs/IndexView.tsx:36
@@ -1833,7 +1833,7 @@ msgstr "您確定要刪除 %{ name } 嗎？"
 #: src/views/firewall/SubscriptionView.tsx:139
 #: src/views/monitor/AlertRuleView.tsx:53
 #: src/views/monitor/ChannelView.tsx:53
-#: src/views/project/ListView.tsx:308
+#: src/views/project/ListView.tsx:307
 #: src/views/setting/PasskeyModal.tsx:58
 #: src/views/setting/SettingUser.tsx:75
 #: src/views/setting/TokenModal.tsx:64
@@ -1842,7 +1842,7 @@ msgstr "您確定要刪除 %{ name } 嗎？"
 #: src/views/task/CronView.tsx:75
 #: src/views/task/TaskView.tsx:57
 #: src/views/toolbox/WebHookView.tsx:76
-#: src/views/website/ListView.tsx:366
+#: src/views/website/ListView.tsx:365
 msgid "Deleted successfully"
 msgstr "刪除成功"
 
@@ -1870,10 +1870,10 @@ msgid "No results found"
 msgstr "未找到結果"
 
 #: src/components/file-editor/FileTree.tsx:365
-#: src/components/system/DataTable.tsx:153
+#: src/components/system/DataTable.tsx:149
 #: src/layouts/header/components/TaskCenter.tsx:84
 #: src/views/app/TemplateView.tsx:77
-#: src/views/file/ListView.tsx:362
+#: src/views/file/ListView.tsx:363
 #: src/views/monitor/SystemView.tsx:78
 #: src/views/website/stats/GeoTab.tsx:152
 msgid "No data"
@@ -1884,7 +1884,7 @@ msgstr "無資料"
 #: src/views/container/ContainerRenameModal.tsx:56
 #: src/views/container/ContainerView.tsx:181
 #: src/views/database/RedisDataView.tsx:142
-#: src/views/database/RedisDataView.tsx:306
+#: src/views/database/RedisDataView.tsx:305
 #: src/views/file/confirms.tsx:19
 #: src/views/file/ConflictModal.tsx:39
 #: src/views/file/itemActions.ts:74
@@ -1899,7 +1899,7 @@ msgstr "輸入路徑"
 #: src/components/system/BulkDeleteButton.tsx:20
 #: src/views/container/hooks/useResourceList.tsx:65
 #: src/views/file/confirms.tsx:37
-#: src/views/firewall/hooks/useRuleTable.tsx:163
+#: src/views/firewall/hooks/useRuleTable.tsx:162
 msgid "Are you sure you want to delete %{count} items?"
 msgstr "您確定要刪除 %{count} 項嗎？"
 
@@ -1944,8 +1944,8 @@ msgstr "已修改 %{ count } 項"
 #: src/views/apps/frp/FrpProxyModal.tsx:77
 #: src/views/apps/frp/FrpVisitorModal.tsx:167
 #: src/views/apps/frp/IndexView.tsx:169
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:224
-#: src/views/apps/prometheus/PrometheusExportersView.tsx:209
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:223
+#: src/views/apps/prometheus/PrometheusExportersView.tsx:203
 #: src/views/apps/rsync/ModuleModal.tsx:98
 #: src/views/apps/supervisor/EditProcessModal.tsx:106
 #: src/views/project/EditModal.tsx:189
@@ -1978,12 +1978,12 @@ msgstr "請嘗試在伺服器上執行 \"acepanel fix\" 來偵測並重建損壞
 #: src/views/backup/UploadModal.tsx:77
 #: src/views/cert/ObtainModal.tsx:261
 #: src/views/container/ImagePullModal.tsx:117
-#: src/views/file/ListView.tsx:365
+#: src/views/file/ListView.tsx:366
 #: src/views/file/UploadTable.tsx:138
 #: src/views/file/UploadTable.tsx:307
 #: src/views/home/update/UpdateOverlay.tsx:92
 #: src/views/ssh/IndexView.tsx:189
-#: src/views/ssh/SftpBrowser.tsx:207
+#: src/views/ssh/SftpBrowser.tsx:206
 #: src/views/ssh/TerminalPane.tsx:129
 #: src/views/ssh/TransferList.tsx:50
 #: src/views/ssh/TransferList.tsx:136
@@ -2000,19 +2000,19 @@ msgstr "重試"
 #: src/views/apps/fail2ban/JailsView.tsx:126
 #: src/views/apps/frp/ItemTable.tsx:97
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:99
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:225
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:314
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:173
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:252
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:337
-#: src/views/apps/nginx/StreamList.tsx:92
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:224
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:312
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:172
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:250
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:334
+#: src/views/apps/nginx/StreamList.tsx:91
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:73
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:212
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:366
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:165
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:364
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:164
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:78
 #: src/views/apps/pureftpd/IndexView.tsx:131
-#: src/views/apps/redis/RedisPerformanceView.tsx:193
+#: src/views/apps/redis/RedisPerformanceView.tsx:191
 #: src/views/apps/rsync/ModulesView.tsx:101
 #: src/views/apps/s3fs/IndexView.tsx:66
 #: src/views/apps/stalwart/AccountView.tsx:118
@@ -2035,7 +2035,7 @@ msgstr "重試"
 #: src/views/database/RedisDataView.tsx:125
 #: src/views/database/ServerList.tsx:202
 #: src/views/database/UserList.tsx:139
-#: src/views/environment/php/ModulesTab.tsx:96
+#: src/views/environment/php/ModulesTab.tsx:95
 #: src/views/file/FileItem.tsx:83
 #: src/views/file/FileItem.tsx:367
 #: src/views/file/ShareModal.tsx:231
@@ -2117,7 +2117,7 @@ msgstr "查看全部"
 #: src/layouts/header/components/TaskCenter.tsx:152
 #: src/views/file/PathInput.tsx:38
 #: src/views/home/update/UpdateOverlay.tsx:90
-#: src/views/toolbox/migration/ResourceStep.tsx:238
+#: src/views/toolbox/migration/ResourceStep.tsx:237
 msgid "Back"
 msgstr "返回"
 
@@ -2182,9 +2182,9 @@ msgstr "成功登出！"
 
 #: src/layouts/header/components/UserAvatar.tsx:39
 #: src/views/apps/pureftpd/IndexView.tsx:139
-#: src/views/apps/pureftpd/IndexView.tsx:180
+#: src/views/apps/pureftpd/IndexView.tsx:179
 #: src/views/apps/stalwart/AccountView.tsx:127
-#: src/views/apps/stalwart/AccountView.tsx:212
+#: src/views/apps/stalwart/AccountView.tsx:211
 #: src/views/database/DatabaseAccounts.tsx:76
 #: src/views/setting/PasswordModal.tsx:26
 msgid "Change Password"
@@ -2195,7 +2195,7 @@ msgstr "更改密碼"
 #: src/views/cert/DnsView.tsx:29
 #: src/views/firewall/shared.tsx:43
 #: src/views/firewall/shared.tsx:47
-#: src/views/project/ListView.tsx:257
+#: src/views/project/ListView.tsx:256
 #: src/views/toolbox/BenchmarkView.tsx:155
 #: src/views/website/stats/GeoTab.tsx:73
 msgid "Unknown"
@@ -2240,13 +2240,13 @@ msgstr "容器"
 
 #: src/locales/menu.ts:10
 #: src/views/apps/grafana/GrafanaConfigTuneView.tsx:45
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:235
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:178
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:142
-#: src/views/apps/mysql/TopSQL.tsx:144
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:193
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:106
-#: src/views/apps/redis/RedisPerformanceView.tsx:165
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:234
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:177
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:141
+#: src/views/apps/mysql/TopSQL.tsx:143
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:187
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:105
+#: src/views/apps/redis/RedisPerformanceView.tsx:163
 #: src/views/backup/TargetField.tsx:27
 #: src/views/database/RedisDataView.tsx:204
 #: src/views/home/IndexView.tsx:223
@@ -2346,7 +2346,7 @@ msgstr "容器引擎未安裝"
 
 #: src/router/guard/app-install-guard.ts:20
 #: src/views/app/InstalledView.tsx:126
-#: src/views/home/QuickApps.tsx:124
+#: src/views/home/QuickApps.tsx:131
 msgid "App not installed"
 msgstr "應用程式未安裝"
 
@@ -2414,7 +2414,7 @@ msgstr "分鐘"
 #: src/views/apps/fail2ban/AddJailModal.tsx:180
 #: src/views/apps/fail2ban/JailsView.tsx:115
 #: src/views/apps/fail2ban/JailsView.tsx:123
-#: src/views/database/RedisDataView.tsx:284
+#: src/views/database/RedisDataView.tsx:283
 #: src/views/database/RedisKeyModal.tsx:181
 msgid "sec"
 msgstr "秒"
@@ -2484,7 +2484,7 @@ msgstr "等待中"
 #: src/views/file/UploadTable.tsx:38
 #: src/views/firewall/SubscriptionView.tsx:116
 #: src/views/log/SSHLog.tsx:29
-#: src/views/project/ListView.tsx:244
+#: src/views/project/ListView.tsx:243
 #: src/views/toolbox/BenchmarkView.tsx:278
 #: src/views/toolbox/BenchmarkView.tsx:384
 #: src/views/toolbox/migration/ProgressStep.tsx:63
@@ -2544,7 +2544,7 @@ msgstr "快取更新成功"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:59
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:60
 #: src/views/environment/php/ModulesTab.tsx:56
-#: src/views/environment/php/ModulesTab.tsx:90
+#: src/views/environment/php/ModulesTab.tsx:89
 msgid "Installed"
 msgstr "已安裝"
 
@@ -2620,7 +2620,7 @@ msgstr "部分"
 #: src/views/container/ImageView.tsx:82
 #: src/views/database/ServerList.tsx:157
 #: src/views/database/UserList.tsx:96
-#: src/views/environment/php/ModulesTab.tsx:84
+#: src/views/environment/php/ModulesTab.tsx:83
 #: src/views/file/UploadTable.tsx:195
 #: src/views/firewall/RuleView.tsx:126
 #: src/views/log/HttpLog.tsx:42
@@ -2660,15 +2660,15 @@ msgstr "管理"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:109
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:117
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:122
-#: src/views/environment/php/ModulesTab.tsx:106
-#: src/views/environment/php/ModulesTab.tsx:113
+#: src/views/environment/php/ModulesTab.tsx:105
+#: src/views/environment/php/ModulesTab.tsx:112
 msgid "Uninstall"
 msgstr "卸載"
 
 #: src/views/app/ItemTable.tsx:122
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:104
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:120
-#: src/views/environment/php/ModulesTab.tsx:109
+#: src/views/environment/php/ModulesTab.tsx:108
 msgid "Confirm Uninstall"
 msgstr "確認卸載"
 
@@ -2681,8 +2681,8 @@ msgstr "確認卸載"
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:131
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:135
 #: src/views/environment/php/ComposerTab.tsx:45
-#: src/views/environment/php/ModulesTab.tsx:119
-#: src/views/environment/php/ModulesTab.tsx:125
+#: src/views/environment/php/ModulesTab.tsx:118
+#: src/views/environment/php/ModulesTab.tsx:124
 msgid "Install"
 msgstr "安裝"
 
@@ -2920,7 +2920,7 @@ msgstr "例如 5"
 #: src/views/apps/prometheus/IndexView.tsx:28
 #: src/views/apps/pureftpd/IndexView.tsx:45
 #: src/views/apps/redis/RedisIndex.tsx:38
-#: src/views/apps/redis/RedisPerformanceView.tsx:260
+#: src/views/apps/redis/RedisPerformanceView.tsx:258
 #: src/views/apps/rocketmq/IndexView.tsx:27
 #: src/views/environment/PHPView.tsx:96
 msgid "Parameter Tuning"
@@ -3026,7 +3026,7 @@ msgstr "執行狀態"
 #: src/views/apps/minio/IndexView.tsx:20
 #: src/views/apps/mongodb/IndexView.tsx:24
 #: src/views/apps/mysql/MysqlIndex.tsx:35
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:278
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:277
 #: src/views/apps/nginx/WebServerIndex.tsx:52
 #: src/views/apps/phpmyadmin/IndexView.tsx:33
 #: src/views/apps/podman/IndexView.tsx:42
@@ -3164,7 +3164,7 @@ msgstr "選擇 cgroup 驅動"
 #: src/views/apps/docker/DockerConfigTuneView.tsx:242
 #: src/views/apps/docker/DockerConfigTuneView.tsx:259
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:75
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:219
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:218
 #: src/views/apps/stalwart/DomainView.tsx:74
 #: src/views/project/EditFields.tsx:108
 #: src/views/website/edit/ProxyCacheFields.tsx:115
@@ -3337,14 +3337,14 @@ msgstr "新增規則"
 #: src/views/apps/fail2ban/AddJailModal.tsx:85
 #: src/views/apps/frp/FrpProxyModal.tsx:52
 #: src/views/apps/frp/FrpVisitorModal.tsx:99
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:191
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:190
 #: src/views/apps/nginx/StreamServerForm.tsx:59
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:62
-#: src/views/apps/pureftpd/IndexView.tsx:195
+#: src/views/apps/pureftpd/IndexView.tsx:194
 #: src/views/apps/rsync/ModuleModal.tsx:57
-#: src/views/apps/s3fs/IndexView.tsx:127
-#: src/views/apps/stalwart/AccountView.tsx:255
-#: src/views/apps/stalwart/DomainView.tsx:184
+#: src/views/apps/s3fs/IndexView.tsx:126
+#: src/views/apps/stalwart/AccountView.tsx:254
+#: src/views/apps/stalwart/DomainView.tsx:183
 #: src/views/apps/supervisor/AddProcessModal.tsx:35
 #: src/views/database/ServerModal.tsx:66
 #: src/views/toolbox/disk/FstabModal.tsx:80
@@ -3356,8 +3356,8 @@ msgstr "新增成功"
 #: src/views/apps/frp/FrpVisitorModal.tsx:118
 #: src/views/apps/frp/ItemTable.tsx:89
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:80
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:205
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:346
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:204
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:344
 #: src/views/apps/stalwart/DNSRecords.tsx:101
 #: src/views/backup/StorageModal.tsx:96
 #: src/views/backup/StorageView.tsx:71
@@ -3490,7 +3490,7 @@ msgstr "總封禁次數"
 #: src/views/apps/fail2ban/JailsView.tsx:132
 #: src/views/apps/frp/ItemTable.tsx:103
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:105
-#: src/views/apps/nginx/StreamList.tsx:98
+#: src/views/apps/nginx/StreamList.tsx:97
 #: src/views/apps/rsync/ModulesView.tsx:107
 #: src/views/apps/stalwart/AccountView.tsx:124
 #: src/views/apps/supervisor/ProcessesView.tsx:190
@@ -3507,7 +3507,7 @@ msgstr "總封禁次數"
 #: src/views/firewall/SubscriptionView.tsx:129
 #: src/views/monitor/AlertRuleView.tsx:119
 #: src/views/monitor/ChannelView.tsx:98
-#: src/views/project/ListView.tsx:328
+#: src/views/project/ListView.tsx:327
 #: src/views/setting/SettingUser.tsx:127
 #: src/views/setting/TokenModal.tsx:106
 #: src/views/ssh/HostDrawer.tsx:75
@@ -3516,7 +3516,7 @@ msgstr "總封禁次數"
 #: src/views/toolbox/disk/FstabModal.tsx:37
 #: src/views/toolbox/disk/FstabView.tsx:71
 #: src/views/toolbox/WebHookView.tsx:151
-#: src/views/website/ListView.tsx:372
+#: src/views/website/ListView.tsx:371
 msgid "Edit"
 msgstr "編輯"
 
@@ -4068,9 +4068,9 @@ msgid "Limit Side (transport.bandwidthLimitMode)"
 msgstr "限制端（transport.bandwidthLimitMode）"
 
 #: src/views/apps/frp/ProxyAdvancedFields.tsx:93
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:399
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:99
-#: src/views/apps/redis/RedisPerformanceView.tsx:108
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:396
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:98
+#: src/views/apps/redis/RedisPerformanceView.tsx:107
 msgid "Client"
 msgstr "客戶端"
 
@@ -4325,36 +4325,36 @@ msgid "Level (level)"
 msgstr "級別（level）"
 
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:115
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:143
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:142
 msgid "Add Data Source"
 msgstr "新增資料源"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:142
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:141
 msgid "Edit Data Source"
 msgstr "編輯資料源"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:203
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:202
 msgid "e.g. Prometheus"
 msgstr "例如 Prometheus"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:211
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:210
 msgid "Access"
 msgstr "存取"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:214
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:213
 msgid "Server (Proxy)"
 msgstr "伺服器（代理）"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:215
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:214
 msgid "Browser (Direct)"
 msgstr "瀏覽器（直連）"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:241
-#: src/views/apps/pureftpd/IndexView.tsx:208
-#: src/views/apps/pureftpd/IndexView.tsx:239
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:240
+#: src/views/apps/pureftpd/IndexView.tsx:207
+#: src/views/apps/pureftpd/IndexView.tsx:238
 #: src/views/apps/rsync/ModuleModal.tsx:80
-#: src/views/apps/stalwart/AccountView.tsx:289
-#: src/views/apps/stalwart/AccountView.tsx:365
+#: src/views/apps/stalwart/AccountView.tsx:288
+#: src/views/apps/stalwart/AccountView.tsx:364
 #: src/views/apps/stalwart/SettingView.tsx:126
 #: src/views/apps/stalwart/SettingView.tsx:233
 #: src/views/backup/StorageModal.tsx:290
@@ -4376,7 +4376,7 @@ msgstr "瀏覽器（直連）"
 msgid "Password"
 msgstr "密碼"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:244
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:243
 msgid "Leave empty to keep unchanged"
 msgstr "留空以保持不變"
 
@@ -4763,78 +4763,78 @@ msgstr "確定要在 %{ table } 上執行 %{ op } 嗎？"
 msgid "All databases"
 msgstr "所有資料庫"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:185
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:184
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:146
 msgid "Table"
 msgstr "表"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:191
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:190
 msgid "Engine"
 msgstr "引擎"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:193
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:192
 #: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:37
 #: src/views/log/DatabaseLog.tsx:28
 msgid "Rows"
 msgstr "行"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:213
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:212
 msgid "Fragment Rate"
 msgstr "碎片率"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:265
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:264
 msgid "Purged successfully"
 msgstr "清除成功"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:275
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:274
 msgid "Binary log is not enabled."
 msgstr "未啟用二進位日誌。"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:293
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:292
 msgid "File Count"
 msgstr "檔案數量"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:294
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:293
 msgid "Total Size"
 msgstr "總大小"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:323
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:321
 msgid "Purge to Here"
 msgstr "清除至此處"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:326
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:324
 msgid "Confirm Purge"
 msgstr "確認清除"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:327
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:325
 msgid "This will delete all binlogs before %{ file }. If a replica has not applied them yet, replication will break. Are you sure?"
 msgstr "這會刪除 %{ file } 之前的所有二進位日誌。如果副本尚未套用這些日誌，複製將會中斷。確定嗎？"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:331
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:329
 msgid "Purge"
 msgstr "清除"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:364
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:362
 msgid "This instance is not a replica."
 msgstr "此執行個體不是副本。"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:370
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:368
 msgid "Source Host"
 msgstr "來源主機"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:371
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:369
 msgid "Delay (s)"
 msgstr "延遲（秒）"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:372
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:370
 msgid "IO Thread"
 msgstr "IO 執行緒"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:373
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:371
 msgid "SQL Thread"
 msgstr "SQL 執行緒"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:374
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:372
 msgid "Last Error"
 msgstr "最後錯誤"
 
@@ -4868,8 +4868,8 @@ msgstr "已配置 performance_schema，請重啟服務以生效。"
 
 #: src/views/apps/mysql/MysqlPerformanceView.tsx:88
 #: src/views/apps/mysql/MysqlPerformanceView.tsx:104
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:173
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:180
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:172
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:179
 #: src/views/toolbox/ProcessView.tsx:204
 #: src/views/toolbox/ProcessView.tsx:207
 msgid "Terminate"
@@ -4881,11 +4881,11 @@ msgid "Terminated successfully"
 msgstr "終止成功"
 
 #: src/views/apps/mysql/MysqlPerformanceView.tsx:104
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:176
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:175
 msgid "Confirm Terminate"
 msgstr "確認終止"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:135
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:134
 #: src/views/apps/rsync/ModuleModal.tsx:85
 #: src/views/apps/rsync/ModulesView.tsx:77
 #: src/views/backup/StorageModal.tsx:277
@@ -4896,69 +4896,69 @@ msgstr "確認終止"
 msgid "Host"
 msgstr "主機"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:150
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:295
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:404
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:114
-#: src/views/environment/php/ProcessCard.tsx:35
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:149
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:292
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:401
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:113
+#: src/views/environment/php/ProcessCard.tsx:34
 msgid "State"
 msgstr "狀態"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:164
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:310
-#: src/views/apps/redis/RedisPerformanceView.tsx:175
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:163
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:307
+#: src/views/apps/redis/RedisPerformanceView.tsx:173
 #: src/views/log/DatabaseLog.tsx:21
 #: src/views/log/HttpLog.tsx:51
 #: src/views/toolbox/migration/ProgressStep.tsx:153
 msgid "Duration"
 msgstr "持續時間"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:181
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:345
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:180
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:342
 msgid "Are you sure you want to terminate connection %{ id }?"
 msgstr "確定要終止連接 %{ id } 嗎？"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:217
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:216
 msgid "Lock waits detected, check the blocking connections below."
 msgstr "偵測到鎖定等待，請檢查下方的阻塞連接。"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:226
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:224
 msgid "Waiting Thread"
 msgstr "等待執行緒"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:232
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:230
 msgid "Waiting SQL"
 msgstr "等待 SQL"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:239
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:237
 msgid "Blocking Thread"
 msgstr "阻塞執行緒"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:245
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:243
 msgid "Blocking SQL"
 msgstr "阻塞 SQL"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:260
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:258
 msgid "Terminate Blocker"
 msgstr "終止阻塞連接"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:261
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:259
 msgid "Are you sure you want to terminate the blocking connection %{ id }?"
 msgstr "確定要終止阻塞連接 %{ id } 嗎？"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:282
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:279
 msgid "Transaction ID"
 msgstr "交易 ID"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:289
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:286
 msgid "Thread ID"
 msgstr "執行緒 ID"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:319
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:316
 msgid "Rows Locked"
 msgstr "鎖定資料列數"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:328
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:325
 msgid "Rows Modified"
 msgstr "修改資料列數"
 
@@ -4976,7 +4976,7 @@ msgstr "重設成功"
 #: src/views/apps/mysql/TopSQL.tsx:92
 #: src/views/apps/openlitespeed/RealIPView.tsx:68
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:83
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:202
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:196
 #: src/views/apps/stalwart/SettingView.tsx:208
 #: src/views/firewall/IndexView.tsx:109
 #: src/views/firewall/IndexView.tsx:110
@@ -5000,15 +5000,15 @@ msgstr "確定要重設所有 SQL 統計資訊嗎？"
 msgid "Reset Statistics"
 msgstr "重設統計資訊"
 
-#: src/views/apps/mysql/TopSQL.tsx:151
+#: src/views/apps/mysql/TopSQL.tsx:150
 msgid "Calls"
 msgstr "呼叫次數"
 
-#: src/views/apps/mysql/TopSQL.tsx:152
+#: src/views/apps/mysql/TopSQL.tsx:151
 msgid "Total Time (ms)"
 msgstr "總時間（毫秒）"
 
-#: src/views/apps/mysql/TopSQL.tsx:153
+#: src/views/apps/mysql/TopSQL.tsx:152
 msgid "Mean Time (ms)"
 msgstr "平均時間（毫秒）"
 
@@ -5168,10 +5168,10 @@ msgid "Listen"
 msgstr "監聽"
 
 #: src/views/apps/nginx/NginxStreamView.tsx:41
-#: src/views/apps/openlitespeed/PHPView.tsx:62
+#: src/views/apps/openlitespeed/PHPView.tsx:61
 #: src/views/firewall/hooks/useRuleTable.tsx:108
 #: src/views/firewall/scan/EventsPane.tsx:79
-#: src/views/firewall/scan/OverviewPane.tsx:228
+#: src/views/firewall/scan/OverviewPane.tsx:227
 #: src/views/toolbox/NetworkView.tsx:113
 msgid "Protocol"
 msgstr "協議"
@@ -5232,7 +5232,7 @@ msgstr "新增 Stream 上游"
 msgid "Edit Stream Upstream"
 msgstr "編輯 Stream 上游"
 
-#: src/views/apps/nginx/StreamList.tsx:126
+#: src/views/apps/nginx/StreamList.tsx:125
 msgid "Only letters, numbers, underscores and hyphens"
 msgstr "只能包含字母、數字、下劃線和破折號"
 
@@ -5342,7 +5342,7 @@ msgstr "真實 IP"
 msgid "LSAPI is the native protocol of OpenLiteSpeed and performs better than FastCGI. It requires the LSPHP binary shipped with the panel PHP; if it is not available, reinstall the PHP version first."
 msgstr "LSAPI 是 OpenLiteSpeed 的原生協議，效能優於 FastCGI。它需要面板 PHP 附帶的 LSPHP 二進制檔案，如果不可用，請先重新安裝該 PHP 版本。"
 
-#: src/views/apps/openlitespeed/PHPView.tsx:44
+#: src/views/apps/openlitespeed/PHPView.tsx:43
 #: src/views/project/CreateModal.tsx:300
 #: src/views/website/CreateModal.tsx:174
 #: src/views/website/edit/AdvancedTab.tsx:134
@@ -5350,14 +5350,14 @@ msgstr "LSAPI 是 OpenLiteSpeed 的原生協議，效能優於 FastCGI。它需�
 msgid "PHP Version"
 msgstr "PHP 版本"
 
-#: src/views/apps/openlitespeed/PHPView.tsx:57
+#: src/views/apps/openlitespeed/PHPView.tsx:56
 #: src/views/tamper/SettingPane.tsx:96
 #: src/views/toolbox/disk/DiskList.tsx:117
 #: src/views/toolbox/disk/LvmModal.tsx:174
 msgid "Available"
 msgstr "可用"
 
-#: src/views/apps/openlitespeed/PHPView.tsx:57
+#: src/views/apps/openlitespeed/PHPView.tsx:56
 msgid "Not Available"
 msgstr "不可用"
 
@@ -5751,7 +5751,7 @@ msgstr "混合"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:55
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:233
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:61
-#: src/views/environment/php/ModulesTab.tsx:92
+#: src/views/environment/php/ModulesTab.tsx:91
 #: src/views/firewall/IndexView.tsx:75
 msgid "Not Installed"
 msgstr "未安裝"
@@ -5779,14 +5779,14 @@ msgstr "請確保已在所有使用擴展 %{ ext_name } 的資料庫中將其移
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:120
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:133
-#: src/views/environment/php/ModulesTab.tsx:121
+#: src/views/environment/php/ModulesTab.tsx:120
 msgid "Confirm Install"
 msgstr "確認安裝"
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:121
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:234
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:134
-#: src/views/environment/php/ModulesTab.tsx:122
+#: src/views/environment/php/ModulesTab.tsx:121
 msgid "Are you sure you want to install %{ name }?"
 msgstr "您確定要安裝 %{ name } 嗎？"
 
@@ -5794,22 +5794,22 @@ msgstr "您確定要安裝 %{ name } 嗎？"
 msgid "Extensions need to be enabled in the database with CREATE EXTENSION, and some may require restarting PostgreSQL."
 msgstr "需要在資料庫中使用 CREATE EXTENSION 啟用擴展，部分擴展可能還需要重啟 PostgreSQL。"
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:157
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:151
 msgid "Enable Extension"
 msgstr "啟用擴展"
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:185
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:179
 #: src/views/firewall/IndexView.tsx:100
 #: src/views/monitor/SystemView.tsx:126
 #: src/views/setting/TwoFaModal.tsx:49
 msgid "Enabled successfully"
 msgstr "啟用成功"
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:195
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:189
 msgid "CREATE EXTENSION %{ ext_name } will be executed in the selected database. Enabling in template1 makes new databases inherit it."
 msgstr "將在所選資料庫中執行 CREATE EXTENSION %{ ext_name }。在 template1 中啟用後，新建資料庫將自動繼承該擴展。"
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:200
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:194
 #: src/views/backup/TargetField.tsx:32
 msgid "Select database"
 msgstr "選取資料庫"
@@ -5842,53 +5842,53 @@ msgstr "上次 VACUUM"
 msgid "Last Analyze"
 msgstr "上次 ANALYZE"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:305
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:304
 msgid "WAL Status"
 msgstr "WAL 狀態"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:308
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:307
 msgid "WAL Size"
 msgstr "WAL 大小"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:309
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:308
 msgid "Archived Count"
 msgstr "已封存數量"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:310
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:309
 msgid "Archive Failed Count"
 msgstr "封存失敗次數"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:314
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:313
 msgid "Replication Slots"
 msgstr "複製槽"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:318
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:317
 msgid "Replication Status"
 msgstr "複製狀態"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:340
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:338
 msgid "Slot Name"
 msgstr "槽名稱"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:348
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:346
 #: src/views/apps/stalwart/DNSRecords.tsx:19
-#: src/views/home/ResourceOverview.tsx:109
+#: src/views/home/ResourceOverview.tsx:110
 msgid "Active"
 msgstr "活躍"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:359
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:357
 msgid "Retained WAL"
 msgstr "保留的 WAL"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:375
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:373
 msgid "After deleting slot %{ name }, the corresponding subscription or standby will not be able to continue syncing. Are you sure?"
 msgstr "刪除槽 %{ name } 後，對應的訂閱或備用伺服器將無法繼續同步。確定嗎？"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:406
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:403
 msgid "Sync State"
 msgstr "同步狀態"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:411
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:408
 msgid "Lag"
 msgstr "延遲"
 
@@ -5908,23 +5908,23 @@ msgstr "未啟用 pg_stat_statements。啟用後將收集 SQL 效能統計資訊
 msgid "pg_stat_statements is configured, restart PostgreSQL to take effect."
 msgstr "已配置 pg_stat_statements，請重啟 PostgreSQL 以生效。"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:123
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:122
 msgid "Blocked By"
 msgstr "阻塞來源"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:131
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:130
 msgid "Wait Event"
 msgstr "等待事件"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:147
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:146
 msgid "Transaction Duration"
 msgstr "交易持續時間"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:156
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:155
 msgid "Query Duration"
 msgstr "查詢持續時間"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:177
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:176
 msgid "Are you sure you want to terminate session %{ pid }?"
 msgstr "確定要終止工作階段 %{ pid } 嗎？"
 
@@ -5972,7 +5972,7 @@ msgstr "例如 10s"
 
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:71
 #: src/views/apps/stalwart/AccountView.tsx:88
-#: src/views/apps/stalwart/AccountView.tsx:332
+#: src/views/apps/stalwart/AccountView.tsx:331
 #: src/views/project/EditFields.tsx:53
 msgid "Description"
 msgstr "描述"
@@ -5982,7 +5982,7 @@ msgid "Config"
 msgstr "配置"
 
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:121
-#: src/views/environment/php/ModulesTab.tsx:110
+#: src/views/environment/php/ModulesTab.tsx:109
 msgid "Are you sure you want to uninstall %{ name }?"
 msgstr "您確定要卸載 %{ name } 嗎？"
 
@@ -5990,7 +5990,7 @@ msgstr "您確定要卸載 %{ name } 嗎？"
 msgid "Manage Prometheus exporters. Exporters collect metrics from various services."
 msgstr "管理 Prometheus exporters。Exporters 從各種服務中收集指標。"
 
-#: src/views/apps/prometheus/PrometheusExportersView.tsx:170
+#: src/views/apps/prometheus/PrometheusExportersView.tsx:164
 msgid "Exporter Configuration"
 msgstr "Exporter 配置"
 
@@ -6003,8 +6003,8 @@ msgid "Modify Pure-Ftpd listening port"
 msgstr "修改 Pure-Ftpd 監聽連接埠"
 
 #: src/views/apps/pureftpd/IndexView.tsx:112
-#: src/views/apps/pureftpd/IndexView.tsx:205
-#: src/views/apps/stalwart/AccountView.tsx:273
+#: src/views/apps/pureftpd/IndexView.tsx:204
+#: src/views/apps/stalwart/AccountView.tsx:272
 #: src/views/apps/stalwart/SettingView.tsx:125
 #: src/views/apps/stalwart/SettingView.tsx:228
 #: src/views/backup/StorageModal.tsx:283
@@ -6026,28 +6026,28 @@ msgid "Username"
 msgstr "使用者名稱"
 
 #: src/views/apps/pureftpd/IndexView.tsx:151
-#: src/views/apps/pureftpd/IndexView.tsx:173
+#: src/views/apps/pureftpd/IndexView.tsx:172
 #: src/views/website/edit/BasicAuthSection.tsx:112
 msgid "Add User"
 msgstr "新增使用者"
 
-#: src/views/apps/pureftpd/IndexView.tsx:206
+#: src/views/apps/pureftpd/IndexView.tsx:205
 #: src/views/backup/StorageModal.tsx:284
 #: src/views/backup/StorageModal.tsx:338
 #: src/views/container/ImagePullModal.tsx:134
 #: src/views/database/AccountFields.tsx:86
-#: src/views/database/DatabaseList.tsx:255
+#: src/views/database/DatabaseList.tsx:254
 msgid "Enter username"
 msgstr "輸入使用者名稱"
 
-#: src/views/apps/pureftpd/IndexView.tsx:210
-#: src/views/apps/pureftpd/IndexView.tsx:241
-#: src/views/apps/stalwart/AccountView.tsx:291
-#: src/views/apps/stalwart/AccountView.tsx:372
+#: src/views/apps/pureftpd/IndexView.tsx:209
+#: src/views/apps/pureftpd/IndexView.tsx:240
+#: src/views/apps/stalwart/AccountView.tsx:290
+#: src/views/apps/stalwart/AccountView.tsx:371
 msgid "It is recommended to use the generator to generate a random password"
 msgstr "建議使用生成器生成隨機密碼"
 
-#: src/views/apps/pureftpd/IndexView.tsx:215
+#: src/views/apps/pureftpd/IndexView.tsx:214
 #: src/views/apps/rsync/ModuleModal.tsx:73
 #: src/views/apps/rsync/ModulesView.tsx:60
 #: src/views/container/ComposeView.tsx:88
@@ -6060,7 +6060,7 @@ msgstr "建議使用生成器生成隨機密碼"
 msgid "Directory"
 msgstr "目錄"
 
-#: src/views/apps/pureftpd/IndexView.tsx:219
+#: src/views/apps/pureftpd/IndexView.tsx:218
 msgid "Enter the directory authorized to the user"
 msgstr "輸入授權給使用者的目錄"
 
@@ -6189,12 +6189,12 @@ msgstr "確定要重設慢日誌嗎？"
 msgid "Reset Slow Log"
 msgstr "重設慢日誌"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:92
-#: src/views/environment/php/ProcessCard.tsx:55
+#: src/views/apps/redis/RedisPerformanceView.tsx:91
+#: src/views/environment/php/ProcessCard.tsx:54
 msgid "Duration (ms)"
 msgstr "持續時間（毫秒）"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:101
+#: src/views/apps/redis/RedisPerformanceView.tsx:100
 #: src/views/backup/ListView.tsx:92
 #: src/views/log/columns.tsx:21
 #: src/views/monitor/AlertRecordView.tsx:36
@@ -6204,54 +6204,54 @@ msgstr "持續時間（毫秒）"
 msgid "Time"
 msgstr "時間"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:132
+#: src/views/apps/redis/RedisPerformanceView.tsx:131
 msgid "Killed successfully"
 msgstr "終止成功"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:151
+#: src/views/apps/redis/RedisPerformanceView.tsx:149
 #: src/views/firewall/RuleView.tsx:143
 #: src/views/ssh/HostModal.tsx:98
 #: src/views/toolbox/network/InterfaceForm.tsx:86
 msgid "Address"
 msgstr "地址"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:184
+#: src/views/apps/redis/RedisPerformanceView.tsx:182
 #: src/views/toolbox/PanelView.tsx:74
 #: src/views/toolbox/process/ProcessStatus.tsx:11
 #: src/views/toolbox/ProcessView.tsx:247
 msgid "Idle"
 msgstr "空閒"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:201
-#: src/views/apps/redis/RedisPerformanceView.tsx:208
+#: src/views/apps/redis/RedisPerformanceView.tsx:199
+#: src/views/apps/redis/RedisPerformanceView.tsx:206
 msgid "Kill"
 msgstr "終止"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:204
+#: src/views/apps/redis/RedisPerformanceView.tsx:202
 msgid "Confirm Kill"
 msgstr "確認終止"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:205
+#: src/views/apps/redis/RedisPerformanceView.tsx:203
 msgid "Are you sure you want to kill connection %{ addr }?"
 msgstr "確定要終止連接 %{ addr } 嗎？"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:240
+#: src/views/apps/redis/RedisPerformanceView.tsx:238
 msgid "Confirm Scan"
 msgstr "確認掃描"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:241
+#: src/views/apps/redis/RedisPerformanceView.tsx:239
 msgid "Scanning traverses all keys and may take a while on large datasets. The result will be in the task log."
 msgstr "掃描會遍歷所有鍵，在大型資料集上可能需要較長時間。結果將寫入任務日誌。"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:244
+#: src/views/apps/redis/RedisPerformanceView.tsx:242
 msgid "Scan"
 msgstr "掃描"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:247
+#: src/views/apps/redis/RedisPerformanceView.tsx:245
 msgid "Scan Big Keys"
 msgstr "掃描大型鍵"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:255
+#: src/views/apps/redis/RedisPerformanceView.tsx:253
 msgid "maxmemory is not configured, memory usage can grow without limit. Set a memory limit and eviction policy in Parameter Tuning."
 msgstr "未配置 maxmemory，記憶體用量可能無限制增加。請在參數調校中設定記憶體限制和淘汰策略。"
 
@@ -6374,41 +6374,41 @@ msgid "Are you sure you want to delete mount %{ path }?"
 msgstr "您確定要刪除掛載 %{ path } 嗎？"
 
 #: src/views/apps/s3fs/IndexView.tsx:92
-#: src/views/apps/s3fs/IndexView.tsx:114
+#: src/views/apps/s3fs/IndexView.tsx:113
 #: src/views/toolbox/disk/FstabModal.tsx:37
 #: src/views/toolbox/disk/FstabView.tsx:88
 msgid "Add Mount"
 msgstr "新增掛載"
 
-#: src/views/apps/s3fs/IndexView.tsx:138
+#: src/views/apps/s3fs/IndexView.tsx:137
 msgid "Enter Bucket name (COS format: xxxx-ID)"
 msgstr "輸入 Bucket 名稱（COS 格式：xxxx-ID）"
 
-#: src/views/apps/s3fs/IndexView.tsx:142
+#: src/views/apps/s3fs/IndexView.tsx:141
 msgid "Region Endpoint"
 msgstr "區域端點"
 
-#: src/views/apps/s3fs/IndexView.tsx:144
+#: src/views/apps/s3fs/IndexView.tsx:143
 msgid "Enter complete URL of region endpoint (e.g., https://oss-cn-beijing.aliyuncs.com)"
 msgstr "輸入完整的區域端點 URL（例如：https://oss-cn-beijing.aliyuncs.com）"
 
-#: src/views/apps/s3fs/IndexView.tsx:152
+#: src/views/apps/s3fs/IndexView.tsx:151
 msgid "Enter AK key"
 msgstr "輸入 AK 密鑰"
 
-#: src/views/apps/s3fs/IndexView.tsx:155
+#: src/views/apps/s3fs/IndexView.tsx:154
 msgid "Enter SK key"
 msgstr "輸入 SK 密鑰"
 
-#: src/views/apps/s3fs/IndexView.tsx:158
+#: src/views/apps/s3fs/IndexView.tsx:157
 msgid "Mount Directory"
 msgstr "掛載目錄"
 
-#: src/views/apps/s3fs/IndexView.tsx:162
+#: src/views/apps/s3fs/IndexView.tsx:161
 msgid "Enter mount directory (e.g., /oss)"
 msgstr "輸入掛載目錄（例如，/oss）"
 
-#: src/views/apps/s3fs/IndexView.tsx:165
+#: src/views/apps/s3fs/IndexView.tsx:164
 #: src/views/toolbox/disk/DeviceModal.tsx:32
 #: src/views/toolbox/disk/DeviceModal.tsx:99
 #: src/views/toolbox/disk/DiskList.tsx:187
@@ -6425,7 +6425,7 @@ msgid "Email"
 msgstr "電子郵件"
 
 #: src/views/apps/stalwart/AccountView.tsx:96
-#: src/views/apps/stalwart/AccountView.tsx:335
+#: src/views/apps/stalwart/AccountView.tsx:334
 msgid "Quota"
 msgstr "配額"
 
@@ -6441,7 +6441,7 @@ msgid "Unlimited"
 msgstr "無限制"
 
 #: src/views/apps/stalwart/AccountView.tsx:104
-#: src/views/apps/stalwart/AccountView.tsx:341
+#: src/views/apps/stalwart/AccountView.tsx:340
 msgid "Aliases"
 msgstr "別名"
 
@@ -6457,7 +6457,7 @@ msgid "Are you sure you want to delete mailbox %{ email }? All of its mail will 
 msgstr "確定要刪除信箱 %{ email } 嗎？其中的所有郵件都會被刪除。"
 
 #: src/views/apps/stalwart/AccountView.tsx:146
-#: src/views/apps/stalwart/AccountView.tsx:198
+#: src/views/apps/stalwart/AccountView.tsx:197
 msgid "Add Mailbox"
 msgstr "新增信箱"
 
@@ -6465,24 +6465,24 @@ msgstr "新增信箱"
 msgid "All domains"
 msgstr "全部域名"
 
-#: src/views/apps/stalwart/AccountView.tsx:204
+#: src/views/apps/stalwart/AccountView.tsx:203
 msgid "Edit Mailbox"
 msgstr "編輯信箱"
 
-#: src/views/apps/stalwart/AccountView.tsx:283
+#: src/views/apps/stalwart/AccountView.tsx:282
 msgid "Select domain"
 msgstr "選擇域名"
 
-#: src/views/apps/stalwart/AccountView.tsx:333
+#: src/views/apps/stalwart/AccountView.tsx:332
 #: src/views/apps/stalwart/DNSRecords.tsx:37
 msgid "Optional"
 msgstr "可選"
 
-#: src/views/apps/stalwart/AccountView.tsx:342
+#: src/views/apps/stalwart/AccountView.tsx:341
 msgid "Quota 0 means unlimited. Aliases must be full addresses under a domain managed here."
 msgstr "配額為 0 表示不限。別名必須是此處管理的域名下的完整位址。"
 
-#: src/views/apps/stalwart/AccountView.tsx:367
+#: src/views/apps/stalwart/AccountView.tsx:366
 msgid "Changing the password signs out all clients and removes app passwords of this mailbox."
 msgstr "修改密碼會讓所有客戶端登出，並清除該信箱的應用程式密碼。"
 
@@ -6508,7 +6508,7 @@ msgstr "已新增 %{ count } 筆記錄"
 
 #: src/views/apps/stalwart/DNSRecords.tsx:139
 #: src/views/apps/stalwart/DomainView.tsx:107
-#: src/views/apps/stalwart/DomainView.tsx:164
+#: src/views/apps/stalwart/DomainView.tsx:163
 msgid "DNS Records"
 msgstr "DNS 記錄"
 
@@ -6520,24 +6520,24 @@ msgstr "請在 DNS 服務商處為區域 %{ zone } 新增以下記錄。必要�
 msgid "Recheck"
 msgstr "重新檢測"
 
-#: src/views/apps/stalwart/DNSRecords.tsx:187
+#: src/views/apps/stalwart/DNSRecords.tsx:186
 msgid "Publish via DNS Provider"
 msgstr "透過 DNS 服務商發布"
 
-#: src/views/apps/stalwart/DNSRecords.tsx:215
+#: src/views/apps/stalwart/DNSRecords.tsx:214
 msgid "No DNS account is configured. Add one under Certificates → DNS Accounts to publish records with one click, or add them manually."
 msgstr "尚未配置 DNS 帳號。請在「憑證 → DNS 帳號」中新增後一鍵發布記錄，或手動新增。"
 
-#: src/views/apps/stalwart/DNSRecords.tsx:227
+#: src/views/apps/stalwart/DNSRecords.tsx:226
 msgid "Selected records that are not active yet will be added through the DNS account below. Existing records are not modified."
 msgstr "尚未生效的選取記錄會透過下方的 DNS 帳號新增，已有記錄不會被修改。"
 
-#: src/views/apps/stalwart/DNSRecords.tsx:242
+#: src/views/apps/stalwart/DNSRecords.tsx:241
 msgid "Add Selected Records"
 msgstr "新增選取記錄"
 
 #: src/views/apps/stalwart/DomainView.tsx:65
-#: src/views/apps/stalwart/DomainView.tsx:192
+#: src/views/apps/stalwart/DomainView.tsx:191
 #: src/views/cert/CertModal.tsx:170
 #: src/views/cert/CertView.tsx:111
 #: src/views/cert/ObtainModal.tsx:191
@@ -6549,7 +6549,7 @@ msgid "Domain"
 msgstr "域名"
 
 #: src/views/apps/stalwart/DomainView.tsx:79
-#: src/views/apps/stalwart/DomainView.tsx:155
+#: src/views/apps/stalwart/DomainView.tsx:154
 msgid "Catch-all Address"
 msgstr "兜底地址"
 
@@ -6566,19 +6566,19 @@ msgid "Are you sure you want to delete domain %{ name }? All mailboxes under thi
 msgstr "確定要刪除域名 %{ name } 嗎？該域名下的所有信箱及其郵件都會一併刪除。"
 
 #: src/views/apps/stalwart/DomainView.tsx:126
-#: src/views/apps/stalwart/DomainView.tsx:148
+#: src/views/apps/stalwart/DomainView.tsx:147
 msgid "Add Domain"
 msgstr "新增域名"
 
-#: src/views/apps/stalwart/DomainView.tsx:194
+#: src/views/apps/stalwart/DomainView.tsx:193
 msgid "DKIM keys are generated automatically. After adding, open DNS Records to publish the MX, SPF, DKIM and DMARC records."
 msgstr "DKIM 金鑰會自動產生。新增後請開啟「DNS 記錄」發布 MX、SPF、DKIM 和 DMARC 記錄。"
 
-#: src/views/apps/stalwart/DomainView.tsx:223
+#: src/views/apps/stalwart/DomainView.tsx:222
 msgid "Mailbox"
 msgstr "信箱"
 
-#: src/views/apps/stalwart/DomainView.tsx:224
+#: src/views/apps/stalwart/DomainView.tsx:223
 msgid "Mail sent to addresses that do not exist under %{ domain } will be delivered to this mailbox. Leave empty to disable."
 msgstr "寄往 %{ domain } 下不存在位址的郵件會投遞到這個信箱。留空表示關閉。"
 
@@ -6649,7 +6649,7 @@ msgstr "這裡只列出等待投遞的郵件。投遞成功的郵件會立即離
 msgid "Search sender or recipient"
 msgstr "搜尋寄件者或收件者"
 
-#: src/views/apps/stalwart/QueueView.tsx:170
+#: src/views/apps/stalwart/QueueView.tsx:169
 msgid "%{ count } retries"
 msgstr "已重試 %{ count } 次"
 
@@ -6800,7 +6800,7 @@ msgstr "反向代理網站已就緒"
 
 #: src/views/apps/stalwart/StatusView.tsx:187
 #: src/views/project/CreateModal.tsx:259
-#: src/views/project/ListView.tsx:335
+#: src/views/project/ListView.tsx:334
 #: src/views/setting/SettingSafe.tsx:106
 #: src/views/website/websiteTypes.ts:4
 msgid "Reverse Proxy"
@@ -6996,12 +6996,12 @@ msgid "Daemon Logs"
 msgstr "守護程序日誌"
 
 #: src/views/apps/supervisor/ProcessesView.tsx:39
-#: src/views/project/ListView.tsx:252
+#: src/views/project/ListView.tsx:251
 msgid "Starting"
 msgstr "啟動中"
 
 #: src/views/apps/supervisor/ProcessesView.tsx:41
-#: src/views/project/ListView.tsx:254
+#: src/views/project/ListView.tsx:253
 msgid "Stopping"
 msgstr "停止中"
 
@@ -7018,7 +7018,7 @@ msgstr "您確定要停止處理程序 %{ name } 嗎？"
 msgid "Are you sure you want to restart process %{ name }?"
 msgstr "您確定要重啟處理程序 %{ name } 嗎？"
 
-#: src/views/apps/supervisor/ProcessesView.tsx:240
+#: src/views/apps/supervisor/ProcessesView.tsx:239
 #: src/views/monitor/metrics.ts:125
 msgid "Service Not Running"
 msgstr "服務未執行"
@@ -7351,7 +7351,7 @@ msgstr "續簽"
 
 #: src/views/cert/CertView.tsx:118
 #: src/views/setting/TokenModal.tsx:75
-#: src/views/setting/TokenModal.tsx:181
+#: src/views/setting/TokenModal.tsx:180
 msgid "Expiration Time"
 msgstr "過期時間"
 
@@ -7372,21 +7372,21 @@ msgstr "下次續簽時間"
 msgid "Upload Certificate"
 msgstr "上傳憑證"
 
-#: src/views/cert/CertView.tsx:234
+#: src/views/cert/CertView.tsx:233
 #: src/views/cert/UploadCertModal.tsx:48
 #: src/views/file/itemActions.ts:108
-#: src/views/file/ListView.tsx:369
+#: src/views/file/ListView.tsx:370
 #: src/views/file/ToolBar.tsx:111
 #: src/views/monitor/charts.ts:163
 msgid "Upload"
 msgstr "上傳"
 
-#: src/views/cert/CertView.tsx:247
+#: src/views/cert/CertView.tsx:246
 #: src/views/website/edit/HttpsTab.tsx:52
 msgid "Not issued"
 msgstr "未簽發"
 
-#: src/views/cert/CredentialTable.tsx:142
+#: src/views/cert/CredentialTable.tsx:141
 msgid "It is used by certificates %{ domains }, which may fail to renew after deletion."
 msgstr "憑證 %{ domains } 正在使用它，刪除後這些憑證可能無法續簽。"
 
@@ -7725,7 +7725,7 @@ msgstr "基本資訊"
 
 #: src/views/container/ContainerInfoModal.tsx:62
 #: src/views/toolbox/WebHookView.tsx:86
-#: src/views/toolbox/WebHookView.tsx:262
+#: src/views/toolbox/WebHookView.tsx:261
 msgid "Raw Output"
 msgstr "原始輸出"
 
@@ -8051,7 +8051,7 @@ msgid "Hard Limit"
 msgstr "硬限制"
 
 #: src/views/container/create/rules.ts:17
-#: src/views/database/ServerList.tsx:309
+#: src/views/database/ServerList.tsx:308
 msgid "Invalid"
 msgstr "無效"
 
@@ -8336,7 +8336,7 @@ msgid "All data in the volume will be lost"
 msgstr "卷中的所有資料都將遺失"
 
 #: src/views/container/VolumeView.tsx:65
-#: src/views/home/ResourceOverview.tsx:127
+#: src/views/home/ResourceOverview.tsx:128
 #: src/views/toolbox/disk/DeviceModal.tsx:160
 #: src/views/toolbox/disk/DiskList.tsx:165
 #: src/views/toolbox/disk/FstabModal.tsx:113
@@ -8426,8 +8426,8 @@ msgstr "建立使用者"
 
 #: src/views/database/CreateDatabaseModal.tsx:130
 #: src/views/database/DatabaseList.tsx:92
-#: src/views/database/DatabaseList.tsx:254
-#: src/views/database/UserList.tsx:247
+#: src/views/database/DatabaseList.tsx:253
+#: src/views/database/UserList.tsx:246
 #: src/views/file/PermissionModal.tsx:97
 #: src/views/file/PermissionModal.tsx:128
 #: src/views/file/PropertyModal.tsx:68
@@ -8468,7 +8468,7 @@ msgid "Encoding"
 msgstr "編碼"
 
 #: src/views/database/DatabaseList.tsx:140
-#: src/views/database/DatabaseList.tsx:222
+#: src/views/database/DatabaseList.tsx:221
 msgid "Change Owner"
 msgstr "更改擁有者"
 
@@ -8476,12 +8476,12 @@ msgstr "更改擁有者"
 msgid "Databases on server %{ server } could not be read: %{ error }"
 msgstr "無法讀取伺服器 %{ server } 上的資料庫：%{ error }"
 
-#: src/views/database/DatabaseList.tsx:250
+#: src/views/database/DatabaseList.tsx:249
 msgid "Only the owner of the database itself is changed. Tables already in it still belong to their previous owners, and the new owner cannot read them by default."
 msgstr "只會更改資料庫本身的擁有者。資料庫中已有的資料表仍歸原擁有者所有，新擁有者預設無法讀取這些資料表。"
 
 #: src/views/database/ElasticsearchDataView.tsx:78
-#: src/views/database/ElasticsearchDataView.tsx:193
+#: src/views/database/ElasticsearchDataView.tsx:192
 msgid "Index Name"
 msgstr "索引名稱"
 
@@ -8499,11 +8499,11 @@ msgid "Browse"
 msgstr "瀏覽"
 
 #: src/views/database/ElasticsearchDataView.tsx:141
-#: src/views/database/ElasticsearchDataView.tsx:173
+#: src/views/database/ElasticsearchDataView.tsx:172
 msgid "Create Index"
 msgstr "建立索引"
 
-#: src/views/database/ElasticsearchDataView.tsx:194
+#: src/views/database/ElasticsearchDataView.tsx:193
 msgid "Enter index name"
 msgstr "輸入索引名稱"
 
@@ -8552,7 +8552,7 @@ msgstr "格式化 JSON"
 #: src/views/database/RedisDataView.tsx:33
 #: src/views/firewall/scan/BlocksPane.tsx:66
 #: src/views/firewall/scan/SettingPane.tsx:240
-#: src/views/website/ListView.tsx:342
+#: src/views/website/ListView.tsx:341
 msgid "Permanent"
 msgstr "永久"
 
@@ -8579,24 +8579,24 @@ msgstr "您確定要清空目前資料庫嗎？"
 msgid "Clear DB"
 msgstr "清空資料庫"
 
-#: src/views/database/RedisDataView.tsx:243
+#: src/views/database/RedisDataView.tsx:242
 msgid "Set TTL"
 msgstr "設定 TTL"
 
-#: src/views/database/RedisDataView.tsx:251
+#: src/views/database/RedisDataView.tsx:250
 msgid "Rename Key"
 msgstr "重新命名鍵"
 
-#: src/views/database/RedisDataView.tsx:283
+#: src/views/database/RedisDataView.tsx:282
 #: src/views/database/RedisKeyModal.tsx:180
 msgid "-1 means no expiration"
 msgstr "-1 表示永不過期"
 
-#: src/views/database/RedisDataView.tsx:303
+#: src/views/database/RedisDataView.tsx:302
 msgid "New Key"
 msgstr "新鍵名"
 
-#: src/views/database/RedisDataView.tsx:304
+#: src/views/database/RedisDataView.tsx:303
 msgid "Enter new key name"
 msgstr "輸入新鍵名稱"
 
@@ -8643,13 +8643,13 @@ msgstr "內建伺服器無法刪除，如需刪除請解除安裝相應的應用
 msgid "Update Date"
 msgstr "更新日期"
 
-#: src/views/database/ServerList.tsx:276
-#: src/views/database/ServerList.tsx:292
+#: src/views/database/ServerList.tsx:275
+#: src/views/database/ServerList.tsx:291
 msgid "Sync"
 msgstr "同步"
 
-#: src/views/database/ServerList.tsx:306
-#: src/views/database/UserList.tsx:235
+#: src/views/database/ServerList.tsx:305
+#: src/views/database/UserList.tsx:234
 msgid "Valid"
 msgstr "有效"
 
@@ -8695,25 +8695,25 @@ msgid "Edit User"
 msgstr "編輯使用者"
 
 #: src/views/database/UpdateUserModal.tsx:91
-#: src/views/database/UserList.tsx:253
+#: src/views/database/UserList.tsx:252
 #: src/views/file/PermissionModal.tsx:128
 msgid "Others"
 msgstr "其他"
 
 #: src/views/database/UpdateUserModal.tsx:92
-#: src/views/database/UserList.tsx:257
+#: src/views/database/UserList.tsx:256
 msgid "Shown as reported by the database and not managed by the panel"
 msgstr "依資料庫回報的內容顯示，不由面板管理"
 
-#: src/views/database/UserList.tsx:224
+#: src/views/database/UserList.tsx:223
 msgid "Read failed"
 msgstr "讀取失敗"
 
-#: src/views/database/UserList.tsx:230
+#: src/views/database/UserList.tsx:229
 msgid "This account no longer exists in the database"
 msgstr "資料庫中已不存在此帳號"
 
-#: src/views/database/UserList.tsx:231
+#: src/views/database/UserList.tsx:230
 msgid "Not found"
 msgstr "未找到"
 
@@ -8774,7 +8774,7 @@ msgstr "FPM 配置"
 msgid "Slow Logs"
 msgstr "慢日誌"
 
-#: src/views/environment/php/ModulesTab.tsx:90
+#: src/views/environment/php/ModulesTab.tsx:89
 msgid "Built-in"
 msgstr "內建"
 
@@ -8820,7 +8820,7 @@ msgid "Used"
 msgstr "已用"
 
 #: src/views/environment/php/OpcacheTab.tsx:90
-#: src/views/home/ResourceOverview.tsx:108
+#: src/views/home/ResourceOverview.tsx:109
 #: src/views/toolbox/disk/LvmView.tsx:85
 #: src/views/toolbox/disk/LvmView.tsx:142
 msgid "Free"
@@ -8854,7 +8854,7 @@ msgstr "PHPInfo"
 msgid "FPM Processes"
 msgstr "FPM 處理程序"
 
-#: src/views/environment/php/ProcessCard.tsx:45
+#: src/views/environment/php/ProcessCard.tsx:44
 #: src/views/website/stats/ClientsTab.tsx:25
 #: src/views/website/stats/GeoTab.tsx:105
 #: src/views/website/stats/GeoTab.tsx:155
@@ -8869,14 +8869,14 @@ msgstr "FPM 處理程序"
 msgid "Requests"
 msgstr "請求"
 
-#: src/views/environment/php/ProcessCard.tsx:52
+#: src/views/environment/php/ProcessCard.tsx:51
 #: src/views/log/HttpLog.tsx:34
 #: src/views/website/stats/ErrorsTab.tsx:33
 msgid "Method"
 msgstr "方法"
 
-#: src/views/environment/php/ProcessCard.tsx:73
-#: src/views/toolbox/WebHookView.tsx:273
+#: src/views/environment/php/ProcessCard.tsx:72
+#: src/views/toolbox/WebHookView.tsx:272
 msgid "Script"
 msgstr "腳本"
 
@@ -9422,11 +9422,11 @@ msgstr "複製路徑"
 msgid "Properties"
 msgstr "屬性"
 
-#: src/views/file/ListView.tsx:362
+#: src/views/file/ListView.tsx:363
 msgid "No files"
 msgstr "沒有檔案"
 
-#: src/views/file/ListView.tsx:385
+#: src/views/file/ListView.tsx:386
 #: src/views/file/PermissionModal.tsx:26
 msgid "%{count} item(s)"
 msgstr "共 %{count} 項"
@@ -9970,11 +9970,11 @@ msgstr "連接埠數"
 msgid "Top 10 Source IPs"
 msgstr "來源 IP 前 10"
 
-#: src/views/firewall/scan/OverviewPane.tsx:231
+#: src/views/firewall/scan/OverviewPane.tsx:230
 msgid "IP Count"
 msgstr "IP 數"
 
-#: src/views/firewall/scan/OverviewPane.tsx:241
+#: src/views/firewall/scan/OverviewPane.tsx:240
 msgid "Top 10 Scanned Ports"
 msgstr "掃描連接埠前 10"
 
@@ -10321,7 +10321,8 @@ msgstr "您尚未設定任何要在此處顯示的應用！"
 msgid "Quick Apps"
 msgstr "快速應用"
 
-#: src/views/home/QuickApps.tsx:102
+#: src/views/home/QuickApps.tsx:107
+#: src/views/home/QuickApps.tsx:108
 msgid "Customize"
 msgstr "自訂"
 
@@ -10375,111 +10376,111 @@ msgstr "磁碟"
 msgid "Running blocked"
 msgstr "執行阻塞"
 
-#: src/views/home/ResourceOverview.tsx:30
+#: src/views/home/ResourceOverview.tsx:31
 msgid "Running slowly"
 msgstr "執行緩慢"
 
-#: src/views/home/ResourceOverview.tsx:31
+#: src/views/home/ResourceOverview.tsx:32
 msgid "Running normally"
 msgstr "執行正常"
 
-#: src/views/home/ResourceOverview.tsx:32
+#: src/views/home/ResourceOverview.tsx:33
 msgid "Running smoothly"
 msgstr "執行流暢"
 
-#: src/views/home/ResourceOverview.tsx:60
+#: src/views/home/ResourceOverview.tsx:61
 msgid "Resource Overview"
 msgstr "資源概覽"
 
-#: src/views/home/ResourceOverview.tsx:79
+#: src/views/home/ResourceOverview.tsx:80
 msgid "Last 1 minute"
 msgstr "最近 1 分鐘"
 
-#: src/views/home/ResourceOverview.tsx:80
+#: src/views/home/ResourceOverview.tsx:81
 msgid "Last 5 minutes"
 msgstr "最近 5 分鐘"
 
-#: src/views/home/ResourceOverview.tsx:81
+#: src/views/home/ResourceOverview.tsx:82
 msgid "Last 15 minutes"
 msgstr "最近 15 分鐘"
 
-#: src/views/home/ResourceOverview.tsx:87
+#: src/views/home/ResourceOverview.tsx:88
 msgid "cores"
 msgstr "核心"
 
-#: src/views/home/ResourceOverview.tsx:90
+#: src/views/home/ResourceOverview.tsx:91
 #: src/views/toolbox/disk/RaidView.tsx:102
 #: src/views/toolbox/disk/RaidView.tsx:175
 #: src/views/toolbox/disk/SmartView.tsx:109
 msgid "Model"
 msgstr "型號"
 
-#: src/views/home/ResourceOverview.tsx:91
+#: src/views/home/ResourceOverview.tsx:92
 msgid "CPU Count"
 msgstr "CPU 數量"
 
-#: src/views/home/ResourceOverview.tsx:92
+#: src/views/home/ResourceOverview.tsx:93
 #: src/views/toolbox/BenchmarkView.tsx:160
 msgid "Cores"
 msgstr "核心"
 
-#: src/views/home/ResourceOverview.tsx:93
+#: src/views/home/ResourceOverview.tsx:94
 msgid "Cache"
 msgstr "快取"
 
-#: src/views/home/ResourceOverview.tsx:105
+#: src/views/home/ResourceOverview.tsx:106
 msgid "Physical Memory Size"
 msgstr "物理記憶體大小"
 
-#: src/views/home/ResourceOverview.tsx:106
+#: src/views/home/ResourceOverview.tsx:107
 msgid "Physical Memory Used"
 msgstr "已用物理記憶體"
 
-#: src/views/home/ResourceOverview.tsx:107
+#: src/views/home/ResourceOverview.tsx:108
 msgid "Physical Memory Available"
 msgstr "可用實體記憶體"
 
-#: src/views/home/ResourceOverview.tsx:110
+#: src/views/home/ResourceOverview.tsx:111
 msgid "Inactive"
 msgstr "非活躍"
 
-#: src/views/home/ResourceOverview.tsx:111
+#: src/views/home/ResourceOverview.tsx:112
 msgid "Shared"
 msgstr "共享"
 
-#: src/views/home/ResourceOverview.tsx:113
+#: src/views/home/ResourceOverview.tsx:114
 msgid "Committed"
 msgstr "已提交"
 
-#: src/views/home/ResourceOverview.tsx:114
+#: src/views/home/ResourceOverview.tsx:115
 msgid "Commit Limit"
 msgstr "提交限制"
 
-#: src/views/home/ResourceOverview.tsx:115
+#: src/views/home/ResourceOverview.tsx:116
 msgid "SWAP Size"
 msgstr "SWAP 大小"
 
-#: src/views/home/ResourceOverview.tsx:117
+#: src/views/home/ResourceOverview.tsx:118
 msgid "SWAP Used"
 msgstr "已用 SWAP"
 
-#: src/views/home/ResourceOverview.tsx:128
+#: src/views/home/ResourceOverview.tsx:129
 msgid "File System"
 msgstr "檔案系統"
 
-#: src/views/home/ResourceOverview.tsx:129
+#: src/views/home/ResourceOverview.tsx:130
 msgid "Inodes Usage"
 msgstr "Inodes 使用率"
 
-#: src/views/home/ResourceOverview.tsx:130
+#: src/views/home/ResourceOverview.tsx:131
 msgid "Inodes Total"
 msgstr "Inodes 總數"
 
-#: src/views/home/ResourceOverview.tsx:131
+#: src/views/home/ResourceOverview.tsx:132
 msgid "Inodes Used"
 msgstr "已用 Inodes"
 
-#: src/views/home/ResourceOverview.tsx:132
+#: src/views/home/ResourceOverview.tsx:133
 msgid "Inodes Available"
 msgstr "可用 Inodes"
 
@@ -11567,15 +11568,15 @@ msgstr "自動啟動關閉"
 msgid "CPU"
 msgstr "CPU"
 
-#: src/views/project/ListView.tsx:253
+#: src/views/project/ListView.tsx:252
 msgid "Reloading"
 msgstr "重載中"
 
-#: src/views/project/ListView.tsx:341
+#: src/views/project/ListView.tsx:340
 msgid "Are you sure you want to delete project %{ name }?"
 msgstr "您確定要刪除項目 %{ name } 嗎？"
 
-#: src/views/project/ListView.tsx:346
+#: src/views/project/ListView.tsx:345
 msgid "Also delete bound websites"
 msgstr "同時刪除綁定的網站"
 
@@ -11662,7 +11663,7 @@ msgstr ".NET"
 #: src/views/setting/access.tsx:57
 #: src/views/task/CreateModal.tsx:154
 #: src/views/task/taskType.ts:28
-#: src/views/toolbox/WebHookView.tsx:237
+#: src/views/toolbox/WebHookView.tsx:236
 msgid "Access URL"
 msgstr "存取 URL"
 
@@ -11709,23 +11710,23 @@ msgstr "通行金鑰只有在綁定網域和使用可信任 HTTPS 憑證時才�
 msgid "Security Settings"
 msgstr "安全設定"
 
-#: src/views/setting/PasskeyModal.tsx:150
+#: src/views/setting/PasskeyModal.tsx:149
 msgid "Registration was cancelled"
 msgstr "註冊已取消"
 
-#: src/views/setting/PasskeyModal.tsx:152
+#: src/views/setting/PasskeyModal.tsx:151
 msgid "Passkey registration failed: %{msg}"
 msgstr "通行金鑰註冊失敗：%{msg}"
 
-#: src/views/setting/PasskeyModal.tsx:158
+#: src/views/setting/PasskeyModal.tsx:157
 msgid "Passkey registered successfully"
 msgstr "通行金鑰註冊成功"
 
-#: src/views/setting/PasskeyModal.tsx:166
+#: src/views/setting/PasskeyModal.tsx:165
 msgid "Passkey name"
 msgstr "通行金鑰名稱"
 
-#: src/views/setting/PasskeyModal.tsx:178
+#: src/views/setting/PasskeyModal.tsx:177
 msgid "Register New Passkey"
 msgstr "註冊新通行金鑰"
 
@@ -11985,34 +11986,34 @@ msgstr "存取權杖"
 
 #: src/views/setting/TokenModal.tsx:69
 #: src/views/setting/TokenModal.tsx:108
-#: src/views/setting/TokenModal.tsx:218
+#: src/views/setting/TokenModal.tsx:217
 #: src/views/toolbox/migration/ConnectStep.tsx:100
 msgid "Token ID"
 msgstr "令牌 ID"
 
 #: src/views/setting/TokenModal.tsx:86
-#: src/views/setting/TokenModal.tsx:178
+#: src/views/setting/TokenModal.tsx:177
 msgid "IP White List"
 msgstr "IP 白名單"
 
 #: src/views/setting/TokenModal.tsx:121
-#: src/views/setting/TokenModal.tsx:141
+#: src/views/setting/TokenModal.tsx:140
 msgid "Create Access Token"
 msgstr "建立存取權杖"
 
-#: src/views/setting/TokenModal.tsx:141
+#: src/views/setting/TokenModal.tsx:140
 msgid "Edit Token"
 msgstr "編輯權杖"
 
-#: src/views/setting/TokenModal.tsx:184
+#: src/views/setting/TokenModal.tsx:183
 msgid "Please select the expiration time"
 msgstr "請選擇到期時間"
 
-#: src/views/setting/TokenModal.tsx:208
+#: src/views/setting/TokenModal.tsx:207
 msgid "Token is only displayed once, please save it before closing the dialog."
 msgstr "權杖僅顯示一次，請在關閉對話框前儲存。"
 
-#: src/views/setting/TokenModal.tsx:223
+#: src/views/setting/TokenModal.tsx:222
 #: src/views/toolbox/migration/ConnectStep.tsx:103
 msgid "Access token"
 msgstr "存取令牌"
@@ -12097,11 +12098,11 @@ msgstr "上層目錄"
 msgid "Create Directory"
 msgstr "建立目錄"
 
-#: src/views/ssh/SftpBrowser.tsx:205
+#: src/views/ssh/SftpBrowser.tsx:204
 msgid "Empty directory"
 msgstr "空目錄"
 
-#: src/views/ssh/SftpBrowser.tsx:247
+#: src/views/ssh/SftpBrowser.tsx:246
 #: src/views/task/TypeFields.tsx:250
 msgid "Directory name"
 msgstr "目錄名稱"
@@ -12348,11 +12349,11 @@ msgstr "防止重複執行：如果上次執行未結束，則跳過本次執行
 msgid "Run"
 msgstr "執行"
 
-#: src/views/task/CronView.tsx:177
+#: src/views/task/CronView.tsx:176
 msgid "Run Task - %{ name }"
 msgstr "執行任務 - %{ name }"
 
-#: src/views/task/CronView.tsx:208
+#: src/views/task/CronView.tsx:207
 #: src/views/task/TypeFields.tsx:299
 msgid "Retention Count"
 msgstr "保留數量"
@@ -13187,7 +13188,7 @@ msgstr "遷移中"
 msgid "Migration done"
 msgstr "遷移完成"
 
-#: src/views/toolbox/migration/ProgressStep.tsx:291
+#: src/views/toolbox/migration/ProgressStep.tsx:290
 msgid "%{ started }, running for %{ elapsed }"
 msgstr "%{ started }，已執行 %{ elapsed }"
 
@@ -13227,16 +13228,16 @@ msgstr "建立備份時停止正在執行的服務"
 msgid "Source: %{ panel }"
 msgstr "來源：%{ panel }"
 
-#: src/views/toolbox/migration/ResourceStep.tsx:240
-#: src/views/toolbox/migration/ResourceStep.tsx:242
+#: src/views/toolbox/migration/ResourceStep.tsx:239
+#: src/views/toolbox/migration/ResourceStep.tsx:241
 msgid "Start migration"
 msgstr "開始遷移"
 
-#: src/views/toolbox/migration/ResourceStep.tsx:241
+#: src/views/toolbox/migration/ResourceStep.tsx:240
 msgid "Are you sure you want to start migrating the selected resources?"
 msgstr "確定要開始遷移所選資源嗎？"
 
-#: src/views/toolbox/migration/ResourceStep.tsx:247
+#: src/views/toolbox/migration/ResourceStep.tsx:246
 msgid "Start migration (%{ count })"
 msgstr "開始遷移（%{ count }）"
 
@@ -13415,7 +13416,7 @@ msgid "MAC"
 msgstr "MAC"
 
 #: src/views/toolbox/network/InterfaceView.tsx:199
-#: src/views/toolbox/network/InterfaceView.tsx:271
+#: src/views/toolbox/network/InterfaceView.tsx:270
 msgid "Configure"
 msgstr "配置"
 
@@ -13899,28 +13900,28 @@ msgid "Call Count"
 msgstr "調用次數"
 
 #: src/views/toolbox/WebHookView.tsx:161
-#: src/views/toolbox/WebHookView.tsx:187
+#: src/views/toolbox/WebHookView.tsx:186
 msgid "Create WebHook"
 msgstr "建立 WebHook"
 
-#: src/views/toolbox/WebHookView.tsx:187
+#: src/views/toolbox/WebHookView.tsx:186
 msgid "Edit WebHook"
 msgstr "編輯 Web 掛鉤"
 
+#: src/views/toolbox/WebHookView.tsx:203
 #: src/views/toolbox/WebHookView.tsx:204
-#: src/views/toolbox/WebHookView.tsx:205
 msgid "Copy URL"
 msgstr "複製 URL"
 
-#: src/views/toolbox/WebHookView.tsx:250
+#: src/views/toolbox/WebHookView.tsx:249
 msgid "Enter WebHook name"
 msgstr "輸入 Web 掛鉤名稱"
 
-#: src/views/toolbox/WebHookView.tsx:255
+#: src/views/toolbox/WebHookView.tsx:254
 msgid "User to run the script (default: root)"
 msgstr "執行指令碼的使用者（預設：root）"
 
-#: src/views/toolbox/WebHookView.tsx:263
+#: src/views/toolbox/WebHookView.tsx:262
 msgid "Return script output as raw text instead of JSON"
 msgstr "將腳本輸出作為原始文本而非 JSON 返回"
 
@@ -13979,7 +13980,7 @@ msgstr "備註：網站的備註，可以為空。"
 
 #: src/views/website/CreateModal.tsx:37
 #: src/views/website/ListView.tsx:200
-#: src/views/website/ListView.tsx:227
+#: src/views/website/ListView.tsx:226
 msgid "Create Website"
 msgstr "建立網站"
 
@@ -14184,8 +14185,8 @@ msgid "TLS Version"
 msgstr "TLS 版本"
 
 #: src/views/website/edit/HttpsTab.tsx:152
-#: src/views/website/ListView.tsx:314
-#: src/views/website/ListView.tsx:320
+#: src/views/website/ListView.tsx:313
+#: src/views/website/ListView.tsx:319
 msgid "Not configured"
 msgstr "未設定"
 
@@ -14692,15 +14693,15 @@ msgstr "過期"
 msgid "This will delete the website directory but not the database with the same name. Are you sure you want to delete the selected websites?"
 msgstr "這將刪除網站目錄，但不會刪除同名的資料庫。您確定要刪除所選網站嗎？"
 
-#: src/views/website/ListView.tsx:378
+#: src/views/website/ListView.tsx:377
 msgid "Are you sure you want to delete website %{ name }?"
 msgstr "您確定要刪除網站 %{ name } 嗎？"
 
-#: src/views/website/ListView.tsx:383
+#: src/views/website/ListView.tsx:382
 msgid "Delete website directory"
 msgstr "刪除網站目錄"
 
-#: src/views/website/ListView.tsx:387
+#: src/views/website/ListView.tsx:386
 msgid "Delete local database and user with the same name"
 msgstr "刪除同名資料庫及使用者"
 

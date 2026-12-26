@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Russian\n"
 "Language: ru_RU\n"
-"PO-Revision-Date: 2026-12-26 16:23\n"
+"PO-Revision-Date: 2026-12-26 17:33\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -20,10 +20,10 @@ msgstr ""
 #: src/views/apps/frp/FrpVisitorModal.tsx:167
 #: src/views/apps/nginx/StreamServerForm.tsx:100
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:108
-#: src/views/apps/pureftpd/IndexView.tsx:222
+#: src/views/apps/pureftpd/IndexView.tsx:221
 #: src/views/apps/rsync/ModuleModal.tsx:98
-#: src/views/apps/stalwart/AccountView.tsx:297
-#: src/views/apps/stalwart/DomainView.tsx:200
+#: src/views/apps/stalwart/AccountView.tsx:296
+#: src/views/apps/stalwart/DomainView.tsx:199
 #: src/views/apps/supervisor/AddProcessModal.tsx:82
 #: src/views/backup/StorageModal.tsx:112
 #: src/views/database/ServerModal.tsx:93
@@ -64,19 +64,19 @@ msgstr "Пользовательский сертификат"
 #: src/views/apps/frp/FrpVisitorModal.tsx:99
 #: src/views/apps/frp/IndexView.tsx:160
 #: src/views/apps/frp/ItemTable.tsx:57
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:191
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:190
 #: src/views/apps/nginx/StreamServerForm.tsx:59
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:62
 #: src/views/apps/openlitespeed/PHPView.tsx:25
 #: src/views/apps/openlitespeed/RealIPView.tsx:58
 #: src/views/apps/pgadmin/IndexView.tsx:113
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:47
-#: src/views/apps/prometheus/PrometheusExportersView.tsx:196
-#: src/views/apps/pureftpd/IndexView.tsx:233
+#: src/views/apps/prometheus/PrometheusExportersView.tsx:190
+#: src/views/apps/pureftpd/IndexView.tsx:232
 #: src/views/apps/rsync/ModuleModal.tsx:57
-#: src/views/apps/stalwart/AccountView.tsx:308
-#: src/views/apps/stalwart/AccountView.tsx:357
-#: src/views/apps/stalwart/DomainView.tsx:215
+#: src/views/apps/stalwart/AccountView.tsx:307
+#: src/views/apps/stalwart/AccountView.tsx:356
+#: src/views/apps/stalwart/DomainView.tsx:214
 #: src/views/apps/stalwart/SettingView.tsx:38
 #: src/views/apps/supervisor/EditProcessModal.tsx:75
 #: src/views/backup/StorageModal.tsx:89
@@ -87,9 +87,9 @@ msgstr "Пользовательский сертификат"
 #: src/views/container/ComposeFormModal.tsx:86
 #: src/views/container/ContainerCreate.tsx:195
 #: src/views/database/DatabaseList.tsx:72
-#: src/views/database/DatabaseList.tsx:240
+#: src/views/database/DatabaseList.tsx:239
 #: src/views/database/ElasticsearchDocModal.tsx:85
-#: src/views/database/RedisDataView.tsx:277
+#: src/views/database/RedisDataView.tsx:276
 #: src/views/database/RedisKeyModal.tsx:123
 #: src/views/database/ServerList.tsx:113
 #: src/views/database/ServerModal.tsx:66
@@ -117,7 +117,7 @@ msgstr "Пользовательский сертификат"
 #: src/views/project/ProxyModal.tsx:318
 #: src/views/setting/EditModal.tsx:62
 #: src/views/setting/IndexView.tsx:120
-#: src/views/setting/TokenModal.tsx:168
+#: src/views/setting/TokenModal.tsx:167
 #: src/views/ssh/HostModal.tsx:91
 #: src/views/tamper/RuleModal.tsx:79
 #: src/views/tamper/RulePane.tsx:31
@@ -132,7 +132,7 @@ msgstr "Пользовательский сертификат"
 #: src/views/toolbox/SystemView.tsx:276
 #: src/views/toolbox/SystemView.tsx:301
 #: src/views/toolbox/WebHookView.tsx:70
-#: src/views/toolbox/WebHookView.tsx:219
+#: src/views/toolbox/WebHookView.tsx:218
 #: src/views/website/EditModal.tsx:241
 #: src/views/website/ListView.tsx:80
 #: src/views/website/ListView.tsx:86
@@ -218,7 +218,7 @@ msgstr "Сообщество"
 msgid "Sponsor"
 msgstr "Поддержать"
 
-#: src/components/common/AppProvider.tsx:40
+#: src/components/common/AppProvider.tsx:41
 #: src/utils/rules.ts:11
 #: src/views/app/TemplateDeployModal.tsx:340
 #: src/views/container/create/rules.ts:7
@@ -298,7 +298,7 @@ msgstr "Не сохранять"
 #: src/views/tamper/RulePane.tsx:55
 #: src/views/task/CronView.tsx:88
 #: src/views/toolbox/WebHookView.tsx:92
-#: src/views/toolbox/WebHookView.tsx:268
+#: src/views/toolbox/WebHookView.tsx:267
 msgid "Enabled"
 msgstr "Включено"
 
@@ -312,7 +312,7 @@ msgstr "Включено"
 #: src/views/toolbox/network/InterfaceForm.tsx:76
 #: src/views/website/edit/AdvancedTab.tsx:210
 #: src/views/website/edit/UpstreamCard.tsx:60
-#: src/views/website/ListView.tsx:320
+#: src/views/website/ListView.tsx:319
 msgid "Disabled"
 msgstr "Отключено"
 
@@ -523,7 +523,7 @@ msgstr "Развернуть"
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:50
 #: src/views/cert/ObtainModal.tsx:256
 #: src/views/file/UploadTable.tsx:332
-#: src/views/setting/TokenModal.tsx:202
+#: src/views/setting/TokenModal.tsx:201
 #: src/views/ssh/IndexView.tsx:146
 msgid "Close"
 msgstr "Закрыть"
@@ -553,7 +553,7 @@ msgstr "Ключ"
 
 #: src/components/common/LoadStatusTable.tsx:49
 #: src/views/apps/nginx/NginxStreamView.tsx:58
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:354
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:352
 #: src/views/apps/rsync/ModulesView.tsx:89
 #: src/views/apps/supervisor/EditProcessModal.tsx:119
 #: src/views/container/ContainerInfoModal.tsx:148
@@ -563,7 +563,7 @@ msgstr "Да"
 
 #: src/components/common/LoadStatusTable.tsx:51
 #: src/views/apps/nginx/NginxStreamView.tsx:58
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:354
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:352
 #: src/views/apps/rsync/ModulesView.tsx:89
 #: src/views/apps/supervisor/EditProcessModal.tsx:120
 #: src/views/container/ContainerInfoModal.tsx:148
@@ -572,7 +572,7 @@ msgid "No"
 msgstr "Нет"
 
 #: src/components/common/LoadStatusTable.tsx:82
-#: src/views/home/ResourceOverview.tsx:75
+#: src/views/home/ResourceOverview.tsx:76
 msgid "Load Status"
 msgstr "Показатели нагрузки"
 
@@ -587,7 +587,7 @@ msgstr "Показатели нагрузки"
 #: src/views/file/itemActions.ts:92
 #: src/views/file/ToolBar.tsx:253
 #: src/views/toolbox/SshView.tsx:337
-#: src/views/website/ListView.tsx:264
+#: src/views/website/ListView.tsx:263
 msgid "Copy"
 msgstr "Копировать"
 
@@ -627,12 +627,12 @@ msgstr "Выберите файл"
 #: src/views/apps/frp/FrpVisitorModal.tsx:112
 #: src/views/apps/frp/ItemTable.tsx:68
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:66
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:202
-#: src/views/apps/nginx/StreamList.tsx:82
-#: src/views/apps/nginx/StreamList.tsx:125
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:201
+#: src/views/apps/nginx/StreamList.tsx:81
+#: src/views/apps/nginx/StreamList.tsx:124
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:45
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:49
-#: src/views/apps/redis/RedisPerformanceView.tsx:158
+#: src/views/apps/redis/RedisPerformanceView.tsx:156
 #: src/views/apps/rsync/ModuleModal.tsx:66
 #: src/views/apps/rsync/ModulesView.tsx:51
 #: src/views/apps/stalwart/DNSRecords.tsx:118
@@ -647,7 +647,7 @@ msgstr "Выберите файл"
 #: src/views/container/VolumeView.tsx:41
 #: src/views/database/ServerList.tsx:130
 #: src/views/database/ServerModal.tsx:84
-#: src/views/environment/php/ModulesTab.tsx:75
+#: src/views/environment/php/ModulesTab.tsx:74
 #: src/views/file/FileItem.tsx:78
 #: src/views/file/PropertyModal.tsx:42
 #: src/views/file/ToolBar.tsx:202
@@ -673,7 +673,7 @@ msgstr "Выберите файл"
 #: src/views/toolbox/process/ProcessDetailModal.tsx:183
 #: src/views/toolbox/ProcessView.tsx:127
 #: src/views/toolbox/WebHookView.tsx:81
-#: src/views/toolbox/WebHookView.tsx:249
+#: src/views/toolbox/WebHookView.tsx:248
 #: src/views/website/CreateModal.tsx:158
 #: src/views/website/edit/CustomConfigCard.tsx:37
 msgid "Name"
@@ -689,8 +689,8 @@ msgid "Owner / Group"
 msgstr "Владелец / группа"
 
 #: src/components/common/PathSelector.tsx:141
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:203
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:306
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:202
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:304
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:154
 #: src/views/apps/stalwart/QueueView.tsx:79
 #: src/views/backup/ListView.tsx:85
@@ -729,7 +729,7 @@ msgid "Modification Time"
 msgstr "Время изменения"
 
 #: src/components/common/PathSelector.tsx:174
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:304
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:302
 #: src/views/file/NewButton.tsx:12
 #: src/views/file/PropertyModal.tsx:55
 #: src/views/file/UploadTable.tsx:176
@@ -753,7 +753,7 @@ msgstr "Папка"
 #: src/views/container/VolumeView.tsx:155
 #: src/views/database/CreateDatabaseModal.tsx:118
 #: src/views/database/CreateUserModal.tsx:95
-#: src/views/database/ElasticsearchDataView.tsx:196
+#: src/views/database/ElasticsearchDataView.tsx:195
 #: src/views/database/ElasticsearchDocModal.tsx:112
 #: src/views/database/RedisKeyModal.tsx:184
 #: src/views/firewall/CreateForwardModal.tsx:63
@@ -764,14 +764,14 @@ msgstr "Папка"
 #: src/views/project/ProxyModal.tsx:98
 #: src/views/project/ProxyModal.tsx:199
 #: src/views/setting/CreateModal.tsx:51
-#: src/views/setting/TokenModal.tsx:188
+#: src/views/setting/TokenModal.tsx:187
 #: src/views/ssh/HostModal.tsx:123
-#: src/views/ssh/SftpBrowser.tsx:254
+#: src/views/ssh/SftpBrowser.tsx:253
 #: src/views/task/CreateModal.tsx:180
 #: src/views/toolbox/disk/LvmModal.tsx:114
 #: src/views/toolbox/disk/LvmModal.tsx:153
 #: src/views/toolbox/disk/LvmModal.tsx:201
-#: src/views/toolbox/WebHookView.tsx:277
+#: src/views/toolbox/WebHookView.tsx:276
 #: src/views/website/BulkCreateModal.tsx:221
 #: src/views/website/CreateModal.tsx:214
 msgid "Create"
@@ -782,11 +782,11 @@ msgstr "Создать"
 msgid "Up"
 msgstr "Вверх"
 
-#: src/components/common/PathSelector.tsx:221
+#: src/components/common/PathSelector.tsx:220
 msgid "Select Current Directory"
 msgstr "Выбрать текущий каталог"
 
-#: src/components/common/PathSelector.tsx:242
+#: src/components/common/PathSelector.tsx:241
 #: src/components/file-editor/FileTree.tsx:207
 #: src/views/app/TemplateDeployModal.tsx:64
 #: src/views/backup/StorageModal.tsx:89
@@ -800,22 +800,22 @@ msgstr "Выбрать текущий каталог"
 #: src/views/container/VolumeView.tsx:140
 #: src/views/database/CreateDatabaseModal.tsx:84
 #: src/views/database/CreateUserModal.tsx:75
-#: src/views/database/ElasticsearchDataView.tsx:187
+#: src/views/database/ElasticsearchDataView.tsx:186
 #: src/views/file/hooks/useInlineEdit.ts:43
 #: src/views/firewall/CreateForwardModal.tsx:39
 #: src/views/firewall/CreateIpModal.tsx:60
 #: src/views/firewall/CreateModal.tsx:95
 #: src/views/firewall/SubscriptionModal.tsx:63
 #: src/views/setting/CreateModal.tsx:34
-#: src/views/setting/TokenModal.tsx:198
+#: src/views/setting/TokenModal.tsx:197
 #: src/views/ssh/HostModal.tsx:91
 #: src/views/task/CreateModal.tsx:41
 #: src/views/task/CreateModal.tsx:52
-#: src/views/toolbox/WebHookView.tsx:219
+#: src/views/toolbox/WebHookView.tsx:218
 msgid "Created successfully"
 msgstr "Создано"
 
-#: src/components/common/PathSelector.tsx:251
+#: src/components/common/PathSelector.tsx:250
 #: src/views/container/create/BasicFields.tsx:45
 #: src/views/file/DownloadModal.tsx:53
 #: src/views/file/hooks/useInlineEdit.ts:33
@@ -823,13 +823,13 @@ msgstr "Создано"
 msgid "Invalid name"
 msgstr "Недопустимое имя"
 
-#: src/components/common/PathSelector.tsx:262
+#: src/components/common/PathSelector.tsx:261
 #: src/components/file-editor/FileTree.tsx:268
 #: src/views/file/FileItem.tsx:129
 msgid "Folder name"
 msgstr "Имя папки"
 
-#: src/components/common/PathSelector.tsx:262
+#: src/components/common/PathSelector.tsx:261
 #: src/components/file-editor/FileTree.tsx:268
 #: src/views/file/FileItem.tsx:129
 msgid "File name"
@@ -1074,8 +1074,8 @@ msgstr "Во весь экран"
 #: src/views/environment/PHPView.tsx:100
 #: src/views/project/EditFields.tsx:294
 #: src/views/project/EditModal.tsx:177
-#: src/views/project/ListView.tsx:243
-#: src/views/project/ListView.tsx:327
+#: src/views/project/ListView.tsx:242
+#: src/views/project/ListView.tsx:326
 #: src/views/task/CronView.tsx:137
 #: src/views/task/TaskView.tsx:98
 #: src/views/website/EditModal.tsx:425
@@ -1089,7 +1089,7 @@ msgstr "Запуск…"
 #: src/components/common/ServiceStatus.tsx:50
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:90
 #: src/views/apps/supervisor/ProcessesView.tsx:187
-#: src/views/project/ListView.tsx:277
+#: src/views/project/ListView.tsx:276
 #: src/views/project/ProxyModal.tsx:144
 #: src/views/website/ListView.tsx:74
 msgid "Started successfully"
@@ -1102,7 +1102,7 @@ msgstr "Остановка…"
 #: src/components/common/ServiceStatus.tsx:52
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:102
 #: src/views/apps/supervisor/ProcessesView.tsx:170
-#: src/views/project/ListView.tsx:283
+#: src/views/project/ListView.tsx:282
 #: src/views/project/ProxyModal.tsx:144
 #: src/views/website/ListView.tsx:74
 msgid "Stopped successfully"
@@ -1118,7 +1118,7 @@ msgstr "Перезапуск…"
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:53
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:108
 #: src/views/apps/supervisor/ProcessesView.tsx:182
-#: src/views/project/ListView.tsx:292
+#: src/views/project/ListView.tsx:291
 msgid "Restarted successfully"
 msgstr "Перезапущено"
 
@@ -1128,7 +1128,7 @@ msgstr "Перезагрузка…"
 
 #: src/components/common/ServiceStatus.tsx:56
 #: src/views/environment/PHPView.tsx:38
-#: src/views/project/ListView.tsx:298
+#: src/views/project/ListView.tsx:297
 msgid "Reloaded successfully"
 msgstr "Перезагружено"
 
@@ -1147,12 +1147,12 @@ msgstr "Загрузка…"
 #: src/components/common/ServiceStatus.tsx:75
 #: src/utils/task.tsx:16
 #: src/views/app/ItemTable.tsx:50
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:349
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:347
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:64
 #: src/views/apps/supervisor/ProcessesView.tsx:37
 #: src/views/container/containerStatus.ts:18
 #: src/views/firewall/IndexView.tsx:76
-#: src/views/project/ListView.tsx:251
+#: src/views/project/ListView.tsx:250
 #: src/views/toolbox/migration/ProgressStep.tsx:60
 #: src/views/toolbox/migration/ResourceStep.tsx:149
 #: src/views/toolbox/process/ProcessStatus.tsx:7
@@ -1163,12 +1163,12 @@ msgstr "Работает"
 
 #: src/components/common/ServiceStatus.tsx:77
 #: src/views/app/ItemTable.tsx:51
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:351
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:349
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:66
 #: src/views/apps/supervisor/ProcessesView.tsx:43
 #: src/views/container/containerStatus.ts:27
 #: src/views/firewall/IndexView.tsx:76
-#: src/views/project/ListView.tsx:255
+#: src/views/project/ListView.tsx:254
 #: src/views/tamper/TamperView.tsx:97
 #: src/views/toolbox/migration/ResourceStep.tsx:151
 #: src/views/toolbox/process/ProcessStatus.tsx:10
@@ -1183,7 +1183,7 @@ msgstr "Остановлен"
 #: src/views/container/ComposeView.tsx:175
 #: src/views/container/containerActions.ts:14
 #: src/views/file/UploadTable.tsx:243
-#: src/views/project/ListView.tsx:326
+#: src/views/project/ListView.tsx:325
 msgid "Start"
 msgstr "Запустить"
 
@@ -1196,7 +1196,7 @@ msgstr "Запустить"
 #: src/views/container/containerActions.ts:26
 #: src/views/home/IndexView.tsx:173
 #: src/views/home/IndexView.tsx:204
-#: src/views/project/ListView.tsx:329
+#: src/views/project/ListView.tsx:328
 msgid "Restart"
 msgstr "Перезапустить"
 
@@ -1204,14 +1204,14 @@ msgstr "Перезапустить"
 #: src/layouts/tab/components/ContextMenu.tsx:43
 #: src/router/PageError.tsx:20
 #: src/views/environment/PHPView.tsx:48
-#: src/views/project/ListView.tsx:332
+#: src/views/project/ListView.tsx:331
 msgid "Reload"
 msgstr "Перезагрузить"
 
 #: src/components/common/ServiceStatus.tsx:121
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:96
 #: src/views/container/ContainerView.tsx:121
-#: src/views/project/ListView.tsx:319
+#: src/views/project/ListView.tsx:318
 msgid "Are you sure you want to stop %{ service }?"
 msgstr "Вы действительно хотите остановить %{ service }?"
 
@@ -1225,8 +1225,8 @@ msgstr "Вы действительно хотите остановить %{ ser
 #: src/views/container/ComposeView.tsx:194
 #: src/views/container/containerActions.ts:20
 #: src/views/firewall/SettingView.tsx:50
-#: src/views/project/ListView.tsx:317
-#: src/views/project/ListView.tsx:322
+#: src/views/project/ListView.tsx:316
+#: src/views/project/ListView.tsx:321
 msgid "Stop"
 msgstr "Остановить"
 
@@ -1247,13 +1247,13 @@ msgid "CPU Usage"
 msgstr "Использование CPU"
 
 #: src/components/common/ServiceUsage.tsx:158
-#: src/components/common/ServiceUsage.tsx:247
+#: src/components/common/ServiceUsage.tsx:246
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:106
 #: src/views/apps/redis/RedisConfigTuneView.tsx:70
 #: src/views/apps/redis/RedisPerformanceView.tsx:40
 #: src/views/environment/php/OpcacheTab.tsx:87
-#: src/views/environment/php/ProcessCard.tsx:64
-#: src/views/home/ResourceOverview.tsx:100
+#: src/views/environment/php/ProcessCard.tsx:63
+#: src/views/home/ResourceOverview.tsx:101
 #: src/views/home/TopProcesses.tsx:32
 #: src/views/monitor/charts.ts:101
 #: src/views/monitor/charts.ts:115
@@ -1278,7 +1278,7 @@ msgstr "Чтение с диска"
 msgid "Disk Write"
 msgstr "Запись на диск"
 
-#: src/components/common/ServiceUsage.tsx:222
+#: src/components/common/ServiceUsage.tsx:221
 #: src/views/monitor/charts.ts:344
 #: src/views/tamper/LogPane.tsx:43
 #: src/views/toolbox/IndexView.tsx:23
@@ -1286,10 +1286,10 @@ msgstr "Запись на диск"
 msgid "Process"
 msgstr "Процесс"
 
-#: src/components/common/ServiceUsage.tsx:225
-#: src/views/apps/redis/RedisPerformanceView.tsx:85
-#: src/views/apps/redis/RedisPerformanceView.tsx:89
-#: src/views/apps/redis/RedisPerformanceView.tsx:167
+#: src/components/common/ServiceUsage.tsx:224
+#: src/views/apps/redis/RedisPerformanceView.tsx:84
+#: src/views/apps/redis/RedisPerformanceView.tsx:88
+#: src/views/apps/redis/RedisPerformanceView.tsx:165
 #: src/views/container/ContainerInfoModal.tsx:164
 #: src/views/container/create/HealthcheckFields.tsx:11
 #: src/views/container/create/StartupFields.tsx:12
@@ -1298,11 +1298,11 @@ msgstr "Процесс"
 msgid "Command"
 msgstr "Команда"
 
-#: src/components/common/ServiceUsage.tsx:232
+#: src/components/common/ServiceUsage.tsx:231
 #: src/views/apps/frp/IndexView.tsx:173
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:238
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:135
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:99
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:237
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:134
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:98
 #: src/views/apps/rsync/ModuleModal.tsx:77
 #: src/views/apps/rsync/ModulesView.tsx:69
 #: src/views/container/create/StartupFields.tsx:34
@@ -1315,18 +1315,18 @@ msgstr "Команда"
 #: src/views/setting/IndexView.tsx:96
 #: src/views/toolbox/process/ProcessDetailModal.tsx:102
 #: src/views/toolbox/ProcessView.tsx:165
-#: src/views/toolbox/WebHookView.tsx:254
+#: src/views/toolbox/WebHookView.tsx:253
 msgid "User"
 msgstr "Пользователь"
 
-#: src/components/common/ServiceUsage.tsx:255
+#: src/components/common/ServiceUsage.tsx:254
 #: src/views/toolbox/BenchmarkView.tsx:165
 #: src/views/toolbox/process/ProcessDetailModal.tsx:104
 #: src/views/toolbox/ProcessView.tsx:178
 msgid "Threads"
 msgstr "Потоки"
 
-#: src/components/common/ServiceUsage.tsx:262
+#: src/components/common/ServiceUsage.tsx:261
 #: src/views/toolbox/process/ProcessDetailModal.tsx:117
 #: src/views/toolbox/ProcessView.tsx:187
 msgid "Start Time"
@@ -1339,7 +1339,7 @@ msgstr "Текущее значение: %{ value }"
 
 #: src/components/common/TuneItem.tsx:31
 #: src/components/file-editor/EditorSettingsModal.tsx:77
-#: src/views/cert/CertView.tsx:225
+#: src/views/cert/CertView.tsx:224
 #: src/views/container/create/BasicFields.tsx:73
 #: src/views/database/UserList.tsx:90
 #: src/views/firewall/hooks/useRuleTable.tsx:113
@@ -1399,14 +1399,14 @@ msgstr "Вернуться"
 #: src/views/monitor/AlertRuleModal.tsx:141
 #: src/views/monitor/ChannelModal.tsx:114
 #: src/views/project/ProxyModal.tsx:365
-#: src/views/setting/TokenModal.tsx:188
+#: src/views/setting/TokenModal.tsx:187
 #: src/views/ssh/HostModal.tsx:123
 #: src/views/tamper/RuleModal.tsx:117
 #: src/views/task/CreateModal.tsx:180
 #: src/views/toolbox/disk/FstabModal.tsx:125
 #: src/views/toolbox/SshView.tsx:89
 #: src/views/toolbox/SystemView.tsx:167
-#: src/views/toolbox/WebHookView.tsx:277
+#: src/views/toolbox/WebHookView.tsx:276
 msgid "Save"
 msgstr "Сохранить"
 
@@ -1772,7 +1772,7 @@ msgid "Target name already exists"
 msgstr "Объект с таким именем уже существует"
 
 #: src/components/file-editor/FileTree.tsx:224
-#: src/views/database/RedisDataView.tsx:297
+#: src/views/database/RedisDataView.tsx:296
 msgid "Renamed successfully"
 msgstr "Переименовано"
 
@@ -1793,7 +1793,7 @@ msgstr "Удалить"
 
 #: src/components/file-editor/FileTree.tsx:241
 #: src/components/system/deleteAction.ts:18
-#: src/views/cert/CredentialTable.tsx:139
+#: src/views/cert/CredentialTable.tsx:138
 #: src/views/container/ContainerView.tsx:186
 #: src/views/container/hooks/useResourceList.tsx:42
 #: src/views/database/DatabaseList.tsx:149
@@ -1811,7 +1811,7 @@ msgstr "Вы действительно хотите удалить %{ name }?"
 #: src/views/apps/frp/ItemTable.tsx:63
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:61
 #: src/views/apps/nginx/StreamList.tsx:59
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:331
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:330
 #: src/views/apps/pureftpd/IndexView.tsx:107
 #: src/views/apps/rsync/ModulesView.tsx:46
 #: src/views/apps/s3fs/IndexView.tsx:36
@@ -1836,7 +1836,7 @@ msgstr "Вы действительно хотите удалить %{ name }?"
 #: src/views/firewall/SubscriptionView.tsx:139
 #: src/views/monitor/AlertRuleView.tsx:53
 #: src/views/monitor/ChannelView.tsx:53
-#: src/views/project/ListView.tsx:308
+#: src/views/project/ListView.tsx:307
 #: src/views/setting/PasskeyModal.tsx:58
 #: src/views/setting/SettingUser.tsx:75
 #: src/views/setting/TokenModal.tsx:64
@@ -1845,7 +1845,7 @@ msgstr "Вы действительно хотите удалить %{ name }?"
 #: src/views/task/CronView.tsx:75
 #: src/views/task/TaskView.tsx:57
 #: src/views/toolbox/WebHookView.tsx:76
-#: src/views/website/ListView.tsx:366
+#: src/views/website/ListView.tsx:365
 msgid "Deleted successfully"
 msgstr "Удалено"
 
@@ -1873,10 +1873,10 @@ msgid "No results found"
 msgstr "Ничего не найдено"
 
 #: src/components/file-editor/FileTree.tsx:365
-#: src/components/system/DataTable.tsx:153
+#: src/components/system/DataTable.tsx:149
 #: src/layouts/header/components/TaskCenter.tsx:84
 #: src/views/app/TemplateView.tsx:77
-#: src/views/file/ListView.tsx:362
+#: src/views/file/ListView.tsx:363
 #: src/views/monitor/SystemView.tsx:78
 #: src/views/website/stats/GeoTab.tsx:152
 msgid "No data"
@@ -1887,7 +1887,7 @@ msgstr "Нет данных"
 #: src/views/container/ContainerRenameModal.tsx:56
 #: src/views/container/ContainerView.tsx:181
 #: src/views/database/RedisDataView.tsx:142
-#: src/views/database/RedisDataView.tsx:306
+#: src/views/database/RedisDataView.tsx:305
 #: src/views/file/confirms.tsx:19
 #: src/views/file/ConflictModal.tsx:39
 #: src/views/file/itemActions.ts:74
@@ -1902,7 +1902,7 @@ msgstr "Введите путь"
 #: src/components/system/BulkDeleteButton.tsx:20
 #: src/views/container/hooks/useResourceList.tsx:65
 #: src/views/file/confirms.tsx:37
-#: src/views/firewall/hooks/useRuleTable.tsx:163
+#: src/views/firewall/hooks/useRuleTable.tsx:162
 msgid "Are you sure you want to delete %{count} items?"
 msgstr "Вы действительно хотите удалить выбранные объекты (%{count})?"
 
@@ -1947,8 +1947,8 @@ msgstr "Изменено: %{ count }"
 #: src/views/apps/frp/FrpProxyModal.tsx:77
 #: src/views/apps/frp/FrpVisitorModal.tsx:167
 #: src/views/apps/frp/IndexView.tsx:169
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:224
-#: src/views/apps/prometheus/PrometheusExportersView.tsx:209
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:223
+#: src/views/apps/prometheus/PrometheusExportersView.tsx:203
 #: src/views/apps/rsync/ModuleModal.tsx:98
 #: src/views/apps/supervisor/EditProcessModal.tsx:106
 #: src/views/project/EditModal.tsx:189
@@ -1981,12 +1981,12 @@ msgstr "Попробуйте выполнить на сервере \"acepanel f
 #: src/views/backup/UploadModal.tsx:77
 #: src/views/cert/ObtainModal.tsx:261
 #: src/views/container/ImagePullModal.tsx:117
-#: src/views/file/ListView.tsx:365
+#: src/views/file/ListView.tsx:366
 #: src/views/file/UploadTable.tsx:138
 #: src/views/file/UploadTable.tsx:307
 #: src/views/home/update/UpdateOverlay.tsx:92
 #: src/views/ssh/IndexView.tsx:189
-#: src/views/ssh/SftpBrowser.tsx:207
+#: src/views/ssh/SftpBrowser.tsx:206
 #: src/views/ssh/TerminalPane.tsx:129
 #: src/views/ssh/TransferList.tsx:50
 #: src/views/ssh/TransferList.tsx:136
@@ -2003,19 +2003,19 @@ msgstr "Повторить"
 #: src/views/apps/fail2ban/JailsView.tsx:126
 #: src/views/apps/frp/ItemTable.tsx:97
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:99
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:225
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:314
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:173
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:252
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:337
-#: src/views/apps/nginx/StreamList.tsx:92
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:224
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:312
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:172
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:250
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:334
+#: src/views/apps/nginx/StreamList.tsx:91
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:73
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:212
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:366
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:165
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:364
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:164
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:78
 #: src/views/apps/pureftpd/IndexView.tsx:131
-#: src/views/apps/redis/RedisPerformanceView.tsx:193
+#: src/views/apps/redis/RedisPerformanceView.tsx:191
 #: src/views/apps/rsync/ModulesView.tsx:101
 #: src/views/apps/s3fs/IndexView.tsx:66
 #: src/views/apps/stalwart/AccountView.tsx:118
@@ -2038,7 +2038,7 @@ msgstr "Повторить"
 #: src/views/database/RedisDataView.tsx:125
 #: src/views/database/ServerList.tsx:202
 #: src/views/database/UserList.tsx:139
-#: src/views/environment/php/ModulesTab.tsx:96
+#: src/views/environment/php/ModulesTab.tsx:95
 #: src/views/file/FileItem.tsx:83
 #: src/views/file/FileItem.tsx:367
 #: src/views/file/ShareModal.tsx:231
@@ -2120,7 +2120,7 @@ msgstr "Показать все"
 #: src/layouts/header/components/TaskCenter.tsx:152
 #: src/views/file/PathInput.tsx:38
 #: src/views/home/update/UpdateOverlay.tsx:90
-#: src/views/toolbox/migration/ResourceStep.tsx:238
+#: src/views/toolbox/migration/ResourceStep.tsx:237
 msgid "Back"
 msgstr "Назад"
 
@@ -2185,9 +2185,9 @@ msgstr "Вы вышли из системы!"
 
 #: src/layouts/header/components/UserAvatar.tsx:39
 #: src/views/apps/pureftpd/IndexView.tsx:139
-#: src/views/apps/pureftpd/IndexView.tsx:180
+#: src/views/apps/pureftpd/IndexView.tsx:179
 #: src/views/apps/stalwart/AccountView.tsx:127
-#: src/views/apps/stalwart/AccountView.tsx:212
+#: src/views/apps/stalwart/AccountView.tsx:211
 #: src/views/database/DatabaseAccounts.tsx:76
 #: src/views/setting/PasswordModal.tsx:26
 msgid "Change Password"
@@ -2198,7 +2198,7 @@ msgstr "Изменить пароль"
 #: src/views/cert/DnsView.tsx:29
 #: src/views/firewall/shared.tsx:43
 #: src/views/firewall/shared.tsx:47
-#: src/views/project/ListView.tsx:257
+#: src/views/project/ListView.tsx:256
 #: src/views/toolbox/BenchmarkView.tsx:155
 #: src/views/website/stats/GeoTab.tsx:73
 msgid "Unknown"
@@ -2243,13 +2243,13 @@ msgstr "Контейнеры"
 
 #: src/locales/menu.ts:10
 #: src/views/apps/grafana/GrafanaConfigTuneView.tsx:45
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:235
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:178
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:142
-#: src/views/apps/mysql/TopSQL.tsx:144
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:193
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:106
-#: src/views/apps/redis/RedisPerformanceView.tsx:165
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:234
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:177
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:141
+#: src/views/apps/mysql/TopSQL.tsx:143
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:187
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:105
+#: src/views/apps/redis/RedisPerformanceView.tsx:163
 #: src/views/backup/TargetField.tsx:27
 #: src/views/database/RedisDataView.tsx:204
 #: src/views/home/IndexView.tsx:223
@@ -2349,7 +2349,7 @@ msgstr "Движок контейнеров не установлен"
 
 #: src/router/guard/app-install-guard.ts:20
 #: src/views/app/InstalledView.tsx:126
-#: src/views/home/QuickApps.tsx:124
+#: src/views/home/QuickApps.tsx:131
 msgid "App not installed"
 msgstr "Приложение не установлено"
 
@@ -2417,7 +2417,7 @@ msgstr "мин"
 #: src/views/apps/fail2ban/AddJailModal.tsx:180
 #: src/views/apps/fail2ban/JailsView.tsx:115
 #: src/views/apps/fail2ban/JailsView.tsx:123
-#: src/views/database/RedisDataView.tsx:284
+#: src/views/database/RedisDataView.tsx:283
 #: src/views/database/RedisKeyModal.tsx:181
 msgid "sec"
 msgstr "с"
@@ -2487,7 +2487,7 @@ msgstr "Ожидание"
 #: src/views/file/UploadTable.tsx:38
 #: src/views/firewall/SubscriptionView.tsx:116
 #: src/views/log/SSHLog.tsx:29
-#: src/views/project/ListView.tsx:244
+#: src/views/project/ListView.tsx:243
 #: src/views/toolbox/BenchmarkView.tsx:278
 #: src/views/toolbox/BenchmarkView.tsx:384
 #: src/views/toolbox/migration/ProgressStep.tsx:63
@@ -2547,7 +2547,7 @@ msgstr "Кэш обновлен"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:59
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:60
 #: src/views/environment/php/ModulesTab.tsx:56
-#: src/views/environment/php/ModulesTab.tsx:90
+#: src/views/environment/php/ModulesTab.tsx:89
 msgid "Installed"
 msgstr "Установлено"
 
@@ -2623,7 +2623,7 @@ msgstr "Частично работает"
 #: src/views/container/ImageView.tsx:82
 #: src/views/database/ServerList.tsx:157
 #: src/views/database/UserList.tsx:96
-#: src/views/environment/php/ModulesTab.tsx:84
+#: src/views/environment/php/ModulesTab.tsx:83
 #: src/views/file/UploadTable.tsx:195
 #: src/views/firewall/RuleView.tsx:126
 #: src/views/log/HttpLog.tsx:42
@@ -2663,15 +2663,15 @@ msgstr "Управлять"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:109
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:117
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:122
-#: src/views/environment/php/ModulesTab.tsx:106
-#: src/views/environment/php/ModulesTab.tsx:113
+#: src/views/environment/php/ModulesTab.tsx:105
+#: src/views/environment/php/ModulesTab.tsx:112
 msgid "Uninstall"
 msgstr "Удалить"
 
 #: src/views/app/ItemTable.tsx:122
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:104
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:120
-#: src/views/environment/php/ModulesTab.tsx:109
+#: src/views/environment/php/ModulesTab.tsx:108
 msgid "Confirm Uninstall"
 msgstr "Подтверждение удаления"
 
@@ -2684,8 +2684,8 @@ msgstr "Подтверждение удаления"
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:131
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:135
 #: src/views/environment/php/ComposerTab.tsx:45
-#: src/views/environment/php/ModulesTab.tsx:119
-#: src/views/environment/php/ModulesTab.tsx:125
+#: src/views/environment/php/ModulesTab.tsx:118
+#: src/views/environment/php/ModulesTab.tsx:124
 msgid "Install"
 msgstr "Установить"
 
@@ -2923,7 +2923,7 @@ msgstr "например, 5"
 #: src/views/apps/prometheus/IndexView.tsx:28
 #: src/views/apps/pureftpd/IndexView.tsx:45
 #: src/views/apps/redis/RedisIndex.tsx:38
-#: src/views/apps/redis/RedisPerformanceView.tsx:260
+#: src/views/apps/redis/RedisPerformanceView.tsx:258
 #: src/views/apps/rocketmq/IndexView.tsx:27
 #: src/views/environment/PHPView.tsx:96
 msgid "Parameter Tuning"
@@ -3029,7 +3029,7 @@ msgstr "Состояние"
 #: src/views/apps/minio/IndexView.tsx:20
 #: src/views/apps/mongodb/IndexView.tsx:24
 #: src/views/apps/mysql/MysqlIndex.tsx:35
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:278
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:277
 #: src/views/apps/nginx/WebServerIndex.tsx:52
 #: src/views/apps/phpmyadmin/IndexView.tsx:33
 #: src/views/apps/podman/IndexView.tsx:42
@@ -3167,7 +3167,7 @@ msgstr "Выберите драйвер cgroup"
 #: src/views/apps/docker/DockerConfigTuneView.tsx:242
 #: src/views/apps/docker/DockerConfigTuneView.tsx:259
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:75
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:219
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:218
 #: src/views/apps/stalwart/DomainView.tsx:74
 #: src/views/project/EditFields.tsx:108
 #: src/views/website/edit/ProxyCacheFields.tsx:115
@@ -3340,14 +3340,14 @@ msgstr "Добавить правило"
 #: src/views/apps/fail2ban/AddJailModal.tsx:85
 #: src/views/apps/frp/FrpProxyModal.tsx:52
 #: src/views/apps/frp/FrpVisitorModal.tsx:99
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:191
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:190
 #: src/views/apps/nginx/StreamServerForm.tsx:59
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:62
-#: src/views/apps/pureftpd/IndexView.tsx:195
+#: src/views/apps/pureftpd/IndexView.tsx:194
 #: src/views/apps/rsync/ModuleModal.tsx:57
-#: src/views/apps/s3fs/IndexView.tsx:127
-#: src/views/apps/stalwart/AccountView.tsx:255
-#: src/views/apps/stalwart/DomainView.tsx:184
+#: src/views/apps/s3fs/IndexView.tsx:126
+#: src/views/apps/stalwart/AccountView.tsx:254
+#: src/views/apps/stalwart/DomainView.tsx:183
 #: src/views/apps/supervisor/AddProcessModal.tsx:35
 #: src/views/database/ServerModal.tsx:66
 #: src/views/toolbox/disk/FstabModal.tsx:80
@@ -3359,8 +3359,8 @@ msgstr "Добавлено"
 #: src/views/apps/frp/FrpVisitorModal.tsx:118
 #: src/views/apps/frp/ItemTable.tsx:89
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:80
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:205
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:346
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:204
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:344
 #: src/views/apps/stalwart/DNSRecords.tsx:101
 #: src/views/backup/StorageModal.tsx:96
 #: src/views/backup/StorageView.tsx:71
@@ -3493,7 +3493,7 @@ msgstr "Всего блокировок"
 #: src/views/apps/fail2ban/JailsView.tsx:132
 #: src/views/apps/frp/ItemTable.tsx:103
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:105
-#: src/views/apps/nginx/StreamList.tsx:98
+#: src/views/apps/nginx/StreamList.tsx:97
 #: src/views/apps/rsync/ModulesView.tsx:107
 #: src/views/apps/stalwart/AccountView.tsx:124
 #: src/views/apps/supervisor/ProcessesView.tsx:190
@@ -3510,7 +3510,7 @@ msgstr "Всего блокировок"
 #: src/views/firewall/SubscriptionView.tsx:129
 #: src/views/monitor/AlertRuleView.tsx:119
 #: src/views/monitor/ChannelView.tsx:98
-#: src/views/project/ListView.tsx:328
+#: src/views/project/ListView.tsx:327
 #: src/views/setting/SettingUser.tsx:127
 #: src/views/setting/TokenModal.tsx:106
 #: src/views/ssh/HostDrawer.tsx:75
@@ -3519,7 +3519,7 @@ msgstr "Всего блокировок"
 #: src/views/toolbox/disk/FstabModal.tsx:37
 #: src/views/toolbox/disk/FstabView.tsx:71
 #: src/views/toolbox/WebHookView.tsx:151
-#: src/views/website/ListView.tsx:372
+#: src/views/website/ListView.tsx:371
 msgid "Edit"
 msgstr "Изменить"
 
@@ -4071,9 +4071,9 @@ msgid "Limit Side (transport.bandwidthLimitMode)"
 msgstr "Сторона ограничения (transport.bandwidthLimitMode)"
 
 #: src/views/apps/frp/ProxyAdvancedFields.tsx:93
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:399
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:99
-#: src/views/apps/redis/RedisPerformanceView.tsx:108
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:396
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:98
+#: src/views/apps/redis/RedisPerformanceView.tsx:107
 msgid "Client"
 msgstr "Клиент"
 
@@ -4328,36 +4328,36 @@ msgid "Level (level)"
 msgstr "Уровень (level)"
 
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:115
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:143
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:142
 msgid "Add Data Source"
 msgstr "Добавить источник данных"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:142
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:141
 msgid "Edit Data Source"
 msgstr "Изменить источник данных"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:203
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:202
 msgid "e.g. Prometheus"
 msgstr "например, Prometheus"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:211
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:210
 msgid "Access"
 msgstr "Доступ"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:214
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:213
 msgid "Server (Proxy)"
 msgstr "Сервер (прокси)"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:215
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:214
 msgid "Browser (Direct)"
 msgstr "Браузер (напрямую)"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:241
-#: src/views/apps/pureftpd/IndexView.tsx:208
-#: src/views/apps/pureftpd/IndexView.tsx:239
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:240
+#: src/views/apps/pureftpd/IndexView.tsx:207
+#: src/views/apps/pureftpd/IndexView.tsx:238
 #: src/views/apps/rsync/ModuleModal.tsx:80
-#: src/views/apps/stalwart/AccountView.tsx:289
-#: src/views/apps/stalwart/AccountView.tsx:365
+#: src/views/apps/stalwart/AccountView.tsx:288
+#: src/views/apps/stalwart/AccountView.tsx:364
 #: src/views/apps/stalwart/SettingView.tsx:126
 #: src/views/apps/stalwart/SettingView.tsx:233
 #: src/views/backup/StorageModal.tsx:290
@@ -4379,7 +4379,7 @@ msgstr "Браузер (напрямую)"
 msgid "Password"
 msgstr "Пароль"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:244
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:243
 msgid "Leave empty to keep unchanged"
 msgstr "Оставьте пустым, чтобы не менять"
 
@@ -4766,78 +4766,78 @@ msgstr "Вы действительно хотите выполнить %{ op } 
 msgid "All databases"
 msgstr "Все базы данных"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:185
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:184
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:146
 msgid "Table"
 msgstr "Таблица"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:191
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:190
 msgid "Engine"
 msgstr "Движок"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:193
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:192
 #: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:37
 #: src/views/log/DatabaseLog.tsx:28
 msgid "Rows"
 msgstr "Строки"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:213
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:212
 msgid "Fragment Rate"
 msgstr "Фрагментация"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:265
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:264
 msgid "Purged successfully"
 msgstr "Очищено"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:275
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:274
 msgid "Binary log is not enabled."
 msgstr "Двоичный журнал не включен."
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:293
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:292
 msgid "File Count"
 msgstr "Число файлов"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:294
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:293
 msgid "Total Size"
 msgstr "Общий размер"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:323
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:321
 msgid "Purge to Here"
 msgstr "Удалить предыдущие"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:326
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:324
 msgid "Confirm Purge"
 msgstr "Подтверждение очистки"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:327
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:325
 msgid "This will delete all binlogs before %{ file }. If a replica has not applied them yet, replication will break. Are you sure?"
 msgstr "Будут удалены все двоичные журналы до %{ file }. Если реплика еще не применила их, репликация прервется. Вы действительно хотите продолжить?"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:331
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:329
 msgid "Purge"
 msgstr "Очистить"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:364
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:362
 msgid "This instance is not a replica."
 msgstr "Этот экземпляр не является репликой."
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:370
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:368
 msgid "Source Host"
 msgstr "Хост источника"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:371
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:369
 msgid "Delay (s)"
 msgstr "Задержка (с)"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:372
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:370
 msgid "IO Thread"
 msgstr "Поток ввода-вывода"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:373
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:371
 msgid "SQL Thread"
 msgstr "Поток SQL"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:374
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:372
 msgid "Last Error"
 msgstr "Последняя ошибка"
 
@@ -4871,8 +4871,8 @@ msgstr "performance_schema настроена, перезапустите слу
 
 #: src/views/apps/mysql/MysqlPerformanceView.tsx:88
 #: src/views/apps/mysql/MysqlPerformanceView.tsx:104
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:173
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:180
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:172
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:179
 #: src/views/toolbox/ProcessView.tsx:204
 #: src/views/toolbox/ProcessView.tsx:207
 msgid "Terminate"
@@ -4884,11 +4884,11 @@ msgid "Terminated successfully"
 msgstr "Завершено"
 
 #: src/views/apps/mysql/MysqlPerformanceView.tsx:104
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:176
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:175
 msgid "Confirm Terminate"
 msgstr "Подтверждение завершения"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:135
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:134
 #: src/views/apps/rsync/ModuleModal.tsx:85
 #: src/views/apps/rsync/ModulesView.tsx:77
 #: src/views/backup/StorageModal.tsx:277
@@ -4899,69 +4899,69 @@ msgstr "Подтверждение завершения"
 msgid "Host"
 msgstr "Хост"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:150
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:295
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:404
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:114
-#: src/views/environment/php/ProcessCard.tsx:35
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:149
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:292
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:401
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:113
+#: src/views/environment/php/ProcessCard.tsx:34
 msgid "State"
 msgstr "Состояние"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:164
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:310
-#: src/views/apps/redis/RedisPerformanceView.tsx:175
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:163
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:307
+#: src/views/apps/redis/RedisPerformanceView.tsx:173
 #: src/views/log/DatabaseLog.tsx:21
 #: src/views/log/HttpLog.tsx:51
 #: src/views/toolbox/migration/ProgressStep.tsx:153
 msgid "Duration"
 msgstr "Длительность"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:181
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:345
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:180
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:342
 msgid "Are you sure you want to terminate connection %{ id }?"
 msgstr "Вы действительно хотите завершить соединение %{ id }?"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:217
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:216
 msgid "Lock waits detected, check the blocking connections below."
 msgstr "Обнаружены ожидания блокировок, проверьте блокирующие соединения ниже."
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:226
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:224
 msgid "Waiting Thread"
 msgstr "Ожидающий поток"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:232
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:230
 msgid "Waiting SQL"
 msgstr "Ожидающий SQL"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:239
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:237
 msgid "Blocking Thread"
 msgstr "Блокирующий поток"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:245
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:243
 msgid "Blocking SQL"
 msgstr "Блокирующий SQL"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:260
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:258
 msgid "Terminate Blocker"
 msgstr "Завершить блокирующее соединение"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:261
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:259
 msgid "Are you sure you want to terminate the blocking connection %{ id }?"
 msgstr "Вы действительно хотите завершить блокирующее соединение %{ id }?"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:282
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:279
 msgid "Transaction ID"
 msgstr "ID транзакции"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:289
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:286
 msgid "Thread ID"
 msgstr "ID потока"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:319
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:316
 msgid "Rows Locked"
 msgstr "Блокировки строк"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:328
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:325
 msgid "Rows Modified"
 msgstr "Изменено строк"
 
@@ -4979,7 +4979,7 @@ msgstr "Сброшено"
 #: src/views/apps/mysql/TopSQL.tsx:92
 #: src/views/apps/openlitespeed/RealIPView.tsx:68
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:83
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:202
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:196
 #: src/views/apps/stalwart/SettingView.tsx:208
 #: src/views/firewall/IndexView.tsx:109
 #: src/views/firewall/IndexView.tsx:110
@@ -5003,15 +5003,15 @@ msgstr "Вы действительно хотите сбросить всю с�
 msgid "Reset Statistics"
 msgstr "Сбросить статистику"
 
-#: src/views/apps/mysql/TopSQL.tsx:151
+#: src/views/apps/mysql/TopSQL.tsx:150
 msgid "Calls"
 msgstr "Вызовы"
 
-#: src/views/apps/mysql/TopSQL.tsx:152
+#: src/views/apps/mysql/TopSQL.tsx:151
 msgid "Total Time (ms)"
 msgstr "Общее время (мс)"
 
-#: src/views/apps/mysql/TopSQL.tsx:153
+#: src/views/apps/mysql/TopSQL.tsx:152
 msgid "Mean Time (ms)"
 msgstr "Среднее время (мс)"
 
@@ -5171,10 +5171,10 @@ msgid "Listen"
 msgstr "Прослушивание"
 
 #: src/views/apps/nginx/NginxStreamView.tsx:41
-#: src/views/apps/openlitespeed/PHPView.tsx:62
+#: src/views/apps/openlitespeed/PHPView.tsx:61
 #: src/views/firewall/hooks/useRuleTable.tsx:108
 #: src/views/firewall/scan/EventsPane.tsx:79
-#: src/views/firewall/scan/OverviewPane.tsx:228
+#: src/views/firewall/scan/OverviewPane.tsx:227
 #: src/views/toolbox/NetworkView.tsx:113
 msgid "Protocol"
 msgstr "Протокол"
@@ -5235,7 +5235,7 @@ msgstr "Добавить upstream Stream"
 msgid "Edit Stream Upstream"
 msgstr "Изменить upstream Stream"
 
-#: src/views/apps/nginx/StreamList.tsx:126
+#: src/views/apps/nginx/StreamList.tsx:125
 msgid "Only letters, numbers, underscores and hyphens"
 msgstr "Только буквы, цифры, подчеркивания и дефисы"
 
@@ -5345,7 +5345,7 @@ msgstr "Реальный IP"
 msgid "LSAPI is the native protocol of OpenLiteSpeed and performs better than FastCGI. It requires the LSPHP binary shipped with the panel PHP; if it is not available, reinstall the PHP version first."
 msgstr "LSAPI — собственный протокол OpenLiteSpeed, он работает быстрее FastCGI. Для него нужен исполняемый файл LSPHP, который поставляется вместе с PHP, установленным через панель; если он недоступен, сначала переустановите эту версию PHP."
 
-#: src/views/apps/openlitespeed/PHPView.tsx:44
+#: src/views/apps/openlitespeed/PHPView.tsx:43
 #: src/views/project/CreateModal.tsx:300
 #: src/views/website/CreateModal.tsx:174
 #: src/views/website/edit/AdvancedTab.tsx:134
@@ -5353,14 +5353,14 @@ msgstr "LSAPI — собственный протокол OpenLiteSpeed, он р
 msgid "PHP Version"
 msgstr "Версия PHP"
 
-#: src/views/apps/openlitespeed/PHPView.tsx:57
+#: src/views/apps/openlitespeed/PHPView.tsx:56
 #: src/views/tamper/SettingPane.tsx:96
 #: src/views/toolbox/disk/DiskList.tsx:117
 #: src/views/toolbox/disk/LvmModal.tsx:174
 msgid "Available"
 msgstr "Доступно"
 
-#: src/views/apps/openlitespeed/PHPView.tsx:57
+#: src/views/apps/openlitespeed/PHPView.tsx:56
 msgid "Not Available"
 msgstr "Недоступно"
 
@@ -5754,7 +5754,7 @@ msgstr "Смешанная нагрузка"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:55
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:233
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:61
-#: src/views/environment/php/ModulesTab.tsx:92
+#: src/views/environment/php/ModulesTab.tsx:91
 #: src/views/firewall/IndexView.tsx:75
 msgid "Not Installed"
 msgstr "Не установлено"
@@ -5782,14 +5782,14 @@ msgstr "Убедитесь, что расширение %{ ext_name } удале
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:120
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:133
-#: src/views/environment/php/ModulesTab.tsx:121
+#: src/views/environment/php/ModulesTab.tsx:120
 msgid "Confirm Install"
 msgstr "Подтверждение установки"
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:121
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:234
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:134
-#: src/views/environment/php/ModulesTab.tsx:122
+#: src/views/environment/php/ModulesTab.tsx:121
 msgid "Are you sure you want to install %{ name }?"
 msgstr "Вы действительно хотите установить %{ name }?"
 
@@ -5797,22 +5797,22 @@ msgstr "Вы действительно хотите установить %{ nam
 msgid "Extensions need to be enabled in the database with CREATE EXTENSION, and some may require restarting PostgreSQL."
 msgstr "Расширения нужно включать в базе данных командой CREATE EXTENSION; для некоторых может потребоваться перезапуск PostgreSQL."
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:157
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:151
 msgid "Enable Extension"
 msgstr "Включить расширение"
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:185
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:179
 #: src/views/firewall/IndexView.tsx:100
 #: src/views/monitor/SystemView.tsx:126
 #: src/views/setting/TwoFaModal.tsx:49
 msgid "Enabled successfully"
 msgstr "Включено"
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:195
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:189
 msgid "CREATE EXTENSION %{ ext_name } will be executed in the selected database. Enabling in template1 makes new databases inherit it."
 msgstr "В выбранной базе данных будет выполнена команда CREATE EXTENSION %{ ext_name }. Если включить расширение в template1, новые базы данных будут наследовать его."
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:200
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:194
 #: src/views/backup/TargetField.tsx:32
 msgid "Select database"
 msgstr "Выберите базу данных"
@@ -5845,53 +5845,53 @@ msgstr "Последний VACUUM"
 msgid "Last Analyze"
 msgstr "Последний ANALYZE"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:305
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:304
 msgid "WAL Status"
 msgstr "Состояние WAL"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:308
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:307
 msgid "WAL Size"
 msgstr "Размер WAL"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:309
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:308
 msgid "Archived Count"
 msgstr "Заархивировано"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:310
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:309
 msgid "Archive Failed Count"
 msgstr "Ошибок архивации"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:314
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:313
 msgid "Replication Slots"
 msgstr "Слоты репликации"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:318
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:317
 msgid "Replication Status"
 msgstr "Состояние репликации"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:340
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:338
 msgid "Slot Name"
 msgstr "Имя слота"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:348
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:346
 #: src/views/apps/stalwart/DNSRecords.tsx:19
-#: src/views/home/ResourceOverview.tsx:109
+#: src/views/home/ResourceOverview.tsx:110
 msgid "Active"
 msgstr "Активно"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:359
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:357
 msgid "Retained WAL"
 msgstr "Удерживаемый WAL"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:375
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:373
 msgid "After deleting slot %{ name }, the corresponding subscription or standby will not be able to continue syncing. Are you sure?"
 msgstr "После удаления слота %{ name } соответствующая подписка или резервный сервер не смогут продолжить синхронизацию. Вы действительно хотите продолжить?"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:406
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:403
 msgid "Sync State"
 msgstr "Состояние синхронизации"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:411
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:408
 msgid "Lag"
 msgstr "Отставание"
 
@@ -5911,23 +5911,23 @@ msgstr "pg_stat_statements не включен. После включения б
 msgid "pg_stat_statements is configured, restart PostgreSQL to take effect."
 msgstr "pg_stat_statements настроен, перезапустите PostgreSQL, чтобы изменения вступили в силу."
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:123
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:122
 msgid "Blocked By"
 msgstr "Кем заблокирован"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:131
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:130
 msgid "Wait Event"
 msgstr "Событие ожидания"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:147
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:146
 msgid "Transaction Duration"
 msgstr "Длительность транзакции"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:156
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:155
 msgid "Query Duration"
 msgstr "Длительность запроса"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:177
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:176
 msgid "Are you sure you want to terminate session %{ pid }?"
 msgstr "Вы действительно хотите завершить сеанс %{ pid }?"
 
@@ -5975,7 +5975,7 @@ msgstr "например, 10s"
 
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:71
 #: src/views/apps/stalwart/AccountView.tsx:88
-#: src/views/apps/stalwart/AccountView.tsx:332
+#: src/views/apps/stalwart/AccountView.tsx:331
 #: src/views/project/EditFields.tsx:53
 msgid "Description"
 msgstr "Описание"
@@ -5985,7 +5985,7 @@ msgid "Config"
 msgstr "Конфигурация"
 
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:121
-#: src/views/environment/php/ModulesTab.tsx:110
+#: src/views/environment/php/ModulesTab.tsx:109
 msgid "Are you sure you want to uninstall %{ name }?"
 msgstr "Вы действительно хотите удалить %{ name }?"
 
@@ -5993,7 +5993,7 @@ msgstr "Вы действительно хотите удалить %{ name }?"
 msgid "Manage Prometheus exporters. Exporters collect metrics from various services."
 msgstr "Управление экспортерами Prometheus. Экспортеры собирают метрики различных служб."
 
-#: src/views/apps/prometheus/PrometheusExportersView.tsx:170
+#: src/views/apps/prometheus/PrometheusExportersView.tsx:164
 msgid "Exporter Configuration"
 msgstr "Конфигурация экспортера"
 
@@ -6006,8 +6006,8 @@ msgid "Modify Pure-Ftpd listening port"
 msgstr "Изменить порт прослушивания Pure-Ftpd"
 
 #: src/views/apps/pureftpd/IndexView.tsx:112
-#: src/views/apps/pureftpd/IndexView.tsx:205
-#: src/views/apps/stalwart/AccountView.tsx:273
+#: src/views/apps/pureftpd/IndexView.tsx:204
+#: src/views/apps/stalwart/AccountView.tsx:272
 #: src/views/apps/stalwart/SettingView.tsx:125
 #: src/views/apps/stalwart/SettingView.tsx:228
 #: src/views/backup/StorageModal.tsx:283
@@ -6029,28 +6029,28 @@ msgid "Username"
 msgstr "Имя пользователя"
 
 #: src/views/apps/pureftpd/IndexView.tsx:151
-#: src/views/apps/pureftpd/IndexView.tsx:173
+#: src/views/apps/pureftpd/IndexView.tsx:172
 #: src/views/website/edit/BasicAuthSection.tsx:112
 msgid "Add User"
 msgstr "Добавить пользователя"
 
-#: src/views/apps/pureftpd/IndexView.tsx:206
+#: src/views/apps/pureftpd/IndexView.tsx:205
 #: src/views/backup/StorageModal.tsx:284
 #: src/views/backup/StorageModal.tsx:338
 #: src/views/container/ImagePullModal.tsx:134
 #: src/views/database/AccountFields.tsx:86
-#: src/views/database/DatabaseList.tsx:255
+#: src/views/database/DatabaseList.tsx:254
 msgid "Enter username"
 msgstr "Введите имя пользователя"
 
-#: src/views/apps/pureftpd/IndexView.tsx:210
-#: src/views/apps/pureftpd/IndexView.tsx:241
-#: src/views/apps/stalwart/AccountView.tsx:291
-#: src/views/apps/stalwart/AccountView.tsx:372
+#: src/views/apps/pureftpd/IndexView.tsx:209
+#: src/views/apps/pureftpd/IndexView.tsx:240
+#: src/views/apps/stalwart/AccountView.tsx:290
+#: src/views/apps/stalwart/AccountView.tsx:371
 msgid "It is recommended to use the generator to generate a random password"
 msgstr "Рекомендуется создать случайный пароль с помощью генератора"
 
-#: src/views/apps/pureftpd/IndexView.tsx:215
+#: src/views/apps/pureftpd/IndexView.tsx:214
 #: src/views/apps/rsync/ModuleModal.tsx:73
 #: src/views/apps/rsync/ModulesView.tsx:60
 #: src/views/container/ComposeView.tsx:88
@@ -6063,7 +6063,7 @@ msgstr "Рекомендуется создать случайный парол�
 msgid "Directory"
 msgstr "Каталог"
 
-#: src/views/apps/pureftpd/IndexView.tsx:219
+#: src/views/apps/pureftpd/IndexView.tsx:218
 msgid "Enter the directory authorized to the user"
 msgstr "Введите каталог, доступный пользователю"
 
@@ -6192,12 +6192,12 @@ msgstr "Вы действительно хотите сбросить журна
 msgid "Reset Slow Log"
 msgstr "Сбросить журнал медленных запросов"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:92
-#: src/views/environment/php/ProcessCard.tsx:55
+#: src/views/apps/redis/RedisPerformanceView.tsx:91
+#: src/views/environment/php/ProcessCard.tsx:54
 msgid "Duration (ms)"
 msgstr "Длительность (мс)"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:101
+#: src/views/apps/redis/RedisPerformanceView.tsx:100
 #: src/views/backup/ListView.tsx:92
 #: src/views/log/columns.tsx:21
 #: src/views/monitor/AlertRecordView.tsx:36
@@ -6207,54 +6207,54 @@ msgstr "Длительность (мс)"
 msgid "Time"
 msgstr "Время"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:132
+#: src/views/apps/redis/RedisPerformanceView.tsx:131
 msgid "Killed successfully"
 msgstr "Соединение завершено"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:151
+#: src/views/apps/redis/RedisPerformanceView.tsx:149
 #: src/views/firewall/RuleView.tsx:143
 #: src/views/ssh/HostModal.tsx:98
 #: src/views/toolbox/network/InterfaceForm.tsx:86
 msgid "Address"
 msgstr "Адрес"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:184
+#: src/views/apps/redis/RedisPerformanceView.tsx:182
 #: src/views/toolbox/PanelView.tsx:74
 #: src/views/toolbox/process/ProcessStatus.tsx:11
 #: src/views/toolbox/ProcessView.tsx:247
 msgid "Idle"
 msgstr "Простаивает"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:201
-#: src/views/apps/redis/RedisPerformanceView.tsx:208
+#: src/views/apps/redis/RedisPerformanceView.tsx:199
+#: src/views/apps/redis/RedisPerformanceView.tsx:206
 msgid "Kill"
 msgstr "Завершить"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:204
+#: src/views/apps/redis/RedisPerformanceView.tsx:202
 msgid "Confirm Kill"
 msgstr "Подтверждение завершения"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:205
+#: src/views/apps/redis/RedisPerformanceView.tsx:203
 msgid "Are you sure you want to kill connection %{ addr }?"
 msgstr "Вы действительно хотите завершить соединение %{ addr }?"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:240
+#: src/views/apps/redis/RedisPerformanceView.tsx:238
 msgid "Confirm Scan"
 msgstr "Подтверждение сканирования"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:241
+#: src/views/apps/redis/RedisPerformanceView.tsx:239
 msgid "Scanning traverses all keys and may take a while on large datasets. The result will be in the task log."
 msgstr "При сканировании перебираются все ключи, на больших объемах данных это может занять время. Результат появится в журнале задачи."
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:244
+#: src/views/apps/redis/RedisPerformanceView.tsx:242
 msgid "Scan"
 msgstr "Сканировать"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:247
+#: src/views/apps/redis/RedisPerformanceView.tsx:245
 msgid "Scan Big Keys"
 msgstr "Найти большие ключи"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:255
+#: src/views/apps/redis/RedisPerformanceView.tsx:253
 msgid "maxmemory is not configured, memory usage can grow without limit. Set a memory limit and eviction policy in Parameter Tuning."
 msgstr "Параметр maxmemory не задан, потребление памяти может расти неограниченно. Задайте лимит памяти и политику вытеснения в разделе «Настройка параметров»."
 
@@ -6377,41 +6377,41 @@ msgid "Are you sure you want to delete mount %{ path }?"
 msgstr "Вы действительно хотите удалить точку монтирования %{ path }?"
 
 #: src/views/apps/s3fs/IndexView.tsx:92
-#: src/views/apps/s3fs/IndexView.tsx:114
+#: src/views/apps/s3fs/IndexView.tsx:113
 #: src/views/toolbox/disk/FstabModal.tsx:37
 #: src/views/toolbox/disk/FstabView.tsx:88
 msgid "Add Mount"
 msgstr "Добавить точку монтирования"
 
-#: src/views/apps/s3fs/IndexView.tsx:138
+#: src/views/apps/s3fs/IndexView.tsx:137
 msgid "Enter Bucket name (COS format: xxxx-ID)"
 msgstr "Введите имя бакета (формат COS: xxxx-ID)"
 
-#: src/views/apps/s3fs/IndexView.tsx:142
+#: src/views/apps/s3fs/IndexView.tsx:141
 msgid "Region Endpoint"
 msgstr "Эндпоинт региона"
 
-#: src/views/apps/s3fs/IndexView.tsx:144
+#: src/views/apps/s3fs/IndexView.tsx:143
 msgid "Enter complete URL of region endpoint (e.g., https://oss-cn-beijing.aliyuncs.com)"
 msgstr "Введите полный URL эндпоинта региона (например, https://oss-cn-beijing.aliyuncs.com)"
 
-#: src/views/apps/s3fs/IndexView.tsx:152
+#: src/views/apps/s3fs/IndexView.tsx:151
 msgid "Enter AK key"
 msgstr "Введите ключ AK"
 
-#: src/views/apps/s3fs/IndexView.tsx:155
+#: src/views/apps/s3fs/IndexView.tsx:154
 msgid "Enter SK key"
 msgstr "Введите ключ SK"
 
-#: src/views/apps/s3fs/IndexView.tsx:158
+#: src/views/apps/s3fs/IndexView.tsx:157
 msgid "Mount Directory"
 msgstr "Каталог монтирования"
 
-#: src/views/apps/s3fs/IndexView.tsx:162
+#: src/views/apps/s3fs/IndexView.tsx:161
 msgid "Enter mount directory (e.g., /oss)"
 msgstr "Введите каталог монтирования (например, /oss)"
 
-#: src/views/apps/s3fs/IndexView.tsx:165
+#: src/views/apps/s3fs/IndexView.tsx:164
 #: src/views/toolbox/disk/DeviceModal.tsx:32
 #: src/views/toolbox/disk/DeviceModal.tsx:99
 #: src/views/toolbox/disk/DiskList.tsx:187
@@ -6428,7 +6428,7 @@ msgid "Email"
 msgstr "Email"
 
 #: src/views/apps/stalwart/AccountView.tsx:96
-#: src/views/apps/stalwart/AccountView.tsx:335
+#: src/views/apps/stalwart/AccountView.tsx:334
 msgid "Quota"
 msgstr "Квота"
 
@@ -6444,7 +6444,7 @@ msgid "Unlimited"
 msgstr "Без ограничений"
 
 #: src/views/apps/stalwart/AccountView.tsx:104
-#: src/views/apps/stalwart/AccountView.tsx:341
+#: src/views/apps/stalwart/AccountView.tsx:340
 msgid "Aliases"
 msgstr "Псевдонимы"
 
@@ -6460,7 +6460,7 @@ msgid "Are you sure you want to delete mailbox %{ email }? All of its mail will 
 msgstr "Вы действительно хотите удалить почтовый ящик %{ email }? Все письма в нем будут удалены."
 
 #: src/views/apps/stalwart/AccountView.tsx:146
-#: src/views/apps/stalwart/AccountView.tsx:198
+#: src/views/apps/stalwart/AccountView.tsx:197
 msgid "Add Mailbox"
 msgstr "Добавить почтовый ящик"
 
@@ -6468,24 +6468,24 @@ msgstr "Добавить почтовый ящик"
 msgid "All domains"
 msgstr "Все домены"
 
-#: src/views/apps/stalwart/AccountView.tsx:204
+#: src/views/apps/stalwart/AccountView.tsx:203
 msgid "Edit Mailbox"
 msgstr "Изменить почтовый ящик"
 
-#: src/views/apps/stalwart/AccountView.tsx:283
+#: src/views/apps/stalwart/AccountView.tsx:282
 msgid "Select domain"
 msgstr "Выберите домен"
 
-#: src/views/apps/stalwart/AccountView.tsx:333
+#: src/views/apps/stalwart/AccountView.tsx:332
 #: src/views/apps/stalwart/DNSRecords.tsx:37
 msgid "Optional"
 msgstr "Необязательно"
 
-#: src/views/apps/stalwart/AccountView.tsx:342
+#: src/views/apps/stalwart/AccountView.tsx:341
 msgid "Quota 0 means unlimited. Aliases must be full addresses under a domain managed here."
 msgstr "Квота 0 — без ограничений. Псевдонимы должны быть полными адресами в одном из добавленных здесь доменов."
 
-#: src/views/apps/stalwart/AccountView.tsx:367
+#: src/views/apps/stalwart/AccountView.tsx:366
 msgid "Changing the password signs out all clients and removes app passwords of this mailbox."
 msgstr "При смене пароля все клиенты будут отключены, а пароли приложений этого ящика удалены."
 
@@ -6511,7 +6511,7 @@ msgstr "Добавлено записей: %{ count }"
 
 #: src/views/apps/stalwart/DNSRecords.tsx:139
 #: src/views/apps/stalwart/DomainView.tsx:107
-#: src/views/apps/stalwart/DomainView.tsx:164
+#: src/views/apps/stalwart/DomainView.tsx:163
 msgid "DNS Records"
 msgstr "Записи DNS"
 
@@ -6523,24 +6523,24 @@ msgstr "Добавьте эти записи в зону %{ zone } у вашег
 msgid "Recheck"
 msgstr "Проверить снова"
 
-#: src/views/apps/stalwart/DNSRecords.tsx:187
+#: src/views/apps/stalwart/DNSRecords.tsx:186
 msgid "Publish via DNS Provider"
 msgstr "Опубликовать через DNS-провайдера"
 
-#: src/views/apps/stalwart/DNSRecords.tsx:215
+#: src/views/apps/stalwart/DNSRecords.tsx:214
 msgid "No DNS account is configured. Add one under Certificates → DNS Accounts to publish records with one click, or add them manually."
 msgstr "DNS-провайдер не настроен. Добавьте его в разделе «Сертификат → DNS», чтобы публиковать записи в один клик, или добавьте записи вручную."
 
-#: src/views/apps/stalwart/DNSRecords.tsx:227
+#: src/views/apps/stalwart/DNSRecords.tsx:226
 msgid "Selected records that are not active yet will be added through the DNS account below. Existing records are not modified."
 msgstr "Выбранные записи, которые еще не действуют, будут добавлены через указанного ниже DNS-провайдера. Существующие записи не изменяются."
 
-#: src/views/apps/stalwart/DNSRecords.tsx:242
+#: src/views/apps/stalwart/DNSRecords.tsx:241
 msgid "Add Selected Records"
 msgstr "Добавить выбранные записи"
 
 #: src/views/apps/stalwart/DomainView.tsx:65
-#: src/views/apps/stalwart/DomainView.tsx:192
+#: src/views/apps/stalwart/DomainView.tsx:191
 #: src/views/cert/CertModal.tsx:170
 #: src/views/cert/CertView.tsx:111
 #: src/views/cert/ObtainModal.tsx:191
@@ -6552,7 +6552,7 @@ msgid "Domain"
 msgstr "Домен"
 
 #: src/views/apps/stalwart/DomainView.tsx:79
-#: src/views/apps/stalwart/DomainView.tsx:155
+#: src/views/apps/stalwart/DomainView.tsx:154
 msgid "Catch-all Address"
 msgstr "Адрес catch-all"
 
@@ -6569,19 +6569,19 @@ msgid "Are you sure you want to delete domain %{ name }? All mailboxes under thi
 msgstr "Вы действительно хотите удалить домен %{ name }? Все почтовые ящики этого домена и письма в них также будут удалены."
 
 #: src/views/apps/stalwart/DomainView.tsx:126
-#: src/views/apps/stalwart/DomainView.tsx:148
+#: src/views/apps/stalwart/DomainView.tsx:147
 msgid "Add Domain"
 msgstr "Добавить домен"
 
-#: src/views/apps/stalwart/DomainView.tsx:194
+#: src/views/apps/stalwart/DomainView.tsx:193
 msgid "DKIM keys are generated automatically. After adding, open DNS Records to publish the MX, SPF, DKIM and DMARC records."
 msgstr "Ключи DKIM создаются автоматически. После добавления откройте «Записи DNS», чтобы опубликовать записи MX, SPF, DKIM и DMARC."
 
-#: src/views/apps/stalwart/DomainView.tsx:223
+#: src/views/apps/stalwart/DomainView.tsx:222
 msgid "Mailbox"
 msgstr "Почтовый ящик"
 
-#: src/views/apps/stalwart/DomainView.tsx:224
+#: src/views/apps/stalwart/DomainView.tsx:223
 msgid "Mail sent to addresses that do not exist under %{ domain } will be delivered to this mailbox. Leave empty to disable."
 msgstr "Письма на несуществующие адреса домена %{ domain } будут доставляться в этот ящик. Оставьте пустым, чтобы отключить."
 
@@ -6652,7 +6652,7 @@ msgstr "Здесь показаны только письма, ожидающи�
 msgid "Search sender or recipient"
 msgstr "Поиск по отправителю или получателю"
 
-#: src/views/apps/stalwart/QueueView.tsx:170
+#: src/views/apps/stalwart/QueueView.tsx:169
 msgid "%{ count } retries"
 msgstr "Повторных попыток: %{ count }"
 
@@ -6803,7 +6803,7 @@ msgstr "Сайт с обратным прокси готов"
 
 #: src/views/apps/stalwart/StatusView.tsx:187
 #: src/views/project/CreateModal.tsx:259
-#: src/views/project/ListView.tsx:335
+#: src/views/project/ListView.tsx:334
 #: src/views/setting/SettingSafe.tsx:106
 #: src/views/website/websiteTypes.ts:4
 msgid "Reverse Proxy"
@@ -6999,12 +6999,12 @@ msgid "Daemon Logs"
 msgstr "Журналы демона"
 
 #: src/views/apps/supervisor/ProcessesView.tsx:39
-#: src/views/project/ListView.tsx:252
+#: src/views/project/ListView.tsx:251
 msgid "Starting"
 msgstr "Запускается"
 
 #: src/views/apps/supervisor/ProcessesView.tsx:41
-#: src/views/project/ListView.tsx:254
+#: src/views/project/ListView.tsx:253
 msgid "Stopping"
 msgstr "Останавливается"
 
@@ -7021,7 +7021,7 @@ msgstr "Вы действительно хотите остановить про
 msgid "Are you sure you want to restart process %{ name }?"
 msgstr "Вы действительно хотите перезапустить процесс %{ name }?"
 
-#: src/views/apps/supervisor/ProcessesView.tsx:240
+#: src/views/apps/supervisor/ProcessesView.tsx:239
 #: src/views/monitor/metrics.ts:125
 msgid "Service Not Running"
 msgstr "Служба не работает"
@@ -7354,7 +7354,7 @@ msgstr "Продлить"
 
 #: src/views/cert/CertView.tsx:118
 #: src/views/setting/TokenModal.tsx:75
-#: src/views/setting/TokenModal.tsx:181
+#: src/views/setting/TokenModal.tsx:180
 msgid "Expiration Time"
 msgstr "Действует до"
 
@@ -7375,21 +7375,21 @@ msgstr "Следующее продление"
 msgid "Upload Certificate"
 msgstr "Загрузить сертификат"
 
-#: src/views/cert/CertView.tsx:234
+#: src/views/cert/CertView.tsx:233
 #: src/views/cert/UploadCertModal.tsx:48
 #: src/views/file/itemActions.ts:108
-#: src/views/file/ListView.tsx:369
+#: src/views/file/ListView.tsx:370
 #: src/views/file/ToolBar.tsx:111
 #: src/views/monitor/charts.ts:163
 msgid "Upload"
 msgstr "Загрузить"
 
-#: src/views/cert/CertView.tsx:247
+#: src/views/cert/CertView.tsx:246
 #: src/views/website/edit/HttpsTab.tsx:52
 msgid "Not issued"
 msgstr "Не выпущен"
 
-#: src/views/cert/CredentialTable.tsx:142
+#: src/views/cert/CredentialTable.tsx:141
 msgid "It is used by certificates %{ domains }, which may fail to renew after deletion."
 msgstr "Используется сертификатами %{ domains }: после удаления их продление может завершиться ошибкой."
 
@@ -7728,7 +7728,7 @@ msgstr "Основные сведения"
 
 #: src/views/container/ContainerInfoModal.tsx:62
 #: src/views/toolbox/WebHookView.tsx:86
-#: src/views/toolbox/WebHookView.tsx:262
+#: src/views/toolbox/WebHookView.tsx:261
 msgid "Raw Output"
 msgstr "Исходный вывод"
 
@@ -8054,7 +8054,7 @@ msgid "Hard Limit"
 msgstr "Жесткий лимит"
 
 #: src/views/container/create/rules.ts:17
-#: src/views/database/ServerList.tsx:309
+#: src/views/database/ServerList.tsx:308
 msgid "Invalid"
 msgstr "Недоступен"
 
@@ -8339,7 +8339,7 @@ msgid "All data in the volume will be lost"
 msgstr "Все данные тома будут потеряны"
 
 #: src/views/container/VolumeView.tsx:65
-#: src/views/home/ResourceOverview.tsx:127
+#: src/views/home/ResourceOverview.tsx:128
 #: src/views/toolbox/disk/DeviceModal.tsx:160
 #: src/views/toolbox/disk/DiskList.tsx:165
 #: src/views/toolbox/disk/FstabModal.tsx:113
@@ -8429,8 +8429,8 @@ msgstr "Создать пользователя"
 
 #: src/views/database/CreateDatabaseModal.tsx:130
 #: src/views/database/DatabaseList.tsx:92
-#: src/views/database/DatabaseList.tsx:254
-#: src/views/database/UserList.tsx:247
+#: src/views/database/DatabaseList.tsx:253
+#: src/views/database/UserList.tsx:246
 #: src/views/file/PermissionModal.tsx:97
 #: src/views/file/PermissionModal.tsx:128
 #: src/views/file/PropertyModal.tsx:68
@@ -8471,7 +8471,7 @@ msgid "Encoding"
 msgstr "Кодировка"
 
 #: src/views/database/DatabaseList.tsx:140
-#: src/views/database/DatabaseList.tsx:222
+#: src/views/database/DatabaseList.tsx:221
 msgid "Change Owner"
 msgstr "Сменить владельца"
 
@@ -8479,12 +8479,12 @@ msgstr "Сменить владельца"
 msgid "Databases on server %{ server } could not be read: %{ error }"
 msgstr "Не удалось прочитать базы данных на сервере %{ server }: %{ error }"
 
-#: src/views/database/DatabaseList.tsx:250
+#: src/views/database/DatabaseList.tsx:249
 msgid "Only the owner of the database itself is changed. Tables already in it still belong to their previous owners, and the new owner cannot read them by default."
 msgstr "Меняется только владелец самой базы данных. Уже существующие в ней таблицы останутся у прежних владельцев, и новый владелец по умолчанию не сможет их читать."
 
 #: src/views/database/ElasticsearchDataView.tsx:78
-#: src/views/database/ElasticsearchDataView.tsx:193
+#: src/views/database/ElasticsearchDataView.tsx:192
 msgid "Index Name"
 msgstr "Имя индекса"
 
@@ -8502,11 +8502,11 @@ msgid "Browse"
 msgstr "Просмотреть"
 
 #: src/views/database/ElasticsearchDataView.tsx:141
-#: src/views/database/ElasticsearchDataView.tsx:173
+#: src/views/database/ElasticsearchDataView.tsx:172
 msgid "Create Index"
 msgstr "Создать индекс"
 
-#: src/views/database/ElasticsearchDataView.tsx:194
+#: src/views/database/ElasticsearchDataView.tsx:193
 msgid "Enter index name"
 msgstr "Введите имя индекса"
 
@@ -8555,7 +8555,7 @@ msgstr "Форматировать JSON"
 #: src/views/database/RedisDataView.tsx:33
 #: src/views/firewall/scan/BlocksPane.tsx:66
 #: src/views/firewall/scan/SettingPane.tsx:240
-#: src/views/website/ListView.tsx:342
+#: src/views/website/ListView.tsx:341
 msgid "Permanent"
 msgstr "Бессрочно"
 
@@ -8582,24 +8582,24 @@ msgstr "Вы действительно хотите очистить текущ
 msgid "Clear DB"
 msgstr "Очистить БД"
 
-#: src/views/database/RedisDataView.tsx:243
+#: src/views/database/RedisDataView.tsx:242
 msgid "Set TTL"
 msgstr "Задать TTL"
 
-#: src/views/database/RedisDataView.tsx:251
+#: src/views/database/RedisDataView.tsx:250
 msgid "Rename Key"
 msgstr "Переименовать ключ"
 
-#: src/views/database/RedisDataView.tsx:283
+#: src/views/database/RedisDataView.tsx:282
 #: src/views/database/RedisKeyModal.tsx:180
 msgid "-1 means no expiration"
 msgstr "-1 — без срока действия"
 
-#: src/views/database/RedisDataView.tsx:303
+#: src/views/database/RedisDataView.tsx:302
 msgid "New Key"
 msgstr "Новый ключ"
 
-#: src/views/database/RedisDataView.tsx:304
+#: src/views/database/RedisDataView.tsx:303
 msgid "Enter new key name"
 msgstr "Введите новое имя ключа"
 
@@ -8646,13 +8646,13 @@ msgstr "Встроенные серверы нельзя удалить. Есл�
 msgid "Update Date"
 msgstr "Дата обновления"
 
-#: src/views/database/ServerList.tsx:276
-#: src/views/database/ServerList.tsx:292
+#: src/views/database/ServerList.tsx:275
+#: src/views/database/ServerList.tsx:291
 msgid "Sync"
 msgstr "Синхронизировать"
 
-#: src/views/database/ServerList.tsx:306
-#: src/views/database/UserList.tsx:235
+#: src/views/database/ServerList.tsx:305
+#: src/views/database/UserList.tsx:234
 msgid "Valid"
 msgstr "Доступен"
 
@@ -8698,25 +8698,25 @@ msgid "Edit User"
 msgstr "Изменить пользователя"
 
 #: src/views/database/UpdateUserModal.tsx:91
-#: src/views/database/UserList.tsx:253
+#: src/views/database/UserList.tsx:252
 #: src/views/file/PermissionModal.tsx:128
 msgid "Others"
 msgstr "Прочие"
 
 #: src/views/database/UpdateUserModal.tsx:92
-#: src/views/database/UserList.tsx:257
+#: src/views/database/UserList.tsx:256
 msgid "Shown as reported by the database and not managed by the panel"
 msgstr "Отображается в том виде, в каком возвращает база данных; панель этим не управляет"
 
-#: src/views/database/UserList.tsx:224
+#: src/views/database/UserList.tsx:223
 msgid "Read failed"
 msgstr "Ошибка чтения"
 
-#: src/views/database/UserList.tsx:230
+#: src/views/database/UserList.tsx:229
 msgid "This account no longer exists in the database"
 msgstr "Эта учетная запись больше не существует в базе данных"
 
-#: src/views/database/UserList.tsx:231
+#: src/views/database/UserList.tsx:230
 msgid "Not found"
 msgstr "Не найдено"
 
@@ -8777,7 +8777,7 @@ msgstr "Конфигурация FPM"
 msgid "Slow Logs"
 msgstr "Журнал медленных запросов"
 
-#: src/views/environment/php/ModulesTab.tsx:90
+#: src/views/environment/php/ModulesTab.tsx:89
 msgid "Built-in"
 msgstr "Встроенный"
 
@@ -8823,7 +8823,7 @@ msgid "Used"
 msgstr "Использовано"
 
 #: src/views/environment/php/OpcacheTab.tsx:90
-#: src/views/home/ResourceOverview.tsx:108
+#: src/views/home/ResourceOverview.tsx:109
 #: src/views/toolbox/disk/LvmView.tsx:85
 #: src/views/toolbox/disk/LvmView.tsx:142
 msgid "Free"
@@ -8857,7 +8857,7 @@ msgstr "PHPInfo"
 msgid "FPM Processes"
 msgstr "Процессы FPM"
 
-#: src/views/environment/php/ProcessCard.tsx:45
+#: src/views/environment/php/ProcessCard.tsx:44
 #: src/views/website/stats/ClientsTab.tsx:25
 #: src/views/website/stats/GeoTab.tsx:105
 #: src/views/website/stats/GeoTab.tsx:155
@@ -8872,14 +8872,14 @@ msgstr "Процессы FPM"
 msgid "Requests"
 msgstr "Запросы"
 
-#: src/views/environment/php/ProcessCard.tsx:52
+#: src/views/environment/php/ProcessCard.tsx:51
 #: src/views/log/HttpLog.tsx:34
 #: src/views/website/stats/ErrorsTab.tsx:33
 msgid "Method"
 msgstr "Метод"
 
-#: src/views/environment/php/ProcessCard.tsx:73
-#: src/views/toolbox/WebHookView.tsx:273
+#: src/views/environment/php/ProcessCard.tsx:72
+#: src/views/toolbox/WebHookView.tsx:272
 msgid "Script"
 msgstr "Скрипт"
 
@@ -9425,11 +9425,11 @@ msgstr "Копировать путь"
 msgid "Properties"
 msgstr "Свойства"
 
-#: src/views/file/ListView.tsx:362
+#: src/views/file/ListView.tsx:363
 msgid "No files"
 msgstr "Нет файлов"
 
-#: src/views/file/ListView.tsx:385
+#: src/views/file/ListView.tsx:386
 #: src/views/file/PermissionModal.tsx:26
 msgid "%{count} item(s)"
 msgstr "Всего: %{count}"
@@ -9973,11 +9973,11 @@ msgstr "Число портов"
 msgid "Top 10 Source IPs"
 msgstr "Топ-10 IP-адресов источников"
 
-#: src/views/firewall/scan/OverviewPane.tsx:231
+#: src/views/firewall/scan/OverviewPane.tsx:230
 msgid "IP Count"
 msgstr "Число IP-адресов"
 
-#: src/views/firewall/scan/OverviewPane.tsx:241
+#: src/views/firewall/scan/OverviewPane.tsx:240
 msgid "Top 10 Scanned Ports"
 msgstr "Топ-10 сканируемых портов"
 
@@ -10324,7 +10324,8 @@ msgstr "Вы еще не добавили сюда приложения!"
 msgid "Quick Apps"
 msgstr "Быстрый доступ"
 
-#: src/views/home/QuickApps.tsx:102
+#: src/views/home/QuickApps.tsx:107
+#: src/views/home/QuickApps.tsx:108
 msgid "Customize"
 msgstr "Настроить"
 
@@ -10378,111 +10379,111 @@ msgstr "Диск"
 msgid "Running blocked"
 msgstr "Перегружен"
 
-#: src/views/home/ResourceOverview.tsx:30
+#: src/views/home/ResourceOverview.tsx:31
 msgid "Running slowly"
 msgstr "Работает медленно"
 
-#: src/views/home/ResourceOverview.tsx:31
+#: src/views/home/ResourceOverview.tsx:32
 msgid "Running normally"
 msgstr "Работает нормально"
 
-#: src/views/home/ResourceOverview.tsx:32
+#: src/views/home/ResourceOverview.tsx:33
 msgid "Running smoothly"
 msgstr "Работает без задержек"
 
-#: src/views/home/ResourceOverview.tsx:60
+#: src/views/home/ResourceOverview.tsx:61
 msgid "Resource Overview"
 msgstr "Обзор ресурсов"
 
-#: src/views/home/ResourceOverview.tsx:79
+#: src/views/home/ResourceOverview.tsx:80
 msgid "Last 1 minute"
 msgstr "Последняя минута"
 
-#: src/views/home/ResourceOverview.tsx:80
+#: src/views/home/ResourceOverview.tsx:81
 msgid "Last 5 minutes"
 msgstr "Последние 5 минут"
 
-#: src/views/home/ResourceOverview.tsx:81
+#: src/views/home/ResourceOverview.tsx:82
 msgid "Last 15 minutes"
 msgstr "Последние 15 минут"
 
-#: src/views/home/ResourceOverview.tsx:87
+#: src/views/home/ResourceOverview.tsx:88
 msgid "cores"
 msgstr "яд."
 
-#: src/views/home/ResourceOverview.tsx:90
+#: src/views/home/ResourceOverview.tsx:91
 #: src/views/toolbox/disk/RaidView.tsx:102
 #: src/views/toolbox/disk/RaidView.tsx:175
 #: src/views/toolbox/disk/SmartView.tsx:109
 msgid "Model"
 msgstr "Модель"
 
-#: src/views/home/ResourceOverview.tsx:91
+#: src/views/home/ResourceOverview.tsx:92
 msgid "CPU Count"
 msgstr "Число CPU"
 
-#: src/views/home/ResourceOverview.tsx:92
+#: src/views/home/ResourceOverview.tsx:93
 #: src/views/toolbox/BenchmarkView.tsx:160
 msgid "Cores"
 msgstr "Ядра"
 
-#: src/views/home/ResourceOverview.tsx:93
+#: src/views/home/ResourceOverview.tsx:94
 msgid "Cache"
 msgstr "Кэш"
 
-#: src/views/home/ResourceOverview.tsx:105
+#: src/views/home/ResourceOverview.tsx:106
 msgid "Physical Memory Size"
 msgstr "Объем физической памяти"
 
-#: src/views/home/ResourceOverview.tsx:106
+#: src/views/home/ResourceOverview.tsx:107
 msgid "Physical Memory Used"
 msgstr "Использовано физической памяти"
 
-#: src/views/home/ResourceOverview.tsx:107
+#: src/views/home/ResourceOverview.tsx:108
 msgid "Physical Memory Available"
 msgstr "Доступно физической памяти"
 
-#: src/views/home/ResourceOverview.tsx:110
+#: src/views/home/ResourceOverview.tsx:111
 msgid "Inactive"
 msgstr "Неактивно"
 
-#: src/views/home/ResourceOverview.tsx:111
+#: src/views/home/ResourceOverview.tsx:112
 msgid "Shared"
 msgstr "Разделяемая"
 
-#: src/views/home/ResourceOverview.tsx:113
+#: src/views/home/ResourceOverview.tsx:114
 msgid "Committed"
 msgstr "Выделено"
 
-#: src/views/home/ResourceOverview.tsx:114
+#: src/views/home/ResourceOverview.tsx:115
 msgid "Commit Limit"
 msgstr "Предел выделения"
 
-#: src/views/home/ResourceOverview.tsx:115
+#: src/views/home/ResourceOverview.tsx:116
 msgid "SWAP Size"
 msgstr "Размер swap"
 
-#: src/views/home/ResourceOverview.tsx:117
+#: src/views/home/ResourceOverview.tsx:118
 msgid "SWAP Used"
 msgstr "Использовано swap"
 
-#: src/views/home/ResourceOverview.tsx:128
+#: src/views/home/ResourceOverview.tsx:129
 msgid "File System"
 msgstr "Файловая система"
 
-#: src/views/home/ResourceOverview.tsx:129
+#: src/views/home/ResourceOverview.tsx:130
 msgid "Inodes Usage"
 msgstr "Использование inode"
 
-#: src/views/home/ResourceOverview.tsx:130
+#: src/views/home/ResourceOverview.tsx:131
 msgid "Inodes Total"
 msgstr "Всего inode"
 
-#: src/views/home/ResourceOverview.tsx:131
+#: src/views/home/ResourceOverview.tsx:132
 msgid "Inodes Used"
 msgstr "Использовано inode"
 
-#: src/views/home/ResourceOverview.tsx:132
+#: src/views/home/ResourceOverview.tsx:133
 msgid "Inodes Available"
 msgstr "Доступно inode"
 
@@ -11570,15 +11571,15 @@ msgstr "Автозапуск отключен"
 msgid "CPU"
 msgstr "CPU"
 
-#: src/views/project/ListView.tsx:253
+#: src/views/project/ListView.tsx:252
 msgid "Reloading"
 msgstr "Перезагружается"
 
-#: src/views/project/ListView.tsx:341
+#: src/views/project/ListView.tsx:340
 msgid "Are you sure you want to delete project %{ name }?"
 msgstr "Вы действительно хотите удалить проект %{ name }?"
 
-#: src/views/project/ListView.tsx:346
+#: src/views/project/ListView.tsx:345
 msgid "Also delete bound websites"
 msgstr "Также удалить привязанные сайты"
 
@@ -11665,7 +11666,7 @@ msgstr ".NET"
 #: src/views/setting/access.tsx:57
 #: src/views/task/CreateModal.tsx:154
 #: src/views/task/taskType.ts:28
-#: src/views/toolbox/WebHookView.tsx:237
+#: src/views/toolbox/WebHookView.tsx:236
 msgid "Access URL"
 msgstr "Запрос к URL"
 
@@ -11712,23 +11713,23 @@ msgstr "Ключи доступа (passkey) работают только при
 msgid "Security Settings"
 msgstr "Настройки безопасности"
 
-#: src/views/setting/PasskeyModal.tsx:150
+#: src/views/setting/PasskeyModal.tsx:149
 msgid "Registration was cancelled"
 msgstr "Регистрация отменена"
 
-#: src/views/setting/PasskeyModal.tsx:152
+#: src/views/setting/PasskeyModal.tsx:151
 msgid "Passkey registration failed: %{msg}"
 msgstr "Не удалось зарегистрировать ключ доступа (passkey): %{msg}"
 
-#: src/views/setting/PasskeyModal.tsx:158
+#: src/views/setting/PasskeyModal.tsx:157
 msgid "Passkey registered successfully"
 msgstr "Ключ доступа (passkey) зарегистрирован"
 
-#: src/views/setting/PasskeyModal.tsx:166
+#: src/views/setting/PasskeyModal.tsx:165
 msgid "Passkey name"
 msgstr "Название ключа доступа (passkey)"
 
-#: src/views/setting/PasskeyModal.tsx:178
+#: src/views/setting/PasskeyModal.tsx:177
 msgid "Register New Passkey"
 msgstr "Зарегистрировать новый ключ доступа (passkey)"
 
@@ -11988,34 +11989,34 @@ msgstr "Токены доступа"
 
 #: src/views/setting/TokenModal.tsx:69
 #: src/views/setting/TokenModal.tsx:108
-#: src/views/setting/TokenModal.tsx:218
+#: src/views/setting/TokenModal.tsx:217
 #: src/views/toolbox/migration/ConnectStep.tsx:100
 msgid "Token ID"
 msgstr "ID токена"
 
 #: src/views/setting/TokenModal.tsx:86
-#: src/views/setting/TokenModal.tsx:178
+#: src/views/setting/TokenModal.tsx:177
 msgid "IP White List"
 msgstr "Белый список IP"
 
 #: src/views/setting/TokenModal.tsx:121
-#: src/views/setting/TokenModal.tsx:141
+#: src/views/setting/TokenModal.tsx:140
 msgid "Create Access Token"
 msgstr "Создать токен доступа"
 
-#: src/views/setting/TokenModal.tsx:141
+#: src/views/setting/TokenModal.tsx:140
 msgid "Edit Token"
 msgstr "Изменить токен"
 
-#: src/views/setting/TokenModal.tsx:184
+#: src/views/setting/TokenModal.tsx:183
 msgid "Please select the expiration time"
 msgstr "Выберите срок действия"
 
-#: src/views/setting/TokenModal.tsx:208
+#: src/views/setting/TokenModal.tsx:207
 msgid "Token is only displayed once, please save it before closing the dialog."
 msgstr "Токен отображается только один раз, сохраните его перед закрытием окна."
 
-#: src/views/setting/TokenModal.tsx:223
+#: src/views/setting/TokenModal.tsx:222
 #: src/views/toolbox/migration/ConnectStep.tsx:103
 msgid "Access token"
 msgstr "Токен доступа"
@@ -12100,11 +12101,11 @@ msgstr "Родительский каталог"
 msgid "Create Directory"
 msgstr "Создать каталог"
 
-#: src/views/ssh/SftpBrowser.tsx:205
+#: src/views/ssh/SftpBrowser.tsx:204
 msgid "Empty directory"
 msgstr "Каталог пуст"
 
-#: src/views/ssh/SftpBrowser.tsx:247
+#: src/views/ssh/SftpBrowser.tsx:246
 #: src/views/task/TypeFields.tsx:250
 msgid "Directory name"
 msgstr "Имя каталога"
@@ -12351,11 +12352,11 @@ msgstr "Не допускать повторного выполнения: ес�
 msgid "Run"
 msgstr "Запустить"
 
-#: src/views/task/CronView.tsx:177
+#: src/views/task/CronView.tsx:176
 msgid "Run Task - %{ name }"
 msgstr "Запуск задания — %{ name }"
 
-#: src/views/task/CronView.tsx:208
+#: src/views/task/CronView.tsx:207
 #: src/views/task/TypeFields.tsx:299
 msgid "Retention Count"
 msgstr "Число хранимых копий"
@@ -13190,7 +13191,7 @@ msgstr "Выполняется миграция"
 msgid "Migration done"
 msgstr "Миграция завершена"
 
-#: src/views/toolbox/migration/ProgressStep.tsx:291
+#: src/views/toolbox/migration/ProgressStep.tsx:290
 msgid "%{ started }, running for %{ elapsed }"
 msgstr "%{ started }, выполняется уже %{ elapsed }"
 
@@ -13230,16 +13231,16 @@ msgstr "Останавливать работающие службы на вре
 msgid "Source: %{ panel }"
 msgstr "Источник: %{ panel }"
 
-#: src/views/toolbox/migration/ResourceStep.tsx:240
-#: src/views/toolbox/migration/ResourceStep.tsx:242
+#: src/views/toolbox/migration/ResourceStep.tsx:239
+#: src/views/toolbox/migration/ResourceStep.tsx:241
 msgid "Start migration"
 msgstr "Начать миграцию"
 
-#: src/views/toolbox/migration/ResourceStep.tsx:241
+#: src/views/toolbox/migration/ResourceStep.tsx:240
 msgid "Are you sure you want to start migrating the selected resources?"
 msgstr "Вы действительно хотите начать миграцию выбранных ресурсов?"
 
-#: src/views/toolbox/migration/ResourceStep.tsx:247
+#: src/views/toolbox/migration/ResourceStep.tsx:246
 msgid "Start migration (%{ count })"
 msgstr "Начать миграцию (%{ count })"
 
@@ -13418,7 +13419,7 @@ msgid "MAC"
 msgstr "MAC"
 
 #: src/views/toolbox/network/InterfaceView.tsx:199
-#: src/views/toolbox/network/InterfaceView.tsx:271
+#: src/views/toolbox/network/InterfaceView.tsx:270
 msgid "Configure"
 msgstr "Настроить"
 
@@ -13902,28 +13903,28 @@ msgid "Call Count"
 msgstr "Вызовы"
 
 #: src/views/toolbox/WebHookView.tsx:161
-#: src/views/toolbox/WebHookView.tsx:187
+#: src/views/toolbox/WebHookView.tsx:186
 msgid "Create WebHook"
 msgstr "Создать WebHook"
 
-#: src/views/toolbox/WebHookView.tsx:187
+#: src/views/toolbox/WebHookView.tsx:186
 msgid "Edit WebHook"
 msgstr "Изменить WebHook"
 
+#: src/views/toolbox/WebHookView.tsx:203
 #: src/views/toolbox/WebHookView.tsx:204
-#: src/views/toolbox/WebHookView.tsx:205
 msgid "Copy URL"
 msgstr "Копировать URL"
 
-#: src/views/toolbox/WebHookView.tsx:250
+#: src/views/toolbox/WebHookView.tsx:249
 msgid "Enter WebHook name"
 msgstr "Введите имя WebHook"
 
-#: src/views/toolbox/WebHookView.tsx:255
+#: src/views/toolbox/WebHookView.tsx:254
 msgid "User to run the script (default: root)"
 msgstr "Пользователь для запуска скрипта (по умолчанию: root)"
 
-#: src/views/toolbox/WebHookView.tsx:263
+#: src/views/toolbox/WebHookView.tsx:262
 msgid "Return script output as raw text instead of JSON"
 msgstr "Возвращать вывод скрипта обычным текстом, а не в JSON"
 
@@ -13982,7 +13983,7 @@ msgstr "Примечание: примечание к сайту, можно о�
 
 #: src/views/website/CreateModal.tsx:37
 #: src/views/website/ListView.tsx:200
-#: src/views/website/ListView.tsx:227
+#: src/views/website/ListView.tsx:226
 msgid "Create Website"
 msgstr "Создать сайт"
 
@@ -14187,8 +14188,8 @@ msgid "TLS Version"
 msgstr "Версия TLS"
 
 #: src/views/website/edit/HttpsTab.tsx:152
-#: src/views/website/ListView.tsx:314
-#: src/views/website/ListView.tsx:320
+#: src/views/website/ListView.tsx:313
+#: src/views/website/ListView.tsx:319
 msgid "Not configured"
 msgstr "Не настроено"
 
@@ -14695,15 +14696,15 @@ msgstr "Срок действия"
 msgid "This will delete the website directory but not the database with the same name. Are you sure you want to delete the selected websites?"
 msgstr "Каталоги сайтов будут удалены, но одноименные базы данных сохранятся. Вы действительно хотите удалить выбранные сайты?"
 
-#: src/views/website/ListView.tsx:378
+#: src/views/website/ListView.tsx:377
 msgid "Are you sure you want to delete website %{ name }?"
 msgstr "Вы действительно хотите удалить сайт %{ name }?"
 
-#: src/views/website/ListView.tsx:383
+#: src/views/website/ListView.tsx:382
 msgid "Delete website directory"
 msgstr "Удалить каталог сайта"
 
-#: src/views/website/ListView.tsx:387
+#: src/views/website/ListView.tsx:386
 msgid "Delete local database and user with the same name"
 msgstr "Удалить локальную базу данных и пользователя с тем же именем"
 
