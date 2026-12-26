@@ -62,7 +62,7 @@ export default function RuleList<T extends { _id: string }>({
                 label: (
                   <Flex align="center" gap="small">
                     {items.length > 1 && (
-                      <span onClick={(e) => e.stopPropagation()}>
+                      <span className="flex" onClick={(e) => e.stopPropagation()}>
                         <DragHandle />
                       </span>
                     )}

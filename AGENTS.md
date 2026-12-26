@@ -128,7 +128,7 @@ CI 会跑 golangci-lint、`go tool wire check`、带 `-race` 的全量测试、m
 - 用户可见的文案都用 `$gettext('English text')` 包裹，从 `@/utils/gettext` 导入，源文案写英文，变量写成 `%{ name }`。只能在组件或函数内调用，写在模块顶层时译文还没加载。同一句英文在不同场景含义不同时，用 `$pgettext('context', 'English text')` 区分。
 - 样式用 Tailwind 工具类，主题变量在 `src/styles/theme.css`，antd 的主题在 `src/design`，两边的取值要一致，深色由主题变量切换。工具类的层级高于 antd，不用 `!important`；工具类写不了的用 CSS Modules。
 - 尺寸写 rem 或 Tailwind 的档位，不写 px，宽屏会整体放大；只接受数字的属性用 `usePx()` 换算，`DataTable` 的列宽照常写数字。
-- 字号只用 `text-xs`（辅助）、`text-base`（正文）、`text-lg`（标题）、`text-xl`（数字）、`text-2xl`（大数字），更大的只给图标和特大数字，字重只用 400 和 `font-semibold`。
+- 字号只用 `text-xs`（辅助）、`text-base`（正文）、`text-lg`（标题）、`text-xl`（数字）、`text-2xl`（大数字），更大的只给图标和特大数字，字重只用 400 和 `font-semibold`（标题、表头等需要强调的文字），数字不加粗；按钮等控件用默认尺寸，`size="large"` 只用于登录页和顶栏图标。
 - 图标从 `@ant-design/icons` 具名导入，应用与运行环境的图标用 `<LocalIcon>`。
 
 ## 翻译

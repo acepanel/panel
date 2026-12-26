@@ -31,9 +31,9 @@ export default function AppProvider({ children }: { children: ReactNode }) {
         // 指定图标后不播放加载图标的收起动画，该动画会把图标残留在按钮里
         button={{ autoInsertSpace: false, loadingIcon: <LoadingOutlined /> }}
         empty={{ image: Empty.PRESENTED_IMAGE_SIMPLE }}
-        // 指标数字统一加粗等宽
-        statistic={{ classNames: { content: 'font-semibold tabular-nums' } }}
-        progress={{ classNames: { indicator: 'font-semibold tabular-nums' } }}
+        // 指标数字统一等宽
+        statistic={{ classNames: { content: 'tabular-nums' } }}
+        progress={{ classNames: { indicator: 'tabular-nums' } }}
         form={{
           colon: false,
           labelWrap: true,

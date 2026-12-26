@@ -253,7 +253,7 @@ function Counts() {
         >
           <div className="min-w-0 max-md:w-full">
             <div className="text-text-secondary max-md:text-xs">{label}</div>
-            <div className="text-2xl font-semibold text-text-primary tabular-nums max-md:text-xl">
+            <div className="text-2xl text-text-primary tabular-nums max-md:text-xl">
               {value ?? '-'}
             </div>
           </div>

@@ -39,7 +39,7 @@ export default function MetricTile({
         <span className={active ? 'text-brand' : 'text-text-secondary'}>{label}</span>
         {extra}
       </span>
-      <span className="text-xl font-semibold whitespace-nowrap tabular-nums">{value}</span>
+      <span className="text-xl whitespace-nowrap tabular-nums">{value}</span>
       <span className="text-xs whitespace-nowrap text-text-tertiary tabular-nums">{note}</span>
     </Root>
   )

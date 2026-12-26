@@ -22,6 +22,10 @@
     color: var(--color-text-primary);
     background-color: var(--color-bg-base);
   }
+
+  strong {
+    font-weight: 600;
+  }
 }
 
 @layer components {

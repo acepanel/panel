@@ -146,7 +146,7 @@ function AppTile({ slug, name, version }: HomeApp) {
     >
       <Flex align="center" gap="small">
         <LocalIcon type="app" name={slug} size={28} />
-        <Flex vertical className="min-w-0 flex-1">
+        <Flex vertical className="min-w-0 flex-1 pointer-coarse:pe-6">
           <Typography.Text strong ellipsis={{ tooltip: name }}>
             {name}
           </Typography.Text>
@@ -155,7 +155,8 @@ function AppTile({ slug, name, version }: HomeApp) {
           </Typography.Text>
         </Flex>
       </Flex>
-      <span className="absolute end-1 bottom-2.5 opacity-0 transition-opacity *:size-6 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:bottom-1.5 pointer-coarse:opacity-100 pointer-coarse:*:size-8">
+      {/* 悬停时盖在文字末尾，触屏上常驻并为它留出位置 */}
+      <span className="absolute inset-y-0 end-0 flex items-center rounded-e-md bg-linear-to-l from-bg-elevated from-65% to-transparent ps-5 pe-1 opacity-0 transition-opacity *:size-6 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:bg-none pointer-coarse:opacity-100 pointer-coarse:*:size-8">
         <DragHandle />
       </span>
     </Link>
