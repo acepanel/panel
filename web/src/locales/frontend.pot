@@ -2341,11 +2341,11 @@ msgstr ""
 msgid "%{count} file(s) already in the queue"
 msgstr ""
 
-#: src/stores/modules/upload/index.ts:319
+#: src/stores/modules/upload/index.ts:323
 msgid "%{count} file(s) failed to upload"
 msgstr ""
 
-#: src/stores/modules/upload/index.ts:321
+#: src/stores/modules/upload/index.ts:325
 msgid "Upload completed"
 msgstr ""
 
