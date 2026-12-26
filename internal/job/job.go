@@ -26,6 +26,7 @@ type Dependencies struct {
 	Cache                *biz.CacheUsecase
 	Cert                 *biz.CertUsecase
 	CertAccount          *biz.CertAccountUsecase
+	DailySummary         *biz.DailySummaryUsecase
 	FileShare            *biz.FileShareUsecase
 	FirewallFilter       *biz.FirewallFilterUsecase
 	FirewallSubscription *biz.FirewallSubscriptionUsecase
@@ -49,10 +50,11 @@ func NewJobs(d *Dependencies) []Job {
 	return []Job{
 		NewAlert(d.Alert, d.T, d.Log),
 		NewMonitoring(d.Monitor, d.Setting, d.T, d.Log),
-		NewFirewallScan(d.ScanEvent, d.Setting, d.FirewallFilter, d.T, d.Log),
+		NewFirewallScan(d.ScanEvent, d.Setting, d.FirewallFilter, d.DailySummary, d.T, d.Log),
 		NewFirewallFilter(d.FirewallFilter, d.FirewallSubscription, d.T, d.Log),
 		NewCertRenew(d.CertAccount, d.Cert, d.Notify, d.Setting, d.Conf, d.DB, d.T, d.Log),
 		NewCertRekey(d.Cert, d.Setting, d.Conf, d.DB, d.T, d.Log),
+		NewDailySummary(d.DailySummary, d.T, d.Log),
 		NewFileShareClean(d.FileShare, d.T, d.Log),
 		NewUserSessionClean(d.UserSession, d.T, d.Log),
 		NewPanelTask(d.Backup, d.Cache, d.Monitor, d.ScanEvent, d.Setting, d.Tamper, d.Task, d.WebsiteStat, d.DB, d.T, d.Log),

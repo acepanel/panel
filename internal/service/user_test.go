@@ -33,7 +33,7 @@ type loginClient struct {
 	svc *UserService
 }
 
-func newLoginClient(t *testing.T) (*loginClient, *mocks.UserSessionRepo) {
+func newLoginClient(t *testing.T) (*loginClient, *mocks.UserSessionRepo, *mocks.DailySummaryRepo) {
 	t.Helper()
 	locale := gotext.NewLocale("", "en")
 	log := slog.New(slog.DiscardHandler)
@@ -63,6 +63,7 @@ func newLoginClient(t *testing.T) (*loginClient, *mocks.UserSessionRepo) {
 			return nil
 		},
 	}
+	summaries := &mocks.DailySummaryRepo{AddFunc: func([]*biz.DailySummary) error { return nil }}
 	// 未订阅任何事件，登录通知不发送
 	settings := &mocks.SettingRepo{
 		GetSliceFunc: func(biz.SettingKey, ...[]string) ([]string, error) { return nil, nil },
@@ -71,13 +72,13 @@ func newLoginClient(t *testing.T) (*loginClient, *mocks.UserSessionRepo) {
 
 	svc := NewUserService(
 		biz.NewNotifyUsecase(locale, log, &mocks.NotifyChannelRepo{}, settings),
-		biz.NewUserSessionUsecase(sessions),
+		biz.NewUserSessionUsecase(biz.NewDailySummaryUsecase(locale, log, summaries, nil, nil, nil), sessions),
 		biz.NewUserUsecase(locale, log, users),
 		&config.Config{},
 		locale,
 		log,
 	)
-	return &loginClient{t: t, svc: svc}, sessions
+	return &loginClient{t: t, svc: svc}, sessions, summaries
 }
 
 // credentials 返回加密后的用户名与密码
@@ -124,7 +125,7 @@ func (c *loginClient) login(username, password string) *httptest.ResponseRecorde
 }
 
 func TestUserLogin(t *testing.T) {
-	client, sessions := newLoginClient(t)
+	client, sessions, summaries := newLoginClient(t)
 
 	rec := client.login(client.credentials("admin", "secret-1"))
 	must.Equal(t, rec.Code, http.StatusOK)
@@ -137,10 +138,12 @@ func TestUserLogin(t *testing.T) {
 	check.Equal(t, rec.Code, http.StatusForbidden)
 	check.Equal(t, len(rec.Result().Cookies()), 0)
 	check.Equal(t, len(sessions.CreateCalls()), 1)
+	must.Len(t, summaries.AddCalls(), 1)
+	check.Equal(t, summaries.AddCalls()[0].Items[0].Metric, biz.DailyMetricLogin)
 }
 
 func TestUserLoginRejectsReplay(t *testing.T) {
-	client, sessions := newLoginClient(t)
+	client, sessions, _ := newLoginClient(t)
 	username, password := client.credentials("admin", "secret-1")
 
 	must.Equal(t, client.login(username, password).Code, http.StatusOK)
@@ -149,7 +152,7 @@ func TestUserLoginRejectsReplay(t *testing.T) {
 }
 
 func TestUserLoginRequiresNonce(t *testing.T) {
-	client, sessions := newLoginClient(t)
+	client, sessions, _ := newLoginClient(t)
 	key, err := client.svc.key()
 	must.NoError(t, err)
 
@@ -162,7 +165,7 @@ func TestUserLoginRequiresNonce(t *testing.T) {
 }
 
 func TestUserLogout(t *testing.T) {
-	client, sessions := newLoginClient(t)
+	client, sessions, _ := newLoginClient(t)
 
 	req := httptest.NewRequest(http.MethodPost, "/api/user/logout", nil)
 	req.Header.Set("Cookie", middleware.SessionCookie+"=token")
@@ -178,7 +181,7 @@ func TestUserLogout(t *testing.T) {
 }
 
 func TestUserIsLogin(t *testing.T) {
-	client, _ := newLoginClient(t)
+	client, _, _ := newLoginClient(t)
 
 	tests := []struct {
 		name  string

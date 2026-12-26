@@ -94,10 +94,12 @@ type BackupUsecase struct {
 	conf    *config.Config
 	log     *slog.Logger
 	notify  *NotifyUsecase
+	summary *DailySummaryUsecase
 	t       *gotext.Locale
 }
 
 func NewBackupUsecase(
+	dailySummaryUsecase *DailySummaryUsecase,
 	notifyUsecase *NotifyUsecase,
 	conf *config.Config,
 	t *gotext.Locale,
@@ -113,6 +115,7 @@ func NewBackupUsecase(
 		conf:    conf,
 		log:     log,
 		notify:  notifyUsecase,
+		summary: dailySummaryUsecase,
 		t:       t,
 	}
 }
@@ -160,12 +163,12 @@ func (uc *BackupUsecase) ListGroup(typ BackupType) ([]*types.BackupGroup, error)
 }
 
 func (uc *BackupUsecase) Create(ctx context.Context, typ BackupType, target string, account uint) error {
-	return uc.notifyFailure(ctx, typ, target, uc.repo.Create(ctx, typ, target, account))
+	return uc.finish(ctx, typ, target, uc.repo.Create(ctx, typ, target, account))
 }
 
 // CreatePath 备份目录，归档按 name 命名
 func (uc *BackupUsecase) CreatePath(ctx context.Context, path, name string, account uint) error {
-	return uc.notifyFailure(ctx, BackupTypePath, path, uc.repo.CreatePath(ctx, path, name, account))
+	return uc.finish(ctx, BackupTypePath, path, uc.repo.CreatePath(ctx, path, name, account))
 }
 
 func (uc *BackupUsecase) CreatePanel(ctx context.Context) error {
@@ -275,14 +278,16 @@ func (uc *BackupUsecase) UpdatePanel(ctx context.Context, release *PanelRelease,
 		return err
 	}
 
+	uc.summary.Count(DailyMetricPanelUpdate, "", 1)
 	uc.log.Info(uc.t.Get("panel updated"), slog.String("type", OperationTypePanel), slog.Uint64("operator_id", OperatorID(ctx)), slog.String("from_version", fromVersion), slog.String("version", release.Version))
 
 	return nil
 }
 
-// notifyFailure 备份失败时通知，原样返回 err
-func (uc *BackupUsecase) notifyFailure(ctx context.Context, typ BackupType, target string, err error) error {
+// finish 备份成功时计数，失败时通知，原样返回 err
+func (uc *BackupUsecase) finish(ctx context.Context, typ BackupType, target string, err error) error {
 	if err == nil {
+		uc.summary.Count(DailyMetricBackup, string(typ), 1)
 		return nil
 	}
 

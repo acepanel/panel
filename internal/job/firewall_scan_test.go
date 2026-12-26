@@ -72,6 +72,14 @@ func (f *fakeFirewall) ListRule(context.Context) ([]firewall.FireInfo, error) {
 type fakeFilter struct {
 	syncs   int
 	syncErr error
+	blocked uint64 // 计入每日汇总的屏蔽数
+}
+
+func (f *fakeFilter) summaryRepo() biz.DailySummaryRepo {
+	return &mocks.DailySummaryRepo{AddFunc: func(items []*biz.DailySummary) error {
+		f.blocked += lo.SumBy(items, func(item *biz.DailySummary) uint64 { return item.Value })
+		return nil
+	}}
 }
 
 func (f *fakeFilter) repo() biz.FirewallFilterRepo {
@@ -111,6 +119,7 @@ func newFirewallScanForTest(store scanBlockStore, settings scanSettings, fw fire
 		biz.NewScanEventUsecase(t, log, store.repo(), repo, filterRepo),
 		biz.NewSettingUsecase(t, log, repo, nil),
 		biz.NewFirewallFilterUsecase(t, log, filterRepo, repo),
+		biz.NewDailySummaryUsecase(t, log, filter.summaryRepo(), nil, nil, nil),
 		fw,
 		t,
 		log,
@@ -146,6 +155,7 @@ func TestFirewallScanUnblocksAfterRestart(t *testing.T) {
 	before.ipCounters["2001:db8::7"] = &ipCounter{count: 20, firstSeen: time.Now()}
 	before.autoBlockForTest(t)
 	check.Equal(t, filter.syncs, 1, check.Msgf("一批 IP 只同步一次 nftables"))
+	check.Equal(t, filter.blocked, uint64(2))
 	must.Len(t, store, 2)
 	for _, block := range store {
 		check.Greater(t, block.ExpiresAt, time.Now().Add(59*time.Minute).Unix())
@@ -242,6 +252,7 @@ func TestFirewallScanAutoBlock(t *testing.T) {
 	task.ipCounters["198.51.100.5"] = &ipCounter{count: 10, firstSeen: now}
 	task.autoBlockForTest(t)
 	check.MapNotContainsKey(t, store, "198.51.100.5")
+	check.Equal(t, filter.blocked, uint64(1), check.Msgf("下发失败的不计数"))
 }
 
 func TestFirewallScanBlockOutbound(t *testing.T) {

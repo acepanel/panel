@@ -51,6 +51,9 @@ var _ biz.ScanEventRepo = &ScanEventRepo{}
 //			SummaryFunc: func(start string, end string) (*biz.ScanSummary, error) {
 //				panic("mock out the Summary method")
 //			},
+//			TopCountriesFunc: func(start string, end string, limit uint) ([]*biz.ScanCountryRank, error) {
+//				panic("mock out the TopCountries method")
+//			},
 //			TopPortsFunc: func(start string, end string, limit uint) ([]*biz.ScanPortRank, error) {
 //				panic("mock out the TopPorts method")
 //			},
@@ -102,6 +105,9 @@ type ScanEventRepo struct {
 
 	// SummaryFunc mocks the Summary method.
 	SummaryFunc func(start string, end string) (*biz.ScanSummary, error)
+
+	// TopCountriesFunc mocks the TopCountries method.
+	TopCountriesFunc func(start string, end string, limit uint) ([]*biz.ScanCountryRank, error)
 
 	// TopPortsFunc mocks the TopPorts method.
 	TopPortsFunc func(start string, end string, limit uint) ([]*biz.ScanPortRank, error)
@@ -186,6 +192,15 @@ type ScanEventRepo struct {
 			// End is the end argument value.
 			End string
 		}
+		// TopCountries holds details about calls to the TopCountries method.
+		TopCountries []struct {
+			// Start is the start argument value.
+			Start string
+			// End is the end argument value.
+			End string
+			// Limit is the limit argument value.
+			Limit uint
+		}
 		// TopPorts holds details about calls to the TopPorts method.
 		TopPorts []struct {
 			// Start is the start argument value.
@@ -230,6 +245,7 @@ type ScanEventRepo struct {
 	lockList          sync.RWMutex
 	lockListBlocks    sync.RWMutex
 	lockSummary       sync.RWMutex
+	lockTopCountries  sync.RWMutex
 	lockTopPorts      sync.RWMutex
 	lockTopSourceIPs  sync.RWMutex
 	lockTrend         sync.RWMutex
@@ -584,6 +600,46 @@ func (mock *ScanEventRepo) SummaryCalls() []struct {
 	mock.lockSummary.RLock()
 	calls = mock.calls.Summary
 	mock.lockSummary.RUnlock()
+	return calls
+}
+
+// TopCountries calls TopCountriesFunc.
+func (mock *ScanEventRepo) TopCountries(start string, end string, limit uint) ([]*biz.ScanCountryRank, error) {
+	if mock.TopCountriesFunc == nil {
+		panic("ScanEventRepo.TopCountriesFunc: method is nil but ScanEventRepo.TopCountries was just called")
+	}
+	callInfo := struct {
+		Start string
+		End   string
+		Limit uint
+	}{
+		Start: start,
+		End:   end,
+		Limit: limit,
+	}
+	mock.lockTopCountries.Lock()
+	mock.calls.TopCountries = append(mock.calls.TopCountries, callInfo)
+	mock.lockTopCountries.Unlock()
+	return mock.TopCountriesFunc(start, end, limit)
+}
+
+// TopCountriesCalls gets all the calls that were made to TopCountries.
+// Check the length with:
+//
+//	len(mockedScanEventRepo.TopCountriesCalls())
+func (mock *ScanEventRepo) TopCountriesCalls() []struct {
+	Start string
+	End   string
+	Limit uint
+} {
+	var calls []struct {
+		Start string
+		End   string
+		Limit uint
+	}
+	mock.lockTopCountries.RLock()
+	calls = mock.calls.TopCountries
+	mock.lockTopCountries.RUnlock()
 	return calls
 }
 

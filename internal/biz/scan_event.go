@@ -74,6 +74,11 @@ type ScanPortRank struct {
 	IPCount    uint   `json:"ip_count"`
 }
 
+type ScanCountryRank struct {
+	Country    string `json:"country"`
+	TotalCount uint   `json:"total_count"`
+}
+
 type ScanSetting struct {
 	Enabled        bool     `json:"enabled"`
 	Days           uint     `json:"days"`
@@ -93,6 +98,8 @@ type ScanEventRepo interface {
 	Trend(start, end string) ([]*ScanDayTrend, error)
 	TopSourceIPs(start, end string, limit uint) ([]*ScanSourceRank, error)
 	TopPorts(start, end string, limit uint) ([]*ScanPortRank, error)
+	// TopCountries 不含归属未知的来源
+	TopCountries(start, end string, limit uint) ([]*ScanCountryRank, error)
 	ClearBefore(date string) error
 	Clear() error
 	VacuumDB() error

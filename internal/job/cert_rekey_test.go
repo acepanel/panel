@@ -76,7 +76,7 @@ func newCertRekeyForTest(t *testing.T, tls string) (*CertRekey, *mocks.CertRepo)
 		db:          db,
 		log:         log,
 		settingRepo: biz.NewSettingUsecase(locale, log, nil, taskRepo),
-		certRepo:    biz.NewCertUsecase(locale, log, certRepo, nil),
+		certRepo:    biz.NewCertUsecase(nil, locale, log, certRepo, nil),
 		t:           locale,
 	}, certRepo
 }

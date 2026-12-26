@@ -20,6 +20,7 @@ var Module = wire.New().
 	Provide(NewContainerNetworkUsecase).
 	Provide(NewContainerVolumeUsecase).
 	Provide(NewCronUsecase).
+	Provide(NewDailySummaryUsecase).
 	Provide(NewDatabaseUsecase).
 	Provide(NewDatabaseRedisUsecase).
 	Provide(NewDatabaseElasticsearchUsecase).
@@ -63,6 +64,7 @@ var Module = wire.New().
 	Export[*ContainerNetworkUsecase]().
 	Export[*ContainerVolumeUsecase]().
 	Export[*CronUsecase]().
+	Export[*DailySummaryUsecase]().
 	Export[*DatabaseUsecase]().
 	Export[*DatabaseRedisUsecase]().
 	Export[*DatabaseElasticsearchUsecase]().

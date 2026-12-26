@@ -30,7 +30,7 @@ func TestCertRenewFromPath(t *testing.T) {
 		},
 		ReadCertFilesFunc: func(string, string) (string, string, error) { return files[0], files[1], nil },
 	}
-	usecase := biz.NewCertUsecase(gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, &mocks.SettingRepo{})
+	usecase := biz.NewCertUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, &mocks.SettingRepo{})
 
 	_, err = usecase.RenewWithProgressCallback(t.Context(), 1, nil)
 	must.NoError(t, err)
@@ -60,7 +60,7 @@ func TestCertUpdatePastedUpload(t *testing.T) {
 	must.NoError(t, err)
 
 	repo := &mocks.CertRepo{}
-	usecase := biz.NewCertUsecase(gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, &mocks.SettingRepo{})
+	usecase := biz.NewCertUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, &mocks.SettingRepo{})
 
 	check.Error(t, usecase.Update(t.Context(), &request.CertUpdate{ID: 1, Type: "upload", Cert: "invalid", Key: string(key)}))
 	check.Error(t, usecase.Update(t.Context(), &request.CertUpdate{ID: 1, Type: "upload", Cert: string(crt), Key: string(otherKey)}))
@@ -76,7 +76,7 @@ func TestCertRenewPastedUpload(t *testing.T) {
 	repo := &mocks.CertRepo{
 		GetFunc: func(id uint) (*biz.Cert, error) { return &biz.Cert{ID: id, Type: "upload"}, nil },
 	}
-	usecase := biz.NewCertUsecase(gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, &mocks.SettingRepo{})
+	usecase := biz.NewCertUsecase(nil, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, &mocks.SettingRepo{})
 
 	_, err := usecase.RenewWithProgressCallback(t.Context(), 1, nil)
 	must.Error(t, err)

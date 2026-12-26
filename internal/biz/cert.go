@@ -78,14 +78,22 @@ type CertRepo interface {
 type CertUsecase struct {
 	repo    CertRepo
 	setting SettingRepo
+	summary *DailySummaryUsecase
 	t       *gotext.Locale
 	log     *slog.Logger
 }
 
-func NewCertUsecase(t *gotext.Locale, log *slog.Logger, certRepo CertRepo, settingRepo SettingRepo) *CertUsecase {
+func NewCertUsecase(
+	dailySummaryUsecase *DailySummaryUsecase,
+	t *gotext.Locale,
+	log *slog.Logger,
+	certRepo CertRepo,
+	settingRepo SettingRepo,
+) *CertUsecase {
 	return &CertUsecase{
 		repo:    certRepo,
 		setting: settingRepo,
+		summary: dailySummaryUsecase,
 		t:       t,
 		log:     log,
 	}
@@ -259,6 +267,7 @@ func (uc *CertUsecase) RenewWithProgressCallback(
 		return nil, err
 	}
 
+	uc.summary.Count(DailyMetricCertRenew, "", 1)
 	uc.log.Info(uc.t.Get("cert renewed"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(cert.ID)), slog.Any("domains", cert.Domains), slog.Any("website_ids", cert.WebsiteIDs()))
 
 	return ssl, nil

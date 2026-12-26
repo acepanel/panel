@@ -23,18 +23,26 @@ type UserSessionRepo interface {
 }
 
 type UserSessionUsecase struct {
-	repo UserSessionRepo
+	repo    UserSessionRepo
+	summary *DailySummaryUsecase
 }
 
-func NewUserSessionUsecase(repo UserSessionRepo) *UserSessionUsecase {
+func NewUserSessionUsecase(dailySummaryUsecase *DailySummaryUsecase, repo UserSessionRepo) *UserSessionUsecase {
 	return &UserSessionUsecase{
-		repo: repo,
+		repo:    repo,
+		summary: dailySummaryUsecase,
 	}
 }
 
 // Create 创建会话，返回令牌原值
 func (uc *UserSessionUsecase) Create(userID uint, ip, userAgent string, safe bool) (string, error) {
-	return uc.repo.Create(userID, ip, userAgent, safe)
+	token, err := uc.repo.Create(userID, ip, userAgent, safe)
+	if err != nil {
+		return "", err
+	}
+	uc.summary.Count(DailyMetricLogin, "", 1)
+
+	return token, nil
 }
 
 // Authenticate 校验令牌并刷新活跃时间

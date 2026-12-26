@@ -80,7 +80,7 @@ func TestWebsiteObtainCertReuse(t *testing.T) {
 			logger := slog.New(slog.DiscardHandler)
 			usecase := biz.NewWebsiteUsecase(
 				biz.NewCertAccountUsecase(locale, logger, accountRepo, userRepo),
-				biz.NewCertUsecase(locale, logger, certRepo, &mocks.SettingRepo{}),
+				biz.NewCertUsecase(nil, locale, logger, certRepo, &mocks.SettingRepo{}),
 				nil, nil, nil, nil, locale, logger, nil, websiteRepo,
 			)
 

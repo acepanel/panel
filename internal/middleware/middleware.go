@@ -20,6 +20,7 @@ type Middlewares struct {
 	conf        *config.Config
 	log         *slog.Logger
 	appRepo     biz.AppRepo
+	summary     *biz.DailySummaryUsecase
 	userSession biz.UserSessionRepo
 	userToken   biz.UserTokenRepo
 }
@@ -27,6 +28,7 @@ type Middlewares struct {
 func NewMiddlewares(
 	conf *config.Config,
 	appRepo biz.AppRepo,
+	dailySummaryUsecase *biz.DailySummaryUsecase,
 	userSessionRepo biz.UserSessionRepo,
 	userTokenRepo biz.UserTokenRepo,
 ) (*Middlewares, func() error, error) {
@@ -45,6 +47,7 @@ func NewMiddlewares(
 		conf:        conf,
 		log:         slog.New(slog.NewJSONHandler(w, &slog.HandlerOptions{Level: slog.LevelInfo})),
 		appRepo:     appRepo,
+		summary:     dailySummaryUsecase,
 		userSession: userSessionRepo,
 		userToken:   userTokenRepo,
 	}, w.Close, nil
@@ -74,6 +77,7 @@ func (r *Middlewares) Globals(t *gotext.Locale, whitelist []string) []func(http.
 		crossOrigin(t),
 		entrance(r.conf),
 		mustLogin(t, r.conf, r.userSession, r.userToken, whitelist),
+		operation(r.summary),
 		mustInstall(t, r.appRepo),
 	}
 }

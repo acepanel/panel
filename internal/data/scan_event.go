@@ -172,6 +172,19 @@ func (r *scanEventRepo) TopPorts(start, end string, limit uint) ([]*biz.ScanPort
 	return ranks, err
 }
 
+func (r *scanEventRepo) TopCountries(start, end string, limit uint) ([]*biz.ScanCountryRank, error) {
+	var ranks []*biz.ScanCountryRank
+	err := r.db.Table("scan_events").
+		Joins("JOIN scan_sources ON scan_sources.id = scan_events.source_id").
+		Where("scan_events.date BETWEEN ? AND ? AND scan_sources.country <> ''", start, end).
+		Select("scan_sources.country, SUM(scan_events.count) as total_count").
+		Group("scan_sources.country").
+		Order("total_count DESC").
+		Limit(int(limit)).
+		Scan(&ranks).Error
+	return ranks, err
+}
+
 func (r *scanEventRepo) ClearBefore(date string) error {
 	return r.db.Where("date < ?", date).Delete(&biz.ScanEvent{}).Error
 }

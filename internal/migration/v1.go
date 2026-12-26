@@ -232,6 +232,12 @@ func init() {
 		ID:      "20261210-normalize-database-users",
 		Migrate: normalizeDatabaseUsers,
 	})
+	Migrations = append(Migrations, &gormigrate.Migration{
+		ID: "20261226-add-daily-summaries",
+		Migrate: func(tx *gorm.DB) error {
+			return tx.AutoMigrate(&biz.DailySummary{})
+		},
+	})
 }
 
 // normalizeDatabaseUsers 合并重复的用户记录

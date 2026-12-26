@@ -33,6 +33,7 @@ type FirewallScan struct {
 	setting      *biz.SettingUsecase
 	scanRepo     *biz.ScanEventUsecase
 	filter       *biz.FirewallFilterUsecase
+	summary      *biz.DailySummaryUsecase
 	t            *gotext.Locale
 	fw           firewall.Firewall
 	scanner      *scan.Scanner
@@ -52,12 +53,13 @@ func NewFirewallScan(
 	scanEventUsecase *biz.ScanEventUsecase,
 	settingUsecase *biz.SettingUsecase,
 	filterUsecase *biz.FirewallFilterUsecase,
+	dailySummaryUsecase *biz.DailySummaryUsecase,
 	t *gotext.Locale,
 	log *slog.Logger,
 ) Job {
 	return Job{
 		Spec: "*/2 * * * *",
-		Task: newFirewallScan(scanEventUsecase, settingUsecase, filterUsecase, firewall.NewFirewall(), t, log),
+		Task: newFirewallScan(scanEventUsecase, settingUsecase, filterUsecase, dailySummaryUsecase, firewall.NewFirewall(), t, log),
 	}
 }
 
@@ -65,6 +67,7 @@ func newFirewallScan(
 	scanEventUsecase *biz.ScanEventUsecase,
 	settingUsecase *biz.SettingUsecase,
 	filterUsecase *biz.FirewallFilterUsecase,
+	dailySummaryUsecase *biz.DailySummaryUsecase,
 	fw firewall.Firewall,
 	t *gotext.Locale,
 	log *slog.Logger,
@@ -74,6 +77,7 @@ func newFirewallScan(
 		setting:    settingUsecase,
 		scanRepo:   scanEventUsecase,
 		filter:     filterUsecase,
+		summary:    dailySummaryUsecase,
 		t:          t,
 		fw:         fw,
 		buffer:     make(map[string]*biz.ScanEvent),
@@ -338,6 +342,7 @@ func (r *FirewallScan) autoBlock(ctx context.Context, setting *biz.ScanSetting) 
 		_ = r.scanRepo.DeleteBlocks(ips)
 		return
 	}
+	r.summary.Count(biz.DailyMetricScanBlock, "", len(ips))
 	for ip, count := range counts {
 		r.log.Info(r.t.Get("auto blocked IP"), slog.String("ip", ip), slog.Uint64("count", uint64(count)), slog.Uint64("threshold", uint64(setting.BlockThreshold)), slog.Uint64("window_min", uint64(setting.BlockWindow)))
 	}

@@ -81,6 +81,7 @@ const (
 	SettingKeyNotifyEvents              SettingKey = "notify_event_types"    // JSON 数组
 	SettingKeyNotifyEventChannels       SettingKey = "notify_event_channels" // 渠道 ID 的 JSON 数组
 	SettingKeyAlertLogDays              SettingKey = "alert_log_days"
+	SettingKeyDailySummaryDate          SettingKey = "daily_summary_date" // 已汇总到的日期
 )
 
 type Setting struct {
