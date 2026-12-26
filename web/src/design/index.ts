@@ -65,6 +65,7 @@ const buildTheme = (dark: boolean, scale: number): ThemeConfig => {
         // 与内缩合起来同标志左侧对齐
         itemMarginInline: px(8),
       },
+      Table: { cellPaddingBlock: px(10) },
       // 与卡片的边框同色
       Collapse: { colorBorder: dark ? '#2a3447' : '#f0f0f0' },
       Statistic: { contentFontSize: px(20) },
