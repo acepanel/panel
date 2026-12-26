@@ -19,14 +19,15 @@ export const taskStatusMeta = (): Record<
   canceled: { text: $gettext('Canceled'), status: 'default' },
 })
 
-/** 提交后台任务后调用，提示里可打开任务窗口。结果由顶栏的 TaskStatus 通知 */
-export function notifyTaskSubmitted() {
+/** 提交后台任务后调用，提示里可打开任务中心。结果由顶栏的 TaskStatus 通知，可能很快结束的须传入任务 */
+export function notifyTaskSubmitted(task?: { id: number }) {
   const handleView = () => {
     message.destroy(key)
     usePanelTaskStore.getState().show()
   }
 
-  void queryClient.invalidateQueries({ queryKey: ['task', 'status'] })
+  if (task) usePanelTaskStore.getState().track([task.id])
+  void queryClient.invalidateQueries({ queryKey: ['task'] })
   message.success({
     key,
     duration: 5,

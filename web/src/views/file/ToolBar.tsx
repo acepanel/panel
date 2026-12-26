@@ -17,7 +17,6 @@ import {
   selectUploadActiveCount,
   selectUploadFailedCount,
   useFileStore,
-  useTaskQueueStore,
   useUploadStore,
 } from '@/stores'
 import { bus } from '@/utils/bus'
@@ -35,11 +34,9 @@ interface ToolBarProps {
   onUpload: () => void
 }
 
-interface MenuItem {
+type MenuItem = {
   key: string
   label: string
-  /** 右侧或角标显示的数量 */
-  count?: number
   onClick: () => void
 }
 
@@ -97,21 +94,10 @@ function DirectoryActions({ path, onUpload, onDownload, onTerminal }: DirectoryA
   const { isMobile } = useResponsive()
   const uploading = useUploadStore(selectUploadActiveCount)
   const uploadFailed = useUploadStore(selectUploadFailedCount)
-  const taskCount = useTaskQueueStore(({ tasks }) => tasks.length)
 
   const others: MenuItem[] = [
     { key: 'download', label: $gettext('Remote Download'), onClick: onDownload },
     { key: 'terminal', label: $gettext('Terminal'), onClick: onTerminal },
-    ...(taskCount > 0
-      ? [
-          {
-            key: 'tasks',
-            label: $gettext('Task Queue'),
-            count: taskCount,
-            onClick: () => useTaskQueueStore.getState().open(),
-          },
-        ]
-      : []),
   ]
 
   return (
@@ -130,10 +116,10 @@ function DirectoryActions({ path, onUpload, onDownload, onTerminal }: DirectoryA
           <MobileMenu items={others} />
         </>
       ) : (
-        others.map(({ key, label, count, onClick }) => (
-          <Badge key={key} count={count} overflowCount={99}>
-            <Button onClick={onClick}>{label}</Button>
-          </Badge>
+        others.map(({ key, label, onClick }) => (
+          <Button key={key} onClick={onClick}>
+            {label}
+          </Button>
         ))
       )}
     </>
@@ -154,7 +140,7 @@ function MobileMenu({ items }: { items: MenuItem[] }) {
       trigger={['click']}
       menu={{
         items: [
-          ...items.map(({ count, ...item }) => ({ ...item, extra: count })),
+          ...items,
           { type: 'divider' },
           {
             key: 'forward',

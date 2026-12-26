@@ -5,10 +5,11 @@ import { useState } from 'react'
 import api from '@/api/panel/file'
 import AppModal from '@/components/system/AppModal'
 import ModalFooter from '@/components/system/ModalFooter'
-import { selectActiveSelected, useFileStore, useTaskQueueStore } from '@/stores'
+import { selectActiveSelected, useFileStore } from '@/stores'
 import { generateRandomString } from '@/utils/common'
 import { getFilename } from '@/utils/file'
 import { $gettext } from '@/utils/gettext'
+import { notifyTaskSubmitted } from '@/utils/task'
 
 interface Props {
   open: boolean
@@ -59,7 +60,7 @@ function CompressForm({ path, onClose }: CompressFormProps) {
     const { activeTabId, setSelected } = useFileStore.getState()
     onClose()
     setSelected(activeTabId, [])
-    useTaskQueueStore.getState().add(task)
+    notifyTaskSubmitted(task)
   }
 
   return (

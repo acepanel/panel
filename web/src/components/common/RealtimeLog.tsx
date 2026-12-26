@@ -1,20 +1,28 @@
 import {
   ArrowDownOutlined,
-  CaretRightOutlined,
+  ArrowUpOutlined,
   CopyOutlined,
   DeleteOutlined,
   DownloadOutlined,
-  EnterOutlined,
+  FontSizeOutlined,
   FullscreenExitOutlined,
   FullscreenOutlined,
-  PauseOutlined,
   SearchOutlined,
-  VerticalAlignTopOutlined,
-  ZoomInOutlined,
-  ZoomOutOutlined,
 } from '@ant-design/icons'
-import { useFullscreen, useLocalStorageState } from 'ahooks'
-import { Badge, Button, ConfigProvider, Divider, Empty, Flex, Spin, Tag } from 'antd'
+import { useFullscreen, useLocalStorageState, useSize } from 'ahooks'
+import {
+  Badge,
+  Button,
+  ConfigProvider,
+  Empty,
+  Flex,
+  InputNumber,
+  Popover,
+  Spin,
+  Switch,
+  Tag,
+  type ButtonProps,
+} from 'antd'
 import clsx from 'clsx'
 import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useStore } from 'zustand'
@@ -44,16 +52,26 @@ interface RealtimeLogProps extends LogSource {
   className?: string
   /** 传入时工具栏显示清空按钮，确认后执行 */
   onClear?: () => unknown
+  /** 工具栏左侧的标题，缺省为日志来源 */
+  title?: ReactNode
+  /** 工具栏末尾的附加操作 */
+  actions?: ReactNode
   ref?: Ref<LogHandle>
 }
 
-/** path、service、container 三选一 */
+const shellClass =
+  'dark relative flex flex-col overflow-hidden rounded-md border border-border-default bg-bg-terminal text-text-primary [&:fullscreen]:rounded-none [&:fullscreen]:border-none'
+const barClass = 'min-h-12 shrink-0 gap-x-4 gap-y-1 border-b border-border-default px-3 py-1.5'
+
+/** path、service、container 三选一，都没有时只显示标题 */
 export default function RealtimeLog({
   path,
   service,
   container,
   className = 'h-[calc(100dvh-15.5rem)] min-h-75 max-md:h-[calc(100dvh-13rem)]',
   onClear,
+  title,
+  actions,
   ref,
 }: RealtimeLogProps) {
   const [round, setRound] = useState(0)
@@ -62,35 +80,52 @@ export default function RealtimeLog({
   useImperativeHandle(ref, () => ({ clear: reload }), [])
 
   const source = path ? { path } : service ? { service } : container ? { container } : null
-  if (!source) return <Empty description={$gettext('No logs available')} />
+  const empty = <Empty description={$gettext('No logs available')} className="m-auto" />
+  if (!source && !title) return empty
 
   return (
     <ConfigProvider theme={darkTheme}>
-      <LogView
-        key={[round, path, service, container].join('\n')}
-        source={source}
-        className={className}
-        onClear={onClear}
-        onReload={reload}
-      />
+      {source ? (
+        <LogView
+          key={[round, path, service, container].join('\n')}
+          source={source}
+          className={className}
+          onClear={onClear}
+          title={title}
+          actions={actions}
+          onReload={reload}
+        />
+      ) : (
+        <div className={clsx(shellClass, className)}>
+          <Flex wrap align="center" className={barClass}>
+            {title}
+            {actions}
+          </Flex>
+          {empty}
+        </div>
+      )}
     </ConfigProvider>
   )
 }
 
-interface ToolButtonProps {
-  icon: ReactNode
-  title: string
+interface ToolButtonProps extends Pick<ButtonProps, 'icon' | 'onClick'> {
+  label: string
+  /** 放不下时只显示图标 */
+  compact: boolean
   active?: boolean
-  onClick?: () => void
 }
 
-function ToolButton({ active, ...props }: ToolButtonProps) {
+function ToolButton({ label, compact, active, ...props }: ToolButtonProps) {
   return (
     <Button
+      size="small"
       {...(active ? { color: 'primary', variant: 'filled' } : { type: 'text' })}
-      className="max-md:w-7"
+      title={compact ? label : undefined}
+      aria-label={label}
       {...props}
-    />
+    >
+      {compact ? undefined : label}
+    </Button>
   )
 }
 
@@ -173,27 +208,34 @@ function LogEndedBar({ engine, onReload }: LogEndedBarProps) {
   )
 }
 
-interface NewLinesButtonProps {
+interface PausedButtonsProps {
   engine: LogEngine
   /** 暂停时下一条新行的 id */
   since: number
-  onClick: () => void
+  onTop: () => void
+  onResume: () => void
 }
 
-function NewLinesButton({ engine, since, onClick }: NewLinesButtonProps) {
+/** 往上翻看后出现，可到开头或回到最新 */
+function PausedButtons({ engine, since, onTop, onResume }: PausedButtonsProps) {
   const count = useStore(engine.store, (state) => state.nextId - since)
-  if (!count) return null
   return (
-    <Button
-      type="primary"
-      shape="round"
-      size="small"
-      icon={<ArrowDownOutlined />}
-      className="absolute bottom-3 left-1/2 -translate-x-1/2"
-      onClick={onClick}
-    >
-      {$ngettext('%{ count } new line', '%{ count } new lines', count, { count })}
-    </Button>
+    <Flex gap="small" className="absolute bottom-3 left-1/2 -translate-x-1/2">
+      <Button shape="round" size="small" icon={<ArrowUpOutlined />} onClick={onTop}>
+        {$gettext('Jump to Top')}
+      </Button>
+      <Button
+        type="primary"
+        shape="round"
+        size="small"
+        icon={<ArrowDownOutlined />}
+        onClick={onResume}
+      >
+        {count
+          ? $ngettext('%{ count } new line', '%{ count } new lines', count, { count })
+          : $gettext('Jump to Bottom')}
+      </Button>
+    </Flex>
   )
 }
 
@@ -201,10 +243,12 @@ interface LogViewProps {
   source: LogSource
   className: string
   onClear?: () => unknown
+  title?: ReactNode
+  actions?: ReactNode
   onReload: () => void
 }
 
-function LogView({ source, className, onClear, onReload }: LogViewProps) {
+function LogView({ source, className, onClear, title, actions, onReload }: LogViewProps) {
   const { isMobile } = useResponsive()
   const [engine] = useState(() => new LogEngine(source))
   useRetained(() => engine.start())
@@ -213,6 +257,7 @@ function LogView({ source, className, onClear, onReload }: LogViewProps) {
   const linesRef = useRef<LogLinesHandle>(null)
   const [isFullscreen, { toggleFullscreen }] = useFullscreen(shellRef)
   const px = usePx()
+  const compact = (useSize(shellRef)?.width ?? 0) < px(640)
   const [fontSize = px(13), setFontSize] = useLocalStorageState<number>('realtime-log-font-size', {
     listenStorageChange: true,
   })
@@ -256,61 +301,36 @@ function LogView({ source, className, onClear, onReload }: LogViewProps) {
   }
 
   return (
-    <div
-      ref={shellRef}
-      className={clsx(
-        'dark relative flex flex-col overflow-hidden rounded-md border border-border-default bg-bg-terminal text-text-primary [&:fullscreen]:rounded-none [&:fullscreen]:border-none',
-        className,
-      )}
-    >
-      <Flex
-        wrap
-        align="center"
-        gap="small"
-        className="shrink-0 border-b border-border-default px-3 py-1.5"
-      >
-        <LogStatus engine={engine} />
-        {/* 放不下时按钮换行，避免标题被挤没 */}
-        <span className="min-w-28 flex-1 truncate font-mono text-text-secondary">
-          {source.path ?? source.service ?? source.container}
-        </span>
-        <Flex wrap align="center" className="ms-auto gap-0.5">
-          <ToolButton
-            icon={following ? <PauseOutlined /> : <CaretRightOutlined />}
-            title={following ? $gettext('Pause Auto-scroll') : $gettext('Resume Auto-scroll')}
-            active={following}
-            onClick={() => setFollowing(!following)}
-          />
-          <ToolButton
-            icon={<VerticalAlignTopOutlined />}
-            title={$gettext('Jump to Top')}
-            onClick={() => {
-              setFollowing(false)
-              linesRef.current!.scrollToTop()
-            }}
-          />
+    <div ref={shellRef} className={clsx(shellClass, className)}>
+      <Flex wrap align="center" className={barClass}>
+        {title ?? (
+          <Flex align="center" gap="small" className="min-w-28 flex-1">
+            <LogStatus engine={engine} />
+            <span className="truncate font-mono text-text-secondary">
+              {source.path ?? source.service ?? source.container}
+            </span>
+          </Flex>
+        )}
+        {/* 放不下时整组换行，避免标题被挤没 */}
+        <Flex wrap align="center" className="ms-auto gap-1">
           <ToolButton
             icon={<SearchOutlined />}
-            title={$gettext('Search')}
+            label={$gettext('Search')}
+            compact={compact}
             active={searching}
             onClick={() => (searching ? closeSearch() : setSearching(true))}
           />
-          <Divider orientation="vertical" className="max-md:hidden" />
-          <ToolButton
-            icon={<EnterOutlined />}
-            title={wrap ? $gettext('Disable Line Wrap') : $gettext('Enable Line Wrap')}
-            active={wrap}
-            onClick={() => setWrap(!wrap)}
-          />
           <ToolButton
             icon={<CopyOutlined />}
-            title={$gettext('Copy All')}
+            label={$gettext('Copy')}
+            compact={compact}
             onClick={() => void handleCopy()}
           />
           {source.path && (
             <ToolButton
               icon={<DownloadOutlined />}
-              title={$gettext('Download Log')}
+              label={$gettext('Download')}
+              compact={compact}
               onClick={handleDownload}
             />
           )}
@@ -325,29 +345,44 @@ function LogView({ source, className, onClear, onReload }: LogViewProps) {
             >
               <AppButton
                 type="text"
-                className="max-md:w-7"
+                size="small"
                 icon={<DeleteOutlined />}
                 title={$gettext('Clear Log')}
-              />
+              >
+                {compact ? undefined : $gettext('Clear')}
+              </AppButton>
             </ConfirmDialog>
           )}
-          <Divider orientation="vertical" className="max-md:hidden" />
-          <ToolButton
-            icon={<ZoomOutOutlined />}
-            title={$gettext('Decrease Font Size')}
-            onClick={() => setFontSize(Math.max(10, fontSize - 1))}
-          />
-          <ToolButton
-            icon={<ZoomInOutlined />}
-            title={$gettext('Increase Font Size')}
-            onClick={() => setFontSize(Math.min(24, fontSize + 1))}
-          />
-          <Divider orientation="vertical" className="max-md:hidden" />
+          <Popover
+            trigger="click"
+            placement="bottomRight"
+            getPopupContainer={() => shellRef.current!}
+            content={
+              <div className="grid grid-cols-[auto_auto] items-center gap-x-6 gap-y-3">
+                <span>{$gettext('Word Wrap')}</span>
+                <Switch size="small" className="justify-self-end" value={wrap} onChange={setWrap} />
+                <span>{$gettext('Font Size')}</span>
+                <InputNumber
+                  size="small"
+                  mode="spinner"
+                  className="w-24"
+                  min={10}
+                  max={24}
+                  value={fontSize}
+                  onChange={(value) => value !== null && setFontSize(value)}
+                />
+              </div>
+            }
+          >
+            <ToolButton icon={<FontSizeOutlined />} label={$gettext('Display')} compact={compact} />
+          </Popover>
           <ToolButton
             icon={isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
-            title={isFullscreen ? $gettext('Exit Fullscreen') : $gettext('Fullscreen')}
+            label={isFullscreen ? $gettext('Exit Fullscreen') : $gettext('Fullscreen')}
+            compact={compact}
             onClick={toggleFullscreen}
           />
+          {actions}
         </Flex>
       </Flex>
 
@@ -379,7 +414,12 @@ function LogView({ source, className, onClear, onReload }: LogViewProps) {
       </div>
 
       {pausedAt !== null && (
-        <NewLinesButton engine={engine} since={pausedAt} onClick={() => setFollowing(true)} />
+        <PausedButtons
+          engine={engine}
+          since={pausedAt}
+          onTop={() => linesRef.current!.scrollToTop()}
+          onResume={() => setFollowing(true)}
+        />
       )}
     </div>
   )

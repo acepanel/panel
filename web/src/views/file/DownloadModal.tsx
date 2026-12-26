@@ -3,10 +3,10 @@ import { Form, Input } from 'antd'
 import file from '@/api/panel/file'
 import AppModal from '@/components/system/AppModal'
 import ModalFooter from '@/components/system/ModalFooter'
-import { useTaskQueueStore } from '@/stores'
 import { message } from '@/utils/feedback'
 import { checkName, joinPath } from '@/utils/file'
 import { $gettext } from '@/utils/gettext'
+import { notifyTaskSubmitted } from '@/utils/task'
 
 interface DownloadModalProps {
   open: boolean
@@ -55,7 +55,7 @@ function DownloadForm({ dir, onClose }: { dir: string; onClose: () => void }) {
     }
     const task = await file.remoteDownload(joinPath(dir, path), url)
     onClose()
-    useTaskQueueStore.getState().add(task)
+    notifyTaskSubmitted(task)
   }
 
   return (

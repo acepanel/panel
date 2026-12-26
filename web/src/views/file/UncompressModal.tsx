@@ -5,10 +5,10 @@ import api from '@/api/panel/file'
 import PathPicker from '@/components/common/PathPicker'
 import AppModal from '@/components/system/AppModal'
 import ModalFooter from '@/components/system/ModalFooter'
-import { useTaskQueueStore } from '@/stores'
 import { message } from '@/utils/feedback'
 import { checkPath, dirname } from '@/utils/file'
 import { $gettext } from '@/utils/gettext'
+import { notifyTaskSubmitted } from '@/utils/task'
 
 interface UncompressModalProps {
   open: boolean
@@ -66,7 +66,7 @@ function UncompressForm({ file, path, onClose }: UncompressFormProps) {
     }
     const task = await api.unCompress(file, values.path, values.setPermission)
     onClose()
-    useTaskQueueStore.getState().add(task)
+    notifyTaskSubmitted(task)
   }
 
   return (

@@ -1,27 +1,35 @@
 import { create } from 'zustand'
 
-import type { QueueTask } from '../task-queue'
+export type QueueTaskStatus = 'waiting' | 'running' | 'finished' | 'failed' | 'canceled'
+
+export interface QueueTask {
+  id: number
+  name: string
+  status: QueueTaskStatus
+  /** 日志路径，任务开始执行后才有 */
+  log: string
+  /** 执行中的为开始时间，已结束的为结束时间 */
+  updated_at: string
+}
+
+export const isActiveTask = ({ status }: Pick<QueueTask, 'status'>) =>
+  status === 'waiting' || status === 'running'
 
 interface PanelTaskState {
   open: boolean
-  minimized: boolean
   /** 手动选中的任务，缺省跟随正在执行的 */
   selectedId?: number
-  /** 本次打开面板期间结束的任务，最近的在前 */
-  recent: QueueTask[]
-  /** 打开任务窗口，传 id 时停在该任务 */
+  /** 尚未提示结果的任务 */
+  tracked: number[]
+  /** 打开任务中心，传 id 时停在该任务 */
   show: (id?: number) => void
-  addRecent: (tasks: QueueTask[]) => void
+  track: (ids: number[]) => void
 }
 
-const RECENT_LIMIT = 20
-
-/** 后台任务窗口，任务本身由顶栏的 TaskStatus 轮询 */
+/** 后台任务中心，任务本身由顶栏的 TaskStatus 轮询 */
 export const usePanelTaskStore = create<PanelTaskState>()((set) => ({
   open: false,
-  minimized: false,
-  recent: [],
-  show: (selectedId) => set({ open: true, minimized: false, selectedId }),
-  addRecent: (tasks) =>
-    set(({ recent }) => ({ recent: [...tasks, ...recent].slice(0, RECENT_LIMIT) })),
+  tracked: [],
+  show: (selectedId) => set({ open: true, selectedId }),
+  track: (ids) => set(({ tracked }) => ({ tracked: [...new Set([...tracked, ...ids])] })),
 }))

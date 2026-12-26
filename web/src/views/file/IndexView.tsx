@@ -14,7 +14,6 @@ import { useFileDrop } from './hooks/useFileDrop'
 import ListView from './ListView'
 import PathInput from './PathInput'
 import PermissionModal from './PermissionModal'
-import TaskQueueWindow from './TaskQueueWindow'
 import ToolBar from './ToolBar'
 import UploadModal from './UploadModal'
 
@@ -78,7 +77,6 @@ export default function IndexView() {
         onMinimizedChange={setEditorMinimized}
         file={editorFile}
       />
-      <TaskQueueWindow />
     </>
   )
 }
