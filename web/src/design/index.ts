@@ -156,7 +156,6 @@ const buildTheme = (dark: boolean, scale: number): ThemeConfig => {
     },
     components: {
       Button: {
-        fontWeight: 500,
         defaultShadow: 'none',
         primaryShadow: 'none',
         dangerShadow: 'none',
@@ -198,7 +197,6 @@ const buildTheme = (dark: boolean, scale: number): ThemeConfig => {
         cellPaddingBlock: px(10),
         headerColor: textSecondary,
         headerSplitColor: 'transparent',
-        fontWeightStrong: 500,
         rowHoverBg: c.hover,
         // 排序列不加底色
         headerSortActiveBg: c.header,
