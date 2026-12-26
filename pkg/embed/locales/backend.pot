@@ -23,11 +23,11 @@ msgstr ""
 msgid "%s does not resolve, add an A record pointing to this server"
 msgstr ""
 
-#: internal/biz/database.go:313
+#: internal/biz/database.go:312
 msgid "%s does not support database comment"
 msgstr ""
 
-#: internal/biz/database.go:288
+#: internal/biz/database.go:287
 msgid "%s does not support database owner"
 msgstr ""
 
@@ -141,11 +141,11 @@ msgstr ""
 msgid "AcePanel service stopped"
 msgstr ""
 
-#: internal/apps/mysql/app.go:737
+#: internal/apps/mysql/app.go:746
 msgid "Active Connections"
 msgstr ""
 
-#: internal/apps/elasticsearch/app.go:118
+#: internal/apps/elasticsearch/app.go:114
 msgid "Active Primary Shards"
 msgstr ""
 
@@ -157,7 +157,7 @@ msgstr ""
 msgid "Active Queries"
 msgstr ""
 
-#: internal/apps/elasticsearch/app.go:117
+#: internal/apps/elasticsearch/app.go:113
 msgid "Active Shards"
 msgstr ""
 
@@ -403,11 +403,11 @@ msgstr ""
 msgid "Bytes Per Key"
 msgstr ""
 
-#: internal/apps/mysql/app.go:736
+#: internal/apps/mysql/app.go:745
 msgid "Bytes Received"
 msgstr ""
 
-#: internal/apps/mysql/app.go:735
+#: internal/apps/mysql/app.go:744
 msgid "Bytes Sent"
 msgstr ""
 
@@ -532,11 +532,11 @@ msgstr ""
 msgid "CloudFlare"
 msgstr ""
 
-#: internal/apps/elasticsearch/app.go:113
+#: internal/apps/elasticsearch/app.go:109
 msgid "Cluster Name"
 msgstr ""
 
-#: internal/apps/elasticsearch/app.go:114
+#: internal/apps/elasticsearch/app.go:110
 msgid "Cluster Status"
 msgstr ""
 
@@ -557,7 +557,7 @@ msgstr ""
 msgid "Composer is not installed"
 msgstr ""
 
-#: internal/service/file.go:546
+#: internal/service/file.go:551
 msgid "Compress %v"
 msgstr ""
 
@@ -880,7 +880,7 @@ msgstr ""
 msgid "Download file check failed"
 msgstr ""
 
-#: internal/service/file.go:443
+#: internal/service/file.go:448
 msgid "Download remote file %v"
 msgstr ""
 
@@ -1085,11 +1085,11 @@ msgstr ""
 msgid "Failed to generate 2FA: %v"
 msgstr ""
 
-#: internal/service/setting.go:176
+#: internal/service/setting.go:182
 msgid "Failed to get ACME account: %v"
 msgstr ""
 
-#: internal/service/setting.go:172
+#: internal/service/setting.go:178
 msgid "Failed to get a panel user: %v"
 msgstr ""
 
@@ -1180,7 +1180,7 @@ msgstr ""
 msgid "Failed to save website: %v"
 msgstr ""
 
-#: internal/service/ws.go:216
+#: internal/service/ws.go:217
 msgid "Failed to start command: %v"
 msgstr ""
 
@@ -1296,11 +1296,11 @@ msgstr ""
 msgid "Fragmentation Ratio"
 msgstr ""
 
-#: internal/apps/mysql/app.go:743
+#: internal/apps/mysql/app.go:752
 msgid "Full Joins without Index"
 msgstr ""
 
-#: internal/apps/mysql/app.go:744
+#: internal/apps/mysql/app.go:753
 msgid "Full Range Joins without Index"
 msgstr ""
 
@@ -1482,7 +1482,7 @@ msgstr ""
 msgid "Index"
 msgstr ""
 
-#: internal/apps/mysql/app.go:739
+#: internal/apps/mysql/app.go:748
 msgid "Index Hit Rate"
 msgstr ""
 
@@ -1496,7 +1496,7 @@ msgstr ""
 msgid "Initialize AcePanel (use only under guidance)"
 msgstr ""
 
-#: internal/apps/mysql/app.go:740
+#: internal/apps/mysql/app.go:749
 msgid "Innodb Index Hit Rate"
 msgstr ""
 
@@ -1696,7 +1696,7 @@ msgstr ""
 msgid "Local IPv6: %s://[%s]:%d%s"
 msgstr ""
 
-#: internal/biz/backup_storage.go:122
+#: internal/biz/backup_storage.go:124
 #: internal/data/backup.go:113
 msgid "Local Storage"
 msgstr ""
@@ -1841,11 +1841,11 @@ msgstr ""
 msgid "Metric"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:338
+#: internal/biz/toolbox_migration_import.go:345
 msgid "Migrated from %s"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:291
+#: internal/biz/toolbox_migration.go:288
 msgid "Migration completed"
 msgstr ""
 
@@ -1957,7 +1957,7 @@ msgstr ""
 msgid "Node ID"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:351
+#: internal/biz/toolbox_migration_import.go:358
 msgid "Node.js dependencies were not installed; install dependencies and start the project manually"
 msgstr ""
 
@@ -1985,11 +1985,11 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
-#: internal/apps/elasticsearch/app.go:116
+#: internal/apps/elasticsearch/app.go:112
 msgid "Number of Data Nodes"
 msgstr ""
 
-#: internal/apps/elasticsearch/app.go:115
+#: internal/apps/elasticsearch/app.go:111
 msgid "Number of Nodes"
 msgstr ""
 
@@ -2033,7 +2033,7 @@ msgstr ""
 msgid "Old username cannot be empty"
 msgstr ""
 
-#: internal/apps/mysql/app.go:742
+#: internal/apps/mysql/app.go:751
 msgid "Open Tables"
 msgstr ""
 
@@ -2194,7 +2194,7 @@ msgstr ""
 msgid "Peak Allocated"
 msgstr ""
 
-#: internal/apps/mysql/app.go:738
+#: internal/apps/mysql/app.go:747
 msgid "Peak Connections"
 msgstr ""
 
@@ -2385,19 +2385,19 @@ msgstr ""
 msgid "QQ Group：12370907"
 msgstr ""
 
-#: internal/apps/mysql/app.go:751
+#: internal/apps/mysql/app.go:760
 msgid "Query Cache Hit Rate"
 msgstr ""
 
-#: internal/apps/mysql/app.go:748
+#: internal/apps/mysql/app.go:757
 msgid "Query Cache Hits"
 msgstr ""
 
-#: internal/apps/mysql/app.go:749
+#: internal/apps/mysql/app.go:758
 msgid "Query Cache Inserts"
 msgstr ""
 
-#: internal/apps/mysql/app.go:750
+#: internal/apps/mysql/app.go:759
 msgid "Query Cache Not Cached"
 msgstr ""
 
@@ -2429,7 +2429,7 @@ msgstr ""
 msgid "Reload the web server (use only under guidance)"
 msgstr ""
 
-#: internal/apps/elasticsearch/app.go:119
+#: internal/apps/elasticsearch/app.go:115
 msgid "Relocating Shards"
 msgstr ""
 
@@ -2509,7 +2509,7 @@ msgstr ""
 msgid "Reverse DNS (PTR)"
 msgstr ""
 
-#: internal/apps/mysql/app.go:734
+#: internal/apps/mysql/app.go:743
 msgid "Rollbacks per Second"
 msgstr ""
 
@@ -2569,7 +2569,7 @@ msgstr ""
 msgid "SSL Certificate Key"
 msgstr ""
 
-#: internal/apps/redis/app.go:396
+#: internal/apps/redis/app.go:398
 msgid "Scan %s big keys"
 msgstr ""
 
@@ -2703,7 +2703,7 @@ msgstr ""
 msgid "Sort"
 msgstr ""
 
-#: internal/apps/mysql/app.go:746
+#: internal/apps/mysql/app.go:755
 msgid "Sort Merge Passes"
 msgstr ""
 
@@ -2799,7 +2799,7 @@ msgstr ""
 msgid "Sub Type"
 msgstr ""
 
-#: internal/apps/mysql/app.go:745
+#: internal/apps/mysql/app.go:754
 msgid "Subqueries without Index"
 msgstr ""
 
@@ -2856,7 +2856,7 @@ msgstr ""
 msgid "Table"
 msgstr ""
 
-#: internal/apps/mysql/app.go:747
+#: internal/apps/mysql/app.go:756
 msgid "Table Locks Waited"
 msgstr ""
 
@@ -2902,7 +2902,7 @@ msgstr ""
 msgid "Temp Path"
 msgstr ""
 
-#: internal/apps/mysql/app.go:741
+#: internal/apps/mysql/app.go:750
 msgid "Temporary Tables Created on Disk"
 msgstr ""
 
@@ -2987,7 +2987,7 @@ msgstr ""
 msgid "Total Commands Processed"
 msgstr ""
 
-#: internal/apps/mysql/app.go:732
+#: internal/apps/mysql/app.go:741
 #: internal/apps/postgresql/app.go:144
 msgid "Total Connections"
 msgstr ""
@@ -3008,7 +3008,7 @@ msgstr ""
 msgid "Total Processes"
 msgstr ""
 
-#: internal/apps/mysql/app.go:731
+#: internal/apps/mysql/app.go:740
 msgid "Total Queries"
 msgstr ""
 
@@ -3028,7 +3028,7 @@ msgstr ""
 msgid "Total requests"
 msgstr ""
 
-#: internal/apps/mysql/app.go:733
+#: internal/apps/mysql/app.go:742
 msgid "Transactions per Second"
 msgstr ""
 
@@ -3061,11 +3061,11 @@ msgstr ""
 msgid "Unable to update app list cache in offline mode"
 msgstr ""
 
-#: internal/apps/elasticsearch/app.go:120
+#: internal/apps/elasticsearch/app.go:116
 msgid "Unassigned Shards"
 msgstr ""
 
-#: internal/service/file.go:575
+#: internal/service/file.go:580
 msgid "Uncompress %v"
 msgstr ""
 
@@ -3157,7 +3157,7 @@ msgstr ""
 msgid "Update website certificate from files"
 msgstr ""
 
-#: internal/apps/mysql/app.go:730
+#: internal/apps/mysql/app.go:739
 msgid "Uptime"
 msgstr ""
 
@@ -3398,19 +3398,19 @@ msgstr ""
 msgid "Zip is a library for handling ZIP files"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:376
+#: internal/biz/toolbox_migration.go:377
 msgid "[%s] migration completed"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:373
+#: internal/biz/toolbox_migration.go:374
 msgid "[%s] migration completed with warnings"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:370
+#: internal/biz/toolbox_migration.go:371
 msgid "[%s] migration failed: %v"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:357
+#: internal/biz/toolbox_migration.go:358
 msgid "[%s] start migrating"
 msgstr ""
 
@@ -3467,23 +3467,23 @@ msgstr ""
 msgid "[AcePanel] Website Expired"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:68
+#: internal/biz/toolbox_migration_import.go:69
 msgid "a database with the same name already exists on the target server"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:80
+#: internal/biz/toolbox_migration_import.go:82
 msgid "a project with the same name already exists on the target server"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:334
+#: internal/biz/toolbox_migration.go:335
 msgid "a required dependency did not migrate successfully"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:327
+#: internal/biz/toolbox_migration.go:328
 msgid "a required dependency was not selected"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:43
+#: internal/biz/toolbox_migration_import.go:44
 msgid "a website with the same name already exists on the target server"
 msgstr ""
 
@@ -3552,7 +3552,7 @@ msgstr ""
 msgid "app %s requires panel version %s, current version %s"
 msgstr ""
 
-#: internal/apps/redis/app.go:404
+#: internal/apps/redis/app.go:406
 msgid "app big keys scan queued"
 msgstr ""
 
@@ -3589,8 +3589,8 @@ msgstr ""
 #: internal/apps/clickhouse/app.go:129
 #: internal/apps/common/common.go:29
 #: internal/apps/docker/app.go:67
-#: internal/apps/elasticsearch/app.go:157
-#: internal/apps/fail2ban/app.go:333
+#: internal/apps/elasticsearch/app.go:153
+#: internal/apps/fail2ban/app.go:342
 #: internal/apps/frp/app.go:110
 #: internal/apps/frp/app.go:162
 #: internal/apps/frp/app.go:195
@@ -3608,7 +3608,7 @@ msgstr ""
 #: internal/apps/pureftpd/app.go:223
 #: internal/apps/redis/app.go:157
 #: internal/apps/rocketmq/app.go:101
-#: internal/apps/supervisor/app.go:166
+#: internal/apps/supervisor/app.go:169
 msgid "app config viewed"
 msgstr ""
 
@@ -3736,7 +3736,7 @@ msgid "background task is running, restart is prohibited, please try again later
 msgstr ""
 
 #: internal/service/home.go:363
-#: internal/service/ws.go:458
+#: internal/service/ws.go:487
 msgid "background task is running, updating is prohibited, please try again later"
 msgstr ""
 
@@ -3769,11 +3769,11 @@ msgstr ""
 msgid "backup restored"
 msgstr ""
 
-#: internal/biz/backup_storage.go:146
+#: internal/biz/backup_storage.go:148
 msgid "backup storage created"
 msgstr ""
 
-#: internal/biz/backup_storage.go:185
+#: internal/biz/backup_storage.go:187
 msgid "backup storage deleted"
 msgstr ""
 
@@ -3785,7 +3785,7 @@ msgstr ""
 msgid "backup storage not found"
 msgstr ""
 
-#: internal/biz/backup_storage.go:170
+#: internal/biz/backup_storage.go:172
 msgid "backup storage updated"
 msgstr ""
 
@@ -3828,11 +3828,11 @@ msgid "built-in servers are managed by the panel, please uninstall the correspon
 msgstr ""
 
 #: internal/service/backup.go:168
-#: internal/service/file.go:424
+#: internal/service/file.go:429
 msgid "can't download a directory"
 msgstr ""
 
-#: internal/biz/website.go:465
+#: internal/biz/website.go:476
 msgid "can't find %s database server, add it with the acepanel database add-server command"
 msgstr ""
 
@@ -3948,7 +3948,7 @@ msgstr ""
 msgid "certificate renewal failed"
 msgstr ""
 
-#: internal/service/file.go:291
+#: internal/service/file.go:296
 msgid "character %s on line %d cannot be saved as %s"
 msgstr ""
 
@@ -3957,27 +3957,27 @@ msgstr ""
 msgid "check server connection failed"
 msgstr ""
 
-#: internal/service/file.go:805
+#: internal/service/file.go:810
 msgid "chunk %d is missing"
 msgstr ""
 
-#: internal/service/file.go:768
+#: internal/service/file.go:773
 msgid "chunk hash mismatch"
 msgstr ""
 
-#: internal/service/file.go:734
+#: internal/service/file.go:739
 msgid "chunk index out of range"
 msgstr ""
 
-#: internal/service/file.go:764
+#: internal/service/file.go:769
 msgid "chunk size mismatch"
 msgstr ""
 
-#: internal/service/file.go:728
+#: internal/service/file.go:733
 msgid "chunk upload not started"
 msgstr ""
 
-#: internal/service/file.go:800
+#: internal/service/file.go:805
 msgid "chunk upload not started or chunk count mismatch"
 msgstr ""
 
@@ -3989,7 +3989,7 @@ msgstr ""
 msgid "client ip changed, please login again"
 msgstr ""
 
-#: internal/service/ws.go:210
+#: internal/service/ws.go:211
 msgid "command is empty"
 msgstr ""
 
@@ -3997,7 +3997,11 @@ msgstr ""
 msgid "compose %s already exists"
 msgstr ""
 
-#: internal/biz/container_compose.go:61
+#: internal/biz/container_compose.go:68
+msgid "compose containers viewed"
+msgstr ""
+
+#: internal/biz/container_compose.go:82
 msgid "compose created"
 msgstr ""
 
@@ -4005,27 +4009,27 @@ msgstr ""
 msgid "compose created from template"
 msgstr ""
 
-#: internal/biz/container_compose.go:100
+#: internal/biz/container_compose.go:121
 msgid "compose deleted"
 msgstr ""
 
-#: internal/biz/container_compose.go:42
+#: internal/biz/container_compose.go:47
 msgid "compose list viewed"
 msgstr ""
 
-#: internal/biz/container_compose.go:79
+#: internal/biz/container_compose.go:100
 msgid "compose started"
 msgstr ""
 
-#: internal/biz/container_compose.go:88
+#: internal/biz/container_compose.go:109
 msgid "compose stopped"
 msgstr ""
 
-#: internal/biz/container_compose.go:70
+#: internal/biz/container_compose.go:91
 msgid "compose updated"
 msgstr ""
 
-#: internal/biz/container_compose.go:52
+#: internal/biz/container_compose.go:57
 msgid "compose viewed"
 msgstr ""
 
@@ -4056,7 +4060,7 @@ msgstr ""
 msgid "container deleted"
 msgstr ""
 
-#: internal/service/ws.go:362
+#: internal/service/ws.go:363
 msgid "container exec session opened"
 msgstr ""
 
@@ -4068,7 +4072,7 @@ msgstr ""
 msgid "container list viewed"
 msgstr ""
 
-#: internal/service/file.go:984
+#: internal/service/file.go:1007
 msgid "container log viewed"
 msgstr ""
 
@@ -4117,8 +4121,8 @@ msgstr ""
 msgid "could not find database backup file"
 msgstr ""
 
-#: internal/service/file.go:349
-#: internal/service/file.go:686
+#: internal/service/file.go:354
+#: internal/service/file.go:691
 msgid "create directory error: %v"
 msgstr ""
 
@@ -4126,7 +4130,7 @@ msgstr ""
 msgid "cron created"
 msgstr ""
 
-#: internal/biz/cron.go:195
+#: internal/biz/cron.go:201
 msgid "cron deleted"
 msgstr ""
 
@@ -4134,7 +4138,11 @@ msgstr ""
 msgid "cron list viewed"
 msgstr ""
 
-#: internal/biz/cron.go:221
+#: internal/biz/cron.go:127
+msgid "cron name already exists"
+msgstr ""
+
+#: internal/biz/cron.go:227
 msgid "cron status updated"
 msgstr ""
 
@@ -4142,7 +4150,7 @@ msgstr ""
 msgid "cron task exited abnormally"
 msgstr ""
 
-#: internal/biz/cron.go:173
+#: internal/biz/cron.go:179
 msgid "cron updated"
 msgstr ""
 
@@ -4154,7 +4162,7 @@ msgstr ""
 msgid "cross-origin request denied"
 msgstr ""
 
-#: internal/biz/database.go:159
+#: internal/biz/database.go:158
 msgid "database %s already exists"
 msgstr ""
 
@@ -4166,15 +4174,15 @@ msgstr ""
 msgid "database backup contains too many nested archives"
 msgstr ""
 
-#: internal/biz/database.go:319
+#: internal/biz/database.go:318
 msgid "database comment updated"
 msgstr ""
 
-#: internal/biz/database.go:210
+#: internal/biz/database.go:209
 msgid "database created"
 msgstr ""
 
-#: internal/biz/database.go:237
+#: internal/biz/database.go:236
 msgid "database deleted"
 msgstr ""
 
@@ -4188,7 +4196,7 @@ msgstr ""
 msgid "database export failed: %v"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:147
+#: internal/biz/toolbox_migration_import.go:154
 msgid "database import failed: %v"
 msgstr ""
 
@@ -4196,7 +4204,7 @@ msgstr ""
 msgid "database list viewed"
 msgstr ""
 
-#: internal/biz/database.go:294
+#: internal/biz/database.go:293
 msgid "database owner updated"
 msgstr ""
 
@@ -4232,7 +4240,7 @@ msgstr ""
 msgid "database server users synced"
 msgstr ""
 
-#: internal/biz/database.go:171
+#: internal/biz/database.go:170
 msgid "database user %s does not exist"
 msgstr ""
 
@@ -4302,7 +4310,7 @@ msgstr ""
 msgid "disk read speed"
 msgstr ""
 
-#: internal/service/toolbox_system.go:106
+#: internal/service/toolbox_system.go:134
 msgid "disk space is insufficient, current free %s"
 msgstr ""
 
@@ -4326,7 +4334,7 @@ msgstr ""
 msgid "download callback failed"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:420
+#: internal/biz/toolbox_migration.go:421
 msgid "downloading"
 msgstr ""
 
@@ -4420,7 +4428,7 @@ msgstr ""
 msgid "event notification dropped, too many pending sends"
 msgstr ""
 
-#: internal/service/ws.go:89
+#: internal/service/ws.go:90
 msgid "exec session opened"
 msgstr ""
 
@@ -4455,31 +4463,31 @@ msgstr ""
 msgid "extension %s does not exist"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:283
+#: internal/apps/fail2ban/app.go:292
 msgid "fail2ban ban list viewed"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:304
+#: internal/apps/fail2ban/app.go:313
 msgid "fail2ban ip unbanned"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:168
+#: internal/apps/fail2ban/app.go:177
 msgid "fail2ban jail created"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:236
+#: internal/apps/fail2ban/app.go:245
 msgid "fail2ban jail deleted"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:69
+#: internal/apps/fail2ban/app.go:78
 msgid "fail2ban jail list viewed"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:200
+#: internal/apps/fail2ban/app.go:209
 msgid "fail2ban jail updated"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:326
+#: internal/apps/fail2ban/app.go:335
 msgid "fail2ban whitelist saved"
 msgstr ""
 
@@ -4523,8 +4531,8 @@ msgstr ""
 msgid "failed to bind certificate to mail server: %v"
 msgstr ""
 
-#: internal/data/ssh.go:68
-#: internal/data/ssh.go:98
+#: internal/data/ssh.go:69
+#: internal/data/ssh.go:99
 msgid "failed to check ssh connection: %v"
 msgstr ""
 
@@ -4552,7 +4560,7 @@ msgstr ""
 msgid "failed to clear expired website stats"
 msgstr ""
 
-#: internal/service/systemctl.go:136
+#: internal/service/systemctl.go:153
 msgid "failed to clear log for %s service: %v"
 msgstr ""
 
@@ -4573,7 +4581,7 @@ msgstr ""
 msgid "failed to connect target server: %v"
 msgstr ""
 
-#: internal/data/ssh.go:367
+#: internal/data/ssh.go:368
 msgid "failed to connect to %s: %v"
 msgstr ""
 
@@ -4593,7 +4601,7 @@ msgstr ""
 msgid "failed to create database on target: %v"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:166
+#: internal/biz/toolbox_migration_import.go:173
 #: internal/biz/toolbox_migration_push.go:197
 msgid "failed to create database user on target: %v"
 msgstr ""
@@ -4634,7 +4642,7 @@ msgstr ""
 msgid "failed to create physical volume: %v"
 msgstr ""
 
-#: internal/data/project.go:265
+#: internal/data/project.go:280
 msgid "failed to create project directory"
 msgstr ""
 
@@ -4642,7 +4650,7 @@ msgstr ""
 msgid "failed to create project on target: %v"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:409
+#: internal/biz/toolbox_migration.go:410
 msgid "failed to create source backup: %v"
 msgstr ""
 
@@ -4678,7 +4686,7 @@ msgstr ""
 msgid "failed to delete stream upstream config: %v"
 msgstr ""
 
-#: internal/data/project.go:318
+#: internal/data/project.go:333
 msgid "failed to delete systemd config"
 msgstr ""
 
@@ -4686,7 +4694,7 @@ msgstr ""
 msgid "failed to detach eBPF program"
 msgstr ""
 
-#: internal/service/systemctl.go:81
+#: internal/service/systemctl.go:98
 msgid "failed to disable %s service: %v"
 msgstr ""
 
@@ -4694,7 +4702,7 @@ msgstr ""
 msgid "failed to disable expired website"
 msgstr ""
 
-#: internal/biz/website.go:434
+#: internal/biz/website.go:439
 msgid "failed to discard unissued website cert"
 msgstr ""
 
@@ -4703,7 +4711,7 @@ msgstr ""
 msgid "failed to download ipdb"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:421
+#: internal/biz/toolbox_migration.go:422
 msgid "failed to download source backup: %v"
 msgstr ""
 
@@ -4715,7 +4723,7 @@ msgstr ""
 msgid "failed to drop stale tamper entries"
 msgstr ""
 
-#: internal/service/systemctl.go:75
+#: internal/service/systemctl.go:92
 msgid "failed to enable %s service: %v"
 msgstr ""
 
@@ -4754,7 +4762,7 @@ msgstr ""
 msgid "failed to generate self-signed certificate: %v"
 msgstr ""
 
-#: internal/data/project.go:269
+#: internal/data/project.go:284
 msgid "failed to generate systemd config"
 msgstr ""
 
@@ -4767,11 +4775,15 @@ msgstr ""
 msgid "failed to get %s service enable status: %v"
 msgstr ""
 
+#: internal/service/systemctl.go:83
+msgid "failed to get %s service resource usage: %v"
+msgstr ""
+
 #: internal/service/systemctl.go:50
 msgid "failed to get %s service running status: %v"
 msgstr ""
 
-#: internal/apps/elasticsearch/app.go:81
+#: internal/apps/elasticsearch/app.go:77
 #: internal/apps/redis/app.go:91
 msgid "failed to get %s status: %v"
 msgstr ""
@@ -4801,7 +4813,7 @@ msgstr ""
 msgid "failed to get MySQL status: %v"
 msgstr ""
 
-#: internal/service/toolbox_system.go:235
+#: internal/service/toolbox_system.go:252
 msgid "failed to get NTP configuration: %v"
 msgstr ""
 
@@ -4817,7 +4829,7 @@ msgstr ""
 msgid "failed to get SMART info for device %s"
 msgstr ""
 
-#: internal/service/toolbox_system.go:53
+#: internal/service/toolbox_system.go:55
 msgid "failed to get SWAP: %v"
 msgstr ""
 
@@ -4839,7 +4851,7 @@ msgstr ""
 msgid "failed to get apache workers: %v"
 msgstr ""
 
-#: internal/service/toolbox_system.go:159
+#: internal/service/toolbox_system.go:176
 msgid "failed to get available timezones: %v"
 msgstr ""
 
@@ -4852,7 +4864,7 @@ msgstr ""
 msgid "failed to get disk list: %v"
 msgstr ""
 
-#: internal/service/toolbox_system.go:102
+#: internal/service/toolbox_system.go:131
 msgid "failed to get disk space: %v"
 msgstr ""
 
@@ -4880,8 +4892,8 @@ msgstr ""
 msgid "failed to get kafka status: %v"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:143
-#: internal/apps/supervisor/app.go:311
+#: internal/apps/supervisor/app.go:146
+#: internal/apps/supervisor/app.go:314
 msgid "failed to get log path for process %s: %v"
 msgstr ""
 
@@ -4937,18 +4949,18 @@ msgid "failed to get system info: %v"
 msgstr ""
 
 #: internal/service/home.go:373
-#: internal/service/ws.go:467
+#: internal/service/ws.go:494
 msgid "failed to get the latest version download link"
 msgstr ""
 
 #: internal/service/home.go:307
 #: internal/service/home.go:329
 #: internal/service/home.go:369
-#: internal/service/ws.go:463
+#: internal/service/ws.go:491
 msgid "failed to get the latest version: %v"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:254
+#: internal/apps/fail2ban/app.go:263
 msgid "failed to get the status of rule %s: %v"
 msgstr ""
 
@@ -4956,7 +4968,7 @@ msgstr ""
 msgid "failed to get the update information: %v"
 msgstr ""
 
-#: internal/service/toolbox_system.go:148
+#: internal/service/toolbox_system.go:165
 msgid "failed to get timezone: %v"
 msgstr ""
 
@@ -5017,7 +5029,7 @@ msgstr ""
 msgid "failed to obtain panel certificate via ACME"
 msgstr ""
 
-#: internal/data/ssh.go:372
+#: internal/data/ssh.go:373
 msgid "failed to open sftp session on %s: %v"
 msgstr ""
 
@@ -5056,7 +5068,7 @@ msgstr ""
 msgid "failed to parse smartctl output: %v"
 msgstr ""
 
-#: internal/data/project.go:98
+#: internal/data/project.go:102
 msgid "failed to parse systemd config"
 msgstr ""
 
@@ -5081,7 +5093,7 @@ msgstr ""
 msgid "failed to protect new tamper entries"
 msgstr ""
 
-#: internal/service/ws.go:396
+#: internal/service/ws.go:397
 msgid "failed to pull image: %v"
 msgstr ""
 
@@ -5093,12 +5105,12 @@ msgstr ""
 msgid "failed to read certificate files: %v"
 msgstr ""
 
-#: internal/service/ws.go:100
+#: internal/service/ws.go:101
 msgid "failed to read command output: %v"
 msgstr ""
 
-#: internal/service/ws.go:205
-#: internal/service/ws.go:78
+#: internal/service/ws.go:206
+#: internal/service/ws.go:79
 msgid "failed to read command: %v"
 msgstr ""
 
@@ -5122,9 +5134,9 @@ msgstr ""
 msgid "failed to read generated key: %v"
 msgstr ""
 
-#: internal/service/ws.go:290
-#: internal/service/ws.go:387
-#: internal/service/ws.go:539
+#: internal/service/ws.go:291
+#: internal/service/ws.go:388
+#: internal/service/ws.go:545
 msgid "failed to read params: %v"
 msgstr ""
 
@@ -5141,7 +5153,7 @@ msgstr ""
 msgid "failed to read scan blocks"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:389
+#: internal/biz/toolbox_migration.go:390
 msgid "failed to read source resource detail: %v"
 msgstr ""
 
@@ -5196,7 +5208,7 @@ msgstr ""
 msgid "failed to refresh renewal info"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:296
+#: internal/biz/toolbox_migration.go:297
 msgid "failed to refresh source resource list: %v"
 msgstr ""
 
@@ -5204,7 +5216,7 @@ msgstr ""
 msgid "failed to register account: %v"
 msgstr ""
 
-#: internal/service/systemctl.go:93
+#: internal/service/systemctl.go:110
 msgid "failed to reload %s service: %v"
 msgstr ""
 
@@ -5232,7 +5244,7 @@ msgstr ""
 msgid "failed to remove volume group: %v"
 msgstr ""
 
-#: internal/data/project.go:310
+#: internal/data/project.go:325
 msgid "failed to rename systemd config"
 msgstr ""
 
@@ -5270,7 +5282,7 @@ msgstr ""
 msgid "failed to resize filesystem: %v"
 msgstr ""
 
-#: internal/service/systemctl.go:87
+#: internal/service/systemctl.go:104
 msgid "failed to restart %s service: %v"
 msgstr ""
 
@@ -5278,7 +5290,7 @@ msgstr ""
 msgid "failed to restart pgAdmin: %v"
 msgstr ""
 
-#: internal/biz/database.go:245
+#: internal/biz/database.go:244
 msgid "failed to revoke privileges on the deleted database"
 msgstr ""
 
@@ -5294,7 +5306,7 @@ msgstr ""
 msgid "failed to run benchmark: %v"
 msgstr ""
 
-#: internal/service/ws.go:84
+#: internal/service/ws.go:85
 msgid "failed to run command: %v"
 msgstr ""
 
@@ -5343,11 +5355,11 @@ msgstr ""
 msgid "failed to set MongoDB admin password: %v"
 msgstr ""
 
-#: internal/service/toolbox_system.go:255
+#: internal/service/toolbox_system.go:272
 msgid "failed to set NTP servers: %v"
 msgstr ""
 
-#: internal/service/toolbox_system.go:126
+#: internal/service/toolbox_system.go:150
 msgid "failed to set SWAP permission: %v"
 msgstr ""
 
@@ -5355,11 +5367,11 @@ msgstr ""
 msgid "failed to set database owner on target: %v"
 msgstr ""
 
-#: internal/service/toolbox_system.go:281
+#: internal/service/toolbox_system.go:298
 msgid "failed to set hostname: %v"
 msgstr ""
 
-#: internal/service/toolbox_system.go:304
+#: internal/service/toolbox_system.go:321
 msgid "failed to set hosts: %v"
 msgstr ""
 
@@ -5369,11 +5381,11 @@ msgstr ""
 msgid "failed to set postgres password: %v"
 msgstr ""
 
-#: internal/service/systemctl.go:99
+#: internal/service/systemctl.go:116
 msgid "failed to start %s service: %v"
 msgstr ""
 
-#: internal/service/ws.go:359
+#: internal/service/ws.go:360
 msgid "failed to start container terminal: %v"
 msgstr ""
 
@@ -5389,7 +5401,7 @@ msgstr ""
 msgid "failed to start website stat listener"
 msgstr ""
 
-#: internal/service/systemctl.go:105
+#: internal/service/systemctl.go:122
 msgid "failed to stop %s service: %v"
 msgstr ""
 
@@ -5426,7 +5438,7 @@ msgstr ""
 msgid "failed to update apps cache"
 msgstr ""
 
-#: internal/service/toolbox_ssh.go:253
+#: internal/service/toolbox_ssh.go:252
 msgid "failed to update authorized_keys: %v"
 msgstr ""
 
@@ -5570,27 +5582,27 @@ msgstr ""
 msgid "failed to write webhook script: %v"
 msgstr ""
 
-#: internal/service/file.go:556
+#: internal/service/file.go:561
 msgid "file compress task created"
 msgstr ""
 
-#: internal/service/file.go:138
+#: internal/service/file.go:143
 msgid "file content viewed"
 msgstr ""
 
-#: internal/service/file.go:408
+#: internal/service/file.go:413
 msgid "file copied"
 msgstr ""
 
-#: internal/service/file.go:94
+#: internal/service/file.go:99
 msgid "file created"
 msgstr ""
 
-#: internal/service/file.go:332
+#: internal/service/file.go:337
 msgid "file deleted"
 msgstr ""
 
-#: internal/service/file.go:428
+#: internal/service/file.go:433
 msgid "file downloaded"
 msgstr ""
 
@@ -5610,27 +5622,27 @@ msgstr ""
 msgid "file is required"
 msgstr ""
 
-#: internal/service/file.go:115
+#: internal/service/file.go:120
 msgid "file is too large, please download it to view"
 msgstr ""
 
-#: internal/service/file.go:665
+#: internal/service/file.go:670
 msgid "file list viewed"
 msgstr ""
 
-#: internal/service/file.go:191
+#: internal/service/file.go:196
 msgid "file log viewed"
 msgstr ""
 
-#: internal/service/file.go:404
+#: internal/service/file.go:409
 msgid "file moved"
 msgstr ""
 
-#: internal/service/file.go:527
+#: internal/service/file.go:532
 msgid "file permission updated"
 msgstr ""
 
-#: internal/service/file.go:307
+#: internal/service/file.go:312
 msgid "file saved"
 msgstr ""
 
@@ -5646,16 +5658,16 @@ msgstr ""
 msgid "file share downloaded"
 msgstr ""
 
-#: internal/service/file.go:271
+#: internal/service/file.go:276
 msgid "file truncated"
 msgstr ""
 
-#: internal/service/file.go:587
+#: internal/service/file.go:592
 msgid "file uncompress task created"
 msgstr ""
 
-#: internal/service/file.go:381
-#: internal/service/file.go:821
+#: internal/service/file.go:386
+#: internal/service/file.go:826
 msgid "file uploaded"
 msgstr ""
 
@@ -5807,7 +5819,7 @@ msgstr ""
 msgid "gRPC is a high-performance, open-source, and general-purpose RPC framework"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:131
+#: internal/apps/fail2ban/app.go:140
 msgid "get service port failed, please check if it is installed"
 msgstr ""
 
@@ -5843,19 +5855,19 @@ msgstr ""
 msgid "greater than or equal to"
 msgstr ""
 
-#: internal/service/toolbox_system.go:286
+#: internal/service/toolbox_system.go:303
 msgid "hostname updated"
 msgstr ""
 
-#: internal/service/toolbox_system.go:268
+#: internal/service/toolbox_system.go:285
 msgid "hostname viewed"
 msgstr ""
 
-#: internal/service/toolbox_system.go:308
+#: internal/service/toolbox_system.go:325
 msgid "hosts file saved"
 msgstr ""
 
-#: internal/service/toolbox_system.go:292
+#: internal/service/toolbox_system.go:309
 msgid "hosts file viewed"
 msgstr ""
 
@@ -5879,13 +5891,13 @@ msgstr ""
 msgid "image list viewed"
 msgstr ""
 
-#: internal/service/ws.go:404
+#: internal/service/ws.go:405
 msgid "image pull error"
 msgstr ""
 
 #: internal/biz/container_image.go:68
 #: internal/biz/container_image.go:96
-#: internal/service/ws.go:425
+#: internal/service/ws.go:426
 msgid "image pulled"
 msgstr ""
 
@@ -6165,11 +6177,11 @@ msgstr ""
 msgid "maximum number of custom configurations reached (limit: %d)"
 msgstr ""
 
-#: internal/service/setting.go:156
+#: internal/service/setting.go:162
 msgid "memo updated"
 msgstr ""
 
-#: internal/service/setting.go:139
+#: internal/service/setting.go:145
 msgid "memo viewed"
 msgstr ""
 
@@ -6227,7 +6239,7 @@ msgstr ""
 msgid "monitor setting viewed"
 msgstr ""
 
-#: internal/biz/cron.go:240
+#: internal/biz/cron.go:246
 msgid "more than one directory gets the backup name %s, use placeholders such as {parent} or {path} in the backup name to tell them apart"
 msgstr ""
 
@@ -6366,8 +6378,8 @@ msgstr ""
 msgid "no RAID configuration detected"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:109
-#: internal/biz/toolbox_migration_import.go:159
+#: internal/biz/toolbox_migration_import.go:116
+#: internal/biz/toolbox_migration_import.go:166
 msgid "no compatible database server is installed on the target"
 msgstr ""
 
@@ -6448,11 +6460,11 @@ msgstr ""
 msgid "notify setting viewed"
 msgstr ""
 
-#: internal/service/toolbox_system.go:259
+#: internal/service/toolbox_system.go:276
 msgid "ntp servers updated"
 msgstr ""
 
-#: internal/service/toolbox_system.go:239
+#: internal/service/toolbox_system.go:256
 msgid "ntp servers viewed"
 msgstr ""
 
@@ -6464,11 +6476,11 @@ msgstr ""
 msgid "only PHP runtime websites can be migrated: %s"
 msgstr ""
 
-#: internal/service/file.go:356
+#: internal/service/file.go:361
 msgid "open file error: %v"
 msgstr ""
 
-#: internal/service/file.go:740
+#: internal/service/file.go:745
 msgid "open upload file error: %v"
 msgstr ""
 
@@ -6484,7 +6496,7 @@ msgstr ""
 msgid "panel certificate"
 msgstr ""
 
-#: internal/service/setting.go:108
+#: internal/service/setting.go:114
 msgid "panel certificate obtained"
 msgstr ""
 
@@ -6492,7 +6504,7 @@ msgstr ""
 msgid "panel certificate renewed"
 msgstr ""
 
-#: internal/service/setting.go:127
+#: internal/service/setting.go:133
 msgid "panel certificate updated"
 msgstr ""
 
@@ -6542,7 +6554,7 @@ msgstr ""
 msgid "panel settings updated"
 msgstr ""
 
-#: internal/service/setting.go:53
+#: internal/service/setting.go:56
 msgid "panel settings viewed"
 msgstr ""
 
@@ -6598,8 +6610,8 @@ msgstr ""
 msgid "path is not a directory: %s"
 msgstr ""
 
-#: internal/service/file.go:163
-#: internal/service/ws.go:118
+#: internal/service/file.go:168
+#: internal/service/ws.go:119
 msgid "path, service or container is required"
 msgstr ""
 
@@ -6710,13 +6722,13 @@ msgstr ""
 msgid "please cancel the task first"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:472
+#: internal/biz/toolbox_migration.go:473
 msgid "please connect to the source server first"
 msgstr ""
 
 #: internal/biz/user.go:154
-#: internal/service/file.go:1027
-#: internal/service/file.go:319
+#: internal/service/file.go:1050
+#: internal/service/file.go:324
 #: internal/service/website.go:149
 #: internal/service/website.go:187
 msgid "please don't do this"
@@ -6774,23 +6786,23 @@ msgstr ""
 msgid "preparing renewal"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:256
+#: internal/apps/supervisor/app.go:259
 msgid "process %s already exists"
 msgstr ""
 
-#: internal/service/process.go:104
+#: internal/service/process.go:113
 msgid "process killed"
 msgstr ""
 
-#: internal/service/process.go:77
+#: internal/service/process.go:86
 msgid "process list viewed"
 msgstr ""
 
-#: internal/service/process.go:130
+#: internal/service/process.go:139
 msgid "process signal sent"
 msgstr ""
 
-#: internal/service/process.go:149
+#: internal/service/process.go:158
 msgid "process viewed"
 msgstr ""
 
@@ -6806,7 +6818,7 @@ msgstr ""
 msgid "project created"
 msgstr ""
 
-#: internal/biz/project.go:205
+#: internal/biz/project.go:213
 msgid "project deleted"
 msgstr ""
 
@@ -6815,6 +6827,7 @@ msgid "project list viewed"
 msgstr ""
 
 #: internal/biz/project.go:108
+#: internal/biz/project.go:142
 msgid "project name already exists"
 msgstr ""
 
@@ -6822,7 +6835,7 @@ msgstr ""
 msgid "project status"
 msgstr ""
 
-#: internal/biz/project.go:175
+#: internal/biz/project.go:183
 msgid "project updated"
 msgstr ""
 
@@ -6926,7 +6939,7 @@ msgstr ""
 msgid "relay password is required"
 msgstr ""
 
-#: internal/service/file.go:459
+#: internal/service/file.go:464
 msgid "remote download task created"
 msgstr ""
 
@@ -6938,7 +6951,7 @@ msgstr ""
 msgid "request body is too large, the maximum is %d MB"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:455
+#: internal/biz/toolbox_migration.go:456
 #: internal/data/toolbox_migration_baota.go:556
 #: internal/data/toolbox_migration_baota.go:582
 #: internal/data/toolbox_migration_baota.go:598
@@ -6959,7 +6972,7 @@ msgstr ""
 msgid "root password updated"
 msgstr ""
 
-#: internal/service/toolbox_ssh.go:260
+#: internal/service/toolbox_ssh.go:259
 msgid "root ssh key generated"
 msgstr ""
 
@@ -6983,16 +6996,16 @@ msgstr ""
 msgid "rsync module updated"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:251
+#: internal/apps/fail2ban/app.go:260
 msgid "rule %s is not running, please try restarting Fail2ban"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:141
+#: internal/apps/fail2ban/app.go:150
 msgid "rule already exists"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:181
-#: internal/apps/fail2ban/app.go:213
+#: internal/apps/fail2ban/app.go:190
+#: internal/apps/fail2ban/app.go:222
 msgid "rule not found"
 msgstr ""
 
@@ -7019,11 +7032,11 @@ msgstr ""
 msgid "s3fs mount list viewed"
 msgstr ""
 
-#: internal/service/file.go:699
-#: internal/service/file.go:747
-#: internal/service/file.go:757
-#: internal/service/file.go:775
+#: internal/service/file.go:704
+#: internal/service/file.go:752
+#: internal/service/file.go:762
 #: internal/service/file.go:780
+#: internal/service/file.go:785
 msgid "save chunk error: %v"
 msgstr ""
 
@@ -7080,31 +7093,31 @@ msgstr ""
 msgid "service %s is not running"
 msgstr ""
 
-#: internal/service/systemctl.go:80
+#: internal/service/systemctl.go:97
 msgid "service disabled"
 msgstr ""
 
-#: internal/service/systemctl.go:74
+#: internal/service/systemctl.go:91
 msgid "service enabled"
 msgstr ""
 
-#: internal/service/systemctl.go:140
+#: internal/service/systemctl.go:157
 msgid "service log cleared"
 msgstr ""
 
-#: internal/service/file.go:917
+#: internal/service/file.go:937
 msgid "service log viewed"
 msgstr ""
 
-#: internal/service/systemctl.go:92
+#: internal/service/systemctl.go:109
 msgid "service reloaded"
 msgstr ""
 
-#: internal/service/systemctl.go:86
+#: internal/service/systemctl.go:103
 msgid "service restarted"
 msgstr ""
 
-#: internal/service/systemctl.go:98
+#: internal/service/systemctl.go:115
 msgid "service started"
 msgstr ""
 
@@ -7112,7 +7125,7 @@ msgstr ""
 msgid "service status"
 msgstr ""
 
-#: internal/service/systemctl.go:104
+#: internal/service/systemctl.go:121
 msgid "service stopped"
 msgstr ""
 
@@ -7157,11 +7170,11 @@ msgstr ""
 msgid "some of the selected websites do not exist"
 msgstr ""
 
-#: internal/service/ws.go:298
+#: internal/service/ws.go:299
 msgid "source and destination are the same file"
 msgstr ""
 
-#: internal/service/ws.go:294
+#: internal/service/ws.go:295
 msgid "source and destination path are required"
 msgstr ""
 
@@ -7225,7 +7238,7 @@ msgstr ""
 msgid "ssh server root login updated"
 msgstr ""
 
-#: internal/service/ws.go:265
+#: internal/service/ws.go:266
 msgid "ssh session opened"
 msgstr ""
 
@@ -7256,39 +7269,39 @@ msgstr ""
 msgid "stream upstream not found: %s"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:191
+#: internal/apps/supervisor/app.go:194
 msgid "supervisor process config saved"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:289
+#: internal/apps/supervisor/app.go:292
 msgid "supervisor process created"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:333
+#: internal/apps/supervisor/app.go:336
 msgid "supervisor process deleted"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:113
+#: internal/apps/supervisor/app.go:116
 msgid "supervisor process list viewed"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:130
+#: internal/apps/supervisor/app.go:133
 msgid "supervisor process restarted"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:242
+#: internal/apps/supervisor/app.go:245
 msgid "supervisor process setting updated"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:122
+#: internal/apps/supervisor/app.go:125
 msgid "supervisor process started"
 msgstr ""
 
-#: internal/apps/supervisor/app.go:126
+#: internal/apps/supervisor/app.go:129
 msgid "supervisor process stopped"
 msgstr ""
 
-#: internal/service/toolbox_system.go:141
+#: internal/service/toolbox_system.go:98
 msgid "swap updated"
 msgstr ""
 
@@ -7296,7 +7309,7 @@ msgstr ""
 msgid "swap usage"
 msgstr ""
 
-#: internal/service/toolbox_system.go:64
+#: internal/service/toolbox_system.go:66
 msgid "swap viewed"
 msgstr ""
 
@@ -7304,11 +7317,11 @@ msgstr ""
 msgid "sync from server %s"
 msgstr ""
 
-#: internal/service/toolbox_system.go:228
+#: internal/service/toolbox_system.go:245
 msgid "system time synced"
 msgstr ""
 
-#: internal/service/toolbox_system.go:201
+#: internal/service/toolbox_system.go:218
 msgid "system time updated"
 msgstr ""
 
@@ -7402,13 +7415,14 @@ msgstr ""
 msgid "target import failed: %v"
 msgstr ""
 
-#: internal/service/file.go:111
+#: internal/service/file.go:116
 msgid "target is a directory"
 msgstr ""
 
-#: internal/service/file.go:343
-#: internal/service/file.go:682
-#: internal/service/file.go:812
+#: internal/service/file.go:348
+#: internal/service/file.go:687
+#: internal/service/file.go:80
+#: internal/service/file.go:817
 msgid "target path %s already exists"
 msgstr ""
 
@@ -7448,7 +7462,7 @@ msgstr ""
 msgid "template viewed"
 msgstr ""
 
-#: internal/service/ws.go:220
+#: internal/service/ws.go:221
 msgid "terminal session opened"
 msgstr ""
 
@@ -7456,7 +7470,7 @@ msgstr ""
 msgid "the administrator account used by the panel cannot be deleted"
 msgstr ""
 
-#: internal/biz/cron.go:236
+#: internal/biz/cron.go:242
 msgid "the backup name for %s must not be empty or contain a slash"
 msgstr ""
 
@@ -7468,7 +7482,7 @@ msgstr ""
 msgid "the created website could not be found on target"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:131
+#: internal/biz/toolbox_migration_import.go:138
 msgid "the database was imported but the source password was unavailable; reset the database user password and update the website configuration manually"
 msgstr ""
 
@@ -7480,15 +7494,15 @@ msgstr ""
 msgid "the file system of the panel directory does not support direct IO, disk performance cannot be measured"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:40
-#: internal/biz/toolbox_migration_import.go:58
-#: internal/biz/toolbox_migration_import.go:72
-#: internal/biz/toolbox_migration_import.go:77
+#: internal/biz/toolbox_migration_import.go:41
+#: internal/biz/toolbox_migration_import.go:59
+#: internal/biz/toolbox_migration_import.go:74
+#: internal/biz/toolbox_migration_import.go:79
 msgid "the name contains characters not allowed by AcePanel"
 msgstr ""
 
 #: internal/biz/database_server.go:184
-#: internal/biz/toolbox_migration_import.go:38
+#: internal/biz/toolbox_migration_import.go:39
 msgid "the name is reserved by AcePanel"
 msgstr ""
 
@@ -7501,23 +7515,23 @@ msgstr ""
 msgid "the private key does not match the certificate"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:380
+#: internal/biz/toolbox_migration_import.go:387
 msgid "the project was migrated, but its reverse proxy website already exists on the target"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:390
+#: internal/biz/toolbox_migration_import.go:397
 msgid "the project was migrated, but its reverse proxy website could not be created: %v"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:357
+#: internal/biz/toolbox_migration_import.go:364
 msgid "the project was not started; start it manually"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:116
+#: internal/biz/toolbox_migration_import.go:123
 msgid "the source PostgreSQL major version is newer than the target version"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:353
+#: internal/biz/toolbox_migration_import.go:360
 msgid "the source Python virtual environment was not migrated; create an environment, install dependencies, and start the project manually"
 msgstr ""
 
@@ -7527,7 +7541,7 @@ msgstr ""
 msgid "the source backup did not finish in time"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:136
+#: internal/biz/toolbox_migration_import.go:143
 msgid "the source is MariaDB and the target is MySQL"
 msgstr ""
 
@@ -7535,12 +7549,12 @@ msgstr ""
 msgid "the source path is empty"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:314
+#: internal/biz/toolbox_migration_import.go:321
 #: internal/data/toolbox_migration_baota.go:615
 msgid "the source project start command is missing"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:209
+#: internal/biz/toolbox_migration_import.go:216
 msgid "the source reverse proxy target could not be determined"
 msgstr ""
 
@@ -7549,32 +7563,32 @@ msgstr ""
 msgid "the source task failed"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:284
+#: internal/biz/toolbox_migration_import.go:291
 msgid "the source uses PHP %d, the target does not have it installed, PHP %d was used instead"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:329
+#: internal/biz/toolbox_migration_import.go:336
 msgid "the target project directory is not empty"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:62
+#: internal/biz/toolbox_migration_import.go:63
 msgid "the target server does not have a compatible %s database server"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:318
-#: internal/biz/toolbox_migration_import.go:83
+#: internal/biz/toolbox_migration_import.go:325
+#: internal/biz/toolbox_migration_import.go:85
 msgid "the target server does not have a compatible %s runtime for version %s"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:475
+#: internal/biz/toolbox_migration_import.go:482
 msgid "the target server does not have user %s"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:265
+#: internal/biz/toolbox_migration_import.go:272
 msgid "the target server has no PHP installed, the website was created without PHP"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:180
+#: internal/biz/toolbox_migration_import.go:187
 msgid "the target website directory is not empty"
 msgstr ""
 
@@ -7606,11 +7620,11 @@ msgstr ""
 msgid "this certificate was not imported from a path and cannot be renewed"
 msgstr ""
 
-#: internal/service/toolbox_system.go:185
+#: internal/service/toolbox_system.go:202
 msgid "timezone updated"
 msgstr ""
 
-#: internal/service/toolbox_system.go:166
+#: internal/service/toolbox_system.go:183
 msgid "timezone viewed"
 msgstr ""
 
@@ -7637,7 +7651,7 @@ msgid "unable to check for updates in offline mode"
 msgstr ""
 
 #: internal/service/home.go:358
-#: internal/service/ws.go:454
+#: internal/service/ws.go:484
 msgid "unable to update in offline mode"
 msgstr ""
 
@@ -7649,8 +7663,8 @@ msgstr ""
 msgid "unexpected status code: %d"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:320
-#: internal/biz/toolbox_migration_import.go:85
+#: internal/biz/toolbox_migration_import.go:327
+#: internal/biz/toolbox_migration_import.go:87
 #: internal/service/cli_service.go:18
 msgid "unknown"
 msgstr ""
@@ -7660,7 +7674,7 @@ msgstr ""
 msgid "unknown backup type"
 msgstr ""
 
-#: internal/apps/fail2ban/app.go:127
+#: internal/apps/fail2ban/app.go:136
 msgid "unknown service"
 msgstr ""
 
@@ -7689,7 +7703,7 @@ msgstr ""
 msgid "unsupported filesystem type: %s"
 msgstr ""
 
-#: internal/biz/toolbox_migration.go:433
+#: internal/biz/toolbox_migration.go:434
 #: internal/biz/toolbox_migration_push.go:119
 #: internal/data/toolbox_migration_baota.go:260
 #: internal/data/toolbox_migration_baota.go:770
@@ -7702,43 +7716,43 @@ msgstr ""
 msgid "unsupported source panel: %s"
 msgstr ""
 
-#: internal/data/cron.go:306
+#: internal/data/cron.go:315
 msgid "unsupported system"
 msgstr ""
 
-#: internal/service/ws.go:529
+#: internal/service/ws.go:535
 msgid "upgrade cert ws error"
 msgstr ""
 
-#: internal/service/ws.go:348
+#: internal/service/ws.go:349
 msgid "upgrade container terminal ws error"
 msgstr ""
 
-#: internal/service/ws.go:68
+#: internal/service/ws.go:69
 msgid "upgrade exec ws error"
 msgstr ""
 
-#: internal/service/ws.go:124
+#: internal/service/ws.go:125
 msgid "upgrade follow ws error"
 msgstr ""
 
-#: internal/service/ws.go:377
+#: internal/service/ws.go:378
 msgid "upgrade image pull ws error"
 msgstr ""
 
-#: internal/service/ws.go:473
+#: internal/service/ws.go:456
 msgid "upgrade panel update ws error"
 msgstr ""
 
-#: internal/service/ws.go:195
+#: internal/service/ws.go:196
 msgid "upgrade pty ws error"
 msgstr ""
 
-#: internal/service/ws.go:245
+#: internal/service/ws.go:246
 msgid "upgrade session ws error"
 msgstr ""
 
-#: internal/service/ws.go:280
+#: internal/service/ws.go:281
 msgid "upgrade ssh transfer ws error"
 msgstr ""
 
@@ -7746,7 +7760,7 @@ msgstr ""
 msgid "upload certificate cannot be set to auto renewal"
 msgstr ""
 
-#: internal/service/file.go:366
+#: internal/service/file.go:371
 msgid "upload file error: %v"
 msgstr ""
 
@@ -7919,11 +7933,11 @@ msgstr ""
 msgid "website backup failed: %v"
 msgstr ""
 
-#: internal/biz/website.go:340
+#: internal/biz/website.go:345
 msgid "website cert updated"
 msgstr ""
 
-#: internal/biz/website.go:288
+#: internal/biz/website.go:293
 msgid "website config reset"
 msgstr ""
 
@@ -7931,7 +7945,7 @@ msgstr ""
 msgid "website config viewed"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:244
+#: internal/biz/toolbox_migration_import.go:251
 msgid "website configuration import failed: %v"
 msgstr ""
 
@@ -7951,7 +7965,7 @@ msgstr ""
 msgid "website default site updated"
 msgstr ""
 
-#: internal/biz/website.go:256
+#: internal/biz/website.go:261
 msgid "website deleted"
 msgstr ""
 
@@ -7963,7 +7977,7 @@ msgstr ""
 msgid "website error rate this hour"
 msgstr ""
 
-#: internal/biz/website.go:330
+#: internal/biz/website.go:335
 msgid "website expire time updated"
 msgstr ""
 
@@ -7975,7 +7989,7 @@ msgstr ""
 msgid "website expiry"
 msgstr ""
 
-#: internal/biz/toolbox_migration_import.go:220
+#: internal/biz/toolbox_migration_import.go:227
 msgid "website file import failed: %v"
 msgstr ""
 
@@ -7987,11 +8001,11 @@ msgstr ""
 msgid "website not found"
 msgstr ""
 
-#: internal/biz/website.go:355
+#: internal/biz/website.go:360
 msgid "website project updated"
 msgstr ""
 
-#: internal/biz/website.go:274
+#: internal/biz/website.go:279
 msgid "website remark updated"
 msgstr ""
 
@@ -8019,7 +8033,7 @@ msgstr ""
 msgid "website stats viewed"
 msgstr ""
 
-#: internal/biz/website.go:312
+#: internal/biz/website.go:317
 msgid "website status updated"
 msgstr ""
 
@@ -8043,21 +8057,21 @@ msgstr ""
 msgid "wildcard domains cannot use HTTP verification"
 msgstr ""
 
-#: internal/biz/website.go:390
+#: internal/biz/website.go:395
 msgid "wildcard domains require DNS verification, please select a DNS provider"
 msgstr ""
 
-#: internal/service/ws.go:554
+#: internal/service/ws.go:560
 msgid "write cert progress error"
 msgstr ""
 
-#: internal/service/file.go:373
-#: internal/service/file.go:377
-#: internal/service/file.go:816
+#: internal/service/file.go:378
+#: internal/service/file.go:382
+#: internal/service/file.go:821
 msgid "write file error: %v"
 msgstr ""
 
-#: internal/service/ws.go:421
+#: internal/service/ws.go:422
 msgid "write image pull progress error"
 msgstr ""
 
