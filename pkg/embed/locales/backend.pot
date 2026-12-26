@@ -4531,8 +4531,8 @@ msgstr ""
 msgid "failed to bind certificate to mail server: %v"
 msgstr ""
 
-#: internal/data/ssh.go:69
-#: internal/data/ssh.go:99
+#: internal/data/ssh.go:100
+#: internal/data/ssh.go:70
 msgid "failed to check ssh connection: %v"
 msgstr ""
 
@@ -4581,7 +4581,7 @@ msgstr ""
 msgid "failed to connect target server: %v"
 msgstr ""
 
-#: internal/data/ssh.go:368
+#: internal/data/ssh.go:369
 msgid "failed to connect to %s: %v"
 msgstr ""
 
@@ -5029,7 +5029,7 @@ msgstr ""
 msgid "failed to obtain panel certificate via ACME"
 msgstr ""
 
-#: internal/data/ssh.go:373
+#: internal/data/ssh.go:374
 msgid "failed to open sftp session on %s: %v"
 msgstr ""
 

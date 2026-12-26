@@ -3,7 +3,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 #: src/components/common/AddableSelect.tsx:22
-#: src/components/common/DynamicInput.tsx:118
+#: src/components/common/DynamicInput.tsx:136
 #: src/components/common/KeyValueEditor.tsx:111
 #: src/views/apps/fail2ban/AddJailModal.tsx:107
 #: src/views/apps/frp/FrpProxyModal.tsx:77
@@ -74,7 +74,7 @@ msgstr ""
 #: src/views/cert/CertView.tsx:66
 #: src/views/cert/DnsModal.tsx:68
 #: src/views/container/ComposeFormModal.tsx:86
-#: src/views/container/ContainerCreate.tsx:177
+#: src/views/container/ContainerCreate.tsx:195
 #: src/views/database/DatabaseList.tsx:72
 #: src/views/database/DatabaseList.tsx:240
 #: src/views/database/ElasticsearchDocModal.tsx:85
@@ -102,7 +102,7 @@ msgstr ""
 #: src/views/monitor/ChannelModal.tsx:85
 #: src/views/monitor/ChannelView.tsx:42
 #: src/views/monitor/SettingView.tsx:76
-#: src/views/project/EditModal.tsx:140
+#: src/views/project/EditModal.tsx:141
 #: src/views/project/ProxyModal.tsx:318
 #: src/views/setting/EditModal.tsx:62
 #: src/views/setting/IndexView.tsx:120
@@ -208,7 +208,7 @@ msgstr ""
 
 #: src/components/common/AppProvider.tsx:40
 #: src/utils/rules.ts:11
-#: src/views/app/TemplateDeployModal.tsx:339
+#: src/views/app/TemplateDeployModal.tsx:340
 #: src/views/container/create/rules.ts:7
 #: src/views/container/create/rules.ts:34
 #: src/views/firewall/CreateModal.tsx:122
@@ -265,7 +265,7 @@ msgstr ""
 msgid "Cleared successfully"
 msgstr ""
 
-#: src/components/common/ConfigEditorPane.tsx:119
+#: src/components/common/ConfigEditorPane.tsx:118
 #: src/components/common/UnsavedActions.tsx:24
 #: src/views/apps/fail2ban/IndexView.tsx:97
 msgid "Discard"
@@ -516,7 +516,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/components/common/DynamicInput.tsx:99
+#: src/components/common/DynamicInput.tsx:111
 #: src/components/common/KeyValueEditor.tsx:105
 #: src/views/file/UploadTable.tsx:148
 #: src/views/website/edit/BasicAuthSection.tsx:66
@@ -735,7 +735,7 @@ msgstr ""
 #: src/views/cert/CertModal.tsx:156
 #: src/views/cert/DnsModal.tsx:103
 #: src/views/container/ComposeFormModal.tsx:114
-#: src/views/container/ContainerCreate.tsx:234
+#: src/views/container/ContainerCreate.tsx:252
 #: src/views/container/NetworkView.tsx:191
 #: src/views/container/VolumeView.tsx:155
 #: src/views/database/CreateDatabaseModal.tsx:118
@@ -782,7 +782,7 @@ msgstr ""
 #: src/views/cert/DnsModal.tsx:68
 #: src/views/cert/UploadCertModal.tsx:40
 #: src/views/container/ComposeFormModal.tsx:86
-#: src/views/container/ContainerCreate.tsx:177
+#: src/views/container/ContainerCreate.tsx:195
 #: src/views/container/NetworkView.tsx:162
 #: src/views/container/VolumeView.tsx:140
 #: src/views/database/CreateDatabaseModal.tsx:84
@@ -853,7 +853,7 @@ msgstr ""
 #: src/components/common/PtyTerminalModal.tsx:64
 #: src/locales/menu.ts:19
 #: src/views/container/ContainerView.tsx:171
-#: src/views/container/ContainerView.tsx:251
+#: src/views/container/ContainerView.tsx:256
 #: src/views/database/ServerList.tsx:215
 #: src/views/file/itemActions.ts:64
 #: src/views/file/ToolBar.tsx:104
@@ -878,7 +878,7 @@ msgstr ""
 #: src/components/file-editor/EditorToolbar.tsx:150
 #: src/components/file-editor/EditorToolbar.tsx:237
 #: src/components/file-editor/FileTree.tsx:318
-#: src/components/system/SearchInput.tsx:14
+#: src/components/system/SearchInput.tsx:16
 msgid "Search"
 msgstr ""
 
@@ -984,13 +984,13 @@ msgid "Download Log"
 msgstr ""
 
 #: src/components/common/RealtimeLog.tsx:321
-#: src/views/apps/supervisor/ProcessesView.tsx:191
+#: src/views/apps/supervisor/ProcessesView.tsx:197
 msgid "Are you sure you want to clear the log?"
 msgstr ""
 
 #: src/components/common/RealtimeLog.tsx:330
-#: src/views/apps/supervisor/ProcessesView.tsx:187
-#: src/views/apps/supervisor/ProcessesView.tsx:190
+#: src/views/apps/supervisor/ProcessesView.tsx:193
+#: src/views/apps/supervisor/ProcessesView.tsx:196
 msgid "Clear Log"
 msgstr ""
 
@@ -1040,13 +1040,13 @@ msgstr ""
 #: src/views/apps/stalwart/IndexView.tsx:62
 #: src/views/apps/supervisor/IndexView.tsx:39
 #: src/views/apps/supervisor/ProcessesView.tsx:126
-#: src/views/apps/supervisor/ProcessesView.tsx:183
+#: src/views/apps/supervisor/ProcessesView.tsx:189
 #: src/views/container/ComposeLogModal.tsx:29
 #: src/views/container/ComposeView.tsx:170
 #: src/views/container/ContainerView.tsx:168
 #: src/views/environment/PHPView.tsx:100
 #: src/views/project/EditFields.tsx:294
-#: src/views/project/EditModal.tsx:176
+#: src/views/project/EditModal.tsx:177
 #: src/views/project/ListView.tsx:243
 #: src/views/project/ListView.tsx:327
 #: src/views/task/CronView.tsx:137
@@ -1061,7 +1061,7 @@ msgstr ""
 
 #: src/components/common/ServiceStatus.tsx:50
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:90
-#: src/views/apps/supervisor/ProcessesView.tsx:181
+#: src/views/apps/supervisor/ProcessesView.tsx:187
 #: src/views/project/ListView.tsx:277
 #: src/views/project/ProxyModal.tsx:144
 #: src/views/website/ListView.tsx:74
@@ -1090,7 +1090,7 @@ msgstr ""
 #: src/views/apps/mysql/TopSQL.tsx:62
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:53
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:108
-#: src/views/apps/supervisor/ProcessesView.tsx:176
+#: src/views/apps/supervisor/ProcessesView.tsx:182
 #: src/views/project/ListView.tsx:292
 msgid "Restarted successfully"
 msgstr ""
@@ -1151,7 +1151,7 @@ msgstr ""
 
 #: src/components/common/ServiceStatus.tsx:107
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:88
-#: src/views/apps/supervisor/ProcessesView.tsx:180
+#: src/views/apps/supervisor/ProcessesView.tsx:186
 #: src/views/container/ComposeView.tsx:173
 #: src/views/container/ComposeView.tsx:175
 #: src/views/container/containerActions.ts:14
@@ -1165,6 +1165,7 @@ msgstr ""
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:49
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:106
 #: src/views/apps/supervisor/ProcessesView.tsx:174
+#: src/views/apps/supervisor/ProcessesView.tsx:179
 #: src/views/container/containerActions.ts:26
 #: src/views/home/IndexView.tsx:173
 #: src/views/home/IndexView.tsx:204
@@ -1381,7 +1382,7 @@ msgstr ""
 #: src/views/apps/nginx/StreamServerForm.tsx:100
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:108
 #: src/views/container/ComposeFormModal.tsx:114
-#: src/views/container/ContainerCreate.tsx:234
+#: src/views/container/ContainerCreate.tsx:252
 #: src/views/database/ElasticsearchDocModal.tsx:112
 #: src/views/database/RedisKeyModal.tsx:184
 #: src/views/firewall/SubscriptionModal.tsx:108
@@ -1412,7 +1413,7 @@ msgstr ""
 msgid "All files saved successfully"
 msgstr ""
 
-#: src/components/file-editor/EditorPane.tsx:144
+#: src/components/file-editor/EditorPane.tsx:146
 msgid "Select a file to edit"
 msgstr ""
 
@@ -1821,7 +1822,7 @@ msgstr ""
 #: src/views/apps/stalwart/AccountView.tsx:74
 #: src/views/apps/stalwart/DomainView.tsx:60
 #: src/views/apps/stalwart/QueueView.tsx:57
-#: src/views/apps/supervisor/ProcessesView.tsx:199
+#: src/views/apps/supervisor/ProcessesView.tsx:205
 #: src/views/backup/ListView.tsx:79
 #: src/views/backup/StorageView.tsx:57
 #: src/views/cert/CertView.tsx:72
@@ -1963,7 +1964,7 @@ msgstr ""
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:209
 #: src/views/apps/rsync/ModuleModal.tsx:98
 #: src/views/apps/supervisor/EditProcessModal.tsx:106
-#: src/views/project/EditModal.tsx:188
+#: src/views/project/EditModal.tsx:189
 #: src/views/setting/access.tsx:52
 #: src/views/setting/access.tsx:53
 msgid "Save and Restart"
@@ -2247,7 +2248,7 @@ msgstr ""
 #: src/views/apps/grafana/GrafanaConfigTuneView.tsx:76
 #: src/views/container/create/OptionGroups.tsx:26
 #: src/views/log/OperationLog.tsx:23
-#: src/views/project/EditModal.tsx:171
+#: src/views/project/EditModal.tsx:172
 #: src/views/setting/IndexView.tsx:94
 msgid "Security"
 msgstr ""
@@ -2509,11 +2510,11 @@ msgstr ""
 msgid "Runs before configure, can be used to download and prepare third-party module sources."
 msgstr ""
 
-#: src/views/app/CustomFields.tsx:44
+#: src/views/app/CustomFields.tsx:45
 msgid "Compile Params"
 msgstr ""
 
-#: src/views/app/CustomFields.tsx:45
+#: src/views/app/CustomFields.tsx:46
 msgid "One param per line, appended to the end of configure. Lines starting with # are ignored."
 msgstr ""
 
@@ -2551,7 +2552,7 @@ msgstr ""
 
 #: src/views/app/InstalledView.tsx:93
 #: src/views/app/ItemTable.tsx:109
-#: src/views/container/ContainerCreate.tsx:149
+#: src/views/container/ContainerCreate.tsx:166
 msgid "Confirm Update"
 msgstr ""
 
@@ -2740,9 +2741,9 @@ msgstr ""
 msgid "Compose Content"
 msgstr ""
 
-#: src/views/app/TemplateDeployModal.tsx:301
+#: src/views/app/TemplateDeployModal.tsx:302
 #: src/views/container/ComposeFormModal.tsx:107
-#: src/views/container/ContainerCreate.tsx:224
+#: src/views/container/ContainerCreate.tsx:242
 #: src/views/container/ContainerInfoModal.tsx:173
 #: src/views/project/CreateModal.tsx:247
 #: src/views/project/EditFields.tsx:74
@@ -2750,27 +2751,27 @@ msgstr ""
 msgid "Environment Variables"
 msgstr ""
 
-#: src/views/app/TemplateDeployModal.tsx:303
+#: src/views/app/TemplateDeployModal.tsx:304
 msgid "Variable Name"
 msgstr ""
 
-#: src/views/app/TemplateDeployModal.tsx:304
+#: src/views/app/TemplateDeployModal.tsx:305
 msgid "Variable Value"
 msgstr ""
 
-#: src/views/app/TemplateDeployModal.tsx:329
+#: src/views/app/TemplateDeployModal.tsx:330
 msgid "Left side shows the original compose, right side shows the new compose. You can edit the right side."
 msgstr ""
 
-#: src/views/app/TemplateDeployModal.tsx:342
+#: src/views/app/TemplateDeployModal.tsx:343
 msgid "Please enter URL"
 msgstr ""
 
-#: src/views/app/TemplateDeployModal.tsx:345
+#: src/views/app/TemplateDeployModal.tsx:346
 msgid "Please enter a valid URL"
 msgstr ""
 
-#: src/views/app/TemplateDeployModal.tsx:358
+#: src/views/app/TemplateDeployModal.tsx:359
 msgid "Select value"
 msgstr ""
 
@@ -3448,16 +3449,21 @@ msgstr ""
 msgid "Unbanned successfully"
 msgstr ""
 
-#: src/views/apps/fail2ban/JailInfoModal.tsx:67
+#: src/views/apps/fail2ban/JailInfoModal.tsx:70
+#: src/views/apps/fail2ban/JailInfoModal.tsx:73
 msgid "Unban"
 msgstr ""
 
-#: src/views/apps/fail2ban/JailInfoModal.tsx:81
+#: src/views/apps/fail2ban/JailInfoModal.tsx:72
+msgid "Are you sure you want to unban %{ ip }?"
+msgstr ""
+
+#: src/views/apps/fail2ban/JailInfoModal.tsx:91
 #: src/views/apps/fail2ban/JailsView.tsx:91
 msgid "Currently Banned"
 msgstr ""
 
-#: src/views/apps/fail2ban/JailInfoModal.tsx:84
+#: src/views/apps/fail2ban/JailInfoModal.tsx:94
 msgid "Total Bans"
 msgstr ""
 
@@ -3467,7 +3473,7 @@ msgstr ""
 #: src/views/apps/nginx/StreamList.tsx:98
 #: src/views/apps/rsync/ModulesView.tsx:107
 #: src/views/apps/stalwart/AccountView.tsx:124
-#: src/views/apps/supervisor/ProcessesView.tsx:184
+#: src/views/apps/supervisor/ProcessesView.tsx:190
 #: src/views/backup/StorageView.tsx:105
 #: src/views/cert/CertView.tsx:101
 #: src/views/cert/CredentialTable.tsx:92
@@ -5155,7 +5161,7 @@ msgid "Proxy Pass"
 msgstr ""
 
 #: src/views/apps/nginx/NginxStreamView.tsx:61
-#: src/views/database/ServerList.tsx:227
+#: src/views/database/ServerList.tsx:232
 #: src/views/database/ServerModal.tsx:28
 #: src/views/website/edit/UpstreamCard.tsx:110
 msgid "Add Server"
@@ -5373,7 +5379,7 @@ msgstr ""
 
 #: src/views/apps/pgadmin/IndexView.tsx:125
 #: src/views/apps/stalwart/SettingView.tsx:49
-#: src/views/project/EditModal.tsx:165
+#: src/views/project/EditModal.tsx:166
 #: src/views/toolbox/SshView.tsx:77
 #: src/views/toolbox/SystemView.tsx:46
 #: src/views/website/EditModal.tsx:320
@@ -6813,7 +6819,7 @@ msgid "Create Reverse Proxy Website"
 msgstr ""
 
 #: src/views/apps/supervisor/AddProcessModal.tsx:19
-#: src/views/apps/supervisor/ProcessesView.tsx:215
+#: src/views/apps/supervisor/ProcessesView.tsx:221
 msgid "Add Process"
 msgstr ""
 
@@ -6984,7 +6990,11 @@ msgstr ""
 msgid "Are you sure you want to stop process %{ name }?"
 msgstr ""
 
-#: src/views/apps/supervisor/ProcessesView.tsx:192
+#: src/views/apps/supervisor/ProcessesView.tsx:176
+msgid "Are you sure you want to restart process %{ name }?"
+msgstr ""
+
+#: src/views/apps/supervisor/ProcessesView.tsx:198
 #: src/views/database/RedisDataView.tsx:210
 #: src/views/file/UploadTable.tsx:330
 #: src/views/monitor/AlertRecordView.tsx:76
@@ -6994,7 +7004,7 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: src/views/apps/supervisor/ProcessesView.tsx:234
+#: src/views/apps/supervisor/ProcessesView.tsx:240
 #: src/views/monitor/metrics.ts:125
 msgid "Service Not Running"
 msgstr ""
@@ -7572,15 +7582,15 @@ msgid "Compose"
 msgstr ""
 
 #: src/views/container/ComposeFormModal.tsx:109
-#: src/views/container/ContainerCreate.tsx:225
-#: src/views/container/ContainerCreate.tsx:228
+#: src/views/container/ContainerCreate.tsx:243
+#: src/views/container/ContainerCreate.tsx:246
 #: src/views/project/CreateModal.tsx:249
 #: src/views/project/EditFields.tsx:76
 msgid "Variable name"
 msgstr ""
 
 #: src/views/container/ComposeFormModal.tsx:110
-#: src/views/container/ContainerCreate.tsx:229
+#: src/views/container/ContainerCreate.tsx:247
 #: src/views/project/CreateModal.tsx:250
 #: src/views/project/EditFields.tsx:77
 msgid "Variable value"
@@ -7664,20 +7674,20 @@ msgstr ""
 msgid "Are you sure you want to stop %{count} items?"
 msgstr ""
 
-#: src/views/container/ContainerCreate.tsx:49
+#: src/views/container/ContainerCreate.tsx:52
 msgid "Edit Container"
 msgstr ""
 
-#: src/views/container/ContainerCreate.tsx:49
+#: src/views/container/ContainerCreate.tsx:52
 #: src/views/container/ContainerView.tsx:206
 msgid "Create Container"
 msgstr ""
 
-#: src/views/container/ContainerCreate.tsx:150
+#: src/views/container/ContainerCreate.tsx:167
 msgid "Updating will remove the current container and recreate it with the new configuration. Data not stored in mounted volumes will be lost. Continue?"
 msgstr ""
 
-#: src/views/container/ContainerCreate.tsx:153
+#: src/views/container/ContainerCreate.tsx:170
 #: src/views/file/confirms.tsx:21
 #: src/views/file/ConflictModal.tsx:118
 #: src/views/file/UploadTable.tsx:138
@@ -7685,7 +7695,7 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
-#: src/views/container/ContainerCreate.tsx:213
+#: src/views/container/ContainerCreate.tsx:231
 msgid "The original container has been removed. Correct the settings and submit again to recreate it."
 msgstr ""
 
@@ -7897,14 +7907,14 @@ msgstr ""
 
 #: src/views/container/create/OptionGroups.tsx:24
 #: src/views/project/EditFields.tsx:205
-#: src/views/project/EditModal.tsx:171
+#: src/views/project/EditModal.tsx:172
 #: src/views/website/SettingView.tsx:284
 msgid "Resource Limits"
 msgstr ""
 
 #: src/views/container/create/OptionGroups.tsx:27
 #: src/views/project/EditFields.tsx:308
-#: src/views/project/EditModal.tsx:176
+#: src/views/project/EditModal.tsx:177
 #: src/views/setting/SettingBase.tsx:101
 msgid "Other"
 msgstr ""
@@ -8027,7 +8037,7 @@ msgid "Hard Limit"
 msgstr ""
 
 #: src/views/container/create/rules.ts:17
-#: src/views/database/ServerList.tsx:304
+#: src/views/database/ServerList.tsx:309
 msgid "Invalid"
 msgstr ""
 
@@ -8381,7 +8391,7 @@ msgstr ""
 
 #: src/views/database/CreateDatabaseModal.tsx:93
 #: src/views/database/CreateUserModal.tsx:83
-#: src/views/database/UserList.tsx:180
+#: src/views/database/UserList.tsx:181
 msgid "Select server"
 msgstr ""
 
@@ -8393,7 +8403,7 @@ msgstr ""
 
 #: src/views/database/CreateDatabaseModal.tsx:105
 #: src/views/database/CreateUserModal.tsx:32
-#: src/views/database/UserList.tsx:168
+#: src/views/database/UserList.tsx:169
 #: src/views/setting/CreateModal.tsx:19
 #: src/views/setting/SettingUser.tsx:149
 msgid "Create User"
@@ -8402,7 +8412,7 @@ msgstr ""
 #: src/views/database/CreateDatabaseModal.tsx:130
 #: src/views/database/DatabaseList.tsx:92
 #: src/views/database/DatabaseList.tsx:254
-#: src/views/database/UserList.tsx:246
+#: src/views/database/UserList.tsx:247
 #: src/views/file/PermissionModal.tsx:97
 #: src/views/file/PermissionModal.tsx:128
 #: src/views/file/PropertyModal.tsx:68
@@ -8494,12 +8504,12 @@ msgstr ""
 msgid "Create Document"
 msgstr ""
 
-#: src/views/database/ElasticsearchDocList.tsx:106
+#: src/views/database/ElasticsearchDocList.tsx:107
 msgid "Search query, e.g. field:value"
 msgstr ""
 
-#: src/views/database/ElasticsearchDocList.tsx:116
 #: src/views/database/ElasticsearchDocList.tsx:117
+#: src/views/database/ElasticsearchDocList.tsx:118
 msgid "Back to Indices"
 msgstr ""
 
@@ -8618,13 +8628,13 @@ msgstr ""
 msgid "Update Date"
 msgstr ""
 
-#: src/views/database/ServerList.tsx:271
-#: src/views/database/ServerList.tsx:287
+#: src/views/database/ServerList.tsx:276
+#: src/views/database/ServerList.tsx:292
 msgid "Sync"
 msgstr ""
 
-#: src/views/database/ServerList.tsx:301
-#: src/views/database/UserList.tsx:234
+#: src/views/database/ServerList.tsx:306
+#: src/views/database/UserList.tsx:235
 msgid "Valid"
 msgstr ""
 
@@ -8670,25 +8680,25 @@ msgid "Edit User"
 msgstr ""
 
 #: src/views/database/UpdateUserModal.tsx:91
-#: src/views/database/UserList.tsx:252
+#: src/views/database/UserList.tsx:253
 #: src/views/file/PermissionModal.tsx:128
 msgid "Others"
 msgstr ""
 
 #: src/views/database/UpdateUserModal.tsx:92
-#: src/views/database/UserList.tsx:256
+#: src/views/database/UserList.tsx:257
 msgid "Shown as reported by the database and not managed by the panel"
 msgstr ""
 
-#: src/views/database/UserList.tsx:223
+#: src/views/database/UserList.tsx:224
 msgid "Read failed"
 msgstr ""
 
-#: src/views/database/UserList.tsx:229
+#: src/views/database/UserList.tsx:230
 msgid "This account no longer exists in the database"
 msgstr ""
 
-#: src/views/database/UserList.tsx:230
+#: src/views/database/UserList.tsx:231
 msgid "Not found"
 msgstr ""
 
@@ -11509,7 +11519,7 @@ msgstr ""
 msgid "Edit Project - %{ name }"
 msgstr ""
 
-#: src/views/project/EditModal.tsx:168
+#: src/views/project/EditModal.tsx:169
 msgid "Runtime Settings"
 msgstr ""
 
