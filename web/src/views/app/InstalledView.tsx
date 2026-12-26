@@ -38,15 +38,20 @@ export default function InstalledView({ onBrowse }: { onBrowse: () => void }) {
     queryFn: () => muteAlert(() => environment.list(undefined, undefined, true)),
   })
 
-  // 两份数据到齐再显示，免得行位置跳动
-  const pending = apps.isPending || environments.isPending
-  const loading = apps.isFetching || environments.isFetching
+  // 数据到齐再显示，免得行位置跳动
+  const pending = categories.isPending || apps.isPending || environments.isPending
+  const loading = categories.isFetching || apps.isFetching || environments.isFetching
+  const tabs = [
+    ...(categories.data ?? []),
+    { label: $gettext('Operating Environment'), value: ENVIRONMENT_CATEGORY },
+  ]
+  const tabIndex = (item: Item) => tabs.findIndex(({ value }) => item.categories.includes(value))
   const items = pending
     ? []
     : [
         ...(apps.data?.items ?? []).map(fromApp),
         ...(environments.data ?? []).map(fromEnvironment),
-      ].toSorted((a, b) => Number(b.updatable) - Number(a.updatable))
+      ].toSorted((a, b) => tabIndex(a) - tabIndex(b))
   const updatable = items.some((item) => item.updatable)
   const updating = items.filter((item) => item.updatable && selected.includes(item.key))
 
@@ -75,10 +80,7 @@ export default function InstalledView({ onBrowse }: { onBrowse: () => void }) {
   return (
     <>
       <StoreToolbar
-        categories={[
-          ...(categories.data ?? []),
-          { label: $gettext('Operating Environment'), value: ENVIRONMENT_CATEGORY },
-        ].filter(
+        categories={tabs.filter(
           ({ value }) =>
             value === category || items.some((item) => item.categories.includes(value)),
         )}
