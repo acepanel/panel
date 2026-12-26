@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
-"PO-Revision-Date: 2026-12-26 07:17\n"
+"PO-Revision-Date: 2026-12-26 09:28\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -4539,8 +4539,8 @@ msgstr "更新前备份面板失败"
 msgid "failed to bind certificate to mail server: %v"
 msgstr "绑定证书到邮件服务器失败：%v"
 
-#: internal/data/ssh.go:69
-#: internal/data/ssh.go:99
+#: internal/data/ssh.go:100
+#: internal/data/ssh.go:70
 msgid "failed to check ssh connection: %v"
 msgstr "检查 ssh 连接失败：%v"
 
@@ -4589,7 +4589,7 @@ msgstr "配置邮件服务器反代头失败"
 msgid "failed to connect target server: %v"
 msgstr "连接目标服务器失败：%v"
 
-#: internal/data/ssh.go:368
+#: internal/data/ssh.go:369
 msgid "failed to connect to %s: %v"
 msgstr "连接 %s 失败：%v"
 
@@ -5037,7 +5037,7 @@ msgstr "无法挂载分区：%v"
 msgid "failed to obtain panel certificate via ACME"
 msgstr "通过 ACME 获取面板证书失败"
 
-#: internal/data/ssh.go:373
+#: internal/data/ssh.go:374
 msgid "failed to open sftp session on %s: %v"
 msgstr "在 %s 上打开 SFTP 会话失败：%v"
 
