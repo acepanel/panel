@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
 "Language: zh_CN\n"
-"PO-Revision-Date: 2026-12-26 11:06\n"
+"PO-Revision-Date: 2026-12-26 12:52\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -2102,7 +2102,7 @@ msgstr "总计：%{ count }"
 msgid "Fullscreen Display"
 msgstr "全屏显示"
 
-#: src/layouts/header/components/MenuCollapse.tsx:18
+#: src/layouts/header/components/MenuCollapse.tsx:19
 msgid "Menu Zoom"
 msgstr "菜单缩放"
 
@@ -2213,7 +2213,7 @@ msgid "Close Right"
 msgstr "关闭右侧"
 
 #: src/locales/menu.ts:6
-#: src/views/home/QuickApps.tsx:59
+#: src/views/home/QuickApps.tsx:63
 msgid "Apps"
 msgstr "应用"
 
@@ -2341,6 +2341,7 @@ msgstr "容器引擎未安装"
 
 #: src/router/guard/app-install-guard.ts:20
 #: src/views/app/InstalledView.tsx:126
+#: src/views/home/QuickApps.tsx:124
 msgid "App not installed"
 msgstr "应用未安装"
 
@@ -2640,6 +2641,7 @@ msgid "Version"
 msgstr "版本"
 
 #: src/views/app/ItemTable.tsx:85
+#: src/views/home/QuickApps.tsx:98
 msgid "Show in Home"
 msgstr "在主页显示"
 
@@ -10333,17 +10335,21 @@ msgstr "面板内部版本"
 msgid "Panel Compile Information"
 msgstr "面板编译信息"
 
-#: src/views/home/QuickApps.tsx:47
+#: src/views/home/QuickApps.tsx:51
 msgid "Order updated"
 msgstr "排序已更新"
 
-#: src/views/home/QuickApps.tsx:57
+#: src/views/home/QuickApps.tsx:61
 msgid "You have not set any apps to display here!"
 msgstr "您尚未设置任何要在此处显示的应用！"
 
-#: src/views/home/QuickApps.tsx:86
+#: src/views/home/QuickApps.tsx:92
 msgid "Quick Apps"
 msgstr "快捷应用"
+
+#: src/views/home/QuickApps.tsx:102
+msgid "Customize"
+msgstr "自定义"
 
 #: src/views/home/RealtimeMonitor.tsx:97
 msgid "Total Sent"
