@@ -90,16 +90,23 @@
 
 /* 切换明暗时，新配色从按钮处向外扩散 */
 ::view-transition-old(root) {
-  animation: none;
+  /* 播完即隐藏 */
+  animation: theme-conceal 0.5s step-end both;
 }
 
 ::view-transition-new(root) {
-  animation: theme-reveal 0.5s ease-in-out;
+  animation: theme-reveal 0.5s ease-in-out both;
 }
 
 /* 组件自身的变色过渡会让刚露出的部分仍是旧颜色 */
 :root:active-view-transition * {
   transition: none;
+}
+
+@keyframes theme-conceal {
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes theme-reveal {
