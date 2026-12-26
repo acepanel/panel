@@ -41,7 +41,7 @@ export default function FormActions({
       )}
       <Flex gap="small" className="ms-auto">
         {dirty && <Button onClick={onReset}>{resetText}</Button>}
-        <SubmitButton disabled={!dirty} onSubmit={onSave}>
+        <SubmitButton clean={!dirty} onSubmit={onSave}>
           {restart ? $gettext('Save and Restart') : $gettext('Save')}
         </SubmitButton>
       </Flex>

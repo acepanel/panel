@@ -11,10 +11,10 @@ export function openPage(path: string, tab?: string) {
   void navigate(path)
 }
 
-/** 在文件管理中打开目录，已有该目录的标签时切过去，否则新建 */
+/** 在文件管理中打开目录，已有该目录且不在搜索的标签时切过去，否则新建 */
 export function openInFiles(path: string) {
   const { tabs, switchTab, createTab } = useFileStore.getState()
-  const opened = tabs.find((tab) => tab.path === path)
+  const opened = tabs.find((tab) => tab.path === path && !tab.keyword)
   if (opened) switchTab(opened.id)
   else createTab(path)
   void navigate('/file')

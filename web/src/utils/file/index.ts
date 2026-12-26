@@ -339,7 +339,7 @@ const dirname = (path: string) => {
 
 /** 带序号的文件名，如 a-1.txt、a-1.tar.gz */
 const numberedName = (path: string, n: number) => {
-  const [, base, ext = ''] = getFilename(path).match(/^(.+?)(\.tar\.\w+|\.[^.]*)?$/)!
+  const [, base, ext = ''] = getFilename(path).match(/^(.+?)(\.tar\.\w+|\.[^.]*)?$/s)!
   return `${base}-${n}${ext}`
 }
 

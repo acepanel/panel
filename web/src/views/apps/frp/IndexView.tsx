@@ -165,7 +165,7 @@ function RunUserForm({ service, initial }: { service: Service; initial: RunUser 
       <FormSection
         title={$gettext('Run User')}
         actions={
-          <SubmitButton disabled={changed.length === 0} onSubmit={handleSave}>
+          <SubmitButton clean={changed.length === 0} onSubmit={handleSave}>
             {$gettext('Save and Restart')}
           </SubmitButton>
         }

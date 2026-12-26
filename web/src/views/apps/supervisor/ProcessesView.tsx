@@ -172,6 +172,12 @@ export default function ProcessesView({ service }: { service: string }) {
               running && {
                 key: 'restart',
                 label: $gettext('Restart'),
+                confirm: {
+                  content: $gettext('Are you sure you want to restart process %{ name }?', {
+                    name,
+                  }),
+                  okText: $gettext('Restart'),
+                },
                 onClick: () =>
                   act(supervisor.restartProcess(name), $gettext('Restarted successfully')),
               },

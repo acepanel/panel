@@ -1,10 +1,13 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
+import { arrayMove } from '@dnd-kit/helpers'
 import { Button, ConfigProvider, Input } from 'antd'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
 import { generateRandomString } from '@/utils/common'
 import { $gettext } from '@/utils/gettext'
+
+import SortableList, { DragHandle } from './SortableList'
 
 export interface DynamicInputProps<T> {
   id?: string
@@ -25,7 +28,7 @@ const newId = () => generateRandomString(8)
 
 const firstInput = (row?: Element) => row?.querySelector('input')?.focus()
 
-/** 可增删的列表，回车跳到下一个输入框，在最后一行时新增一行 */
+/** 可增删和拖动排序的列表，回车跳到下一个输入框，在最后一行时新增一行 */
 export default function DynamicInput<T = string>({
   id,
   value,
@@ -52,6 +55,10 @@ export default function DynamicInput<T = string>({
   const remove = (index: number) => {
     setIds(ids.toSpliced(index, 1))
     onChange?.(items.toSpliced(index, 1))
+  }
+  const move = (from: number, to: number) => {
+    setIds(arrayMove(ids, from, to))
+    onChange?.(arrayMove(items, from, to))
   }
   const update = (index: number, next: T) => onChange?.(items.with(index, next))
 
@@ -80,7 +87,12 @@ export default function DynamicInput<T = string>({
   }
 
   const renderRow = (item: T, index: number) => (
-    <div key={ids[index] ?? index} data-row className="flex items-start gap-2">
+    <div data-row className="flex items-start gap-2">
+      {items.length > 1 && !locked && (
+        <div className="flex h-8 items-center">
+          <DragHandle />
+        </div>
+      )}
       <div className="min-w-0 flex-1">
         {children ? (
           children(item, (next) => update(index, next), index)
@@ -105,7 +117,13 @@ export default function DynamicInput<T = string>({
 
   return (
     <div id={id} className="flex w-full flex-col gap-2" onKeyDown={handleKeyDown}>
-      {items.map(renderRow)}
+      <SortableList
+        items={items.map((item, index) => ({ _id: ids[index] ?? String(index), item }))}
+        onMove={move}
+        disabled={locked}
+      >
+        {({ item }, index) => renderRow(item, index)}
+      </SortableList>
       <Button
         data-add
         type="dashed"

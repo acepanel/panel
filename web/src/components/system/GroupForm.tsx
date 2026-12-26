@@ -48,7 +48,7 @@ function GroupSection<T extends object>({
     <FormSection
       {...props}
       actions={
-        <SubmitButton disabled={!dirty} onSubmit={() => onSave(form.getFieldsValue(true))}>
+        <SubmitButton clean={!dirty} onSubmit={() => onSave(form.getFieldsValue(true))}>
           {okText}
         </SubmitButton>
       }

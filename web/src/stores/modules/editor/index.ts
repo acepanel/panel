@@ -176,8 +176,12 @@ export const useEditorStore = create<EditorState>()(
         closeSavedTabs: () => closeWhere((tab) => !tab.modified),
         closePath: (path) => closeWhere((tab) => isWithin(tab.path, path)),
         movePath: (from, to) => {
-          // 目标已被覆盖
-          get().closePath(to)
+          // 目标已被覆盖，两边路径重合时留下有未保存修改的
+          const dropped = get().tabs.filter(({ path, modified }) => {
+            if (isWithin(path, to)) return !modified || findTab(movedPath(path, to, from))?.modified
+            return !modified && isWithin(path, from) && findTab(movedPath(path, from, to))?.modified
+          })
+          closeWhere((tab) => dropped.some(({ path }) => path === tab.path))
           for (const [path, model] of Array.from(editorModels)) {
             editorModels.delete(path)
             editorModels.set(movedPath(path, from, to), model)

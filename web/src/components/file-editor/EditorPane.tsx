@@ -35,7 +35,9 @@ const openModel = (monaco: typeof Monaco, path: string) => {
   const opened = editorModels.get(path)
   if (opened) return opened
 
-  const { originalContent, language } = selectActiveEditorTab(useEditorStore.getState())!
+  const { originalContent, language } = useEditorStore
+    .getState()
+    .tabs.find((tab) => tab.path === path)!
   const model = monaco.editor.createModel(originalContent, language)
   editorModels.set(path, model)
   return model

@@ -109,7 +109,7 @@ function Content(props: ContentProps) {
     queryFn: () => muteAlert(() => home.installedEnvironment()),
   })
   // 保存后没能重新读取时，旧配置不能再编辑
-  const error = config.error ?? environment.error
+  const error = config.error ?? (environment.data ? null : environment.error)
   if (error || !config.data || !environment.data) {
     return (
       <LoadState

@@ -204,14 +204,14 @@ function InUseBadge({ port, protocol }: { port: number; protocol: string }) {
 }
 
 function PortUsage({ port, protocol }: { port: number; protocol: string }) {
-  const { data, error, refetch } = useQuery({
+  const { data, error, isPending, refetch } = useQuery({
     queryKey: ['firewall', 'portUsage', port, protocol],
     queryFn: () => muteAlert(() => firewall.portUsage(port, protocol)),
   })
 
   if (error) return <LoadError error={error} onRetry={refetch} />
-  if (!data) return <Spin size="small" className="p-3" />
-  if (data.length === 0) return $gettext('No process information')
+  if (isPending) return <Spin size="small" className="p-3" />
+  if (!data?.length) return $gettext('No process information')
   return (
     <div className="cus-scroll-y max-h-75 max-w-80 divide-y divide-border-default md:max-w-120">
       {data.map((process: any) => (

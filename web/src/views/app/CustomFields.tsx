@@ -35,7 +35,8 @@ export default function CustomFields({ data, error, onRetry }: CustomFieldsProps
           'Runs before configure, can be used to download and prepare third-party module sources.',
         )}
       >
-        <CommonEditor lang="shell" height="10rem" />
+        {/* 按 Ctrl+S 不直接开始安装 */}
+        <CommonEditor lang="shell" height="10rem" onSave={() => {}} />
       </Form.Item>
       <Form.Item
         name="args"

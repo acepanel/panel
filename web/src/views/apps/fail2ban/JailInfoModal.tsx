@@ -64,7 +64,17 @@ function Content({ name, onUnbanned }: Pick<JailInfoModalProps, 'name' | 'onUnba
       width: 100,
       render: (_, { ip }) => (
         <RowActions
-          actions={[{ key: 'unban', label: $gettext('Unban'), onClick: () => handleUnban(ip) }]}
+          actions={[
+            {
+              key: 'unban',
+              label: $gettext('Unban'),
+              confirm: {
+                content: $gettext('Are you sure you want to unban %{ ip }?', { ip }),
+                okText: $gettext('Unban'),
+              },
+              onClick: () => handleUnban(ip),
+            },
+          ]}
         />
       ),
     },

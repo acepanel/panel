@@ -11,7 +11,7 @@ import { muteAlert } from '@/utils/http'
 
 export default function ProcessCard({ slug }: { slug: number }) {
   const { data, error, isFetching, refetch } = useQuery({
-    queryKey: ['php', 'processes', slug],
+    queryKey: ['php', 'load', 'processes', slug],
     queryFn: () => muteAlert(() => php.processes(slug)),
   })
 

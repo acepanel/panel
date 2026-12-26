@@ -56,7 +56,7 @@ function SettingsForm({ saved }: { saved: any }) {
   const { form } = formProps
 
   const handleSave = async () => {
-    if (!(await confirmRestart())) return
+    if (!(await confirmRestart())) return false
     const values = getValues()
     await docker.updateSettings(values)
     queryClient.setQueryData(queryKey, values)

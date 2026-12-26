@@ -242,7 +242,12 @@ export default function ContainerView() {
         rowSelection={rowSelection}
         emptyAction={!keyword && createButton}
       />
-      <ContainerCreate {...modalProps('form')} editId={current?.id} name={current?.name} />
+      <ContainerCreate
+        {...modalProps('form')}
+        editId={current?.id}
+        name={current?.name}
+        onReplaced={unselect}
+      />
       <ContainerInfoModal {...modalProps('info')} containerId={current?.id} name={current?.name} />
       <RealtimeLogModal {...modalProps('log')} name={current?.name} container={current?.name} />
       <ContainerRenameModal {...modalProps('rename')} id={current?.id} name={current?.name} />

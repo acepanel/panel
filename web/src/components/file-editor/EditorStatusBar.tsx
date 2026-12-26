@@ -118,7 +118,7 @@ export default function EditorStatusBar() {
         value={tab.lineEnding}
         onChange={(value) => updateLineEnding(path, value)}
       >
-        <Button type="text" size="small" className="text-xs">
+        <Button type="text" size="small" className="text-xs" disabled={tab.loading}>
           {tab.lineEnding}
         </Button>
       </Popselect>

@@ -49,7 +49,7 @@ export default function SaveField<Value>({
               {children}
             </Form.Item>
           </div>
-          <SubmitButton disabled={!values || values.value === saved} onSubmit={handleSave}>
+          <SubmitButton clean={!values || values.value === saved} onSubmit={handleSave}>
             {okText}
           </SubmitButton>
         </Flex>

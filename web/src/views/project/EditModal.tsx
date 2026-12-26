@@ -115,6 +115,7 @@ type Model = ReturnType<typeof fromProject>
 // 0 表示不写入服务文件
 const toPayload = (values: Model) => ({
   ...values,
+  environments: values.environments.filter(({ key }) => key.trim()),
   restart_max: values.restart_max ?? 0,
   timeout_start_sec: values.timeout_start_sec ?? 0,
   timeout_stop_sec: values.timeout_stop_sec ?? 0,

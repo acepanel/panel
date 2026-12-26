@@ -102,6 +102,7 @@ export default function ElasticsearchDocList({
           <>
             {serverSelect}
             <SearchInput
+              manual
               className="md:w-75"
               placeholder={$gettext('Search query, e.g. field:value')}
               onSearch={setSearch}

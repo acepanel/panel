@@ -242,7 +242,7 @@ function refreshFiles() {
     () => {
       refreshTimer = undefined
       refreshedAt = Date.now()
-      void queryClient.invalidateQueries({ queryKey: ['file'] })
+      void queryClient.invalidateQueries({ queryKey: ['file', 'list'] })
     },
     Math.max(0, refreshedAt + REFRESH_MS - Date.now()),
   )

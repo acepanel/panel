@@ -155,6 +155,7 @@ export default function UserList({ servers }: { servers: any[] }) {
                   })}
                 </ConfirmContent>
               ),
+              countdown: 5,
               onClick: () => handleDelete(row.id),
             }),
           ]}

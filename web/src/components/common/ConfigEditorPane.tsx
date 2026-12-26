@@ -1,5 +1,5 @@
 import { hashKey, useQuery, type QueryKey } from '@tanstack/react-query'
-import { Alert, Flex, Typography } from 'antd'
+import { Alert, Flex, Form, Typography } from 'antd'
 import { useState, type ReactNode } from 'react'
 
 import FormActions from '@/components/system/FormActions'
@@ -83,12 +83,12 @@ function Editor({
 
   const handleSave = async () => {
     setError('')
-    if ((await onBeforeSave?.()) === false) return
+    if ((await onBeforeSave?.()) === false) return false
     try {
       await muteAlert(() => save(content))
     } catch (error) {
       setError((error as Error).message)
-      return
+      throw error
     }
     // 保存期间可能又有修改，编辑器内容保持不变
     setDraft(getDraft() ?? initial, content)
@@ -98,7 +98,7 @@ function Editor({
   }
 
   return (
-    <>
+    <Form className="flex flex-col gap-2">
       {error && (
         <Alert
           showIcon
@@ -110,7 +110,6 @@ function Editor({
       <CommonEditor
         value={content}
         onChange={(value) => setDraft(value === initial ? undefined : value)}
-        onSave={dirty ? handleSave : undefined}
         lang={lang}
         height={height}
       />
@@ -124,6 +123,6 @@ function Editor({
         }}
         onSave={handleSave}
       />
-    </>
+    </Form>
   )
 }

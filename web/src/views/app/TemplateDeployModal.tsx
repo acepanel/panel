@@ -293,7 +293,8 @@ function AdvancedFields({ mode, original = '' }: AdvancedFieldsProps) {
     <>
       <Form.Item name={[mode, 'compose']} label={$gettext('Compose Content')}>
         {mode === 'create' ? (
-          <CommonEditor lang="yaml" height="40vh" />
+          // 按 Ctrl+S 不直接开始部署
+          <CommonEditor lang="yaml" height="40vh" onSave={() => {}} />
         ) : (
           <ComposeDiff original={original} />
         )}

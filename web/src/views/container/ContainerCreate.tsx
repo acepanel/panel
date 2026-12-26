@@ -37,6 +37,8 @@ interface ContainerCreateProps {
   editId?: string
   /** 编辑时显示在标题里 */
   name?: string
+  /** 编辑提交后调用，原容器已被替换 */
+  onReplaced?: (id: string) => void
 }
 
 export default function ContainerCreate({
@@ -44,6 +46,7 @@ export default function ContainerCreate({
   onOpenChange,
   editId,
   name,
+  onReplaced,
 }: ContainerCreateProps) {
   const [pending, run] = useAsyncPending()
   const title = editId ? $gettext('Edit Container') : $gettext('Create Container')
@@ -57,12 +60,18 @@ export default function ContainerCreate({
       closable={!pending}
       keyboard={!pending}
     >
-      <Content editId={editId} pending={pending} run={run} onClose={() => onOpenChange(false)} />
+      <Content
+        editId={editId}
+        pending={pending}
+        run={run}
+        onReplaced={onReplaced}
+        onClose={() => onOpenChange(false)}
+      />
     </AppModal>
   )
 }
 
-interface ContentProps {
+interface ContentProps extends Pick<ContainerCreateProps, 'onReplaced'> {
   editId?: string
   pending: boolean
   run: ReturnType<typeof useAsyncPending>[1]
@@ -121,7 +130,15 @@ interface CreateFormProps extends ContentProps {
 
 type PullResult = 'success' | 'background' | 'cancel'
 
-function CreateForm({ editId, pending, run, networks, initial, onClose }: CreateFormProps) {
+function CreateForm({
+  editId,
+  pending,
+  run,
+  networks,
+  initial,
+  onReplaced,
+  onClose,
+}: CreateFormProps) {
   const [form] = Form.useForm<ContainerModel>()
   const [groups, setGroups] = useState(() => (editId ? customizedGroups(initial) : []))
   // 要替换的容器，没有时为新建
@@ -170,6 +187,7 @@ function CreateForm({ editId, pending, run, networks, initial, onClose }: Create
       setTarget(await findRemaining(target, config.name))
       return
     } finally {
+      if (target) onReplaced?.(target)
       void queryClient.invalidateQueries({ queryKey: ['container', 'containerList'] })
     }
     if (background) notifyTaskSubmitted()

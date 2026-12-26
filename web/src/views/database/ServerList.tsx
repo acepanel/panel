@@ -215,7 +215,12 @@ export default function ServerList({ servers }: ServerListProps) {
               label: $gettext('Terminal'),
               onClick: () => handleTerminal(row),
             },
-            !row.built_in && deleteAction({ name: row.name, onClick: () => handleDelete(row.id) }),
+            !row.built_in &&
+              deleteAction({
+                name: row.name,
+                countdown: 5,
+                onClick: () => handleDelete(row.id),
+              }),
           ]}
         />
       ),
