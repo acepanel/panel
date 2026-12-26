@@ -242,7 +242,11 @@ function refreshFiles() {
     () => {
       refreshTimer = undefined
       refreshedAt = Date.now()
-      void queryClient.invalidateQueries({ queryKey: ['file', 'list'] })
+      // 正在预览的内容不重新载入
+      void queryClient.invalidateQueries({
+        queryKey: ['file'],
+        predicate: ({ queryKey }) => queryKey[1] !== 'content',
+      })
     },
     Math.max(0, refreshedAt + REFRESH_MS - Date.now()),
   )
