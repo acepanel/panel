@@ -88,6 +88,30 @@
   }
 }
 
+/* 切换明暗时，新配色从按钮处向外扩散 */
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 0.5s ease-in-out;
+}
+
+/* 组件自身的变色过渡会让刚露出的部分仍是旧颜色 */
+:root:active-view-transition * {
+  transition: none;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-origin));
+  }
+
+  to {
+    clip-path: circle(142% at var(--theme-origin));
+  }
+}
+
 @utility cus-scroll-y {
   overflow-y: auto;
 
