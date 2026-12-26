@@ -2138,13 +2138,13 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: src/layouts/header/components/TaskStatus.tsx:104
-#: src/layouts/header/components/TaskStatus.tsx:118
+#: src/layouts/header/components/TaskStatus.tsx:105
+#: src/layouts/header/components/TaskStatus.tsx:119
 #: src/views/task/IndexView.tsx:16
 msgid "Panel Tasks"
 msgstr ""
 
-#: src/layouts/header/components/TaskStatus.tsx:119
+#: src/layouts/header/components/TaskStatus.tsx:120
 msgid "No running tasks"
 msgstr ""
 
