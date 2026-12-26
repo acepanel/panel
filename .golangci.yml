@@ -1,9 +1,6 @@
 version: "2"
 
-# 大量代码带 linux 构建约束，golangci-lint 只分析当前 GOOS，本地需 GOOS=linux 才能复现 CI 结果
-
 linters:
-  # 标准集之外只开能抓真实缺陷的低噪声 linter，纯风格偏好类不开
   default: standard
   enable:
     # bugs and correctness
@@ -59,7 +56,6 @@ linters:
       ignore-string-values:
         - '.+'
     gosec:
-      # 面板以 root 代管整机，执行外部命令与任意路径读写是本职工作，这几类整类不适用（见 AGENTS.md）
       excludes:
         - G204 # 执行外部命令
         - G301 # 创建目录的权限
@@ -82,6 +78,5 @@ linters:
           - noctx
 
 issues:
-  # 默认同类截断 3 条、单 linter 截断 50 条，会让人以为修完可见的就干净了
   max-same-issues: 0
   max-issues-per-linter: 0

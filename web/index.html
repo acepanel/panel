@@ -9,7 +9,6 @@
     />
     <link href="/favicon.ico" rel="icon" />
     <script>
-      // 首屏绘制前按上次的主题着色，避免暗色下闪白
       try {
         if (JSON.parse(localStorage.getItem('theme')).state.darkMode)
           document.documentElement.classList.add('dark')
@@ -113,7 +112,6 @@
   </head>
   <body>
     <div id="app"></div>
-    <!-- 首屏渲染后由 router/Root 移除 -->
     <div id="loading" class="loading-container">
       <div class="loading-spin-container">
         <div class="loading-spin">
