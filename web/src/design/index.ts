@@ -63,9 +63,8 @@ const buildTheme = (dark: boolean, scale: number): ThemeConfig => {
         iconSize: px(16),
         itemHeight: px(36),
         itemMarginBlock: px(2),
-        // 与内缩合起来同标志左侧对齐
+        // 与内缩合起来同标志居中对齐
         itemMarginInline: px(8),
-        itemPaddingInline: px(12),
         collapsedWidth: px(56),
         // 未选中的弱化一级，突出当前项
         itemColor: dark ? 'rgba(255,255,255,.65)' : 'rgba(0,0,0,.65)',

@@ -13,18 +13,20 @@ export default function SideLogo() {
   return (
     <Link
       to="/"
-      className={clsx(
-        'flex h-14 shrink-0 items-center gap-2',
-        isMobile || !collapsed ? 'px-5' : 'justify-center px-3',
-      )}
+      className="flex h-14 shrink-0 items-center gap-2 ps-3 pe-2"
       onClick={() => setDrawerOpen(false)}
     >
       <img src={logo || logoImg} alt={name} className="h-8 max-w-full shrink-0 object-contain" />
-      {(isMobile || !collapsed) && (
-        <Typography.Text strong ellipsis={{ tooltip: name }} className="text-lg">
-          {name}
-        </Typography.Text>
-      )}
+      <Typography.Text
+        strong
+        ellipsis={{ tooltip: name }}
+        className={clsx(
+          'text-lg transition-opacity duration-200',
+          collapsed && !isMobile && 'opacity-0',
+        )}
+      >
+        {name}
+      </Typography.Text>
     </Link>
   )
 }

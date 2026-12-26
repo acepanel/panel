@@ -39,8 +39,14 @@ export default function SideMenu({ menus, className }: SideMenuProps) {
       items={menus.map(({ path, title, group, icon: Icon }, index) => ({
         key: path,
         icon: <Icon />,
-        label: <Link to={path}>{translateTitle(title)}</Link>,
-        className: index > 0 && menus[index - 1]!.group !== group ? 'mt-4' : undefined,
+        // 外层文字已有变色过渡，再叠一层会比图标慢一倍
+        label: (
+          <Link to={path} className="transition-none">
+            {translateTitle(title)}
+          </Link>
+        ),
+        // 固定内边距和最小宽度，折叠动画中图标不移动也不被裁切
+        className: clsx('min-w-10 px-3', index > 0 && menus[index - 1]!.group !== group && 'mt-4'),
         onMouseEnter: () => preload(path),
       }))}
       onClick={({ key }) => handleClick(key)}
