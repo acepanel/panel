@@ -187,7 +187,6 @@ export default function AccountView() {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

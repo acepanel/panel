@@ -128,7 +128,6 @@ export default function ModulesView() {
       ) : (
         <DataTable
           rowKey="name"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

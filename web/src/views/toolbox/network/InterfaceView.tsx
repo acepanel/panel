@@ -259,7 +259,6 @@ export default function InterfaceView() {
       ) : (
         <DataTable
           rowKey="name"
-          striped
           loading={isLoading}
           columns={columns}
           dataSource={data?.items ?? []}

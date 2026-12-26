@@ -193,7 +193,6 @@ function Browser({ initialPath, dir, onSelect, onCancel }: BrowserProps) {
           // 换目录、新建时回到顶部
           key={`${path}:${creating}`}
           virtual
-          striped
           size="small"
           rowKey="full"
           scroll={{ y: '60vh' }}

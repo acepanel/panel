@@ -129,7 +129,6 @@ export default function TaskView() {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

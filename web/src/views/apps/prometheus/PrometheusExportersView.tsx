@@ -155,13 +155,7 @@ export default function PrometheusExportersView() {
       {error ? (
         <LoadError error={error} onRetry={refetch} />
       ) : (
-        <DataTable
-          rowKey="slug"
-          striped
-          loading={isFetching}
-          columns={columns}
-          dataSource={data ?? []}
-        />
+        <DataTable rowKey="slug" loading={isFetching} columns={columns} dataSource={data ?? []} />
       )}
       <AppModal
         open={configOpen}

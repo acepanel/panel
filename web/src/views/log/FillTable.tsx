@@ -55,7 +55,6 @@ export default function FillTable({
       <DataTable
         rowKey="_id"
         size="small"
-        striped
         virtual
         fill
         showHeader={!isMobile}

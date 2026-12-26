@@ -153,7 +153,6 @@ export default function JailsView() {
       ) : (
         <DataTable
           rowKey="name"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

@@ -33,9 +33,12 @@ export interface EChartProps {
 }
 
 const colors = {
-  light: ['#18a058', '#4f7be8', '#d97706', '#9b6dd8'],
-  dark: ['#36ad6a', '#3987e5', '#d08a1d', '#9085e9'],
+  light: ['#0f7b48', '#3b82d6', '#c77700', '#9b6dd8'],
+  dark: ['#2ba56c', '#5b9be8', '#c98a1c', '#9b85e6'],
 }
+
+const lineColors = { light: '#e4e7e5', dark: '#2b312e' }
+const labelColors = { light: '#66716b', dark: '#8a9690' }
 
 const themeName = (dark: boolean) => (dark ? 'dark' : 'default')
 
@@ -47,11 +50,12 @@ const withIds = (series: any): any[] =>
 function withDefaults(option: Record<string, any>, dark: boolean, px: (value: number) => number) {
   const { legend, grid, xAxis, yAxis, series } = option
   // 坐标轴不继承全局字号
-  const axisLabel = { fontSize: px(12) }
+  const mode = dark ? 'dark' : 'light'
+  const axisLabel = { fontSize: px(12), color: labelColors[mode] }
 
   return {
     backgroundColor: 'transparent',
-    color: dark ? colors.dark : colors.light,
+    color: colors[mode],
     textStyle: { fontSize: px(12) },
     ...option,
     ...(legend && {
@@ -62,17 +66,29 @@ function withDefaults(option: Record<string, any>, dark: boolean, px: (value: nu
         itemWidth: px(14),
         itemHeight: px(3),
         // 自带的灰色在深色下比选中的还亮
-        ...(dark && { inactiveColor: '#4b5563' }),
+        ...(dark && { inactiveColor: '#56605b' }),
         ...legend,
       },
     }),
     ...(xAxis && {
-      grid: { left: 0, right: px(12), top: px(40), bottom: 0, outerBoundsMode: 'same', ...grid },
-      xAxis: { ...xAxis, axisLabel: { ...axisLabel, ...xAxis.axisLabel } },
+      grid: {
+        left: px(4),
+        right: px(12),
+        top: px(40),
+        bottom: 0,
+        outerBoundsMode: 'same',
+        ...grid,
+      },
+      xAxis: {
+        axisLine: { lineStyle: { color: lineColors[mode] } },
+        axisTick: { show: false },
+        ...xAxis,
+        axisLabel: { ...axisLabel, ...xAxis.axisLabel },
+      },
       yAxis: [yAxis].flat().map((axis) => ({
         ...axis,
         axisLabel: { ...axisLabel, ...axis.axisLabel },
-        splitLine: { lineStyle: { type: 'dashed' }, ...axis.splitLine },
+        splitLine: { lineStyle: { color: lineColors[mode] }, ...axis.splitLine },
       })),
     }),
     series: withIds(series).map((item) =>

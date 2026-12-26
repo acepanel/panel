@@ -126,7 +126,6 @@ function Content({ id }: { id: number }) {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

@@ -9,5 +9,5 @@ export interface StatTableProps extends DataTableProps<any> {
 
 export default function StatTable({ error, onRetry, ...props }: StatTableProps) {
   if (error) return <LoadError error={error} onRetry={onRetry} />
-  return <DataTable striped size="small" {...props} />
+  return <DataTable size="small" {...props} />
 }

@@ -147,7 +147,6 @@ export default function EventsPane({ start, end, filters, onFiltersChange }: Eve
       ) : (
         <DataTable
           rowKey="id"
-          striped
           size="small"
           loading={loading}
           columns={columns}

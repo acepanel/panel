@@ -169,7 +169,6 @@ function Tables({ api, slug, database, onDatabaseChange, sort }: TablesProps) {
       ) : (
         <DataTable<any>
           rowKey={tableRowKey}
-          striped
           virtual
           scroll={{ y: '60vh' }}
           loading={loading}
@@ -297,7 +296,6 @@ function Binlog({ api, slug, onOpenConfig }: MysqlMaintenanceViewProps) {
       </Card>
       <DataTable<any>
         rowKey="name"
-        striped
         scroll={{ y: '60vh' }}
         loading={isFetching}
         columns={[

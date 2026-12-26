@@ -37,7 +37,6 @@ export default function PHPView() {
       ) : (
         <DataTable<any>
           rowKey="version"
-          striped
           loading={isFetching}
           columns={[
             {

@@ -214,7 +214,6 @@ export default function ListView({ type, onTypeChange }: Props) {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

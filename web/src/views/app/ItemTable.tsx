@@ -18,7 +18,7 @@ import { notifyTaskSubmitted } from '@/utils/task'
 import type { Item } from './items'
 import VersionModal from './VersionModal'
 
-interface ItemTableProps extends Omit<DataTableProps<Item>, 'columns' | 'rowKey' | 'striped'> {
+interface ItemTableProps extends Omit<DataTableProps<Item>, 'columns' | 'rowKey'> {
   /** 读取失败时代替表格显示 */
   error: Error | null
   onRetry: () => unknown
@@ -145,7 +145,7 @@ export default function ItemTable({ error, onRetry, status, show, ...props }: It
       {error ? (
         <LoadError error={error} onRetry={onRetry} />
       ) : (
-        <DataTable rowKey="key" striped columns={columns.filter((column) => !!column)} {...props} />
+        <DataTable rowKey="key" columns={columns.filter((column) => !!column)} {...props} />
       )}
       <VersionModal open={installOpen} onOpenChange={setInstallOpen} item={installing} />
     </>

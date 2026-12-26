@@ -1,33 +1,37 @@
 @theme static {
-  --color-text-primary: rgb(0 0 0 / 0.88);
-  --color-text-secondary: rgb(0 0 0 / 0.65);
-  --color-text-tertiary: rgb(0 0 0 / 0.45);
-  --color-text-disabled: rgb(0 0 0 / 0.25);
+  --color-text-primary: #1a201d;
+  --color-text-secondary: #515b56;
+  --color-text-tertiary: #66716b;
+  --color-text-disabled: #a5ada9;
   --color-text-inverse: #ffffff;
 
-  --color-bg-base: #f5f5f5;
+  --color-bg-base: #f5f6f6;
   --color-bg-elevated: #ffffff;
-  --color-bg-subtle: #f5f5f5;
-  --color-bg-terminal: #0a0e1a;
+  --color-bg-subtle: #f3f5f4;
+  --color-bg-terminal: #0f1412;
 
-  --color-border-default: #f0f0f0;
-  --color-border-strong: #d9d9d9;
+  --color-border-default: #e4e7e5;
+  --color-border-strong: #d3d8d5;
 
-  --color-brand: #18a058;
-  --color-brand-hover: #0e9249;
-  --color-brand-subtle: #e8f7ee;
+  --color-brand: #0f7b48;
+  --color-brand-hover: #0c673c;
+  --color-brand-subtle: #e8f4ed;
 
-  --color-success: #18a058;
-  --color-success-subtle: #e8f7ee;
-  --color-warning: #d97706;
-  --color-warning-subtle: #fffbeb;
-  --color-error: #ff4d4f;
-  --color-error-subtle: #fff2f0;
-  --color-info: #1677ff;
+  /* solid 用于圆点、进度条等色块 */
+  --color-success: #11693c;
+  --color-success-solid: #16a05a;
+  --color-success-subtle: #e7f5ed;
+  --color-warning: #985200;
+  --color-warning-solid: #e08a00;
+  --color-warning-subtle: #fff4e0;
+  --color-error: #b42318;
+  --color-error-solid: #d92d20;
+  --color-error-subtle: #fdeceb;
+  --color-info: #2b6cb8;
 
   --color-overlay: rgb(0 0 0 / 0.45);
 
-  --font-sans: 'Inter', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'Consolas', 'Monaco', monospace;
 
   /* 字号、圆角、阴影与 antd 默认 token 一致，未列出的档位不可用；尺寸写 rem，随 design/scale 放大 */
@@ -73,31 +77,34 @@
   }
 
   .dark {
-    --color-text-primary: rgb(255 255 255 / 0.85);
-    --color-text-secondary: rgb(255 255 255 / 0.65);
-    --color-text-tertiary: rgb(255 255 255 / 0.45);
-    --color-text-disabled: rgb(255 255 255 / 0.25);
-    --color-text-inverse: #0f172a;
+    --color-text-primary: #e8ecea;
+    --color-text-secondary: #abb5b0;
+    --color-text-tertiary: #8a9690;
+    --color-text-disabled: #56605b;
+    --color-text-inverse: #121513;
 
-    --color-bg-base: #0b0f17;
-    --color-bg-elevated: #151b27;
-    --color-bg-subtle: #1e2533;
-    --color-bg-terminal: #05080f;
+    --color-bg-base: #121513;
+    --color-bg-elevated: #191d1b;
+    --color-bg-subtle: #222725;
+    --color-bg-terminal: #0c0f0d;
 
-    --color-border-default: #2a3447;
-    --color-border-strong: #374151;
+    --color-border-default: #2b312e;
+    --color-border-strong: #3a423e;
 
-    --color-brand: #36ad6a;
-    --color-brand-hover: #7dd3a3;
-    --color-brand-subtle: rgb(54 173 106 / 0.14);
+    --color-brand: #2ba56c;
+    --color-brand-hover: #4cc38a;
+    --color-brand-subtle: #182c22;
 
-    --color-success: #36ad6a;
-    --color-success-subtle: rgb(54 173 106 / 0.14);
-    --color-warning: #fbbf24;
-    --color-warning-subtle: rgb(245 158 11 / 0.12);
-    --color-error: #f87171;
-    --color-error-subtle: rgb(239 68 68 / 0.12);
-    --color-info: #38bdf8;
+    --color-success: #63d197;
+    --color-success-solid: #2fb872;
+    --color-success-subtle: #17301f;
+    --color-warning: #f3b85b;
+    --color-warning-solid: #eda02c;
+    --color-warning-subtle: #352813;
+    --color-error: #ff8f87;
+    --color-error-solid: #ee5a50;
+    --color-error-subtle: #3a1c1b;
+    --color-info: #5b9be8;
 
     --color-overlay: rgb(0 0 0 / 0.6);
 

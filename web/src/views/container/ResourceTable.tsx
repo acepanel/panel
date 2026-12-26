@@ -9,5 +9,5 @@ interface ResourceTableProps extends DataTableProps<any> {
 
 export default function ResourceTable({ error, onRetry, ...props }: ResourceTableProps) {
   if (error) return <LoadError error={error} onRetry={onRetry} />
-  return <DataTable striped {...props} />
+  return <DataTable {...props} />
 }

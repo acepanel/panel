@@ -268,7 +268,6 @@ function Bloat({ selected, onSelectedChange, sort }: BloatProps) {
       ) : (
         <DataTable
           rowKey={(row) => `${row.schema}|${row.table}`}
-          striped
           virtual
           scroll={{ y: '60vh' }}
           loading={fetching}
@@ -334,7 +333,6 @@ function SlotTable({ slots }: { slots: any[] }) {
   return (
     <DataTable<any>
       rowKey="name"
-      striped
       columns={[
         {
           title: $gettext('Slot Name'),
@@ -393,7 +391,6 @@ function ReplicationTable({ replications }: { replications: any[] }) {
   return (
     <DataTable<any>
       rowKey="key"
-      striped
       columns={[
         {
           title: $gettext('Client'),

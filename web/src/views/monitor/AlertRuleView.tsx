@@ -140,7 +140,6 @@ export default function AlertRuleView() {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

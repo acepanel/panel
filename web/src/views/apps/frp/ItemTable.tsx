@@ -125,7 +125,6 @@ export default function ItemTable({
       ) : (
         <DataTable
           rowKey="name"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

@@ -76,7 +76,6 @@ function SlowLog({ api, service }: ViewProps) {
       <DataTable<any>
         rowKey="id"
         size="small"
-        striped
         virtual
         scroll={{ y: '60vh' }}
         loading={isFetching}
@@ -142,7 +141,6 @@ function Clients({ api, service }: ViewProps) {
       <DataTable<any>
         rowKey="id"
         size="small"
-        striped
         scroll={{ y: '60vh' }}
         loading={isFetching}
         columns={[

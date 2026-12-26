@@ -172,7 +172,6 @@ export default function ListView({ type }: { type: string }) {
       ) : (
         <DataTable
           rowKey="key"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items.map(toRow)}

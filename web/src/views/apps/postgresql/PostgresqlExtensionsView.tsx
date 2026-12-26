@@ -142,13 +142,7 @@ export default function PostgresqlExtensionsView() {
       {error ? (
         <LoadError error={error} onRetry={refetch} />
       ) : (
-        <DataTable
-          rowKey="slug"
-          striped
-          loading={isFetching}
-          columns={columns}
-          dataSource={extensions}
-        />
+        <DataTable rowKey="slug" loading={isFetching} columns={columns} dataSource={extensions} />
       )}
       <AppModal
         open={enableOpen}

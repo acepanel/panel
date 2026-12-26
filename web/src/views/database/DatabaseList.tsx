@@ -200,7 +200,6 @@ export default function DatabaseList({ type, servers }: DatabaseListProps) {
       ) : (
         <DataTable
           rowKey={(row) => `${row.server_id}:${row.name}`}
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

@@ -126,7 +126,6 @@ function Content({ id }: { id: number }) {
       )}
       <DataTable
         rowKey="id"
-        striped
         loading={list.isFetching}
         columns={columns}
         dataSource={list.data?.items ?? []}

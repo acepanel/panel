@@ -242,7 +242,6 @@ export default function ProgressStep({ status, onRetry, onReset }: ProgressStepP
         <DataTable<MigrationResult>
           rowKey="key"
           size="small"
-          striped
           // 开始后先重新读取来源资源，读完才有列表
           loading={running && results.length === 0}
           columns={columns.filter((column) => !!column)}

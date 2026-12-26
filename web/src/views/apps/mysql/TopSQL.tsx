@@ -129,7 +129,6 @@ export default function TopSQL({ api, slug, service, sort, columns, tips }: TopS
       <DataTable
         rowKey="key"
         size="small"
-        striped
         scroll={{ y: '60vh' }}
         loading={loading}
         columns={[

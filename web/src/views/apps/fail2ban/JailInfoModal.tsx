@@ -97,7 +97,6 @@ function Content({ name, onUnbanned }: Pick<JailInfoModalProps, 'name' | 'onUnba
       <DataTable
         rowKey="ip"
         size="small"
-        striped
         loading={isFetching}
         columns={columns}
         dataSource={data.banned_list}

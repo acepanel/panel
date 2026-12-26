@@ -84,7 +84,6 @@ function Sessions() {
       <DataTable<any>
         rowKey="pid"
         size="small"
-        striped
         scroll={{ y: '60vh' }}
         loading={isFetching}
         columns={[

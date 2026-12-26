@@ -23,13 +23,14 @@ import type { Realtime } from './types'
 // 表格体积大，打开气泡时才加载
 const TopProcesses = lazy(() => import('./TopProcesses'))
 
-const gridClass = 'grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(9.375rem,1fr))] md:gap-y-6'
+const gridClass = 'grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(11.5rem,1fr))] md:gap-y-5'
 
 const statusOf = (percent: number) => {
-  if (percent >= 90) return { color: 'var(--color-error)', text: $gettext('Running blocked') }
-  if (percent >= 80) return { color: 'var(--color-warning)', text: $gettext('Running slowly') }
-  if (percent >= 70) return { color: 'var(--color-success)', text: $gettext('Running normally') }
-  return { color: 'var(--color-success)', text: $gettext('Running smoothly') }
+  if (percent >= 90) return { color: 'var(--color-error-solid)', text: $gettext('Running blocked') }
+  if (percent >= 80)
+    return { color: 'var(--color-warning-solid)', text: $gettext('Running slowly') }
+  if (percent >= 70) return { color: 'var(--color-brand)', text: $gettext('Running normally') }
+  return { color: 'var(--color-brand)', text: $gettext('Running smoothly') }
 }
 
 /** 单位相同时只写一次 */
@@ -146,7 +147,7 @@ interface GaugeProps {
   top?: 'cpu' | 'memory'
 }
 
-/** 桌面为仪表盘，手机为一行进度条，悬停或点击显示详情 */
+/** 桌面为圆环，手机为一行进度条，悬停或点击显示详情 */
 function Gauge({ title, percent, note, items, top }: GaugeProps) {
   const { isMobile } = useResponsive()
   const px = usePx()
@@ -159,7 +160,7 @@ function Gauge({ title, percent, note, items, top }: GaugeProps) {
     format: () => `${value}%`,
   } as const
   const noteText = (
-    <Typography.Text type="secondary" className="whitespace-nowrap tabular-nums">
+    <Typography.Text type="secondary" className="text-xs whitespace-nowrap tabular-nums">
       {note}
     </Typography.Text>
   )
@@ -204,10 +205,12 @@ function Gauge({ title, percent, note, items, top }: GaugeProps) {
           <Progress {...progress} />
         </div>
       ) : (
-        <Flex vertical align="center" gap="small" className="min-w-0 cursor-pointer text-center">
-          <span className="max-w-full truncate">{title}</span>
-          <Progress type="dashboard" size={px(120)} {...progress} />
-          {noteText}
+        <Flex align="center" className="min-w-0 cursor-pointer gap-3.5">
+          <Progress type="circle" size={px(76)} strokeWidth={8} {...progress} />
+          <Flex vertical className="min-w-0">
+            <span className="truncate font-semibold">{title}</span>
+            {noteText}
+          </Flex>
         </Flex>
       )}
     </Popover>
@@ -224,8 +227,8 @@ function GaugesSkeleton() {
         isMobile ? (
           <Skeleton key={key} active title={false} paragraph={{ rows: 2 }} />
         ) : (
-          <Flex key={key} align="center" justify="center" className="h-45">
-            <Skeleton.Avatar active size={px(120)} />
+          <Flex key={key} align="center" className="h-19">
+            <Skeleton.Avatar active size={px(76)} />
           </Flex>
         ),
       )}

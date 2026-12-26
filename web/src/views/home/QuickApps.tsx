@@ -99,7 +99,14 @@ export default function QuickApps() {
           classNames={{ content: 'cus-scroll-y max-h-80 w-60' }}
           content={<ShownApps />}
         >
-          <Button icon={<SettingOutlined />}>{$gettext('Customize')}</Button>
+          <Button
+            type="text"
+            size="small"
+            className="text-text-tertiary"
+            icon={<SettingOutlined />}
+            title={$gettext('Customize')}
+            aria-label={$gettext('Customize')}
+          />
         </Popover>
       }
     >

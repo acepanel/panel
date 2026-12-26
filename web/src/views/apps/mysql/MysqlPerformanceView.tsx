@@ -126,7 +126,6 @@ function Processes({ api, slug }: MysqlPerformanceViewProps) {
       <DataTable<any>
         rowKey="id"
         size="small"
-        striped
         scroll={{ y: '60vh' }}
         loading={isFetching}
         columns={[
@@ -219,7 +218,6 @@ function Transactions({ api, slug }: MysqlPerformanceViewProps) {
           <DataTable<any>
             className="mb-4"
             size="small"
-            striped
             loading={isFetching}
             columns={[
               {
@@ -274,7 +272,6 @@ function Transactions({ api, slug }: MysqlPerformanceViewProps) {
         // 只读事务的 ID 可能同为 0
         rowKey={(row) => `${row.thread_id}:${row.id}`}
         size="small"
-        striped
         scroll={{ y: '50vh' }}
         loading={isFetching}
         columns={[

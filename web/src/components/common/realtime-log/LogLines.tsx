@@ -26,7 +26,7 @@ const LogRow = memo(function LogRow({ line, wrap, keyword, current }: LogRowProp
         'cursor-text px-3 select-text',
         wrap ? 'min-h-[1lh] break-all whitespace-pre-wrap' : 'h-[1lh] whitespace-pre',
         current
-          ? 'bg-warning-subtle shadow-[inset_3px_0_0_var(--color-warning)]'
+          ? 'bg-warning-subtle shadow-[inset_3px_0_0_var(--color-warning-solid)]'
           : 'hover:bg-white/5',
       )}
     >
@@ -37,8 +37,8 @@ const LogRow = memo(function LogRow({ line, wrap, keyword, current }: LogRowProp
               <mark
                 key={i}
                 className={clsx(
-                  'rounded-xs text-text-inverse',
-                  current ? 'bg-warning' : 'bg-warning/60',
+                  'rounded-xs text-black',
+                  current ? 'bg-warning-solid' : 'bg-warning-solid/60',
                 )}
               >
                 {text}

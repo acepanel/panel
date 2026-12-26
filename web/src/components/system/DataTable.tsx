@@ -30,7 +30,6 @@ export interface DataTableProps<T> extends Omit<TableProps<T>, 'columns' | 'load
   /** 固定内容写 width，长短不定的写 minWidth，两者之和即横向滚动宽度。key 为 actions 的列固定在右侧 */
   columns: DataTableColumn<T>[]
   loading?: boolean
-  striped?: boolean
   /** 占满父级的剩余高度并在表内滚动，父级须是定高的 flex 列 */
   fill?: boolean
   /** 列表为空时的说明，缺省为 No data */
@@ -148,13 +147,11 @@ const weightOf = <T,>(column: DataTableColumn<T>) =>
 export default function DataTable<T extends object>({
   columns: source,
   dataSource,
-  striped,
   fill,
   emptyText = $gettext('No data'),
   emptyAction,
   virtual,
   scroll,
-  rowClassName,
   rowSelection,
   pagination = false,
   loading = false,
@@ -273,11 +270,6 @@ export default function DataTable<T extends object>({
         scroll={{ ...scroll, x: scrollX, y: heightOf(scroll?.y) }}
         locale={{ emptyText: <Empty description={emptyText}>{emptyAction}</Empty> }}
         pagination={pagination}
-        rowClassName={(record, index, indent) => {
-          const own =
-            typeof rowClassName === 'function' ? rowClassName(record, index, indent) : rowClassName
-          return clsx(striped && index % 2 === 1 && styles.striped, own)
-        }}
       />
     </OverflowTip>
   )

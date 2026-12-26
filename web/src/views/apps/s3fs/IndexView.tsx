@@ -103,7 +103,6 @@ export default function IndexView() {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

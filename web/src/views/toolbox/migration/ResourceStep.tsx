@@ -215,7 +215,6 @@ export default function ResourceStep({ plan, onPlanChange, onBack, onStart }: Re
       <DataTable<MigrationResource>
         rowKey="key"
         size="small"
-        striped
         loading={loading}
         columns={columns.filter((column) => !!column)}
         dataSource={items}

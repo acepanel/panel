@@ -75,7 +75,6 @@ export default function StreamList({
       ) : (
         <DataTable<any>
           rowKey="name"
-          striped
           loading={isFetching}
           columns={[
             {

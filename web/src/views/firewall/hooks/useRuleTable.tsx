@@ -148,7 +148,6 @@ export function useRuleTable({
   return {
     tableProps: {
       rowKey: ruleKey,
-      striped: true,
       loading: isFetching,
       dataSource: matched,
       rowSelection,

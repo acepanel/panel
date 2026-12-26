@@ -126,7 +126,6 @@ export default function GrafanaDataSourcesView() {
       ) : (
         <DataTable
           rowKey="name"
-          striped
           loading={isFetching}
           columns={columns}
           dataSource={data ?? []}

@@ -61,7 +61,6 @@ export default function LogPane() {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           size="small"
           loading={loading}
           columns={columns}

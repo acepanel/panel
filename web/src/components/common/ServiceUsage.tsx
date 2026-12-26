@@ -216,7 +216,6 @@ function Processes({ processes }: Pick<History, 'processes'>) {
     <DataTable
       rowKey="pid"
       size="small"
-      striped
       scroll={{ y: '50vh' }}
       columns={[
         { title: $gettext('Process'), key: 'name', dataIndex: 'name', width: 150, ellipsis: true },

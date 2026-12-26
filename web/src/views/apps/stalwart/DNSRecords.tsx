@@ -173,7 +173,6 @@ export default function DNSRecords({ domain, account, onAccountChange }: DNSReco
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={isFetching}
           columns={isMobile ? mobileColumns : columns}
           dataSource={[...required, ...optional]}

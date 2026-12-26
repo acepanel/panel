@@ -86,7 +86,6 @@ export default function AlertRecordView() {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

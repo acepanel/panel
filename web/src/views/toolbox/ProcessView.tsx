@@ -263,7 +263,6 @@ export default function ProcessView() {
         <DataTable
           rowKey="pid"
           size="small"
-          striped
           virtual
           fill
           onRow={(row) => ({

@@ -299,9 +299,10 @@ export default function ListView({ onCompress, onPermission, onUpload }: ListVie
           // 新目录载入前显示的仍是旧列表
           inert={list.outdated}
           className={clsx(
-            'relative h-full overflow-auto rounded-t-lg select-none',
-            grid &&
-              'grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] content-start gap-4 py-1',
+            'relative h-full overflow-auto select-none',
+            grid
+              ? 'grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] content-start gap-4 py-1'
+              : 'rounded-lg border border-border-default',
           )}
           onPointerDown={(e) => (touching.current = e.pointerType === 'touch')}
           onMouseDown={(e) => {

@@ -115,7 +115,6 @@ export default function BlocksPane() {
       ) : (
         <DataTable
           rowKey="ip"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

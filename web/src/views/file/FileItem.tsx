@@ -71,7 +71,7 @@ export function ListHeader({
       className={clsx(
         rowClass,
         // 底色同其它表格的表头，叠在不透明底色上以盖住滚动的行
-        'sticky top-0 z-10 cursor-default bg-bg-elevated bg-linear-[var(--ant-color-fill-alter),var(--ant-color-fill-alter)] font-semibold',
+        'sticky top-0 z-10 cursor-default bg-bg-elevated bg-linear-[var(--ant-color-fill-alter),var(--ant-color-fill-alter)] font-medium text-text-secondary',
       )}
     >
       <CheckCell checked={checked} indeterminate={indeterminate} onToggle={onToggleAll} />

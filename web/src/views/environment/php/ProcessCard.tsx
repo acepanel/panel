@@ -26,7 +26,6 @@ export default function ProcessCard({ slug }: { slug: number }) {
         <DataTable<any>
           rowKey="pid"
           size="small"
-          striped
           scroll={{ y: '50vh' }}
           loading={isFetching}
           columns={[

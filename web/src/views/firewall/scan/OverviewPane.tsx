@@ -205,7 +205,6 @@ function TopIPsCard({ start, end, onFilter }: RankCardProps) {
       ) : (
         <DataTable
           rowKey="source_ip"
-          striped
           size="small"
           loading={isFetching}
           columns={columns}
@@ -244,7 +243,6 @@ function TopPortsCard({ start, end, onFilter }: RankCardProps) {
       ) : (
         <DataTable
           rowKey={(row) => `${row.protocol}:${row.port}`}
-          striped
           size="small"
           loading={isFetching}
           columns={columns}

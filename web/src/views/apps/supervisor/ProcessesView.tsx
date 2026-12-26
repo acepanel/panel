@@ -232,7 +232,6 @@ export default function ProcessesView({ service }: { service: string }) {
       ) : (
         <DataTable
           rowKey="name"
-          striped
           loading={loading || status.isPending}
           columns={columns}
           dataSource={stopped ? [] : items}

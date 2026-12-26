@@ -109,7 +109,6 @@ export default function RulePane({ onEdit }: { onEdit: (rule?: Rule) => void }) 
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

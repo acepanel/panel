@@ -162,7 +162,6 @@ function Users() {
       ) : (
         <DataTable
           rowKey="username"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

@@ -40,8 +40,8 @@ async function setupMonacoWorkers() {
 
 async function setupThemes(monaco: typeof Monaco) {
   const nginx = await import('monaco-editor-nginx/esm/conf.js')
-  // 底色与页面一致，自带的灰底在深蓝卡片上很突兀
-  const colors = { 'editor.background': '#0b0f17', 'editor.lineHighlightBorder': '#2a3447' }
+  // 底色与页面一致
+  const colors = { 'editor.background': '#121513', 'editor.lineHighlightBorder': '#2b312e' }
   const { defineTheme } = monaco.editor
   defineTheme('panel-light', { base: 'vs', inherit: true, rules: [], colors: {} })
   defineTheme('panel-dark', { base: 'vs-dark', inherit: true, rules: [], colors })

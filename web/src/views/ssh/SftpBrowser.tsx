@@ -194,7 +194,6 @@ export default function SftpBrowser({ hosts, value, onChange }: SftpBrowserProps
           // 换目录时回到顶部
           key={`${hostId}:${path}`}
           virtual
-          striped
           size="small"
           rowKey="name"
           rowClassName="cursor-pointer"

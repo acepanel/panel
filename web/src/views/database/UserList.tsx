@@ -198,7 +198,6 @@ export default function UserList({ servers }: { servers: any[] }) {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={isFetching}
           columns={columns}
           dataSource={items}

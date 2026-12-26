@@ -159,7 +159,6 @@ function IndexList({ server, serverSelect, onBrowse }: IndexListProps) {
       ) : (
         <DataTable
           rowKey="name"
-          striped
           loading={isFetching}
           columns={columns}
           dataSource={data ?? []}

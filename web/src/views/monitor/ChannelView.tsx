@@ -120,7 +120,6 @@ export default function ChannelView() {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

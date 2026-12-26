@@ -220,7 +220,6 @@ export default function RedisDataView({ servers }: { servers: any[] }) {
       ) : (
         <DataTable
           rowKey="key"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

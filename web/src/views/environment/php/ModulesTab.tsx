@@ -68,7 +68,6 @@ export default function ModulesTab({ slug }: { slug: number }) {
       ) : (
         <DataTable<any>
           rowKey="slug"
-          striped
           loading={isFetching}
           columns={[
             {

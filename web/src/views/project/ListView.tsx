@@ -214,7 +214,6 @@ export default function ListView({ type }: { type: string }) {
       ) : (
         <DataTable
           rowKey="id"
-          striped
           loading={loading}
           columns={columns}
           dataSource={items}

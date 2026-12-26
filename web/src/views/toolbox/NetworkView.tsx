@@ -177,7 +177,6 @@ function ConnectionView() {
         <DataTable
           rowKey="key"
           size="small"
-          striped
           virtual
           fill
           loading={loading}

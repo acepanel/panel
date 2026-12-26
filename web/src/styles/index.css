@@ -61,6 +61,13 @@
     width: 100%;
   }
 
+  /* 深色下的危险按钮压深底色 */
+  .dark .ant-btn-color-dangerous.ant-btn-variant-solid {
+    --ant-btn-color-base: #d4403a;
+    --ant-btn-color-hover: #c93932;
+    --ant-btn-color-active: #b8322b;
+  }
+
   /* 较长的译文换行显示，不盖住右侧的列 */
   .ant-table-cell .ant-tag {
     white-space: normal;
