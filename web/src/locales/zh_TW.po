@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
-"PO-Revision-Date: 2026-12-26 09:28\n"
+"PO-Revision-Date: 2026-12-26 09:51\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -1237,9 +1237,9 @@ msgstr "CPU 使用率"
 #: src/views/environment/php/ProcessCard.tsx:64
 #: src/views/home/ResourceOverview.tsx:100
 #: src/views/home/TopProcesses.tsx:32
-#: src/views/monitor/charts.ts:108
-#: src/views/monitor/charts.ts:122
-#: src/views/monitor/SystemView.tsx:193
+#: src/views/monitor/charts.ts:101
+#: src/views/monitor/charts.ts:115
+#: src/views/monitor/SystemView.tsx:179
 #: src/views/project/ListView.tsx:141
 #: src/views/toolbox/BenchmarkView.tsx:109
 #: src/views/toolbox/BenchmarkView.tsx:170
@@ -1261,7 +1261,7 @@ msgid "Disk Write"
 msgstr "磁碟寫入"
 
 #: src/components/common/ServiceUsage.tsx:222
-#: src/views/monitor/charts.ts:350
+#: src/views/monitor/charts.ts:344
 #: src/views/tamper/LogPane.tsx:43
 #: src/views/toolbox/IndexView.tsx:23
 #: src/views/toolbox/NetworkView.tsx:92
@@ -1276,7 +1276,7 @@ msgstr "處理程序"
 #: src/views/container/create/HealthcheckFields.tsx:11
 #: src/views/container/create/StartupFields.tsx:12
 #: src/views/home/TopProcesses.tsx:50
-#: src/views/monitor/charts.ts:353
+#: src/views/monitor/charts.ts:347
 msgid "Command"
 msgstr "命令"
 
@@ -1293,7 +1293,7 @@ msgstr "命令"
 #: src/views/home/TopProcesses.tsx:48
 #: src/views/log/OperationLog.tsx:28
 #: src/views/log/SSHLog.tsx:73
-#: src/views/monitor/charts.ts:352
+#: src/views/monitor/charts.ts:346
 #: src/views/setting/IndexView.tsx:96
 #: src/views/toolbox/process/ProcessDetailModal.tsx:102
 #: src/views/toolbox/ProcessView.tsx:165
@@ -1899,7 +1899,7 @@ msgstr "無資料"
 #: src/views/file/DownloadModal.tsx:74
 #: src/views/file/FileItem.tsx:401
 #: src/views/file/itemActions.ts:62
-#: src/views/monitor/charts.ts:175
+#: src/views/monitor/charts.ts:163
 #: src/views/toolbox/SshView.tsx:289
 msgid "Download"
 msgstr "下載"
@@ -2922,7 +2922,7 @@ msgstr "參數調優"
 #: src/views/container/create/BasicFields.tsx:50
 #: src/views/home/RealtimeMonitor.tsx:188
 #: src/views/monitor/metrics.ts:64
-#: src/views/monitor/SystemView.tsx:204
+#: src/views/monitor/SystemView.tsx:190
 #: src/views/toolbox/IndexView.tsx:24
 msgid "Network"
 msgstr "網路"
@@ -7372,7 +7372,7 @@ msgstr "上傳憑證"
 #: src/views/file/itemActions.ts:108
 #: src/views/file/ListView.tsx:369
 #: src/views/file/ToolBar.tsx:125
-#: src/views/monitor/charts.ts:175
+#: src/views/monitor/charts.ts:163
 msgid "Upload"
 msgstr "上傳"
 
@@ -9468,14 +9468,14 @@ msgstr "套用到所有檔案和子目錄"
 #: src/views/file/PermissionModal.tsx:121
 #: src/views/home/RealtimeMonitor.tsx:103
 #: src/views/home/RealtimeMonitor.tsx:121
-#: src/views/monitor/charts.ts:160
+#: src/views/monitor/charts.ts:148
 msgid "Read"
 msgstr "讀取"
 
 #: src/views/file/PermissionModal.tsx:122
 #: src/views/home/RealtimeMonitor.tsx:104
 #: src/views/home/RealtimeMonitor.tsx:122
-#: src/views/monitor/charts.ts:160
+#: src/views/monitor/charts.ts:148
 msgid "Write"
 msgstr "寫入"
 
@@ -9853,8 +9853,8 @@ msgid "Search IP"
 msgstr "搜尋 IP"
 
 #: src/views/firewall/RuleView.tsx:83
-msgid "No inbound allow rules with unoccupied ports"
-msgstr "沒有包含空閒連接埠的入站允許規則"
+msgid "No unused rules"
+msgstr "沒有未使用的規則"
 
 #: src/views/firewall/RuleView.tsx:99
 msgid "Import finished: %{succeeded} succeeded, %{failed} failed"
@@ -9865,8 +9865,8 @@ msgid "Search by port or address"
 msgstr "按連接埠或地址搜尋"
 
 #: src/views/firewall/RuleView.tsx:176
-msgid "Select Unused Port Rules"
-msgstr "選擇未使用的連接埠規則"
+msgid "Select Unused"
+msgstr "選擇未使用"
 
 #: src/views/firewall/RuleView.tsx:214
 msgid "No process information"
@@ -10889,27 +10889,27 @@ msgstr "略過憑證驗證"
 msgid "Test"
 msgstr "測試"
 
-#: src/views/monitor/charts.ts:75
+#: src/views/monitor/charts.ts:73
 msgid "1 minute"
 msgstr "1 分鐘"
 
-#: src/views/monitor/charts.ts:79
+#: src/views/monitor/charts.ts:77
 msgid "5 minutes"
 msgstr "5 分鐘"
 
-#: src/views/monitor/charts.ts:80
+#: src/views/monitor/charts.ts:78
 msgid "15 minutes"
 msgstr "15 分鐘"
 
-#: src/views/monitor/charts.ts:91
+#: src/views/monitor/charts.ts:87
 msgid "Usage"
 msgstr "使用率"
 
-#: src/views/monitor/charts.ts:165
+#: src/views/monitor/charts.ts:153
 msgid "Total Read"
 msgstr "總讀取量"
 
-#: src/views/monitor/charts.ts:165
+#: src/views/monitor/charts.ts:153
 msgid "Total Write"
 msgstr "總寫入量"
 
@@ -11144,23 +11144,23 @@ msgstr "所有已採集的監控資料都將被永久刪除，警示記錄不受
 msgid "Monitoring is disabled, no new data is being collected."
 msgstr "監控已禁用，不會採集新資料。"
 
-#: src/views/monitor/SystemView.tsx:189
+#: src/views/monitor/SystemView.tsx:175
 msgid "Load"
 msgstr "負載"
 
-#: src/views/monitor/SystemView.tsx:196
+#: src/views/monitor/SystemView.tsx:182
 msgid "Disk I/O"
 msgstr "磁碟 I/O"
 
-#: src/views/monitor/SystemView.tsx:293
+#: src/views/monitor/SystemView.tsx:281
 msgid "Current Value"
 msgstr "當前值"
 
-#: src/views/monitor/SystemView.tsx:294
+#: src/views/monitor/SystemView.tsx:282
 msgid "Average"
 msgstr "平均值"
 
-#: src/views/monitor/SystemView.tsx:295
+#: src/views/monitor/SystemView.tsx:283
 msgid "Maximum"
 msgstr "最大值"
 
