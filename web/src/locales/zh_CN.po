@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
 "Language: zh_CN\n"
-"PO-Revision-Date: 2026-12-26 07:17\n"
+"PO-Revision-Date: 2026-12-26 08:15\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:118
@@ -955,7 +955,7 @@ msgstr "立即重试"
 #: src/views/file/PathInput.tsx:56
 #: src/views/firewall/IndexView.tsx:122
 #: src/views/home/UpdateView.tsx:138
-#: src/views/login/IndexView.tsx:275
+#: src/views/login/IndexView.tsx:291
 msgid "Refresh"
 msgstr "刷新"
 
@@ -1183,7 +1183,7 @@ msgstr "重启"
 
 #: src/components/common/ServiceStatus.tsx:117
 #: src/layouts/tab/components/ContextMenu.tsx:43
-#: src/router/PageError.tsx:19
+#: src/router/PageError.tsx:20
 #: src/views/environment/PHPView.tsx:48
 #: src/views/project/ListView.tsx:332
 msgid "Reload"
@@ -2153,7 +2153,7 @@ msgstr "面板任务"
 msgid "No running tasks"
 msgstr "暂无进行中的任务"
 
-#: src/layouts/header/components/ThemeMode.tsx:15
+#: src/layouts/header/components/ThemeMode.tsx:28
 msgid "Switch Theme"
 msgstr "切换主题"
 
@@ -2262,7 +2262,7 @@ msgid "Security"
 msgstr "安全"
 
 #: src/locales/menu.ts:14
-#: src/views/login/IndexView.tsx:222
+#: src/views/login/IndexView.tsx:236
 #: src/views/setting/SettingSafe.tsx:45
 msgid "Login"
 msgstr "登录"
@@ -2340,7 +2340,7 @@ msgstr "容器引擎未安装"
 msgid "App not installed"
 msgstr "应用未安装"
 
-#: src/router/PageError.tsx:17
+#: src/router/PageError.tsx:18
 #: src/utils/http/index.ts:107
 msgid "Error"
 msgstr "错误"
@@ -4348,7 +4348,7 @@ msgstr "浏览器（直连）"
 #: src/views/database/ServerModal.tsx:130
 #: src/views/database/UpdateUserModal.tsx:85
 #: src/views/database/UserList.tsx:102
-#: src/views/login/IndexView.tsx:188
+#: src/views/login/IndexView.tsx:202
 #: src/views/monitor/ChannelModal.tsx:167
 #: src/views/setting/PasswordField.tsx:11
 #: src/views/ssh/HostModal.tsx:111
@@ -5996,7 +5996,7 @@ msgstr "修改 Pure-Ftpd 监听端口"
 #: src/views/database/ServerList.tsx:170
 #: src/views/database/ServerModal.tsx:127
 #: src/views/database/UserList.tsx:84
-#: src/views/login/IndexView.tsx:178
+#: src/views/login/IndexView.tsx:192
 #: src/views/monitor/ChannelModal.tsx:160
 #: src/views/setting/CreateModal.tsx:40
 #: src/views/setting/EditModal.tsx:71
@@ -10677,42 +10677,42 @@ msgstr "已断开"
 msgid "Auth Method"
 msgstr "认证方法"
 
-#: src/views/login/IndexView.tsx:69
+#: src/views/login/IndexView.tsx:84
 msgid "Login successful!"
 msgstr "登录成功！"
 
-#: src/views/login/IndexView.tsx:110
+#: src/views/login/IndexView.tsx:125
 msgid "Failed to get encryption public key, please refresh the page and try again"
 msgstr "获取加密公钥失败，请刷新页面后重试"
 
-#: src/views/login/IndexView.tsx:157
+#: src/views/login/IndexView.tsx:171
 msgid "Authenticating with passkey..."
 msgstr "正在通过通行密钥验证……"
 
-#: src/views/login/IndexView.tsx:199
+#: src/views/login/IndexView.tsx:213
 #: src/views/setting/TwoFaModal.tsx:81
 msgid "2FA Code"
 msgstr "两步验证代码"
 
-#: src/views/login/IndexView.tsx:213
+#: src/views/login/IndexView.tsx:227
 msgid "Safe Login"
 msgstr "安全登录"
 
-#: src/views/login/IndexView.tsx:216
+#: src/views/login/IndexView.tsx:230
 msgid "Remember Me"
 msgstr "记住我"
 
-#: src/views/login/IndexView.tsx:226
+#: src/views/login/IndexView.tsx:240
 msgid "Login with Passkey"
 msgstr "使用通行密钥登录"
 
-#: src/views/login/IndexView.tsx:237
+#: src/views/login/IndexView.tsx:251
 msgid "Passkey login failed, please use username and password."
 msgstr "通行密钥登录失败，请使用用户名和密码。"
 
-#: src/views/login/IndexView.tsx:260
-#: src/views/login/IndexView.tsx:268
-#: src/views/login/IndexView.tsx:274
+#: src/views/login/IndexView.tsx:276
+#: src/views/login/IndexView.tsx:284
+#: src/views/login/IndexView.tsx:290
 msgid "Captcha Code"
 msgstr "验证码"
 
