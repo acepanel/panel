@@ -14,6 +14,9 @@ import { $gettext } from '@/utils/gettext'
 import { muteAlert } from '@/utils/http'
 import { notifyTaskSubmitted } from '@/utils/task'
 
+/** 已安装的在前，内置的在最后 */
+const rank = ({ installed, builtin }: any) => (builtin ? 2 : installed ? 0 : 1)
+
 export default function ModulesTab({ slug }: { slug: number }) {
   const [filter, setFilter] = useState('all')
   const [keyword, setKeyword] = useState('')
@@ -30,7 +33,7 @@ export default function ModulesTab({ slug }: { slug: number }) {
           .toLowerCase()
           .includes(keyword.toLowerCase()),
     )
-    .toSorted((a, b) => Number(b.installed) - Number(a.installed))
+    .toSorted((a, b) => rank(a) - rank(b))
 
   const handleInstall = async (module: string) => {
     await php.installModule(slug, module)
@@ -82,9 +85,9 @@ export default function ModulesTab({ slug }: { slug: number }) {
               key: 'installed',
               dataIndex: 'installed',
               width: 130,
-              render: (installed) =>
+              render: (installed, { builtin }) =>
                 installed ? (
-                  <Tag color="green">{$gettext('Installed')}</Tag>
+                  <Tag color="green">{builtin ? $gettext('Built-in') : $gettext('Installed')}</Tag>
                 ) : (
                   <Tag>{$gettext('Not Installed')}</Tag>
                 ),
@@ -93,38 +96,39 @@ export default function ModulesTab({ slug }: { slug: number }) {
               title: $gettext('Actions'),
               key: 'actions',
               width: 120,
-              render: (_, row) => (
-                <RowActions
-                  actions={[
-                    row.installed
-                      ? {
-                          key: 'uninstall',
-                          label: $gettext('Uninstall'),
-                          danger: true,
-                          confirm: {
-                            title: $gettext('Confirm Uninstall'),
-                            content: $gettext('Are you sure you want to uninstall %{ name }?', {
-                              name: row.name,
-                            }),
-                            okText: $gettext('Uninstall'),
+              render: (_, row) =>
+                !row.builtin && (
+                  <RowActions
+                    actions={[
+                      row.installed
+                        ? {
+                            key: 'uninstall',
+                            label: $gettext('Uninstall'),
+                            danger: true,
+                            confirm: {
+                              title: $gettext('Confirm Uninstall'),
+                              content: $gettext('Are you sure you want to uninstall %{ name }?', {
+                                name: row.name,
+                              }),
+                              okText: $gettext('Uninstall'),
+                            },
+                            onClick: () => handleUninstall(row.slug),
+                          }
+                        : {
+                            key: 'install',
+                            label: $gettext('Install'),
+                            confirm: {
+                              title: $gettext('Confirm Install'),
+                              content: $gettext('Are you sure you want to install %{ name }?', {
+                                name: row.name,
+                              }),
+                              okText: $gettext('Install'),
+                            },
+                            onClick: () => handleInstall(row.slug),
                           },
-                          onClick: () => handleUninstall(row.slug),
-                        }
-                      : {
-                          key: 'install',
-                          label: $gettext('Install'),
-                          confirm: {
-                            title: $gettext('Confirm Install'),
-                            content: $gettext('Are you sure you want to install %{ name }?', {
-                              name: row.name,
-                            }),
-                            okText: $gettext('Install'),
-                          },
-                          onClick: () => handleInstall(row.slug),
-                        },
-                  ]}
-                />
-              ),
+                    ]}
+                  />
+                ),
             },
           ]}
           dataSource={rows}

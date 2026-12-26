@@ -5,6 +5,7 @@ type EnvironmentPHPModule struct {
 	Slug        string `json:"slug"`
 	Description string `json:"description"`
 	Installed   bool   `json:"installed"`
+	Builtin     bool   `json:"builtin"` // 编译在 PHP 中，不能卸载
 }
 
 // EnvironmentPHPProcess PHP-FPM 工作进程信息

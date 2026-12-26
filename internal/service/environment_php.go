@@ -263,16 +263,10 @@ func (s *EnvironmentPHPService) ModuleList(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	raw, err := shell.Execf(r.Context(), "%s -m", s.phpPath(version, "bin/php"))
+	modules, err := s.moduleList(r.Context(), version)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
-	}
-
-	loaded := strings.Split(raw, "\n")
-	modules := s.modules(version)
-	for i := range modules {
-		modules[i].Installed = slices.Contains(loaded, modules[i].Slug)
 	}
 
 	s.log.Info(s.t.Get("php module list viewed"), slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(version)))
@@ -675,6 +669,37 @@ func (s *EnvironmentPHPService) applyLSAPI(ctx context.Context, version uint) er
 	}
 
 	return d.Reload(context.WithoutCancel(ctx))
+}
+
+// moduleList 可安装的模块及其状态，后接目录之外的内置模块
+func (s *EnvironmentPHPService) moduleList(ctx context.Context, version uint) ([]types.EnvironmentPHPModule, error) {
+	loaded, err := shell.Execf(ctx, "%s -m", s.phpPath(version, "bin/php"))
+	if err != nil {
+		return nil, err
+	}
+	// 不读 php.ini 时只剩编译在内的模块
+	builtin, err := shell.Execf(ctx, "%s -n -m", s.phpPath(version, "bin/php"))
+	if err != nil {
+		return nil, err
+	}
+
+	modules := s.modules(version)
+	for i := range modules {
+		modules[i].Installed = slices.Contains(strings.Split(loaded, "\n"), modules[i].Slug)
+	}
+	for _, name := range strings.Split(builtin, "\n") {
+		if name == "" || strings.HasPrefix(name, "[") {
+			continue
+		}
+		_, idx, ok := lo.FindIndexOf(modules, func(item types.EnvironmentPHPModule) bool { return item.Slug == name })
+		if ok {
+			modules[idx].Builtin = true
+		} else {
+			modules = append(modules, types.EnvironmentPHPModule{Name: name, Slug: name, Installed: true, Builtin: true})
+		}
+	}
+
+	return modules, nil
 }
 
 // modules 可安装的模块目录，不含安装状态
