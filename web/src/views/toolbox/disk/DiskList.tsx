@@ -263,7 +263,7 @@ const flatten = (disk: BlockDevice): Volume[] => {
 }
 
 const usageColor = (percent: number) => {
-  if (percent > 90) return 'var(--color-error)'
-  if (percent > 70) return 'var(--color-warning)'
-  return 'var(--color-success)'
+  if (percent > 90) return 'var(--color-error-solid)'
+  if (percent > 70) return 'var(--color-warning-solid)'
+  return 'var(--color-success-solid)'
 }

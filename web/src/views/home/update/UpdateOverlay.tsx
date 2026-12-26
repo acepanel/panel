@@ -36,9 +36,9 @@ const weights = {
 
 const tones = {
   updating: undefined,
-  success: 'var(--color-success)',
-  failed: 'var(--color-error)',
-  timeout: 'var(--color-warning)',
+  success: 'var(--color-success-solid)',
+  failed: 'var(--color-error-solid)',
+  timeout: 'var(--color-warning-solid)',
 }
 
 function progressOf({ phase, step, percent }: UpdateState) {

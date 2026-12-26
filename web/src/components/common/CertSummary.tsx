@@ -95,7 +95,7 @@ export default function CertSummary({ notBefore, notAfter, issuer, domains }: Pr
                     showInfo={false}
                     size={['100%', 4]}
                     percent={elapsed}
-                    strokeColor={`var(--color-${tone})`}
+                    strokeColor={`var(--color-${tone}-solid)`}
                   />
                 </div>
               ),
