@@ -98,8 +98,9 @@
   animation: theme-reveal 0.5s ease-in-out both;
 }
 
-/* 组件自身的变色过渡会让刚露出的部分仍是旧颜色 */
-:root:active-view-transition * {
+/* 组件自身的变色过渡会让刚露出的部分仍是旧颜色，缩放倍数切换见 design/scale.ts */
+:root:active-view-transition *,
+:root[data-scaling] * {
   transition: none;
 }
 

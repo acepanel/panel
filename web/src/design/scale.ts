@@ -8,10 +8,20 @@ const steps = [
 
 let scale = 1
 
+/** 切换倍数时关闭过渡，尺寸逐帧变化会使标签栏连续更新，在高刷新率的屏幕上超过 React 的上限而报错 */
+function skipTransitions() {
+  const { dataset } = document.documentElement
+  dataset.scaling = ''
+  // 等新尺寸渲染完再恢复
+  requestAnimationFrame(() => requestAnimationFrame(() => delete dataset.scaling))
+}
+
 function update() {
   // 带鱼屏宽而不高，按 16:9 的部分算
   const width = Math.min(window.innerWidth, (window.screen.height * 16) / 9)
-  scale = steps.find(({ min }) => width >= min)?.scale ?? 1
+  const next = steps.find(({ min }) => width >= min)?.scale ?? 1
+  if (next !== scale) skipTransitions()
+  scale = next
 
   const { style } = document.documentElement
   style.fontSize = `${scale * 100}%`
