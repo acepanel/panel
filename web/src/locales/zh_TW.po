@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
-"PO-Revision-Date: 2026-12-26 13:45\n"
+"PO-Revision-Date: 2026-12-26 13:48\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -2476,7 +2476,7 @@ msgstr "請求失敗"
 #: src/views/toolbox/process/ProcessStatus.tsx:13
 #: src/views/toolbox/ProcessView.tsx:249
 msgid "Waiting"
-msgstr "正在駐留等待"
+msgstr "等待中"
 
 #: src/utils/task.tsx:18
 #: src/views/apps/stalwart/StatusView.tsx:127
