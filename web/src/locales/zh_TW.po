@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Traditional\n"
 "Language: zh_TW\n"
-"PO-Revision-Date: 2026-12-26 10:48\n"
+"PO-Revision-Date: 2026-12-26 11:06\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -2147,13 +2147,13 @@ msgstr "背景任務失敗"
 msgid "View"
 msgstr "查看"
 
-#: src/layouts/header/components/TaskStatus.tsx:104
-#: src/layouts/header/components/TaskStatus.tsx:118
+#: src/layouts/header/components/TaskStatus.tsx:105
+#: src/layouts/header/components/TaskStatus.tsx:119
 #: src/views/task/IndexView.tsx:16
 msgid "Panel Tasks"
 msgstr "面板任務"
 
-#: src/layouts/header/components/TaskStatus.tsx:119
+#: src/layouts/header/components/TaskStatus.tsx:120
 msgid "No running tasks"
 msgstr "暫無進行中的任務"
 
