@@ -4286,7 +4286,7 @@ msgstr ""
 msgid "deploying certificate to website"
 msgstr ""
 
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
 msgid "device does not exist"
 msgstr ""
 
@@ -4626,7 +4626,7 @@ msgstr ""
 msgid "failed to create mount path: %v"
 msgstr ""
 
-#: internal/service/toolbox_disk.go:599
+#: internal/service/toolbox_disk.go:606
 msgid "failed to create mount point: %v"
 msgstr ""
 
@@ -5025,8 +5025,8 @@ msgstr ""
 msgid "failed to login phpMyAdmin, please check the credentials and status of server %s"
 msgstr ""
 
-#: internal/service/toolbox_disk.go:607
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
+#: internal/service/toolbox_disk.go:614
 msgid "failed to mount partition: %v"
 msgstr ""
 
