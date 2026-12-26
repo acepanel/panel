@@ -2204,7 +2204,7 @@ msgid "Close Right"
 msgstr ""
 
 #: src/locales/menu.ts:6
-#: src/views/home/QuickApps.tsx:59
+#: src/views/home/QuickApps.tsx:63
 msgid "Apps"
 msgstr ""
 
@@ -2332,6 +2332,7 @@ msgstr ""
 
 #: src/router/guard/app-install-guard.ts:20
 #: src/views/app/InstalledView.tsx:126
+#: src/views/home/QuickApps.tsx:124
 msgid "App not installed"
 msgstr ""
 
@@ -2631,6 +2632,7 @@ msgid "Version"
 msgstr ""
 
 #: src/views/app/ItemTable.tsx:85
+#: src/views/home/QuickApps.tsx:98
 msgid "Show in Home"
 msgstr ""
 
@@ -10325,16 +10327,20 @@ msgstr ""
 msgid "Panel Compile Information"
 msgstr ""
 
-#: src/views/home/QuickApps.tsx:47
+#: src/views/home/QuickApps.tsx:51
 msgid "Order updated"
 msgstr ""
 
-#: src/views/home/QuickApps.tsx:57
+#: src/views/home/QuickApps.tsx:61
 msgid "You have not set any apps to display here!"
 msgstr ""
 
-#: src/views/home/QuickApps.tsx:86
+#: src/views/home/QuickApps.tsx:92
 msgid "Quick Apps"
+msgstr ""
+
+#: src/views/home/QuickApps.tsx:102
+msgid "Customize"
 msgstr ""
 
 #: src/views/home/RealtimeMonitor.tsx:97
