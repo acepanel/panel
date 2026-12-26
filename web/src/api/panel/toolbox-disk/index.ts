@@ -14,7 +14,10 @@ export default {
   init: (device: string, fs_type: string): any =>
     http.post('/toolbox_disk/init', { device, fs_type }),
   fstabList: (): any => http.get('/toolbox_disk/fstab'),
-  fstabDelete: (mount_point: string): any => http.delete('/toolbox_disk/fstab', { mount_point }),
+  fstabCreate: (data: any): any => http.post('/toolbox_disk/fstab', data),
+  fstabUpdate: (data: any): any => http.put('/toolbox_disk/fstab', data),
+  fstabDelete: (device: string, mount_point: string): any =>
+    http.delete('/toolbox_disk/fstab', { device, mount_point }),
   lvmInfo: (): any => http.get('/toolbox_disk/lvm'),
   createPV: (device: string): any => http.post('/toolbox_disk/lvm/pv', { device }),
   removePV: (device: string): any => http.delete('/toolbox_disk/lvm/pv', { device }),

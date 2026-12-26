@@ -1,9 +1,13 @@
 package disk
 
 import (
+	"cmp"
+	"context"
+	"fmt"
 	"os"
-	"slices"
 	"strings"
+
+	"github.com/acepanel/panel/v3/pkg/systemctl"
 )
 
 type FstabEntry struct {
@@ -15,50 +19,77 @@ type FstabEntry struct {
 	Pass       string `json:"pass"` // fsck 检查顺序
 }
 
-// Fstab 读取 fstab 中的有效条目
-func Fstab() ([]FstabEntry, error) {
+// ReadFstab 返回 fstab 的全文
+func ReadFstab() (string, error) {
 	content, err := os.ReadFile("/etc/fstab")
-	if err != nil {
-		return nil, err
+	return string(content), err
+}
+
+func WriteFstab(ctx context.Context, content string) error {
+	if err := os.WriteFile("/etc/fstab", []byte(content), 0o644); err != nil {
+		return err
+	}
+	// 挂载单元由 fstab 生成，不重载时 systemd 会卸掉新挂载的文件系统
+	return systemctl.DaemonReload(ctx)
+}
+
+// EditFstab 把 old 换成 entry，old 为 nil 时追加，entry 为 nil 时删除，其余行原样保留
+func EditFstab(content string, old, entry *FstabEntry) string {
+	var lines []string
+	for line := range strings.Lines(content) {
+		line = strings.TrimSuffix(line, "\n")
+		item, ok := parseFstabLine(line)
+		if old == nil || !ok || item.Device != old.Device || item.MountPoint != old.MountPoint {
+			lines = append(lines, line)
+		} else if entry != nil {
+			lines = append(lines, entry.line())
+		}
+	}
+	if old == nil && entry != nil {
+		lines = append(lines, entry.line())
 	}
 
-	return parseFstab(string(content)), nil
+	return strings.Join(lines, "\n") + "\n"
 }
 
-// FstabHas 判断挂载点是否已写入 fstab
-func FstabHas(mountPoint string) bool {
-	entries, _ := Fstab()
-	return slices.ContainsFunc(entries, func(entry FstabEntry) bool {
-		return entry.MountPoint == mountPoint
-	})
-}
-
-func parseFstab(content string) []FstabEntry {
+// ParseFstab 解析出有效条目
+func ParseFstab(content string) []FstabEntry {
 	var entries []FstabEntry
-	for line := range strings.SplitSeq(content, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
+	for line := range strings.Lines(content) {
+		if entry, ok := parseFstabLine(line); ok {
+			entries = append(entries, entry)
 		}
-
-		fields := strings.Fields(line)
-		if len(fields) < 4 {
-			continue
-		}
-		entry := FstabEntry{
-			Device:     fields[0],
-			MountPoint: fields[1],
-			FsType:     fields[2],
-			Options:    fields[3],
-		}
-		if len(fields) >= 5 {
-			entry.Dump = fields[4]
-		}
-		if len(fields) >= 6 {
-			entry.Pass = fields[5]
-		}
-		entries = append(entries, entry)
 	}
 
 	return entries
+}
+
+func parseFstabLine(line string) (FstabEntry, bool) {
+	fields := strings.Fields(line)
+	if len(fields) < 4 || strings.HasPrefix(fields[0], "#") {
+		return FstabEntry{}, false
+	}
+
+	unescape := strings.NewReplacer(`\040`, " ", `\011`, "\t", `\134`, `\`)
+	entry := FstabEntry{
+		Device:     unescape.Replace(fields[0]),
+		MountPoint: unescape.Replace(fields[1]),
+		FsType:     fields[2],
+		Options:    unescape.Replace(fields[3]),
+	}
+	if len(fields) >= 5 {
+		entry.Dump = fields[4]
+	}
+	if len(fields) >= 6 {
+		entry.Pass = fields[5]
+	}
+
+	return entry, true
+}
+
+// line 字段以空白分隔，值里的空白须转义
+func (e *FstabEntry) line() string {
+	escape := strings.NewReplacer(" ", `\040`, "\t", `\011`, `\`, `\134`)
+	return fmt.Sprintf("%s %s %s %s %s %s",
+		escape.Replace(e.Device), escape.Replace(e.MountPoint), e.FsType, escape.Replace(e.Options), cmp.Or(e.Dump, "0"), cmp.Or(e.Pass, "0"))
 }

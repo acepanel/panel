@@ -1,17 +1,20 @@
 package service
 
 import (
+	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
-	"regexp"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
 	"github.com/libtnb/chix/v2"
+	"github.com/samber/lo"
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
@@ -70,23 +73,8 @@ func (s *ToolboxDiskService) Mount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.WriteFstab && disk.FstabHas(req.Path) {
-		Error(w, http.StatusBadRequest, s.t.Get("mount point %s already exists in fstab", req.Path))
-		return
-	}
-
 	// 挂载与写入 fstab 须整体完成，不随请求取消
 	ctx := context.WithoutCancel(r.Context())
-
-	if _, err = shell.Execf(ctx, "test -d '%s' || mkdir -p '%s'", req.Path, req.Path); err != nil {
-		Error(w, http.StatusInternalServerError, s.t.Get("failed to create mount point: %v", err))
-		return
-	}
-
-	if _, err = shell.Execf(ctx, "mount '/dev/%s' '%s'", req.Device, req.Path); err != nil {
-		Error(w, http.StatusInternalServerError, s.t.Get("failed to mount partition: %v", err))
-		return
-	}
 
 	if req.WriteFstab {
 		uuid, err := shell.Execf(ctx, "blkid -s UUID -o value '/dev/%s'", req.Device)
@@ -94,32 +82,24 @@ func (s *ToolboxDiskService) Mount(w http.ResponseWriter, r *http.Request) {
 			Error(w, http.StatusInternalServerError, s.t.Get("failed to get partition UUID: %v", err))
 			return
 		}
-		uuid = strings.TrimSpace(uuid)
 		if uuid == "" {
 			Error(w, http.StatusInternalServerError, s.t.Get("partition has no UUID"))
 			return
 		}
-
 		fsType, err := shell.Execf(ctx, "blkid -s TYPE -o value '/dev/%s'", req.Device)
 		if err != nil {
 			Error(w, http.StatusInternalServerError, s.t.Get("failed to get filesystem type: %v", err))
 			return
 		}
-		fsType = strings.TrimSpace(fsType)
-		if fsType == "" {
-			fsType = "auto"
-		}
-
-		mountOption := req.MountOption
-		if mountOption == "" {
-			mountOption = "defaults"
-		}
-
-		fstabEntry := fmt.Sprintf("UUID=%s %s %s %s 0 2", uuid, req.Path, fsType, mountOption)
-		if _, err = shell.Execf(ctx, "echo '%s' >> /etc/fstab", fstabEntry); err != nil {
-			Error(w, http.StatusInternalServerError, s.t.Get("failed to write fstab: %v", err))
+		if err = s.saveFstab(ctx, nil, &request.ToolboxDiskFstab{
+			Device: "UUID=" + uuid, MountPoint: req.Path, FsType: cmp.Or(fsType, "auto"), Options: req.MountOption,
+		}); err != nil {
+			Error(w, http.StatusInternalServerError, "%v", err)
 			return
 		}
+	} else if err = s.mount(ctx, req.Path, "/dev/"+req.Device); err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
 	}
 
 	s.log.Info(s.t.Get("partition mounted"), slog.String("type", biz.OperationTypeToolbox), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("device", req.Device), slog.String("path", req.Path), slog.Bool("write_fstab", req.WriteFstab), slog.String("mount_option", req.MountOption))
@@ -397,14 +377,59 @@ func (s *ToolboxDiskService) ExtendLV(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *ToolboxDiskService) GetFstab(w http.ResponseWriter, r *http.Request) {
-	entries, err := disk.Fstab()
+	content, err := disk.ReadFstab()
 	if err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to read fstab: %v", err))
 		return
 	}
 
 	s.log.Info(s.t.Get("fstab list viewed"), slog.String("type", biz.OperationTypeToolbox), slog.Uint64("operator_id", biz.OperatorID(r.Context())))
-	Success(w, entries)
+	Success(w, disk.ParseFstab(content))
+}
+
+func (s *ToolboxDiskService) CreateFstab(w http.ResponseWriter, r *http.Request) {
+	req, err := Bind[request.ToolboxDiskFstab](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	if err = s.saveFstab(context.WithoutCancel(r.Context()), nil, req); err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
+
+	s.log.Info(s.t.Get("fstab entry created"), slog.String("type", biz.OperationTypeToolbox), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("device", req.Device), slog.String("mount_point", req.MountPoint))
+	Success(w, nil)
+}
+
+func (s *ToolboxDiskService) UpdateFstab(w http.ResponseWriter, r *http.Request) {
+	req, err := Bind[request.ToolboxDiskFstabUpdate](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	content, err := disk.ReadFstab()
+	if err != nil {
+		Error(w, http.StatusInternalServerError, s.t.Get("failed to read fstab: %v", err))
+		return
+	}
+	old, ok := lo.Find(disk.ParseFstab(content), func(item disk.FstabEntry) bool {
+		return item.Device == req.OldDevice && item.MountPoint == req.OldMountPoint
+	})
+	if !ok {
+		Error(w, http.StatusNotFound, s.t.Get("fstab entry does not exist"))
+		return
+	}
+
+	if err = s.saveFstab(context.WithoutCancel(r.Context()), &old, &req.ToolboxDiskFstab); err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
+
+	s.log.Info(s.t.Get("fstab entry updated"), slog.String("type", biz.OperationTypeToolbox), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("device", req.Device), slog.String("mount_point", req.MountPoint))
+	Success(w, nil)
 }
 
 func (s *ToolboxDiskService) DeleteFstab(w http.ResponseWriter, r *http.Request) {
@@ -419,20 +444,18 @@ func (s *ToolboxDiskService) DeleteFstab(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// 修改 fstab 与 mount -a 不随请求取消
-	ctx := context.WithoutCancel(r.Context())
-
-	if _, err = shell.Execf(ctx, `sed -E -i 's@^[^#].*\s%s\s.*$@@g' /etc/fstab`, regexp.QuoteMeta(req.MountPoint)); err != nil {
+	content, err := disk.ReadFstab()
+	if err != nil {
+		Error(w, http.StatusInternalServerError, s.t.Get("failed to read fstab: %v", err))
+		return
+	}
+	content = disk.EditFstab(content, &disk.FstabEntry{Device: req.Device, MountPoint: req.MountPoint}, nil)
+	if err = disk.WriteFstab(context.WithoutCancel(r.Context()), content); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to delete fstab entry: %v", err))
 		return
 	}
 
-	if _, err = shell.Execf(ctx, "mount -a"); err != nil {
-		Error(w, http.StatusInternalServerError, s.t.Get("failed to remount filesystems: %v", err))
-		return
-	}
-
-	s.log.Warn(s.t.Get("fstab entry deleted"), slog.String("type", biz.OperationTypeToolbox), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("mount_point", req.MountPoint))
+	s.log.Warn(s.t.Get("fstab entry deleted"), slog.String("type", biz.OperationTypeToolbox), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("device", req.Device), slog.String("mount_point", req.MountPoint))
 	Success(w, nil)
 }
 
@@ -497,6 +520,97 @@ func (s *ToolboxDiskService) GetRaidInfo(w http.ResponseWriter, r *http.Request)
 
 	s.log.Info(s.t.Get("raid info viewed"), slog.String("type", biz.OperationTypeToolbox), slog.Uint64("operator_id", biz.OperatorID(r.Context())))
 	Success(w, info)
+}
+
+// saveFstab 写入条目并立即挂载，失败时还原，免得下次开机卡在挂载上；old 为 nil 时新增
+func (s *ToolboxDiskService) saveFstab(ctx context.Context, old *disk.FstabEntry, req *request.ToolboxDiskFstab) error {
+	entry := &disk.FstabEntry{Device: req.Device, MountPoint: req.MountPoint, FsType: req.FsType, Options: cmp.Or(req.Options, "defaults")}
+	if old != nil {
+		entry.Dump, entry.Pass = old.Dump, old.Pass
+	} else if strings.HasPrefix(entry.FsType, "ext") {
+		entry.Pass = "2"
+	}
+	if entry.FsType == "swap" {
+		entry.MountPoint = "none"
+	} else {
+		entry.MountPoint = filepath.Clean(entry.MountPoint)
+	}
+
+	content, err := disk.ReadFstab()
+	if err != nil {
+		return errors.New(s.t.Get("failed to read fstab: %v", err))
+	}
+	if entry.FsType != "swap" && lo.ContainsBy(disk.ParseFstab(content), func(item disk.FstabEntry) bool {
+		return (old == nil || item != *old) && item.MountPoint == entry.MountPoint
+	}) {
+		return errors.New(s.t.Get("mount point %s already exists in fstab", entry.MountPoint))
+	}
+
+	mounted := old != nil && s.mounted(ctx, old.MountPoint)
+	if err = disk.WriteFstab(ctx, disk.EditFstab(content, old, entry)); err == nil {
+		err = s.applyFstab(ctx, old, entry)
+	}
+	if err == nil {
+		return nil
+	}
+
+	if restoreErr := disk.WriteFstab(ctx, content); restoreErr != nil {
+		return errors.New(s.t.Get("failed to write fstab: %v", errors.Join(err, restoreErr)))
+	}
+	if mounted && !s.mounted(ctx, old.MountPoint) {
+		err = errors.Join(err, s.mount(ctx, old.MountPoint, ""))
+	}
+	return err
+}
+
+// applyFstab 使 fstab 中的条目立即生效
+func (s *ToolboxDiskService) applyFstab(ctx context.Context, old, entry *disk.FstabEntry) error {
+	if entry.FsType == "swap" {
+		_, err := shell.Execf(ctx, "swapon -a")
+		return err
+	}
+	// 只改了选项时原地重新挂载，不影响正在使用的文件
+	if _, err := shell.Execf(ctx, "findmnt -t '%s' --source '%s' --mountpoint '%s'", entry.FsType, entry.Device, entry.MountPoint); err == nil {
+		_, err = shell.Execf(ctx, "mount -o remount '%s'", entry.MountPoint)
+		return err
+	}
+	if old != nil && s.mounted(ctx, old.MountPoint) {
+		if _, err := shell.Execf(ctx, "umount '%s'", old.MountPoint); err != nil {
+			return errors.New(s.t.Get("failed to umount partition: %v", err))
+		}
+	}
+	if s.mounted(ctx, entry.MountPoint) {
+		return errors.New(s.t.Get("mount point %s is already in use", entry.MountPoint))
+	}
+	if slices.Contains(strings.Split(entry.Options, ","), "noauto") {
+		return nil
+	}
+	return s.mount(ctx, entry.MountPoint, "")
+}
+
+func (s *ToolboxDiskService) mounted(ctx context.Context, path string) bool {
+	_, err := shell.Execf(ctx, "findmnt --mountpoint '%s'", path)
+	return err == nil
+}
+
+// mount device 为空时按 fstab 挂载
+func (s *ToolboxDiskService) mount(ctx context.Context, path, device string) error {
+	if _, err := shell.Execf(ctx, "mkdir -p '%s'", path); err != nil {
+		return errors.New(s.t.Get("failed to create mount point: %v", err))
+	}
+	command := fmt.Sprintf("mount '%s'", path)
+	if device != "" {
+		command = fmt.Sprintf("mount '%s' '%s'", device, path)
+	}
+	// 网络存储连不上时会一直等待
+	if _, err := shell.ExecfWithTimeout(ctx, time.Minute, "%s", command); err != nil {
+		return errors.New(s.t.Get("failed to mount partition: %v", err))
+	}
+	// 带 nofail 时设备不存在也返回成功
+	if !s.mounted(ctx, path) {
+		return errors.New(s.t.Get("failed to mount partition: %v", s.t.Get("device does not exist")))
+	}
+	return nil
 }
 
 // mkfsCommand 返回格式化命令，不支持的文件系统返回空串

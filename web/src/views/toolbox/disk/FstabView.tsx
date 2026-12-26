@@ -1,4 +1,7 @@
+import { PlusOutlined } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
+import { Button } from 'antd'
+import { useState } from 'react'
 
 import disk from '@/api/panel/toolbox-disk'
 import DataTable, { type DataTableColumn } from '@/components/system/DataTable'
@@ -13,22 +16,23 @@ import { muteAlert } from '@/utils/http'
 import { openInFiles } from '@/utils/navigation'
 
 import { refreshDisks } from './devices'
-
-interface FstabEntry {
-  device: string
-  mount_point: string
-  fs_type: string
-  options: string
-}
+import FstabModal, { type FstabEntry } from './FstabModal'
 
 export default function FstabView() {
+  const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState<FstabEntry>()
   const { data, error, isLoading, isFetching, refetch } = useQuery<FstabEntry[] | null>({
     queryKey: ['toolbox-disk', 'fstabList'],
     queryFn: () => muteAlert(() => disk.fstabList()),
   })
 
-  const handleDelete = async (mountPoint: string) => {
-    await disk.fstabDelete(mountPoint)
+  const handleEdit = (entry?: FstabEntry) => {
+    setEditing(entry)
+    setOpen(true)
+  }
+
+  const handleDelete = async (entry: FstabEntry) => {
+    await disk.fstabDelete(entry.device, entry.mount_point)
     refreshDisks()
     message.success($gettext('Fstab entry removed successfully'))
   }
@@ -60,17 +64,18 @@ export default function FstabView() {
     {
       title: $gettext('Actions'),
       key: 'actions',
-      width: 100,
-      render: (_, { mount_point: mountPoint }) => (
+      width: 130,
+      render: (_, entry) => (
         <RowActions
           actions={[
-            mountPoint !== '/' &&
+            { key: 'edit', label: $gettext('Edit'), onClick: () => handleEdit(entry) },
+            entry.mount_point !== '/' &&
               deleteAction({
                 content: $gettext(
                   'Are you sure you want to remove the fstab entry for %{ mountPoint }? This will prevent auto-mount on boot.',
-                  { mountPoint },
+                  { mountPoint: entry.mount_point },
                 ),
-                onClick: () => handleDelete(mountPoint),
+                onClick: () => handleDelete(entry),
               }),
           ]}
         />
@@ -78,9 +83,16 @@ export default function FstabView() {
     },
   ]
 
+  const createButton = (
+    <Button type="primary" icon={<PlusOutlined />} onClick={() => handleEdit()}>
+      {$gettext('Add Mount')}
+    </Button>
+  )
+
   return (
     <>
       <SubTabsExtra>
+        {createButton}
         <RefreshButton loading={isFetching} onClick={refetch} />
       </SubTabsExtra>
       {error ? (
@@ -93,8 +105,10 @@ export default function FstabView() {
           columns={columns}
           dataSource={data ?? []}
           emptyText={$gettext('No fstab entries')}
+          emptyAction={createButton}
         />
       )}
+      <FstabModal open={open} onOpenChange={setOpen} entry={editing} />
     </>
   )
 }

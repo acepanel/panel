@@ -8,6 +8,7 @@ export interface BlockDevice {
   type: string
   mountpoint: string | null
   fstype: string | null
+  uuid?: string | null
   model?: string | null
   children?: BlockDevice[]
 }

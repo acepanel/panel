@@ -17,6 +17,8 @@ func ToolboxDiskRoutes(toolboxDiskService *service.ToolboxDiskService) Endpoints
 		{Method: http.MethodPost, Path: "/api/toolbox_disk/format", Handler: svc.Format},
 		{Method: http.MethodPost, Path: "/api/toolbox_disk/init", Handler: svc.Init},
 		{Method: http.MethodGet, Path: "/api/toolbox_disk/fstab", Handler: svc.GetFstab},
+		{Method: http.MethodPost, Path: "/api/toolbox_disk/fstab", Handler: svc.CreateFstab},
+		{Method: http.MethodPut, Path: "/api/toolbox_disk/fstab", Handler: svc.UpdateFstab},
 		{Method: http.MethodDelete, Path: "/api/toolbox_disk/fstab", Handler: svc.DeleteFstab},
 		{Method: http.MethodGet, Path: "/api/toolbox_disk/lvm", Handler: svc.GetLVMInfo},
 		{Method: http.MethodPost, Path: "/api/toolbox_disk/lvm/pv", Handler: svc.CreatePV},

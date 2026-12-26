@@ -50,6 +50,20 @@ type ToolboxDiskInit struct {
 	FsType string `form:"fs_type" json:"fs_type" validate:"required && in:ext4,ext3,xfs,btrfs"`
 }
 
+type ToolboxDiskFstab struct {
+	Device     string `form:"device" json:"device" validate:"required"`
+	MountPoint string `form:"mount_point" json:"mount_point" validate:"required_unless:FsType,swap && unix_path"`
+	FsType     string `form:"fs_type" json:"fs_type" validate:"required"`
+	Options    string `form:"options" json:"options"`
+}
+
+type ToolboxDiskFstabUpdate struct {
+	ToolboxDiskFstab
+	OldDevice     string `form:"old_device" json:"old_device" validate:"required"`
+	OldMountPoint string `form:"old_mount_point" json:"old_mount_point" validate:"required"`
+}
+
 type ToolboxDiskFstabDelete struct {
+	Device     string `form:"device" json:"device" validate:"required"`
 	MountPoint string `form:"mount_point" json:"mount_point" validate:"required"`
 }
