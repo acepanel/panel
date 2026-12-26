@@ -96,6 +96,7 @@ export default function TaskStatus() {
         size="small"
         color="var(--ant-color-primary)"
         offset={[px(-6), px(10)]}
+        className="flex"
       >
         <Button
           type="text"
