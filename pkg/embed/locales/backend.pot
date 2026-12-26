@@ -205,7 +205,7 @@ msgstr ""
 msgid "Allow or remove a port rule"
 msgstr ""
 
-#: internal/service/cli_panel.go:188
+#: internal/service/cli_panel.go:190
 msgid "Already initialized"
 msgstr ""
 
@@ -249,11 +249,11 @@ msgstr ""
 msgid "Application management"
 msgstr ""
 
-#: internal/data/backup_panel.go:334
+#: internal/data/backup_panel.go:344
 msgid "Applying update failed: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:332
+#: internal/data/backup_panel.go:342
 msgid "Applying update..."
 msgstr ""
 
@@ -269,7 +269,7 @@ msgstr ""
 msgid "Automated partition management"
 msgstr ""
 
-#: internal/data/backup_panel.go:294
+#: internal/data/backup_panel.go:299
 msgid "Backing up panel data..."
 msgstr ""
 
@@ -679,7 +679,7 @@ msgstr ""
 msgid "Data restore"
 msgstr ""
 
-#: internal/service/cli_panel.go:52
+#: internal/service/cli_panel.go:54
 msgid "Data synchronized successfully"
 msgstr ""
 
@@ -871,12 +871,12 @@ msgstr ""
 msgid "Download URL is empty"
 msgstr ""
 
-#: internal/data/backup_panel.go:304
-#: internal/data/backup_panel.go:307
+#: internal/data/backup_panel.go:314
+#: internal/data/backup_panel.go:317
 msgid "Download failed: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:310
+#: internal/data/backup_panel.go:320
 msgid "Download file check failed"
 msgstr ""
 
@@ -884,7 +884,7 @@ msgstr ""
 msgid "Download remote file %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:302
+#: internal/data/backup_panel.go:307
 msgid "Downloading new version..."
 msgstr ""
 
@@ -969,7 +969,7 @@ msgid "Entrance, e.g. /mypanel, random if omitted"
 msgstr ""
 
 #: internal/service/cli_entrance.go:32
-#: internal/service/cli_panel.go:111
+#: internal/service/cli_panel.go:113
 msgid "Entrance: %s"
 msgstr ""
 
@@ -977,7 +977,7 @@ msgstr ""
 msgid "Environment"
 msgstr ""
 
-#: internal/biz/backup.go:298
+#: internal/biz/backup.go:320
 #: internal/job/cert_renew.go:187
 #: internal/taskqueue/runner.go:183
 msgid "Error"
@@ -1027,7 +1027,7 @@ msgstr ""
 msgid "Export image to %s"
 msgstr ""
 
-#: internal/data/backup_panel.go:322
+#: internal/data/backup_panel.go:332
 msgid "Extracting new version..."
 msgstr ""
 
@@ -1048,7 +1048,7 @@ msgstr ""
 msgid "Failed to change username: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:288
+#: internal/data/backup_panel.go:293
 msgid "Failed to clean up temporary directory: %v"
 msgstr ""
 
@@ -1056,12 +1056,12 @@ msgstr ""
 msgid "Failed to clear passkeys: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:178
+#: internal/service/cli_panel.go:180
 msgid "Failed to clear tasks: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:195
-#: internal/data/backup_panel.go:300
+#: internal/data/backup_panel.go:198
+#: internal/data/backup_panel.go:305
 msgid "Failed to create temporary directory: %v"
 msgstr ""
 
@@ -1105,7 +1105,7 @@ msgstr ""
 msgid "Failed to get container log path: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:101
+#: internal/service/cli_panel.go:103
 msgid "Failed to get entrance"
 msgstr ""
 
@@ -1113,7 +1113,7 @@ msgstr ""
 msgid "Failed to get latest version: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:97
+#: internal/service/cli_panel.go:99
 msgid "Failed to get port"
 msgstr ""
 
@@ -1121,7 +1121,7 @@ msgstr ""
 msgid "Failed to get setting: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:72
+#: internal/service/cli_panel.go:74
 msgid "Failed to get user info: %v"
 msgstr ""
 
@@ -1141,7 +1141,7 @@ msgstr ""
 msgid "Failed to obtain panel certificate via ACME, using self-signed certificate: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:291
+#: internal/data/backup_panel.go:296
 msgid "Failed to optimize database: %v"
 msgstr ""
 
@@ -1158,7 +1158,7 @@ msgstr ""
 msgid "Failed to read private key file: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:130
+#: internal/data/backup_panel.go:133
 msgid "Failed to remove %s.db: %v"
 msgstr ""
 
@@ -1166,13 +1166,13 @@ msgstr ""
 msgid "Failed to save app: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:91
+#: internal/service/cli_panel.go:93
 #: internal/service/cli_setting.go:40
 msgid "Failed to save setting: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:84
-#: internal/service/cli_panel.go:87
+#: internal/service/cli_panel.go:86
+#: internal/service/cli_panel.go:89
 msgid "Failed to save user info: %v"
 msgstr ""
 
@@ -1184,27 +1184,27 @@ msgstr ""
 msgid "Failed to start command: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:139
+#: internal/data/backup_panel.go:142
 msgid "Failed to start panel: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:123
+#: internal/data/backup_panel.go:126
 msgid "Failed to stop panel: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:46
+#: internal/service/cli_panel.go:48
 msgid "Failed to synchronize app data: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:45
+#: internal/service/cli_panel.go:47
 msgid "Failed to synchronize categories data: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:47
+#: internal/service/cli_panel.go:49
 msgid "Failed to synchronize environment data: %v"
 msgstr ""
 
-#: internal/service/cli_panel.go:48
+#: internal/service/cli_panel.go:50
 msgid "Failed to synchronize template data: %v"
 msgstr ""
 
@@ -1236,7 +1236,7 @@ msgstr ""
 msgid "Fileinfo is a library used to identify file types"
 msgstr ""
 
-#: internal/data/backup_panel.go:117
+#: internal/data/backup_panel.go:120
 msgid "Files are normal and do not need to be repaired, please run acepanel update to update the panel"
 msgstr ""
 
@@ -1248,11 +1248,11 @@ msgstr ""
 msgid "Find Time"
 msgstr ""
 
-#: internal/data/backup_panel.go:337
+#: internal/data/backup_panel.go:347
 msgid "Finishing up..."
 msgstr ""
 
-#: internal/data/backup_panel.go:339
+#: internal/data/backup_panel.go:349
 msgid "Finishing update failed: %v"
 msgstr ""
 
@@ -1450,11 +1450,11 @@ msgstr ""
 msgid "Idle Workers"
 msgstr ""
 
-#: internal/service/cli_panel.go:115
+#: internal/service/cli_panel.go:117
 msgid "If you cannot access, please check whether the server's security group and firewall allow port %d"
 msgstr ""
 
-#: internal/service/cli_panel.go:116
+#: internal/service/cli_panel.go:118
 msgid "If you still cannot access, try running `acepanel https off` to turn off panel HTTPS"
 msgstr ""
 
@@ -1486,9 +1486,9 @@ msgstr ""
 msgid "Index Hit Rate"
 msgstr ""
 
-#: internal/service/cli_panel.go:236
-#: internal/service/cli_panel.go:276
-#: internal/service/cli_panel.go:282
+#: internal/service/cli_panel.go:238
+#: internal/service/cli_panel.go:278
+#: internal/service/cli_panel.go:284
 msgid "Initialization failed: %v"
 msgstr ""
 
@@ -1873,11 +1873,11 @@ msgstr ""
 msgid "Mount Point"
 msgstr ""
 
-#: internal/data/backup_panel.go:226
+#: internal/data/backup_panel.go:229
 msgid "Move acepanel file failed: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:217
+#: internal/data/backup_panel.go:220
 msgid "Move panel file failed: %v"
 msgstr ""
 
@@ -1937,7 +1937,7 @@ msgstr ""
 msgid "No Anonymous"
 msgstr ""
 
-#: internal/data/backup_panel.go:166
+#: internal/data/backup_panel.go:169
 msgid "No backup file found, unable to automatically repair"
 msgstr ""
 
@@ -2164,11 +2164,11 @@ msgstr ""
 msgid "Password not provided, pass it as an argument or set the %s environment variable"
 msgstr ""
 
-#: internal/service/cli_panel.go:106
+#: internal/service/cli_panel.go:108
 msgid "Password: %s"
 msgstr ""
 
-#: internal/service/cli_panel.go:108
+#: internal/service/cli_panel.go:110
 msgid "Password: ******* (use -f to force reset)"
 msgstr ""
 
@@ -2210,7 +2210,7 @@ msgstr ""
 msgid "Ping allowed: %t"
 msgstr ""
 
-#: internal/service/cli_panel.go:114
+#: internal/service/cli_panel.go:116
 msgid "Please choose the appropriate address to access the panel based on your network situation"
 msgstr ""
 
@@ -2250,7 +2250,7 @@ msgstr ""
 msgid "Please specify the certificate ID or use --all"
 msgstr ""
 
-#: internal/service/cli_panel.go:125
+#: internal/service/cli_panel.go:127
 msgid "Please specify the port"
 msgstr ""
 
@@ -2274,11 +2274,11 @@ msgstr ""
 msgid "Port %s removed successfully"
 msgstr ""
 
-#: internal/service/cli_panel.go:139
+#: internal/service/cli_panel.go:141
 msgid "Port already in use"
 msgstr ""
 
-#: internal/service/cli_panel.go:154
+#: internal/service/cli_panel.go:156
 msgid "Port changed to %d"
 msgstr ""
 
@@ -2287,11 +2287,11 @@ msgid "Port or port range, e.g. 8888 or 8000-9000"
 msgstr ""
 
 #: internal/service/cli_firewall.go:79
-#: internal/service/cli_panel.go:128
+#: internal/service/cli_panel.go:130
 msgid "Port range error"
 msgstr ""
 
-#: internal/service/cli_panel.go:110
+#: internal/service/cli_panel.go:112
 msgid "Port: %d"
 msgstr ""
 
@@ -2311,7 +2311,7 @@ msgstr ""
 msgid "PostgreSQL database metrics"
 msgstr ""
 
-#: internal/data/backup_panel.go:286
+#: internal/data/backup_panel.go:291
 msgid "Preparing to update to %s..."
 msgstr ""
 
@@ -2437,7 +2437,7 @@ msgstr ""
 msgid "Remove panel application mark (use only under guidance)"
 msgstr ""
 
-#: internal/data/backup_panel.go:214
+#: internal/data/backup_panel.go:217
 msgid "Remove panel file failed: %v"
 msgstr ""
 
@@ -2864,7 +2864,7 @@ msgstr ""
 msgid "Tables"
 msgstr ""
 
-#: internal/biz/backup.go:297
+#: internal/biz/backup.go:319
 #: internal/request/attributes.go:172
 msgid "Target"
 msgstr ""
@@ -2894,7 +2894,7 @@ msgstr ""
 msgid "Task"
 msgstr ""
 
-#: internal/service/cli_panel.go:181
+#: internal/service/cli_panel.go:183
 msgid "Tasks cleared successfully"
 msgstr ""
 
@@ -2930,7 +2930,7 @@ msgstr ""
 #: internal/biz/alert_evaluate.go:407
 #: internal/biz/alert_ssh.go:62
 #: internal/biz/alert_ssh.go:76
-#: internal/biz/backup.go:299
+#: internal/biz/backup.go:321
 #: internal/biz/notify.go:186
 #: internal/biz/tamper.go:444
 #: internal/job/cert_renew.go:188
@@ -2943,7 +2943,7 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
-#: internal/service/cli_panel.go:168
+#: internal/service/cli_panel.go:170
 msgid "Time synchronized successfully"
 msgstr ""
 
@@ -3036,7 +3036,7 @@ msgstr ""
 msgid "Trusted Proxies"
 msgstr ""
 
-#: internal/biz/backup.go:296
+#: internal/biz/backup.go:318
 #: internal/request/attributes.go:185
 msgid "Type"
 msgstr ""
@@ -3109,15 +3109,15 @@ msgstr ""
 msgid "Unused container images: %d"
 msgstr ""
 
-#: internal/data/backup_panel.go:199
+#: internal/data/backup_panel.go:202
 msgid "Unzip backup file failed: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:327
+#: internal/data/backup_panel.go:337
 msgid "Unzip new version failed, missing file"
 msgstr ""
 
-#: internal/data/backup_panel.go:324
+#: internal/data/backup_panel.go:334
 msgid "Unzip new version failed: %v"
 msgstr ""
 
@@ -3141,7 +3141,7 @@ msgstr ""
 msgid "Update application"
 msgstr ""
 
-#: internal/data/backup_panel.go:343
+#: internal/data/backup_panel.go:353
 msgid "Update completed"
 msgstr ""
 
@@ -3193,7 +3193,7 @@ msgstr ""
 msgid "User email (generated from the username if not filled)"
 msgstr ""
 
-#: internal/service/cli_panel.go:70
+#: internal/service/cli_panel.go:72
 #: internal/service/cli_user.go:196
 msgid "User not exists"
 msgstr ""
@@ -3227,7 +3227,7 @@ msgstr ""
 msgid "Username cannot be empty"
 msgstr ""
 
-#: internal/service/cli_panel.go:104
+#: internal/service/cli_panel.go:106
 msgid "Username: %s"
 msgstr ""
 
@@ -3244,11 +3244,11 @@ msgstr ""
 msgid "Vector similarity search"
 msgstr ""
 
-#: internal/data/backup_panel.go:319
+#: internal/data/backup_panel.go:329
 msgid "Verify download file failed: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:313
+#: internal/data/backup_panel.go:323
 msgid "Verifying download file..."
 msgstr ""
 
@@ -3271,7 +3271,7 @@ msgstr ""
 msgid "Warning: %s"
 msgstr ""
 
-#: internal/service/cli_panel.go:117
+#: internal/service/cli_panel.go:119
 msgid "Warning: After turning off panel HTTPS, the security of the panel will be greatly reduced, please operate with caution"
 msgstr ""
 
@@ -3422,7 +3422,7 @@ msgstr ""
 msgid "[AcePanel] Background Task Failed"
 msgstr ""
 
-#: internal/biz/backup.go:295
+#: internal/biz/backup.go:317
 msgid "[AcePanel] Backup Failed"
 msgstr ""
 
@@ -3730,13 +3730,13 @@ msgstr ""
 msgid "background task is running, modifying some settings is prohibited, please try again later"
 msgstr ""
 
-#: internal/service/home.go:389
-#: internal/service/home.go:400
+#: internal/service/home.go:385
+#: internal/service/home.go:396
 msgid "background task is running, restart is prohibited, please try again later"
 msgstr ""
 
-#: internal/service/home.go:363
-#: internal/service/ws.go:487
+#: internal/service/home.go:359
+#: internal/service/ws.go:490
 msgid "background task is running, updating is prohibited, please try again later"
 msgstr ""
 
@@ -3744,7 +3744,7 @@ msgstr ""
 msgid "backup created"
 msgstr ""
 
-#: internal/biz/backup.go:183
+#: internal/biz/backup.go:205
 msgid "backup deleted"
 msgstr ""
 
@@ -3765,7 +3765,7 @@ msgstr ""
 msgid "backup list viewed"
 msgstr ""
 
-#: internal/biz/backup.go:193
+#: internal/biz/backup.go:215
 msgid "backup restored"
 msgstr ""
 
@@ -3797,7 +3797,7 @@ msgstr ""
 msgid "backup task created"
 msgstr ""
 
-#: internal/biz/backup.go:295
+#: internal/biz/backup.go:317
 msgid "backup task failed"
 msgstr ""
 
@@ -4527,7 +4527,7 @@ msgstr ""
 msgid "failed to backup panel"
 msgstr ""
 
-#: internal/data/backup_panel.go:296
+#: internal/data/backup_panel.go:301
 msgid "failed to backup panel before update"
 msgstr ""
 
@@ -4956,15 +4956,15 @@ msgstr ""
 msgid "failed to get system info: %v"
 msgstr ""
 
-#: internal/service/home.go:373
-#: internal/service/ws.go:494
+#: internal/service/home.go:369
+#: internal/service/ws.go:497
 msgid "failed to get the latest version download link"
 msgstr ""
 
 #: internal/service/home.go:307
 #: internal/service/home.go:329
-#: internal/service/home.go:369
-#: internal/service/ws.go:491
+#: internal/service/home.go:365
+#: internal/service/ws.go:494
 msgid "failed to get the latest version: %v"
 msgstr ""
 
@@ -4972,7 +4972,7 @@ msgstr ""
 msgid "failed to get the status of rule %s: %v"
 msgstr ""
 
-#: internal/service/home.go:344
+#: internal/service/home.go:340
 msgid "failed to get the update information: %v"
 msgstr ""
 
@@ -5148,7 +5148,7 @@ msgstr ""
 
 #: internal/service/ws.go:291
 #: internal/service/ws.go:388
-#: internal/service/ws.go:545
+#: internal/service/ws.go:548
 msgid "failed to read params: %v"
 msgstr ""
 
@@ -5352,7 +5352,7 @@ msgstr ""
 msgid "failed to send alert notification"
 msgstr ""
 
-#: internal/biz/backup.go:301
+#: internal/biz/backup.go:323
 msgid "failed to send backup failure notification"
 msgstr ""
 
@@ -5473,7 +5473,7 @@ msgstr ""
 msgid "failed to update network interface: %v"
 msgstr ""
 
-#: internal/job/panel_task.go:197
+#: internal/job/panel_task.go:199
 msgid "failed to update panel"
 msgstr ""
 
@@ -6009,7 +6009,7 @@ msgstr ""
 msgid "invalid slot name"
 msgstr ""
 
-#: internal/service/home.go:425
+#: internal/service/home.go:421
 msgid "invalid type"
 msgstr ""
 
@@ -6514,7 +6514,7 @@ msgstr ""
 msgid "open upload file error: %v"
 msgstr ""
 
-#: internal/data/backup_panel.go:396
+#: internal/data/backup_panel.go:442
 msgid "panel binary is missing after update"
 msgstr ""
 
@@ -6538,11 +6538,11 @@ msgstr ""
 msgid "panel certificate updated"
 msgstr ""
 
-#: internal/service/home.go:508
+#: internal/service/home.go:504
 msgid "panel goroutines viewed"
 msgstr ""
 
-#: internal/data/backup_panel.go:269
+#: internal/data/backup_panel.go:274
 msgid "panel is already updating, please try again later"
 msgstr ""
 
@@ -6563,11 +6563,11 @@ msgstr ""
 msgid "panel reported a health issue"
 msgstr ""
 
-#: internal/service/home.go:394
+#: internal/service/home.go:390
 msgid "panel restarted"
 msgstr ""
 
-#: internal/service/home.go:434
+#: internal/service/home.go:430
 msgid "panel runtime info viewed"
 msgstr ""
 
@@ -6576,7 +6576,7 @@ msgstr ""
 msgid "panel self-signed certificate renewed"
 msgstr ""
 
-#: internal/data/backup_panel.go:393
+#: internal/data/backup_panel.go:439
 msgid "panel service file is missing"
 msgstr ""
 
@@ -6588,11 +6588,11 @@ msgstr ""
 msgid "panel settings viewed"
 msgstr ""
 
-#: internal/biz/backup.go:282
+#: internal/biz/backup.go:304
 msgid "panel updated"
 msgstr ""
 
-#: internal/job/panel_task.go:195
+#: internal/job/panel_task.go:196
 msgid "panel updating"
 msgstr ""
 
@@ -7115,7 +7115,7 @@ msgstr ""
 msgid "server not found"
 msgstr ""
 
-#: internal/service/home.go:405
+#: internal/service/home.go:401
 msgid "server restarted"
 msgstr ""
 
@@ -7680,8 +7680,8 @@ msgstr ""
 msgid "unable to check for updates in offline mode"
 msgstr ""
 
-#: internal/service/home.go:358
-#: internal/service/ws.go:484
+#: internal/service/home.go:354
+#: internal/service/ws.go:487
 msgid "unable to update in offline mode"
 msgstr ""
 
@@ -7750,7 +7750,7 @@ msgstr ""
 msgid "unsupported system"
 msgstr ""
 
-#: internal/service/ws.go:535
+#: internal/service/ws.go:538
 msgid "upgrade cert ws error"
 msgstr ""
 
@@ -8091,7 +8091,7 @@ msgstr ""
 msgid "wildcard domains require DNS verification, please select a DNS provider"
 msgstr ""
 
-#: internal/service/ws.go:560
+#: internal/service/ws.go:563
 msgid "write cert progress error"
 msgstr ""
 
@@ -8166,13 +8166,13 @@ msgstr ""
 msgid "{field} must be one of {0+}"
 msgstr ""
 
-#: internal/data/backup_panel.go:171
+#: internal/data/backup_panel.go:174
 msgid "|-Backup file used: %s"
 msgstr ""
 
 #: internal/data/backup.go:261
 #: internal/data/backup.go:507
-#: internal/data/backup_panel.go:79
+#: internal/data/backup_panel.go:82
 msgid "|-Backup file: %s"
 msgstr ""
 
@@ -8185,7 +8185,7 @@ msgid "|-Backup target: %s"
 msgstr ""
 
 #: internal/data/backup.go:157
-#: internal/data/backup_panel.go:78
+#: internal/data/backup_panel.go:81
 msgid "|-Backup time: %s"
 msgstr ""
 
@@ -8223,8 +8223,8 @@ msgstr ""
 msgid "|-File size: %s"
 msgstr ""
 
-#: internal/data/backup_panel.go:142
-#: internal/data/backup_panel.go:256
+#: internal/data/backup_panel.go:145
+#: internal/data/backup_panel.go:259
 msgid "|-Fix completed"
 msgstr ""
 
@@ -8232,7 +8232,7 @@ msgstr ""
 msgid "|-Fixing file permissions..."
 msgstr ""
 
-#: internal/data/backup_panel.go:133
+#: internal/data/backup_panel.go:136
 msgid "|-Found %s.db is abnormal, removed it"
 msgstr ""
 
@@ -8262,7 +8262,7 @@ msgstr ""
 msgid "|-Keep count: %d"
 msgstr ""
 
-#: internal/data/backup_panel.go:203
+#: internal/data/backup_panel.go:206
 msgid "|-Move backup file..."
 msgstr ""
 
@@ -8315,11 +8315,11 @@ msgstr ""
 msgid "|-Running cron task: %s"
 msgstr ""
 
-#: internal/data/backup_panel.go:237
+#: internal/data/backup_panel.go:240
 msgid "|-Set key file permissions..."
 msgstr ""
 
-#: internal/data/backup_panel.go:87
+#: internal/data/backup_panel.go:90
 msgid "|-Start fixing the panel..."
 msgstr ""
 
@@ -8350,7 +8350,7 @@ msgstr ""
 msgid "|-Uncompressing backup..."
 msgstr ""
 
-#: internal/data/backup_panel.go:191
+#: internal/data/backup_panel.go:194
 msgid "|-Unzip backup file..."
 msgstr ""
 

@@ -922,8 +922,8 @@ msgstr ""
 
 #: src/components/common/RealtimeLog.tsx:169
 #: src/views/cert/ObtainModal.tsx:153
-#: src/views/home/UpdateView.tsx:108
-#: src/views/home/UpdateView.tsx:110
+#: src/views/home/update/UpdateView.tsx:94
+#: src/views/home/update/UpdateView.tsx:96
 msgid "WebSocket connection failed"
 msgstr ""
 
@@ -947,7 +947,7 @@ msgstr ""
 #: src/views/cert/ObtainModal.tsx:47
 #: src/views/file/PathInput.tsx:56
 #: src/views/firewall/IndexView.tsx:122
-#: src/views/home/UpdateView.tsx:138
+#: src/views/home/update/UpdateOverlay.tsx:97
 #: src/views/login/IndexView.tsx:291
 msgid "Refresh"
 msgstr ""
@@ -1972,7 +1972,7 @@ msgstr ""
 #: src/views/file/ListView.tsx:365
 #: src/views/file/UploadTable.tsx:138
 #: src/views/file/UploadTable.tsx:307
-#: src/views/home/UpdateView.tsx:150
+#: src/views/home/update/UpdateOverlay.tsx:92
 #: src/views/ssh/IndexView.tsx:189
 #: src/views/ssh/SftpBrowser.tsx:207
 #: src/views/ssh/TerminalPane.tsx:129
@@ -2107,7 +2107,7 @@ msgstr ""
 
 #: src/layouts/header/components/TaskCenter.tsx:152
 #: src/views/file/PathInput.tsx:38
-#: src/views/home/UpdateView.tsx:127
+#: src/views/home/update/UpdateOverlay.tsx:90
 #: src/views/toolbox/migration/ResourceStep.tsx:238
 msgid "Back"
 msgstr ""
@@ -2302,7 +2302,7 @@ msgstr ""
 #: src/views/environment/php/ComposerTab.tsx:54
 #: src/views/firewall/SubscriptionView.tsx:132
 #: src/views/home/IndexView.tsx:185
-#: src/views/home/UpdateView.tsx:171
+#: src/views/home/update/UpdateView.tsx:123
 #: src/views/setting/SettingBase.tsx:68
 msgid "Update"
 msgstr ""
@@ -10264,7 +10264,6 @@ msgid "Server restarting..."
 msgstr ""
 
 #: src/views/home/IndexView.tsx:183
-#: src/views/home/UpdateView.tsx:159
 msgid "A new version is available"
 msgstr ""
 
@@ -10483,82 +10482,88 @@ msgstr ""
 msgid "Memory Top5 Processes"
 msgstr ""
 
-#: src/views/home/UpdateView.tsx:74
-msgid "Panel is restarting, please wait..."
+#: src/views/home/update/Changelog.tsx:69
+msgid "No changelog available"
 msgstr ""
 
-#: src/views/home/UpdateView.tsx:119
-msgid "Updating to v%{ v }..."
+#: src/views/home/update/Changelog.tsx:72
+msgctxt "changelog"
+msgid "New"
 msgstr ""
 
-#: src/views/home/UpdateView.tsx:120
-msgid "Please do not close or refresh this page during the update"
+#: src/views/home/update/Changelog.tsx:73
+msgctxt "changelog"
+msgid "Improved"
 msgstr ""
 
-#: src/views/home/UpdateView.tsx:125
-msgid "Update failed"
+#: src/views/home/update/Changelog.tsx:74
+msgctxt "changelog"
+msgid "Fixed"
 msgstr ""
 
-#: src/views/home/UpdateView.tsx:132
-msgid "Update timed out"
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:133
-msgid "Update may have failed, please check the panel logs and refresh manually."
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:146
-msgid "Failed to check for updates"
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:155
-msgid "Checking for updates..."
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:169
-msgid "Update Panel"
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:170
-msgid "Are you sure you want to update the panel?"
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:175
-msgid "Update Now"
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:183
-msgid "Current version is the latest"
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:184
-msgid "Current version: v%{ v }"
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:187
-msgid "Check Again"
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:261
-msgid "Latest"
-msgstr ""
-
-#: src/views/home/UpdateView.tsx:263
+#: src/views/home/update/Changelog.tsx:86
 #: src/views/setting/SettingBase.tsx:78
 msgid "Beta"
 msgstr ""
 
-#: src/views/home/UpdateView.tsx:263
-#: src/views/setting/SettingBase.tsx:77
-msgid "Stable"
+#: src/views/home/update/Changelog.tsx:88
+msgid "Current Version"
 msgstr ""
 
-#: src/views/home/UpdateView.tsx:274
-msgid "No changelog available"
+#: src/views/home/update/Changelog.tsx:90
+msgid "Latest"
 msgstr ""
 
-#: src/views/home/UpdateView.tsx:297
-msgid "Changelog"
+#: src/views/home/update/UpdateOverlay.tsx:75
+msgid "Updating to v%{ v }"
+msgstr ""
+
+#: src/views/home/update/UpdateOverlay.tsx:76
+msgid "Updated to v%{ v }"
+msgstr ""
+
+#: src/views/home/update/UpdateOverlay.tsx:77
+msgid "Update failed"
+msgstr ""
+
+#: src/views/home/update/UpdateOverlay.tsx:78
+msgid "Update timed out"
+msgstr ""
+
+#: src/views/home/update/UpdateView.tsx:54
+msgid "Panel is restarting, please wait..."
+msgstr ""
+
+#: src/views/home/update/UpdateView.tsx:69
+msgid "Update may have failed, please check the panel logs and refresh manually."
+msgstr ""
+
+#: src/views/home/update/UpdateView.tsx:111
+msgid "v%{ v } is available"
+msgstr ""
+
+#: src/views/home/update/UpdateView.tsx:112
+msgid "Current version is the latest"
+msgstr ""
+
+#: src/views/home/update/UpdateView.tsx:115
+msgid "Current version: v%{ v }"
+msgstr ""
+
+#: src/views/home/update/UpdateView.tsx:121
+msgid "Update Panel"
+msgstr ""
+
+#: src/views/home/update/UpdateView.tsx:122
+msgid "Are you sure you want to update the panel?"
+msgstr ""
+
+#: src/views/home/update/UpdateView.tsx:128
+msgid "Update Now"
+msgstr ""
+
+#: src/views/home/update/UpdateView.tsx:133
+msgid "Check Again"
 msgstr ""
 
 #: src/views/log/CleanPopover.tsx:46
@@ -11766,6 +11771,10 @@ msgstr ""
 
 #: src/views/setting/SettingBase.tsx:71
 msgid "Update Channel"
+msgstr ""
+
+#: src/views/setting/SettingBase.tsx:77
+msgid "Stable"
 msgstr ""
 
 #: src/views/setting/SettingBase.tsx:84
