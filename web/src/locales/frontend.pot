@@ -568,13 +568,14 @@ msgstr ""
 
 #: src/components/common/PasswordInput.tsx:38
 #: src/components/common/PasswordInput.tsx:39
+#: src/components/common/RealtimeLog.tsx:325
 #: src/components/common/SqlDetail.tsx:29
 #: src/views/cert/ViewModal.tsx:58
 #: src/views/database/PasswordCell.tsx:43
 #: src/views/database/PasswordCell.tsx:44
 #: src/views/file/itemActions.ts:71
 #: src/views/file/itemActions.ts:92
-#: src/views/file/ToolBar.tsx:267
+#: src/views/file/ToolBar.tsx:253
 #: src/views/toolbox/SshView.tsx:337
 #: src/views/website/ListView.tsx:264
 msgid "Copy"
@@ -639,7 +640,7 @@ msgstr ""
 #: src/views/environment/php/ModulesTab.tsx:75
 #: src/views/file/FileItem.tsx:78
 #: src/views/file/PropertyModal.tsx:42
-#: src/views/file/ToolBar.tsx:216
+#: src/views/file/ToolBar.tsx:202
 #: src/views/firewall/SubscriptionModal.tsx:75
 #: src/views/firewall/SubscriptionView.tsx:61
 #: src/views/home/TopProcesses.tsx:39
@@ -688,7 +689,7 @@ msgstr ""
 #: src/views/database/RedisDataView.tsx:117
 #: src/views/file/FileItem.tsx:79
 #: src/views/file/PropertyModal.tsx:60
-#: src/views/file/ToolBar.tsx:217
+#: src/views/file/ToolBar.tsx:203
 #: src/views/file/UploadTable.tsx:182
 #: src/views/ssh/SftpBrowser.tsx:138
 #: src/views/toolbox/disk/DeviceModal.tsx:173
@@ -712,7 +713,7 @@ msgstr ""
 #: src/components/common/PathSelector.tsx:160
 #: src/views/file/FileItem.tsx:82
 #: src/views/file/PropertyModal.tsx:76
-#: src/views/file/ToolBar.tsx:218
+#: src/views/file/ToolBar.tsx:204
 #: src/views/ssh/SftpBrowser.tsx:147
 msgid "Modification Time"
 msgstr ""
@@ -858,7 +859,7 @@ msgstr ""
 #: src/views/container/ContainerView.tsx:256
 #: src/views/database/ServerList.tsx:215
 #: src/views/file/itemActions.ts:64
-#: src/views/file/ToolBar.tsx:104
+#: src/views/file/ToolBar.tsx:100
 msgid "Terminal"
 msgstr ""
 
@@ -871,12 +872,12 @@ msgid "Failed to connect"
 msgstr ""
 
 #: src/components/common/realtime-log/LogLines.tsx:132
-#: src/components/common/RealtimeLog.tsx:65
+#: src/components/common/RealtimeLog.tsx:83
 msgid "No logs available"
 msgstr ""
 
 #: src/components/common/realtime-log/LogSearch.tsx:62
-#: src/components/common/RealtimeLog.tsx:294
+#: src/components/common/RealtimeLog.tsx:318
 #: src/components/file-editor/EditorToolbar.tsx:150
 #: src/components/file-editor/EditorToolbar.tsx:237
 #: src/components/file-editor/FileTree.tsx:318
@@ -896,46 +897,46 @@ msgstr ""
 msgid "Only loaded logs are searched"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:100
+#: src/components/common/RealtimeLog.tsx:135
 msgid "Connected"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:101
+#: src/components/common/RealtimeLog.tsx:136
 #: src/views/container/hooks/useImagePull.ts:48
 #: src/views/ssh/TerminalPane.tsx:110
 msgid "Connecting..."
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:102
+#: src/components/common/RealtimeLog.tsx:137
 msgid "Connection failed, retrying..."
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:103
-#: src/components/common/RealtimeLog.tsx:168
+#: src/components/common/RealtimeLog.tsx:138
+#: src/components/common/RealtimeLog.tsx:203
 msgid "Log output has ended"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:118
+#: src/components/common/RealtimeLog.tsx:153
 msgid "No more logs"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:134
+#: src/components/common/RealtimeLog.tsx:169
 #: src/views/cert/ObtainModal.tsx:153
 #: src/views/home/UpdateView.tsx:108
 #: src/views/home/UpdateView.tsx:110
 msgid "WebSocket connection failed"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:137
+#: src/components/common/RealtimeLog.tsx:172
 msgid "If logs cannot be loaded, please disable ad blockers!"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:146
+#: src/components/common/RealtimeLog.tsx:181
 #: src/views/apps/stalwart/QueueView.tsx:104
 msgid "Retry Now"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:170
+#: src/components/common/RealtimeLog.tsx:205
 #: src/components/file-editor/EditorToolbar.tsx:167
 #: src/components/file-editor/EditorToolbar.tsx:222
 #: src/components/file-editor/EditorToolbar.tsx:226
@@ -951,65 +952,77 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:195
+#: src/components/common/RealtimeLog.tsx:225
+msgid "Jump to Top"
+msgstr ""
+
+#: src/components/common/RealtimeLog.tsx:235
 msgid "%{ count } new line"
 msgid_plural "%{ count } new lines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/common/RealtimeLog.tsx:280
-msgid "Pause Auto-scroll"
+#: src/components/common/RealtimeLog.tsx:236
+msgid "Jump to Bottom"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:280
-msgid "Resume Auto-scroll"
+#: src/components/common/RealtimeLog.tsx:332
+#: src/components/file-editor/FileTree.tsx:372
+#: src/views/backup/ListView.tsx:136
+#: src/views/file/DownloadModal.tsx:74
+#: src/views/file/FileItem.tsx:401
+#: src/views/file/itemActions.ts:62
+#: src/views/monitor/charts.ts:163
+#: src/views/toolbox/SshView.tsx:289
+msgid "Download"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:286
-msgid "Jump to Top"
-msgstr ""
-
-#: src/components/common/RealtimeLog.tsx:301
-msgid "Disable Line Wrap"
-msgstr ""
-
-#: src/components/common/RealtimeLog.tsx:301
-msgid "Enable Line Wrap"
-msgstr ""
-
-#: src/components/common/RealtimeLog.tsx:307
-msgid "Copy All"
-msgstr ""
-
-#: src/components/common/RealtimeLog.tsx:313
-msgid "Download Log"
-msgstr ""
-
-#: src/components/common/RealtimeLog.tsx:321
+#: src/components/common/RealtimeLog.tsx:341
 #: src/views/apps/supervisor/ProcessesView.tsx:197
 msgid "Are you sure you want to clear the log?"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:330
+#: src/components/common/RealtimeLog.tsx:350
 #: src/views/apps/supervisor/ProcessesView.tsx:193
 #: src/views/apps/supervisor/ProcessesView.tsx:196
 msgid "Clear Log"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:337
-msgid "Decrease Font Size"
+#: src/components/common/RealtimeLog.tsx:352
+#: src/views/apps/supervisor/ProcessesView.tsx:198
+#: src/views/database/RedisDataView.tsx:210
+#: src/views/file/UploadTable.tsx:330
+#: src/views/monitor/AlertRecordView.tsx:76
+#: src/views/monitor/SettingView.tsx:146
+#: src/views/website/SettingView.tsx:276
+#: src/views/website/SettingView.tsx:279
+msgid "Clear"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:342
-msgid "Increase Font Size"
+#: src/components/common/RealtimeLog.tsx:362
+#: src/components/file-editor/EditorSettingsModal.tsx:41
+msgid "Word Wrap"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:348
+#: src/components/common/RealtimeLog.tsx:364
+#: src/components/file-editor/EditorSettingsModal.tsx:35
+#: src/views/ssh/IndexView.tsx:216
+#: src/views/ssh/IndexView.tsx:230
+#: src/views/ssh/IndexView.tsx:231
+msgid "Font Size"
+msgstr ""
+
+#: src/components/common/RealtimeLog.tsx:377
+#: src/components/file-editor/EditorSettingsModal.tsx:62
+msgid "Display"
+msgstr ""
+
+#: src/components/common/RealtimeLog.tsx:381
 #: src/views/ssh/IndexView.tsx:237
 msgid "Exit Fullscreen"
 msgstr ""
 
-#: src/components/common/RealtimeLog.tsx:348
+#: src/components/common/RealtimeLog.tsx:381
 #: src/views/ssh/IndexView.tsx:237
 msgid "Fullscreen"
 msgstr ""
@@ -1307,23 +1320,6 @@ msgstr ""
 msgid "Start Time"
 msgstr ""
 
-#: src/components/common/TaskWindow.tsx:53
-#: src/components/common/TaskWindow.tsx:87
-#: src/views/file/UploadTable.tsx:320
-#: src/views/task/TaskView.tsx:108
-msgid "Cancel Task"
-msgstr ""
-
-#: src/components/common/TaskWindow.tsx:54
-#: src/views/task/TaskView.tsx:109
-msgid "Are you sure you want to cancel task %{ name }?"
-msgstr ""
-
-#: src/components/common/TaskWindow.tsx:59
-#: src/views/task/TaskView.tsx:50
-msgid "Canceled successfully"
-msgstr ""
-
 #: src/components/common/TuneItem.tsx:31
 #: src/views/apps/stalwart/DNSRecords.tsx:55
 msgid "Current value: %{ value }"
@@ -1433,17 +1429,6 @@ msgstr ""
 msgid "Tab Size"
 msgstr ""
 
-#: src/components/file-editor/EditorSettingsModal.tsx:35
-#: src/views/ssh/IndexView.tsx:216
-#: src/views/ssh/IndexView.tsx:230
-#: src/views/ssh/IndexView.tsx:231
-msgid "Font Size"
-msgstr ""
-
-#: src/components/file-editor/EditorSettingsModal.tsx:41
-msgid "Word Wrap"
-msgstr ""
-
 #: src/components/file-editor/EditorSettingsModal.tsx:47
 #: src/components/file-editor/EditorSettingsModal.tsx:68
 #: src/views/apps/mysql/MysqlConfigTuneView.tsx:211
@@ -1470,10 +1455,6 @@ msgstr ""
 
 #: src/components/file-editor/EditorSettingsModal.tsx:57
 msgid "Show Minimap"
-msgstr ""
-
-#: src/components/file-editor/EditorSettingsModal.tsx:62
-msgid "Display"
 msgstr ""
 
 #: src/components/file-editor/EditorSettingsModal.tsx:64
@@ -1741,8 +1722,8 @@ msgstr ""
 #: src/components/file-editor/EditorToolbar.tsx:188
 #: src/components/system/RowActions.tsx:130
 #: src/views/file/FileItem.tsx:411
-#: src/views/file/ToolBar.tsx:189
-#: src/views/file/ToolBar.tsx:281
+#: src/views/file/ToolBar.tsx:175
+#: src/views/file/ToolBar.tsx:267
 msgid "More"
 msgstr ""
 
@@ -1793,7 +1774,7 @@ msgstr ""
 #: src/views/container/containerActions.ts:52
 #: src/views/file/itemActions.ts:86
 #: src/views/file/itemActions.ts:100
-#: src/views/file/ToolBar.tsx:277
+#: src/views/file/ToolBar.tsx:263
 #: src/views/ssh/HostDrawer.tsx:90
 msgid "Delete"
 msgstr ""
@@ -1881,21 +1862,12 @@ msgstr ""
 
 #: src/components/file-editor/FileTree.tsx:365
 #: src/components/system/DataTable.tsx:153
+#: src/layouts/header/components/TaskCenter.tsx:84
 #: src/views/app/TemplateView.tsx:77
 #: src/views/file/ListView.tsx:362
 #: src/views/monitor/SystemView.tsx:78
 #: src/views/website/stats/GeoTab.tsx:152
 msgid "No data"
-msgstr ""
-
-#: src/components/file-editor/FileTree.tsx:372
-#: src/views/backup/ListView.tsx:136
-#: src/views/file/DownloadModal.tsx:74
-#: src/views/file/FileItem.tsx:401
-#: src/views/file/itemActions.ts:62
-#: src/views/monitor/charts.ts:163
-#: src/views/toolbox/SshView.tsx:289
-msgid "Download"
 msgstr ""
 
 #: src/components/file-editor/FileTree.tsx:373
@@ -1926,7 +1898,7 @@ msgstr ""
 #: src/components/system/ModalFooter.tsx:53
 #: src/utils/confirm.tsx:43
 #: src/utils/confirm.tsx:80
-#: src/views/file/ToolBar.tsx:207
+#: src/views/file/ToolBar.tsx:193
 #: src/views/file/UploadTable.tsx:148
 #: src/views/file/UploadTable.tsx:255
 #: src/views/file/UploadTable.tsx:325
@@ -2114,19 +2086,62 @@ msgstr ""
 msgid "Sticky Note"
 msgstr ""
 
-#: src/layouts/header/components/TaskStatus.tsx:40
+#: src/layouts/header/components/TaskCenter.tsx:61
+#: src/layouts/header/components/TaskStatus.tsx:108
+#: src/layouts/header/components/TaskStatus.tsx:126
+#: src/views/task/IndexView.tsx:16
+msgid "Panel Tasks"
+msgstr ""
+
+#: src/layouts/header/components/TaskCenter.tsx:125
+msgid "In Progress"
+msgstr ""
+
+#: src/layouts/header/components/TaskCenter.tsx:126
+msgid "Recent"
+msgstr ""
+
+#: src/layouts/header/components/TaskCenter.tsx:136
+msgid "View All"
+msgstr ""
+
+#: src/layouts/header/components/TaskCenter.tsx:152
+#: src/views/file/PathInput.tsx:38
+#: src/views/home/UpdateView.tsx:127
+#: src/views/toolbox/migration/ResourceStep.tsx:238
+msgid "Back"
+msgstr ""
+
+#: src/layouts/header/components/TaskCenter.tsx:193
+#: src/views/task/TaskView.tsx:50
+msgid "Canceled successfully"
+msgstr ""
+
+#: src/layouts/header/components/TaskCenter.tsx:200
+#: src/layouts/header/components/TaskCenter.tsx:205
+#: src/views/file/UploadTable.tsx:320
+#: src/views/task/TaskView.tsx:108
+msgid "Cancel Task"
+msgstr ""
+
+#: src/layouts/header/components/TaskCenter.tsx:201
+#: src/views/task/TaskView.tsx:109
+msgid "Are you sure you want to cancel task %{ name }?"
+msgstr ""
+
+#: src/layouts/header/components/TaskStatus.tsx:47
 #: src/utils/task.tsx:17
 #: src/views/file/UploadTable.tsx:37
 msgid "Completed"
 msgstr ""
 
-#: src/layouts/header/components/TaskStatus.tsx:50
+#: src/layouts/header/components/TaskStatus.tsx:57
 #: src/views/monitor/metrics.ts:196
 msgid "Background task failed"
 msgstr ""
 
-#: src/layouts/header/components/TaskStatus.tsx:54
-#: src/utils/task.tsx:37
+#: src/layouts/header/components/TaskStatus.tsx:61
+#: src/utils/task.tsx:38
 #: src/views/apps/stalwart/SettingView.tsx:129
 #: src/views/cert/CertView.tsx:93
 #: src/views/database/PasswordCell.tsx:33
@@ -2136,16 +2151,6 @@ msgstr ""
 #: src/views/website/stats/OverviewTab.tsx:124
 #: src/views/website/stats/StatusCodesTab.tsx:55
 msgid "View"
-msgstr ""
-
-#: src/layouts/header/components/TaskStatus.tsx:105
-#: src/layouts/header/components/TaskStatus.tsx:119
-#: src/views/task/IndexView.tsx:16
-msgid "Panel Tasks"
-msgstr ""
-
-#: src/layouts/header/components/TaskStatus.tsx:120
-msgid "No running tasks"
 msgstr ""
 
 #: src/layouts/header/components/ThemeMode.tsx:28
@@ -2482,7 +2487,7 @@ msgstr ""
 msgid "Canceled"
 msgstr ""
 
-#: src/utils/task.tsx:35
+#: src/utils/task.tsx:36
 msgid "Task submitted, please check progress in background tasks"
 msgstr ""
 
@@ -7004,16 +7009,6 @@ msgstr ""
 msgid "Are you sure you want to restart process %{ name }?"
 msgstr ""
 
-#: src/views/apps/supervisor/ProcessesView.tsx:198
-#: src/views/database/RedisDataView.tsx:210
-#: src/views/file/UploadTable.tsx:330
-#: src/views/monitor/AlertRecordView.tsx:76
-#: src/views/monitor/SettingView.tsx:146
-#: src/views/website/SettingView.tsx:276
-#: src/views/website/SettingView.tsx:279
-msgid "Clear"
-msgstr ""
-
 #: src/views/apps/supervisor/ProcessesView.tsx:240
 #: src/views/monitor/metrics.ts:125
 msgid "Service Not Running"
@@ -7372,7 +7367,7 @@ msgstr ""
 #: src/views/cert/UploadCertModal.tsx:48
 #: src/views/file/itemActions.ts:108
 #: src/views/file/ListView.tsx:369
-#: src/views/file/ToolBar.tsx:125
+#: src/views/file/ToolBar.tsx:111
 #: src/views/monitor/charts.ts:163
 msgid "Upload"
 msgstr ""
@@ -9204,20 +9199,20 @@ msgstr ""
 msgid "Back to Home"
 msgstr ""
 
-#: src/views/file/CompressModal.tsx:21
-#: src/views/file/CompressModal.tsx:121
+#: src/views/file/CompressModal.tsx:22
+#: src/views/file/CompressModal.tsx:122
 #: src/views/file/FileItem.tsx:401
 #: src/views/file/itemActions.ts:78
 #: src/views/file/itemActions.ts:97
-#: src/views/file/ToolBar.tsx:250
+#: src/views/file/ToolBar.tsx:236
 msgid "Compress"
 msgstr ""
 
-#: src/views/file/CompressModal.tsx:70
+#: src/views/file/CompressModal.tsx:71
 msgid "Files to compress"
 msgstr ""
 
-#: src/views/file/CompressModal.tsx:91
+#: src/views/file/CompressModal.tsx:92
 msgid "Compress to"
 msgstr ""
 
@@ -9297,7 +9292,7 @@ msgid "New file name"
 msgstr ""
 
 #: src/views/file/DownloadModal.tsx:21
-#: src/views/file/ToolBar.tsx:103
+#: src/views/file/ToolBar.tsx:99
 msgid "Remote Download"
 msgstr ""
 
@@ -9341,7 +9336,7 @@ msgstr ""
 #: src/views/file/PermissionModal.tsx:33
 #: src/views/file/PermissionModal.tsx:90
 #: src/views/file/PropertyModal.tsx:63
-#: src/views/file/ToolBar.tsx:251
+#: src/views/file/ToolBar.tsx:237
 msgid "Permission"
 msgstr ""
 
@@ -9373,7 +9368,7 @@ msgstr ""
 msgid "Moved successfully"
 msgstr ""
 
-#: src/views/file/IndexView.tsx:67
+#: src/views/file/IndexView.tsx:66
 msgid "Drop files to upload"
 msgstr ""
 
@@ -9391,7 +9386,7 @@ msgid "Uncompress"
 msgstr ""
 
 #: src/views/file/itemActions.ts:52
-#: src/views/file/ToolBar.tsx:203
+#: src/views/file/ToolBar.tsx:189
 msgid "Paste"
 msgstr ""
 
@@ -9405,7 +9400,7 @@ msgstr ""
 
 #: src/views/file/itemActions.ts:72
 #: src/views/file/itemActions.ts:93
-#: src/views/file/ToolBar.tsx:268
+#: src/views/file/ToolBar.tsx:254
 msgid "Move"
 msgstr ""
 
@@ -9427,14 +9422,8 @@ msgstr ""
 msgid "%{count} item(s)"
 msgstr ""
 
-#: src/views/file/PathInput.tsx:38
-#: src/views/home/UpdateView.tsx:127
-#: src/views/toolbox/migration/ResourceStep.tsx:238
-msgid "Back"
-msgstr ""
-
 #: src/views/file/PathInput.tsx:45
-#: src/views/file/ToolBar.tsx:161
+#: src/views/file/ToolBar.tsx:147
 msgid "Forward"
 msgstr ""
 
@@ -9443,27 +9432,27 @@ msgid "Include subdirectories"
 msgstr ""
 
 #: src/views/file/PathInput.tsx:96
-#: src/views/file/ToolBar.tsx:168
+#: src/views/file/ToolBar.tsx:154
 msgid "Hide hidden files"
 msgstr ""
 
 #: src/views/file/PathInput.tsx:96
-#: src/views/file/ToolBar.tsx:168
+#: src/views/file/ToolBar.tsx:154
 msgid "Show hidden files"
 msgstr ""
 
 #: src/views/file/PathInput.tsx:110
-#: src/views/file/ToolBar.tsx:173
+#: src/views/file/ToolBar.tsx:159
 msgid "Switch to list view"
 msgstr ""
 
 #: src/views/file/PathInput.tsx:115
-#: src/views/file/ToolBar.tsx:173
+#: src/views/file/ToolBar.tsx:159
 msgid "Switch to grid view"
 msgstr ""
 
 #: src/views/file/PathInput.tsx:120
-#: src/views/file/ToolBar.tsx:165
+#: src/views/file/ToolBar.tsx:151
 msgid "New Tab"
 msgstr ""
 
@@ -9571,36 +9560,21 @@ msgstr ""
 msgid "Expire Time"
 msgstr ""
 
-#: src/views/file/TaskQueueWindow.tsx:22
-msgid "%{ n } task failed"
-msgid_plural "%{ n } tasks failed"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/views/file/TaskQueueWindow.tsx:26
-msgid "All tasks completed"
-msgstr ""
-
-#: src/views/file/TaskQueueWindow.tsx:80
-#: src/views/file/ToolBar.tsx:109
-msgid "Task Queue"
-msgstr ""
-
 #: src/views/file/TerminalModal.tsx:22
 msgid "Terminal - %{ path }"
 msgstr ""
 
-#: src/views/file/ToolBar.tsx:178
-#: src/views/file/ToolBar.tsx:233
+#: src/views/file/ToolBar.tsx:164
+#: src/views/file/ToolBar.tsx:219
 msgid "Sort"
 msgstr ""
 
-#: src/views/file/ToolBar.tsx:259
+#: src/views/file/ToolBar.tsx:245
 #: src/views/file/UploadTable.tsx:258
 msgid "Deselect"
 msgstr ""
 
-#: src/views/file/ToolBar.tsx:265
+#: src/views/file/ToolBar.tsx:251
 #: src/views/toolbox/LogView.tsx:247
 msgid "%{count} item(s) selected"
 msgstr ""
