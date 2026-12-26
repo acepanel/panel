@@ -1,4 +1,4 @@
-import { InboxOutlined } from '@ant-design/icons'
+import { ProfileOutlined } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
 import { Badge, Button } from 'antd'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -100,7 +100,7 @@ export default function TaskStatus() {
         <Button
           type="text"
           size="large"
-          icon={<InboxOutlined />}
+          icon={<ProfileOutlined />}
           title={$gettext('Panel Tasks')}
           onClick={() => show()}
         />

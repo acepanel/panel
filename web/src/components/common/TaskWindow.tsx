@@ -1,4 +1,4 @@
-import { InboxOutlined } from '@ant-design/icons'
+import { ProfileOutlined } from '@ant-design/icons'
 import { Badge, Empty, Flex, Select, Splitter, Typography } from 'antd'
 import clsx from 'clsx'
 
@@ -103,7 +103,7 @@ export default function TaskWindow({
   return (
     <DraggableWindow
       {...props}
-      icon={<InboxOutlined />}
+      icon={<ProfileOutlined />}
       defaultWidth={960}
       defaultHeight={560}
       minWidth={640}
