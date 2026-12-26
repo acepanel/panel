@@ -29,7 +29,7 @@ AcePanel 是 Go 写的 Linux 服务器运维面板，前后端分离。后端：
 前端，在 `web/` 目录执行，包管理器是 pnpm：
 
 - `pnpm install`，`pnpm dev`（带热重载）
-- `pnpm gettext:compile`：把 `.po` 编译成运行时读取的 JSON，没执行过时界面全是英文
+- `pnpm gettext:compile`：把 `.po` 编译成运行时读取的 JSON，`pnpm dev` 和 `pnpm build` 会先执行它
 - 检查：`pnpm type-check`、`pnpm lint`（oxlint，会自动修复）、`pnpm format`（oxfmt）
 - `pnpm build`：类型检查、打包，并把 `dist` 复制到 `pkg/embed/frontend`
 - 前端没有单元测试

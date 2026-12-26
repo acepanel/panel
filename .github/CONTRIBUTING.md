@@ -80,7 +80,6 @@ pnpm install
 ```bash
 cp .env.production .env # 按需修改
 cp config/proxy-config.example.ts config/proxy-config.ts # 配置 Linux 测试服务器信息
-pnpm run gettext:compile # 预编译翻译文件，否则开发中没有翻译
 ```
 
 4. 启动开发服务器：

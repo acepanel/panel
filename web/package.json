@@ -11,11 +11,11 @@
     "url": "https://github.com/acepanel/panel"
   },
   "scripts": {
-    "build": "run-s build:all copy",
+    "build": "run-s gettext:compile build:all copy",
     "build-only": "vite build",
     "build:all": "run-p type-check build-only",
     "copy": "cpx \"dist/**/*\" \"../pkg/embed/frontend\" -C",
-    "dev": "vite",
+    "dev": "node scripts/gettext/compile.ts && vite",
     "format": "oxfmt src/",
     "gettext:compile": "node scripts/gettext/compile.ts",
     "gettext:extract": "node scripts/gettext/extract.ts",

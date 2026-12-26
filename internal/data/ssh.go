@@ -464,7 +464,7 @@ func newTransferTarget(client *sftp.Client, path string) (*transferTarget, error
 	} else if resolved, err := client.RealPath(path); err == nil {
 		target.path = resolved
 	}
-	target.temp = filepath.Join(filepath.Dir(target.path), ".transfer-"+str.Random(16))
+	target.temp = filepath.Join(filepath.Dir(target.path), ".transfer-"+str.Random(8))
 
 	var err error
 	if client == nil {

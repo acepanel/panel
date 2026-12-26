@@ -35,7 +35,6 @@ jobs:
         run: |
           cp .env.production .env
           cp config/proxy-config.example.ts config/proxy-config.ts
-          pnpm run gettext:compile
           pnpm build
       - name: Set environment variables
         run: |
