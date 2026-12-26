@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
-"PO-Revision-Date: 2026-12-26 09:51\n"
+"PO-Revision-Date: 2026-12-26 10:48\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -105,7 +105,7 @@ msgstr "两步验证 URL： %s"
 msgid "5 minutes load"
 msgstr "5 分钟负载"
 
-#: internal/service/environment_php.go:711
+#: internal/service/environment_php.go:736
 msgid "APCu is a user-level cache for PHP, providing fast in-memory key-value storage"
 msgstr "APCu 是 PHP 的用户级缓存，提供快速的内存键值存储"
 
@@ -423,7 +423,7 @@ msgstr "已发送字节"
 msgid "Bytes/sec"
 msgstr "每秒字节"
 
-#: internal/service/environment_php.go:756
+#: internal/service/environment_php.go:781
 msgid "Bzip2 is a library for compressing and decompressing files"
 msgstr "Bzip2 是一个压缩和解压文件的库"
 
@@ -447,7 +447,7 @@ msgstr "版权"
 msgid "CPU usage"
 msgstr "CPU 使用率"
 
-#: internal/service/environment_php.go:796
+#: internal/service/environment_php.go:821
 msgid "Calendar is a library for handling dates"
 msgstr "Calendar 是一个用于处理日期的库"
 
@@ -561,7 +561,7 @@ msgstr "每秒执行命令数"
 msgid "Compose"
 msgstr "编排"
 
-#: internal/service/environment_php.go:614
+#: internal/service/environment_php.go:608
 msgid "Composer is not installed"
 msgstr "未安装 Composer"
 
@@ -663,7 +663,7 @@ msgstr "计划任务脚本 %s 不存在"
 msgid "Current Connections"
 msgstr "当前连接数"
 
-#: internal/biz/alert_evaluate.go:403
+#: internal/biz/alert_evaluate.go:405
 msgid "Current Value"
 msgstr "当前值"
 
@@ -803,7 +803,7 @@ msgstr "删除网站（包括网站目录和同名数据库）"
 msgid "Deleted task logs: %d files"
 msgstr "已删除任务的日志：%d 个文件"
 
-#: internal/biz/alert_evaluate.go:133
+#: internal/biz/alert_evaluate.go:135
 msgid "Detail"
 msgstr "详情"
 
@@ -940,7 +940,7 @@ msgstr "启用防火墙"
 msgid "Enable or disable a cron task"
 msgstr "启用或禁用计划任务"
 
-#: internal/service/environment_php.go:786
+#: internal/service/environment_php.go:811
 msgid "Enchant is a spell-checking library"
 msgstr "Enchant 是一个拼写检查库"
 
@@ -1003,11 +1003,11 @@ msgstr "错误页类型（418、nginx、close）"
 msgid "Error page type must be one of 418, nginx, close"
 msgstr "错误页类型必须是 418、nginx、close 之一"
 
-#: internal/service/environment_php.go:766
+#: internal/service/environment_php.go:791
 msgid "Event is a library for handling events"
 msgstr "Event 是一个用于处理事件的库"
 
-#: internal/service/environment_php.go:721
+#: internal/service/environment_php.go:746
 msgid "Exif is a library for reading and writing image metadata"
 msgstr "Exif 是一个用于读取和写入图像元数据的库"
 
@@ -1240,7 +1240,7 @@ msgstr "文件哈希"
 msgid "File Name"
 msgstr "文件名"
 
-#: internal/service/environment_php.go:686
+#: internal/service/environment_php.go:711
 msgid "Fileinfo is a library used to identify file types"
 msgstr "Fileinfo 是一个用于识别文件类型的库"
 
@@ -1316,7 +1316,7 @@ msgstr "没有使用索引的范围 Join"
 msgid "GLOBAL OPTIONS"
 msgstr "全局选项"
 
-#: internal/service/environment_php.go:801
+#: internal/service/environment_php.go:826
 msgid "GMP is a library for handling large integers"
 msgstr "GMP 是一个用于处理大整数的库"
 
@@ -1336,7 +1336,7 @@ msgstr "查看防火墙状态"
 msgid "Get panel setting (use only under guidance)"
 msgstr "读取面板设置（仅在指导下使用）"
 
-#: internal/service/environment_php.go:821
+#: internal/service/environment_php.go:846
 msgid "Gettext is a library for handling multilingual support"
 msgstr "Gettext 是一个处理多语言支持的库"
 
@@ -1420,7 +1420,7 @@ msgstr "ID：%d，名称：%s，类型：%s，状态：%s，路径：%s"
 msgid "ID: %d, Username: %s, Email: %s, Created At: %s"
 msgstr "ID: %d, 用户名: %s, 邮箱: %s, 创建时间: %s"
 
-#: internal/service/environment_php.go:746
+#: internal/service/environment_php.go:771
 msgid "IMAP module allows PHP to read, search, delete, download, and manage emails"
 msgstr "IMAP 模块允许 PHP 读取、搜索、删除、下载和管理邮件"
 
@@ -1466,7 +1466,7 @@ msgstr "如果您无法访问，请检查服务器的安全组和防火墙是否
 msgid "If you still cannot access, try running `acepanel https off` to turn off panel HTTPS"
 msgstr "如果您仍然无法访问，请尝试运行 `acepanel https off` 关闭面板 HTTPS"
 
-#: internal/service/environment_php.go:696
+#: internal/service/environment_php.go:721
 msgid "Igbinary is a library for serializing and deserializing data"
 msgstr "Igbinary 是一个用于序列化和反序列化数据的库"
 
@@ -1474,7 +1474,7 @@ msgstr "Igbinary 是一个用于序列化和反序列化数据的库"
 msgid "Image"
 msgstr "镜像"
 
-#: internal/service/environment_php.go:716
+#: internal/service/environment_php.go:741
 msgid "ImageMagick is free software for creating, editing, and composing images"
 msgstr "ImageMagick 是一个创建、编辑、合成图片的免费软件"
 
@@ -1512,11 +1512,11 @@ msgstr "Innodb 索引命中率"
 msgid "Insert Operations"
 msgstr "插入操作"
 
-#: internal/service/environment_php.go:593
+#: internal/service/environment_php.go:587
 msgid "Install Composer"
 msgstr "安装 Composer"
 
-#: internal/service/environment_php.go:288
+#: internal/service/environment_php.go:282
 msgid "Install PHP-%d %s module"
 msgstr "安装 PHP-%d %s 模块"
 
@@ -1548,11 +1548,11 @@ msgstr "网络接口"
 msgid "Interval"
 msgstr "间隔"
 
-#: internal/service/environment_php.go:816
+#: internal/service/environment_php.go:841
 msgid "Intl is a library for handling internationalization and localization"
 msgstr "Intl 是一个处理国际化和本地化的库"
 
-#: internal/biz/alert_evaluate.go:131
+#: internal/biz/alert_evaluate.go:133
 msgid "Item"
 msgstr "项目"
 
@@ -1599,7 +1599,7 @@ msgstr "查找数据库键成功次数"
 msgid "Keyspace Misses"
 msgstr "查找数据库键失败次数"
 
-#: internal/service/environment_php.go:781
+#: internal/service/environment_php.go:806
 msgid "LDAP is a protocol for accessing directory services"
 msgstr "LDAP 是一种用于访问目录服务的协议"
 
@@ -1607,7 +1607,7 @@ msgstr "LDAP 是一种用于访问目录服务的协议"
 msgid "Latest Fork Time (ms)"
 msgstr "最近一次 fork() 操作耗费的毫秒数"
 
-#: internal/biz/alert_evaluate.go:132
+#: internal/biz/alert_evaluate.go:134
 msgid "Level"
 msgstr "级别"
 
@@ -1814,7 +1814,7 @@ msgstr "最大重试次数"
 msgid "Max Spare Servers"
 msgstr "最大空闲服务器数"
 
-#: internal/service/environment_php.go:706
+#: internal/service/environment_php.go:731
 msgid "Memcached is a driver for connecting to Memcached servers"
 msgstr "Memcached 是一个用于连接 Memcached 服务器的驱动程序"
 
@@ -1845,7 +1845,7 @@ msgstr "内存使用（字节）"
 msgid "Method"
 msgstr "方式"
 
-#: internal/biz/alert_evaluate.go:402
+#: internal/biz/alert_evaluate.go:404
 msgid "Metric"
 msgstr "指标"
 
@@ -2013,15 +2013,15 @@ msgstr "保留的日志数量"
 msgid "OPTIONS"
 msgstr "选项"
 
-#: internal/service/environment_php.go:533
+#: internal/service/environment_php.go:527
 msgid "OPcache is loaded but not running, check the opcache settings in php.ini and the PHP error log"
 msgstr "OPcache 已加载但未运行，请检查 php.ini 中的 opcache 设置和 PHP 错误日志"
 
-#: internal/service/environment_php.go:500
+#: internal/service/environment_php.go:494
 msgid "OPcache is not enabled. Install the Zend OPcache module in Module Management to significantly improve PHP performance."
 msgstr "未启用 OPcache。请在模块管理中安装 Zend OPcache 模块，可显著提升 PHP 性能。"
 
-#: internal/service/environment_php.go:691
+#: internal/service/environment_php.go:716
 msgid "OPcache stores precompiled PHP script bytecode in shared memory to improve PHP performance"
 msgstr "OPcache 将 PHP 脚本预编译的字节码存储到共享内存中来提升 PHP 的性能"
 
@@ -2114,15 +2114,15 @@ msgstr "未安装 PHP"
 msgid "PHP version used by the website (not used if not filled, php type only)"
 msgstr "网站使用的 PHP 版本（不填则不使用，仅 php 类型）"
 
-#: internal/service/environment_php.go:547
+#: internal/service/environment_php.go:541
 msgid "PHP-%d backend is not running"
 msgstr "PHP-%d 后端未运行"
 
-#: internal/service/environment_php.go:488
+#: internal/service/environment_php.go:482
 msgid "PHP-%d backend is not running, unable to get OPcache status"
 msgstr "PHP-%d 后端未运行，无法获取 OPcache 状态"
 
-#: internal/service/environment_php.go:659
+#: internal/service/environment_php.go:653
 msgid "PHP-%d is not installed"
 msgstr "PHP-%d 未安装"
 
@@ -2210,7 +2210,7 @@ msgstr "峰值连接数"
 msgid "Peak Memory Usage"
 msgstr "占用内存峰值"
 
-#: internal/service/environment_php.go:701
+#: internal/service/environment_php.go:726
 msgid "PhpRedis connects to and operates on data in Redis databases (requires the igbinary module installed above)"
 msgstr "PhpRedis 连接并操作 Redis 数据库上的数据（需先安装上面 igbinary 模块）"
 
@@ -2369,7 +2369,7 @@ msgstr "代理"
 msgid "Proxy Pass"
 msgstr "代理目标"
 
-#: internal/service/environment_php.go:791
+#: internal/service/environment_php.go:816
 msgid "Pspell is a spell-checking library"
 msgstr "Pspell 是一个拼写检查库"
 
@@ -2417,7 +2417,7 @@ msgstr "查询操作"
 msgid "Reading"
 msgstr "正在读取请求"
 
-#: internal/service/environment_php.go:771
+#: internal/service/environment_php.go:796
 msgid "Readline is a library for processing text"
 msgstr "Readline 是一个处理文本的库"
 
@@ -2533,7 +2533,7 @@ msgstr "根目录"
 msgid "Rotation type (website, container)"
 msgstr "轮转类型（website、container）"
 
-#: internal/biz/alert_evaluate.go:401
+#: internal/biz/alert_evaluate.go:403
 msgid "Rule"
 msgstr "规则"
 
@@ -2553,7 +2553,7 @@ msgstr "立即运行计划任务"
 msgid "Run periodic jobs inside the database, requires restarting PostgreSQL after installation"
 msgstr "在数据库内运行定时任务，安装后需要重启 PostgreSQL"
 
-#: internal/service/environment_php.go:776
+#: internal/service/environment_php.go:801
 msgid "SNMP is a protocol for network management"
 msgstr "SNMP 是一种用于网络管理的协议"
 
@@ -2565,7 +2565,7 @@ msgstr "未找到 SSH 日志文件"
 msgid "SSH login succeeded"
 msgstr "SSH 登录成功"
 
-#: internal/service/environment_php.go:761
+#: internal/service/environment_php.go:786
 msgid "SSH2 is a library for connecting to SSH servers"
 msgstr "SSH2 是一个用于连接 SSH 服务器的库"
 
@@ -2654,7 +2654,7 @@ msgstr "GC 最大生命周期"
 msgid "Session and object audit logging, requires restarting PostgreSQL after installation"
 msgstr "会话和对象审计日志记录，安装后需要重启 PostgreSQL"
 
-#: internal/service/environment_php.go:413
+#: internal/service/environment_php.go:407
 msgid "Session save handler is not files, cannot clean"
 msgstr "Session 保存处理程序不是 files，无法清理"
 
@@ -2815,11 +2815,11 @@ msgstr "没有索引的子查询"
 msgid "Successfully obtained panel certificate via ACME"
 msgstr "成功通过 ACME 获取面板证书"
 
-#: internal/service/environment_php.go:881
+#: internal/service/environment_php.go:906
 msgid "Swoole is a PHP module for building high-performance asynchronous concurrent servers"
 msgstr "Swoole 是构建高性能异步并发服务器的 PHP 模块"
 
-#: internal/service/environment_php.go:890
+#: internal/service/environment_php.go:915
 msgid "Swow is a PHP module for building high-performance asynchronous concurrent servers"
 msgstr "Swow 是构建高性能异步并发服务器的 PHP 模块"
 
@@ -2835,15 +2835,15 @@ msgstr "通过 NTP 同步服务器时间"
 msgid "System Log Path"
 msgstr "系统日志路径"
 
-#: internal/service/environment_php.go:861
+#: internal/service/environment_php.go:886
 msgid "Sysvmsg is a library for handling System V message queues"
 msgstr "Sysvmsg 是一个处理系统 V 消息队列的库"
 
-#: internal/service/environment_php.go:866
+#: internal/service/environment_php.go:891
 msgid "Sysvsem is a library for handling System V semaphores"
 msgstr "Sysvsem 是一个处理系统 V 信号的库"
 
-#: internal/service/environment_php.go:871
+#: internal/service/environment_php.go:896
 msgid "Sysvshm is a library for handling System V shared memory"
 msgstr "Sysvshm 是一个处理 V 共享内存的库"
 
@@ -2930,12 +2930,12 @@ msgstr "这是一条来自 AcePanel 的测试通知，收到即表示该渠道�
 msgid "Threads"
 msgstr "线程"
 
-#: internal/biz/alert_evaluate.go:404
+#: internal/biz/alert_evaluate.go:406
 msgid "Threshold"
 msgstr "阈值"
 
-#: internal/biz/alert_evaluate.go:134
-#: internal/biz/alert_evaluate.go:405
+#: internal/biz/alert_evaluate.go:136
+#: internal/biz/alert_evaluate.go:407
 #: internal/biz/alert_ssh.go:62
 #: internal/biz/alert_ssh.go:76
 #: internal/biz/backup.go:294
@@ -3077,7 +3077,7 @@ msgstr "未分配的分片"
 msgid "Uncompress %v"
 msgstr "解压 %v"
 
-#: internal/service/environment_php.go:302
+#: internal/service/environment_php.go:296
 msgid "Uninstall PHP-%d %s module"
 msgstr "卸载 PHP-%d %s 模块"
 
@@ -3390,11 +3390,11 @@ msgstr "仅将网站数据写入面板数据库，不创建目录和配置文件
 msgid "Writing"
 msgstr "正在写入响应"
 
-#: internal/service/environment_php.go:806
+#: internal/service/environment_php.go:831
 msgid "XLSWriter is a high-performance library for reading and writing Excel files"
 msgstr "XLSWriter 是一个高性能读写 Excel 文件的库"
 
-#: internal/service/environment_php.go:811
+#: internal/service/environment_php.go:836
 msgid "XSL is a library for processing XML documents"
 msgstr "XSL 是用于处理 XML 文档的库"
 
@@ -3402,7 +3402,7 @@ msgstr "XSL 是用于处理 XML 文档的库"
 msgid "Yes"
 msgstr "是"
 
-#: internal/service/environment_php.go:751
+#: internal/service/environment_php.go:776
 msgid "Zip is a library for handling ZIP files"
 msgstr "Zip 是一个用于处理 ZIP 文件的库"
 
@@ -3422,7 +3422,7 @@ msgstr "[%s] 迁移失败：%v"
 msgid "[%s] start migrating"
 msgstr "[%s] 开始迁移"
 
-#: internal/biz/alert_evaluate.go:400
+#: internal/biz/alert_evaluate.go:402
 msgid "[AcePanel] Alert: %s"
 msgstr "[AcePanel] 告警：%s"
 
@@ -3442,7 +3442,7 @@ msgstr "[AcePanel] 证书续签失败"
 msgid "[AcePanel] Cron Task Failed"
 msgstr "[AcePanel] 计划任务失败"
 
-#: internal/biz/alert_evaluate.go:130
+#: internal/biz/alert_evaluate.go:132
 msgid "[AcePanel] Panel Health Issue"
 msgstr "[AcePanel] 面板健康问题"
 
@@ -3495,31 +3495,31 @@ msgstr "未选择必需的依赖项"
 msgid "a website with the same name already exists on the target server"
 msgstr "目标服务器上已存在同名网站"
 
-#: internal/biz/alert.go:269
+#: internal/biz/alert.go:272
 msgid "alert record list viewed"
 msgstr "已查看告警记录列表"
 
-#: internal/biz/alert.go:279
+#: internal/biz/alert.go:282
 msgid "alert records cleared"
 msgstr "告警记录已清除"
 
-#: internal/biz/alert.go:210
+#: internal/biz/alert.go:213
 msgid "alert rule created"
 msgstr "告警规则已创建"
 
-#: internal/biz/alert.go:258
+#: internal/biz/alert.go:261
 msgid "alert rule deleted"
 msgstr "告警规则已删除"
 
-#: internal/biz/alert.go:176
+#: internal/biz/alert.go:179
 msgid "alert rule list viewed"
 msgstr "已查看告警规则列表"
 
-#: internal/biz/alert.go:240
+#: internal/biz/alert.go:243
 msgid "alert rule updated"
 msgstr "告警规则已更新"
 
-#: internal/biz/alert.go:187
+#: internal/biz/alert.go:190
 msgid "alert rule viewed"
 msgstr "已查看告警规则"
 
@@ -3823,7 +3823,7 @@ msgstr "备份已上传"
 msgid "binlog file %s does not exist"
 msgstr "二进制日志文件 %s 不存在"
 
-#: internal/service/toolbox_disk.go:385
+#: internal/service/toolbox_disk.go:365
 msgid "btrfs filesystem is not mounted, logical volume has been extended but filesystem was not resized"
 msgstr "btrfs 文件系统未挂载，逻辑卷已扩展但文件系统未调整大小"
 
@@ -3848,11 +3848,11 @@ msgstr "找不到 %s 数据库服务器，请使用 acepanel database add-server
 msgid "can't share a directory"
 msgstr "无法分享目录"
 
-#: internal/service/toolbox_disk.go:418
+#: internal/service/toolbox_disk.go:443
 msgid "cannot delete root mount point"
 msgstr "无法删除根挂载点"
 
-#: internal/service/toolbox_disk.go:195
+#: internal/service/toolbox_disk.go:175
 msgid "cannot initialize system disk"
 msgstr "无法初始化系统磁盘"
 
@@ -4041,12 +4041,12 @@ msgstr "编排已更新"
 msgid "compose viewed"
 msgstr "已查看编排"
 
-#: internal/service/environment_php.go:601
+#: internal/service/environment_php.go:595
 msgid "composer installed"
 msgstr "Composer 已安装"
 
-#: internal/service/environment_php.go:623
-#: internal/service/environment_php.go:637
+#: internal/service/environment_php.go:617
+#: internal/service/environment_php.go:631
 msgid "composer mirror set"
 msgstr "Composer 镜像源已设置"
 
@@ -4294,7 +4294,11 @@ msgstr "当前 Web 服务器不支持默认网站"
 msgid "deploying certificate to website"
 msgstr "部署证书到网站"
 
-#: internal/service/toolbox_disk.go:189
+#: internal/service/toolbox_disk.go:611
+msgid "device does not exist"
+msgstr "设备不存在"
+
+#: internal/service/toolbox_disk.go:169
 msgid "device not found: %s"
 msgstr "未找到设备：%s"
 
@@ -4302,7 +4306,7 @@ msgstr "未找到设备：%s"
 msgid "directory %s does not exist"
 msgstr "目录 %s 不存在"
 
-#: internal/service/toolbox_disk.go:221
+#: internal/service/toolbox_disk.go:201
 msgid "disk initialized"
 msgstr "磁盘已初始化"
 
@@ -4310,7 +4314,7 @@ msgstr "磁盘已初始化"
 msgid "disk inode usage"
 msgstr "磁盘 inode 使用率"
 
-#: internal/service/toolbox_disk.go:42
+#: internal/service/toolbox_disk.go:45
 msgid "disk list viewed"
 msgstr "已查看磁盘列表"
 
@@ -4548,7 +4552,7 @@ msgstr "检查 ssh 连接失败：%v"
 msgid "failed to clear backup"
 msgstr "清除备份失败"
 
-#: internal/biz/alert_evaluate.go:103
+#: internal/biz/alert_evaluate.go:105
 msgid "failed to clear expired alerts"
 msgstr "清除过期告警失败"
 
@@ -4576,7 +4580,7 @@ msgstr "无法清除 %s 服务的日志：%v"
 msgid "failed to clear zombie tasks"
 msgstr "清除僵尸任务失败"
 
-#: internal/biz/alert_evaluate.go:60
+#: internal/biz/alert_evaluate.go:62
 msgid "failed to collect alert metric"
 msgstr "采集告警指标失败"
 
@@ -4618,11 +4622,11 @@ msgstr "在目标端创建数据库用户失败：%v"
 msgid "failed to create database: %v"
 msgstr "创建数据库失败：%v"
 
-#: internal/service/toolbox_disk.go:282
+#: internal/service/toolbox_disk.go:262
 msgid "failed to create logical volume: %v"
 msgstr "创建逻辑卷失败：%v"
 
-#: internal/job/monitoring.go:64
+#: internal/job/monitoring.go:70
 msgid "failed to create monitor record"
 msgstr "创建监控记录失败"
 
@@ -4630,7 +4634,7 @@ msgstr "创建监控记录失败"
 msgid "failed to create mount path: %v"
 msgstr "创建挂载路径失败： %v"
 
-#: internal/service/toolbox_disk.go:82
+#: internal/service/toolbox_disk.go:599
 msgid "failed to create mount point: %v"
 msgstr "创建挂载点失败：%v"
 
@@ -4638,7 +4642,7 @@ msgstr "创建挂载点失败：%v"
 msgid "failed to create new account: %v"
 msgstr "创建新账户失败：%v"
 
-#: internal/service/toolbox_disk.go:208
+#: internal/service/toolbox_disk.go:188
 msgid "failed to create partition: %v"
 msgstr "创建分区失败：%v"
 
@@ -4646,7 +4650,7 @@ msgstr "创建分区失败：%v"
 msgid "failed to create passwd file: %v"
 msgstr "创建 passwd 文件失败： %v"
 
-#: internal/service/toolbox_disk.go:240
+#: internal/service/toolbox_disk.go:220
 msgid "failed to create physical volume: %v"
 msgstr "创建物理卷失败：%v"
 
@@ -4662,7 +4666,7 @@ msgstr "在目标端创建项目失败：%v"
 msgid "failed to create source backup: %v"
 msgstr "创建源备份失败：%v"
 
-#: internal/service/toolbox_disk.go:261
+#: internal/service/toolbox_disk.go:241
 msgid "failed to create volume group: %v"
 msgstr "创建卷组失败：%v"
 
@@ -4674,11 +4678,11 @@ msgstr "创建 webhook 目录失败：%v"
 msgid "failed to create website on target: %v"
 msgstr "在目标端创建网站失败：%v"
 
-#: internal/service/toolbox_disk.go:426
+#: internal/service/toolbox_disk.go:454
 msgid "failed to delete fstab entry: %v"
 msgstr "删除 fstab 条目失败：%v"
 
-#: internal/job/monitoring.go:83
+#: internal/job/monitoring.go:89
 msgid "failed to delete monitor record"
 msgstr "删除监控记录失败"
 
@@ -4747,12 +4751,12 @@ msgstr "评估告警规则失败"
 msgid "failed to export RDB snapshot"
 msgstr "导出 RDB 快照失败"
 
-#: internal/service/toolbox_disk.go:354
+#: internal/service/toolbox_disk.go:334
 msgid "failed to extend logical volume: %v"
 msgstr "扩展逻辑卷失败：%v"
 
-#: internal/service/toolbox_disk.go:160
-#: internal/service/toolbox_disk.go:217
+#: internal/service/toolbox_disk.go:140
+#: internal/service/toolbox_disk.go:197
 msgid "failed to format partition: %v"
 msgstr "格式化分区失败：%v"
 
@@ -4825,15 +4829,15 @@ msgstr "获取 MySQL 状态失败： %v"
 msgid "failed to get NTP configuration: %v"
 msgstr "获取 NTP 配置失败：%v"
 
-#: internal/service/environment_php.go:506
+#: internal/service/environment_php.go:500
 msgid "failed to get OPcache status: %s"
 msgstr "获取 OPcache 状态失败：%s"
 
-#: internal/service/environment_php.go:494
+#: internal/service/environment_php.go:488
 msgid "failed to get OPcache status: %v"
 msgstr "获取 OPcache 状态失败：%v"
 
-#: internal/service/toolbox_disk.go:472
+#: internal/service/toolbox_disk.go:495
 msgid "failed to get SMART info for device %s"
 msgstr "获取设备 %s 的 SMART 信息失败"
 
@@ -4868,7 +4872,7 @@ msgstr "获取可用时区失败： %v"
 msgid "failed to get certs"
 msgstr "获取证书失败"
 
-#: internal/service/toolbox_disk.go:37
+#: internal/service/toolbox_disk.go:40
 msgid "failed to get disk list: %v"
 msgstr "获取磁盘列表失败：%v"
 
@@ -4876,7 +4880,7 @@ msgstr "获取磁盘列表失败：%v"
 msgid "failed to get disk space: %v"
 msgstr "获取磁盘空间失败： %v"
 
-#: internal/service/toolbox_disk.go:105
+#: internal/service/toolbox_disk.go:91
 msgid "failed to get filesystem type: %v"
 msgstr "获取文件系统类型失败：%v"
 
@@ -4918,11 +4922,11 @@ msgstr "获取 nginx 工作进程失败： %v"
 msgid "failed to get panel ACME account"
 msgstr "获取面板 ACME 账户失败"
 
-#: internal/service/toolbox_disk.go:94
+#: internal/service/toolbox_disk.go:82
 msgid "failed to get partition UUID: %v"
 msgstr "获取分区 UUID 失败：%v"
 
-#: internal/service/toolbox_disk.go:58
+#: internal/service/toolbox_disk.go:61
 msgid "failed to get partitions: %v"
 msgstr "获取分区失败：%v"
 
@@ -5029,7 +5033,8 @@ msgstr "登录 pgAdmin 失败，请检查 pgAdmin 的凭据"
 msgid "failed to login phpMyAdmin, please check the credentials and status of server %s"
 msgstr "登录 phpMyAdmin 失败，请检查服务器 %s 的凭据与状态"
 
-#: internal/service/toolbox_disk.go:87
+#: internal/service/toolbox_disk.go:607
+#: internal/service/toolbox_disk.go:611
 msgid "failed to mount partition: %v"
 msgstr "无法挂载分区：%v"
 
@@ -5072,7 +5077,7 @@ msgstr "解析 phpMyAdmin 登录页面失败"
 msgid "failed to parse private key: %v"
 msgstr "解析私钥失败： %v"
 
-#: internal/service/toolbox_disk.go:452
+#: internal/service/toolbox_disk.go:475
 msgid "failed to parse smartctl output: %v"
 msgstr "解析 smartctl 输出失败：%v"
 
@@ -5134,7 +5139,10 @@ msgstr "从 Memcached 读取失败： %v"
 msgid "failed to read from website stat listener"
 msgstr "读取网站统计监听器失败"
 
-#: internal/service/toolbox_disk.go:402
+#: internal/service/toolbox_disk.go:382
+#: internal/service/toolbox_disk.go:415
+#: internal/service/toolbox_disk.go:449
+#: internal/service/toolbox_disk.go:541
 msgid "failed to read fstab: %v"
 msgstr "读取 fstab 失败：%v"
 
@@ -5236,19 +5244,15 @@ msgstr "重载 ipdb 失败"
 msgid "failed to reload web server: %v"
 msgstr "重载 Web 服务器失败：%v"
 
-#: internal/service/toolbox_disk.go:431
-msgid "failed to remount filesystems: %v"
-msgstr "重新挂载文件系统失败：%v"
-
-#: internal/service/toolbox_disk.go:330
+#: internal/service/toolbox_disk.go:310
 msgid "failed to remove logical volume: %v"
 msgstr "删除逻辑卷失败：%v"
 
-#: internal/service/toolbox_disk.go:298
+#: internal/service/toolbox_disk.go:278
 msgid "failed to remove physical volume: %v"
 msgstr "删除物理卷失败：%v"
 
-#: internal/service/toolbox_disk.go:314
+#: internal/service/toolbox_disk.go:294
 msgid "failed to remove volume group: %v"
 msgstr "删除卷组失败：%v"
 
@@ -5272,11 +5276,11 @@ msgstr "请求 pgAdmin 失败：%v"
 msgid "failed to request phpMyAdmin: %v"
 msgstr "请求 phpMyAdmin 失败：%v"
 
-#: internal/service/environment_php.go:559
+#: internal/service/environment_php.go:553
 msgid "failed to reset OPcache, it may not be enabled"
 msgstr "重置 OPcache 失败，可能尚未启用"
 
-#: internal/service/environment_php.go:553
+#: internal/service/environment_php.go:547
 msgid "failed to reset OPcache: %v"
 msgstr "重置 OPcache 失败：%v"
 
@@ -5284,9 +5288,9 @@ msgstr "重置 OPcache 失败：%v"
 msgid "failed to reset password: %v"
 msgstr "重置密码失败：%v"
 
-#: internal/service/toolbox_disk.go:365
-#: internal/service/toolbox_disk.go:377
-#: internal/service/toolbox_disk.go:389
+#: internal/service/toolbox_disk.go:345
+#: internal/service/toolbox_disk.go:357
+#: internal/service/toolbox_disk.go:369
 msgid "failed to resize filesystem: %v"
 msgstr "调整文件系统大小失败：%v"
 
@@ -5330,7 +5334,7 @@ msgstr "保存 ClickHouse 默认密码失败：%v"
 msgid "failed to save MongoDB admin password: %v"
 msgstr "保存 MongoDB 管理员密码失败：%v"
 
-#: internal/biz/alert_evaluate.go:420
+#: internal/biz/alert_evaluate.go:422
 msgid "failed to save alert record"
 msgstr "保存告警记录失败"
 
@@ -5343,7 +5347,7 @@ msgstr "保存扫描屏蔽记录失败"
 msgid "failed to select database: %v"
 msgstr "选择数据库失败：%v"
 
-#: internal/biz/alert_evaluate.go:408
+#: internal/biz/alert_evaluate.go:410
 msgid "failed to send alert notification"
 msgstr "发送告警通知失败"
 
@@ -5355,7 +5359,7 @@ msgstr "发送备份失败通知失败"
 msgid "failed to send event notification"
 msgstr "发送事件通知失败"
 
-#: internal/biz/alert_evaluate.go:136
+#: internal/biz/alert_evaluate.go:138
 msgid "failed to send health notification"
 msgstr "发送健康通知失败"
 
@@ -5425,7 +5429,8 @@ msgstr "同步数据库用户失败"
 msgid "failed to sync servers to pgAdmin: %v"
 msgstr "同步服务器到 pgAdmin 失败：%v"
 
-#: internal/service/toolbox_disk.go:137
+#: internal/service/toolbox_disk.go:117
+#: internal/service/toolbox_disk.go:579
 msgid "failed to umount partition: %v"
 msgstr "卸载分区失败：%v"
 
@@ -5561,7 +5566,7 @@ msgstr "执行数据库 WAL 检查点失败"
 msgid "failed to watch some tamper directories, new files may be missed"
 msgstr "部分防篡改目录监视失败，可能遗漏新文件"
 
-#: internal/service/toolbox_disk.go:202
+#: internal/service/toolbox_disk.go:182
 msgid "failed to wipe disk: %v"
 msgstr "擦除磁盘失败：%v"
 
@@ -5569,7 +5574,7 @@ msgstr "擦除磁盘失败：%v"
 msgid "failed to write ClickHouse user config: %v"
 msgstr "写入 ClickHouse 用户配置失败：%v"
 
-#: internal/service/toolbox_disk.go:120
+#: internal/service/toolbox_disk.go:558
 msgid "failed to write fstab: %v"
 msgstr "写入 fstab 失败：%v"
 
@@ -5799,11 +5804,23 @@ msgstr "frp 访客已更新"
 msgid "frp visitor viewed"
 msgstr "已查看 frp 访客"
 
-#: internal/service/toolbox_disk.go:435
+#: internal/service/toolbox_disk.go:402
+msgid "fstab entry created"
+msgstr "fstab 条目已创建"
+
+#: internal/service/toolbox_disk.go:458
 msgid "fstab entry deleted"
 msgstr "fstab 条目已删除"
 
-#: internal/service/toolbox_disk.go:406
+#: internal/service/toolbox_disk.go:422
+msgid "fstab entry does not exist"
+msgstr "fstab 条目不存在"
+
+#: internal/service/toolbox_disk.go:431
+msgid "fstab entry updated"
+msgstr "fstab 条目已更新"
+
+#: internal/service/toolbox_disk.go:386
 msgid "fstab list viewed"
 msgstr "已查看 fstab 列表"
 
@@ -5823,7 +5840,7 @@ msgstr "已查看 FTP 用户列表"
 msgid "ftp user password updated"
 msgstr "FTP 用户密码已更新"
 
-#: internal/service/environment_php.go:826
+#: internal/service/environment_php.go:851
 msgid "gRPC is a high-performance, open-source, and general-purpose RPC framework"
 msgstr "gRPC 是一个高性能、开源和通用的 RPC 框架"
 
@@ -5943,11 +5960,11 @@ msgstr "无效的请求头： %v"
 msgid "invalid key, please refresh the page"
 msgstr "无效的密钥，请刷新页面"
 
-#: internal/service/toolbox_disk.go:277
+#: internal/service/toolbox_disk.go:257
 msgid "invalid logical volume size"
 msgstr "无效的逻辑卷大小"
 
-#: internal/service/environment_php.go:629
+#: internal/service/environment_php.go:623
 msgid "invalid mirror url"
 msgstr "镜像源 URL 无效"
 
@@ -5983,7 +6000,7 @@ msgstr "无效的会话，请重试"
 msgid "invalid signature"
 msgstr "无效的签名"
 
-#: internal/service/toolbox_disk.go:346
+#: internal/service/toolbox_disk.go:326
 msgid "invalid size"
 msgstr "无效的大小"
 
@@ -6003,7 +6020,7 @@ msgstr "更新周期无效：%v"
 msgid "invalid user id, please login again"
 msgstr "无效的用户ID，请重新登录"
 
-#: internal/service/environment_php.go:876
+#: internal/service/environment_php.go:901
 msgid "ionCube is a professional-grade PHP encryption and decryption tool (must be installed after OPcache)"
 msgstr "ionCube 是一个专业级的 PHP 加密解密工具（需在 OPcache 之后安装）"
 
@@ -6047,15 +6064,15 @@ msgstr "日志文件 %s 不存在"
 msgid "log list viewed"
 msgstr "已查看日志列表"
 
-#: internal/service/toolbox_disk.go:286
+#: internal/service/toolbox_disk.go:266
 msgid "logical volume created"
 msgstr "逻辑卷已创建"
 
-#: internal/service/toolbox_disk.go:334
+#: internal/service/toolbox_disk.go:314
 msgid "logical volume deleted"
 msgstr "逻辑卷已删除"
 
-#: internal/service/toolbox_disk.go:395
+#: internal/service/toolbox_disk.go:375
 msgid "logical volume extended"
 msgstr "逻辑卷已扩展"
 
@@ -6064,7 +6081,7 @@ msgstr "逻辑卷已扩展"
 msgid "logs cleaned"
 msgstr "日志已清理"
 
-#: internal/service/toolbox_disk.go:228
+#: internal/service/toolbox_disk.go:208
 msgid "lvm info viewed"
 msgstr "已查看 LVM 信息"
 
@@ -6231,7 +6248,7 @@ msgid "module %s already exists"
 msgstr "模块 %s 已存在"
 
 #: internal/apps/rsync/app.go:87
-#: internal/service/environment_php.go:929
+#: internal/service/environment_php.go:954
 msgid "module %s does not exist"
 msgstr "模块 %s 不存在"
 
@@ -6267,9 +6284,13 @@ msgstr "挂载路径已存在"
 msgid "mount path is not empty"
 msgstr "挂载路径不为空"
 
-#: internal/service/toolbox_disk.go:74
+#: internal/service/toolbox_disk.go:546
 msgid "mount point %s already exists in fstab"
 msgstr "挂载点 %s 已存在于 fstab 中"
+
+#: internal/service/toolbox_disk.go:583
+msgid "mount point %s is already in use"
+msgstr "挂载点 %s 已被占用"
 
 #: internal/apps/mysql/app.go:604
 msgid "mysql binlog list viewed"
@@ -6382,7 +6403,7 @@ msgstr "已查看 Nginx Stream 上游列表"
 msgid "nginx stream upstream updated"
 msgstr "Nginx Stream 上游已更新"
 
-#: internal/service/toolbox_disk.go:483
+#: internal/service/toolbox_disk.go:506
 msgid "no RAID configuration detected"
 msgstr "未检测到 RAID 配置"
 
@@ -6537,7 +6558,7 @@ msgstr "已查看面板日志"
 msgid "panel login detected"
 msgstr "检测到面板登录"
 
-#: internal/biz/alert_evaluate.go:130
+#: internal/biz/alert_evaluate.go:132
 msgid "panel reported a health issue"
 msgstr "面板上报了健康问题"
 
@@ -6578,23 +6599,23 @@ msgstr "面板正在更新"
 msgid "panic recovered"
 msgstr "已从 panic 中恢复"
 
-#: internal/service/toolbox_disk.go:164
+#: internal/service/toolbox_disk.go:144
 msgid "partition formatted"
 msgstr "分区已格式化"
 
-#: internal/service/toolbox_disk.go:99
+#: internal/service/toolbox_disk.go:86
 msgid "partition has no UUID"
 msgstr "分区没有 UUID"
 
-#: internal/service/toolbox_disk.go:62
+#: internal/service/toolbox_disk.go:65
 msgid "partition list viewed"
 msgstr "已查看分区列表"
 
-#: internal/service/toolbox_disk.go:125
+#: internal/service/toolbox_disk.go:105
 msgid "partition mounted"
 msgstr "分区已挂载"
 
-#: internal/service/toolbox_disk.go:141
+#: internal/service/toolbox_disk.go:121
 msgid "partition unmounted"
 msgstr "分区已卸载"
 
@@ -6623,11 +6644,11 @@ msgstr "路径不是目录：%s"
 msgid "path, service or container is required"
 msgstr "路径、服务或容器是必填项"
 
-#: internal/service/environment_php.go:731
+#: internal/service/environment_php.go:756
 msgid "pdo_pgsql is a PDO driver for connecting to PostgreSQL (requires PostgreSQL installed)"
 msgstr "pdo_pgsql 是一个用于连接 PostgreSQL 的 PDO 驱动程序（需先安装 PostgreSQL）"
 
-#: internal/service/environment_php.go:741
+#: internal/service/environment_php.go:766
 msgid "pdo_sqlsrv is a PDO driver for connecting to SQL Server"
 msgstr "pdo_sqlsrv 是一个用于连接 SQL Server 的 PDO 驱动程序"
 
@@ -6653,7 +6674,7 @@ msgstr "未安装 pg_repack，请先在扩展标签页中安装"
 msgid "pgadmin username updated"
 msgstr "pgAdmin 用户名已更新"
 
-#: internal/service/environment_php.go:726
+#: internal/service/environment_php.go:751
 msgid "pgsql is a driver for connecting to PostgreSQL (requires PostgreSQL installed)"
 msgstr "pgsql 是一个用于连接 PostgreSQL 的驱动程序（需先安装 PostgreSQL）"
 
@@ -6661,11 +6682,11 @@ msgstr "pgsql 是一个用于连接 PostgreSQL 的驱动程序（需先安装 Po
 msgid "php config saved"
 msgstr "PHP 配置已保存"
 
-#: internal/service/environment_php.go:392
+#: internal/service/environment_php.go:386
 msgid "php config tune saved"
 msgstr "PHP 参数调优已保存"
 
-#: internal/service/environment_php.go:341
+#: internal/service/environment_php.go:335
 msgid "php config tune viewed"
 msgstr "已查看 PHP 参数调优"
 
@@ -6673,23 +6694,23 @@ msgstr "已查看 PHP 参数调优"
 msgid "php config viewed"
 msgstr "已查看 PHP 配置"
 
-#: internal/service/environment_php.go:292
+#: internal/service/environment_php.go:286
 msgid "php module installed"
 msgstr "PHP 模块已安装"
 
-#: internal/service/environment_php.go:278
+#: internal/service/environment_php.go:272
 msgid "php module list viewed"
 msgstr "已查看 PHP 模块列表"
 
-#: internal/service/environment_php.go:306
+#: internal/service/environment_php.go:300
 msgid "php module uninstalled"
 msgstr "PHP 模块已卸载"
 
-#: internal/service/environment_php.go:563
+#: internal/service/environment_php.go:557
 msgid "php opcache reset"
 msgstr "PHP OPcache 已重置"
 
-#: internal/service/environment_php.go:427
+#: internal/service/environment_php.go:421
 msgid "php sessions cleaned"
 msgstr "PHP 会话文件已清理"
 
@@ -6714,11 +6735,11 @@ msgstr "没有找到 phpMyAdmin 端口"
 msgid "phpinfo viewed"
 msgstr "已查看 PHPInfo"
 
-#: internal/service/toolbox_disk.go:244
+#: internal/service/toolbox_disk.go:224
 msgid "physical volume created"
 msgstr "物理卷已创建"
 
-#: internal/service/toolbox_disk.go:302
+#: internal/service/toolbox_disk.go:282
 msgid "physical volume deleted"
 msgstr "物理卷已删除"
 
@@ -6879,7 +6900,7 @@ msgstr "Prometheus exporter 已停止"
 msgid "prometheus exporter uninstall queued"
 msgstr "Prometheus exporter 卸载已加入队列"
 
-#: internal/service/environment_php.go:831
+#: internal/service/environment_php.go:856
 msgid "protobuf is a library for serializing and deserializing data"
 msgstr "protobuf 是一个用于序列化和反序列化数据的库"
 
@@ -6899,11 +6920,11 @@ msgstr "Python 镜像源已设置"
 msgid "python mirror viewed"
 msgstr "已查看 Python 镜像源"
 
-#: internal/service/toolbox_disk.go:498
+#: internal/service/toolbox_disk.go:521
 msgid "raid info viewed"
 msgstr "已查看 RAID 信息"
 
-#: internal/service/environment_php.go:836
+#: internal/service/environment_php.go:861
 msgid "rdkafka is a library for connecting to Apache Kafka"
 msgstr "rdkafka 是一个用于连接 Apache Kafka 的库"
 
@@ -7166,11 +7187,11 @@ msgstr "跳过不可用的可选 LSM 钩子"
 msgid "skip whitelisted IP"
 msgstr "跳过白名单 IP"
 
-#: internal/service/toolbox_disk.go:476
+#: internal/service/toolbox_disk.go:499
 msgid "smart info viewed"
 msgstr "已查看 SMART 信息"
 
-#: internal/service/toolbox_disk.go:444
+#: internal/service/toolbox_disk.go:467
 msgid "smartmontools is not installed, please install it first (e.g., apt install smartmontools or dnf install smartmontools)"
 msgstr "未安装 smartmontools，请先安装它（例如：apt install smartmontools 或 dnf install smartmontools）"
 
@@ -7186,7 +7207,7 @@ msgstr "源文件与目标文件相同"
 msgid "source and destination path are required"
 msgstr "源路径与目标路径不能为空"
 
-#: internal/service/environment_php.go:736
+#: internal/service/environment_php.go:761
 msgid "sqlsrv is a driver for connecting to SQL Server"
 msgstr "sqlsrv 是一个用于连接 SQL Server 的驱动程序"
 
@@ -7706,8 +7727,8 @@ msgstr "不支持的数据库类型：%s"
 msgid "unsupported file type"
 msgstr "不支持的文件类型"
 
-#: internal/service/toolbox_disk.go:154
-#: internal/service/toolbox_disk.go:181
+#: internal/service/toolbox_disk.go:134
+#: internal/service/toolbox_disk.go:161
 msgid "unsupported filesystem type: %s"
 msgstr "不支持的文件系统类型：%s"
 
@@ -7873,11 +7894,11 @@ msgstr "卷已创建"
 msgid "volume deleted"
 msgstr "卷已删除"
 
-#: internal/service/toolbox_disk.go:265
+#: internal/service/toolbox_disk.go:245
 msgid "volume group created"
 msgstr "卷组已创建"
 
-#: internal/service/toolbox_disk.go:318
+#: internal/service/toolbox_disk.go:298
 msgid "volume group deleted"
 msgstr "卷组已删除"
 
@@ -8087,23 +8108,23 @@ msgstr "写入镜像拉取进度错误"
 msgid "ws not allowed"
 msgstr "不允许 ws"
 
-#: internal/service/environment_php.go:846
+#: internal/service/environment_php.go:871
 msgid "xdebug is a library for debugging and profiling PHP code"
 msgstr "xdebug 是一个用于调试和分析 PHP 代码的库"
 
-#: internal/service/toolbox_disk.go:373
+#: internal/service/toolbox_disk.go:353
 msgid "xfs filesystem is not mounted, logical volume has been extended but filesystem was not resized"
 msgstr "xfs 文件系统未挂载，逻辑卷已扩展但文件系统未调整大小"
 
-#: internal/service/environment_php.go:841
+#: internal/service/environment_php.go:866
 msgid "xhprof is a library for performance profiling"
 msgstr "xhprof 是一个用于性能分析的库"
 
-#: internal/service/environment_php.go:851
+#: internal/service/environment_php.go:876
 msgid "yaml is a library for handling YAML"
 msgstr "yaml 是一个用于处理 YAML 的库"
 
-#: internal/service/environment_php.go:856
+#: internal/service/environment_php.go:881
 msgid "zstd is a library for compressing and decompressing files"
 msgstr "zstd 是一个压缩和解压文件的库"
 
