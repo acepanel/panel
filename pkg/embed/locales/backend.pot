@@ -977,7 +977,7 @@ msgstr ""
 msgid "Environment"
 msgstr ""
 
-#: internal/biz/backup.go:293
+#: internal/biz/backup.go:298
 #: internal/job/cert_renew.go:187
 #: internal/taskqueue/runner.go:183
 msgid "Error"
@@ -2230,7 +2230,7 @@ msgstr ""
 msgid "Please enter the password: "
 msgstr ""
 
-#: internal/biz/cert.go:332
+#: internal/biz/cert.go:341
 msgid "Please set the panel IP in settings first for ACME certificate generation"
 msgstr ""
 
@@ -2864,7 +2864,7 @@ msgstr ""
 msgid "Tables"
 msgstr ""
 
-#: internal/biz/backup.go:292
+#: internal/biz/backup.go:297
 #: internal/request/attributes.go:172
 msgid "Target"
 msgstr ""
@@ -2930,7 +2930,7 @@ msgstr ""
 #: internal/biz/alert_evaluate.go:407
 #: internal/biz/alert_ssh.go:62
 #: internal/biz/alert_ssh.go:76
-#: internal/biz/backup.go:294
+#: internal/biz/backup.go:299
 #: internal/biz/notify.go:186
 #: internal/biz/tamper.go:444
 #: internal/job/cert_renew.go:188
@@ -3036,7 +3036,7 @@ msgstr ""
 msgid "Trusted Proxies"
 msgstr ""
 
-#: internal/biz/backup.go:291
+#: internal/biz/backup.go:296
 #: internal/request/attributes.go:185
 msgid "Type"
 msgstr ""
@@ -3422,7 +3422,7 @@ msgstr ""
 msgid "[AcePanel] Background Task Failed"
 msgstr ""
 
-#: internal/biz/backup.go:290
+#: internal/biz/backup.go:295
 msgid "[AcePanel] Backup Failed"
 msgstr ""
 
@@ -3709,11 +3709,11 @@ msgstr ""
 msgid "app updated"
 msgstr ""
 
-#: internal/job/firewall_scan.go:342
+#: internal/job/firewall_scan.go:347
 msgid "auto blocked IP"
 msgstr ""
 
-#: internal/job/firewall_scan.go:128
+#: internal/job/firewall_scan.go:132
 msgid "auto unblocked IP (expired)"
 msgstr ""
 
@@ -3725,8 +3725,8 @@ msgstr ""
 msgid "background task failed"
 msgstr ""
 
-#: internal/biz/setting.go:211
-#: internal/biz/setting.go:286
+#: internal/biz/setting.go:212
+#: internal/biz/setting.go:287
 msgid "background task is running, modifying some settings is prohibited, please try again later"
 msgstr ""
 
@@ -3744,7 +3744,7 @@ msgstr ""
 msgid "backup created"
 msgstr ""
 
-#: internal/biz/backup.go:180
+#: internal/biz/backup.go:183
 msgid "backup deleted"
 msgstr ""
 
@@ -3765,7 +3765,7 @@ msgstr ""
 msgid "backup list viewed"
 msgstr ""
 
-#: internal/biz/backup.go:190
+#: internal/biz/backup.go:193
 msgid "backup restored"
 msgstr ""
 
@@ -3797,7 +3797,7 @@ msgstr ""
 msgid "backup task created"
 msgstr ""
 
-#: internal/biz/backup.go:290
+#: internal/biz/backup.go:295
 msgid "backup task failed"
 msgstr ""
 
@@ -3868,15 +3868,15 @@ msgstr ""
 msgid "cert account viewed"
 msgstr ""
 
-#: internal/biz/cert.go:112
+#: internal/biz/cert.go:120
 msgid "cert created"
 msgstr ""
 
-#: internal/biz/cert.go:183
+#: internal/biz/cert.go:191
 msgid "cert deleted"
 msgstr ""
 
-#: internal/biz/cert.go:349
+#: internal/biz/cert.go:358
 msgid "cert deployed"
 msgstr ""
 
@@ -3908,23 +3908,23 @@ msgstr ""
 msgid "cert list viewed"
 msgstr ""
 
-#: internal/biz/cert.go:220
+#: internal/biz/cert.go:228
 msgid "cert obtained"
 msgstr ""
 
-#: internal/biz/cert.go:409
+#: internal/biz/cert.go:418
 msgid "cert reloaded from files"
 msgstr ""
 
-#: internal/biz/cert.go:262
+#: internal/biz/cert.go:271
 msgid "cert renewed"
 msgstr ""
 
-#: internal/biz/cert.go:168
+#: internal/biz/cert.go:176
 msgid "cert updated"
 msgstr ""
 
-#: internal/biz/cert.go:135
+#: internal/biz/cert.go:143
 msgid "cert uploaded"
 msgstr ""
 
@@ -3940,7 +3940,7 @@ msgstr ""
 msgid "certificate expiry"
 msgstr ""
 
-#: internal/biz/cert.go:402
+#: internal/biz/cert.go:411
 msgid "certificate files have not changed"
 msgstr ""
 
@@ -4282,7 +4282,7 @@ msgstr ""
 msgid "default site is not supported by the current web server"
 msgstr ""
 
-#: internal/biz/cert.go:481
+#: internal/biz/cert.go:490
 msgid "deploying certificate to website"
 msgstr ""
 
@@ -4362,7 +4362,7 @@ msgstr ""
 msgid "eBPF scan detector detached"
 msgstr ""
 
-#: internal/job/firewall_scan.go:143
+#: internal/job/firewall_scan.go:147
 msgid "eBPF scan detector unavailable on this kernel (TCX attach requires 6.6+)"
 msgstr ""
 
@@ -4505,8 +4505,8 @@ msgid "failed to apply firewall filter rules"
 msgstr ""
 
 #: internal/biz/firewall_filter.go:57
-#: internal/biz/scan_event.go:201
-#: internal/biz/scan_event.go:333
+#: internal/biz/scan_event.go:208
+#: internal/biz/scan_event.go:340
 #: internal/service/cli_firewall.go:120
 msgid "failed to apply firewall filter rules: %v"
 msgstr ""
@@ -4519,7 +4519,7 @@ msgstr ""
 msgid "failed to attach scan detector, skip interface"
 msgstr ""
 
-#: internal/job/firewall_scan.go:337
+#: internal/job/firewall_scan.go:341
 msgid "failed to auto block IP"
 msgstr ""
 
@@ -4552,7 +4552,7 @@ msgstr ""
 msgid "failed to clear expired file shares"
 msgstr ""
 
-#: internal/job/firewall_scan.go:360
+#: internal/job/firewall_scan.go:365
 msgid "failed to clear expired scan data"
 msgstr ""
 
@@ -4574,6 +4574,10 @@ msgstr ""
 
 #: internal/biz/alert_evaluate.go:62
 msgid "failed to collect alert metric"
+msgstr ""
+
+#: internal/job/daily_summary.go:35
+msgid "failed to collect daily summary"
 msgstr ""
 
 #: internal/apps/stalwart/app.go:381
@@ -4710,7 +4714,7 @@ msgstr ""
 msgid "failed to discard unissued website cert"
 msgstr ""
 
-#: internal/biz/setting.go:262
+#: internal/biz/setting.go:263
 #: internal/job/panel_task.go:152
 msgid "failed to download ipdb"
 msgstr ""
@@ -4762,7 +4766,7 @@ msgstr ""
 msgid "failed to generate self-signed certificate"
 msgstr ""
 
-#: internal/biz/setting.go:166
+#: internal/biz/setting.go:167
 msgid "failed to generate self-signed certificate: %v"
 msgstr ""
 
@@ -4876,7 +4880,7 @@ msgstr ""
 msgid "failed to get filesystem type: %v"
 msgstr ""
 
-#: internal/job/firewall_scan.go:259
+#: internal/job/firewall_scan.go:263
 msgid "failed to get firewall status"
 msgstr ""
 
@@ -4944,7 +4948,7 @@ msgstr ""
 msgid "failed to get s3fs list: %v"
 msgstr ""
 
-#: internal/job/firewall_scan.go:90
+#: internal/job/firewall_scan.go:94
 msgid "failed to get scan setting"
 msgstr ""
 
@@ -4984,7 +4988,7 @@ msgstr ""
 msgid "failed to insert website error logs"
 msgstr ""
 
-#: internal/job/firewall_scan.go:313
+#: internal/job/firewall_scan.go:317
 msgid "failed to list firewall rules"
 msgstr ""
 
@@ -5039,9 +5043,9 @@ msgid "failed to open sftp session on %s: %v"
 msgstr ""
 
 #: internal/apps/common/cert.go:164
-#: internal/biz/cert.go:374
-#: internal/biz/setting.go:174
-#: internal/biz/setting.go:289
+#: internal/biz/cert.go:383
+#: internal/biz/setting.go:175
+#: internal/biz/setting.go:290
 #: internal/data/website.go:597
 #: internal/data/website.go:906
 msgid "failed to parse certificate: %v"
@@ -5061,9 +5065,9 @@ msgid "failed to parse phpMyAdmin login page"
 msgstr ""
 
 #: internal/apps/common/cert.go:168
-#: internal/biz/cert.go:378
-#: internal/biz/setting.go:177
-#: internal/biz/setting.go:292
+#: internal/biz/cert.go:387
+#: internal/biz/setting.go:178
+#: internal/biz/setting.go:293
 #: internal/data/website.go:600
 #: internal/data/website.go:909
 msgid "failed to parse private key: %v"
@@ -5106,7 +5110,7 @@ msgstr ""
 msgid "failed to query expired websites"
 msgstr ""
 
-#: internal/biz/cert.go:367
+#: internal/biz/cert.go:376
 msgid "failed to read certificate files: %v"
 msgstr ""
 
@@ -5156,8 +5160,8 @@ msgstr ""
 msgid "failed to read ring buffer"
 msgstr ""
 
-#: internal/job/firewall_scan.go:110
-#: internal/job/firewall_scan.go:297
+#: internal/job/firewall_scan.go:114
+#: internal/job/firewall_scan.go:301
 msgid "failed to read scan blocks"
 msgstr ""
 
@@ -5330,8 +5334,13 @@ msgstr ""
 msgid "failed to save alert record"
 msgstr ""
 
-#: internal/job/firewall_scan.go:124
-#: internal/job/firewall_scan.go:333
+#: internal/biz/daily_summary.go:70
+#: internal/biz/daily_summary.go:81
+msgid "failed to save daily summary"
+msgstr ""
+
+#: internal/job/firewall_scan.go:128
+#: internal/job/firewall_scan.go:337
 msgid "failed to save scan blocks"
 msgstr ""
 
@@ -5343,7 +5352,7 @@ msgstr ""
 msgid "failed to send alert notification"
 msgstr ""
 
-#: internal/biz/backup.go:296
+#: internal/biz/backup.go:301
 msgid "failed to send backup failure notification"
 msgstr ""
 
@@ -5393,7 +5402,7 @@ msgstr ""
 msgid "failed to start container terminal: %v"
 msgstr ""
 
-#: internal/job/firewall_scan.go:151
+#: internal/job/firewall_scan.go:155
 msgid "failed to start eBPF scan detector"
 msgstr ""
 
@@ -5426,7 +5435,7 @@ msgstr ""
 msgid "failed to umount partition: %v"
 msgstr ""
 
-#: internal/job/firewall_scan.go:119
+#: internal/job/firewall_scan.go:123
 msgid "failed to unblock IP"
 msgstr ""
 
@@ -5514,7 +5523,7 @@ msgstr ""
 msgid "failed to upsert ip stats"
 msgstr ""
 
-#: internal/job/firewall_scan.go:242
+#: internal/job/firewall_scan.go:246
 msgid "failed to upsert scan events"
 msgstr ""
 
@@ -5922,7 +5931,7 @@ msgstr ""
 msgid "images pruned"
 msgstr ""
 
-#: internal/biz/cert.go:199
+#: internal/biz/cert.go:207
 msgid "initializing ACME client"
 msgstr ""
 
@@ -6016,7 +6025,7 @@ msgstr ""
 msgid "ionCube is a professional-grade PHP encryption and decryption tool (must be installed after OPcache)"
 msgstr ""
 
-#: internal/biz/setting.go:264
+#: internal/biz/setting.go:265
 msgid "ipdb downloaded"
 msgstr ""
 
@@ -6036,7 +6045,7 @@ msgstr ""
 msgid "ipdb updated"
 msgstr ""
 
-#: internal/biz/cert.go:214
+#: internal/biz/cert.go:222
 msgid "issuing certificate, domains: %s"
 msgstr ""
 
@@ -6358,7 +6367,7 @@ msgstr ""
 msgid "networks pruned"
 msgstr ""
 
-#: internal/biz/scan_event.go:279
+#: internal/biz/scan_event.go:286
 #: internal/data/firewall_filter.go:75
 msgid "nftables is not installed, please install it first (e.g., apt install nftables or dnf install nftables)"
 msgstr ""
@@ -6489,7 +6498,7 @@ msgstr ""
 msgid "ntp servers viewed"
 msgstr ""
 
-#: internal/biz/cert.go:454
+#: internal/biz/cert.go:463
 msgid "obtaining and saving certificate"
 msgstr ""
 
@@ -6571,7 +6580,7 @@ msgstr ""
 msgid "panel service file is missing"
 msgstr ""
 
-#: internal/biz/setting.go:279
+#: internal/biz/setting.go:280
 msgid "panel settings updated"
 msgstr ""
 
@@ -6579,7 +6588,7 @@ msgstr ""
 msgid "panel settings viewed"
 msgstr ""
 
-#: internal/biz/backup.go:278
+#: internal/biz/backup.go:282
 msgid "panel updated"
 msgstr ""
 
@@ -6767,7 +6776,7 @@ msgstr ""
 msgid "please select at least one migration resource"
 msgstr ""
 
-#: internal/biz/setting.go:191
+#: internal/biz/setting.go:192
 msgid "port is already in use"
 msgstr ""
 
@@ -6803,7 +6812,7 @@ msgstr ""
 msgid "postgresql session terminated"
 msgstr ""
 
-#: internal/biz/cert.go:242
+#: internal/biz/cert.go:250
 msgid "preparing renewal"
 msgstr ""
 
@@ -6920,7 +6929,7 @@ msgstr ""
 msgid "rdkafka is a library for connecting to Apache Kafka"
 msgstr ""
 
-#: internal/biz/cert.go:395
+#: internal/biz/cert.go:404
 msgid "reading certificate files"
 msgstr ""
 
@@ -6964,7 +6973,7 @@ msgstr ""
 msgid "remote download task created"
 msgstr ""
 
-#: internal/biz/cert.go:256
+#: internal/biz/cert.go:264
 msgid "renewing certificate, domains: %s"
 msgstr ""
 
@@ -7061,7 +7070,7 @@ msgstr ""
 msgid "save chunk error: %v"
 msgstr ""
 
-#: internal/biz/scan_event.go:323
+#: internal/biz/scan_event.go:330
 msgid "scan aware setting updated"
 msgstr ""
 
@@ -7069,11 +7078,11 @@ msgstr ""
 msgid "scan blocked IP list viewed"
 msgstr ""
 
-#: internal/biz/scan_event.go:214
+#: internal/biz/scan_event.go:221
 msgid "scan blocked IPs cleared"
 msgstr ""
 
-#: internal/biz/scan_event.go:204
+#: internal/biz/scan_event.go:211
 msgid "scan blocked IPs unblocked"
 msgstr ""
 
@@ -7081,11 +7090,11 @@ msgstr ""
 msgid "scan event list viewed"
 msgstr ""
 
-#: internal/biz/scan_event.go:167
+#: internal/biz/scan_event.go:174
 msgid "scan events cleared"
 msgstr ""
 
-#: internal/biz/cert.go:314
+#: internal/biz/cert.go:323
 msgid "self-signed cert generated"
 msgstr ""
 
@@ -7175,7 +7184,7 @@ msgstr ""
 msgid "skip unavailable optional LSM hook"
 msgstr ""
 
-#: internal/job/firewall_scan.go:286
+#: internal/job/firewall_scan.go:290
 msgid "skip whitelisted IP"
 msgstr ""
 
@@ -7532,7 +7541,7 @@ msgid "the panel directory is on a memory file system, disk performance cannot b
 msgstr ""
 
 #: internal/apps/common/cert.go:171
-#: internal/biz/cert.go:382
+#: internal/biz/cert.go:391
 msgid "the private key does not match the certificate"
 msgstr ""
 
@@ -7621,15 +7630,15 @@ msgstr ""
 msgid "this certificate has not been obtained successfully"
 msgstr ""
 
-#: internal/biz/cert.go:509
+#: internal/biz/cert.go:518
 msgid "this certificate has not been obtained successfully and cannot be deployed"
 msgstr ""
 
-#: internal/biz/cert.go:249
+#: internal/biz/cert.go:257
 msgid "this certificate has not been obtained successfully and cannot be renewed"
 msgstr ""
 
-#: internal/biz/cert.go:422
+#: internal/biz/cert.go:431
 msgid "this certificate is not associated with a website and cannot be obtained. You can try to obtain it manually"
 msgstr ""
 
@@ -7637,7 +7646,7 @@ msgstr ""
 msgid "this certificate is not associated with an ACME account and cannot be obtained"
 msgstr ""
 
-#: internal/biz/cert.go:392
+#: internal/biz/cert.go:401
 msgid "this certificate was not imported from a path and cannot be renewed"
 msgstr ""
 
@@ -7777,7 +7786,7 @@ msgstr ""
 msgid "upgrade ssh transfer ws error"
 msgstr ""
 
-#: internal/biz/cert.go:155
+#: internal/biz/cert.go:163
 msgid "upload certificate cannot be set to auto renewal"
 msgstr ""
 
@@ -8074,7 +8083,7 @@ msgstr ""
 msgid "websocket upgrade error"
 msgstr ""
 
-#: internal/biz/cert.go:428
+#: internal/biz/cert.go:437
 msgid "wildcard domains cannot use HTTP verification"
 msgstr ""
 

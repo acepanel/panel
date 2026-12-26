@@ -2093,7 +2093,7 @@ msgstr ""
 msgid "Fullscreen Display"
 msgstr ""
 
-#: src/layouts/header/components/MenuCollapse.tsx:18
+#: src/layouts/header/components/MenuCollapse.tsx:19
 msgid "Menu Zoom"
 msgstr ""
 
