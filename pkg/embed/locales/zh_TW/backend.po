@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Traditional\n"
-"PO-Revision-Date: 2026-12-26 10:48\n"
+"PO-Revision-Date: 2026-12-26 11:00\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -4294,7 +4294,7 @@ msgstr "目前 Web 伺服器不支援預設網站"
 msgid "deploying certificate to website"
 msgstr "部署憑證到網站"
 
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
 msgid "device does not exist"
 msgstr "設備不存在"
 
@@ -4634,7 +4634,7 @@ msgstr "建立監控記錄失敗"
 msgid "failed to create mount path: %v"
 msgstr "建立掛載路徑失敗：%v"
 
-#: internal/service/toolbox_disk.go:599
+#: internal/service/toolbox_disk.go:606
 msgid "failed to create mount point: %v"
 msgstr "建立掛載點失敗：%v"
 
@@ -5033,8 +5033,8 @@ msgstr "登入 pgAdmin 失敗，請檢查 pgAdmin 的憑證"
 msgid "failed to login phpMyAdmin, please check the credentials and status of server %s"
 msgstr "登入 phpMyAdmin 失敗，請檢查伺服器 %s 的憑證與狀態"
 
-#: internal/service/toolbox_disk.go:607
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
+#: internal/service/toolbox_disk.go:614
 msgid "failed to mount partition: %v"
 msgstr "無法掛載分區：%v"
 
