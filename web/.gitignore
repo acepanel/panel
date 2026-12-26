@@ -28,14 +28,7 @@ package-lock.json
 
 *.tsbuildinfo
 
-.eslintcache
-
 # Vite
 *.timestamp-*-*.mjs
-
-# Auto-import
-.eslintrc-auto-import.json
-src/types/components.d.ts
-src/types/auto-imports.d.ts
 
 .env

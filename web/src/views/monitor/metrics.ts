@@ -1,201 +1,205 @@
-import { useGettext } from 'vue3-gettext'
+import { $gettext } from '@/utils/gettext'
 
-export interface MetricMeta {
-  label: string
+interface Metric {
   value: string
-  unit: string
-  target: 'none' | 'optional' | 'required'
-  placeholder: string
+  label: string
+  unit?: string
+  /** 能否限定对象，不写表示不能 */
+  target?: 'optional' | 'required'
+  placeholder?: string
 }
 
-// 状态类指标语义固定为「不在运行」，不需要运算符与阈值
+// 只判断是否在运行，不需要运算符与阈值
 const statusMetrics = ['service', 'project', 'container', 'app', 'database']
 
-export function isStatusMetric(type: string) {
-  return statusMetrics.includes(type)
+export const isStatusMetric = (type: string) => statusMetrics.includes(type)
+
+/** 按类别分组的告警指标 */
+const metricGroups = (): { label: string; metrics: Metric[] }[] => [
+  {
+    label: $gettext('System'),
+    metrics: [
+      { value: 'cpu', label: $gettext('CPU Usage'), unit: '%' },
+      { value: 'memory', label: $gettext('Memory Usage'), unit: '%' },
+      { value: 'swap', label: $gettext('Swap Usage'), unit: '%' },
+      { value: 'load1', label: $gettext('1 Minute Load') },
+      { value: 'load5', label: $gettext('5 Minutes Load') },
+      { value: 'load15', label: $gettext('15 Minutes Load') },
+    ],
+  },
+  {
+    label: $gettext('Disk'),
+    metrics: [
+      {
+        value: 'disk',
+        label: $gettext('Disk Usage'),
+        unit: '%',
+        target: 'optional',
+        placeholder: $gettext('Mount point, e.g. /, empty for all'),
+      },
+      {
+        value: 'disk_inode',
+        label: $gettext('Disk Inode Usage'),
+        unit: '%',
+        target: 'optional',
+        placeholder: $gettext('Mount point, e.g. /, empty for all'),
+      },
+      {
+        value: 'disk_read',
+        label: $gettext('Disk Read Speed'),
+        unit: 'MB/s',
+        target: 'optional',
+        placeholder: $gettext('Device name, e.g. sda, empty for all'),
+      },
+      {
+        value: 'disk_write',
+        label: $gettext('Disk Write Speed'),
+        unit: 'MB/s',
+        target: 'optional',
+        placeholder: $gettext('Device name, e.g. sda, empty for all'),
+      },
+    ],
+  },
+  {
+    label: $gettext('Network'),
+    metrics: [
+      {
+        value: 'net_in',
+        label: $gettext('Network Download Speed'),
+        unit: 'MB/s',
+        target: 'optional',
+        placeholder: $gettext('Interface name, e.g. eth0, empty for all'),
+      },
+      {
+        value: 'net_out',
+        label: $gettext('Network Upload Speed'),
+        unit: 'MB/s',
+        target: 'optional',
+        placeholder: $gettext('Interface name, e.g. eth0, empty for all'),
+      },
+    ],
+  },
+  {
+    label: $gettext('Website'),
+    metrics: [
+      {
+        value: 'website_5xx',
+        label: $gettext('Website 5xx Responses (this hour)'),
+        unit: $gettext('times'),
+        target: 'optional',
+        placeholder: $gettext('Website name, empty for all'),
+      },
+      {
+        value: 'website_error',
+        label: $gettext('Website Error Rate (this hour)'),
+        unit: '%',
+        target: 'optional',
+        placeholder: $gettext('Website name, empty for all'),
+      },
+      {
+        value: 'website_expire',
+        label: $gettext('Website Remaining Days'),
+        unit: $gettext('days'),
+        target: 'optional',
+        placeholder: $gettext('Website name, empty for all'),
+      },
+    ],
+  },
+  {
+    label: $gettext('Certificate'),
+    metrics: [
+      {
+        value: 'cert_expire',
+        label: $gettext('Certificate Remaining Days'),
+        unit: $gettext('days'),
+        target: 'optional',
+        placeholder: $gettext('Any domain of the certificate, empty for all'),
+      },
+    ],
+  },
+  {
+    label: $gettext('Running Status'),
+    metrics: [
+      {
+        value: 'service',
+        label: $gettext('Service Not Running'),
+        target: 'required',
+        placeholder: $gettext('Service name, e.g. nginx'),
+      },
+      {
+        value: 'project',
+        label: $gettext('Project Not Running'),
+        target: 'optional',
+        placeholder: $gettext('Project name, empty for all'),
+      },
+      {
+        value: 'container',
+        label: $gettext('Container Not Running'),
+        target: 'optional',
+        placeholder: $gettext('Container name, empty for all'),
+      },
+      {
+        value: 'app',
+        label: $gettext('App Not Running'),
+        target: 'optional',
+        placeholder: $gettext('App slug, e.g. nginx, empty for all'),
+      },
+      {
+        value: 'database',
+        label: $gettext('Database Server Unreachable'),
+        target: 'optional',
+        placeholder: $gettext('Database server name, empty for all'),
+      },
+    ],
+  },
+]
+
+export const metricOptions = () =>
+  metricGroups().map(({ label, metrics }) => ({
+    label,
+    options: metrics.map((metric) => ({ label: metric.label, value: metric.value })),
+  }))
+
+export const alertOperators = () => [
+  { label: $gettext('greater than'), value: 'gt' },
+  { label: $gettext('greater than or equal to'), value: 'gte' },
+  { label: $gettext('less than'), value: 'lt' },
+  { label: $gettext('less than or equal to'), value: 'lte' },
+]
+
+export const metricOf = (type: string): Metric =>
+  metricGroups()
+    .flatMap(({ metrics }) => metrics)
+    .find(({ value }) => value === type) ?? { value: type, label: type }
+
+/** 指标名，限定了目标时附上目标 */
+export const metricText = ({ type, target }: any) => {
+  const { label } = metricOf(type)
+  return target ? `${label} (${target})` : label
 }
 
-// 告警指标与运算符的可选项
-export function useAlertMetrics() {
-  const { $gettext } = useGettext()
+const symbols: Record<string, string> = { gt: '>', gte: '≥', lt: '<', lte: '≤' }
 
-  const metrics = computed<MetricMeta[]>(() => [
-    { label: $gettext('CPU Usage'), value: 'cpu', unit: '%', target: 'none', placeholder: '' },
-    {
-      label: $gettext('Memory Usage'),
-      value: 'memory',
-      unit: '%',
-      target: 'none',
-      placeholder: '',
-    },
-    { label: $gettext('Swap Usage'), value: 'swap', unit: '%', target: 'none', placeholder: '' },
-    { label: $gettext('1 Minute Load'), value: 'load1', unit: '', target: 'none', placeholder: '' },
-    {
-      label: $gettext('5 Minutes Load'),
-      value: 'load5',
-      unit: '',
-      target: 'none',
-      placeholder: '',
-    },
-    {
-      label: $gettext('15 Minutes Load'),
-      value: 'load15',
-      unit: '',
-      target: 'none',
-      placeholder: '',
-    },
-    {
-      label: $gettext('Disk Usage'),
-      value: 'disk',
-      unit: '%',
-      target: 'optional',
-      placeholder: $gettext('Mount point, e.g. /, empty for all'),
-    },
-    {
-      label: $gettext('Disk Inode Usage'),
-      value: 'disk_inode',
-      unit: '%',
-      target: 'optional',
-      placeholder: $gettext('Mount point, e.g. /, empty for all'),
-    },
-    {
-      label: $gettext('Disk Read Speed'),
-      value: 'disk_read',
-      unit: 'MB/s',
-      target: 'optional',
-      placeholder: $gettext('Device name, e.g. sda, empty for all'),
-    },
-    {
-      label: $gettext('Disk Write Speed'),
-      value: 'disk_write',
-      unit: 'MB/s',
-      target: 'optional',
-      placeholder: $gettext('Device name, e.g. sda, empty for all'),
-    },
-    {
-      label: $gettext('Network Download Speed'),
-      value: 'net_in',
-      unit: 'MB/s',
-      target: 'optional',
-      placeholder: $gettext('Interface name, e.g. eth0, empty for all'),
-    },
-    {
-      label: $gettext('Network Upload Speed'),
-      value: 'net_out',
-      unit: 'MB/s',
-      target: 'optional',
-      placeholder: $gettext('Interface name, e.g. eth0, empty for all'),
-    },
-    {
-      label: $gettext('Website 5xx Responses (this hour)'),
-      value: 'website_5xx',
-      unit: $gettext('times'),
-      target: 'optional',
-      placeholder: $gettext('Website name, empty for all'),
-    },
-    {
-      label: $gettext('Website Error Rate (this hour)'),
-      value: 'website_error',
-      unit: '%',
-      target: 'optional',
-      placeholder: $gettext('Website name, empty for all'),
-    },
-    {
-      label: $gettext('Service Not Running'),
-      value: 'service',
-      unit: '',
-      target: 'required',
-      placeholder: $gettext('Service name, e.g. nginx'),
-    },
-    {
-      label: $gettext('Project Not Running'),
-      value: 'project',
-      unit: '',
-      target: 'optional',
-      placeholder: $gettext('Project name, empty for all'),
-    },
-    {
-      label: $gettext('Container Not Running'),
-      value: 'container',
-      unit: '',
-      target: 'optional',
-      placeholder: $gettext('Container name, empty for all'),
-    },
-    {
-      label: $gettext('App Not Running'),
-      value: 'app',
-      unit: '',
-      target: 'optional',
-      placeholder: $gettext('App slug, e.g. nginx, empty for all'),
-    },
-    {
-      label: $gettext('Database Server Unreachable'),
-      value: 'database',
-      unit: '',
-      target: 'optional',
-      placeholder: $gettext('Database server name, empty for all'),
-    },
-    {
-      label: $gettext('Certificate Remaining Days'),
-      value: 'cert_expire',
-      unit: $gettext('days'),
-      target: 'optional',
-      placeholder: $gettext('Any domain of the certificate, empty for all'),
-    },
-    {
-      label: $gettext('Website Remaining Days'),
-      value: 'website_expire',
-      unit: $gettext('days'),
-      target: 'optional',
-      placeholder: $gettext('Website name, empty for all'),
-    },
-  ])
-
-  const operators = computed(() => [
-    { label: $gettext('greater than'), value: 'gt' },
-    { label: $gettext('greater than or equal to'), value: 'gte' },
-    { label: $gettext('less than'), value: 'lt' },
-    { label: $gettext('less than or equal to'), value: 'lte' },
-  ])
-
-  const metricOptions = computed(() => metrics.value.map(({ label, value }) => ({ label, value })))
-
-  const metricOf = (type: string): MetricMeta =>
-    metrics.value.find((item) => item.value === type) ?? {
-      label: type,
-      value: type,
-      unit: '',
-      target: 'none',
-      placeholder: '',
-    }
-
-  const conditionText = (rule: any) => {
-    if (isStatusMetric(rule.type)) {
-      return $gettext('not running')
-    }
-    const meta = metricOf(rule.type)
-    const operator = operators.value.find((item) => item.value === rule.operator)
-    return `${operator?.label ?? rule.operator} ${rule.threshold}${meta.unit ? ` ${meta.unit}` : ''}`
-  }
-
-  return { metrics, metricOptions, operators, metricOf, conditionText }
+/** 指标与阈值连成一句，如“磁盘使用率 (/data) ≥ 80%” */
+export const conditionText = (rule: any) => {
+  const text = metricText(rule)
+  if (isStatusMetric(rule.type)) return text
+  const { unit = '' } = metricOf(rule.type)
+  const threshold = unit === '%' ? `${rule.threshold}%` : `${rule.threshold} ${unit}`.trim()
+  return `${text} ${symbols[rule.operator] ?? rule.operator} ${threshold}`
 }
 
-// 系统事件通知的可订阅事件
-export function useNotifyEvents() {
-  const { $gettext } = useGettext()
-
-  return computed(() => [
-    { label: $gettext('Certificate renewal failed'), value: 'cert_renew' },
-    { label: $gettext('Backup failed'), value: 'backup' },
-    { label: $gettext('Background task failed'), value: 'task_failed' },
-    { label: $gettext('Cron task failed'), value: 'cron_failed' },
-    { label: $gettext('Website expired and disabled'), value: 'website_expire' },
-    { label: $gettext('Tamper protection blocked'), value: 'tamper' },
-    { label: $gettext('Panel health issue'), value: 'health' },
-    { label: $gettext('Panel login'), value: 'login' },
-    { label: $gettext('Too many failed panel logins'), value: 'login_failed' },
-    { label: $gettext('SSH login'), value: 'ssh_login' },
-    { label: $gettext('SSH brute-force attempts'), value: 'ssh_bruteforce' },
-  ])
-}
+/** 可订阅通知的系统事件 */
+export const notifyEvents = () => [
+  { label: $gettext('Certificate renewal failed'), value: 'cert_renew' },
+  { label: $gettext('Backup failed'), value: 'backup' },
+  { label: $gettext('Background task failed'), value: 'task_failed' },
+  { label: $gettext('Cron task failed'), value: 'cron_failed' },
+  { label: $gettext('Website expired and disabled'), value: 'website_expire' },
+  { label: $gettext('Tamper protection blocked'), value: 'tamper' },
+  { label: $gettext('Panel health issue'), value: 'health' },
+  { label: $gettext('Panel login'), value: 'login' },
+  { label: $gettext('Too many failed panel logins'), value: 'login_failed' },
+  { label: $gettext('SSH login'), value: 'ssh_login' },
+  { label: $gettext('SSH brute-force attempts'), value: 'ssh_bruteforce' },
+]

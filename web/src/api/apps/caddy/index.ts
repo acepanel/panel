@@ -1,8 +1,8 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  config: (): any => http.Get('/apps/caddy/config'),
-  saveConfig: (config: string): any => http.Post('/apps/caddy/config', { config }),
-  errorLog: (): any => http.Get('/apps/caddy/error_log'),
-  clearErrorLog: (): any => http.Post('/apps/caddy/clear_error_log'),
+  config: (): any => http.get('/apps/caddy/config'),
+  saveConfig: (config: string): any => http.post('/apps/caddy/config', { config }),
+  errorLog: (): any => http.get('/apps/caddy/error_log'),
+  clearErrorLog: (): any => http.post('/apps/caddy/clear_error_log'),
 }

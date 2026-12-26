@@ -1,97 +1,25 @@
+import {
+  FileExcelOutlined,
+  FileImageOutlined,
+  FileMarkdownOutlined,
+  FileOutlined,
+  FilePdfOutlined,
+  FilePptOutlined,
+  FileTextOutlined,
+  FileWordOutlined,
+  FileZipOutlined,
+  FolderFilled,
+} from '@ant-design/icons'
+
+import { FileAudioOutlined, FileCodeOutlined, FileVideoOutlined } from '@/components/custom/icons'
+import type { IconType } from '@/types/icon'
+
 const getExt = (filename: string) => {
   const dot = filename.lastIndexOf('.')
   if (dot === -1 || dot === 0) {
     return ''
   }
   return filename.slice(dot + 1)
-}
-
-const getBase = (filename: string) => {
-  const dot = filename.lastIndexOf('.')
-  if (dot === -1 || dot === 0) {
-    return filename
-  }
-  return filename.slice(0, dot)
-}
-
-const getIconByExt = (ext: string) => {
-  switch (ext.toLowerCase()) {
-    case 'png':
-    case 'jpg':
-    case 'jpeg':
-    case 'gif':
-    case 'webp':
-    case 'svg':
-      return 'mdi-file-image-outline'
-
-    case 'mp4':
-    case 'avi':
-    case 'mkv':
-    case 'rmvb':
-    case 'mov':
-      return 'mdi-file-video-outline'
-
-    case 'mp3':
-    case 'flac':
-    case 'wav':
-    case 'ape':
-    case 'ogg':
-      return 'mdi-file-music-outline'
-
-    case 'zip':
-    case 'bz2':
-    case 'tar':
-    case 'gz':
-    case 'tgz':
-    case 'xz':
-    case '7z':
-    case 'rar':
-      return 'mdi-archive-outline'
-
-    case 'doc':
-    case 'docx':
-    case 'xls':
-    case 'xlsx':
-    case 'ppt':
-    case 'pptx':
-      return 'mdi-file-document-outline'
-
-    case 'pdf':
-      return 'mdi-file-pdf-box'
-
-    case 'txt':
-    case 'md':
-    case 'log':
-    case 'conf':
-    case 'ini':
-    case 'yaml':
-    case 'yml':
-      return 'mdi-file-document-outline'
-
-    case 'html':
-    case 'htm':
-    case 'xml':
-    case 'json':
-    case 'js':
-    case 'css':
-    case 'ts':
-    case 'vue':
-    case 'jsx':
-    case 'tsx':
-    case 'php':
-    case 'java':
-    case 'py':
-    case 'go':
-    case 'rb':
-    case 'sh':
-      return 'mdi-file-code-outline'
-
-    case '':
-      return 'mdi-file-outline'
-
-    default:
-      return 'mdi-file-outline'
-  }
 }
 
 const languageByPath = (path: string) => {
@@ -293,9 +221,8 @@ const languageByPath = (path: string) => {
   }
 }
 
-const checkName = (name: string) => {
-  return /^[\p{L}\p{N}\p{P}\s]+$/u.test(name)
-}
+/** 控制字符以外都是合法文件名，如 libstdc++ */
+const checkName = (name: string) => /^\P{Cc}+$/u.test(name)
 
 const checkPath = (path: string) => {
   return /^(?!\/)(?!.*\/$)(?!.*\/\/).*$/.test(path)
@@ -330,27 +257,76 @@ const isImage = (name: string) => {
   ].includes(ext)
 }
 
+const extIcons: [IconType, string[]][] = [
+  [FileZipOutlined, ['rar']],
+  [FileWordOutlined, ['doc', 'docx']],
+  [FileExcelOutlined, ['xls', 'xlsx']],
+  [FilePptOutlined, ['ppt', 'pptx']],
+  [FilePdfOutlined, ['pdf']],
+  [FileMarkdownOutlined, ['md']],
+  [FileTextOutlined, ['txt', 'log', 'conf', 'ini', 'yaml', 'yml']],
+  [FileVideoOutlined, ['mp4', 'avi', 'mkv', 'rmvb', 'mov']],
+  [FileAudioOutlined, ['mp3', 'flac', 'wav', 'ape', 'ogg']],
+  [
+    FileCodeOutlined,
+    [
+      'html',
+      'htm',
+      'xml',
+      'json',
+      'js',
+      'ts',
+      'jsx',
+      'tsx',
+      'vue',
+      'css',
+      'php',
+      'java',
+      'py',
+      'go',
+      'rb',
+      'sh',
+      'sql',
+    ],
+  ],
+]
+
+const getFileIcon = (name: string, dir = false): { icon: IconType; color: string } => {
+  if (dir) return { icon: FolderFilled, color: 'text-amber-500' }
+
+  const color = 'text-text-tertiary'
+  if (isImage(name)) return { icon: FileImageOutlined, color }
+  if (isCompress(name)) return { icon: FileZipOutlined, color }
+
+  const ext = getExt(name).toLowerCase()
+  return { icon: extIcons.find(([, exts]) => exts.includes(ext))?.[0] ?? FileOutlined, color }
+}
+
 const formatPercent = (num: any) => {
   num = Number(num)
   return Number(num.toFixed(2))
 }
 
+const formatSpeed = (bytesPerSecond: number) => `${formatBytes(bytesPerSecond)}/s`
+
+const byteUnits = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
+
 const formatBytes = (size: any) => {
   size = Number(size)
-  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
   let i = 0
 
-  while (size >= 1024 && i < units.length - 1) {
+  while (size >= 1024 && i < byteUnits.length - 1) {
     size /= 1024
     i++
   }
 
-  return size.toFixed(2) + ' ' + units[i]
+  return size.toFixed(2) + ' ' + byteUnits[i]
 }
 
-const lastDirectory = (path: string) => {
-  const parts = path.split('/')
-  return parts.pop() || ''
+/** 图表按最大值选单位，数据除以 divisor 后作图，刻度才没有零头 */
+const byteScale = (max: number) => {
+  const power = max < 1 ? 0 : Math.floor(Math.log2(max) / 10)
+  return { divisor: 1024 ** power, unit: byteUnits[power]! }
 }
 
 const joinPath = (dir: string, name: string) => dir.replace(/\/+$/, '') + '/' + name
@@ -359,6 +335,40 @@ const joinPath = (dir: string, name: string) => dir.replace(/\/+$/, '') + '/' + 
 const dirname = (path: string) => {
   const i = path.lastIndexOf('/')
   return path.startsWith('/') && i > 0 ? path.slice(0, i) : '/'
+}
+
+/** 带序号的文件名，如 a-1.txt、a-1.tar.gz */
+const numberedName = (path: string, n: number) => {
+  const [, base, ext = ''] = getFilename(path).match(/^(.+?)(\.tar\.\w+|\.[^.]*)?$/)!
+  return `${base}-${n}${ext}`
+}
+
+/** 为每个路径找出同目录下未被占用的文件名，occupied 为另需避开的路径 */
+const uniqueNames = async (
+  paths: string[],
+  occupied: string[],
+  exist: (paths: string[]) => Promise<boolean[]>,
+) => {
+  const names = paths.map(() => '')
+  const reserved = new Set(occupied)
+  const batch = 10
+  for (let offset = 1; offset <= 1000 && names.includes(''); offset += batch) {
+    const candidates = paths.flatMap((path, index) =>
+      names[index]
+        ? []
+        : Array.from({ length: batch }, (_, k) => {
+            const name = numberedName(path, offset + k)
+            return { index, name, target: joinPath(dirname(path), name) }
+          }),
+    )
+    const exists = await exist(candidates.map(({ target }) => target))
+    candidates.forEach(({ index, name, target }, i) => {
+      if (names[index] || exists[i] || reserved.has(target)) return
+      names[index] = name
+      reserved.add(target)
+    })
+  }
+  return names.map((name, index) => name || numberedName(paths[index]!, Date.now()))
 }
 
 // name 为相对路径，文件夹上传时含子目录
@@ -407,20 +417,20 @@ const readDroppedFiles = async (dt: DataTransfer | null): Promise<PickedFile[]> 
 }
 
 export {
+  byteScale,
   checkName,
   checkPath,
   dirname,
   filesFromInput,
   formatBytes,
+  formatSpeed,
   formatPercent,
-  getBase,
-  getExt,
+  getFileIcon,
   getFilename,
-  getIconByExt,
   isCompress,
   isImage,
   joinPath,
   languageByPath,
-  lastDirectory,
   readDroppedFiles,
+  uniqueNames,
 }

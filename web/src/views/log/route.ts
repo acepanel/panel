@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { FileTextOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'log',
-  path: '/log',
-  component: Layout,
-  meta: {
-    order: 35,
-  },
-  children: [
-    {
-      name: 'log-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Logs',
-        icon: 'mdi:file-document-outline',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: FileTextOutlined, order: 35 },
+  pages: [{ path: '/log', title: 'Logs', component: () => import('./IndexView') }],
+} satisfies RouteModule

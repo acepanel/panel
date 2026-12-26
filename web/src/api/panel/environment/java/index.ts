@@ -1,5 +1,5 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  setCli: (slug: string): any => http.Post(`/environment/java/${slug}/set_cli`),
+  setCli: (slug: string): any => http.post(`/environment/java/${slug}/set_cli`),
 }

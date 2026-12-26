@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { DockerOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'container',
-  path: '/container',
-  component: Layout,
-  meta: {
-    order: 2,
-  },
-  children: [
-    {
-      name: 'container-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Container',
-        icon: 'mdi:layers-outline',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: DockerOutlined, order: 2 },
+  pages: [{ path: '/container', title: 'Container', component: () => import('./IndexView') }],
+} satisfies RouteModule

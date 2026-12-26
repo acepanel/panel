@@ -1,14 +1,14 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  info: (): any => http.Get('/apps/pgadmin/info'),
-  port: (port: number): any => http.Post('/apps/pgadmin/port', { port }),
+  info: (): any => http.get('/apps/pgadmin/info'),
+  port: (port: number): any => http.post('/apps/pgadmin/port', { port }),
   // 同步面板全部 PostgreSQL 服务器后登录
-  login: (): any => http.Post('/apps/pgadmin/login'),
+  login: (): any => http.post('/apps/pgadmin/login'),
   updateUsername: (username: string): any =>
-    http.Post('/apps/pgadmin/update_username', { username }),
-  resetPassword: (password: string): any => http.Post('/apps/pgadmin/reset_password', { password }),
-  cert: (): any => http.Get('/apps/pgadmin/cert'),
+    http.post('/apps/pgadmin/update_username', { username }),
+  resetPassword: (password: string): any => http.post('/apps/pgadmin/reset_password', { password }),
+  cert: (): any => http.get('/apps/pgadmin/cert'),
   updateCert: (data: { mode: string; cert: string; key: string }): any =>
-    http.Post('/apps/pgadmin/cert', data),
+    http.post('/apps/pgadmin/cert', data),
 }

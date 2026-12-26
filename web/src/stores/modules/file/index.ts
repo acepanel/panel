@@ -1,208 +1,204 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
 import api from '@/api/panel/file'
 import type { FileFavorite, Marked } from '@/views/file/types'
 
-export interface FileTab {
+interface FileTab {
   id: string
   label: string
   path: string
   keyword: string
-  sub: boolean // 搜索是否包含子目录
+  /** 搜索是否包含子目录 */
+  sub: boolean
   history: string[]
   historyCursor: number
 }
 
-export interface FileState {
+interface FileState {
   tabs: FileTab[]
   activeTabId: string
   showHidden: boolean
   viewType: 'list' | 'grid'
   sortKey: string
   sortOrder: 'asc' | 'desc'
-  // 已按后端排序，本地仅作缓存
+  /** 已按后端排序 */
   favorites: FileFavorite[]
-  clipboard: {
-    marked: Marked[]
-    markedType: 'copy' | 'move'
-  }
-  // 以标签页 id 为键
+  clipboard: { marked: Marked[]; markedType: 'copy' | 'move' }
+  /** 以标签页 id 为键 */
   selected: Record<string, string[]>
+  createTab: (path?: string) => void
+  closeTab: (id: string) => void
+  switchTab: (id: string) => void
+  updateTabPath: (id: string, path: string) => void
+  updateTab: (id: string, patch: Partial<Pick<FileTab, 'keyword' | 'sub'>>) => void
+  historyBack: (id: string) => void
+  historyForward: (id: string) => void
+  setSelected: (id: string, paths: string[]) => void
+  setClipboard: (marked: Marked[], markedType: 'copy' | 'move') => void
+  clearClipboard: () => void
+  toggleShowHidden: () => void
+  toggleViewType: () => void
+  /** 依次切换升序、降序、不排序 */
+  setSort: (key: string) => void
+  loadFavorites: () => Promise<void>
+  /** 返回操作后是否已收藏 */
+  toggleFavorite: (path: string) => Promise<boolean>
+  updateFavoriteRemark: (id: number, remark: string) => Promise<void>
+  /** 按给定顺序保存，失败时恢复原顺序 */
+  sortFavorites: (favorites: FileFavorite[]) => Promise<void>
 }
 
-const getLabelFromPath = (path: string): string => {
-  if (path === '/') return '/'
-  return path.split('/').pop() || '/'
-}
+// 新标签页的缺省目录
+const DEFAULT_PATH = '/opt'
+const HISTORY_LIMIT = 100
 
-const generateTabId = (): string => `tab-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
-
-const createNewTab = (path: string): FileTab => ({
-  id: generateTabId(),
-  label: getLabelFromPath(path),
+// 转到某个目录，搜索条件随之清空
+const locate = (path: string) => ({
   path,
+  label: path.split('/').pop() || '/',
   keyword: '',
   sub: false,
+})
+
+const newTab = (path: string): FileTab => ({
+  id: `tab-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+  ...locate(path),
   history: [path],
   historyCursor: 0,
 })
 
-export const useFileStore = defineStore('file', {
-  state: (): FileState => {
-    const initialTab = createNewTab('/opt')
-    return {
-      tabs: [initialTab],
-      activeTabId: initialTab.id,
-      showHidden: false,
-      viewType: 'list',
-      sortKey: '',
-      sortOrder: 'asc',
-      favorites: [],
-      clipboard: {
-        marked: [],
-        markedType: 'copy',
-      },
-      selected: {},
-    }
-  },
-  getters: {
-    sort(): string {
-      if (!this.sortKey) return ''
-      return this.sortOrder === 'desc' ? `-${this.sortKey}` : this.sortKey
-    },
-    activeTab(): FileTab | undefined {
-      return this.tabs.find((t) => t.id === this.activeTabId)
-    },
-    isFavorite: (state) => (path: string) => state.favorites.some((f) => f.path === path),
-    activeSelected(): string[] {
-      return this.selected[this.activeTabId] ?? []
-    },
-  },
-  actions: {
-    createTab(path?: string) {
-      const tabPath = path ?? this.activeTab?.path ?? '/opt'
-      const tab = createNewTab(tabPath)
-      this.tabs.push(tab)
-      this.activeTabId = tab.id
-    },
-    closeTab(tabId: string) {
-      if (this.tabs.length <= 1) return
-      const index = this.tabs.findIndex((t) => t.id === tabId)
-      if (index === -1) return
-      this.tabs.splice(index, 1)
-      delete this.selected[tabId]
-      if (this.activeTabId === tabId) {
-        const newIndex = Math.min(index, this.tabs.length - 1)
-        this.activeTabId = this.tabs[newIndex]!.id
+// 前进记录在访问新目录后丢弃
+const visit = ({ history, historyCursor }: FileTab, path: string) => {
+  const next = [...history.slice(0, historyCursor + 1), path].slice(-HISTORY_LIMIT)
+  return { history: next, historyCursor: next.length - 1 }
+}
+
+const initialTab = newTab(DEFAULT_PATH)
+const noSelection: string[] = []
+
+export const selectActiveTab = ({ tabs, activeTabId }: Pick<FileState, 'tabs' | 'activeTabId'>) =>
+  tabs.find((tab) => tab.id === activeTabId)
+
+/** 列表接口的排序参数，降序加前缀 - */
+export const selectSort = ({ sortKey, sortOrder }: Pick<FileState, 'sortKey' | 'sortOrder'>) =>
+  sortKey && sortOrder === 'desc' ? `-${sortKey}` : sortKey
+
+export const selectActiveSelected = ({
+  selected,
+  activeTabId,
+}: Pick<FileState, 'selected' | 'activeTabId'>) => selected[activeTabId] ?? noSelection
+
+export const useFileStore = create<FileState>()(
+  persist(
+    (set, get) => {
+      const patchTab = (id: string, patch: (tab: FileTab) => Partial<FileTab>) =>
+        set(({ tabs }) => ({
+          tabs: tabs.map((tab) => (tab.id === id ? { ...tab, ...patch(tab) } : tab)),
+        }))
+
+      const setSelected = (id: string, paths: string[]) =>
+        set(({ selected }) => ({ selected: { ...selected, [id]: paths } }))
+
+      // 沿历史记录移动，越界时不动
+      const travel = (id: string, step: number) => {
+        patchTab(id, ({ history, historyCursor }) => {
+          const path = history[historyCursor + step]
+          return path === undefined ? {} : { ...locate(path), historyCursor: historyCursor + step }
+        })
+        setSelected(id, [])
+      }
+
+      return {
+        tabs: [initialTab],
+        activeTabId: initialTab.id,
+        showHidden: false,
+        viewType: 'list',
+        sortKey: '',
+        sortOrder: 'asc',
+        favorites: [],
+        clipboard: { marked: [], markedType: 'copy' },
+        selected: {},
+        createTab: (path = selectActiveTab(get())?.path ?? DEFAULT_PATH) => {
+          const tab = newTab(path)
+          set(({ tabs }) => ({ tabs: [...tabs, tab], activeTabId: tab.id }))
+        },
+        closeTab: (id) =>
+          set((state) => {
+            if (state.tabs.length <= 1) return state
+            const index = state.tabs.findIndex((tab) => tab.id === id)
+            const tabs = state.tabs.filter((tab) => tab.id !== id)
+            const { [id]: _, ...selected } = state.selected
+            const next = tabs[Math.min(index, tabs.length - 1)]!
+            return {
+              tabs,
+              selected,
+              activeTabId: state.activeTabId === id ? next.id : state.activeTabId,
+            }
+          }),
+        switchTab: (id) => set({ activeTabId: id }),
+        updateTabPath: (id, path) => {
+          if (get().tabs.some((tab) => tab.id === id && tab.path === path)) return
+          patchTab(id, (tab) => ({ ...locate(path), ...visit(tab, path) }))
+          setSelected(id, [])
+        },
+        updateTab: (id, patch) => patchTab(id, () => patch),
+        historyBack: (id) => travel(id, -1),
+        historyForward: (id) => travel(id, 1),
+        setSelected,
+        setClipboard: (marked, markedType) => set({ clipboard: { marked, markedType } }),
+        clearClipboard: () => set(({ clipboard }) => ({ clipboard: { ...clipboard, marked: [] } })),
+        toggleShowHidden: () => set(({ showHidden }) => ({ showHidden: !showHidden })),
+        toggleViewType: () =>
+          set(({ viewType }) => ({ viewType: viewType === 'list' ? 'grid' : 'list' })),
+        setSort: (key) =>
+          set(({ sortKey, sortOrder }) => {
+            if (sortKey !== key) return { sortKey: key, sortOrder: 'asc' }
+            return sortOrder === 'asc' ? { sortOrder: 'desc' } : { sortKey: '', sortOrder: 'asc' }
+          }),
+        loadFavorites: async () => {
+          set({ favorites: await api.favoriteList() })
+        },
+        toggleFavorite: async (path) => {
+          const exist = get().favorites.find((favorite) => favorite.path === path)
+          if (exist) {
+            await api.favoriteDelete(exist.id)
+            set(({ favorites }) => ({ favorites: favorites.filter(({ id }) => id !== exist.id) }))
+            return false
+          }
+          const created: FileFavorite = await api.favoriteCreate(path)
+          set(({ favorites }) => ({ favorites: [...favorites, created] }))
+          return true
+        },
+        updateFavoriteRemark: async (id, remark) => {
+          await api.favoriteUpdate(id, remark)
+          set(({ favorites }) => ({
+            favorites: favorites.map((item) => (item.id === id ? { ...item, remark } : item)),
+          }))
+        },
+        sortFavorites: async (favorites) => {
+          const previous = get().favorites
+          set({ favorites })
+          try {
+            await api.favoriteOrder(favorites.map(({ id }) => id))
+          } catch (error) {
+            set({ favorites: previous })
+            throw error
+          }
+        },
       }
     },
-    switchTab(tabId: string) {
-      if (this.tabs.some((t) => t.id === tabId)) {
-        this.activeTabId = tabId
-      }
+    {
+      name: 'file',
+      // 选中项与剪贴板仅在本次会话有效
+      partialize: ({ tabs, activeTabId, showHidden, viewType, sortKey, sortOrder }) => ({
+        tabs,
+        activeTabId,
+        showHidden,
+        viewType,
+        sortKey,
+        sortOrder,
+      }),
     },
-    updateTabPath(tabId: string, path: string) {
-      const tab = this.tabs.find((t) => t.id === tabId)
-      if (!tab) return
-      tab.path = path
-      tab.label = getLabelFromPath(path)
-      tab.keyword = ''
-      tab.sub = false
-      this.pushHistory(tabId, path)
-    },
-    pushHistory(tabId: string, path: string) {
-      const tab = this.tabs.find((t) => t.id === tabId)
-      if (!tab) return
-      if (tab.history[tab.historyCursor] === path) return
-      tab.history.splice(tab.historyCursor + 1)
-      tab.history.push(path)
-      tab.historyCursor = tab.history.length - 1
-      if (tab.history.length > 100) {
-        const excess = tab.history.length - 100
-        tab.history.splice(0, excess)
-        tab.historyCursor -= excess
-      }
-    },
-    historyBack(tabId: string) {
-      const tab = this.tabs.find((t) => t.id === tabId)
-      if (!tab || tab.historyCursor <= 0) return
-      tab.historyCursor--
-      tab.path = tab.history[tab.historyCursor] ?? '/'
-      tab.label = getLabelFromPath(tab.path)
-      tab.keyword = ''
-      tab.sub = false
-    },
-    historyForward(tabId: string) {
-      const tab = this.tabs.find((t) => t.id === tabId)
-      if (!tab || tab.historyCursor >= tab.history.length - 1) return
-      tab.historyCursor++
-      tab.path = tab.history[tab.historyCursor] ?? '/'
-      tab.label = getLabelFromPath(tab.path)
-      tab.keyword = ''
-      tab.sub = false
-    },
-    setClipboard(marked: Marked[], markedType: 'copy' | 'move') {
-      this.clipboard.marked = marked
-      this.clipboard.markedType = markedType
-    },
-    clearClipboard() {
-      this.clipboard.marked = []
-    },
-    toggleShowHidden() {
-      this.showHidden = !this.showHidden
-    },
-    toggleViewType() {
-      this.viewType = this.viewType === 'list' ? 'grid' : 'list'
-    },
-    async loadFavorites() {
-      this.favorites = await api.favoriteList()
-    },
-    // 返回操作后是否已收藏
-    async toggleFavorite(path: string): Promise<boolean> {
-      const exist = this.favorites.find((f) => f.path === path)
-      if (exist) {
-        await api.favoriteDelete(exist.id)
-        this.favorites = this.favorites.filter((f) => f.id !== exist.id)
-        return false
-      }
-      this.favorites.push(await api.favoriteCreate(path))
-      return true
-    },
-    async updateFavoriteRemark(id: number, remark: string) {
-      await api.favoriteUpdate(id, remark)
-      const favorite = this.favorites.find((f) => f.id === id)
-      if (favorite) favorite.remark = remark
-    },
-    // 按当前列表顺序保存排序
-    async sortFavorites() {
-      await api.favoriteOrder(this.favorites.map((f) => f.id))
-    },
-    setSort(key: string) {
-      if (this.sortKey === key) {
-        if (this.sortOrder === 'asc') {
-          this.sortOrder = 'desc'
-        } else {
-          this.sortKey = ''
-          this.sortOrder = 'asc'
-        }
-      } else {
-        this.sortKey = key
-        this.sortOrder = 'asc'
-      }
-    },
-  },
-  // 选中项与剪贴板仅在本次会话有效，收藏以后端为准
-  persist: {
-    pick: ['tabs', 'activeTabId', 'showHidden', 'viewType', 'sortKey', 'sortOrder'],
-    afterHydrate(ctx: any) {
-      const store = ctx.store as ReturnType<typeof useFileStore>
-      if (!store.tabs || store.tabs.length === 0) {
-        const tab = createNewTab('/opt')
-        store.tabs = [tab]
-        store.activeTabId = tab.id
-      } else if (!store.tabs.some((t) => t.id === store.activeTabId)) {
-        store.activeTabId = store.tabs[0]!.id
-      }
-      // 清除旧版本存在标签页里的选中项
-      store.tabs.forEach((t: FileTab & { selected?: string[] }) => delete t.selected)
-    },
-  },
-})
+  ),
+)

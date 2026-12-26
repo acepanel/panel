@@ -1,35 +1,36 @@
-import { useTabStore } from '@/stores'
-import { toLogin } from '@/utils'
+import { create } from 'zustand'
 
-export interface UserInfo {
-  id?: string
-  username?: string
+import { useTabStore } from '@/stores/modules/tab'
+import { queryClient } from '@/utils/query'
+import { toLogin } from '@/utils/router'
+
+interface UserInfo {
+  /** 0 表示未登录 */
+  id: number
+  username: string
 }
 
-export const useUserStore = defineStore('user', {
-  state: (): UserInfo => {
-    return {
-      id: '',
-      username: '',
-    }
+interface UserState extends UserInfo {
+  set: (info: UserInfo) => void
+  logout: () => void
+  refresh: () => void
+}
+
+const empty: UserInfo = { id: 0, username: '' }
+
+// 不持久化，刷新后由登录校验重新获取
+export const useUserStore = create<UserState>()((set) => ({
+  ...empty,
+  set: ({ id, username }) => set({ id, username }),
+  logout: () => {
+    useTabStore.getState().resetTabs()
+    queryClient.clear()
+    set(empty)
+    toLogin()
   },
-  actions: {
-    set(info: UserInfo) {
-      this.id = info.id
-      this.username = info.username
-    },
-    logout() {
-      const { resetTabs } = useTabStore()
-      resetTabs()
-      this.$reset()
-      toLogin()
-    },
-    refresh() {
-      const { resetTabs } = useTabStore()
-      resetTabs()
-      this.$reset()
-      window.location.reload()
-    },
+  refresh: () => {
+    useTabStore.getState().resetTabs()
+    set(empty)
+    window.location.reload()
   },
-  persist: true,
-})
+}))

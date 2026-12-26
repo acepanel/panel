@@ -1,0 +1,13 @@
+/* 内容可滚动时才有分隔线，不可滚动时滚动时间线不生效 */
+.bar {
+  border-top: 1px solid transparent;
+  animation: divide linear;
+  animation-timeline: scroll(nearest);
+}
+
+@keyframes divide {
+  from,
+  to {
+    border-color: var(--ant-color-split);
+  }
+}

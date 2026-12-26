@@ -1,10 +1,108 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "vue", "vitest"],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react", "import"],
+  "jsPlugins": [
+    "eslint-plugin-better-tailwindcss",
+    {
+      "name": "query",
+      "specifier": "@tanstack/eslint-plugin-query"
+    }
+  ],
   "env": {
     "browser": true
   },
   "categories": {
     "correctness": "error"
+  },
+  "settings": {
+    "better-tailwindcss": {
+      "entryPoint": "src/styles/index.css",
+      "selectors": {
+        "extends": [
+          {
+            "kind": "attribute",
+            "name": "^.*ClassName$",
+            "match": [
+              {
+                "type": "strings"
+              }
+            ]
+          },
+          {
+            "kind": "attribute",
+            "name": "^classNames$",
+            "match": [
+              {
+                "type": "objectValues"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rules": {
+    "no-array-constructor": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "react/rules-of-hooks": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "better-tailwindcss/no-unknown-classes": ["error", { "ignore": ["^anticon$", "^dark$"] }],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "antd",
+            "importNames": ["message", "notification"],
+            "message": "从 @/utils/feedback 导入，静态方法会注入未分层的样式"
+          },
+          {
+            "name": "ahooks",
+            "importNames": ["useRequest", "usePagination", "useAntdTable"],
+            "message": "请求统一用 @tanstack/react-query"
+          }
+        ]
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "Modal",
+        "property": "confirm",
+        "message": "用 @/utils/feedback 的 modal"
+      },
+      {
+        "object": "Modal",
+        "property": "info",
+        "message": "用 @/utils/feedback 的 modal"
+      },
+      {
+        "object": "Modal",
+        "property": "success",
+        "message": "用 @/utils/feedback 的 modal"
+      },
+      {
+        "object": "Modal",
+        "property": "warning",
+        "message": "用 @/utils/feedback 的 modal"
+      },
+      {
+        "object": "Modal",
+        "property": "error",
+        "message": "用 @/utils/feedback 的 modal"
+      }
+    ],
+    "react/exhaustive-deps": "error",
+    "import/no-cycle": "error",
+    "query/exhaustive-deps": "error",
+    "query/no-rest-destructuring": "error",
+    "query/no-unstable-deps": "error"
   }
 }

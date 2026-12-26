@@ -1,6 +1,6 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  env: (): any => http.Get('/apps/minio/env'),
-  saveEnv: (env: string): any => http.Post('/apps/minio/env', { env }),
+  env: (): any => http.get('/apps/minio/env'),
+  saveEnv: (env: string): any => http.post('/apps/minio/env', { env }),
 }

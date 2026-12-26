@@ -8,6 +8,8 @@ export interface TuneField {
   placeholder?: string
   min?: number
   max?: number
+  /** number 输入框右侧的单位 */
+  suffix?: string
   units?: string[]
   defaultUnit?: string
   options?: { label: string; value: string }[]
@@ -32,20 +34,17 @@ export interface TunePreset {
   apply: (profile: TuneProfile) => Record<string, any>
 }
 
-export interface SizeValue {
+interface SizeValue {
   num: number | null
   unit: string
 }
-
-// 值与显示文本相同的下拉选项
-export const toOptions = (items: string[]) => items.map((item) => ({ label: item, value: item }))
 
 // 空单位项用于原样回写不带单位的值
 export const unitOptions = (units: string[]) =>
   [...units, ''].map((unit) => ({ label: unit || '-', value: unit }))
 
 // 仅空串视为未设置，0 是有效值
-export const parseNumber = (val: unknown): number | null => {
+const parseNumber = (val: unknown): number | null => {
   const str = String(val ?? '').trim()
   if (str === '') return null
   const num = Number(str)
@@ -53,7 +52,7 @@ export const parseNumber = (val: unknown): number | null => {
 }
 
 // 拆出末尾的字母单位，不限于预设列表
-export const parseSize = (val: unknown, defaultUnit: string): SizeValue => {
+const parseSize = (val: unknown, defaultUnit: string): SizeValue => {
   const [, head, unit] = String(val ?? '').match(/^(.*?)([a-z]*)$/is)!
   const num = parseNumber(head)
   // 纯数字保持无单位，补默认单位会改变其大小

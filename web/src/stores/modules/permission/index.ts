@@ -1,25 +1,12 @@
-import { asyncRoutes } from '@/router/routes'
-import type { RoutesType } from '@/types/router'
+import { create } from 'zustand'
 
-export const usePermissionStore = defineStore('permission', {
-  state() {
-    return {
-      hiddenRoutes: <string[]>[],
-    }
-  },
-  getters: {
-    allMenus(): RoutesType {
-      return asyncRoutes
-        .filter((route) => route.name && !route.isHidden)
-        .sort((a, b) => (a.meta?.order || 0) - (b.meta?.order || 0))
-    },
-    menus(): RoutesType {
-      return this.allMenus.filter((route) => !this.hiddenRoutes.includes(route.name))
-    },
-  },
-  actions: {
-    setHiddenRoutes(hiddenRoutes: string[]) {
-      this.hiddenRoutes = hiddenRoutes
-    },
-  },
-})
+import { menus } from '@/router/routes'
+
+export const usePermissionStore = create<{ hiddenRoutes: string[] }>()(() => ({
+  hiddenRoutes: [],
+}))
+
+export function useVisibleMenus() {
+  const hiddenRoutes = usePermissionStore((state) => state.hiddenRoutes)
+  return menus.filter((menu) => !hiddenRoutes.includes(menu.name))
+}

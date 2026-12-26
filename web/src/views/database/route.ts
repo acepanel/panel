@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { DatabaseOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'database',
-  path: '/database',
-  component: Layout,
-  meta: {
-    order: 5,
-  },
-  children: [
-    {
-      name: 'database-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Database',
-        icon: 'mdi:database-outline',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: DatabaseOutlined, order: 5 },
+  pages: [{ path: '/database', title: 'Database', component: () => import('./IndexView') }],
+} satisfies RouteModule

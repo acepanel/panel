@@ -2,7 +2,7 @@
 
 本文件为在此仓库工作的编码代理提供指引，`CLAUDE.md` 是指向它的软链接。
 
-AcePanel 是 Go 写的 Linux 服务器运维面板，前后端分离。后端：Go + go-chi + GORM（SQLite）+ Wire。前端在 `web/`：Vue 3 + Vite + Naive UI + UnoCSS + Alova，构建产物经 `pkg/embed` 嵌进后端二进制。
+AcePanel 是 Go 写的 Linux 服务器运维面板，前后端分离。后端：Go + go-chi + GORM（SQLite）+ Wire。前端在 `web/`：React 19 + TypeScript + Vite + Ant Design 6 + Tailwind CSS 4 + TanStack Query，构建产物经 `pkg/embed` 嵌进后端二进制。
 
 ## 协作约定
 
@@ -29,7 +29,8 @@ AcePanel 是 Go 写的 Linux 服务器运维面板，前后端分离。后端：
 前端，在 `web/` 目录执行，包管理器是 pnpm：
 
 - `pnpm install`，`pnpm dev`（带热重载）
-- 检查：`pnpm type-check`、`pnpm lint`（oxlint 加 eslint，会自动修复）、`pnpm format`
+- `pnpm gettext:compile`：把 `.po` 编译成运行时读取的 JSON，没执行过时界面全是英文
+- 检查：`pnpm type-check`、`pnpm lint`（oxlint，会自动修复）、`pnpm format`（oxfmt）
 - `pnpm build`：类型检查、打包，并把 `dist` 复制到 `pkg/embed/frontend`
 - 前端没有单元测试
 
@@ -40,7 +41,7 @@ cp config.example.yml config.yml
 cd web && cp .env.production .env && cp config/proxy-config.example.ts config/proxy-config.ts
 ```
 
-CI 会跑 golangci-lint、`go tool wire check`、带 `-race` 的全量测试、mock 是否最新、`pnpm lint`，提交前相关检查应当能过。
+CI 会跑 golangci-lint、`go tool wire check`、带 `-race` 的全量测试、mock 是否最新、`pnpm lint` 和 `pnpm build`，提交前相关检查应当能过。
 
 ## 后端架构
 
@@ -82,16 +83,53 @@ CI 会跑 golangci-lint、`go tool wire check`、带 `-race` 的全量测试、m
 
 ## 前端约定
 
-- `ref`、`computed`、`useRequest`、VueUse 的函数都已自动导入，`src/components` 下的组件自动注册；`views/` 下的组件要显式 import。
-- 页面路由写在各模块的 `views/<模块>/route.ts`，自动收集；子应用页面是 `views/apps/<slug>/IndexView.vue`；接口定义在 `src/api/panel/<模块>/index.ts`。
-- 请求用 Alova 的 `useRequest` 等助手，不写 `onError`，错误已全局处理。
-- 用户可见的文案都用 `$gettext('English text')` 包裹，源文案写英文。同一句英文在不同场景含义不同时，用 `$pgettext('context', 'English text')` 区分。
-- 弹窗用 `<app-modal size="sm|md|lg|full">`，不直接写 `n-modal`，`preset="dialog"` 除外。
-- 点击后发请求的按钮用 `<app-button>`（渲染函数里 import `AppButton`），处理函数写成 `async` 并 `await` 请求，按钮自动进入加载态，不手写 loading 变量；`ConfirmDialog` 的触发按钮同样用它，`@confirm` 的处理函数也要返回 Promise。
-- 其它由用户操作触发请求的控件（失焦保存的输入框、即点即生效的开关和选择器、下拉菜单项等）请求期间同样要禁用并显示加载态，表格行内的按行记状态；没有触发按钮的确认操作（右键菜单、快捷键）把请求放进 `useConfirm` 的 `onConfirm`。
-- 响应式：手机断点 768px，用 `useResponsive()` 的 `isMobile` 判断；表单布局用 `useFormLayout`，表格分页用 `usePagedTable` 或 `useTablePagination`；栅格用 `n-grid` 加 `responsive="screen"`。
-- 表格列宽按中英文里更长的那份文案估算，避免表头换行。
-- 图标用 `<i-mdi-xxx />`，工具类样式用 UnoCSS。样式问题在组件或主题里解决，不用全局 `!important` 覆盖。
+组件与导入：
+
+- 全部显式 import，没有自动导入和全局组件，`@/utils` 下的工具从具体文件导入。组件写成默认导出的函数，受控属性是 `value` 加 `onChange`，弹窗是 `open` 加 `onOpenChange`。
+- 共用组件在 `src/components`：`system` 是按钮、弹窗、表格、页面容器这类基础件，`common` 是业务件。动手前先找现成的，再照同类页面的排布写，列表页参考 `views/website/ListView.tsx`，表单页参考 `views/setting`。
+- 注释默认不写，要写就一行一句，只写非显然的原因。
+- 页面路由写在各模块的 `views/<模块>/route.ts`，自动收集；子应用页面是 `views/apps/<slug>/IndexView.tsx`；接口定义在 `src/api/panel/<模块>/index.ts`，子应用的在 `src/api/apps/<slug>/index.ts`。
+
+请求与状态：
+
+- 读取用 `useQuery`，`queryKey` 写成 `[模块, 接口方法名, ...全部参数]`，`queryFn` 写成箭头函数；分页列表用 `usePagedTable`，批量删除用 `useBulkDelete`，轮询用 `refetchInterval`。
+- 写操作在事件处理函数里 `await` 接口，成功后 `queryClient.invalidateQueries` 让相关列表重取。接口返回的数据不可变，不直接改行对象。
+- 不写 `onError`，错误已全局提示；事件处理函数里的失败直接向上抛，自行展示错误时给接口传 `noAlert`。
+- `useEffect` 只用于订阅、定时器和第三方实例，不用来同步派生状态或在弹窗打开时重置表单。
+- 跨页面的状态放 `src/stores`（zustand），组件内用细粒度 selector 读取。
+- 固定的顶部标签页切走后页面保留，但 effect 会清理，终端、日志、编辑器这类要继续运行的用 `useRetained`；页面内不用 `useLocation`，切走后取到的是别的页面的地址。
+
+页面排布：
+
+- 页面用 `PageContainer`，顶层标签的选中项用 `usePageTab`，从别的页面直达某个标签用 `openPage(路径, 标签)`；页内二级标签用 `SubTabs`，随标签变化的按钮放进 `SubTabsExtra`；可关闭的多开标签用 `SessionTabs`。
+- 列表页：`TableToolbar` 左侧放主按钮、次要按钮和 `BulkDeleteButton`，右侧 `extra` 放筛选、`SearchInput` 和 `RefreshButton`；创建、添加类主按钮带 `PlusOutlined`，列表为空时在 `emptyText` 里再放一次。名称做成链接，点开编辑或详情。
+- 表单页：分组用 `FormSection`，字段放进 `FormGrid` 分列；整页保存用 `FormActions`，单项保存用 `SaveField`，没有修改时不能保存；多标签的编辑弹窗给 `AppModal` 传 `fill`。
+- 卡片只用默认尺寸且通栏，不写 `size` 和 `max-w-*`，卡片不套卡片。
+- 配置编辑用 `ConfigEditorPane`，参数调优用 `ConfigTuneForm`，应用的“运行状态”标签依次放 `ServiceStatus`、`LoadStatusTable`、`ServiceUsage`，各应用不另写。
+- 应用的日志一律放在最后一个标签 `logs`，不放进第一个标签，用 `ClearableLog`，有几种日志时在其中切换。
+- 可选可填的输入框用 `SuggestInput`，密码用 `PasswordInput`，路径用 `PathPicker`，键值对用 `KeyValueEditor` 或 `PairInput`。
+- 状态颜色：正常为绿，部分异常或即将到期为橙，失败为红，停止、停用、取消为灰。
+
+交互：
+
+- 点击后发请求的按钮用 `<AppButton>`，处理函数写成 `async` 并 `await` 请求，按钮自动进入加载态，不手写 loading 变量；`ConfirmDialog` 的触发按钮同样用它，`onConfirm` 也要返回 Promise。
+- 其它由用户操作触发请求的控件请求期间同样要禁用并显示加载态，表格行内的按行记状态：开关用 `AppSwitch`，失焦保存的输入框用 `InlineInput`，操作列用 `RowActions`，其余用 `useMutation` 的 `isPending`；没有触发按钮的确认操作（右键菜单、快捷键）把请求放进 `confirmDelete`、`confirmAction` 的 `onConfirm`。
+- 确认按钮写具体动作（“删除”“重启”），内容写明对象和后果；`danger` 只用于不可恢复的操作。
+- 提交后台任务后调用 `notifyTaskSubmitted`；批量操作用 `runBulk` 汇总失败原因，失败的项保留勾选。
+- 页面、弹窗主体的读取用 `muteAlert` 静默请求，数据未就绪时返回 `<LoadState error={error} onRetry={refetch} />`；列表区只处理失败时用 `LoadError`。
+- 提示和命令式弹窗从 `@/utils/feedback` 导入 `message`、`modal`、`notification`，不用 antd 的静态方法。
+- 弹窗用 `<AppModal size="sm|md|lg|full">`，不直接写 `Modal`；关闭即销毁，内容拆成内部组件，在挂载时取初值，底部用 `ModalFooter`，打开后自动聚焦第一个输入框。
+- 表单用 antd `Form`，`layout="vertical"`，提交时取 `form.getFieldsValue(true)`，不传 `true` 会丢掉没渲染的字段。
+- 响应式：手机断点 768px，样式用 `md:`、`max-md:`，逻辑用 `useResponsive()` 的 `isMobile` 判断；栅格用 Tailwind 的 `grid`。
+- 表格用 `<DataTable>`，定宽列写 `width`，其余写 `minWidth`，按中英文里更长的那份文案估算，避免表头换行。
+
+样式与文案：
+
+- 用户可见的文案都用 `$gettext('English text')` 包裹，从 `@/utils/gettext` 导入，源文案写英文，变量写成 `%{ name }`。只能在组件或函数内调用，写在模块顶层时译文还没加载。同一句英文在不同场景含义不同时，用 `$pgettext('context', 'English text')` 区分。
+- 样式用 Tailwind 工具类，主题变量在 `src/styles/theme.css`，antd 的主题在 `src/design`，两边的取值要一致，深色由主题变量切换。工具类的层级高于 antd，不用 `!important`；工具类写不了的用 CSS Modules。
+- 尺寸写 rem 或 Tailwind 的档位，不写 px，宽屏会整体放大；只接受数字的属性用 `usePx()` 换算，`DataTable` 的列宽照常写数字。
+- 字号只用 `text-xs`（辅助）、`text-base`（正文）、`text-lg`（标题）、`text-xl`（数字）、`text-2xl`（大数字），更大的只给图标和特大数字，字重只用 400 和 `font-semibold`。
+- 图标从 `@ant-design/icons` 具名导入，应用与运行环境的图标用 `<LocalIcon>`。
 
 ## 翻译
 

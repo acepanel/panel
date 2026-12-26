@@ -1,0 +1,282 @@
+import {
+  KeyOutlined,
+  LockOutlined,
+  MobileOutlined,
+  SafetyOutlined,
+  UserOutlined,
+} from '@ant-design/icons'
+import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { useLocalStorageState } from 'ahooks'
+import { Alert, Button, Card, Checkbox, Flex, Form, Input, Spin, Typography } from 'antd'
+import { useEffect, useState } from 'react'
+import { Navigate, useNavigate } from 'react-router'
+
+import user from '@/api/panel/user'
+import bgImg from '@/assets/images/login_bg.webp'
+import logoImg from '@/assets/images/logo.svg'
+import PageContainer from '@/components/system/PageContainer'
+import { useAsyncPending } from '@/hooks/useAsyncPending'
+import { useThemeStore } from '@/stores'
+import { message, notification } from '@/utils/feedback'
+import { $gettext } from '@/utils/gettext'
+import { queryClient } from '@/utils/query'
+
+const loadEncrypt = () => import('@/utils/encrypt')
+
+const twoFAQuery = (username: string) => ({
+  queryKey: ['user', 'isTwoFA', username],
+  queryFn: (): Promise<boolean> => user.isTwoFA(username, { noAlert: true }),
+  staleTime: 60_000,
+  gcTime: 60_000,
+})
+
+export default function IndexView() {
+  const navigate = useNavigate()
+  const name = useThemeStore((state) => state.name)
+  const logo = useThemeStore((state) => state.logo)
+  const [redirect] = useState(
+    () => new URLSearchParams(window.location.search).get('redirect') || '/',
+  )
+
+  const [form] = Form.useForm()
+  const [remember, setRemember] = useLocalStorageState('isRemember', { defaultValue: false })
+  const [saved, setSaved] = useLocalStorageState<
+    { username: string; password: string } | undefined
+  >('loginInfo')
+  // 已输入完的用户名，据此查询是否要两步验证
+  const [account, setAccount] = useState(saved?.username ?? '')
+  const [focusCode, setFocusCode] = useState(false)
+  const [logining, run] = useAsyncPending()
+
+  const { data: isLogin } = useQuery({
+    queryKey: ['user', 'isLogin'],
+    queryFn: () => user.isLogin(),
+  })
+  const { data: needTwoFA } = useQuery({ ...twoFAQuery(account), enabled: !!account })
+  const {
+    data: captcha,
+    isFetching: captchaLoading,
+    refetch: refetchCaptcha,
+  } = useQuery({ queryKey: ['user', 'captcha'], queryFn: () => user.captcha() })
+  const { data: passkeyEnabled } = useQuery({
+    queryKey: ['user', 'passkeyEnabled'],
+    queryFn: () => user.passkeyEnabled(),
+    enabled: isLogin === false && window.isSecureContext && browserSupportsWebAuthn(),
+  })
+
+  const handleSuccess = async () => {
+    notification.success({ title: $gettext('Login successful!'), duration: 2.5 })
+    await navigate(redirect, { replace: true })
+  }
+
+  const passkey = useMutation({
+    mutationFn: async () => {
+      const options = await user.passkeyBeginLogin()
+      const assertion = await startAuthentication({ optionsJSON: options.publicKey })
+      await user.passkeyFinishLogin(assertion)
+      await handleSuccess()
+    },
+  })
+  const { mutate: loginWithPasskey } = passkey
+
+  // 启用了通行密钥时自动发起一次
+  useEffect(() => {
+    if (passkeyEnabled) loginWithPasskey()
+  }, [passkeyEnabled, loginWithPasskey])
+
+  const refreshCaptcha = async () => {
+    await refetchCaptcha()
+    form.setFieldValue('captcha_code', '')
+  }
+
+  const handleLogin = async () => {
+    const { username, password, pass_code, safe_login, captcha_code } = form.getFieldsValue(true)
+    setAccount(username)
+    // 查询失败时照常登录，由登录接口判断
+    const required = await queryClient.fetchQuery(twoFAQuery(username)).catch(() => false)
+    if (required && !pass_code) {
+      setFocusCode(true)
+      return
+    }
+
+    // 随机数只能使用一次，每次登录重新获取
+    const [secret, { rsaEncrypt }] = await Promise.all([
+      user.key().catch(() => null),
+      loadEncrypt(),
+    ])
+    if (!secret) {
+      message.warning(
+        $gettext('Failed to get encryption public key, please refresh the page and try again'),
+      )
+      return
+    }
+
+    try {
+      await user.login(
+        rsaEncrypt(username, secret.key),
+        rsaEncrypt(`${secret.nonce}:${password}`, secret.key),
+        pass_code,
+        safe_login,
+        captcha?.id ?? '',
+        captcha_code.trim(),
+      )
+    } catch (error) {
+      void refreshCaptcha()
+      throw error
+    }
+    setSaved(remember ? { username, password } : undefined)
+    await handleSuccess()
+  }
+
+  if (isLogin) return <Navigate to={redirect} replace />
+
+  return (
+    <div
+      // 与底色相乘，暗色下背景图随之变暗
+      className="flex h-full flex-col bg-bg-base bg-cover bg-blend-multiply"
+      style={{ backgroundImage: `url(${bgImg})` }}
+    >
+      <PageContainer bare showFooter>
+        {/* 顶部位置固定，内容增减时表单不跳动 */}
+        <Flex
+          vertical
+          align="center"
+          gap="large"
+          className="mx-auto mt-[18vh] w-full max-w-95 max-md:mt-[8vh]"
+        >
+          <img src={logo || logoImg} alt={name} className="size-20 object-contain" />
+          <Card variant="borderless" className="w-full">
+            <Typography.Title level={2} className="mb-6 text-center">
+              {name}
+            </Typography.Title>
+
+            <Spin
+              size="large"
+              spinning={passkey.isPending}
+              description={$gettext('Authenticating with passkey...')}
+            >
+              <Form
+                form={form}
+                size="large"
+                onFocus={loadEncrypt}
+                initialValues={{
+                  username: saved?.username ?? '',
+                  password: saved?.password ?? '',
+                  pass_code: '',
+                  captcha_code: '',
+                  safe_login: true,
+                }}
+                onFinish={() => run(handleLogin)}
+              >
+                <Form.Item name="username" rules={[{ required: true }]}>
+                  <Input
+                    autoFocus={!account}
+                    autoComplete="username"
+                    maxLength={32}
+                    prefix={<UserOutlined />}
+                    placeholder={$gettext('Username')}
+                    onBlur={(e) => setAccount(e.target.value)}
+                  />
+                </Form.Item>
+                <Form.Item name="password" rules={[{ required: true }]}>
+                  <Input.Password
+                    autoFocus={!!account}
+                    autoComplete="current-password"
+                    maxLength={32}
+                    prefix={<LockOutlined />}
+                    placeholder={$gettext('Password')}
+                  />
+                </Form.Item>
+                {needTwoFA && (
+                  <Form.Item name="pass_code" rules={[{ required: true }]}>
+                    <Input
+                      autoFocus={focusCode || (!!saved?.password && account === saved.username)}
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      prefix={<MobileOutlined />}
+                      placeholder={$gettext('2FA Code')}
+                    />
+                  </Form.Item>
+                )}
+                {captcha?.required && (
+                  <CaptchaField
+                    image={captcha.image}
+                    loading={captchaLoading}
+                    onRefresh={refreshCaptcha}
+                  />
+                )}
+                <Form.Item>
+                  <Flex wrap gap="medium">
+                    <Form.Item noStyle name="safe_login" valuePropName="checked">
+                      <Checkbox>{$gettext('Safe Login')}</Checkbox>
+                    </Form.Item>
+                    <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
+                      {$gettext('Remember Me')}
+                    </Checkbox>
+                  </Flex>
+                </Form.Item>
+                <Flex vertical gap="medium">
+                  <Button block type="primary" htmlType="submit" loading={logining}>
+                    {$gettext('Login')}
+                  </Button>
+                  {passkeyEnabled && (
+                    <Button block icon={<KeyOutlined />} onClick={() => loginWithPasskey()}>
+                      {$gettext('Login with Passkey')}
+                    </Button>
+                  )}
+                </Flex>
+              </Form>
+            </Spin>
+            {passkey.isError && (
+              <Alert
+                showIcon
+                type="warning"
+                className="mt-6"
+                title={$gettext('Passkey login failed, please use username and password.')}
+              />
+            )}
+          </Card>
+        </Flex>
+      </PageContainer>
+    </div>
+  )
+}
+
+interface CaptchaFieldProps {
+  /** base64 编码的 PNG */
+  image: string
+  loading: boolean
+  onRefresh: () => void
+}
+
+function CaptchaField({ image, loading, onRefresh }: CaptchaFieldProps) {
+  return (
+    <Flex gap="small">
+      <Form.Item
+        name="captcha_code"
+        className="flex-1"
+        messageVariables={{ label: $gettext('Captcha Code') }}
+        rules={[{ required: true, whitespace: true }]}
+      >
+        <Input
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={4}
+          prefix={<SafetyOutlined />}
+          placeholder={$gettext('Captcha Code')}
+        />
+      </Form.Item>
+      <Spin size="small" spinning={loading}>
+        <img
+          src={`data:image/png;base64,${image}`}
+          alt={$gettext('Captcha Code')}
+          title={$gettext('Refresh')}
+          className="h-10 cursor-pointer rounded-lg"
+          onClick={onRefresh}
+        />
+      </Spin>
+    </Flex>
+  )
+}

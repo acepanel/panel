@@ -1,25 +1,11 @@
-import type { RouteType } from '@/types/router'
+import { CodeOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'ssh',
-  path: '/ssh',
-  component: Layout,
-  meta: {
-    order: 70,
-  },
-  children: [
-    {
-      name: 'ssh-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Terminal',
-        icon: 'mdi:console',
-        requireAuth: true,
-        keepAlive: true,
-      },
-    },
+  menu: { icon: CodeOutlined, order: 70 },
+  pages: [
+    { path: '/ssh', title: 'Terminal', component: () => import('./IndexView'), keepAlive: true },
   ],
-} as RouteType
+} satisfies RouteModule

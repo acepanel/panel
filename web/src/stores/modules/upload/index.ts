@@ -1,427 +1,115 @@
-import { promiseTimeout } from '@vueuse/core'
-import { sha256 } from 'js-sha256'
-import pLimit from 'p-limit'
+import { create } from 'zustand'
 
 import api from '@/api/panel/file'
-import { dirname, getBase, getExt, getFilename, joinPath, type PickedFile } from '@/utils/file'
+import { message } from '@/utils/feedback'
+import { dirname, getFilename, joinPath, uniqueNames, type PickedFile } from '@/utils/file'
 import { $gettext } from '@/utils/gettext'
+import { queryClient } from '@/utils/query'
 
-export type UploadStatus =
-  | 'pending'
-  | 'waiting'
-  | 'uploading'
-  | 'paused'
-  | 'done'
-  | 'error'
-  | 'skipped'
+import { fileIdentifier, isChunked, uploadChunked, uploadWhole } from './transfer'
+
+export type UploadStatus = 'waiting' | 'uploading' | 'paused' | 'done' | 'error' | 'skipped'
 export type UploadPriority = 'high' | 'normal' | 'low'
-export type ConflictPolicy = 'ask' | 'skip' | 'rename' | 'overwrite'
-export type ConflictAction = 'skip' | 'rename' | 'overwrite'
+type ConflictPolicy = 'ask' | 'skip' | 'rename' | 'overwrite'
+export type ConflictAction = Exclude<ConflictPolicy, 'ask'>
 
-export const STARTABLE = new Set<UploadStatus>(['pending', 'paused', 'error', 'skipped'])
+export const STARTABLE = new Set<UploadStatus>(['paused', 'error', 'skipped'])
 export const FINISHED = new Set<UploadStatus>(['done', 'skipped'])
 
 export interface UploadItem {
   id: string
   file: File
-  name: string // 相对路径（文件夹上传时含子目录）
+  /** 相对路径，文件夹上传时含子目录 */
+  name: string
   size: number
-  target: string // 服务器上的完整目标路径
+  /** 服务器上的完整目标路径 */
+  target: string
   status: UploadStatus
   priority: UploadPriority
-  loaded: number // 已上传字节
-  speed: number // B/s
+  /** 已上传字节 */
+  loaded: number
+  /** 每秒字节数 */
+  speed: number
   error: string
-  force: boolean // 覆盖已存在文件
-  planned: boolean // 已完成同名检查
-  hash: string // 分块上传的文件标识，整文件上传为空
+  /** 覆盖已存在的文件 */
+  force: boolean
+  /** 已完成同名检查，未完成的不会开始 */
+  planned: boolean
+  /** 分块上传的文件标识，整文件上传为空 */
+  hash: string
 }
 
 export interface ConflictItem {
   id: string
   name: string
+  /** 已被占用的完整路径 */
+  target: string
   newName: string
   action: ConflictAction
 }
 
-const CHUNK_THRESHOLD = 20 * 1024 * 1024
-const CHUNK_SIZE = 5 * 1024 * 1024
-const CHUNK_RETRY = 5
+interface UploadState {
+  items: UploadItem[]
+  conflictPolicy: ConflictPolicy
+  /** 非空时询问同名文件的处理方式 */
+  conflictItems: ConflictItem[]
+  /** 加入队列并开始，同一目标路径的未完成项不重复加入 */
+  add: (files: PickedFile[], dir: string) => void
+  /** 继续或重试，不传 ids 时作用于全部，下同 */
+  start: (ids?: string[]) => void
+  /** 分块上传可断点续传，整文件上传须重头开始 */
+  pause: (ids?: string[]) => void
+  /** 中止传输并清理服务器上的临时分块 */
+  remove: (ids?: string[]) => void
+  setPriority: (ids: string[] | undefined, priority: UploadPriority) => void
+  clearFinished: () => void
+  /** 提交冲突处理结果，null 表示全部跳过 */
+  resolveConflicts: (resolved: ConflictItem[] | null) => void
+  setConflictPolicy: (policy: ConflictPolicy) => void
+}
+
 const FILE_CONCURRENCY = 3
-const CHUNK_CONCURRENCY = 3
 // 进度和速度的刷新间隔
 const TICK_MS = 500
-
+const REFRESH_MS = 1000
 const PRIORITY_RANK: Record<UploadPriority, number> = { high: 0, normal: 1, low: 2 }
 
-// 一个文件本次上传的运行时句柄
-interface Task {
-  aborted: boolean
-  requests: Set<{ abort: () => void }>
-}
-
-const abortTask = (task?: Task) => {
-  if (!task) return
-  task.aborted = true
-  task.requests.forEach((r) => r.abort())
-}
-
-// 带序号的文件名，如 a.txt -> a-1.txt
-const numberedName = (filename: string, n: number) => {
-  const ext = getExt(filename)
-  return `${getBase(filename)}-${n}${ext ? `.${ext}` : ''}`
-}
-
-// 非安全上下文没有 crypto.subtle，退回纯 JS 实现
-const sha256Hex = async (data: Uint8Array): Promise<string> => {
-  if (globalThis.crypto?.subtle) {
-    const digest = await crypto.subtle.digest('SHA-256', data as BufferSource)
-    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
-  }
-  return sha256(data)
-}
-
-// 由大小、修改时间与首中尾采样生成，同一文件可续传
-const fileIdentifier = async (file: File): Promise<string> => {
-  const sample = 1024 * 1024
-  const offsets = [0, Math.floor(file.size / 2 - sample / 2), file.size - sample].map((o) =>
-    Math.max(0, o),
-  )
-  const blob = new Blob([
-    `${file.size}|${file.lastModified}|`,
-    ...offsets.map((o) => file.slice(o, o + sample)),
-  ])
-  return sha256Hex(new Uint8Array(await blob.arrayBuffer()))
-}
+// 传输中的文件
+const tasks = new Map<string, AbortController>()
+// 进度由定时器批量写入 store，避免表格频繁重渲染
+const progress = new Map<string, number>()
+let ticker: ReturnType<typeof setInterval> | undefined
+let sequence = 0
+// 多次开始操作串行处理，避免同时询问多组冲突
+let planning = Promise.resolve()
+let answerConflicts: ((resolved: ConflictItem[] | null) => void) | undefined
+// 本轮完成的数量与仍为失败的文件
+let done = 0
+const failed = new Set<string>()
 
 // 全局上传队列，关闭弹窗不影响后台上传
-export const useUploadStore = defineStore('upload', () => {
-  const items = ref<UploadItem[]>([])
-  const conflictPolicy = ref<ConflictPolicy>('ask')
-
-  // 非空时 UploadModal 显示冲突询问弹窗
-  const conflictItems = ref<ConflictItem[]>([])
-  let conflictResolver: ((resolved: ConflictItem[] | null) => void) | null = null
-
-  const tasks = new Map<string, Task>()
-  let seq = 0
-  // 多次开始操作串行处理，避免同时弹出多个冲突询问
-  let planChain: Promise<void> = Promise.resolve()
-  let roundDone = 0
-  let roundError = 0
-
-  const stats = computed(() => {
-    const s = {
-      total: items.value.length,
-      pending: 0,
-      waiting: 0,
-      uploading: 0,
-      paused: 0,
-      done: 0,
-      error: 0,
-      skipped: 0,
-      speed: 0,
-    }
-    for (const item of items.value) {
-      s[item.status]++
-      s.speed += item.speed
-    }
-    return s
-  })
-
-  const activeCount = computed(() => stats.value.uploading + stats.value.waiting)
-
-  const pick = (ids?: string[]) => {
-    if (!ids) return items.value
-    const set = new Set(ids)
-    return items.value.filter((i) => set.has(i.id))
-  }
-
-  // 不能关 leading，VueUse 15 会丢弃静默期后的首次调用
-  const scheduleRefresh = useThrottleFn(() => window.$bus.emit('file:refresh'), 1000)
-
-  // 进度先存入普通 Map 由定时器批量刷新，避免表格频繁重渲染
-  const loadedMap = new Map<string, number>()
-  const ticker = useIntervalFn(
-    () => {
-      for (const item of items.value) {
-        if (item.status !== 'uploading') continue
-        const loaded = loadedMap.get(item.id) ?? item.loaded
-        const instant = Math.max(0, loaded - item.loaded) * (1000 / TICK_MS)
-        item.speed = Math.round(item.speed ? item.speed * 0.6 + instant * 0.4 : instant)
-        item.loaded = loaded
-      }
-    },
-    TICK_MS,
-    { immediate: false },
-  )
-
-  // 发送请求并登记到任务上，暂停/取消时统一中止
-  async function send(method: any, task: Task) {
-    if (task.aborted) throw new Error('aborted')
-    task.requests.add(method)
-    try {
-      return await method
-    } finally {
-      task.requests.delete(method)
-    }
-  }
-
-  async function uploadWhole(item: UploadItem, task: Task) {
-    item.loaded = 0
-    const form = new FormData()
-    form.append('path', item.target)
-    form.append('file', item.file)
-    form.append('force', String(item.force))
-    const method = api.upload(form)
-    method.onUpload(({ loaded }: { loaded: number }) => loadedMap.set(item.id, loaded))
-    await send(method, task)
-  }
-
-  async function uploadChunked(item: UploadItem, task: Task) {
-    if (!item.hash) item.hash = await fileIdentifier(item.file)
-    if (task.aborted) throw new Error('aborted')
-
-    const dir = dirname(item.target)
-    const fileName = getFilename(item.target)
-    const chunkCount = Math.ceil(item.size / CHUNK_SIZE)
-    const chunkLength = (index: number) => Math.min(CHUNK_SIZE, item.size - index * CHUNK_SIZE)
-    const meta = {
-      path: dir,
-      file_name: fileName,
-      file_hash: item.hash,
-      chunk_count: chunkCount,
-      chunk_size: CHUNK_SIZE,
-      force: item.force,
-    }
-
-    // 服务端返回已有分块，续传时跳过
-    const { uploaded_chunks } = await send(api.chunkStart(meta), task)
-    const uploaded = new Set<number>(uploaded_chunks)
-
-    // 进度 = 已完成分块 + 在途分块已发送字节
-    let doneBytes = 0
-    uploaded.forEach((index) => (doneBytes += chunkLength(index)))
-    item.loaded = doneBytes
-    const inflight = new Map<number, number>()
-    const report = () => {
-      let sum = doneBytes
-      inflight.forEach((v) => (sum += v))
-      loadedMap.set(item.id, sum)
-    }
-
-    const uploadChunk = async (index: number) => {
-      // 中止后 p-limit 仍会放出排队分块，须在读盘前退出
-      if (task.aborted) throw new Error('aborted')
-      const start = index * CHUNK_SIZE
-      const blob = item.file.slice(start, start + chunkLength(index))
-      const form = new FormData()
-      form.append('path', dir)
-      form.append('file_name', fileName)
-      form.append('file_hash', item.hash)
-      form.append('chunk_index', String(index))
-      form.append('chunk_hash', await sha256Hex(new Uint8Array(await blob.arrayBuffer())))
-      form.append('file', blob)
-      for (let attempt = 1; ; attempt++) {
-        if (task.aborted) throw new Error('aborted')
-        const method = api.chunkUpload(form)
-        method.onUpload(({ loaded }: { loaded: number }) => {
-          inflight.set(index, loaded)
-          report()
-        })
-        try {
-          await send(method, task)
-          inflight.delete(index)
-          doneBytes += blob.size
-          report()
-          return
-        } catch (error) {
-          inflight.delete(index)
-          if (task.aborted || attempt >= CHUNK_RETRY) throw error
-          await promiseTimeout(Math.min(1000 * 2 ** (attempt - 1), 8000))
-        }
-      }
-    }
-
-    const limit = pLimit(CHUNK_CONCURRENCY)
-    const pending = Array.from({ length: chunkCount }, (_, i) => i).filter((i) => !uploaded.has(i))
-    await Promise.all(pending.map((index) => limit(() => uploadChunk(index))))
-
-    if (task.aborted) throw new Error('aborted')
-    await send(api.chunkFinish(meta), task)
-  }
-
-  async function run(item: UploadItem) {
-    const task: Task = { aborted: false, requests: new Set() }
-    tasks.set(item.id, task)
-    item.status = 'uploading'
-    item.error = ''
-    ticker.resume()
-
-    try {
-      if (item.size > CHUNK_THRESHOLD) {
-        await uploadChunked(item, task)
-      } else {
-        await uploadWhole(item, task)
-      }
-      item.loaded = item.size
-      item.status = 'done'
-      roundDone++
-      scheduleRefresh()
-    } catch (error) {
-      // 暂停/取消触发的中止，状态已由操作方设置
-      if (!task.aborted) {
-        abortTask(task)
-        item.status = 'error'
-        item.error = error instanceof Error ? error.message : String(error)
-        roundError++
-      }
-    } finally {
-      tasks.delete(item.id)
-      loadedMap.delete(item.id)
-      item.speed = 0
-      if (tasks.size === 0) ticker.pause()
-      schedule()
-      finishRound()
-    }
-  }
-
-  // 按优先级填满并发槽位，同优先级先进先出
-  function schedule() {
-    const queue = items.value
-      .filter((i) => i.status === 'waiting' && i.planned && !tasks.has(i.id))
-      .sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority])
-    while (tasks.size < FILE_CONCURRENCY && queue.length > 0) {
-      run(queue.shift()!)
-    }
-  }
-
-  function finishRound() {
-    if (tasks.size > 0 || stats.value.waiting > 0) return
-    if (roundError > 0) {
-      window.$message.warning($gettext('%{count} file(s) failed to upload', { count: roundError }))
-    } else if (roundDone > 0) {
-      window.$message.success($gettext('Upload completed'))
-    }
-    roundDone = 0
-    roundError = 0
-  }
-
-  async function uniqueNames(conflicts: UploadItem[]): Promise<string[]> {
-    const result: string[] = Array.from({ length: conflicts.length }, () => '')
-    const reserved = new Set(items.value.map((i) => i.target))
-    const batch = 10
-    for (let offset = 1; offset <= 1000 && result.includes(''); offset += batch) {
-      const candidates: { idx: number; name: string; path: string }[] = []
-      conflicts.forEach((item, idx) => {
-        if (result[idx]) return
-        for (let k = 0; k < batch; k++) {
-          const name = numberedName(getFilename(item.target), offset + k)
-          candidates.push({ idx, name, path: joinPath(dirname(item.target), name) })
-        }
-      })
-      let exists: boolean[] = []
-      try {
-        exists = await api.exist(candidates.map((c) => c.path))
-      } catch {
-        exists = []
-      }
-      candidates.forEach((c, j) => {
-        if (!result[c.idx] && !exists[j] && !reserved.has(c.path)) {
-          result[c.idx] = c.name
-          reserved.add(c.path)
-        }
-      })
-    }
-    return result.map(
-      (name, idx) => name || numberedName(getFilename(conflicts[idx]!.target), Date.now()),
-    )
-  }
-
-  const applyAction = (item: UploadItem, action: ConflictAction, newName: string) => {
-    if (action === 'skip') {
-      item.status = 'skipped'
-    } else if (action === 'rename') {
-      item.target = joinPath(dirname(item.target), newName)
-    } else {
-      item.force = true
-    }
-  }
-
-  // 检查同名冲突并按策略处理，ask 策略下等待用户选择
-  async function plan(targets: UploadItem[]) {
-    const unplanned = targets.filter((i) => !i.planned)
-    if (unplanned.length === 0) return
-
-    let exists: boolean[] = []
-    try {
-      exists = await api.exist(unplanned.map((i) => i.target))
-    } catch {
-      // 检查失败按不存在处理，上传时由后端报错
-      exists = []
-    }
-    const conflicts = unplanned.filter((_, idx) => exists[idx])
-    unplanned.forEach((i) => (i.planned = true))
-    if (conflicts.length === 0) return
-
-    const policy = conflictPolicy.value
-    const names = policy === 'rename' || policy === 'ask' ? await uniqueNames(conflicts) : []
-    if (policy !== 'ask') {
-      conflicts.forEach((i, idx) => applyAction(i, policy, names[idx] ?? ''))
-      return
-    }
-
-    conflictItems.value = conflicts.map((i, idx) => ({
-      id: i.id,
-      name: i.name,
-      newName: names[idx]!,
-      action: 'rename',
-    }))
-    const resolved = await new Promise<ConflictItem[] | null>((resolve) => {
-      conflictResolver = resolve
-    })
-
-    // 取消询问时冲突项退回待开始
-    if (!resolved) {
-      conflicts.forEach((i) => {
-        i.status = 'pending'
-        i.planned = false
-      })
-      return
-    }
-    const byId = new Map(conflicts.map((i) => [i.id, i]))
-    for (const c of resolved) {
-      const item = byId.get(c.id)
-      if (item) applyAction(item, c.action, c.newName)
-    }
-  }
-
-  function resolveConflicts(resolved: ConflictItem[] | null) {
-    conflictItems.value = []
-    conflictResolver?.(resolved)
-    conflictResolver = null
-  }
-
-  // 加入队列但不开始，同一目标路径的未完成项不重复加入
-  function add(files: PickedFile[], dir: string) {
+export const useUploadStore = create<UploadState>()((set, get) => ({
+  items: [],
+  conflictPolicy: 'ask',
+  conflictItems: [],
+  add: (files, dir) => {
+    const { items } = get()
     const occupied = new Set(
-      items.value.filter((i) => !FINISHED.has(i.status)).map((i) => i.target),
+      items.filter((item) => !FINISHED.has(item.status)).map((item) => item.target),
     )
-    let duplicated = 0
+    const added: UploadItem[] = []
     for (const { file, name } of files) {
       const target = joinPath(dir, name)
-      if (occupied.has(target)) {
-        duplicated++
-        continue
-      }
+      if (occupied.has(target)) continue
       occupied.add(target)
-      items.value.push({
-        id: `${Date.now()}-${seq++}`,
-        file: markRaw(file),
+      sequence += 1
+      added.push({
+        id: `${Date.now()}-${sequence}`,
+        file,
         name,
         size: file.size,
         target,
-        status: 'pending',
+        status: 'waiting',
         priority: 'normal',
         loaded: 0,
         speed: 0,
@@ -431,83 +119,272 @@ export const useUploadStore = defineStore('upload', () => {
         hash: '',
       })
     }
+    set({ items: [...items, ...added] })
+    enqueue(added.map((item) => item.id))
+    const duplicated = files.length - added.length
     if (duplicated > 0) {
-      window.$message.info($gettext('%{count} file(s) already in the queue', { count: duplicated }))
+      message.info($gettext('%{count} file(s) already in the queue', { count: duplicated }))
     }
-  }
-
-  // 开始、继续或重试，不传 ids 时作用于全部
-  function start(ids?: string[]) {
-    const targets = pick(ids).filter((i) => STARTABLE.has(i.status))
-    if (targets.length === 0) return
-    targets.forEach((i) => {
-      // 重试时重新检查目标，失败可能已留下半截文件
-      if (i.status === 'error' || i.status === 'skipped') i.planned = false
-      i.status = 'waiting'
-      i.error = ''
-    })
-    // 全部跳过或取消询问时没有 run 触发 finishRound
-    planChain = planChain
-      .then(() => plan(targets))
-      .then(schedule)
-      .then(finishRound)
-  }
-
-  // 分块上传可断点续传，整文件上传须重头开始
-  function pause(ids?: string[]) {
-    for (const item of pick(ids)) {
-      if (item.status !== 'waiting' && item.status !== 'uploading') continue
-      item.status = 'paused'
-      if (!item.hash) item.loaded = 0
-      abortTask(tasks.get(item.id))
+  },
+  start: (ids) => {
+    const targets = pick(ids)
+      .filter((item) => STARTABLE.has(item.status))
+      .map((item) => item.id)
+    if (!targets.length) return
+    targets.forEach((id) => failed.delete(id))
+    patch(targets, ({ status, planned }) => ({
+      status: 'waiting',
+      error: '',
+      // 失败可能已留下半截文件，重试时重新检查
+      planned: planned && status !== 'error' && status !== 'skipped',
+    }))
+    enqueue(targets)
+  },
+  pause: (ids) => {
+    const targets = pick(ids)
+      .filter((item) => item.status === 'waiting' || item.status === 'uploading')
+      .map((item) => item.id)
+    patch(targets, ({ hash, loaded }) => ({ status: 'paused', loaded: hash ? loaded : 0 }))
+    for (const id of targets) {
+      tasks.get(id)?.abort()
+      progress.delete(id)
     }
-  }
-
-  // 中止传输并清理服务器上的临时分块
-  function remove(ids?: string[]) {
+  },
+  remove: (ids) => {
     const removing = pick(ids)
-    for (const item of removing) {
-      abortTask(tasks.get(item.id))
-      if (item.hash && item.status !== 'done') {
+    for (const { id, hash, status, target } of removing) {
+      tasks.get(id)?.abort()
+      failed.delete(id)
+      if (hash && status !== 'done') {
         api
-          .chunkCancel({
-            path: dirname(item.target),
-            file_name: getFilename(item.target),
-            file_hash: item.hash,
-          })
+          .chunkCancel({ path: dirname(target), file_name: getFilename(target), file_hash: hash })
           .catch(() => {})
       }
     }
-    const removed = new Set(removing.map((i) => i.id))
-    items.value = items.value.filter((i) => !removed.has(i.id))
-  }
+    const removed = new Set(removing.map((item) => item.id))
+    set(({ items }) => ({ items: items.filter((item) => !removed.has(item.id)) }))
+    finishRound()
+  },
+  setPriority: (ids, priority) =>
+    patch(
+      pick(ids).map((item) => item.id),
+      () => ({ priority }),
+    ),
+  clearFinished: () =>
+    get().remove(
+      get()
+        .items.filter((item) => FINISHED.has(item.status))
+        .map((item) => item.id),
+    ),
+  resolveConflicts: (resolved) => {
+    set({ conflictItems: [] })
+    answerConflicts?.(resolved)
+    answerConflicts = undefined
+  },
+  setConflictPolicy: (conflictPolicy) => set({ conflictPolicy }),
+}))
 
-  function setPriority(ids: string[] | undefined, priority: UploadPriority) {
-    pick(ids).forEach((i) => (i.priority = priority))
+/** 各状态的数量与总速度 */
+export function selectUploadStats({ items }: Pick<UploadState, 'items'>) {
+  const stats = {
+    total: items.length,
+    waiting: 0,
+    uploading: 0,
+    paused: 0,
+    done: 0,
+    error: 0,
+    skipped: 0,
+    speed: 0,
   }
-
-  function clearFinished() {
-    remove(items.value.filter((i) => FINISHED.has(i.status)).map((i) => i.id))
+  for (const { status, speed } of items) {
+    stats[status] += 1
+    stats.speed += speed
   }
+  return stats
+}
 
-  useEventListener(window, 'beforeunload', (e) => {
-    if (activeCount.value === 0) return
-    e.preventDefault()
-    e.returnValue = ''
+/** 传输中与排队的数量 */
+export const selectUploadActiveCount = ({ items }: Pick<UploadState, 'items'>) =>
+  items.filter(({ status }) => status === 'uploading' || status === 'waiting').length
+
+/** 上传失败的数量 */
+export const selectUploadFailedCount = ({ items }: Pick<UploadState, 'items'>) =>
+  items.filter(({ status }) => status === 'error').length
+
+function pick(ids?: string[]) {
+  const { items } = useUploadStore.getState()
+  if (!ids) return items
+  const targets = new Set(ids)
+  return items.filter((item) => targets.has(item.id))
+}
+
+function patch(ids: string[], change: (item: UploadItem) => Partial<UploadItem>) {
+  const targets = new Set(ids)
+  useUploadStore.setState(({ items }) => ({
+    items: items.map((item) => (targets.has(item.id) ? { ...item, ...change(item) } : item)),
+  }))
+}
+
+function tick() {
+  patch([...progress.keys()], ({ id, loaded: previous, speed }) => {
+    const loaded = progress.get(id)!
+    const instant = Math.max(0, loaded - previous) * (1000 / TICK_MS)
+    return { loaded, speed: Math.round(speed ? speed * 0.6 + instant * 0.4 : instant) }
   })
+}
 
-  return {
-    items,
-    conflictPolicy,
-    conflictItems,
-    stats,
-    activeCount,
-    add,
-    start,
-    pause,
-    remove,
-    setPriority,
-    clearFinished,
-    resolveConflicts,
+let refreshedAt = 0
+let refreshTimer: ReturnType<typeof setTimeout> | undefined
+
+// 连续完成时列表最多每秒刷新一次
+function refreshFiles() {
+  refreshTimer ??= setTimeout(
+    () => {
+      refreshTimer = undefined
+      refreshedAt = Date.now()
+      void queryClient.invalidateQueries({ queryKey: ['file'] })
+    },
+    Math.max(0, refreshedAt + REFRESH_MS - Date.now()),
+  )
+}
+
+async function run({ id, file, target, force, hash }: UploadItem) {
+  const controller = new AbortController()
+  const { signal } = controller
+  tasks.set(id, controller)
+  patch([id], ({ loaded }) => ({ status: 'uploading', error: '', loaded: hash ? loaded : 0 }))
+  ticker ??= setInterval(tick, TICK_MS)
+
+  const onProgress = (loaded: number) => {
+    if (!signal.aborted) progress.set(id, loaded)
   }
+  try {
+    if (isChunked(file)) {
+      const identifier = hash || (await fileIdentifier(file))
+      patch([id], () => ({ hash: identifier }))
+      await uploadChunked({ file, target, force }, identifier, {
+        signal,
+        onProgress,
+        onResume: (loaded) => patch([id], () => ({ loaded })),
+      })
+    } else {
+      await uploadWhole({ file, target, force }, { signal, onProgress })
+    }
+    patch([id], ({ size }) => ({ status: 'done', loaded: size }))
+    done += 1
+    refreshFiles()
+  } catch (error) {
+    // 暂停和移除引起的中止，状态已由操作方设置
+    if (!signal.aborted) {
+      controller.abort()
+      patch([id], () => ({
+        status: 'error',
+        error: error instanceof Error ? error.message : String(error),
+      }))
+      failed.add(id)
+    }
+  } finally {
+    tasks.delete(id)
+    progress.delete(id)
+    patch([id], () => ({ speed: 0 }))
+    if (!tasks.size) {
+      clearInterval(ticker)
+      ticker = undefined
+    }
+    schedule()
+    finishRound()
+  }
+}
+
+function enqueue(ids: string[]) {
+  // 全部跳过时没有传输来触发 finishRound
+  planning = planning
+    .then(() => plan(ids))
+    .then(schedule)
+    .then(finishRound)
+}
+
+// 按优先级填满并发数，同优先级先进先出
+function schedule() {
+  const queue = pick()
+    .filter((item) => item.status === 'waiting' && item.planned && !tasks.has(item.id))
+    .sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority])
+  queue.slice(0, Math.max(0, FILE_CONCURRENCY - tasks.size)).forEach((item) => void run(item))
+}
+
+function finishRound() {
+  const { waiting, uploading, paused } = selectUploadStats(useUploadStore.getState())
+  if (waiting || uploading || paused || tasks.size) return
+  if (failed.size) {
+    message.warning($gettext('%{count} file(s) failed to upload', { count: failed.size }))
+  } else if (done) {
+    message.success($gettext('Upload completed'))
+  }
+  done = 0
+  failed.clear()
+}
+
+// 检查失败按不存在处理，上传时由后端报错
+const checkExist = (paths: string[]): Promise<boolean[]> => api.exist(paths).catch(() => [])
+
+const resolveConflict = (
+  target: string,
+  action: ConflictAction,
+  newName: string,
+): Partial<UploadItem> => {
+  if (action === 'skip') return { status: 'skipped' }
+  if (action === 'rename') return { target: joinPath(dirname(target), newName) }
+  return { force: true }
+}
+
+// 检查同名文件并按策略处理，询问期间不冲突的先开始
+async function plan(ids: string[]) {
+  const unplanned = pick(ids).filter((item) => !item.planned)
+  if (!unplanned.length) return
+
+  const exists = await checkExist(unplanned.map((item) => item.target))
+  const conflicts = unplanned.filter((_, index) => exists[index])
+  patch(
+    unplanned.filter((_, index) => !exists[index]).map((item) => item.id),
+    () => ({ planned: true }),
+  )
+  if (!conflicts.length) return
+  schedule()
+
+  const { conflictPolicy: policy } = useUploadStore.getState()
+  const names =
+    policy === 'ask' || policy === 'rename'
+      ? await uniqueNames(
+          conflicts.map((item) => item.target),
+          pick().map((item) => item.target),
+          checkExist,
+        )
+      : []
+  const conflictItems = conflicts.map(({ id, name, target }, index) => ({
+    id,
+    name,
+    target,
+    newName: names[index] ?? '',
+    action: policy === 'ask' ? ('rename' as const) : policy,
+  }))
+
+  let resolved: ConflictItem[] | null = conflictItems
+  if (policy === 'ask') {
+    useUploadStore.setState({ conflictItems })
+    resolved = await new Promise((resolve) => {
+      answerConflicts = resolve
+    })
+  }
+  resolved ??= conflictItems.map((item) => ({ ...item, action: 'skip' as const }))
+  for (const { id, action, newName } of resolved) {
+    patch([id], ({ target }) => ({ planned: true, ...resolveConflict(target, action, newName) }))
+  }
+}
+
+const confirmLeave = (event: BeforeUnloadEvent) => event.preventDefault()
+
+// 有未完成的上传时，离开页面前提示
+useUploadStore.subscribe((state) => {
+  if (selectUploadActiveCount(state)) window.addEventListener('beforeunload', confirmLeave)
+  else window.removeEventListener('beforeunload', confirmLeave)
 })

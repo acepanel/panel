@@ -1,8 +1,8 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  setCli: (slug: string): any => http.Post(`/environment/nodejs/${slug}/set_cli`),
-  getRegistry: (slug: string): any => http.Get(`/environment/nodejs/${slug}/registry`),
+  setCli: (slug: string): any => http.post(`/environment/nodejs/${slug}/set_cli`),
+  getRegistry: (slug: string): any => http.get(`/environment/nodejs/${slug}/registry`),
   setRegistry: (slug: string, registry: string): any =>
-    http.Post(`/environment/nodejs/${slug}/registry`, { registry }),
+    http.post(`/environment/nodejs/${slug}/registry`, { registry }),
 }

@@ -1,3 +1,5 @@
+import { $gettext } from '@/utils/gettext'
+
 export interface S3Provider {
   key: string
   name: string
@@ -11,18 +13,15 @@ export interface S3Provider {
 }
 
 // 对应后端 BackupStorageInfo 的同名字段
-export interface S3Preset {
+interface S3Preset {
   style: string
   region: string
   endpoint: string
   scheme: string
 }
 
-// 仅供提取 msgid，翻译在渲染时进行
-const $gettext = (msgid: string) => msgid
-
 // 收录的服务商签名 region 均等于地域 ID
-export const s3Providers: S3Provider[] = [
+export const s3Providers = (): S3Provider[] => [
   {
     key: 'aliyun',
     keys: ['AccessKey ID', 'AccessKey Secret'],
@@ -235,7 +234,7 @@ export function presetOf(provider: S3Provider, region: string): S3Preset {
 
 // 四个字段均与预置一致才算命中，避免改写手填配置
 export function matchProvider(info: S3Preset) {
-  for (const provider of s3Providers) {
+  for (const provider of s3Providers()) {
     const pattern = provider.endpoint.replace(/[.]/g, '\\.').replace('{region}', '([a-z0-9-]+)')
     const region = new RegExp(`^${pattern}$`).exec(info.endpoint)?.[1]
     if (!region) continue

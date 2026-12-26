@@ -1,14 +1,14 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  info: (): any => http.Get('/toolbox_ssh/info'),
-  updatePort: (port: number): any => http.Post('/toolbox_ssh/port', { port }),
+  info: (): any => http.get('/toolbox_ssh/info'),
+  updatePort: (port: number): any => http.post('/toolbox_ssh/port', { port }),
   updatePasswordAuth: (enabled: boolean): any =>
-    http.Post('/toolbox_ssh/password_auth', { enabled }),
-  updatePubkeyAuth: (enabled: boolean): any => http.Post('/toolbox_ssh/pubkey_auth', { enabled }),
-  updateRootLogin: (mode: string): any => http.Post('/toolbox_ssh/root_login', { mode }),
+    http.post('/toolbox_ssh/password_auth', { enabled }),
+  updatePubkeyAuth: (enabled: boolean): any => http.post('/toolbox_ssh/pubkey_auth', { enabled }),
+  updateRootLogin: (mode: string): any => http.post('/toolbox_ssh/root_login', { mode }),
   updateRootPassword: (password: string): any =>
-    http.Post('/toolbox_ssh/root_password', { password }),
-  rootKey: (): any => http.Get('/toolbox_ssh/root_key'),
-  generateRootKey: (): any => http.Post('/toolbox_ssh/root_key'),
+    http.post('/toolbox_ssh/root_password', { password }),
+  rootKey: (): any => http.get('/toolbox_ssh/root_key'),
+  generateRootKey: (): any => http.post('/toolbox_ssh/root_key'),
 }

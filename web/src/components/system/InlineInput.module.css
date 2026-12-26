@@ -1,0 +1,36 @@
+/* 左右各伸出一个内边距，文字与单元格对齐 */
+.inline {
+  width: calc(100% + 1rem);
+  margin-inline: -0.5rem;
+
+  & input {
+    text-overflow: ellipsis;
+  }
+}
+
+/* 平时像普通文字，悬停露出浅底和图标，聚焦后恢复边框 */
+.inline:not(:focus-within, :global(.ant-input-status-error), :global(.ant-picker-status-error)) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.inline:not(:focus-within):hover {
+  background: var(--ant-color-fill-tertiary);
+}
+
+.icon {
+  color: var(--ant-color-text-quaternary);
+  opacity: 0;
+}
+
+.inline:not(:focus-within):hover .icon {
+  opacity: 1;
+}
+
+/* 触屏没有悬停 */
+@media (hover: none) {
+  .inline:not(:focus-within) .icon {
+    opacity: 1;
+  }
+}

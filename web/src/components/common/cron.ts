@@ -1,3 +1,5 @@
+import { $gettext } from '@/utils/gettext'
+
 export type CronType =
   | 'every-second'
   | 'every-n-seconds'
@@ -13,7 +15,7 @@ export type CronType =
   | 'reboot'
   | 'custom'
 
-export interface CronPattern {
+interface CronPattern {
   type: CronType
   // every-n-* 的步长
   n?: number
@@ -23,6 +25,17 @@ export interface CronPattern {
   month?: number
   weekday?: number
 }
+
+// 下标与 cron 的星期一致，0 为周日
+export const weekdayNames = () => [
+  $gettext('Sunday'),
+  $gettext('Monday'),
+  $gettext('Tuesday'),
+  $gettext('Wednesday'),
+  $gettext('Thursday'),
+  $gettext('Friday'),
+  $gettext('Saturday'),
+]
 
 // 字段归为 *、n（数字）、/（步长）或 ?（其他）
 const shapeOf = (field: string) =>
@@ -60,6 +73,8 @@ export function classifyCron(cron: string): CronPattern {
     const name = FIELDS[i]
     if (name && shapeOf(field) === 'n') pattern[name] = Number(field)
   })
+  // 有些系统用 7 表示周日
+  if (pattern.weekday === 7) pattern.weekday = 0
   const step = fields.find((field) => shapeOf(field) === '/')
   if (step) pattern.n = Number(step.slice(2))
   return pattern

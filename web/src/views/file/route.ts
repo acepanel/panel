@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { FolderOpenOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'file',
-  path: '/file',
-  component: Layout,
-  meta: {
-    order: 50,
-  },
-  children: [
-    {
-      name: 'file-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Files',
-        icon: 'mdi:folder-open-outline',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: FolderOpenOutlined, order: 50 },
+  pages: [{ path: '/file', title: 'Files', component: () => import('./IndexView') }],
+} satisfies RouteModule

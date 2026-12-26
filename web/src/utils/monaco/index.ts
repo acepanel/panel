@@ -1,8 +1,6 @@
 import type * as Monaco from 'monaco-editor'
 
-let monacoInstance: typeof Monaco | null = null
-let isInitialized = false
-let initPromise: Promise<typeof Monaco> | null = null
+let loading: Promise<typeof Monaco> | undefined
 
 async function loadMonacoLocale(locale: string) {
   if (locale === 'zh_CN') await import('monaco-editor/nls/lang/zh-cn.js')
@@ -40,6 +38,17 @@ async function setupMonacoWorkers() {
   }
 }
 
+async function setupThemes(monaco: typeof Monaco) {
+  const nginx = await import('monaco-editor-nginx/esm/conf.js')
+  // 底色与页面一致，自带的灰底在深蓝卡片上很突兀
+  const colors = { 'editor.background': '#0b0f17', 'editor.lineHighlightBorder': '#2a3447' }
+  const { defineTheme } = monaco.editor
+  defineTheme('panel-light', { base: 'vs', inherit: true, rules: [], colors: {} })
+  defineTheme('panel-dark', { base: 'vs-dark', inherit: true, rules: [], colors })
+  defineTheme('panel-nginx-light', nginx.themeConfig)
+  defineTheme('panel-nginx-dark', { ...nginx.themeDarkConfig, colors })
+}
+
 function setupConfigLanguages(monaco: typeof Monaco) {
   const configuration: Monaco.languages.LanguageConfiguration = {
     comments: { lineComment: '#' },
@@ -59,42 +68,30 @@ function setupConfigLanguages(monaco: typeof Monaco) {
     monaco.languages.setLanguageConfiguration(id, configuration)
   }
 
-  // nginx 语言按需加载，主题先占位保证加载前深浅色正确
-  monaco.editor.defineTheme('nginx-theme', { base: 'vs', inherit: true, rules: [], colors: {} })
-  monaco.editor.defineTheme('nginx-theme-dark', {
-    base: 'vs-dark',
-    inherit: true,
-    rules: [],
-    colors: {},
-  })
   monaco.languages.onLanguage('nginx', () => void import('monaco-editor-nginx'))
 }
 
-export async function getMonaco(locale?: string): Promise<typeof Monaco> {
-  if (isInitialized && monacoInstance) {
-    return monacoInstance
-  }
-
-  if (initPromise) {
-    return initPromise
-  }
-
-  initPromise = (async () => {
-    if (locale) {
-      await loadMonacoLocale(locale)
-    }
-
-    await setupMonacoWorkers()
-
-    const monaco = await import('monaco-editor')
-    setupConfigLanguages(monaco)
-    monacoInstance = monaco
-    isInitialized = true
-
-    return monaco
-  })()
-
-  return initPromise
+/** 触摸正文时补发被 monaco 拦下的 mousedown，antd 靠它收起弹层 */
+function forwardTouch(editor: Monaco.editor.ICodeEditor) {
+  const container = editor.getContainerDomNode()
+  container.addEventListener(
+    'touchstart',
+    () => container.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })),
+    { passive: true },
+  )
 }
 
-export type { Monaco }
+async function loadMonaco(locale?: string) {
+  if (locale) await loadMonacoLocale(locale)
+  await setupMonacoWorkers()
+
+  const monaco = await import('monaco-editor')
+  await setupThemes(monaco)
+  setupConfigLanguages(monaco)
+  monaco.editor.onDidCreateEditor(forwardTouch)
+  return monaco
+}
+
+export function getMonaco(locale?: string): Promise<typeof Monaco> {
+  return (loading ??= loadMonaco(locale))
+}

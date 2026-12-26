@@ -1,0 +1,107 @@
+@layer theme, base, antd, components, utilities;
+
+@import 'tailwindcss' source(none);
+@import './theme.css';
+
+@source '../**/*.{ts,tsx}';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html,
+  body,
+  #app {
+    width: 100%;
+    height: 100%;
+  }
+
+  body {
+    overflow: hidden;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-base);
+  }
+}
+
+@layer components {
+  /* 小于 16px 时 iOS 聚焦会放大页面 */
+  @media (width < 48rem) {
+    input,
+    textarea {
+      font-size: 16px;
+    }
+
+    /* 多选框的高度由标签决定 */
+    input:not(.ant-select-multiple *) {
+      line-height: 22px;
+    }
+  }
+
+  /* 手机上单列的栅格不被长内容撑宽 */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 允许换行的标签缺省行高和对齐方式不同，会与表单外的字段、同行的必填字段差一两个像素 */
+  .ant-form-item-label-wrap {
+    line-height: inherit;
+
+    & > label {
+      vertical-align: top;
+    }
+  }
+
+  /* 均分列宽，同一页的各组上下对齐 */
+  .ant-descriptions-view > table {
+    width: 100%;
+  }
+
+  /* 较长的译文换行显示，不盖住右侧的列 */
+  .ant-table-cell .ant-tag {
+    white-space: normal;
+  }
+
+  /* 与同行文字居中对齐 */
+  .ant-table-cell .ant-switch-small {
+    vertical-align: text-bottom;
+  }
+
+  /* 触屏上扩大小控件的点击区 */
+  @media (pointer: coarse) {
+    .ant-switch-small,
+    .ant-typography-copy,
+    .ant-tabs-tab-remove {
+      position: relative;
+
+      &::after {
+        position: absolute;
+        inset: -0.5rem;
+        content: '';
+      }
+    }
+  }
+
+  /* 标签的“更多”菜单缺省与卡片同色，改为与其它弹层一致 */
+  .ant-tabs-dropdown-menu {
+    background: var(--ant-color-bg-elevated);
+  }
+}
+
+@utility cus-scroll-y {
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 0;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: var(--radius-sm);
+  }
+
+  &:hover::-webkit-scrollbar-thumb {
+    background-color: var(--color-border-strong);
+  }
+}

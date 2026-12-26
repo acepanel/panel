@@ -1,24 +1,11 @@
-import type { RouteType } from '@/types/router'
+import { SafetyCertificateOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'safe',
-  path: '/safe',
-  component: Layout,
-  meta: {
-    order: 40,
-  },
-  children: [
-    {
-      name: 'safe-index',
-      path: '',
-      component: () => import('@/views/firewall/IndexView.vue'),
-      meta: {
-        title: 'Security',
-        icon: 'mdi:security',
-        requireAuth: true,
-      },
-    },
+  menu: { icon: SafetyCertificateOutlined, order: 40 },
+  pages: [
+    { path: '/safe', title: 'Security', component: () => import('@/views/firewall/IndexView') },
   ],
-} as RouteType
+} satisfies RouteModule

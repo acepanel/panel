@@ -1,35 +1,12 @@
-import type { RouteType } from '@/types/router'
+import { HomeOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'home',
-  path: '/',
-  component: Layout,
-  meta: {
-    order: 0,
-  },
-  children: [
-    {
-      name: 'home-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Home',
-        icon: 'mdi:house-outline',
-        requireAuth: true,
-      },
-    },
-    {
-      name: 'home-update',
-      path: 'update',
-      isHidden: true,
-      component: () => import('./UpdateView.vue'),
-      meta: {
-        title: 'Update',
-        icon: 'mdi:archive-arrow-up-outline',
-        requireAuth: true,
-      },
-    },
+  menu: { icon: HomeOutlined, order: 0 },
+  pages: [
+    { path: '/', title: 'Home', component: () => import('./IndexView') },
+    { path: '/update', title: 'Update', component: () => import('./UpdateView') },
   ],
-} as RouteType
+} satisfies RouteModule

@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { GlobalOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'website',
-  path: '/website',
-  component: Layout,
-  meta: {
-    order: 3,
-  },
-  children: [
-    {
-      name: 'website-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Website',
-        icon: 'mdi:web',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: GlobalOutlined, order: 3 },
+  pages: [{ path: '/website', title: 'Website', component: () => import('./IndexView') }],
+} satisfies RouteModule

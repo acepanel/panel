@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { AppstoreOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'app',
-  path: '/app',
-  component: Layout,
-  meta: {
-    order: 1,
-  },
-  children: [
-    {
-      name: 'app-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Apps',
-        icon: 'mdi:apps',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: AppstoreOutlined, order: 1 },
+  pages: [{ path: '/app', title: 'Apps', component: () => import('./IndexView') }],
+} satisfies RouteModule

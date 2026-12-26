@@ -1,6 +1,6 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  pingStatus: (): any => http.Get('/safe/ping'),
-  updatePingStatus: (status: boolean): any => http.Post('/safe/ping', { status }),
+  pingStatus: (): any => http.get('/safe/ping'),
+  updatePingStatus: (status: boolean): any => http.post('/safe/ping', { status }),
 }

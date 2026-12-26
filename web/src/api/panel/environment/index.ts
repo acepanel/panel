@@ -1,11 +1,11 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  types: (): any => http.Get('/environment/types'),
+  types: (): any => http.get('/environment/types'),
   list: (type?: string, query?: string, installed?: boolean): any =>
-    http.Get('/environment/list', { params: { type, query, installed } }),
-  install: (type: string, slug: string): any => http.Post('/environment/install', { type, slug }),
+    http.get('/environment/list', { params: { type, query, installed } }),
+  install: (type: string, slug: string): any => http.post('/environment/install', { type, slug }),
   uninstall: (type: string, slug: string): any =>
-    http.Post('/environment/uninstall', { type, slug }),
-  update: (type: string, slug: string): any => http.Post('/environment/update', { type, slug }),
+    http.post('/environment/uninstall', { type, slug }),
+  update: (type: string, slug: string): any => http.post('/environment/update', { type, slug }),
 }

@@ -27,8 +27,8 @@
 
 ### 前置要求
 
-- Go 1.25 或更高版本
-- Node.js 22+ 和 pnpm
+- Go 1.27 或更高版本
+- Node.js 26 和 pnpm
 - Git
 - 本地开发环境没有特殊要求，但必须在 Linux 上运行和测试
 - 在开发及测试前端项目时，需修改面板配置文件打开 debug 模式或者关闭安全入口
@@ -79,8 +79,7 @@ pnpm install
 
 ```bash
 cp .env.production .env # 按需修改
-cp settings/proxy-config.example.ts settings/proxy-config.ts # 配置 Linux 测试服务器信息
-pnpm run gen-auto-import # 生成自动导入文件，开发中无需导入 vue alova 等常用包
+cp config/proxy-config.example.ts config/proxy-config.ts # 配置 Linux 测试服务器信息
 pnpm run gettext:compile # 预编译翻译文件，否则开发中没有翻译
 ```
 
@@ -104,7 +103,7 @@ AcePanel 采用类 DDD 分层架构，依赖关系为：route → service → bi
 - `internal/biz/` - 业务逻辑层（定义业务接口和领域模型）
 - `internal/data/` - 数据访问层（实现 biz 接口）
 - `pkg/` - 工具函数和通用包
-- `web/` - Vue 3 前端项目
+- `web/` - React 19 前端项目
 
 ### 开发新功能的标准流程
 
@@ -137,7 +136,7 @@ AcePanel 采用类 DDD 分层架构，依赖关系为：route → service → bi
 
 面板基于 Gettext 搭建了自动化国际化流程，所有对用户可见的文本均需支持国际化，原文使用英文。
 
-开发中 Go 代码中注入 `*gotext.Locale`，前端导入 `useGettext` 进行翻译。
+开发中 Go 代码中注入 `*gotext.Locale`，前端从 `@/utils/gettext` 导入 `$gettext` 进行翻译。
 
 ### Go 代码规范
 
@@ -147,7 +146,7 @@ AcePanel 采用类 DDD 分层架构，依赖关系为：route → service → bi
 
 ### 前端代码规范
 
-- 使用 Vue 3 Composition API
+- 使用 React 19 函数组件与 Hooks
 - 遵循项目已有的组件结构和编码风格
 - 使用 TypeScript 进行类型检查
 - 运行 `pnpm lint` 检查代码质量

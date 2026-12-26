@@ -1,10 +1,9 @@
-import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
-import type { App } from 'vue'
-
-export async function setupStore(app: App) {
-  const pinia = createPinia()
-  pinia.use(piniaPluginPersistedstate)
-  app.use(pinia)
-}
-
-export * from './modules'
+export * from './modules/editor'
+export * from './modules/file'
+export * from './modules/panel-task'
+export * from './modules/permission'
+export * from './modules/tab'
+export * from './modules/task-queue'
+export * from './modules/theme'
+export * from './modules/upload'
+export * from './modules/user'

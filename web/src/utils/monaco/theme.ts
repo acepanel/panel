@@ -1,4 +1,3 @@
-// nginx 使用 monaco-editor-nginx 注册的主题
-export function getEditorTheme(lang: string, dark: boolean) {
-  return (lang === 'nginx' ? 'nginx-theme' : 'vs') + (dark ? '-dark' : '')
-}
+/** 主题在 setupThemes 中定义 */
+export const getEditorTheme = (lang: string, dark: boolean) =>
+  `panel-${lang === 'nginx' ? 'nginx-' : ''}${dark ? 'dark' : 'light'}`

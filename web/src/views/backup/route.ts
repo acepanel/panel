@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { CloudSyncOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'backup',
-  path: '/backup',
-  component: Layout,
-  meta: {
-    order: 60,
-  },
-  children: [
-    {
-      name: 'backup-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Backup',
-        icon: 'mdi:backup-outline',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: CloudSyncOutlined, order: 60 },
+  pages: [{ path: '/backup', title: 'Backup', component: () => import('./IndexView') }],
+} satisfies RouteModule

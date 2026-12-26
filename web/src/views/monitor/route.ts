@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { LineChartOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'monitor',
-  path: '/monitor',
-  component: Layout,
-  meta: {
-    order: 30,
-  },
-  children: [
-    {
-      name: 'monitor-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Monitoring',
-        icon: 'mdi:chart-line',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: LineChartOutlined, order: 30 },
+  pages: [{ path: '/monitor', title: 'Monitoring', component: () => import('./IndexView') }],
+} satisfies RouteModule

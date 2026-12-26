@@ -1,59 +1,26 @@
-import type { Router } from 'vue-router'
+import { redirect, type MiddlewareFunction } from 'react-router'
 
 import user from '@/api/panel/user'
 import { useUserStore } from '@/stores'
+import { loginPath } from '@/utils/router'
 
-let verified = false
-let verifying: Promise<boolean> | null = null
+let checking: Promise<boolean> | undefined
 
-async function verifyLogin() {
-  const userStore = useUserStore()
-  if (verified && userStore.id) {
-    return true
-  }
-  if (verifying) {
-    return verifying
-  }
-
-  verifying = (async () => {
-    const loggedIn = await user.isLogin().send(true)
-    if (!loggedIn) {
-      userStore.$reset()
-      return false
-    }
-
-    const info = await user.info({ meta: { noAlert: true } }).send(true)
-    userStore.set(info)
-    verified = true
-    return true
-  })()
-
-  try {
-    return await verifying
-  } finally {
-    verifying = null
-  }
+/** 能取到用户信息即已登录，启动时提前调用，结果由 authGuard 沿用 */
+export function checkLogin() {
+  checking ??= user
+    .info({ noAlert: true })
+    .then((info: any) => {
+      useUserStore.getState().set(info)
+      return true
+    })
+    .catch(() => false)
+  return checking!
 }
 
-export function createAuthGuard(router: Router) {
-  router.beforeEach(async (to) => {
-    if (!to.matched.some((route) => route.meta?.requireAuth)) {
-      return true
-    }
-
-    try {
-      if (await verifyLogin()) {
-        return true
-      }
-    } catch {
-      verified = false
-    }
-
-    return {
-      path: '/login',
-      query: {
-        redirect: to.fullPath,
-      },
-    }
-  })
+export const authGuard: MiddlewareFunction = async ({ url }) => {
+  if (useUserStore.getState().id) return
+  const loggedIn = await checkLogin()
+  checking = undefined
+  if (!loggedIn) throw redirect(loginPath(url))
 }

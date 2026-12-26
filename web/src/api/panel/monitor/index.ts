@@ -1,8 +1,8 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  setting: (): any => http.Get('/monitor/setting'),
-  updateSetting: (data: any): any => http.Post('/monitor/setting', data),
-  clear: (): any => http.Post('/monitor/clear'),
-  list: (start: number, end: number): any => http.Get('/monitor/list', { params: { start, end } }),
+  setting: (): any => http.get('/monitor/setting'),
+  updateSetting: (data: any): any => http.post('/monitor/setting', data),
+  clear: (): any => http.post('/monitor/clear'),
+  list: (start: number, end: number): any => http.get('/monitor/list', { params: { start, end } }),
 }

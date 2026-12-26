@@ -1,4 +1,4 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
   list: (
@@ -7,10 +7,10 @@ export default {
     date: string = '',
     level: string = '',
     keyword: string = '',
-  ): any => http.Get('/log/list', { params: { type, limit, date, level, keyword } }),
-  dates: (type: 'app' | 'db' | 'http'): any => http.Get('/log/dates', { params: { type } }),
+  ): any => http.get('/log/list', { params: { type, limit, date, level, keyword } }),
+  dates: (type: 'app' | 'db' | 'http'): any => http.get('/log/dates', { params: { type } }),
   // 清理指定日期及之前的日志
   clean: (type: 'app' | 'db' | 'http', date: string): any =>
-    http.Post('/log/clean', { type, date }),
-  ssh: (limit: number = 100): any => http.Get('/log/ssh', { params: { limit } }),
+    http.post('/log/clean', { type, date }),
+  ssh: (limit: number = 100): any => http.get('/log/ssh', { params: { limit } }),
 }

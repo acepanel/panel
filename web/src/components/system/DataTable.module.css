@@ -1,0 +1,8 @@
+/* 首次加载与空状态等高，加载图标不压住表头 */
+.table :global(.ant-table-placeholder) > td {
+  height: 11.25rem;
+}
+
+.striped:not(:hover, :global(.ant-table-row-selected)) > :global(.ant-table-cell) {
+  background: color-mix(in srgb, var(--color-bg-subtle) 50%, var(--color-bg-elevated));
+}

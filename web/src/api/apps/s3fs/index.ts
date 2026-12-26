@@ -1,8 +1,8 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
   mounts: (page: number, limit: number): any =>
-    http.Get('/apps/s3fs/mounts', { params: { page, limit } }),
-  add: (data: any): any => http.Post('/apps/s3fs/mounts', data),
-  delete: (id: number): any => http.Delete('/apps/s3fs/mounts', { id }),
+    http.get('/apps/s3fs/mounts', { params: { page, limit } }),
+  add: (data: any): any => http.post('/apps/s3fs/mounts', data),
+  delete: (id: number): any => http.delete('/apps/s3fs/mounts', { id }),
 }

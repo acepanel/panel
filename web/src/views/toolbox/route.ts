@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { ToolOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'toolbox',
-  path: '/toolbox',
-  component: Layout,
-  meta: {
-    order: 90,
-  },
-  children: [
-    {
-      name: 'toolbox-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Toolbox',
-        icon: 'mdi:tools',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: ToolOutlined, order: 90 },
+  pages: [{ path: '/toolbox', title: 'Toolbox', component: () => import('./IndexView') }],
+} satisfies RouteModule

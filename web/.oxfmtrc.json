@@ -7,5 +7,10 @@
   },
   "sortPackageJson": {
     "sortScripts": true
+  },
+  "sortTailwindcss": {
+    "stylesheet": "./src/styles/index.css",
+    "attributes": ["rootClassName", "bodyClassName"],
+    "functions": ["clsx"]
   }
 }

@@ -1,10 +1,8 @@
-import type { RoutesType } from '@/types/router'
+import type { PageRoute, RouteModule } from '@/types/router'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+const views = import.meta.glob<Awaited<ReturnType<PageRoute['component']>>>('./*/IndexView.tsx')
 
-const views = import.meta.glob('./*/IndexView.vue')
-
-const titles: Record<string, string> = {
+const titles = {
   apache: 'Apache',
   caddy: 'Caddy',
   clickhouse: 'ClickHouse',
@@ -41,20 +39,11 @@ const titles: Record<string, string> = {
   valkey: 'Valkey',
 }
 
-export default Object.entries(titles).map(([slug, title]) => ({
-  name: slug,
-  path: `/apps/${slug}`,
-  component: Layout,
-  isHidden: true,
-  children: [
-    {
-      name: `apps-${slug}-index`,
-      path: '',
-      component: views[`./${slug}/IndexView.vue`],
-      meta: {
-        title,
-        requireAuth: true,
-      },
-    },
-  ],
-})) as RoutesType
+export default {
+  name: 'apps',
+  pages: Object.entries(titles).map(([slug, title]) => ({
+    path: `/apps/${slug}`,
+    title,
+    component: views[`./${slug}/IndexView.tsx`]!,
+  })),
+} satisfies RouteModule

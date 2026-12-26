@@ -1,15 +1,15 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
   list: (page: number, limit: number): any =>
-    http.Get('/apps/pureftpd/users', { params: { page, limit } }),
+    http.get('/apps/pureftpd/users', { params: { page, limit } }),
   add: (username: string, password: string, path: string): any =>
-    http.Post('/apps/pureftpd/users', { username, password, path }),
-  delete: (username: string): any => http.Delete(`/apps/pureftpd/users/${username}`),
+    http.post('/apps/pureftpd/users', { username, password, path }),
+  delete: (username: string): any => http.delete(`/apps/pureftpd/users/${username}`),
   changePassword: (username: string, password: string): any =>
-    http.Post(`/apps/pureftpd/users/${username}/password`, { password }),
-  port: (): any => http.Get('/apps/pureftpd/port'),
-  updatePort: (port: number): any => http.Post('/apps/pureftpd/port', { port }),
-  configTune: (): any => http.Get('/apps/pureftpd/config_tune'),
-  saveConfigTune: (data: any): any => http.Post('/apps/pureftpd/config_tune', data),
+    http.post(`/apps/pureftpd/users/${username}/password`, { password }),
+  port: (): any => http.get('/apps/pureftpd/port'),
+  updatePort: (port: number): any => http.post('/apps/pureftpd/port', { port }),
+  configTune: (): any => http.get('/apps/pureftpd/config_tune'),
+  saveConfigTune: (data: any): any => http.post('/apps/pureftpd/config_tune', data),
 }

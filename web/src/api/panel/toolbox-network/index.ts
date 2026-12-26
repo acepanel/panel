@@ -1,6 +1,6 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
-export interface NetworkListParams {
+interface NetworkListParams {
   page: number
   limit: number
   sort?: string
@@ -52,10 +52,10 @@ export interface NetworkInterfaces {
 }
 
 export default {
-  list: (params: NetworkListParams) => http.Get('/toolbox_network/list', { params }),
-  interfaces: (): any => http.Get('/toolbox_network/interfaces'),
+  list: (params: NetworkListParams) => http.get('/toolbox_network/list', { params }),
+  interfaces: (): any => http.get('/toolbox_network/interfaces'),
   updateInterface: (config: NetworkInterfaceConfig): any =>
-    http.Post('/toolbox_network/interfaces', config),
-  confirmInterface: (): any => http.Post('/toolbox_network/interfaces/confirm'),
-  rollbackInterface: (): any => http.Post('/toolbox_network/interfaces/rollback'),
+    http.post('/toolbox_network/interfaces', config),
+  confirmInterface: (): any => http.post('/toolbox_network/interfaces/confirm'),
+  rollbackInterface: (): any => http.post('/toolbox_network/interfaces/rollback'),
 }

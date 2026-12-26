@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { SettingOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'setting',
-  path: '/setting',
-  component: Layout,
-  meta: {
-    order: 999,
-  },
-  children: [
-    {
-      name: 'setting-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Setting',
-        icon: 'mdi:settings-outline',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: SettingOutlined, order: 999 },
+  pages: [{ path: '/setting', title: 'Setting', component: () => import('./IndexView') }],
+} satisfies RouteModule

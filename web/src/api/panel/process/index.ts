@@ -1,6 +1,6 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
-export interface ProcessListParams {
+interface ProcessListParams {
   page: number
   limit: number
   sort?: string // pid, name, cpu, rss, start_time, ppid, num_threads
@@ -10,7 +10,7 @@ export interface ProcessListParams {
 }
 
 export default {
-  list: (params: ProcessListParams) => http.Get(`/process`, { params }),
-  detail: (pid: number) => http.Get(`/process/detail`, { params: { pid } }),
-  signal: (pid: number, signal: number) => http.Post(`/process/signal`, { pid, signal }),
+  list: (params: ProcessListParams) => http.get(`/process`, { params }),
+  detail: (pid: number) => http.get(`/process/detail`, { params: { pid } }),
+  signal: (pid: number, signal: number) => http.post(`/process/signal`, { pid, signal }),
 }

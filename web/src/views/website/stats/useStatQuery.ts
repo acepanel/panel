@@ -1,4 +1,10 @@
-import { useTablePagination } from '@/components/system/composables/useTablePagination'
+import type { QueryKey } from '@tanstack/react-query'
+import { useContext } from 'react'
+
+import { usePagedTable } from '@/hooks/usePagedTable'
+import { muteAlert } from '@/utils/http'
+
+import { StatContext } from './statContext'
 
 interface StatQueryParams {
   start: string
@@ -8,59 +14,32 @@ interface StatQueryParams {
   limit: number
 }
 
-/** 统计标签页取数，筛选条件或刷新变化时回到第一页重新请求 */
-export function useStatQuery(fetch: (params: StatQueryParams) => any) {
-  const ctx = inject<any>('statContext')!
+interface StatQueryOptions {
+  /** 接口方法名与筛选条件以外的参数，变化时回到第一页 */
+  queryKey: QueryKey
+  queryFn: (params: StatQueryParams) => Promise<any>
+}
 
-  const loading = ref(false)
-  const data = shallowRef<any>(null)
-  const items = computed<any[]>(() => data.value?.items || [])
-  const total = computed<number>(() => data.value?.total || 0)
-  const page = ref(1)
-  const limit = ref(50)
-  // 只认最后一次请求，丢弃过期的响应
-  let seq = 0
+/** 统计标签页取数，筛选条件或刷新变化时回到第一页重新请求。失败时不弹提示，由标签页显示 */
+export function useStatQuery({ queryKey, queryFn }: StatQueryOptions) {
+  const { dateRange, sites, refreshKey } = useContext(StatContext)
+  const { start, end } = dateRange
 
-  const load = () => {
-    const current = ++seq
-    loading.value = true
-    useRequest(
-      fetch({
-        start: ctx.dateRange.value.start,
-        end: ctx.dateRange.value.end,
-        sites: ctx.sitesParam.value,
-        page: page.value,
-        limit: limit.value,
-      }),
-    )
-      .onSuccess(({ data: res }: any) => {
-        if (current === seq) data.value = res
-      })
-      .onComplete(() => {
-        if (current === seq) loading.value = false
-      })
+  const { loading, data, items, total, error, pagination, refresh } = usePagedTable({
+    queryKey: ['website', ...queryKey, start, end, sites, refreshKey],
+    queryFn: (page, limit) => muteAlert(() => queryFn({ start, end, sites, page, limit })),
+    defaultPageSize: 50,
+    pageSizes: [20, 50, 100],
+  })
+
+  return {
+    loading,
+    data,
+    items,
+    error,
+    refresh,
+    pagination,
+    /** 接口不支持排序，全部数据都在当前页时才能在本地排序 */
+    sortable: total <= items.length,
   }
-
-  const reload = () => {
-    page.value = 1
-    load()
-  }
-
-  const base = useTablePagination(page, limit, total, [20, 50, 100])
-  const pagination = computed(() => ({
-    ...base.value,
-    onUpdatePage: (p: number) => {
-      page.value = p
-      load()
-    },
-    onUpdatePageSize: (s: number) => {
-      limit.value = s
-      reload()
-    },
-  }))
-
-  watch([() => ctx.dateRange.value, () => ctx.sitesParam.value, () => ctx.refreshKey.value], reload)
-  onMounted(load)
-
-  return { loading, data, items, total, pagination, reload }
 }

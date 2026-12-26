@@ -1,0 +1,58 @@
+/* 标签外的各层容器撑满弹窗，标签栏和底栏不动 */
+.fill :global(:has(.ant-tabs):not(.ant-tabs, .ant-tabs *)) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.fill :global(.ant-tabs) ~ [data-footer] {
+  border-color: var(--ant-color-split);
+}
+
+.fill :global(.ant-tabs:not(.ant-tabs *)) {
+  flex: 1;
+  min-height: 0;
+
+  /* 每个标签页各自滚动，切换后保留位置 */
+  & > :global(.ant-tabs-body-holder) {
+    margin-inline-end: -1.5rem;
+
+    & > :global(.ant-tabs-body) {
+      height: 100%;
+
+      & > :global(.ant-tabs-content) {
+        height: 100%;
+        padding-inline-end: 1.5rem;
+        padding-block-end: 0.25rem;
+        overflow-y: auto;
+      }
+    }
+  }
+
+  &:global(.ant-tabs-top) > :global(.ant-tabs-body-holder) {
+    margin-inline-start: -1.5rem;
+
+    & > :global(.ant-tabs-body) > :global(.ant-tabs-content) {
+      padding-inline-start: 1.5rem;
+    }
+  }
+
+  @media (width < 48rem) {
+    & > :global(.ant-tabs-body-holder) {
+      margin-inline-end: -1rem;
+
+      & > :global(.ant-tabs-body) > :global(.ant-tabs-content) {
+        padding-inline-end: 1rem;
+      }
+    }
+
+    &:global(.ant-tabs-top) > :global(.ant-tabs-body-holder) {
+      margin-inline-start: -1rem;
+
+      & > :global(.ant-tabs-body) > :global(.ant-tabs-content) {
+        padding-inline-start: 1rem;
+      }
+    }
+  }
+}

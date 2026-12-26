@@ -1,4 +1,4 @@
-import { $gettext } from '@/utils'
+import { $gettext } from '@/utils/gettext'
 
 // 动态标题须以字面量登记才能被 gettext 提取
 export function translateTitle(key: string): string {

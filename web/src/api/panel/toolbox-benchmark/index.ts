@@ -1,4 +1,4 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 // cores 为物理核心数，取不到时为 0，memory 为字节
 export interface BenchmarkMachine {
@@ -31,8 +31,7 @@ export interface BenchmarkDisk {
 }
 
 export default {
-  machine: (): any => http.Get('/toolbox_benchmark/machine'),
+  machine: (): any => http.get('/toolbox_benchmark/machine'),
   // 失败原因由页面在对应卡片中展示
-  test: (name: string): any =>
-    http.Post('/toolbox_benchmark/test', { name }, { meta: { noAlert: true } }),
+  test: (name: string): any => http.post('/toolbox_benchmark/test', { name }, { noAlert: true }),
 }

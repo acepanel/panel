@@ -1,9 +1,9 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  load: (): any => http.Get('/apps/rocketmq/load'),
-  config: (): any => http.Get('/apps/rocketmq/config'),
-  saveConfig: (config: string): any => http.Post('/apps/rocketmq/config', { config }),
-  configTune: (): any => http.Get('/apps/rocketmq/config_tune'),
-  saveConfigTune: (data: any): any => http.Post('/apps/rocketmq/config_tune', data),
+  load: (): any => http.get('/apps/rocketmq/load'),
+  config: (): any => http.get('/apps/rocketmq/config'),
+  saveConfig: (config: string): any => http.post('/apps/rocketmq/config', { config }),
+  configTune: (): any => http.get('/apps/rocketmq/config_tune'),
+  saveConfigTune: (data: any): any => http.post('/apps/rocketmq/config_tune', data),
 }

@@ -1,10 +1,18 @@
-import { languageByPath } from '@/utils/file'
+import type { editor } from 'monaco-editor'
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
-export interface EditorTab {
+import { scaled } from '@/design/scale'
+import { getFilename, languageByPath } from '@/utils/file'
+
+/** 正文在 monaco model 里，这里只有状态 */
+interface EditorTab {
   path: string
   name: string
-  content: string
+  /** 上次加载或保存时的内容，换行符统一为 LF */
   originalContent: string
+  originalLineEnding: 'LF' | 'CRLF'
+  originalEncoding: string
   language: string
   modified: boolean
   loading: boolean
@@ -33,251 +41,211 @@ export interface EditorSettings {
   formatOnType: boolean
 }
 
-export interface EditorState {
+interface EditorState {
   tabs: EditorTab[]
   activeTabPath: string | null
   settings: EditorSettings
-  rootPath: string // 文件树根目录
+  /** 已打开则切换，否则新增空标签 */
+  openFile: (path: string) => void
+  switchTab: (path: string) => void
+  closeTab: (path: string) => void
+  closeAllTabs: () => void
+  closeOtherTabs: (path: string) => void
+  closeSavedTabs: () => void
+  /** 关闭该路径及其子路径的标签 */
+  closePath: (path: string) => void
+  /** 将该路径及其子路径的标签迁移到新路径 */
+  movePath: (from: string, to: string) => void
+  reorderTabs: (from: number, to: number) => void
+  /** 磁盘内容载入后更新，不传编码则不变 */
+  reloadFile: (path: string, content: string, encoding?: string) => void
+  markSaved: (path: string, content: string) => void
+  /** 正文变化后重新判断是否有修改 */
+  syncModified: (path: string) => void
+  setLoading: (path: string, loading: boolean) => void
+  updateCursor: (path: string, cursorLine: number, cursorColumn: number) => void
+  updateLineEnding: (path: string, lineEnding: EditorTab['lineEnding']) => void
+  updateEncoding: (path: string, encoding: string) => void
+  updateLanguage: (path: string, language: string) => void
+  updateSettings: (settings: Partial<EditorSettings>) => void
 }
 
-const defaultSettings: EditorSettings = {
-  tabSize: 4,
-  insertSpaces: true,
-  wordWrap: 'on',
-  fontSize: 14,
-  minimap: true,
-  lineNumbers: 'on',
-  renderWhitespace: 'selection',
-  cursorBlinking: 'blink',
-  cursorStyle: 'line',
-  smoothScrolling: true,
-  mouseWheelZoom: true,
-  bracketPairColorization: true,
-  guides: true,
-  folding: true,
-  formatOnPaste: false,
-  formatOnType: false,
+const newTab = (path: string): EditorTab => ({
+  path,
+  name: getFilename(path),
+  originalContent: '',
+  originalLineEnding: 'LF',
+  originalEncoding: 'utf-8',
+  language: languageByPath(path),
+  modified: false,
+  loading: false,
+  lineEnding: 'LF',
+  encoding: 'utf-8',
+  cursorLine: 1,
+  cursorColumn: 1,
+})
+
+/** 正文与撤销历史，以路径为键，随标签改名和释放 */
+export const editorModels = new Map<string, editor.ITextModel>()
+
+/** 正文、换行符、编码任一与磁盘上的不同 */
+const isModified = (tab: EditorTab) => {
+  if (tab.lineEnding !== tab.originalLineEnding || tab.encoding !== tab.originalEncoding)
+    return true
+  const model = editorModels.get(tab.path)
+  const content = tab.originalContent
+  // 1 即 EndOfLinePreference.LF，先比长度以免每次输入都取全文
+  return !!model && (model.getValueLength(1) !== content.length || model.getValue(1) !== content)
 }
 
-export const useEditorStore = defineStore('editor', {
-  state: (): EditorState => ({
-    tabs: [],
-    activeTabPath: null,
-    settings: { ...defaultSettings },
-    rootPath: '/',
-  }),
+const isWithin = (path: string, parent: string) => path === parent || path.startsWith(`${parent}/`)
 
-  getters: {
-    activeTab(): EditorTab | null {
-      if (!this.activeTabPath) return null
-      return this.tabs.find((tab) => tab.path === this.activeTabPath) || null
-    },
+/** from 改名为 to 后 path 的新路径，不受影响则原样返回 */
+export const movedPath = (path: string, from: string, to: string) =>
+  isWithin(path, from) ? to + path.slice(from.length) : path
 
-    hasUnsavedFiles(): boolean {
-      return this.tabs.some((tab) => tab.modified)
-    },
+export const selectActiveEditorTab = ({
+  tabs,
+  activeTabPath,
+}: Pick<EditorState, 'tabs' | 'activeTabPath'>) => tabs.find((tab) => tab.path === activeTabPath)
 
-    unsavedTabs(): EditorTab[] {
-      return this.tabs.filter((tab) => tab.modified)
-    },
-  },
+/** 有未保存修改的文件 */
+export const selectUnsavedPaths = ({ tabs }: Pick<EditorState, 'tabs'>) =>
+  tabs.filter((tab) => tab.modified).map((tab) => tab.path)
 
-  actions: {
-    openFile(path: string, content: string = '', encoding: string = 'utf-8') {
-      const existingTab = this.tabs.find((tab) => tab.path === path)
-      if (existingTab) {
-        this.activeTabPath = path
-        return existingTab
+export const useEditorStore = create<EditorState>()(
+  persist(
+    (set, get) => {
+      const patchTab = (path: string, patch: Partial<EditorTab>) =>
+        set(({ tabs }) => ({
+          tabs: tabs.map((tab) => (tab.path === path ? { ...tab, ...patch } : tab)),
+        }))
+
+      const findTab = (path: string) => get().tabs.find((tab) => tab.path === path)
+
+      const syncModified = (path: string) => {
+        const tab = findTab(path)
+        if (!tab) return
+        const modified = isModified(tab)
+        if (modified !== tab.modified) patchTab(path, { modified })
       }
 
-      const lineEnding = content.includes('\r\n') ? 'CRLF' : 'LF'
-
-      const newTab: EditorTab = {
-        path,
-        name: path.split('/').pop() || path,
-        content,
-        originalContent: content,
-        language: languageByPath(path),
-        modified: false,
-        loading: false,
-        lineEnding,
-        encoding,
-        cursorLine: 1,
-        cursorColumn: 1,
-      }
-
-      this.tabs.push(newTab)
-      this.activeTabPath = path
-      return newTab
-    },
-
-    closeTab(path: string) {
-      const index = this.tabs.findIndex((tab) => tab.path === path)
-      if (index === -1) return
-
-      this.tabs.splice(index, 1)
-
-      if (this.activeTabPath === path) {
-        if (this.tabs.length === 0) {
-          this.activeTabPath = null
-        } else if (index >= this.tabs.length) {
-          this.activeTabPath = this.tabs[this.tabs.length - 1]?.path ?? null
-        } else {
-          this.activeTabPath = this.tabs[index]?.path ?? null
+      // 当前标签被关闭时激活原位置上的下一个，没有则取最后一个
+      const closeWhere = (closing: (tab: EditorTab) => boolean) => {
+        const { tabs, activeTabPath } = get()
+        const rest = tabs.filter((tab) => !closing(tab))
+        const index = tabs.findIndex((tab) => tab.path === activeTabPath)
+        const next = tabs.slice(index).find((tab) => !closing(tab)) ?? rest.at(-1)
+        set({ tabs: rest, activeTabPath: next?.path ?? null })
+        for (const { path } of tabs.filter(closing)) {
+          editorModels.get(path)?.dispose()
+          editorModels.delete(path)
         }
       }
-    },
 
-    closeAllTabs() {
-      this.tabs = []
-      this.activeTabPath = null
-    },
-
-    closeOtherTabs(path: string) {
-      this.tabs = this.tabs.filter((tab) => tab.path === path)
-      this.activeTabPath = path
-    },
-
-    closeSavedTabs() {
-      this.tabs = this.tabs.filter((tab) => tab.modified)
-      if (this.tabs.length === 0) {
-        this.activeTabPath = null
-      } else if (!this.tabs.find((tab) => tab.path === this.activeTabPath)) {
-        this.activeTabPath = this.tabs[0]?.path ?? null
+      return {
+        tabs: [],
+        activeTabPath: null,
+        settings: {
+          tabSize: 4,
+          insertSpaces: true,
+          wordWrap: 'on',
+          fontSize: scaled(14),
+          minimap: true,
+          lineNumbers: 'on',
+          renderWhitespace: 'selection',
+          cursorBlinking: 'blink',
+          cursorStyle: 'line',
+          smoothScrolling: true,
+          mouseWheelZoom: true,
+          bracketPairColorization: true,
+          guides: true,
+          folding: true,
+          formatOnPaste: false,
+          formatOnType: false,
+        },
+        openFile: (path) =>
+          set(({ tabs }) => ({
+            tabs: tabs.some((tab) => tab.path === path) ? tabs : [...tabs, newTab(path)],
+            activeTabPath: path,
+          })),
+        switchTab: (path) => set({ activeTabPath: path }),
+        closeTab: (path) => closeWhere((tab) => tab.path === path),
+        closeAllTabs: () => closeWhere(() => true),
+        closeOtherTabs: (path) => closeWhere((tab) => tab.path !== path),
+        closeSavedTabs: () => closeWhere((tab) => !tab.modified),
+        closePath: (path) => closeWhere((tab) => isWithin(tab.path, path)),
+        movePath: (from, to) => {
+          // 目标已被覆盖
+          get().closePath(to)
+          for (const [path, model] of Array.from(editorModels)) {
+            editorModels.delete(path)
+            editorModels.set(movedPath(path, from, to), model)
+          }
+          set(({ tabs, activeTabPath }) => ({
+            tabs: tabs.map((tab) => {
+              const path = movedPath(tab.path, from, to)
+              if (path === tab.path) return tab
+              return { ...tab, path, name: getFilename(path), language: languageByPath(path) }
+            }),
+            activeTabPath: activeTabPath && movedPath(activeTabPath, from, to),
+          }))
+        },
+        reorderTabs: (from, to) =>
+          set(({ tabs }) => {
+            const next = tabs.toSpliced(from, 1)
+            next.splice(to, 0, tabs[from]!)
+            return { tabs: next }
+          }),
+        reloadFile: (path, content, encoding = findTab(path)!.encoding) => {
+          const originalContent = content.replace(/\r\n?/g, '\n')
+          const lineEnding = content.includes('\r\n') ? 'CRLF' : 'LF'
+          patchTab(path, {
+            originalContent,
+            originalLineEnding: lineEnding,
+            originalEncoding: encoding,
+            lineEnding,
+            encoding,
+            modified: false,
+          })
+          editorModels.get(path)?.setValue(originalContent)
+        },
+        // 保存期间可能又有输入
+        markSaved: (path, content) => {
+          const tab = findTab(path)
+          if (!tab) return
+          patchTab(path, {
+            originalContent: content,
+            originalLineEnding: tab.lineEnding,
+            originalEncoding: tab.encoding,
+          })
+          syncModified(path)
+        },
+        syncModified,
+        setLoading: (path, loading) => patchTab(path, { loading }),
+        updateCursor: (path, cursorLine, cursorColumn) =>
+          patchTab(path, { cursorLine, cursorColumn }),
+        updateLineEnding: (path, lineEnding) => {
+          patchTab(path, { lineEnding })
+          syncModified(path)
+        },
+        updateEncoding: (path, encoding) => {
+          patchTab(path, { encoding })
+          syncModified(path)
+        },
+        updateLanguage: (path, language) => patchTab(path, { language }),
+        updateSettings: (settings) =>
+          set((state) => ({ settings: { ...state.settings, ...settings } })),
       }
     },
+    { name: 'editor', partialize: ({ settings }) => ({ settings }) },
+  ),
+)
 
-    switchTab(path: string) {
-      if (this.tabs.find((tab) => tab.path === path)) {
-        this.activeTabPath = path
-      }
-    },
+const confirmLeave = (event: BeforeUnloadEvent) => event.preventDefault()
 
-    updateContent(path: string, content: string) {
-      const tab = this.tabs.find((t) => t.path === path)
-      if (tab) {
-        tab.content = content
-        // 忽略行分隔符差异
-        const normalizedContent = content.replace(/\r\n/g, '\n')
-        const normalizedOriginal = tab.originalContent.replace(/\r\n/g, '\n')
-        tab.modified = normalizedContent !== normalizedOriginal
-      }
-    },
-
-    markSaved(path: string) {
-      const tab = this.tabs.find((t) => t.path === path)
-      if (tab) {
-        tab.originalContent = tab.content
-        tab.modified = false
-      }
-    },
-
-    // 统一为当前 lineEnding，兼容粘贴带入的异种换行
-    contentForSave(path: string): string {
-      const tab = this.tabs.find((t) => t.path === path)
-      if (!tab) return ''
-      const lf = tab.content.replace(/\r\n?/g, '\n')
-      return tab.lineEnding === 'CRLF' ? lf.replace(/\n/g, '\r\n') : lf
-    },
-
-    updateCursor(path: string, line: number, column: number) {
-      const tab = this.tabs.find((t) => t.path === path)
-      if (tab) {
-        tab.cursorLine = line
-        tab.cursorColumn = column
-      }
-    },
-
-    updateLineEnding(path: string, lineEnding: 'LF' | 'CRLF') {
-      const tab = this.tabs.find((t) => t.path === path)
-      if (tab && tab.lineEnding !== lineEnding) {
-        tab.lineEnding = lineEnding
-      }
-    },
-
-    updateEncoding(path: string, encoding: string) {
-      const tab = this.tabs.find((t) => t.path === path)
-      if (tab && tab.encoding !== encoding) {
-        tab.encoding = encoding
-        // 编码变更须保存后才生效
-        tab.modified = true
-      }
-    },
-
-    renameTab(oldPath: string, newPath: string) {
-      const tab = this.tabs.find((t) => t.path === oldPath)
-      if (!tab) return
-      tab.path = newPath
-      tab.name = newPath.split('/').pop() || newPath
-      tab.language = languageByPath(newPath)
-      if (this.activeTabPath === oldPath) {
-        this.activeTabPath = newPath
-      }
-    },
-
-    // 关闭该路径及其子路径的标签页
-    closePath(path: string) {
-      const stale = this.tabs
-        .filter((t) => t.path === path || t.path.startsWith(path + '/'))
-        .map((t) => t.path)
-      stale.forEach((p) => this.closeTab(p))
-    },
-
-    // 将该路径及其子路径的标签页迁移到新路径
-    movePath(oldPath: string, newPath: string) {
-      for (const tab of this.tabs) {
-        if (tab.path === oldPath) {
-          this.renameTab(oldPath, newPath)
-        } else if (tab.path.startsWith(oldPath + '/')) {
-          this.renameTab(tab.path, newPath + tab.path.slice(oldPath.length))
-        }
-      }
-    },
-
-    updateLanguage(path: string, language: string) {
-      const tab = this.tabs.find((t) => t.path === path)
-      if (tab) {
-        tab.language = language
-      }
-    },
-
-    setLoading(path: string, loading: boolean) {
-      const tab = this.tabs.find((t) => t.path === path)
-      if (tab) {
-        tab.loading = loading
-      }
-    },
-
-    updateSettings(settings: Partial<EditorSettings>) {
-      this.settings = { ...this.settings, ...settings }
-    },
-
-    setRootPath(path: string) {
-      this.rootPath = path
-    },
-
-    reloadFile(path: string, content: string, encoding?: string) {
-      const tab = this.tabs.find((t) => t.path === path)
-      if (tab) {
-        tab.content = content
-        tab.originalContent = content
-        tab.modified = false
-        tab.lineEnding = content.includes('\r\n') ? 'CRLF' : 'LF'
-        if (encoding) tab.encoding = encoding
-      }
-    },
-
-    reorderTabs(fromIndex: number, toIndex: number) {
-      if (fromIndex === toIndex) return
-      if (fromIndex < 0 || fromIndex >= this.tabs.length) return
-      if (toIndex < 0 || toIndex >= this.tabs.length) return
-
-      const [movedTab] = this.tabs.splice(fromIndex, 1)
-      if (movedTab) this.tabs.splice(toIndex, 0, movedTab)
-    },
-  },
-
-  persist: {
-    pick: ['settings', 'rootPath'],
-  },
+// 有未保存的文件时，刷新或关闭浏览器前提示
+useEditorStore.subscribe((state) => {
+  if (state.tabs.some((tab) => tab.modified)) window.addEventListener('beforeunload', confirmLeave)
+  else window.removeEventListener('beforeunload', confirmLeave)
 })

@@ -1,0 +1,43 @@
+@media (width < 48rem) {
+  .actions,
+  .extra {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  /* 右侧只有刷新按钮时与动作同行，动作换行时对齐第一行 */
+  .actions:has(+ .extra > :global(.ant-btn):only-child) {
+    flex: 1;
+  }
+
+  .actions + .extra:has(> :global(.ant-btn):only-child) {
+    align-self: flex-start;
+    width: auto;
+  }
+
+  /* 筛选两个一排、搜索整行，刷新按钮跟在行尾，SubTabs 右侧同此排布 */
+  .filters > * {
+    flex: 1 1 calc(50% - 1.75rem);
+    min-width: 0;
+  }
+
+  .filters > :global(.ant-input-search),
+  .filters > :has(input[enterkeyhint='search']) {
+    flex-basis: calc(100% - 2.5rem);
+  }
+
+  .filters > :global(.ant-btn) {
+    flex: none;
+  }
+}
+
+@media (width >= 48rem) {
+  .extra {
+    flex-grow: 1;
+  }
+
+  /* 刷新按钮仍在最右 */
+  .only > :global(.ant-btn):last-child {
+    margin-inline-start: auto;
+  }
+}

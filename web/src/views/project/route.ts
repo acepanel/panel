@@ -1,24 +1,9 @@
-import type { RouteType } from '@/types/router'
+import { ProjectOutlined } from '@ant-design/icons'
 
-const Layout = () => import('@/layouts/IndexView.vue')
+import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'project',
-  path: '/project',
-  component: Layout,
-  meta: {
-    order: 4,
-  },
-  children: [
-    {
-      name: 'project-index',
-      path: '',
-      component: () => import('./IndexView.vue'),
-      meta: {
-        title: 'Project',
-        icon: 'mdi:folder-multiple-outline',
-        requireAuth: true,
-      },
-    },
-  ],
-} as RouteType
+  menu: { icon: ProjectOutlined, order: 4 },
+  pages: [{ path: '/project', title: 'Project', component: () => import('./IndexView') }],
+} satisfies RouteModule

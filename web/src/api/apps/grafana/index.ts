@@ -1,15 +1,15 @@
-import { http } from '@/utils'
+import { http } from '@/utils/http'
 
 export default {
-  load: (): any => http.Get('/apps/grafana/load'),
-  config: (): any => http.Get('/apps/grafana/config'),
-  saveConfig: (config: string): any => http.Post('/apps/grafana/config', { config }),
-  configTune: (): any => http.Get('/apps/grafana/config_tune'),
-  saveConfigTune: (data: any): any => http.Post('/apps/grafana/config_tune', data),
-  datasources: (): any => http.Get('/apps/grafana/datasources'),
-  createDatasource: (data: any): any => http.Post('/apps/grafana/datasources', data),
+  load: (): any => http.get('/apps/grafana/load'),
+  config: (): any => http.get('/apps/grafana/config'),
+  saveConfig: (config: string): any => http.post('/apps/grafana/config', { config }),
+  configTune: (): any => http.get('/apps/grafana/config_tune'),
+  saveConfigTune: (data: any): any => http.post('/apps/grafana/config_tune', data),
+  datasources: (): any => http.get('/apps/grafana/datasources'),
+  createDatasource: (data: any): any => http.post('/apps/grafana/datasources', data),
   updateDatasource: (name: string, data: any): any =>
-    http.Post(`/apps/grafana/datasources/${encodeURIComponent(name)}`, data),
+    http.post(`/apps/grafana/datasources/${encodeURIComponent(name)}`, data),
   deleteDatasource: (name: string): any =>
-    http.Delete(`/apps/grafana/datasources/${encodeURIComponent(name)}`),
+    http.delete(`/apps/grafana/datasources/${encodeURIComponent(name)}`),
 }

@@ -35,23 +35,6 @@
       ],
       "minimumReleaseAge": "3 days",
       "automerge": false
-    },
-    {
-      "description": "vue-tsc 尚未支持 TypeScript 7 (tsgo)，暂时忽略其 major 升级",
-      "matchPackageNames": [
-        "typescript"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "enabled": false
-    },
-    {
-      "description": "vue-tsc 3.3.14 会把模板属性值中的 // 生成为注释导致误报，见 vuejs/language-tools#6322",
-      "matchPackageNames": [
-        "vue-tsc"
-      ],
-      "allowedVersions": "!/^3\\.3\\.14$/"
     }
   ]
 }
