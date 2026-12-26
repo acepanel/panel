@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
 "Language: vi_VN\n"
-"PO-Revision-Date: 2026-12-26 11:06\n"
+"PO-Revision-Date: 2026-12-26 12:52\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -2102,7 +2102,7 @@ msgstr "Tổng: %{ count }"
 msgid "Fullscreen Display"
 msgstr "Toàn màn hình"
 
-#: src/layouts/header/components/MenuCollapse.tsx:18
+#: src/layouts/header/components/MenuCollapse.tsx:19
 msgid "Menu Zoom"
 msgstr "Thu gọn/mở rộng menu"
 
@@ -2213,7 +2213,7 @@ msgid "Close Right"
 msgstr "Đóng bên phải"
 
 #: src/locales/menu.ts:6
-#: src/views/home/QuickApps.tsx:59
+#: src/views/home/QuickApps.tsx:63
 msgid "Apps"
 msgstr "Ứng dụng"
 
@@ -2341,6 +2341,7 @@ msgstr "Chưa cài đặt container engine"
 
 #: src/router/guard/app-install-guard.ts:20
 #: src/views/app/InstalledView.tsx:126
+#: src/views/home/QuickApps.tsx:124
 msgid "App not installed"
 msgstr "Chưa cài đặt ứng dụng"
 
@@ -2640,6 +2641,7 @@ msgid "Version"
 msgstr "Phiên bản"
 
 #: src/views/app/ItemTable.tsx:85
+#: src/views/home/QuickApps.tsx:98
 msgid "Show in Home"
 msgstr "Hiện ở trang chủ"
 
@@ -10333,17 +10335,21 @@ msgstr "Phiên bản nội bộ của bảng điều khiển"
 msgid "Panel Compile Information"
 msgstr "Thông tin biên dịch bảng điều khiển"
 
-#: src/views/home/QuickApps.tsx:47
+#: src/views/home/QuickApps.tsx:51
 msgid "Order updated"
 msgstr "Đã cập nhật thứ tự"
 
-#: src/views/home/QuickApps.tsx:57
+#: src/views/home/QuickApps.tsx:61
 msgid "You have not set any apps to display here!"
 msgstr "Bạn chưa đặt ứng dụng nào để hiển thị tại đây!"
 
-#: src/views/home/QuickApps.tsx:86
+#: src/views/home/QuickApps.tsx:92
 msgid "Quick Apps"
 msgstr "Ứng dụng truy cập nhanh"
+
+#: src/views/home/QuickApps.tsx:102
+msgid "Customize"
+msgstr "Tùy chỉnh"
 
 #: src/views/home/RealtimeMonitor.tsx:97
 msgid "Total Sent"

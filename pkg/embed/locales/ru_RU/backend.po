@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Russian\n"
-"PO-Revision-Date: 2026-12-26 11:00\n"
+"PO-Revision-Date: 2026-12-26 12:52\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -221,7 +221,7 @@ msgstr "Инициализация уже выполнена"
 msgid "Anonymous Only"
 msgstr "Только анонимный вход"
 
-#: internal/data/app.go:190
+#: internal/data/app.go:198
 msgid "App %s %s"
 msgstr "Приложение %s: %s"
 
@@ -985,7 +985,7 @@ msgstr "Путь входа: %s"
 msgid "Environment"
 msgstr "Окружение"
 
-#: internal/biz/backup.go:293
+#: internal/biz/backup.go:298
 #: internal/job/cert_renew.go:187
 #: internal/taskqueue/runner.go:183
 msgid "Error"
@@ -2238,7 +2238,7 @@ msgstr "Введите новый пароль: "
 msgid "Please enter the password: "
 msgstr "Введите пароль: "
 
-#: internal/biz/cert.go:332
+#: internal/biz/cert.go:341
 msgid "Please set the panel IP in settings first for ACME certificate generation"
 msgstr "Сначала укажите IP панели в настройках: он нужен для выпуска сертификата ACME"
 
@@ -2872,7 +2872,7 @@ msgstr "Ожидания блокировок таблиц"
 msgid "Tables"
 msgstr "Таблицы"
 
-#: internal/biz/backup.go:292
+#: internal/biz/backup.go:297
 #: internal/request/attributes.go:172
 msgid "Target"
 msgstr "Объект"
@@ -2938,7 +2938,7 @@ msgstr "Порог"
 #: internal/biz/alert_evaluate.go:407
 #: internal/biz/alert_ssh.go:62
 #: internal/biz/alert_ssh.go:76
-#: internal/biz/backup.go:294
+#: internal/biz/backup.go:299
 #: internal/biz/notify.go:186
 #: internal/biz/tamper.go:444
 #: internal/job/cert_renew.go:188
@@ -3044,7 +3044,7 @@ msgstr "Транзакций в секунду"
 msgid "Trusted Proxies"
 msgstr "Доверенные прокси"
 
-#: internal/biz/backup.go:291
+#: internal/biz/backup.go:296
 #: internal/request/attributes.go:185
 msgid "Type"
 msgstr "Тип"
@@ -3430,7 +3430,7 @@ msgstr "[AcePanel] Оповещение: %s"
 msgid "[AcePanel] Background Task Failed"
 msgstr "[AcePanel] Ошибка фоновой задачи"
 
-#: internal/biz/backup.go:290
+#: internal/biz/backup.go:295
 msgid "[AcePanel] Backup Failed"
 msgstr "[AcePanel] Ошибка резервного копирования"
 
@@ -3552,11 +3552,11 @@ msgstr "приложение %s не найдено"
 msgid "app %s not installed"
 msgstr "приложение %s не установлено"
 
-#: internal/data/app.go:145
+#: internal/data/app.go:153
 msgid "app %s not support current panel version"
 msgstr "приложение %s не поддерживает текущую версию панели"
 
-#: internal/data/app.go:124
+#: internal/data/app.go:132
 msgid "app %s requires panel version %s, current version %s"
 msgstr "приложению %s требуется версия панели %s, текущая версия: %s"
 
@@ -3717,11 +3717,11 @@ msgstr "приложение удалено"
 msgid "app updated"
 msgstr "приложение обновлено"
 
-#: internal/job/firewall_scan.go:342
+#: internal/job/firewall_scan.go:347
 msgid "auto blocked IP"
 msgstr "IP-адрес автоматически заблокирован"
 
-#: internal/job/firewall_scan.go:128
+#: internal/job/firewall_scan.go:132
 msgid "auto unblocked IP (expired)"
 msgstr "IP-адрес автоматически разблокирован (срок блокировки истек)"
 
@@ -3733,8 +3733,8 @@ msgstr "фоновая задача не выполнена до конца"
 msgid "background task failed"
 msgstr "не удалось выполнить фоновую задачу"
 
-#: internal/biz/setting.go:211
-#: internal/biz/setting.go:286
+#: internal/biz/setting.go:212
+#: internal/biz/setting.go:287
 msgid "background task is running, modifying some settings is prohibited, please try again later"
 msgstr "выполняется фоновая задача, некоторые настройки сейчас изменить нельзя, повторите попытку позже"
 
@@ -3752,7 +3752,7 @@ msgstr "выполняется фоновая задача, обновление
 msgid "backup created"
 msgstr "резервная копия создана"
 
-#: internal/biz/backup.go:180
+#: internal/biz/backup.go:183
 msgid "backup deleted"
 msgstr "резервная копия удалена"
 
@@ -3773,7 +3773,7 @@ msgstr "файл резервной копии не существует"
 msgid "backup list viewed"
 msgstr "просмотрен список резервных копий"
 
-#: internal/biz/backup.go:190
+#: internal/biz/backup.go:193
 msgid "backup restored"
 msgstr "данные восстановлены из резервной копии"
 
@@ -3805,7 +3805,7 @@ msgstr "просмотрено хранилище резервных копий"
 msgid "backup task created"
 msgstr "задача резервного копирования создана"
 
-#: internal/biz/backup.go:290
+#: internal/biz/backup.go:295
 msgid "backup task failed"
 msgstr "не удалось выполнить задачу резервного копирования"
 
@@ -3876,15 +3876,15 @@ msgstr "учетная запись для сертификатов обновл
 msgid "cert account viewed"
 msgstr "просмотрена учетная запись для сертификатов"
 
-#: internal/biz/cert.go:112
+#: internal/biz/cert.go:120
 msgid "cert created"
 msgstr "сертификат создан"
 
-#: internal/biz/cert.go:183
+#: internal/biz/cert.go:191
 msgid "cert deleted"
 msgstr "сертификат удален"
 
-#: internal/biz/cert.go:349
+#: internal/biz/cert.go:358
 msgid "cert deployed"
 msgstr "сертификат развернут"
 
@@ -3916,23 +3916,23 @@ msgstr "не удалось выполнить хук сертификата"
 msgid "cert list viewed"
 msgstr "просмотрен список сертификатов"
 
-#: internal/biz/cert.go:220
+#: internal/biz/cert.go:228
 msgid "cert obtained"
 msgstr "сертификат выпущен"
 
-#: internal/biz/cert.go:409
+#: internal/biz/cert.go:418
 msgid "cert reloaded from files"
 msgstr "сертификат перечитан из файлов"
 
-#: internal/biz/cert.go:262
+#: internal/biz/cert.go:271
 msgid "cert renewed"
 msgstr "сертификат продлен"
 
-#: internal/biz/cert.go:168
+#: internal/biz/cert.go:176
 msgid "cert updated"
 msgstr "сертификат обновлен"
 
-#: internal/biz/cert.go:135
+#: internal/biz/cert.go:143
 msgid "cert uploaded"
 msgstr "сертификат загружен"
 
@@ -3948,7 +3948,7 @@ msgstr "срок действия сертификата %s истекает ч�
 msgid "certificate expiry"
 msgstr "истечение срока действия сертификата"
 
-#: internal/biz/cert.go:402
+#: internal/biz/cert.go:411
 msgid "certificate files have not changed"
 msgstr "файлы сертификата не изменились"
 
@@ -4290,7 +4290,7 @@ msgstr "источник данных %s не найден"
 msgid "default site is not supported by the current web server"
 msgstr "текущий веб-сервер не поддерживает сайт по умолчанию"
 
-#: internal/biz/cert.go:481
+#: internal/biz/cert.go:490
 msgid "deploying certificate to website"
 msgstr "развертывание сертификата на сайте"
 
@@ -4342,7 +4342,7 @@ msgstr "домен %s уже используется сайтом %s"
 msgid "domain not found"
 msgstr "домен не найден"
 
-#: internal/data/app.go:105
+#: internal/data/app.go:113
 msgid "download callback failed"
 msgstr "не удалось выполнить callback-запрос о скачивании"
 
@@ -4370,7 +4370,7 @@ msgstr "детектор сканирования eBPF подключен"
 msgid "eBPF scan detector detached"
 msgstr "детектор сканирования eBPF отключен"
 
-#: internal/job/firewall_scan.go:143
+#: internal/job/firewall_scan.go:147
 msgid "eBPF scan detector unavailable on this kernel (TCX attach requires 6.6+)"
 msgstr "детектор сканирования eBPF недоступен на этом ядре (для подключения TCX требуется версия 6.6+)"
 
@@ -4513,8 +4513,8 @@ msgid "failed to apply firewall filter rules"
 msgstr "не удалось применить правила фильтрации брандмауэра"
 
 #: internal/biz/firewall_filter.go:57
-#: internal/biz/scan_event.go:201
-#: internal/biz/scan_event.go:333
+#: internal/biz/scan_event.go:208
+#: internal/biz/scan_event.go:340
 #: internal/service/cli_firewall.go:120
 msgid "failed to apply firewall filter rules: %v"
 msgstr "не удалось применить правила фильтрации брандмауэра: %v"
@@ -4527,7 +4527,7 @@ msgstr "не удалось применить подписки брандмау
 msgid "failed to attach scan detector, skip interface"
 msgstr "не удалось подключить детектор сканирования, интерфейс пропущен"
 
-#: internal/job/firewall_scan.go:337
+#: internal/job/firewall_scan.go:341
 msgid "failed to auto block IP"
 msgstr "не удалось автоматически заблокировать IP-адрес"
 
@@ -4560,7 +4560,7 @@ msgstr "не удалось удалить устаревшие оповещен
 msgid "failed to clear expired file shares"
 msgstr "не удалось удалить истекшие ссылки для общего доступа к файлам"
 
-#: internal/job/firewall_scan.go:360
+#: internal/job/firewall_scan.go:365
 msgid "failed to clear expired scan data"
 msgstr "не удалось удалить устаревшие данные о сканированиях"
 
@@ -4583,6 +4583,10 @@ msgstr "не удалось очистить зависшие задачи"
 #: internal/biz/alert_evaluate.go:62
 msgid "failed to collect alert metric"
 msgstr "не удалось собрать метрику для оповещения"
+
+#: internal/job/daily_summary.go:35
+msgid "failed to collect daily summary"
+msgstr "не удалось собрать ежедневную сводку"
 
 #: internal/apps/stalwart/app.go:381
 msgid "failed to configure mail server proxy headers"
@@ -4718,7 +4722,7 @@ msgstr "не удалось отключить сайт с истекшим ср
 msgid "failed to discard unissued website cert"
 msgstr "не удалось удалить невыпущенный сертификат сайта"
 
-#: internal/biz/setting.go:262
+#: internal/biz/setting.go:263
 #: internal/job/panel_task.go:152
 msgid "failed to download ipdb"
 msgstr "не удалось скачать базу ipdb"
@@ -4770,7 +4774,7 @@ msgstr "не удалось создать SSH-ключ: %v"
 msgid "failed to generate self-signed certificate"
 msgstr "не удалось создать самоподписанный сертификат"
 
-#: internal/biz/setting.go:166
+#: internal/biz/setting.go:167
 msgid "failed to generate self-signed certificate: %v"
 msgstr "не удалось создать самоподписанный сертификат: %v"
 
@@ -4884,7 +4888,7 @@ msgstr "не удалось получить сведения о месте на
 msgid "failed to get filesystem type: %v"
 msgstr "не удалось определить тип файловой системы: %v"
 
-#: internal/job/firewall_scan.go:259
+#: internal/job/firewall_scan.go:263
 msgid "failed to get firewall status"
 msgstr "не удалось получить состояние брандмауэра"
 
@@ -4952,7 +4956,7 @@ msgstr "не удалось получить состояние Prometheus: %v"
 msgid "failed to get s3fs list: %v"
 msgstr "не удалось получить список S3fs: %v"
 
-#: internal/job/firewall_scan.go:90
+#: internal/job/firewall_scan.go:94
 msgid "failed to get scan setting"
 msgstr "не удалось получить настройки обнаружения сканирования"
 
@@ -4984,7 +4988,7 @@ msgstr "не удалось получить сведения об обновл�
 msgid "failed to get timezone: %v"
 msgstr "не удалось получить часовой пояс: %v"
 
-#: internal/data/app.go:143
+#: internal/data/app.go:151
 msgid "failed to get uninstall script for app %s"
 msgstr "не удалось получить скрипт удаления приложения %s"
 
@@ -4992,7 +4996,7 @@ msgstr "не удалось получить скрипт удаления пр�
 msgid "failed to insert website error logs"
 msgstr "не удалось записать журналы ошибок сайтов"
 
-#: internal/job/firewall_scan.go:313
+#: internal/job/firewall_scan.go:317
 msgid "failed to list firewall rules"
 msgstr "не удалось получить список правил брандмауэра"
 
@@ -5047,9 +5051,9 @@ msgid "failed to open sftp session on %s: %v"
 msgstr "не удалось открыть сеанс SFTP на %s: %v"
 
 #: internal/apps/common/cert.go:164
-#: internal/biz/cert.go:374
-#: internal/biz/setting.go:174
-#: internal/biz/setting.go:289
+#: internal/biz/cert.go:383
+#: internal/biz/setting.go:175
+#: internal/biz/setting.go:290
 #: internal/data/website.go:597
 #: internal/data/website.go:906
 msgid "failed to parse certificate: %v"
@@ -5069,9 +5073,9 @@ msgid "failed to parse phpMyAdmin login page"
 msgstr "не удалось разобрать страницу входа phpMyAdmin"
 
 #: internal/apps/common/cert.go:168
-#: internal/biz/cert.go:378
-#: internal/biz/setting.go:177
-#: internal/biz/setting.go:292
+#: internal/biz/cert.go:387
+#: internal/biz/setting.go:178
+#: internal/biz/setting.go:293
 #: internal/data/website.go:600
 #: internal/data/website.go:909
 msgid "failed to parse private key: %v"
@@ -5114,7 +5118,7 @@ msgstr "не удалось скачать образ: %v"
 msgid "failed to query expired websites"
 msgstr "не удалось получить список сайтов с истекшим сроком действия"
 
-#: internal/biz/cert.go:367
+#: internal/biz/cert.go:376
 msgid "failed to read certificate files: %v"
 msgstr "не удалось прочитать файлы сертификата: %v"
 
@@ -5164,8 +5168,8 @@ msgstr "не удалось получить сведения о проекте:
 msgid "failed to read ring buffer"
 msgstr "не удалось прочитать кольцевой буфер"
 
-#: internal/job/firewall_scan.go:110
-#: internal/job/firewall_scan.go:297
+#: internal/job/firewall_scan.go:114
+#: internal/job/firewall_scan.go:301
 msgid "failed to read scan blocks"
 msgstr "не удалось прочитать записи о блокировках за сканирование"
 
@@ -5338,8 +5342,13 @@ msgstr "не удалось сохранить пароль администра
 msgid "failed to save alert record"
 msgstr "не удалось сохранить запись об оповещении"
 
-#: internal/job/firewall_scan.go:124
-#: internal/job/firewall_scan.go:333
+#: internal/biz/daily_summary.go:70
+#: internal/biz/daily_summary.go:81
+msgid "failed to save daily summary"
+msgstr "не удалось сохранить ежедневную сводку"
+
+#: internal/job/firewall_scan.go:128
+#: internal/job/firewall_scan.go:337
 msgid "failed to save scan blocks"
 msgstr "не удалось сохранить записи о блокировках за сканирование"
 
@@ -5351,7 +5360,7 @@ msgstr "не удалось выбрать базу данных: %v"
 msgid "failed to send alert notification"
 msgstr "не удалось отправить оповещение"
 
-#: internal/biz/backup.go:296
+#: internal/biz/backup.go:301
 msgid "failed to send backup failure notification"
 msgstr "не удалось отправить уведомление об ошибке резервного копирования"
 
@@ -5401,7 +5410,7 @@ msgstr "не удалось запустить службу %s: %v"
 msgid "failed to start container terminal: %v"
 msgstr "не удалось запустить терминал контейнера: %v"
 
-#: internal/job/firewall_scan.go:151
+#: internal/job/firewall_scan.go:155
 msgid "failed to start eBPF scan detector"
 msgstr "не удалось запустить детектор сканирования eBPF"
 
@@ -5434,7 +5443,7 @@ msgstr "не удалось синхронизировать серверы с p
 msgid "failed to umount partition: %v"
 msgstr "не удалось размонтировать раздел: %v"
 
-#: internal/job/firewall_scan.go:119
+#: internal/job/firewall_scan.go:123
 msgid "failed to unblock IP"
 msgstr "не удалось разблокировать IP-адрес"
 
@@ -5522,7 +5531,7 @@ msgstr "не удалось записать статистику по клие�
 msgid "failed to upsert ip stats"
 msgstr "не удалось записать статистику по IP"
 
-#: internal/job/firewall_scan.go:242
+#: internal/job/firewall_scan.go:246
 msgid "failed to upsert scan events"
 msgstr "не удалось записать события сканирования"
 
@@ -5930,7 +5939,7 @@ msgstr "образ скачан"
 msgid "images pruned"
 msgstr "неиспользуемые образы удалены"
 
-#: internal/biz/cert.go:199
+#: internal/biz/cert.go:207
 msgid "initializing ACME client"
 msgstr "инициализация клиента ACME"
 
@@ -6024,7 +6033,7 @@ msgstr "недопустимый ID пользователя, войдите с�
 msgid "ionCube is a professional-grade PHP encryption and decryption tool (must be installed after OPcache)"
 msgstr "ionCube — профессиональный инструмент для шифрования и расшифровки PHP-кода (необходимо устанавливать после OPcache)"
 
-#: internal/biz/setting.go:264
+#: internal/biz/setting.go:265
 msgid "ipdb downloaded"
 msgstr "база ipdb скачана"
 
@@ -6044,7 +6053,7 @@ msgstr "база ipdb перезагружена"
 msgid "ipdb updated"
 msgstr "база ipdb обновлена"
 
-#: internal/biz/cert.go:214
+#: internal/biz/cert.go:222
 msgid "issuing certificate, domains: %s"
 msgstr "выпуск сертификата, домены: %s"
 
@@ -6366,7 +6375,7 @@ msgstr "скорость исходящего трафика"
 msgid "networks pruned"
 msgstr "неиспользуемые сети удалены"
 
-#: internal/biz/scan_event.go:279
+#: internal/biz/scan_event.go:286
 #: internal/data/firewall_filter.go:75
 msgid "nftables is not installed, please install it first (e.g., apt install nftables or dnf install nftables)"
 msgstr "nftables не установлен, сначала установите его (например, apt install nftables или dnf install nftables)"
@@ -6497,7 +6506,7 @@ msgstr "NTP-серверы обновлены"
 msgid "ntp servers viewed"
 msgstr "просмотрены NTP-серверы"
 
-#: internal/biz/cert.go:454
+#: internal/biz/cert.go:463
 msgid "obtaining and saving certificate"
 msgstr "получение и сохранение сертификата"
 
@@ -6579,7 +6588,7 @@ msgstr "самоподписанный сертификат панели про�
 msgid "panel service file is missing"
 msgstr "отсутствует файл службы панели"
 
-#: internal/biz/setting.go:279
+#: internal/biz/setting.go:280
 msgid "panel settings updated"
 msgstr "настройки панели обновлены"
 
@@ -6587,7 +6596,7 @@ msgstr "настройки панели обновлены"
 msgid "panel settings viewed"
 msgstr "просмотрены настройки панели"
 
-#: internal/biz/backup.go:278
+#: internal/biz/backup.go:282
 msgid "panel updated"
 msgstr "панель обновлена"
 
@@ -6775,7 +6784,7 @@ msgstr "укажите API-ключ исходной панели"
 msgid "please select at least one migration resource"
 msgstr "выберите хотя бы один ресурс для миграции"
 
-#: internal/biz/setting.go:191
+#: internal/biz/setting.go:192
 msgid "port is already in use"
 msgstr "порт уже используется"
 
@@ -6811,7 +6820,7 @@ msgstr "просмотрен список сеансов PostgreSQL"
 msgid "postgresql session terminated"
 msgstr "сеанс PostgreSQL завершен"
 
-#: internal/biz/cert.go:242
+#: internal/biz/cert.go:250
 msgid "preparing renewal"
 msgstr "подготовка к продлению"
 
@@ -6928,7 +6937,7 @@ msgstr "просмотрены сведения о RAID"
 msgid "rdkafka is a library for connecting to Apache Kafka"
 msgstr "rdkafka — библиотека для подключения к Apache Kafka"
 
-#: internal/biz/cert.go:395
+#: internal/biz/cert.go:404
 msgid "reading certificate files"
 msgstr "чтение файлов сертификата"
 
@@ -6972,7 +6981,7 @@ msgstr "укажите пароль релея"
 msgid "remote download task created"
 msgstr "задача скачивания по URL создана"
 
-#: internal/biz/cert.go:256
+#: internal/biz/cert.go:264
 msgid "renewing certificate, domains: %s"
 msgstr "продление сертификата, домены: %s"
 
@@ -7069,7 +7078,7 @@ msgstr "просмотрен список точек монтирования S3
 msgid "save chunk error: %v"
 msgstr "ошибка сохранения части: %v"
 
-#: internal/biz/scan_event.go:323
+#: internal/biz/scan_event.go:330
 msgid "scan aware setting updated"
 msgstr "настройки обнаружения сканирования обновлены"
 
@@ -7077,11 +7086,11 @@ msgstr "настройки обнаружения сканирования об�
 msgid "scan blocked IP list viewed"
 msgstr "просмотрен список IP-адресов, заблокированных за сканирование"
 
-#: internal/biz/scan_event.go:214
+#: internal/biz/scan_event.go:221
 msgid "scan blocked IPs cleared"
 msgstr "список IP-адресов, заблокированных за сканирование, очищен"
 
-#: internal/biz/scan_event.go:204
+#: internal/biz/scan_event.go:211
 msgid "scan blocked IPs unblocked"
 msgstr "IP-адреса, заблокированные за сканирование, разблокированы"
 
@@ -7089,11 +7098,11 @@ msgstr "IP-адреса, заблокированные за сканирова�
 msgid "scan event list viewed"
 msgstr "просмотрен список событий сканирования"
 
-#: internal/biz/scan_event.go:167
+#: internal/biz/scan_event.go:174
 msgid "scan events cleared"
 msgstr "события сканирования очищены"
 
-#: internal/biz/cert.go:314
+#: internal/biz/cert.go:323
 msgid "self-signed cert generated"
 msgstr "самоподписанный сертификат создан"
 
@@ -7183,7 +7192,7 @@ msgstr "срок действия подписи истек"
 msgid "skip unavailable optional LSM hook"
 msgstr "недоступный необязательный хук LSM пропущен"
 
-#: internal/job/firewall_scan.go:286
+#: internal/job/firewall_scan.go:290
 msgid "skip whitelisted IP"
 msgstr "IP-адрес из белого списка пропущен"
 
@@ -7540,7 +7549,7 @@ msgid "the panel directory is on a memory file system, disk performance cannot b
 msgstr "каталог панели находится в файловой системе в оперативной памяти, измерить производительность диска невозможно"
 
 #: internal/apps/common/cert.go:171
-#: internal/biz/cert.go:382
+#: internal/biz/cert.go:391
 msgid "the private key does not match the certificate"
 msgstr "закрытый ключ не соответствует сертификату"
 
@@ -7629,15 +7638,15 @@ msgstr "автоматическая миграция сайтов 1Panel это
 msgid "this certificate has not been obtained successfully"
 msgstr "этот сертификат еще не выпущен"
 
-#: internal/biz/cert.go:509
+#: internal/biz/cert.go:518
 msgid "this certificate has not been obtained successfully and cannot be deployed"
 msgstr "этот сертификат еще не выпущен, развернуть его нельзя"
 
-#: internal/biz/cert.go:249
+#: internal/biz/cert.go:257
 msgid "this certificate has not been obtained successfully and cannot be renewed"
 msgstr "этот сертификат еще не выпущен, продлить его нельзя"
 
-#: internal/biz/cert.go:422
+#: internal/biz/cert.go:431
 msgid "this certificate is not associated with a website and cannot be obtained. You can try to obtain it manually"
 msgstr "этот сертификат не связан ни с одним сайтом, поэтому выпустить его автоматически нельзя. Попробуйте выпустить его вручную"
 
@@ -7645,7 +7654,7 @@ msgstr "этот сертификат не связан ни с одним са�
 msgid "this certificate is not associated with an ACME account and cannot be obtained"
 msgstr "этот сертификат не привязан к учетной записи ACME, выпустить его нельзя"
 
-#: internal/biz/cert.go:392
+#: internal/biz/cert.go:401
 msgid "this certificate was not imported from a path and cannot be renewed"
 msgstr "для этого сертификата не указан путь к файлам, продлить его нельзя"
 
@@ -7785,7 +7794,7 @@ msgstr "ошибка установки соединения WebSocket для с
 msgid "upgrade ssh transfer ws error"
 msgstr "ошибка установки соединения WebSocket для передачи файлов по SSH"
 
-#: internal/biz/cert.go:155
+#: internal/biz/cert.go:163
 msgid "upload certificate cannot be set to auto renewal"
 msgstr "для загруженного сертификата нельзя включить автопродление"
 
@@ -8082,7 +8091,7 @@ msgstr "сайт обновлен"
 msgid "websocket upgrade error"
 msgstr "ошибка установки соединения WebSocket"
 
-#: internal/biz/cert.go:428
+#: internal/biz/cert.go:437
 msgid "wildcard domains cannot use HTTP verification"
 msgstr "для wildcard-доменов нельзя использовать проверку через HTTP"
 

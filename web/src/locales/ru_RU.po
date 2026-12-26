@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Russian\n"
 "Language: ru_RU\n"
-"PO-Revision-Date: 2026-12-26 11:06\n"
+"PO-Revision-Date: 2026-12-26 12:52\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -2105,7 +2105,7 @@ msgstr "Всего: %{ count }"
 msgid "Fullscreen Display"
 msgstr "Полноэкранный режим"
 
-#: src/layouts/header/components/MenuCollapse.tsx:18
+#: src/layouts/header/components/MenuCollapse.tsx:19
 msgid "Menu Zoom"
 msgstr "Свернуть/развернуть меню"
 
@@ -2216,7 +2216,7 @@ msgid "Close Right"
 msgstr "Закрыть вкладки справа"
 
 #: src/locales/menu.ts:6
-#: src/views/home/QuickApps.tsx:59
+#: src/views/home/QuickApps.tsx:63
 msgid "Apps"
 msgstr "Приложения"
 
@@ -2344,6 +2344,7 @@ msgstr "Движок контейнеров не установлен"
 
 #: src/router/guard/app-install-guard.ts:20
 #: src/views/app/InstalledView.tsx:126
+#: src/views/home/QuickApps.tsx:124
 msgid "App not installed"
 msgstr "Приложение не установлено"
 
@@ -2643,6 +2644,7 @@ msgid "Version"
 msgstr "Версия"
 
 #: src/views/app/ItemTable.tsx:85
+#: src/views/home/QuickApps.tsx:98
 msgid "Show in Home"
 msgstr "На главной"
 
@@ -10339,17 +10341,21 @@ msgstr "Внутренняя версия панели"
 msgid "Panel Compile Information"
 msgstr "Сведения о сборке панели"
 
-#: src/views/home/QuickApps.tsx:47
+#: src/views/home/QuickApps.tsx:51
 msgid "Order updated"
 msgstr "Порядок обновлен"
 
-#: src/views/home/QuickApps.tsx:57
+#: src/views/home/QuickApps.tsx:61
 msgid "You have not set any apps to display here!"
 msgstr "Вы еще не добавили сюда приложения!"
 
-#: src/views/home/QuickApps.tsx:86
+#: src/views/home/QuickApps.tsx:92
 msgid "Quick Apps"
 msgstr "Быстрый доступ"
+
+#: src/views/home/QuickApps.tsx:102
+msgid "Customize"
+msgstr "Настроить"
 
 #: src/views/home/RealtimeMonitor.tsx:97
 msgid "Total Sent"
