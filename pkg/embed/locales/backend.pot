@@ -6227,15 +6227,15 @@ msgstr ""
 msgid "module %s does not exist"
 msgstr ""
 
-#: internal/biz/monitor.go:107
+#: internal/biz/monitor.go:127
 msgid "monitor data cleared"
 msgstr ""
 
-#: internal/biz/monitor.go:89
+#: internal/biz/monitor.go:109
 msgid "monitor setting updated"
 msgstr ""
 
-#: internal/biz/monitor.go:69
+#: internal/biz/monitor.go:89
 msgid "monitor setting viewed"
 msgstr ""
 
