@@ -144,8 +144,8 @@ func (uc *ToolboxMigrationUsecase) pushDatabase(
 		return nil, errors.New(uc.t.Get("database export failed: %v", err))
 	}
 
-	// 不带用户的建库在对端幂等，可原样重试
-	if _, err = uc.remote.Request(ctx, conn, "POST", "/api/database", &request.DatabaseCreate{ServerID: remoteServer, Name: item.TargetName}); err != nil {
+	// 库已存在视为成功，可原样重试
+	if _, err = uc.remote.Request(ctx, conn, "POST", "/api/database", &request.DatabaseCreate{ServerID: remoteServer, Name: item.TargetName, IfNotExists: true}); err != nil {
 		return nil, errors.New(uc.t.Get("failed to create database on target: %v", err))
 	}
 	// 仅面板登记的属主在对端已建好角色

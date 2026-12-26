@@ -54,45 +54,53 @@ func GetYAML(cfg map[string]any, key string) string {
 	return GetYAML(child, rest)
 }
 
-// SetYAML 以平铺键写入配置项并清理同名嵌套键
+// SetYAML 以平铺键写入配置项并清理同名嵌套键，值为空时删除该项
 func SetYAML(cfg map[string]any, key string, value string) {
-	if value == "" {
-		return
+	if value == "" && GetYAML(cfg, key) == "" {
+		return // 列表等读不出的值保持原样
 	}
 
-	cfg[key] = value
-	prefix, rest, nested := strings.Cut(key, ".")
-	if !nested {
-		return
-	}
-	child, ok := cfg[prefix].(map[string]any)
-	if !ok {
-		return
-	}
-	delete(child, rest)
-	if len(child) == 0 {
-		delete(cfg, prefix)
+	deleteYAML(cfg, key)
+	if value != "" {
+		cfg[key] = value
 	}
 }
 
-// SetYAMLNested 以嵌套键写入配置项并清理同名平铺键
+// SetYAMLNested 以嵌套键写入配置项并清理同名平铺键，值为空时删除该项
 func SetYAMLNested(cfg map[string]any, key string, value string) {
+	if value == "" && GetYAML(cfg, key) == "" {
+		return // 列表等读不出的值保持原样
+	}
+
+	deleteYAML(cfg, key)
 	if value == "" {
 		return
 	}
+	for {
+		prefix, rest, nested := strings.Cut(key, ".")
+		if !nested {
+			cfg[key] = value
+			return
+		}
+		child, ok := cfg[prefix].(map[string]any)
+		if !ok {
+			child = make(map[string]any)
+			cfg[prefix] = child
+		}
+		cfg, key = child, rest
+	}
+}
 
+// deleteYAML 删除配置项的平铺键与嵌套键，父级变空时一并删除
+func deleteYAML(cfg map[string]any, key string) {
+	delete(cfg, key)
 	prefix, rest, nested := strings.Cut(key, ".")
-	if !nested {
-		cfg[key] = value
+	child, ok := cfg[prefix].(map[string]any)
+	if !nested || !ok {
 		return
 	}
-
-	// GetYAML 优先读平铺键，须先删除
-	delete(cfg, key)
-	child, ok := cfg[prefix].(map[string]any)
-	if !ok {
-		child = make(map[string]any)
-		cfg[prefix] = child
+	deleteYAML(child, rest)
+	if len(child) == 0 {
+		delete(cfg, prefix)
 	}
-	SetYAMLNested(child, rest, value)
 }

@@ -6,12 +6,8 @@ import (
 	"time"
 )
 
-const (
-	// HealthLevelError 需要用户立即处理
-	HealthLevelError = "error"
-	// HealthLevelWarning 已自动降级的提示性问题
-	HealthLevelWarning = "warning"
-)
+// HealthLevelError 需要用户立即处理
+const HealthLevelError = "error"
 
 // HealthIssue 健康问题，Key 用于前端翻译
 type HealthIssue struct {

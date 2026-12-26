@@ -109,6 +109,48 @@ func TestSSHLocalFileOps(t *testing.T) {
 	}
 }
 
+func TestSSHTransferInterrupted(t *testing.T) {
+	db := newDBForTest(t)
+	must.NoError(t, db.AutoMigrate(&biz.SSH{}))
+	repo := &sshRepo{t: gotext.NewLocale("", "en"), db: db, conns: make(map[uint]*sftpConn)}
+
+	root := t.TempDir()
+	must.NoError(t, repo.Create(&request.SSHCreate{Name: "host", Host: "127.0.0.1", Port: newSFTPServerForTest(t, root), AuthMethod: "password", User: "root", Password: "secret"}))
+	hosts, _, err := repo.List(1, 10)
+	must.NoError(t, err)
+
+	src := filepath.Join(t.TempDir(), "src.bin")
+	must.NoError(t, os.WriteFile(src, bytes.Repeat([]byte("x"), 1<<20), 0640))
+
+	local := t.TempDir()
+	for _, target := range []struct {
+		id        uint
+		dir, path string
+	}{
+		{0, local, filepath.Join(local, "dst.bin")},
+		{hosts[0].ID, root, "dst.bin"},
+	} {
+		file := filepath.Join(target.dir, "dst.bin")
+		must.NoError(t, os.WriteFile(file, []byte("old"), 0644))
+
+		// 传输途中取消，目标文件不变且不留临时文件
+		ctx, cancel := context.WithCancel(t.Context())
+		check.Error(t, repo.TransferFile(ctx, 0, src, target.id, target.path, func(int64, int64) { cancel() }))
+		got, err := os.ReadFile(file)
+		must.NoError(t, err)
+		check.Equal(t, string(got), "old")
+		entries, err := os.ReadDir(target.dir)
+		must.NoError(t, err)
+		check.Len(t, entries, 1)
+
+		must.NoError(t, repo.TransferFile(t.Context(), 0, src, target.id, target.path, func(int64, int64) {}))
+		stat, err := os.Stat(file)
+		must.NoError(t, err)
+		check.Equal(t, stat.Size(), int64(1<<20))
+		check.Equal(t, stat.Mode().Perm(), os.FileMode(0640))
+	}
+}
+
 func TestSSHCachedConnDroppedOnUpdateAndDelete(t *testing.T) {
 	db := newDBForTest(t)
 	must.NoError(t, db.AutoMigrate(&biz.SSH{}))

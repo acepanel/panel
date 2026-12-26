@@ -85,7 +85,7 @@ func (Dialect) LSCacheConf(string) string {
 	return ""
 }
 
-// StatConf 格式名与 tag 须经 SafeName 转换
+// StatConf 格式名须经 SafeName 转换；tag 超过 32 个字符时 nginx 拒绝加载，不用网站名
 func (Dialect) StatConf(name string) (string, string) {
 	safe := types.SafeName(name)
 	shared := fmt.Sprintf(`log_format ace_stat_%s escape=json
@@ -108,7 +108,7 @@ func (Dialect) StatConf(name string) (string, string) {
   '"https":"$https",'
   '"upstream_time":"$upstream_response_time",'
   '"upstream_status":"$upstream_status"}';`, safe, name)
-	site := fmt.Sprintf("client_body_in_single_buffer on;\naccess_log syslog:server=unix:/tmp/ace_stats.sock,nohostname,tag=%s ace_stat_%s;", safe, safe)
+	site := fmt.Sprintf("client_body_in_single_buffer on;\naccess_log syslog:server=unix:/tmp/ace_stats.sock,nohostname,tag=ace_stat ace_stat_%s;", safe)
 	return shared, site
 }
 

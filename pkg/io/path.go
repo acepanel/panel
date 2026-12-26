@@ -113,7 +113,7 @@ func Cp(ctx context.Context, src, dst string) error {
 
 // Size 用 du 统计，硬链接只计一次
 func Size(ctx context.Context, path string) (int64, error) {
-	out, err := shell.Execf(ctx, "du -sb %s", shell.Quote(path))
+	out, err := shell.Execf(ctx, "du -sbD %s", shell.Quote(path))
 	if err != nil {
 		return 0, err
 	}

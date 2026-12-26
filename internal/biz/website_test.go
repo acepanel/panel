@@ -16,7 +16,9 @@ import (
 	mocks "github.com/acepanel/panel/v3/internal/mocks/biz"
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/pkg/acme"
+	"github.com/acepanel/panel/v3/pkg/db"
 	"github.com/acepanel/panel/v3/pkg/types"
+	"github.com/acepanel/panel/v3/pkg/websitestat"
 )
 
 func TestWebsiteObtainCertReuse(t *testing.T) {
@@ -126,4 +128,48 @@ func TestWebsiteObtainCertReuse(t *testing.T) {
 			check.Equal(t, certRepo.DeleteCalls()[0].ID, uint(4))
 		})
 	}
+}
+
+func TestWebsiteDeleteDatabase(t *testing.T) {
+	locale, logger := gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler)
+	var dropped []string
+	manager := &mocks.DatabaseManager{
+		DatabaseDropFunc: func(_ context.Context, name string) error {
+			dropped = append(dropped, name)
+			return nil
+		},
+		DatabasesFunc: func(context.Context) ([]db.Database, error) {
+			return []db.Database{{Name: "my_blog_example_com"}, {Name: "other"}}, nil
+		},
+		CloseFunc: func() {},
+	}
+	serverRepo := &mocks.DatabaseServerRepo{
+		FindByNameFunc: func(name string) (*biz.DatabaseServer, error) {
+			if name != "local_mysql" {
+				return nil, gorm.ErrRecordNotFound
+			}
+			return &biz.DatabaseServer{ID: 1}, nil
+		},
+		FindFunc:    func(id uint) (*biz.DatabaseServer, error) { return &biz.DatabaseServer{ID: id}, nil },
+		ManagerFunc: func(context.Context, *biz.DatabaseServer) (biz.DatabaseManager, error) { return manager, nil },
+	}
+	userRepo := &mocks.DatabaseUserRepo{
+		ListByNamesFunc: func(uint, []string) ([]*biz.DatabaseUser, error) { return nil, nil },
+	}
+	websiteRepo := &mocks.WebsiteRepo{
+		GetForDeleteFunc:    func(uint) (*biz.Website, error) { return &biz.Website{ID: 1, Name: "my-blog.example.com"}, nil },
+		RemoveFilesFunc:     func(context.Context, string, bool) error { return nil },
+		DeleteFunc:          func(*biz.Website) error { return nil },
+		ReloadWebServerFunc: func(context.Context) error { return nil },
+	}
+	statRepo := &mocks.WebsiteStatRepo{DeleteBySiteFunc: func(string) error { return nil }}
+	databaseUser := biz.NewDatabaseUserUsecase(locale, logger, serverRepo, userRepo)
+	usecase := biz.NewWebsiteUsecase(
+		nil, nil, biz.NewDatabaseUsecase(databaseUser, locale, logger, serverRepo), databaseUser, nil,
+		biz.NewWebsiteStatUsecase(locale, logger, statRepo, websitestat.NewAggregator()),
+		locale, logger, serverRepo, websiteRepo,
+	)
+
+	must.NoError(t, usecase.Delete(t.Context(), &request.WebsiteDelete{ID: 1, DB: true}))
+	check.DeepEqual(t, dropped, []string{"my_blog_example_com"})
 }

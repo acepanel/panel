@@ -88,6 +88,7 @@ const extendedStatus = `+-----------------------------------+----------+
 +-----------------------------------+----------+
 | Bytes_received                    | 2048     |
 | Bytes_sent                        | 1048576  |
+| Com_commit                        | 7200     |
 | Innodb_buffer_pool_read_requests  | 1000     |
 | Innodb_buffer_pool_reads          | 50       |
 | Key_read_requests                 | 200      |
@@ -112,6 +113,7 @@ func TestLoadItemsComputesHitRatesByName(t *testing.T) {
 
 	load := loadMap(s.loadItems(status))
 	check.Equal(t, load["Uptime"], "3600")
+	check.Equal(t, load["Transactions per Second"], "2.00")
 	check.Equal(t, load["Bytes Sent"], "1.00 MB")
 	check.Equal(t, load["Index Hit Rate"], "90.00%")
 	check.Equal(t, load["Innodb Index Hit Rate"], "95.00%")

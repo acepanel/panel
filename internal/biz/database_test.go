@@ -203,8 +203,10 @@ func TestDatabaseCreateExistingDatabase(t *testing.T) {
 	check.ErrorEqual(t, err, "database shop already exists")
 	err = usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", Username: "app"})
 	check.ErrorEqual(t, err, "database shop already exists")
-	must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop"}))
-	check.Len(t, manager.DatabasesCalls(), 3)
+	err = usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop"})
+	check.ErrorEqual(t, err, "database shop already exists")
+	must.NoError(t, usecase.Create(t.Context(), &request.DatabaseCreate{ServerID: 1, Name: "shop", IfNotExists: true}))
+	check.Len(t, manager.DatabasesCalls(), 4)
 }
 
 func TestDatabaseCreateOrder(t *testing.T) {

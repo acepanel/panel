@@ -152,8 +152,7 @@ func (uc *DatabaseUsecase) Create(ctx context.Context, req *request.DatabaseCrea
 		return err
 	}
 	if slices.ContainsFunc(databases, func(database db.Database) bool { return database.Name == req.Name }) {
-		// 不带用户时库已存在视为成功，兼容面板间推送
-		if req.Username == "" {
+		if req.IfNotExists {
 			return nil
 		}
 		return errors.New(uc.t.Get("database %s already exists", req.Name))

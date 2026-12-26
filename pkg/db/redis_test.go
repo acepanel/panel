@@ -1,6 +1,7 @@
 package db
 
 import (
+	"errors"
 	"fmt"
 	"path"
 	"strconv"
@@ -20,6 +21,7 @@ type fakeRedisConn struct {
 	keys   []string // SCAN 的返回顺序
 	values map[string]any
 	calls  []string
+	fail   string // 执行该命令时报错
 }
 
 func newFakeRedisConn(values map[string]any, keys ...string) *fakeRedisConn {
@@ -44,6 +46,9 @@ func (c *fakeRedisConn) Receive() (any, error)     { return nil, nil }
 func (c *fakeRedisConn) Do(command string, args ...any) (any, error) {
 	c.calls = append(c.calls, command)
 
+	if command == c.fail {
+		return nil, errors.New("ERR " + command)
+	}
 	if command == "SCAN" {
 		return c.scan(args), nil
 	}
@@ -70,6 +75,16 @@ func (c *fakeRedisConn) Do(command string, args ...any) (any, error) {
 		return int64(-1), nil
 	case "PERSIST", "EXPIRE":
 		return int64(1), nil
+	case "SET", "RPUSH", "SADD", "ZADD", "HSET":
+		c.values[cast.ToString(args[0])] = args[1:]
+		return "OK", nil
+	case "DEL":
+		delete(c.values, cast.ToString(args[0]))
+		return int64(1), nil
+	case "RENAME":
+		c.values[cast.ToString(args[1])] = value
+		delete(c.values, cast.ToString(args[0]))
+		return "OK", nil
 	case "STRLEN":
 		return int64(len(str)), nil
 	case "GET":
@@ -244,4 +259,27 @@ func TestRedisExpire(t *testing.T) {
 	r := &Redis{conn: conn}
 	must.NoError(t, r.Expire("k", 60))
 	check.DeepEqual(t, conn.calls, []string{"EXPIRE"})
+}
+
+func TestRedisSetKeyKeepsValueOnFailure(t *testing.T) {
+	for _, command := range []string{"ZADD", "EXPIRE", "RENAME"} {
+		conn := newFakeRedisConn(map[string]any{"rank": "old"}, "rank")
+		conn.fail = command
+		r := &Redis{conn: conn}
+
+		must.Error(t, r.SetKey("rank", `{"a":"x"}`, "zset", 60))
+		check.DeepEqual(t, conn.values, map[string]any{"rank": "old"})
+	}
+}
+
+func TestRedisSetKeyReplacesValue(t *testing.T) {
+	conn := newFakeRedisConn(map[string]any{"list": "old"}, "list")
+	r := &Redis{conn: conn}
+
+	must.NoError(t, r.SetKey("list", `["a","b"]`, "list", 0))
+	check.DeepEqual(t, conn.values, map[string]any{"list": []any{"a", "b"}})
+	check.Equal(t, conn.count("EXPIRE"), 0)
+
+	must.NoError(t, r.SetKey("list", `[]`, "list", 0))
+	check.Equal(t, len(conn.values), 0)
 }

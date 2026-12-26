@@ -37,7 +37,7 @@ func TestCronCreatePathBackupNames(t *testing.T) {
 	var created *biz.Cron
 	usecase = biz.NewCronUsecase(&mocks.CronRepo{
 		GenerateScriptFunc: func(string, types.CronConfig, string) string { return "" },
-		WriteNewScriptFunc: func(context.Context, string) (string, string, error) { return "a.sh", "a.log", nil },
+		WriteNewScriptFunc: func(string) (string, string, error) { return "a.sh", "a.log", nil },
 		CreateFunc: func(cron *biz.Cron) error {
 			created = cron
 			return nil
@@ -47,4 +47,14 @@ func TestCronCreatePathBackupNames(t *testing.T) {
 	req.BackupName = "{parent}_{name}"
 	must.NoError(t, usecase.Create(t.Context(), req))
 	check.Equal(t, created.Config.BackupName, req.BackupName)
+}
+
+// 改成已有的名称时直接拒绝，不能先覆盖脚本
+func TestCronUpdateDuplicateName(t *testing.T) {
+	usecase := biz.NewCronUsecase(&mocks.CronRepo{
+		GetFunc:        func(id uint) (*biz.Cron, error) { return &biz.Cron{ID: id, Name: "a", Type: "shell"}, nil },
+		NameExistsFunc: func(name string) (bool, error) { return name == "b", nil },
+	}, gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler))
+
+	check.ErrorContains(t, usecase.Update(t.Context(), &request.CronUpdate{ID: 1, Name: "b"}), "already exists")
 }

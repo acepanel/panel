@@ -49,11 +49,20 @@ func (s *ProcessService) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	statuses := map[string]string{
+		"R": process.Running,
+		"S": process.Sleep,
+		"T": process.Stop,
+		"I": process.Idle,
+		"Z": process.Zombie,
+		"W": process.Wait,
+		"L": process.Lock,
+	}
 	data := make([]types.ProcessData, 0, len(processes))
 	for proc := range slices.Values(processes) {
 		procData := s.processProcessBasic(proc)
 
-		if req.Status != "" && procData.Status != req.Status {
+		if req.Status != "" && procData.Status != statuses[req.Status] {
 			continue
 		}
 

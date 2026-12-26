@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -449,25 +450,7 @@ func (s *WsService) CertRenew(w http.ResponseWriter, r *http.Request) {
 
 // PanelUpdate 升级面板并实时推送进度
 func (s *WsService) PanelUpdate(w http.ResponseWriter, r *http.Request) {
-	// 前置检查与建连须在 app.Status 变更前完成
-	if offline, _ := s.settingRepo.GetBool(biz.SettingKeyOfflineMode); offline {
-		Error(w, http.StatusForbidden, s.t.Get("unable to update in offline mode"))
-		return
-	}
-	if s.taskRepo.HasRunningTask() {
-		Error(w, http.StatusInternalServerError, s.t.Get("background task is running, updating is prohibited, please try again later"))
-		return
-	}
-	release, err := s.backupRepo.LatestPanel()
-	if err != nil {
-		Error(w, http.StatusInternalServerError, s.t.Get("failed to get the latest version: %v", err))
-		return
-	}
-	if release.URL == "" {
-		Error(w, http.StatusInternalServerError, s.t.Get("failed to get the latest version download link"))
-		return
-	}
-
+	// 建连须在 app.Status 变更前完成
 	ws, err := upgradeWS(w, r, s.conf)
 	if err != nil {
 		s.log.Warn(s.t.Get("upgrade panel update ws error"), slog.Any("err", err))
@@ -475,15 +458,15 @@ func (s *WsService) PanelUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	defer func(ws *websocket.Conn) { _ = ws.CloseNow() }(ws)
 
-	// 独立 context 写入，请求取消后仍能发出最终状态
+	// 请求取消后仍能发出最终状态
 	//nolint:contextcheck
 	write := func(status, msg string) {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)
 		defer cancel()
 		_ = s.writeJSON(ctx, ws, map[string]any{"status": status, "msg": msg})
 	}
 
-	if err = s.backupRepo.UpdatePanel(r.Context(), release, func(msg string) { write("progress", msg) }); err != nil {
+	if err = s.updatePanel(r.Context(), func(msg string) { write("progress", msg) }); err != nil {
 		write("error", err.Error())
 		_ = ws.Close(websocket.StatusNormalClosure, "")
 		return
@@ -493,6 +476,25 @@ func (s *WsService) PanelUpdate(w http.ResponseWriter, r *http.Request) {
 	_ = ws.Close(websocket.StatusNormalClosure, "")
 
 	tools.RestartPanel(r.Context())
+}
+
+// updatePanel 检查能否升级并执行
+func (s *WsService) updatePanel(ctx context.Context, progress func(msg string)) error {
+	if offline, _ := s.settingRepo.GetBool(biz.SettingKeyOfflineMode); offline {
+		return errors.New(s.t.Get("unable to update in offline mode"))
+	}
+	if s.taskRepo.HasRunningTask() {
+		return errors.New(s.t.Get("background task is running, updating is prohibited, please try again later"))
+	}
+	release, err := s.backupRepo.LatestPanel()
+	if err != nil {
+		return errors.New(s.t.Get("failed to get the latest version: %v", err))
+	}
+	if release.URL == "" {
+		return errors.New(s.t.Get("failed to get the latest version download link"))
+	}
+
+	return s.backupRepo.UpdatePanel(ctx, release, progress)
 }
 
 // followContainer 跟踪容器日志并转发到 WebSocket
@@ -514,7 +516,11 @@ func (s *WsService) followContainer(ctx context.Context, ws *websocket.Conn, id 
 	// 只推送新增日志，历史日志由 /file/tail 加载
 	if err := s.containerRepo.FollowLogs(ctx, id, &wsBinaryWriter{ctx: ctx, ws: ws}); err != nil {
 		_ = ws.Close(websocket.StatusNormalClosure, err.Error())
+		return
 	}
+
+	// 容器停止后日志随之结束
+	_ = ws.Close(websocket.StatusNormalClosure, "")
 }
 
 // handleCertWs 处理证书操作的 WebSocket 会话

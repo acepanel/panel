@@ -2,8 +2,11 @@
 package confval
 
 import (
+	"iter"
 	"slices"
 	"strings"
+
+	"github.com/samber/lo"
 )
 
 // Codec 描述一种行式配置文件的书写约定
@@ -67,19 +70,9 @@ func (c Codec) Get(content, key string) string {
 
 // GetIn 在指定分组内读取配置项
 func (c Codec) GetIn(content, section, key string) string {
-	current := ""
-	for raw := range strings.SplitSeq(content, "\n") {
-		if name, ok := sectionName(raw); ok {
-			current = name
-			continue
-		}
-		if c.Sections && current != section {
-			continue
-		}
-
+	for _, parsed := range c.matches(strings.Split(content, "\n"), section, key) {
 		// 被注释掉的配置项视为未设置
-		parsed := c.parse(raw)
-		if parsed.ok && parsed.commented == "" && parsed.key == key {
+		if parsed.commented == "" {
 			return parsed.value
 		}
 	}
@@ -97,69 +90,75 @@ func (c Codec) SetIn(content, section, key, value string) string {
 	value = strings.NewReplacer("\n", "", "\r", "").Replace(value)
 
 	raws := strings.Split(content, "\n")
-	result := make([]string, 0, len(raws)+3)
-	current := ""
-	found := false
-	// 目标分组末行在 result 中的下标
-	sectionEnd := -1
 
-	for _, raw := range raws {
+	// 没有生效项时取最后一处被注释的重新启用，其余同名注释可能是说明文字，保持原样
+	index, active := -1, false
+	var duplicated []int
+	for i, parsed := range c.matches(raws, section, key) {
+		switch {
+		case active && parsed.commented == "":
+			duplicated = append(duplicated, i)
+		case !active:
+			index, active = i, parsed.commented == ""
+		}
+	}
+
+	if index < 0 {
+		if value == "" {
+			return content
+		}
+		return strings.Join(c.insert(raws, section, c.AppendIndent+c.format(key, value)), "\n")
+	}
+
+	parsed := c.parse(raws[index])
+	if value != "" {
+		raws[index] = parsed.indent + c.format(key, value) + trailing(parsed.comment)
+	} else if active {
+		raws[index] = parsed.indent + c.comment() + " " + strings.TrimSpace(raws[index])
+	}
+
+	return strings.Join(lo.WithoutNth(raws, duplicated...), "\n")
+}
+
+// insert 在分组末尾插入一行，分组不存在时补建
+func (c Codec) insert(raws []string, section, newLine string) []string {
+	if !c.Sections {
+		return append(raws, newLine)
+	}
+
+	current, end := "", -1
+	for i, raw := range raws {
 		if name, ok := sectionName(raw); ok {
 			current = name
-			result = append(result, raw)
-			continue
 		}
-		if c.Sections && current == section && strings.TrimSpace(raw) != "" {
-			sectionEnd = len(result)
+		if current == section && strings.TrimSpace(raw) != "" {
+			end = i
 		}
-		if c.Sections && current != section {
-			result = append(result, raw)
-			continue
-		}
+	}
+	if end < 0 {
+		return append(raws, "", "["+section+"]", newLine)
+	}
 
-		// 注释掉的配置项同样参与匹配，便于重新启用
-		parsed := c.parse(raw)
-		if !parsed.ok || parsed.key != key {
-			result = append(result, raw)
-			continue
-		}
+	return slices.Insert(raws, end+1, newLine)
+}
 
-		// 重复的同名项只保留第一处
-		if found {
-			continue
-		}
-		found = true
-
-		if value == "" {
-			if parsed.commented == "" {
-				result = append(result, parsed.indent+c.comment()+" "+strings.TrimSpace(raw))
-			} else {
-				result = append(result, raw)
+// matches 遍历分组内的同名配置项，含被注释掉的
+func (c Codec) matches(raws []string, section, key string) iter.Seq2[int, line] {
+	return func(yield func(int, line) bool) {
+		current := ""
+		for i, raw := range raws {
+			if name, ok := sectionName(raw); ok {
+				current = name
+				continue
 			}
-			continue
+			if c.Sections && current != section {
+				continue
+			}
+			if parsed := c.parse(raw); parsed.ok && parsed.key == key && !yield(i, parsed) {
+				return
+			}
 		}
-
-		result = append(result, parsed.indent+c.format(key, value)+trailing(parsed.comment))
-		if c.Sections {
-			sectionEnd = len(result) - 1
-		}
 	}
-
-	if found || value == "" {
-		return strings.Join(result, "\n")
-	}
-
-	newLine := c.AppendIndent + c.format(key, value)
-	switch {
-	case !c.Sections:
-		result = append(result, newLine)
-	case sectionEnd >= 0:
-		result = slices.Insert(result, sectionEnd+1, newLine)
-	default:
-		result = append(result, "", "["+section+"]", newLine)
-	}
-
-	return strings.Join(result, "\n")
 }
 
 // parse 将一行拆解为缩进、注释状态、键、值与行尾注释

@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	stdos "os"
+	"slices"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
@@ -81,10 +82,12 @@ func (s *App) Processes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var processes []Process
+	states := []string{"STOPPED", "STARTING", "RUNNING", "BACKOFF", "STOPPING", "EXITED", "FATAL", "UNKNOWN"}
+	processes := make([]Process, 0)
 	for line := range strings.SplitSeq(out, "\n") {
+		// 连不上 supervisord 时输出的是报错
 		fields := strings.Fields(line)
-		if len(fields) < 2 {
+		if len(fields) < 2 || !slices.Contains(states, fields[1]) {
 			continue
 		}
 

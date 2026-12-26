@@ -722,6 +722,15 @@ func (s *App) loadItems(status map[string]string) []types.NV {
 		status["Qcache_hit_rate"] = fmt.Sprintf("%.2f%%", rate)
 	}
 
+	// Com_* 是启动以来的累计值
+	if uptime := cast.ToFloat64(status["Uptime"]); uptime > 0 {
+		for _, key := range []string{"Com_commit", "Com_rollback"} {
+			if count, ok := status[key]; ok {
+				status[key] = fmt.Sprintf("%.2f", cast.ToFloat64(count)/uptime)
+			}
+		}
+	}
+
 	items := []struct {
 		key   string
 		name  string

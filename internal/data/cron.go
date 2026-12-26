@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/leonelquinteros/gotext"
 	"github.com/libtnb/utils/str"
@@ -27,6 +28,7 @@ const cronLockSkipCode = 200
 type cronRepo struct {
 	t  *gotext.Locale
 	db *gorm.DB
+	mu sync.Mutex // 串行化 crontab 的读改写
 }
 
 func NewCronRepo(db *gorm.DB, t *gotext.Locale) biz.CronRepo {
@@ -59,6 +61,14 @@ func (r *cronRepo) Get(id uint) (*biz.Cron, error) {
 	}
 
 	return cron, nil
+}
+
+func (r *cronRepo) NameExists(name string) (bool, error) {
+	var count int64
+	if err := r.db.Model(&biz.Cron{}).Where("name = ?", name).Count(&count).Error; err != nil {
+		return false, err
+	}
+	return count > 0, nil
 }
 
 func (r *cronRepo) Create(cron *biz.Cron) error {
@@ -150,32 +160,27 @@ func (r *cronRepo) GenerateScript(typ string, config types.CronConfig, rawScript
 }
 
 // WriteNewScript 返回随机命名的脚本与日志路径
-func (r *cronRepo) WriteNewScript(ctx context.Context, script string) (string, string, error) {
+func (r *cronRepo) WriteNewScript(script string) (string, string, error) {
 	shellDir := app.Root + "/server/cron/"
 	shellLogDir := app.Root + "/server/cron/logs/"
 	shellFile := str.Random(16)
-	if err := io.Write(filepath.Join(shellDir, shellFile+".sh"), script, 0700); err != nil {
+	if err := r.WriteScript(filepath.Join(shellDir, shellFile+".sh"), script); err != nil {
 		return "", "", err
 	}
-	_, _ = shell.Execf(ctx, "dos2unix %s%s.sh", shellDir, shellFile)
 
 	return shellDir + shellFile + ".sh", shellLogDir + shellFile + ".log", nil
 }
 
+// WriteScript 写入脚本，换行符统一为 LF
 func (r *cronRepo) WriteScript(path, script string) error {
-	return io.Write(path, script, 0700)
-}
-
-func (r *cronRepo) Dos2Unix(ctx context.Context, path string) error {
-	if out, err := shell.Execf(ctx, "dos2unix %s", path); err != nil {
-		return errors.New(out)
-	}
-
-	return nil
+	return io.Write(path, strings.ReplaceAll(script, "\r\n", "\n"), 0700)
 }
 
 // AddToSystem 写入 crontab
 func (r *cronRepo) AddToSystem(ctx context.Context, cron *biz.Cron) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
 	cmd := cron.Shell
 	if cron.Config.Flock {
 		lockFile := strings.TrimSuffix(cron.Shell, ".sh") + ".lock"
@@ -198,10 +203,13 @@ func (r *cronRepo) AddToSystem(ctx context.Context, cron *biz.Cron) error {
 		return err
 	}
 
-	return r.restartCron(ctx)
+	return r.startCron(ctx)
 }
 
 func (r *cronRepo) DeleteFromSystem(ctx context.Context, cron *biz.Cron) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
 	wrapperPath := strings.TrimSuffix(cron.Shell, ".sh") + "_wrapper.sh"
 	_, _ = shell.Execf(ctx, `( crontab -l | grep -v -F "%s" ) | crontab -`, wrapperPath)
 	_ = io.Remove(wrapperPath)
@@ -211,7 +219,7 @@ func (r *cronRepo) DeleteFromSystem(ctx context.Context, cron *biz.Cron) error {
 		return err
 	}
 
-	return r.restartCron(ctx)
+	return r.startCron(ctx)
 }
 
 // RemoveFiles 删除脚本、日志及关联文件
@@ -294,13 +302,14 @@ rm -f "$FLAG"
 `, wrapperPathEnv, seconds, count, cmd, logFile, cronLockSkipCode, id)
 }
 
-func (r *cronRepo) restartCron(ctx context.Context) error {
+// startCron 确保 cron 在运行，它会自行发现 crontab 的变化，频繁重启会被 systemd 拒绝
+func (r *cronRepo) startCron(ctx context.Context) error {
 	if os.IsRHEL() {
-		return systemctl.Restart(ctx, "crond")
+		return systemctl.Start(ctx, "crond")
 	}
 
 	if os.IsDebian() || os.IsUbuntu() {
-		return systemctl.Restart(ctx, "cron")
+		return systemctl.Start(ctx, "cron")
 	}
 
 	return errors.New(r.t.Get("unsupported system"))

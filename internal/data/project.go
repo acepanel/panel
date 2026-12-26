@@ -8,9 +8,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/coreos/go-systemd/v22/unit"
 	"github.com/leonelquinteros/gotext"
@@ -23,6 +25,8 @@ import (
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
+
+var timespanRegexp = regexp.MustCompile(`(\d+(?:\.\d+)?)\s*([a-z]*)`)
 
 type projectRepo struct {
 	t  *gotext.Locale
@@ -134,6 +138,8 @@ func (r *projectRepo) parseUnitSection(detail *types.ProjectDetail, opt *unit.Un
 		detail.After = append(detail.After, strings.Fields(opt.Value)...)
 	case "Before":
 		detail.Before = append(detail.Before, strings.Fields(opt.Value)...)
+	case "StartLimitBurst":
+		detail.RestartMax = cast.ToInt(opt.Value)
 	}
 }
 
@@ -157,18 +163,12 @@ func (r *projectRepo) parseServiceSection(detail *types.ProjectDetail, opt *unit
 		detail.Restart = opt.Value
 	case "RestartSec":
 		detail.RestartSec = opt.Value
-	case "StartLimitBurst":
-		if v, err := strconv.Atoi(opt.Value); err == nil {
-			detail.RestartMax = v
-		}
+	case "StartLimitBurst": // 旧版本写在此段
+		detail.RestartMax = cast.ToInt(opt.Value)
 	case "TimeoutStartSec":
-		if v, err := strconv.Atoi(opt.Value); err == nil {
-			detail.TimeoutStartSec = v
-		}
+		detail.TimeoutStartSec = int(r.parseTimespan(opt.Value).Seconds())
 	case "TimeoutStopSec":
-		if v, err := strconv.Atoi(opt.Value); err == nil {
-			detail.TimeoutStopSec = v
-		}
+		detail.TimeoutStopSec = int(r.parseTimespan(opt.Value).Seconds())
 	case "Environment":
 		if kv := r.parseEnvironment(opt.Value); kv != nil {
 			detail.Environments = append(detail.Environments, *kv)
@@ -177,7 +177,7 @@ func (r *projectRepo) parseServiceSection(detail *types.ProjectDetail, opt *unit
 		detail.StandardOutput = opt.Value
 	case "StandardError":
 		detail.StandardError = opt.Value
-	case "MemoryLimit":
+	case "MemoryMax", "MemoryLimit":
 		if v, err := r.parseBytes(opt.Value); err == nil {
 			detail.MemoryLimit = v
 		}
@@ -239,6 +239,21 @@ func (r *projectRepo) parseBytes(value string) (float64, error) {
 	}
 
 	return cast.ToFloat64(value) * multiplier, nil
+}
+
+// parseTimespan 解析 systemd 时间跨度 (如 90, 5s, 1min 30s)，无法识别时为 0
+func (r *projectRepo) parseTimespan(value string) time.Duration {
+	units := map[string]time.Duration{
+		"": time.Second, "s": time.Second, "sec": time.Second,
+		"ms": time.Millisecond, "msec": time.Millisecond,
+		"m": time.Minute, "min": time.Minute,
+		"h": time.Hour, "hr": time.Hour,
+	}
+	var total time.Duration
+	for _, part := range timespanRegexp.FindAllStringSubmatch(value, -1) {
+		total += time.Duration(cast.ToFloat64(part[1]) * float64(units[part[2]]))
+	}
+	return total
 }
 
 // parsePercent 解析百分比 (如 50%)
@@ -359,6 +374,12 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 		add("Unit", "After", "network.target")
 	}
 	add("Unit", "Before", req.Before...)
+	if req.RestartMax > 0 {
+		// systemd 默认只统计 10 秒内的启动，窗口须随重启间隔放宽，否则达不到次数上限
+		window := time.Duration(req.RestartMax) * (r.parseTimespan(req.RestartSec) + 10*time.Second)
+		add("Unit", "StartLimitIntervalSec", strconv.Itoa(int(window.Seconds())))
+		add("Unit", "StartLimitBurst", strconv.Itoa(req.RestartMax))
+	}
 
 	add("Service", "Type", "simple")
 	add("Service", "WorkingDirectory", workingDir)
@@ -370,9 +391,6 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 	set("User", req.User)
 	add("Service", "Restart", cmp.Or(req.Restart, "on-failure"))
 	set("RestartSec", req.RestartSec)
-	if req.RestartMax > 0 {
-		add("Service", "StartLimitBurst", strconv.Itoa(req.RestartMax))
-	}
 	if req.TimeoutStartSec > 0 {
 		add("Service", "TimeoutStartSec", strconv.Itoa(req.TimeoutStartSec))
 	}
@@ -386,7 +404,7 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 	set("StandardError", req.StandardError)
 
 	if req.MemoryLimit > 0 {
-		add("Service", "MemoryLimit", r.formatBytes(req.MemoryLimit))
+		add("Service", "MemoryMax", r.formatBytes(req.MemoryLimit))
 	}
 	set("CPUQuota", req.CPUQuota)
 
@@ -407,11 +425,13 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 
 	managedUnitKeys := map[string]map[string]bool{
 		"Unit": {
-			"Description": true,
-			"Requires":    true,
-			"Wants":       true,
-			"After":       true,
-			"Before":      true,
+			"Description":           true,
+			"Requires":              true,
+			"Wants":                 true,
+			"After":                 true,
+			"Before":                true,
+			"StartLimitIntervalSec": true,
+			"StartLimitBurst":       true,
 		},
 		"Service": {
 			"Type":             true,
@@ -424,13 +444,14 @@ func (r *projectRepo) unitOptions(req *request.ProjectUpdate, existing []*unit.U
 			"User":             true,
 			"Restart":          true,
 			"RestartSec":       true,
-			"StartLimitBurst":  true,
+			"StartLimitBurst":  true, // 旧版本写在此段，保存时移到 Unit
 			"TimeoutStartSec":  true,
 			"TimeoutStopSec":   true,
 			"Environment":      true,
 			"StandardOutput":   true,
 			"StandardError":    true,
-			"MemoryLimit":      true,
+			"MemoryMax":        true,
+			"MemoryLimit":      true, // 已弃用，保存时换成 MemoryMax
 			"CPUQuota":         true,
 			"NoNewPrivileges":  true,
 			"PrivateTmp":       true,

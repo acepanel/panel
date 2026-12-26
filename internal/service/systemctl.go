@@ -70,6 +70,23 @@ func (s *SystemctlService) IsEnabled(w http.ResponseWriter, r *http.Request) {
 	Success(w, enabled)
 }
 
+// Usage 服务的资源占用，页面会持续轮询，不记操作日志
+func (s *SystemctlService) Usage(w http.ResponseWriter, r *http.Request) {
+	req, err := Bind[request.SystemctlService](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+
+	usage, err := systemctl.GetUsage(r.Context(), req.Service)
+	if err != nil {
+		Error(w, http.StatusInternalServerError, s.t.Get("failed to get %s service resource usage: %v", req.Service, err))
+		return
+	}
+
+	Success(w, usage)
+}
+
 func (s *SystemctlService) Enable(w http.ResponseWriter, r *http.Request) {
 	s.operate(w, r, systemctl.Enable, s.t.Get("service enabled"), func(service string, err error) string {
 		return s.t.Get("failed to enable %s service: %v", service, err)

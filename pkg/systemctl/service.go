@@ -130,16 +130,18 @@ func IsEnabled(ctx context.Context, name string) (bool, error) {
 	return out == "enabled" || out == "static" || out == "indirect", nil
 }
 
+// Start 启动服务，先清零启动计数，避免触发 systemd 的频率限制
 func Start(ctx context.Context, name string) error {
-	return change(ctx, "systemctl start '%s'", name)
+	return change(ctx, "systemctl reset-failed '%[1]s' 2>/dev/null; systemctl start '%[1]s'", name)
 }
 
 func Stop(ctx context.Context, name string) error {
 	return change(ctx, "systemctl stop '%s'", name)
 }
 
+// Restart 重启服务，先清零启动计数，避免触发 systemd 的频率限制
 func Restart(ctx context.Context, name string) error {
-	return change(ctx, "systemctl restart '%s'", name)
+	return change(ctx, "systemctl reset-failed '%[1]s' 2>/dev/null; systemctl restart '%[1]s'", name)
 }
 
 func Reload(ctx context.Context, name string) error {

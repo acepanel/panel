@@ -171,16 +171,6 @@ func (b *Block) FindOne(path string) *Directive {
 	return nil
 }
 
-func (b *Block) FindBlocks(path string) []*Directive {
-	var out []*Directive
-	for _, d := range b.Find(path) {
-		if d.Block != nil {
-			out = append(out, d)
-		}
-	}
-	return out
-}
-
 // Walk 深度优先遍历全部指令，含嵌套子块
 func (b *Block) Walk(fn func(*Directive)) {
 	for _, d := range b.All() {

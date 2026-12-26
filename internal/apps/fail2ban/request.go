@@ -30,5 +30,5 @@ type Unban struct {
 }
 
 type SetWhiteList struct {
-	IP string `json:"ip" validate:"required"`
+	IP string `json:"ip"`
 }

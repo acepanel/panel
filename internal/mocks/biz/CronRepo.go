@@ -37,9 +37,6 @@ var _ biz.CronRepo = &CronRepo{}
 //			DeleteFromSystemFunc: func(ctx context.Context, cron *biz.Cron) error {
 //				panic("mock out the DeleteFromSystem method")
 //			},
-//			Dos2UnixFunc: func(ctx context.Context, path string) error {
-//				panic("mock out the Dos2Unix method")
-//			},
 //			GenerateScriptFunc: func(typ string, config types.CronConfig, rawScript string) string {
 //				panic("mock out the GenerateScript method")
 //			},
@@ -49,13 +46,16 @@ var _ biz.CronRepo = &CronRepo{}
 //			ListFunc: func(page uint, limit uint) ([]*biz.Cron, int64, error) {
 //				panic("mock out the List method")
 //			},
+//			NameExistsFunc: func(name string) (bool, error) {
+//				panic("mock out the NameExists method")
+//			},
 //			RemoveFilesFunc: func(ctx context.Context, cron *biz.Cron) error {
 //				panic("mock out the RemoveFiles method")
 //			},
 //			SaveFunc: func(cron *biz.Cron) error {
 //				panic("mock out the Save method")
 //			},
-//			WriteNewScriptFunc: func(ctx context.Context, script string) (string, string, error) {
+//			WriteNewScriptFunc: func(script string) (string, string, error) {
 //				panic("mock out the WriteNewScript method")
 //			},
 //			WriteScriptFunc: func(path string, script string) error {
@@ -83,9 +83,6 @@ type CronRepo struct {
 	// DeleteFromSystemFunc mocks the DeleteFromSystem method.
 	DeleteFromSystemFunc func(ctx context.Context, cron *biz.Cron) error
 
-	// Dos2UnixFunc mocks the Dos2Unix method.
-	Dos2UnixFunc func(ctx context.Context, path string) error
-
 	// GenerateScriptFunc mocks the GenerateScript method.
 	GenerateScriptFunc func(typ string, config types.CronConfig, rawScript string) string
 
@@ -95,6 +92,9 @@ type CronRepo struct {
 	// ListFunc mocks the List method.
 	ListFunc func(page uint, limit uint) ([]*biz.Cron, int64, error)
 
+	// NameExistsFunc mocks the NameExists method.
+	NameExistsFunc func(name string) (bool, error)
+
 	// RemoveFilesFunc mocks the RemoveFiles method.
 	RemoveFilesFunc func(ctx context.Context, cron *biz.Cron) error
 
@@ -102,7 +102,7 @@ type CronRepo struct {
 	SaveFunc func(cron *biz.Cron) error
 
 	// WriteNewScriptFunc mocks the WriteNewScript method.
-	WriteNewScriptFunc func(ctx context.Context, script string) (string, string, error)
+	WriteNewScriptFunc func(script string) (string, string, error)
 
 	// WriteScriptFunc mocks the WriteScript method.
 	WriteScriptFunc func(path string, script string) error
@@ -136,13 +136,6 @@ type CronRepo struct {
 			// Cron is the cron argument value.
 			Cron *biz.Cron
 		}
-		// Dos2Unix holds details about calls to the Dos2Unix method.
-		Dos2Unix []struct {
-			// Ctx is the ctx argument value.
-			Ctx context.Context
-			// Path is the path argument value.
-			Path string
-		}
 		// GenerateScript holds details about calls to the GenerateScript method.
 		GenerateScript []struct {
 			// Typ is the typ argument value.
@@ -164,6 +157,11 @@ type CronRepo struct {
 			// Limit is the limit argument value.
 			Limit uint
 		}
+		// NameExists holds details about calls to the NameExists method.
+		NameExists []struct {
+			// Name is the name argument value.
+			Name string
+		}
 		// RemoveFiles holds details about calls to the RemoveFiles method.
 		RemoveFiles []struct {
 			// Ctx is the ctx argument value.
@@ -178,8 +176,6 @@ type CronRepo struct {
 		}
 		// WriteNewScript holds details about calls to the WriteNewScript method.
 		WriteNewScript []struct {
-			// Ctx is the ctx argument value.
-			Ctx context.Context
 			// Script is the script argument value.
 			Script string
 		}
@@ -196,10 +192,10 @@ type CronRepo struct {
 	lockCreate           sync.RWMutex
 	lockDelete           sync.RWMutex
 	lockDeleteFromSystem sync.RWMutex
-	lockDos2Unix         sync.RWMutex
 	lockGenerateScript   sync.RWMutex
 	lockGet              sync.RWMutex
 	lockList             sync.RWMutex
+	lockNameExists       sync.RWMutex
 	lockRemoveFiles      sync.RWMutex
 	lockSave             sync.RWMutex
 	lockWriteNewScript   sync.RWMutex
@@ -369,42 +365,6 @@ func (mock *CronRepo) DeleteFromSystemCalls() []struct {
 	return calls
 }
 
-// Dos2Unix calls Dos2UnixFunc.
-func (mock *CronRepo) Dos2Unix(ctx context.Context, path string) error {
-	if mock.Dos2UnixFunc == nil {
-		panic("CronRepo.Dos2UnixFunc: method is nil but CronRepo.Dos2Unix was just called")
-	}
-	callInfo := struct {
-		Ctx  context.Context
-		Path string
-	}{
-		Ctx:  ctx,
-		Path: path,
-	}
-	mock.lockDos2Unix.Lock()
-	mock.calls.Dos2Unix = append(mock.calls.Dos2Unix, callInfo)
-	mock.lockDos2Unix.Unlock()
-	return mock.Dos2UnixFunc(ctx, path)
-}
-
-// Dos2UnixCalls gets all the calls that were made to Dos2Unix.
-// Check the length with:
-//
-//	len(mockedCronRepo.Dos2UnixCalls())
-func (mock *CronRepo) Dos2UnixCalls() []struct {
-	Ctx  context.Context
-	Path string
-} {
-	var calls []struct {
-		Ctx  context.Context
-		Path string
-	}
-	mock.lockDos2Unix.RLock()
-	calls = mock.calls.Dos2Unix
-	mock.lockDos2Unix.RUnlock()
-	return calls
-}
-
 // GenerateScript calls GenerateScriptFunc.
 func (mock *CronRepo) GenerateScript(typ string, config types.CronConfig, rawScript string) string {
 	if mock.GenerateScriptFunc == nil {
@@ -513,6 +473,38 @@ func (mock *CronRepo) ListCalls() []struct {
 	return calls
 }
 
+// NameExists calls NameExistsFunc.
+func (mock *CronRepo) NameExists(name string) (bool, error) {
+	if mock.NameExistsFunc == nil {
+		panic("CronRepo.NameExistsFunc: method is nil but CronRepo.NameExists was just called")
+	}
+	callInfo := struct {
+		Name string
+	}{
+		Name: name,
+	}
+	mock.lockNameExists.Lock()
+	mock.calls.NameExists = append(mock.calls.NameExists, callInfo)
+	mock.lockNameExists.Unlock()
+	return mock.NameExistsFunc(name)
+}
+
+// NameExistsCalls gets all the calls that were made to NameExists.
+// Check the length with:
+//
+//	len(mockedCronRepo.NameExistsCalls())
+func (mock *CronRepo) NameExistsCalls() []struct {
+	Name string
+} {
+	var calls []struct {
+		Name string
+	}
+	mock.lockNameExists.RLock()
+	calls = mock.calls.NameExists
+	mock.lockNameExists.RUnlock()
+	return calls
+}
+
 // RemoveFiles calls RemoveFilesFunc.
 func (mock *CronRepo) RemoveFiles(ctx context.Context, cron *biz.Cron) error {
 	if mock.RemoveFilesFunc == nil {
@@ -582,21 +574,19 @@ func (mock *CronRepo) SaveCalls() []struct {
 }
 
 // WriteNewScript calls WriteNewScriptFunc.
-func (mock *CronRepo) WriteNewScript(ctx context.Context, script string) (string, string, error) {
+func (mock *CronRepo) WriteNewScript(script string) (string, string, error) {
 	if mock.WriteNewScriptFunc == nil {
 		panic("CronRepo.WriteNewScriptFunc: method is nil but CronRepo.WriteNewScript was just called")
 	}
 	callInfo := struct {
-		Ctx    context.Context
 		Script string
 	}{
-		Ctx:    ctx,
 		Script: script,
 	}
 	mock.lockWriteNewScript.Lock()
 	mock.calls.WriteNewScript = append(mock.calls.WriteNewScript, callInfo)
 	mock.lockWriteNewScript.Unlock()
-	return mock.WriteNewScriptFunc(ctx, script)
+	return mock.WriteNewScriptFunc(script)
 }
 
 // WriteNewScriptCalls gets all the calls that were made to WriteNewScript.
@@ -604,11 +594,9 @@ func (mock *CronRepo) WriteNewScript(ctx context.Context, script string) (string
 //
 //	len(mockedCronRepo.WriteNewScriptCalls())
 func (mock *CronRepo) WriteNewScriptCalls() []struct {
-	Ctx    context.Context
 	Script string
 } {
 	var calls []struct {
-		Ctx    context.Context
 		Script string
 	}
 	mock.lockWriteNewScript.RLock()

@@ -159,9 +159,25 @@ func TestSetYAMLFlattensAndClearsNested(t *testing.T) {
 	check.DeepEqual(t, cfg, map[string]any{"discovery.type": "single-node"})
 }
 
-func TestSetYAMLIgnoresEmptyValue(t *testing.T) {
-	cfg := map[string]any{}
+func TestSetYAMLEmptyValueDeletes(t *testing.T) {
+	cfg := map[string]any{
+		"discovery":    map[string]any{"type": "single-node"},
+		"http.port":    "9200",
+		"network.host": []any{"127.0.0.1"},
+	}
 	SetYAML(cfg, "discovery.type", "")
+	SetYAML(cfg, "http.port", "")
+	SetYAML(cfg, "network.host", "")
+	SetYAML(cfg, "path.data", "")
 
-	check.Empty(t, cfg)
+	check.DeepEqual(t, cfg, map[string]any{"network.host": []any{"127.0.0.1"}})
+}
+
+// 已有生效项时，以同名单词开头的说明注释保持原样
+func TestSetKeepsDocumentation(t *testing.T) {
+	conf := "# timeout too low.\n# timeout 60\ntimeout 0"
+
+	check.Equal(t, Directive.Set(conf, "timeout", "300"), "# timeout too low.\n# timeout 60\ntimeout 300")
+	check.Equal(t, Directive.Set(conf, "timeout", ""), "# timeout too low.\n# timeout 60\n# timeout 0")
+	check.Equal(t, Directive.Set("# timeout too low.\n# timeout 60\n", "timeout", "300"), "# timeout too low.\ntimeout 300\n")
 }

@@ -23,10 +23,10 @@ func NewBackupAccountRepo(db *gorm.DB, t *gotext.Locale) biz.BackupAccountRepo {
 	}
 }
 
-func (r backupAccountRepo) ListPaged(page, limit uint) ([]*biz.BackupStorage, int64, error) {
+func (r backupAccountRepo) ListPaged(offset, limit int) ([]*biz.BackupStorage, int64, error) {
 	var dbAccounts []*biz.BackupStorage
 	var total int64
-	if err := r.db.Model(&biz.BackupStorage{}).Order("id asc").Count(&total).Offset(int((page - 1) * limit)).Limit(int(limit)).Find(&dbAccounts).Error; err != nil {
+	if err := r.db.Model(&biz.BackupStorage{}).Order("id asc").Count(&total).Offset(offset).Limit(limit).Find(&dbAccounts).Error; err != nil {
 		return nil, 0, err
 	}
 

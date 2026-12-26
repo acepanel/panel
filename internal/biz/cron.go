@@ -31,13 +31,13 @@ type CronRepo interface {
 	Count() (int64, error)
 	List(page, limit uint) ([]*Cron, int64, error)
 	Get(id uint) (*Cron, error)
+	NameExists(name string) (bool, error)
 	Create(cron *Cron) error
 	Save(cron *Cron) error
 	Delete(cron *Cron) error
 	GenerateScript(typ string, config types.CronConfig, rawScript string) string
-	WriteNewScript(ctx context.Context, script string) (string, string, error)
+	WriteNewScript(script string) (string, string, error)
 	WriteScript(path, script string) error
-	Dos2Unix(ctx context.Context, path string) error
 	AddToSystem(ctx context.Context, cron *Cron) error
 	DeleteFromSystem(ctx context.Context, cron *Cron) error
 	RemoveFiles(ctx context.Context, cron *Cron) error
@@ -86,7 +86,7 @@ func (uc *CronUsecase) Create(ctx context.Context, req *request.CronCreate) erro
 	}
 	script := uc.repo.GenerateScript(req.Type, config, req.Script)
 
-	shellPath, logPath, err := uc.repo.WriteNewScript(ctx, script)
+	shellPath, logPath, err := uc.repo.WriteNewScript(script)
 	if err != nil {
 		return err
 	}
@@ -116,6 +116,16 @@ func (uc *CronUsecase) Update(ctx context.Context, req *request.CronUpdate) erro
 	cron, err := uc.repo.Get(req.ID)
 	if err != nil {
 		return err
+	}
+
+	if req.Name != cron.Name {
+		exists, err := uc.repo.NameExists(req.Name)
+		if err != nil {
+			return err
+		}
+		if exists {
+			return errors.New(uc.t.Get("cron name already exists"))
+		}
 	}
 
 	cron.Time = req.Time
@@ -154,10 +164,6 @@ func (uc *CronUsecase) Update(ctx context.Context, req *request.CronUpdate) erro
 	}
 
 	if err = uc.repo.Save(cron); err != nil {
-		return err
-	}
-
-	if err = uc.repo.Dos2Unix(ctx, cron.Shell); err != nil {
 		return err
 	}
 

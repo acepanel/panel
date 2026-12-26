@@ -82,7 +82,7 @@ func (s *App) GetConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	tune := new(ConfigTune)
 	confval.Properties.Read(config, s.tuneFields(tune))
-	tune.HeapInitSize, tune.HeapMaxSize = s.heapOpts(heapRaw)
+	tune.HeapInitSize, tune.HeapMaxSize = confval.JVMHeap(confval.Properties.Get(heapRaw, "KAFKA_HEAP_OPTS"))
 
 	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "kafka"), slog.String("path", s.configPath()))
 
@@ -100,12 +100,10 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	config = confval.Properties.Write(config, s.tuneFields(req))
 
-	if req.HeapInitSize != "" || req.HeapMaxSize != "" {
-		heapRaw, _ := io.Read(s.heapEnvPath())
-		if err = io.Write(s.heapEnvPath(), s.setHeapEnv(heapRaw, req.HeapInitSize, req.HeapMaxSize), 0644); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
+	heapEnv := fmt.Sprintf("KAFKA_HEAP_OPTS=-Xms%s -Xmx%s\n", lo.CoalesceOrEmpty(req.HeapInitSize, "1g"), lo.CoalesceOrEmpty(req.HeapMaxSize, "1g"))
+	if err = io.Write(s.heapEnvPath(), heapEnv, 0644); err != nil {
+		service.Error(w, http.StatusInternalServerError, "%v", err)
+		return
 	}
 
 	common.WriteTune(w, r, s.log, s.t, "kafka", s.configPath(), config, 0644, common.Restart("kafka"), slog.String("node_id", req.NodeID), slog.String("listeners", req.Listeners), slog.String("log_dirs", req.LogDirs), slog.String("num_partitions", req.NumPartitions), slog.String("retention_hours", req.RetentionHours), slog.String("log_segment_bytes", req.LogSegmentBytes), slog.String("heap_init_size", req.HeapInitSize), slog.String("heap_max_size", req.HeapMaxSize))
@@ -128,15 +126,4 @@ func (s *App) tuneFields(t *ConfigTune) []confval.Field {
 		{Key: "log.retention.hours", Value: &t.RetentionHours},
 		{Key: "log.segment.bytes", Value: &t.LogSegmentBytes},
 	}
-}
-
-func (s *App) heapOpts(content string) (initSize, maxSize string) {
-	return confval.JVMHeap(confval.Properties.Get(content, "KAFKA_HEAP_OPTS"))
-}
-
-// setHeapEnv 生成 heap.env 内容，未填项沿用原值
-func (s *App) setHeapEnv(content string, initSize, maxSize string) string {
-	oldInit, oldMax := s.heapOpts(content)
-
-	return fmt.Sprintf("KAFKA_HEAP_OPTS=-Xms%s -Xmx%s\n", lo.CoalesceOrEmpty(initSize, oldInit, "1g"), lo.CoalesceOrEmpty(maxSize, oldMax, "1g"))
 }

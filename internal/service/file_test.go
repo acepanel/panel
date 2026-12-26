@@ -59,7 +59,7 @@ func TestFormatEntry(t *testing.T) {
 	must.NoError(t, err)
 
 	owners := newOwnerNames()
-	entry := new(FileService).formatEntry(path, info, owners)
+	entry := new(FileService).formatEntry(pkgio.NewEntry(path, info), owners)
 	check.Equal(t, entry["name"], ".env")
 	check.Equal(t, entry["full"], any(path))
 	check.Equal(t, entry["size"], "5.00 B")
@@ -69,6 +69,61 @@ func TestFormatEntry(t *testing.T) {
 	check.Equal(t, entry["symlink"], false)
 	check.Len(t, owners.users, 1)
 	check.Len(t, owners.groups, 1)
+}
+
+func TestFormatEntryDirectory(t *testing.T) {
+	base := t.TempDir()
+	dir, link := filepath.Join(base, "dir"), filepath.Join(base, "link")
+	must.NoError(t, stdos.Mkdir(dir, 0755))
+	must.NoError(t, stdos.Chmod(dir, 0777|stdos.ModeSticky))
+	must.NoError(t, stdos.Symlink(dir, link))
+
+	format := func(path string) map[string]any {
+		info, err := stdos.Lstat(path)
+		must.NoError(t, err)
+		return new(FileService).formatEntry(pkgio.NewEntry(path, info), newOwnerNames())
+	}
+
+	check.Equal(t, format(dir)["mode"], "1777")
+	entry := format(link)
+	check.Equal(t, entry["dir"], true)
+	check.Equal(t, entry["symlink"], true)
+	check.Equal(t, entry["link"], any(dir))
+}
+
+func TestFileCreateExisting(t *testing.T) {
+	locale := gotext.NewLocale("", "en")
+	prev := defaultValidator
+	SetValidator(validator.MustNew(validator.WithStrictRequired(), validator.WithRules(rule.Rules(locale)...)))
+	t.Cleanup(func() { SetValidator(prev) })
+	svc := &FileService{t: locale, log: slog.New(slog.DiscardHandler)}
+
+	path := filepath.Join(t.TempDir(), "secret")
+	must.NoError(t, stdos.WriteFile(path, []byte("content"), 0600))
+
+	for _, dir := range []string{"false", "true"} {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"path":"`+path+`","dir":`+dir+`}`))
+		r.Header.Set("Content-Type", "application/json")
+		svc.Create(w, r.WithContext(context.WithValue(r.Context(), chi.RouteCtxKey, chi.NewRouteContext())))
+		check.Equal(t, w.Code, http.StatusForbidden)
+	}
+
+	info, err := stdos.Stat(path)
+	must.NoError(t, err)
+	check.Equal(t, info.Mode().Perm(), stdos.FileMode(0600))
+}
+
+func TestMkdirAllKeepsExisting(t *testing.T) {
+	base := filepath.Join(t.TempDir(), "base")
+	must.NoError(t, stdos.Mkdir(base, 0700))
+	must.NoError(t, new(FileService).mkdirAll(filepath.Join(base, "a", "b")))
+
+	for path, want := range map[string]stdos.FileMode{base: 0700, filepath.Join(base, "a"): 0755, filepath.Join(base, "a", "b"): 0755} {
+		info, err := stdos.Stat(path)
+		must.NoError(t, err)
+		check.Equal(t, info.Mode().Perm(), want)
+	}
 }
 
 func TestFormatEntryDoesNotOpenFIFO(t *testing.T) {
@@ -88,7 +143,7 @@ func TestFormatEntryDoesNotOpenFIFO(t *testing.T) {
 					t.Error(err)
 					return
 				}
-				check.Equal(t, new(FileService).formatEntry(path, info, newOwnerNames())["immutable"], false)
+				check.Equal(t, new(FileService).formatEntry(pkgio.NewEntry(path, info), newOwnerNames())["immutable"], false)
 			}
 		}
 	}()

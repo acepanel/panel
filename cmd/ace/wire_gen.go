@@ -447,7 +447,7 @@ func initAce() (*app.Ace, func() error, error) {
 
 	wireValue86_0 := biz.NewUserUsecase(wireValue1_0, wireValue4_0, wireValue128_0)
 
-	wireValue172_0 := service.NewSettingService(wireValue57_0, wireValue56_0, wireValue81_0, wireValue86_0, wireValue1_0, wireValue4_0)
+	wireValue172_0 := service.NewSettingService(wireValue57_0, wireValue56_0, wireValue81_0, wireValue86_0, wireValue1_0, wireValue4_0, wireValue0_0)
 
 	wireValue124_0 := data.NewSSHRepo(wireValue5_0, wireValue1_0)
 

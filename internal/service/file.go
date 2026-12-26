@@ -76,6 +76,11 @@ func (s *FileService) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if io.Exists(req.Path) {
+		Error(w, http.StatusForbidden, s.t.Get("target path %s already exists", req.Path))
+		return
+	}
+
 	if !req.Dir {
 		f, err := stdos.OpenFile(req.Path, stdos.O_CREATE|stdos.O_WRONLY, 0644)
 		if err != nil {
@@ -84,7 +89,7 @@ func (s *FileService) Create(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = f.Close()
 	} else {
-		if err = stdos.MkdirAll(req.Path, 0755); err != nil {
+		if err = s.mkdirAll(req.Path); err != nil {
 			Error(w, http.StatusInternalServerError, "%v", err)
 			return
 		}
@@ -345,7 +350,7 @@ func (s *FileService) Upload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	dir := filepath.Dir(req.Path)
-	if err = stdos.MkdirAll(dir, 0755); err != nil {
+	if err = s.mkdirAll(dir); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("create directory error: %v", err))
 		return
 	}
@@ -473,7 +478,7 @@ func (s *FileService) Info(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	Success(w, s.formatEntry(req.Path, info, newOwnerNames()))
+	Success(w, s.formatEntry(io.NewEntry(req.Path, info), newOwnerNames()))
 }
 
 func (s *FileService) Size(w http.ResponseWriter, r *http.Request) {
@@ -613,7 +618,7 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				return io.Entry{}, false
 			}
-			return io.Entry{Path: filepath.Join(req.Path, d.Name()), Info: info}, true
+			return io.NewEntry(filepath.Join(req.Path, d.Name()), info), true
 		})
 	}
 
@@ -629,14 +634,14 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slices.SortFunc(entries, func(a, b io.Entry) int {
-		if a.Info.IsDir() != b.Info.IsDir() {
-			return lo.Ternary(a.Info.IsDir(), -1, 1)
+		if a.Dir != b.Dir {
+			return lo.Ternary(a.Dir, -1, 1)
 		}
 
 		var order int
 		switch sortKey {
 		case "size":
-			if !a.Info.IsDir() {
+			if !a.Dir {
 				order = cmp.Compare(a.Info.Size(), b.Info.Size())
 			}
 		case "modify":
@@ -654,9 +659,9 @@ func (s *FileService) List(w http.ResponseWriter, r *http.Request) {
 	owners := newOwnerNames()
 	items := make([]any, 0, len(paged))
 	for _, e := range paged {
-		item := s.formatEntry(e.Path, e.Info, owners)
+		item := s.formatEntry(e, owners)
 		// 目录大小由用户手动计算
-		if e.Info.IsDir() {
+		if e.Dir {
 			item["size"] = ""
 		}
 		items = append(items, item)
@@ -682,7 +687,7 @@ func (s *FileService) ChunkUploadStart(w http.ResponseWriter, r *http.Request) {
 		Error(w, http.StatusForbidden, s.t.Get("target path %s already exists", targetPath))
 		return
 	}
-	if err = stdos.MkdirAll(req.Path, 0755); err != nil {
+	if err = s.mkdirAll(req.Path); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("create directory error: %v", err))
 		return
 	}
@@ -839,6 +844,21 @@ func (s *FileService) ChunkUploadCancel(w http.ResponseWriter, r *http.Request) 
 	Success(w, nil)
 }
 
+// mkdirAll 逐级创建目录，新建的各级归 www 所有
+func (s *FileService) mkdirAll(path string) error {
+	var created []string
+	for dir := filepath.Clean(path); !io.Exists(dir); dir = filepath.Dir(dir) {
+		created = append(created, dir)
+	}
+	if err := stdos.MkdirAll(path, 0755); err != nil {
+		return err
+	}
+	for _, dir := range created {
+		s.setPermission(dir, 0755, "www", "www")
+	}
+	return nil
+}
+
 func (s *FileService) setPermission(path string, mode stdos.FileMode, owner, group string) {
 	_ = io.Chmod(path, mode)
 	_ = io.Chown(path, owner, group)
@@ -965,7 +985,10 @@ func (s *FileService) tailContainer(ctx context.Context, w http.ResponseWriter, 
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	all := strings.Split(strings.TrimRight(out, "\n"), "\n")
+	var all []string
+	if out = strings.TrimRight(out, "\n"); out != "" {
+		all = strings.Split(out, "\n")
+	}
 	totalLoaded := len(all)
 	endIdx := totalLoaded - req.Offset
 	startIdx := max(endIdx-req.Limit, 0)
@@ -1059,7 +1082,8 @@ func (s *FileService) wwwShell(path string, recursive bool) string {
 	return fmt.Sprintf("{ chmod %s0755 %s; chown %swww:www %s; true; }", flag, quoted, flag, quoted)
 }
 
-func (s *FileService) formatEntry(path string, info stdos.FileInfo, owners *ownerNames) map[string]any {
+func (s *FileService) formatEntry(entry io.Entry, owners *ownerNames) map[string]any {
+	path, info := entry.Path, entry.Info
 	// Linux 下 Sys() 必定是 *syscall.Stat_t
 	stat, ok := info.Sys().(*syscall.Stat_t)
 	if !ok {
@@ -1079,7 +1103,7 @@ func (s *FileService) formatEntry(path string, info stdos.FileInfo, owners *owne
 		"full":      path,
 		"size":      tools.FormatBytes(float64(info.Size())),
 		"mode_str":  info.Mode().String(),
-		"mode":      fmt.Sprintf("%04o", info.Mode().Perm()),
+		"mode":      fmt.Sprintf("%04o", stat.Mode&0o7777),
 		"owner":     s.memoName(owners.users, stat.Uid, os.GetUser),
 		"group":     s.memoName(owners.groups, stat.Gid, os.GetGroup),
 		"uid":       stat.Uid,
@@ -1087,7 +1111,7 @@ func (s *FileService) formatEntry(path string, info stdos.FileInfo, owners *owne
 		"hidden":    strings.HasPrefix(info.Name(), "."),
 		"symlink":   info.Mode()&stdos.ModeSymlink != 0,
 		"link":      s.readlink(path),
-		"dir":       info.IsDir(),
+		"dir":       entry.Dir,
 		"modify":    info.ModTime().Format(time.DateTime),
 		"immutable": immutable,
 	}

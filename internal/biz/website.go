@@ -239,13 +239,18 @@ func (uc *WebsiteUsecase) Delete(ctx context.Context, req *request.WebsiteDelete
 
 	_ = uc.repo.RemoveFiles(ctx, website.Name, req.Path)
 	if req.DB {
-		if mysql, err := uc.databaseServer.FindByName("local_mysql"); err == nil {
-			_ = uc.database.Delete(ctx, mysql.ID, website.Name)
-			_ = uc.databaseUser.DeleteByName(ctx, mysql.ID, website.Name)
-		}
-		if postgres, err := uc.databaseServer.FindByName("local_postgresql"); err == nil {
-			_ = uc.database.Delete(ctx, postgres.ID, website.Name)
-			_ = uc.databaseUser.DeleteByName(ctx, postgres.ID, website.Name)
+		for _, server := range []string{"local_mysql", "local_postgresql"} {
+			target, err := uc.databaseServer.FindByName(server)
+			if err != nil {
+				continue
+			}
+			databases, _ := uc.database.databasesOf(ctx, target)
+			for _, name := range uc.databaseNames(website.Name) {
+				if lo.ContainsBy(databases, func(database *Database) bool { return database.Name == name }) {
+					_ = uc.database.Delete(ctx, target.ID, name)
+				}
+				_ = uc.databaseUser.DeleteByName(ctx, target.ID, name)
+			}
 		}
 	}
 
@@ -456,6 +461,12 @@ func (uc *WebsiteUsecase) discardCert(websiteID, certID, prevID uint) error {
 		return err
 	}
 	return uc.cert.repo.Delete(certID)
+}
+
+// databaseNames 返回网站的同名数据库，创建网站时默认把点和连字符换成下划线
+func (uc *WebsiteUsecase) databaseNames(website string) []string {
+	name := strings.NewReplacer(".", "_", "-", "_").Replace(website)
+	return lo.Uniq([]string{website, lo.Substring(name, 0, 32)})
 }
 
 func (uc *WebsiteUsecase) createDatabase(ctx context.Context, req *request.WebsiteCreate) error {

@@ -28,6 +28,7 @@ func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []t
 	projectPath, _ := uc.setting.Get(SettingKeyProjectPath, filepath.Join(app.Root, "projects"))
 	projects, _, _ := uc.project.List(ctx, "", "", 1, 10000)
 	databases, _, _, _ := uc.database.List(ctx, 1, 10000, "", "")
+	var existing []string
 
 	for i := range items {
 		item := &items[i]
@@ -66,6 +67,7 @@ func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []t
 				return database.ServerID == target.ID && database.Name == item.TargetName
 			}) {
 				item.Blockers = append(item.Blockers, uc.t.Get("a database with the same name already exists on the target server"))
+				existing = append(existing, item.Key)
 			}
 		case "database_user":
 			if !uc.mysqlName.MatchString(item.TargetName) {
@@ -86,6 +88,11 @@ func (uc *ToolboxMigrationUsecase) checkConflicts(ctx context.Context, items []t
 				))
 			}
 		}
+	}
+
+	// 目标已有的数据库视为依赖已满足，网站可单独重试
+	for i := range items {
+		items[i].DependsOn = lo.Without(items[i].DependsOn, existing...)
 	}
 }
 

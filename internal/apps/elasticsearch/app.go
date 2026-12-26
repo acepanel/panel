@@ -6,11 +6,12 @@ import (
 	"log/slog"
 	"net/http"
 	"path/filepath"
-	"regexp"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/leonelquinteros/gotext"
+	"github.com/samber/lo"
 	"github.com/spf13/cast"
 	"go.yaml.in/yaml/v4"
 	"resty.dev/v3"
@@ -23,11 +24,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/io"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/types"
-)
-
-var (
-	heapInitLineRegexp = regexp.MustCompile(`(?m)^-Xms\S+`)
-	heapMaxLineRegexp  = regexp.MustCompile(`(?m)^-Xmx\S+`)
 )
 
 type App struct {
@@ -186,13 +182,11 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.HeapInitSize != "" || req.HeapMaxSize != "" {
-		heapPath := s.configFile(s.heapFiles[0])
-		heapRaw, _ := io.Read(heapPath)
-		if err = io.Write(heapPath, s.setJVMHeap(heapRaw, req.HeapInitSize, req.HeapMaxSize), 0644); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
+	heapPath := s.configFile(s.heapFiles[0])
+	heapRaw, _ := io.Read(heapPath)
+	if err = io.Write(heapPath, s.setJVMHeap(heapRaw, req.HeapInitSize, req.HeapMaxSize), 0644); err != nil {
+		service.Error(w, http.StatusInternalServerError, "%v", err)
+		return
 	}
 
 	common.WriteTune(w, r, s.log, s.t, s.slug, s.configPath(), string(data), 0644, s.apply, slog.String("cluster_name", req.ClusterName), slog.String("node_name", req.NodeName), slog.String("network_host", req.NetworkHost), slog.String("http_port", req.HTTPPort), slog.String("discovery_type", req.DiscoveryType), slog.String("path_data", req.PathData), slog.String("path_logs", req.PathLogs), slog.String("heap_init_size", req.HeapInitSize), slog.String("heap_max_size", req.HeapMaxSize))
@@ -231,22 +225,18 @@ func (s *App) configFile(file string) string {
 	return filepath.Join(app.Root, "server", s.slug, "config", file)
 }
 
-// setJVMHeap 替换或追加 -Xms 与 -Xmx 行
+// setJVMHeap 写入 -Xms 与 -Xmx 行，值为空时删除该行
 func (s *App) setJVMHeap(content string, initSize, maxSize string) string {
+	lines := lo.Reject(strings.Split(content, "\n"), func(line string, _ int) bool {
+		return strings.HasPrefix(line, "-Xms") || strings.HasPrefix(line, "-Xmx")
+	})
+	content = strings.TrimRight(strings.Join(lines, "\n"), "\n") + "\n"
 	if initSize != "" {
-		if heapInitLineRegexp.MatchString(content) {
-			content = heapInitLineRegexp.ReplaceAllString(content, "-Xms"+initSize)
-		} else {
-			content += "\n-Xms" + initSize
-		}
+		content += "-Xms" + initSize + "\n"
 	}
 	if maxSize != "" {
-		if heapMaxLineRegexp.MatchString(content) {
-			content = heapMaxLineRegexp.ReplaceAllString(content, "-Xmx"+maxSize)
-		} else {
-			content += "\n-Xmx" + maxSize
-		}
+		content += "-Xmx" + maxSize + "\n"
 	}
 
-	return content
+	return strings.TrimLeft(content, "\n")
 }

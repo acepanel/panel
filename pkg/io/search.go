@@ -11,6 +11,12 @@ import (
 type Entry struct {
 	Path string
 	Info os.FileInfo
+	Dir  bool // 含指向目录的符号链接
+}
+
+func NewEntry(path string, info os.FileInfo) Entry {
+	dir := info.IsDir() || (info.Mode()&os.ModeSymlink != 0 && IsDir(path))
+	return Entry{Path: path, Info: info, Dir: dir}
 }
 
 // Search 文件名子串匹配，sub 为 true 时递归
@@ -39,7 +45,7 @@ func Search(ctx context.Context, path, keyword string, sub bool) ([]Entry, error
 		if err != nil {
 			continue
 		}
-		entries = append(entries, Entry{Path: p, Info: info})
+		entries = append(entries, NewEntry(p, info))
 	}
 	return entries, nil
 }

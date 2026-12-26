@@ -284,11 +284,12 @@ func (uc *ToolboxMigrationUsecase) run(
 	defer cancel()
 	uc.addLog("===== " + uc.t.Get("Migration started") + " =====")
 	defer func() {
+		// 标记完成后页面不再接收日志，须先写日志
+		uc.addLog("===== " + uc.t.Get("Migration completed") + " =====")
 		uc.state.mu.Lock()
 		uc.state.step = types.MigrationStepDone
 		uc.state.endedAt = new(time.Now())
 		uc.state.mu.Unlock()
-		uc.addLog("===== " + uc.t.Get("Migration completed") + " =====")
 	}()
 
 	items, err := uc.selected(ctx, conn, req)

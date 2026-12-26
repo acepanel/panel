@@ -21,7 +21,7 @@ func TestQuery(t *testing.T) {
 	check.DeepEqual(t, cfg.GetAll("listen")[1].Values(), []string{"443", "ssl"})
 	check.Equal(t, cfg.FindOne("server.root").Arg(0), "/var/www")
 	check.Equal(t, cfg.FindOne("server.location.try_files").Arg(0), "$uri")
-	check.Len(t, cfg.FindBlocks("server.location"), 1)
+	check.Len(t, cfg.Find("server.location"), 1)
 	check.Equal(t, cfg.GetBlock("server", "a"), server)
 	check.Nil(t, cfg.GetBlock("server", "b"))
 	check.Equal(t, cfg.Meta("pass"), "http://x")

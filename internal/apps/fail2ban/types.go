@@ -12,3 +12,10 @@ type Jail struct {
 	Port    string `json:"port"`
 	LogPath string `json:"log_path"`
 }
+
+// JailItem 规则列表项
+type JailItem struct {
+	Jail
+
+	CurrentlyBan *int `json:"currently_ban"` // 未运行时为空
+}

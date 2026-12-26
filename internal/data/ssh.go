@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
@@ -396,15 +397,12 @@ func (r *sshRepo) transferOne(
 	}
 	defer func() { _ = reader.Close() }()
 
-	var writer io.WriteCloser
-	if dstSftp == nil {
-		writer, err = os.OpenFile(dstPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode)
-	} else {
-		writer, err = dstSftp.Create(dstPath)
-	}
+	// 先写临时文件再改名，中断时目标文件保持原样
+	target, err := newTransferTarget(dstSftp, dstPath)
 	if err != nil {
 		return err
 	}
+	defer target.discard()
 
 	report := func(transferred, _ int64) {
 		progress(base+transferred, grandTotal)
@@ -412,24 +410,17 @@ func (r *sshRepo) transferOne(
 
 	// 探针包装本机一侧，保留 sftp 的并发读写优化
 	if srcSftp != nil {
-		probe := &transferProbe{ctx: ctx, w: writer, total: size, progress: report}
+		probe := &transferProbe{ctx: ctx, w: target.file, total: size, progress: report}
 		_, err = io.Copy(probe, reader)
 	} else {
 		probe := &transferProbe{ctx: ctx, r: reader, total: size, progress: report}
-		_, err = io.Copy(writer, probe)
+		_, err = io.Copy(target.file, probe)
 	}
 	if err != nil {
-		_ = writer.Close()
 		return err
-	}
-	if err = writer.Close(); err != nil {
-		return err
-	}
-	if dstSftp != nil {
-		_ = dstSftp.Chmod(dstPath, mode)
 	}
 
-	return nil
+	return target.commit(mode)
 }
 
 // sftpConn 缓存的 SFTP 连接
@@ -451,6 +442,77 @@ func (c *sftpConn) alive() bool {
 		return err == nil
 	case <-time.After(5 * time.Second):
 		return false
+	}
+}
+
+// transferTarget 互传的写入端，client 为 nil 时写本机
+type transferTarget struct {
+	client *sftp.Client
+	file   io.WriteCloser
+	path   string
+	temp   string
+}
+
+func newTransferTarget(client *sftp.Client, path string) (*transferTarget, error) {
+	target := &transferTarget{client: client, path: path}
+	// 目标是符号链接时写入它指向的文件
+	if client == nil {
+		if resolved, err := filepath.EvalSymlinks(path); err == nil {
+			target.path = resolved
+		}
+	} else if resolved, err := client.RealPath(path); err == nil {
+		target.path = resolved
+	}
+	target.temp = target.path + ".transfer"
+
+	var err error
+	if client == nil {
+		target.file, err = os.OpenFile(target.temp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	} else {
+		target.file, err = client.Create(target.temp)
+	}
+	return target, err
+}
+
+// commit 以临时文件替换目标，已有文件保留属主
+func (t *transferTarget) commit(mode os.FileMode) error {
+	if err := t.file.Close(); err != nil {
+		return err
+	}
+
+	if t.client == nil {
+		if info, err := os.Stat(t.path); err == nil {
+			if stat, ok := info.Sys().(*syscall.Stat_t); ok {
+				_ = os.Chown(t.temp, int(stat.Uid), int(stat.Gid))
+			}
+		}
+		if err := os.Chmod(t.temp, mode); err != nil {
+			return err
+		}
+		return os.Rename(t.temp, t.path)
+	}
+
+	if info, err := t.client.Stat(t.path); err == nil {
+		if stat, ok := info.Sys().(*sftp.FileStat); ok {
+			_ = t.client.Chown(t.temp, int(stat.UID), int(stat.GID))
+		}
+	}
+	_ = t.client.Chmod(t.temp, mode)
+	if err := t.client.PosixRename(t.temp, t.path); err == nil {
+		return nil
+	}
+	// 不支持覆盖改名的服务端须先删除目标
+	_ = t.client.Remove(t.path)
+	return t.client.Rename(t.temp, t.path)
+}
+
+// discard 清理未提交的临时文件
+func (t *transferTarget) discard() {
+	_ = t.file.Close()
+	if t.client == nil {
+		_ = os.Remove(t.temp)
+	} else {
+		_ = t.client.Remove(t.temp)
 	}
 }
 

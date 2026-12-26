@@ -121,7 +121,8 @@ Wants=nginx.service
 After=network.target
 After=mysqld.service
 Before=multi-user.target
-StartLimitIntervalSec=0
+StartLimitIntervalSec=45
+StartLimitBurst=3
 
 [Service]
 Type=simple
@@ -134,14 +135,13 @@ ExecReload=/bin/reload
 User=www
 Restart=always
 RestartSec=5s
-StartLimitBurst=3
 TimeoutStartSec=30
 TimeoutStopSec=60
 Environment="A=1"
 Environment="B=x y"
 StandardOutput=journal
 StandardError=append:/var/log/u2.err
-MemoryLimit=512M
+MemoryMax=512M
 CPUQuota=50%
 NoNewPrivileges=true
 PrivateTmp=true
@@ -170,4 +170,19 @@ func TestProjectParseProtectTmp(t *testing.T) {
 		r.parseServiceSection(detail, unit.NewUnitOption("Service", name, "true"))
 		check.True(t, detail.ProtectTmp)
 	}
+}
+
+func TestProjectParseLimits(t *testing.T) {
+	r := &projectRepo{}
+	detail := new(types.ProjectDetail)
+
+	r.parseUnitSection(detail, unit.NewUnitOption("Unit", "StartLimitBurst", "4"))
+	r.parseServiceSection(detail, unit.NewUnitOption("Service", "TimeoutStartSec", "90"))
+	r.parseServiceSection(detail, unit.NewUnitOption("Service", "TimeoutStopSec", "1min 30s"))
+	r.parseServiceSection(detail, unit.NewUnitOption("Service", "MemoryMax", "512M"))
+
+	check.Equal(t, detail.RestartMax, 4)
+	check.Equal(t, detail.TimeoutStartSec, 90)
+	check.Equal(t, detail.TimeoutStopSec, 90)
+	check.Equal(t, detail.MemoryLimit, float64(512*1024*1024))
 }

@@ -43,7 +43,7 @@ func (r *CertAccount) Directory() string {
 
 // EAB 返回账户的 EAB 凭据，不需要时为 nil
 func (r *CertAccount) EAB() *acme.EAB {
-	if !slices.Contains([]string{"googlecn", "google", "zerossl", "sslcom"}, r.CA) {
+	if !slices.Contains([]string{"googlecn", "google", "litessl", "zerossl", "sslcom"}, r.CA) {
 		return nil
 	}
 	return &acme.EAB{KeyID: r.Kid, MACKey: r.HmacEncoded}

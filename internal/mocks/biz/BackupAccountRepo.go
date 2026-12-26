@@ -33,7 +33,7 @@ var _ biz.BackupAccountRepo = &BackupAccountRepo{}
 //			GetByIDFunc: func(id uint) (*biz.BackupStorage, error) {
 //				panic("mock out the GetByID method")
 //			},
-//			ListPagedFunc: func(page uint, limit uint) ([]*biz.BackupStorage, int64, error) {
+//			ListPagedFunc: func(offset int, limit int) ([]*biz.BackupStorage, int64, error) {
 //				panic("mock out the ListPaged method")
 //			},
 //			UpdateFunc: func(account *biz.BackupStorage) error {
@@ -59,7 +59,7 @@ type BackupAccountRepo struct {
 	GetByIDFunc func(id uint) (*biz.BackupStorage, error)
 
 	// ListPagedFunc mocks the ListPaged method.
-	ListPagedFunc func(page uint, limit uint) ([]*biz.BackupStorage, int64, error)
+	ListPagedFunc func(offset int, limit int) ([]*biz.BackupStorage, int64, error)
 
 	// UpdateFunc mocks the Update method.
 	UpdateFunc func(account *biz.BackupStorage) error
@@ -90,10 +90,10 @@ type BackupAccountRepo struct {
 		}
 		// ListPaged holds details about calls to the ListPaged method.
 		ListPaged []struct {
-			// Page is the page argument value.
-			Page uint
+			// Offset is the offset argument value.
+			Offset int
 			// Limit is the limit argument value.
-			Limit uint
+			Limit int
 		}
 		// Update holds details about calls to the Update method.
 		Update []struct {
@@ -242,21 +242,21 @@ func (mock *BackupAccountRepo) GetByIDCalls() []struct {
 }
 
 // ListPaged calls ListPagedFunc.
-func (mock *BackupAccountRepo) ListPaged(page uint, limit uint) ([]*biz.BackupStorage, int64, error) {
+func (mock *BackupAccountRepo) ListPaged(offset int, limit int) ([]*biz.BackupStorage, int64, error) {
 	if mock.ListPagedFunc == nil {
 		panic("BackupAccountRepo.ListPagedFunc: method is nil but BackupAccountRepo.ListPaged was just called")
 	}
 	callInfo := struct {
-		Page  uint
-		Limit uint
+		Offset int
+		Limit  int
 	}{
-		Page:  page,
-		Limit: limit,
+		Offset: offset,
+		Limit:  limit,
 	}
 	mock.lockListPaged.Lock()
 	mock.calls.ListPaged = append(mock.calls.ListPaged, callInfo)
 	mock.lockListPaged.Unlock()
-	return mock.ListPagedFunc(page, limit)
+	return mock.ListPagedFunc(offset, limit)
 }
 
 // ListPagedCalls gets all the calls that were made to ListPaged.
@@ -264,12 +264,12 @@ func (mock *BackupAccountRepo) ListPaged(page uint, limit uint) ([]*biz.BackupSt
 //
 //	len(mockedBackupAccountRepo.ListPagedCalls())
 func (mock *BackupAccountRepo) ListPagedCalls() []struct {
-	Page  uint
-	Limit uint
+	Offset int
+	Limit  int
 } {
 	var calls []struct {
-		Page  uint
-		Limit uint
+		Offset int
+		Limit  int
 	}
 	mock.lockListPaged.RLock()
 	calls = mock.calls.ListPaged

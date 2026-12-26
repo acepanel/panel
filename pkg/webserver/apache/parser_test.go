@@ -204,7 +204,7 @@ func TestFindDotPath(t *testing.T) {
 	cfg, err := ParseString(input)
 	must.NoError(t, err)
 	check.Len(t, cfg.Find("IfModule.Proxy.Member"), 2)
-	check.Len(t, cfg.FindBlocks("IfModule.Proxy"), 1)
+	check.Len(t, cfg.Find("IfModule.Proxy"), 1)
 	check.Nil(t, cfg.FindOne("IfModule.Proxy.Missing"))
 }
 

@@ -110,6 +110,17 @@ func TestSetYAMLNestedCreatesParents(t *testing.T) {
 	check.Equal(t, GetYAML(cfg, "storage.wiredTiger.engineConfig.cacheSizeGB"), "2")
 }
 
+func TestSetYAMLNestedEmptyValueDeletes(t *testing.T) {
+	cfg := map[string]any{
+		"net":     map[string]any{"bindIp": "127.0.0.1", "port": "27017"},
+		"storage": map[string]any{"wiredTiger": map[string]any{"engineConfig": map[string]any{"cacheSizeGB": "2"}}},
+	}
+	SetYAMLNested(cfg, "net.port", "")
+	SetYAMLNested(cfg, "storage.wiredTiger.engineConfig.cacheSizeGB", "")
+
+	check.DeepEqual(t, cfg, map[string]any{"net": map[string]any{"bindIp": "127.0.0.1"}})
+}
+
 func TestSetYAMLNestedClearsFlatKey(t *testing.T) {
 	cfg := map[string]any{"logger.level": "trace"}
 	SetYAMLNested(cfg, "logger.level", "warning")

@@ -122,7 +122,7 @@ func (s *BackupService) Upload(w http.ResponseWriter, r *http.Request) {
 	path := s.backupRepo.GetDefaultPath(biz.BackupType(req.Type))
 	target := filepath.Join(path, req.File.Filename)
 	if io.Exists(target) {
-		Error(w, http.StatusForbidden, s.t.Get("target backup %s already exists", path))
+		Error(w, http.StatusForbidden, s.t.Get("target backup %s already exists", target))
 		return
 	}
 

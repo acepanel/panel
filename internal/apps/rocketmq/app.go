@@ -114,12 +114,9 @@ func (s *App) UpdateConfigTune(w http.ResponseWriter, r *http.Request) {
 
 	config = confval.Properties.Write(config, s.tuneFields(req))
 
-	if req.NamesrvHeapInitSize != "" || req.NamesrvHeapMaxSize != "" || req.BrokerHeapInitSize != "" || req.BrokerHeapMaxSize != "" {
-		heapRaw, _ := io.Read(s.heapEnvPath())
-		if err = io.Write(s.heapEnvPath(), s.setHeapEnv(heapRaw, req), 0644); err != nil {
-			service.Error(w, http.StatusInternalServerError, "%v", err)
-			return
-		}
+	if err = io.Write(s.heapEnvPath(), s.heapEnv(req), 0644); err != nil {
+		service.Error(w, http.StatusInternalServerError, "%v", err)
+		return
 	}
 
 	common.WriteTune(w, r, s.log, s.t, "rocketmq", s.configPath(), config, 0644, s.restart,
@@ -165,12 +162,9 @@ func (s *App) heapOpts(content string, envKey string) (initSize, maxSize string)
 	return confval.JVMHeap(confval.Properties.Get(content, envKey))
 }
 
-// setHeapEnv 生成 heap.env 的内容，未填项沿用已有值
-func (s *App) setHeapEnv(content string, req *ConfigTune) string {
-	nsInit, nsMax := s.heapOpts(content, namesrvHeapKey)
-	brInit, brMax := s.heapOpts(content, brokerHeapKey)
-
+// heapEnv 生成 heap.env 的内容，未填项用默认值
+func (s *App) heapEnv(req *ConfigTune) string {
 	return fmt.Sprintf("%s=-Xms%s -Xmx%s\n%s=-Xms%s -Xmx%s\n",
-		namesrvHeapKey, lo.CoalesceOrEmpty(req.NamesrvHeapInitSize, nsInit, "512m"), lo.CoalesceOrEmpty(req.NamesrvHeapMaxSize, nsMax, "512m"),
-		brokerHeapKey, lo.CoalesceOrEmpty(req.BrokerHeapInitSize, brInit, "1g"), lo.CoalesceOrEmpty(req.BrokerHeapMaxSize, brMax, "1g"))
+		namesrvHeapKey, lo.CoalesceOrEmpty(req.NamesrvHeapInitSize, "512m"), lo.CoalesceOrEmpty(req.NamesrvHeapMaxSize, "512m"),
+		brokerHeapKey, lo.CoalesceOrEmpty(req.BrokerHeapInitSize, "1g"), lo.CoalesceOrEmpty(req.BrokerHeapMaxSize, "1g"))
 }

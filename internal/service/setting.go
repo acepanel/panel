@@ -19,6 +19,7 @@ import (
 type SettingService struct {
 	t               *gotext.Locale
 	log             *slog.Logger
+	conf            *config.Config
 	settingRepo     *biz.SettingUsecase
 	userRepo        *biz.UserUsecase
 	certRepo        *biz.CertUsecase
@@ -32,10 +33,12 @@ func NewSettingService(
 	userUsecase *biz.UserUsecase,
 	t *gotext.Locale,
 	log *slog.Logger,
+	conf *config.Config,
 ) *SettingService {
 	return &SettingService{
 		t:               t,
 		log:             log,
+		conf:            conf,
 		settingRepo:     settingUsecase,
 		userRepo:        userUsecase,
 		certRepo:        certUsecase,
@@ -52,7 +55,10 @@ func (s *SettingService) Get(w http.ResponseWriter, r *http.Request) {
 
 	s.log.Info(s.t.Get("panel settings viewed"), slog.String("type", biz.OperationTypeSetting), slog.Uint64("operator_id", biz.OperatorID(r.Context())))
 
-	Success(w, setting)
+	Success(w, struct {
+		*request.SettingPanel
+		ClientIP string `json:"client_ip"`
+	}{setting, clientIP(r, s.conf)})
 }
 
 func (s *SettingService) Update(w http.ResponseWriter, r *http.Request) {

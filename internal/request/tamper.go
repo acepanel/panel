@@ -9,7 +9,7 @@ type TamperSetting struct {
 }
 
 type TamperRuleCreate struct {
-	Name     string   `json:"name" form:"name" validate:"required"`
+	Name     string   `json:"name" form:"name" validate:"required && not_exists:tamper_rules,name"`
 	Path     string   `json:"path" form:"path" validate:"required"`
 	Exts     []string `json:"exts" form:"exts"`
 	Excludes []string `json:"excludes" form:"excludes"`

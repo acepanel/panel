@@ -211,7 +211,7 @@ func GetLocalIPv6() (string, error) {
 	return localIPOf(context.Background(), "[2402:4e00::]:53")
 }
 
-// CollectLocalNames 收集本机所有 IP 地址
+// CollectLocalNames 收集本机所有 IP 地址，离线时为 localhost
 func CollectLocalNames() []string {
 	var names []string
 	if lv4, err := GetLocalIPv4(); err == nil && !slices.Contains(names, lv4) {
@@ -225,6 +225,9 @@ func CollectLocalNames() []string {
 	}
 	if rv6, err := GetPublicIPv6(); err == nil && !slices.Contains(names, rv6) {
 		names = append(names, rv6)
+	}
+	if len(names) == 0 {
+		names = append(names, "localhost")
 	}
 	return names
 }

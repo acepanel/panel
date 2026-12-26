@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/gomodule/redigo/redis"
@@ -138,65 +139,62 @@ func (r *Redis) Rename(oldKey, newKey string) error {
 
 // SetKey 按类型创建或覆盖 key
 func (r *Redis) SetKey(key, value, keyType string, ttl int64) error {
+	// 先写临时键再改名，写入失败时原值不变；用哈希标签与原键保持同槽
+	tag := lo.Ternary(strings.Contains(key, "{"), key, "{"+key+"}")
+	temp := fmt.Sprintf("%s:%d", tag, time.Now().UnixNano())
+	args := []any{temp}
+	var command string
 	switch keyType {
 	case "string":
-		if _, err := r.conn.Do("SET", key, value); err != nil {
-			return err
-		}
-	case "list":
+		command, args = "SET", append(args, value)
+	case "list", "set":
+		command = lo.Ternary(keyType == "list", "RPUSH", "SADD")
 		var items []string
 		if err := json.Unmarshal([]byte(value), &items); err != nil {
-			return fmt.Errorf("list value must be JSON array: %w", err)
+			return fmt.Errorf("%s value must be JSON array: %w", keyType, err)
 		}
-		_, _ = r.conn.Do("DEL", key)
-		for _, item := range items {
-			if _, err := r.conn.Do("RPUSH", key, item); err != nil {
-				return err
-			}
-		}
-	case "set":
-		var items []string
-		if err := json.Unmarshal([]byte(value), &items); err != nil {
-			return fmt.Errorf("set value must be JSON array: %w", err)
-		}
-		_, _ = r.conn.Do("DEL", key)
-		for _, item := range items {
-			if _, err := r.conn.Do("SADD", key, item); err != nil {
-				return err
-			}
-		}
+		args = append(args, lo.ToAnySlice(items)...)
 	case "zset":
+		command = "ZADD"
 		var members map[string]string
 		if err := json.Unmarshal([]byte(value), &members); err != nil {
 			return fmt.Errorf("zset value must be JSON object {member: score}: %w", err)
 		}
-		_, _ = r.conn.Do("DEL", key)
 		for member, score := range members {
-			if _, err := r.conn.Do("ZADD", key, score, member); err != nil {
-				return err
-			}
+			args = append(args, score, member)
 		}
 	case "hash":
+		command = "HSET"
 		var fields map[string]string
 		if err := json.Unmarshal([]byte(value), &fields); err != nil {
 			return fmt.Errorf("hash value must be JSON object: %w", err)
 		}
-		_, _ = r.conn.Do("DEL", key)
 		for field, val := range fields {
-			if _, err := r.conn.Do("HSET", key, field, val); err != nil {
-				return err
-			}
+			args = append(args, field, val)
 		}
 	default:
 		return fmt.Errorf("unsupported type: %s", keyType)
 	}
 
+	// 集合类型为空时键不存在
+	if len(args) == 1 {
+		_, err := r.conn.Do("DEL", key)
+		return err
+	}
+
+	if _, err := r.conn.Do(command, args...); err != nil {
+		return err
+	}
 	if ttl > 0 {
-		if _, err := r.conn.Do("EXPIRE", key, ttl); err != nil {
+		if _, err := r.conn.Do("EXPIRE", temp, ttl); err != nil {
+			_, _ = r.conn.Do("DEL", temp)
 			return err
 		}
 	}
-
+	if _, err := r.conn.Do("RENAME", temp, key); err != nil {
+		_, _ = r.conn.Do("DEL", temp)
+		return err
+	}
 	return nil
 }
 

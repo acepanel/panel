@@ -134,6 +134,14 @@ func (uc *ProjectUsecase) Update(ctx context.Context, req *request.ProjectUpdate
 	renamed := req.Name != oldName
 	var running, enabled bool
 	if renamed {
+		exists, err := uc.repo.NameExists(req.Name)
+		if err != nil {
+			return err
+		}
+		if exists {
+			return errors.New(uc.t.Get("project name already exists"))
+		}
+
 		running, _ = systemctl.Status(ctx, project.Name)
 		enabled, _ = systemctl.IsEnabled(ctx, project.Name)
 		if running {

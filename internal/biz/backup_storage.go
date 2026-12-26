@@ -61,7 +61,7 @@ func (r *BackupStorage) secrets() []*string {
 }
 
 type BackupAccountRepo interface {
-	ListPaged(page, limit uint) ([]*BackupStorage, int64, error)
+	ListPaged(offset, limit int) ([]*BackupStorage, int64, error)
 	GetByID(id uint) (*BackupStorage, error)
 	Create(account *BackupStorage) error
 	Update(account *BackupStorage) error
@@ -96,18 +96,20 @@ func (uc *BackupAccountUsecase) List(page, limit uint) ([]*BackupStorage, int64,
 		return nil, 0, err
 	}
 
-	dbAccounts, total, err := uc.repo.ListPaged(page, limit)
+	// 本地存储不在库里，固定占第一页第一条
+	accounts := []*BackupStorage{}
+	offset, size := int((page-1)*limit)-1, int(limit)
+	if page == 1 {
+		accounts = append(accounts, localStorage)
+		offset, size = 0, size-1
+	}
+
+	dbAccounts, total, err := uc.repo.ListPaged(offset, size)
 	if err != nil {
 		return nil, 0, err
 	}
 
-	accounts := make([]*BackupStorage, 0, len(dbAccounts)+1)
-	if page == 1 {
-		accounts = append(accounts, localStorage)
-	}
-	accounts = append(accounts, dbAccounts...)
-
-	return accounts, total + 1, nil
+	return append(accounts, dbAccounts...), total + 1, nil
 }
 
 func (uc *BackupAccountUsecase) Get(id uint) (*BackupStorage, error) {

@@ -2,6 +2,7 @@ package fail2ban
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -65,11 +66,19 @@ func (s *App) List(w http.ResponseWriter, r *http.Request) {
 	}
 
 	paged, total := service.Paginate(r, jails)
+	banned := s.banned(r.Context())
+	items := lo.Map(paged, func(jail Jail, _ int) JailItem {
+		item := JailItem{Jail: jail}
+		if ips, ok := banned[jail.Name]; ok {
+			item.CurrentlyBan = new(len(ips))
+		}
+		return item
+	})
 
 	s.log.Info(s.t.Get("fail2ban jail list viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "fail2ban"), slog.Uint64("page", cast.ToUint64(r.URL.Query().Get("page"))))
 	service.Success(w, chix.M{
 		"total": total,
-		"items": paged,
+		"items": items,
 	})
 }
 
@@ -332,6 +341,22 @@ func (s *App) GetWhiteList(w http.ResponseWriter, r *http.Request) {
 
 	s.log.Info(s.t.Get("app config viewed"), slog.String("type", biz.OperationTypeApp), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("app", "fail2ban"), slog.String("path", jailLocal))
 	service.Success(w, confval.SectionINI.GetIn(raw, "DEFAULT", "ignoreip"))
+}
+
+// banned 返回运行中的规则当前封禁的 IP
+func (s *App) banned(ctx context.Context) map[string][]string {
+	out, err := shell.Exec(ctx, "fail2ban-client banned")
+	if err != nil {
+		return nil
+	}
+
+	// 形如 [{'sshd': ['1.2.3.4']}, {'nginx': []}]
+	var jails []map[string][]string
+	if err = json.Unmarshal([]byte(strings.ReplaceAll(out, "'", `"`)), &jails); err != nil {
+		return nil
+	}
+
+	return lo.Assign(jails...)
 }
 
 func (s *App) reload(ctx context.Context) error {

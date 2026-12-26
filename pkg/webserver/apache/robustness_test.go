@@ -150,7 +150,7 @@ func TestRobustnessEdgeCases(t *testing.T) {
 		input := "<If \"%{QUERY_STRING} =~ /(>|<)/\">\n    Require all denied\n</If>"
 		cfg, err := ParseString(input)
 		must.NoError(t, err)
-		blocks := cfg.FindBlocks("If")
+		blocks := cfg.Blocks("If")
 		must.Len(t, blocks, 1)
 		check.DeepEqual(t, blocks[0].Values(), []string{`%{QUERY_STRING} =~ /(>|<)/`})
 		out := Export(cfg)

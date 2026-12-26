@@ -202,7 +202,7 @@ func (s *ToolboxSSHService) GetRootKey(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.log.Info(s.t.Get("root ssh key viewed"), slog.String("type", biz.OperationTypeSSH), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("user", "root"))
-	Success(w, strings.TrimSpace(privateKey))
+	Success(w, privateKey)
 }
 
 func (s *ToolboxSSHService) GenerateRootKey(w http.ResponseWriter, r *http.Request) {
@@ -240,7 +240,6 @@ func (s *ToolboxSSHService) GenerateRootKey(w http.ResponseWriter, r *http.Reque
 	}
 
 	pubKey = strings.TrimSpace(pubKey)
-	privateKey = strings.TrimSpace(privateKey)
 	authorizedKeysPath := "/root/.ssh/authorized_keys"
 	authorizedKeys, _ := io.Read(authorizedKeysPath)
 

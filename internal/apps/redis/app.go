@@ -130,7 +130,7 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 		{Name: s.t.Get("Commands Per Second"), Value: dataRaw["instantaneous_ops_per_sec"]},
 		{Name: s.t.Get("Keyspace Hits"), Value: dataRaw["keyspace_hits"]},
 		{Name: s.t.Get("Keyspace Misses"), Value: dataRaw["keyspace_misses"]},
-		{Name: s.t.Get("Latest Fork Time (ms)"), Value: dataRaw["latest_fork_usec"]},
+		{Name: s.t.Get("Latest Fork Time (ms)"), Value: fmt.Sprintf("%.2f", cast.ToFloat64(dataRaw["latest_fork_usec"])/1000)},
 	}
 
 	service.Success(w, data)
@@ -382,6 +382,8 @@ func (s *App) MemoryStatus(w http.ResponseWriter, r *http.Request) {
 		}
 		if item.bytes {
 			value = tools.FormatBytes(cast.ToFloat64(value))
+		} else if item.key == "dataset.percentage" {
+			value = fmt.Sprintf("%.2f%%", cast.ToFloat64(value))
 		}
 		memory.Items = append(memory.Items, types.NV{Name: item.name, Value: value})
 	}
