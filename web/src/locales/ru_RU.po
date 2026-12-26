@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Russian\n"
 "Language: ru_RU\n"
-"PO-Revision-Date: 2026-12-26 13:45\n"
+"PO-Revision-Date: 2026-12-26 16:23\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -932,8 +932,8 @@ msgstr "Больше записей нет"
 
 #: src/components/common/RealtimeLog.tsx:169
 #: src/views/cert/ObtainModal.tsx:153
-#: src/views/home/UpdateView.tsx:108
-#: src/views/home/UpdateView.tsx:110
+#: src/views/home/update/UpdateView.tsx:94
+#: src/views/home/update/UpdateView.tsx:96
 msgid "WebSocket connection failed"
 msgstr "Не удалось установить соединение WebSocket"
 
@@ -957,7 +957,7 @@ msgstr "Повторить сейчас"
 #: src/views/cert/ObtainModal.tsx:47
 #: src/views/file/PathInput.tsx:56
 #: src/views/firewall/IndexView.tsx:122
-#: src/views/home/UpdateView.tsx:138
+#: src/views/home/update/UpdateOverlay.tsx:97
 #: src/views/login/IndexView.tsx:291
 msgid "Refresh"
 msgstr "Обновить"
@@ -1984,7 +1984,7 @@ msgstr "Попробуйте выполнить на сервере \"acepanel f
 #: src/views/file/ListView.tsx:365
 #: src/views/file/UploadTable.tsx:138
 #: src/views/file/UploadTable.tsx:307
-#: src/views/home/UpdateView.tsx:150
+#: src/views/home/update/UpdateOverlay.tsx:92
 #: src/views/ssh/IndexView.tsx:189
 #: src/views/ssh/SftpBrowser.tsx:207
 #: src/views/ssh/TerminalPane.tsx:129
@@ -2119,7 +2119,7 @@ msgstr "Показать все"
 
 #: src/layouts/header/components/TaskCenter.tsx:152
 #: src/views/file/PathInput.tsx:38
-#: src/views/home/UpdateView.tsx:127
+#: src/views/home/update/UpdateOverlay.tsx:90
 #: src/views/toolbox/migration/ResourceStep.tsx:238
 msgid "Back"
 msgstr "Назад"
@@ -2314,7 +2314,7 @@ msgstr "Инструменты"
 #: src/views/environment/php/ComposerTab.tsx:54
 #: src/views/firewall/SubscriptionView.tsx:132
 #: src/views/home/IndexView.tsx:185
-#: src/views/home/UpdateView.tsx:171
+#: src/views/home/update/UpdateView.tsx:123
 #: src/views/setting/SettingBase.tsx:68
 msgid "Update"
 msgstr "Обновить"
@@ -10276,7 +10276,6 @@ msgid "Server restarting..."
 msgstr "Перезагрузка сервера…"
 
 #: src/views/home/IndexView.tsx:183
-#: src/views/home/UpdateView.tsx:159
 msgid "A new version is available"
 msgstr "Доступна новая версия"
 
@@ -10495,83 +10494,89 @@ msgstr "Топ-5 процессов по CPU"
 msgid "Memory Top5 Processes"
 msgstr "Топ-5 процессов по памяти"
 
-#: src/views/home/UpdateView.tsx:74
-msgid "Panel is restarting, please wait..."
-msgstr "Панель перезапускается, подождите…"
+#: src/views/home/update/Changelog.tsx:69
+msgid "No changelog available"
+msgstr "Список изменений отсутствует"
 
-#: src/views/home/UpdateView.tsx:119
-msgid "Updating to v%{ v }..."
-msgstr "Обновление до v%{ v }…"
+#: src/views/home/update/Changelog.tsx:72
+msgctxt "changelog"
+msgid "New"
+msgstr "Добавлено"
 
-#: src/views/home/UpdateView.tsx:120
-msgid "Please do not close or refresh this page during the update"
-msgstr "Не закрывайте и не обновляйте эту страницу во время обновления"
+#: src/views/home/update/Changelog.tsx:73
+msgctxt "changelog"
+msgid "Improved"
+msgstr "Улучшено"
 
-#: src/views/home/UpdateView.tsx:125
-msgid "Update failed"
-msgstr "Не удалось выполнить обновление"
+#: src/views/home/update/Changelog.tsx:74
+msgctxt "changelog"
+msgid "Fixed"
+msgstr "Исправлено"
 
-#: src/views/home/UpdateView.tsx:132
-msgid "Update timed out"
-msgstr "Истек тайм-аут обновления"
-
-#: src/views/home/UpdateView.tsx:133
-msgid "Update may have failed, please check the panel logs and refresh manually."
-msgstr "Возможно, обновление не удалось. Проверьте журналы панели и обновите страницу вручную."
-
-#: src/views/home/UpdateView.tsx:146
-msgid "Failed to check for updates"
-msgstr "Не удалось проверить обновления"
-
-#: src/views/home/UpdateView.tsx:155
-msgid "Checking for updates..."
-msgstr "Проверка обновлений…"
-
-#: src/views/home/UpdateView.tsx:169
-msgid "Update Panel"
-msgstr "Обновить панель"
-
-#: src/views/home/UpdateView.tsx:170
-msgid "Are you sure you want to update the panel?"
-msgstr "Вы действительно хотите обновить панель?"
-
-#: src/views/home/UpdateView.tsx:175
-msgid "Update Now"
-msgstr "Обновить сейчас"
-
-#: src/views/home/UpdateView.tsx:183
-msgid "Current version is the latest"
-msgstr "Установлена последняя версия"
-
-#: src/views/home/UpdateView.tsx:184
-msgid "Current version: v%{ v }"
-msgstr "Текущая версия: v%{ v }"
-
-#: src/views/home/UpdateView.tsx:187
-msgid "Check Again"
-msgstr "Проверить снова"
-
-#: src/views/home/UpdateView.tsx:261
-msgid "Latest"
-msgstr "Последняя"
-
-#: src/views/home/UpdateView.tsx:263
+#: src/views/home/update/Changelog.tsx:86
 #: src/views/setting/SettingBase.tsx:78
 msgid "Beta"
 msgstr "Бета"
 
-#: src/views/home/UpdateView.tsx:263
-#: src/views/setting/SettingBase.tsx:77
-msgid "Stable"
-msgstr "Стабильная"
+#: src/views/home/update/Changelog.tsx:88
+msgid "Current Version"
+msgstr "Текущая версия"
 
-#: src/views/home/UpdateView.tsx:274
-msgid "No changelog available"
-msgstr "Список изменений отсутствует"
+#: src/views/home/update/Changelog.tsx:90
+msgid "Latest"
+msgstr "Последняя"
 
-#: src/views/home/UpdateView.tsx:297
-msgid "Changelog"
-msgstr "Список изменений"
+#: src/views/home/update/UpdateOverlay.tsx:75
+msgid "Updating to v%{ v }"
+msgstr "Обновление до v%{ v }"
+
+#: src/views/home/update/UpdateOverlay.tsx:76
+msgid "Updated to v%{ v }"
+msgstr "Обновлено до v%{ v }"
+
+#: src/views/home/update/UpdateOverlay.tsx:77
+msgid "Update failed"
+msgstr "Не удалось выполнить обновление"
+
+#: src/views/home/update/UpdateOverlay.tsx:78
+msgid "Update timed out"
+msgstr "Истек тайм-аут обновления"
+
+#: src/views/home/update/UpdateView.tsx:54
+msgid "Panel is restarting, please wait..."
+msgstr "Панель перезапускается, подождите…"
+
+#: src/views/home/update/UpdateView.tsx:69
+msgid "Update may have failed, please check the panel logs and refresh manually."
+msgstr "Возможно, обновление не удалось. Проверьте журналы панели и обновите страницу вручную."
+
+#: src/views/home/update/UpdateView.tsx:111
+msgid "v%{ v } is available"
+msgstr "Доступна версия v%{ v }"
+
+#: src/views/home/update/UpdateView.tsx:112
+msgid "Current version is the latest"
+msgstr "Установлена последняя версия"
+
+#: src/views/home/update/UpdateView.tsx:115
+msgid "Current version: v%{ v }"
+msgstr "Текущая версия: v%{ v }"
+
+#: src/views/home/update/UpdateView.tsx:121
+msgid "Update Panel"
+msgstr "Обновить панель"
+
+#: src/views/home/update/UpdateView.tsx:122
+msgid "Are you sure you want to update the panel?"
+msgstr "Вы действительно хотите обновить панель?"
+
+#: src/views/home/update/UpdateView.tsx:128
+msgid "Update Now"
+msgstr "Обновить сейчас"
+
+#: src/views/home/update/UpdateView.tsx:133
+msgid "Check Again"
+msgstr "Проверить снова"
 
 #: src/views/log/CleanPopover.tsx:46
 msgid "Delete logs on and before the selected date"
@@ -11779,6 +11784,10 @@ msgstr "Сокет контейнеров"
 #: src/views/setting/SettingBase.tsx:71
 msgid "Update Channel"
 msgstr "Канал обновлений"
+
+#: src/views/setting/SettingBase.tsx:77
+msgid "Stable"
+msgstr "Стабильная"
 
 #: src/views/setting/SettingBase.tsx:84
 msgid "Auto Update"

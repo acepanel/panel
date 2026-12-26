@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
 "Language: vi_VN\n"
-"PO-Revision-Date: 2026-12-26 13:45\n"
+"PO-Revision-Date: 2026-12-26 16:23\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -932,8 +932,8 @@ msgstr "Không còn nhật ký nào"
 
 #: src/components/common/RealtimeLog.tsx:169
 #: src/views/cert/ObtainModal.tsx:153
-#: src/views/home/UpdateView.tsx:108
-#: src/views/home/UpdateView.tsx:110
+#: src/views/home/update/UpdateView.tsx:94
+#: src/views/home/update/UpdateView.tsx:96
 msgid "WebSocket connection failed"
 msgstr "Kết nối WebSocket thất bại"
 
@@ -957,7 +957,7 @@ msgstr "Thử lại ngay"
 #: src/views/cert/ObtainModal.tsx:47
 #: src/views/file/PathInput.tsx:56
 #: src/views/firewall/IndexView.tsx:122
-#: src/views/home/UpdateView.tsx:138
+#: src/views/home/update/UpdateOverlay.tsx:97
 #: src/views/login/IndexView.tsx:291
 msgid "Refresh"
 msgstr "Làm mới"
@@ -1981,7 +1981,7 @@ msgstr "Hãy thử chạy \"acepanel fix\" trên máy chủ để phát hiện v
 #: src/views/file/ListView.tsx:365
 #: src/views/file/UploadTable.tsx:138
 #: src/views/file/UploadTable.tsx:307
-#: src/views/home/UpdateView.tsx:150
+#: src/views/home/update/UpdateOverlay.tsx:92
 #: src/views/ssh/IndexView.tsx:189
 #: src/views/ssh/SftpBrowser.tsx:207
 #: src/views/ssh/TerminalPane.tsx:129
@@ -2116,7 +2116,7 @@ msgstr "Xem tất cả"
 
 #: src/layouts/header/components/TaskCenter.tsx:152
 #: src/views/file/PathInput.tsx:38
-#: src/views/home/UpdateView.tsx:127
+#: src/views/home/update/UpdateOverlay.tsx:90
 #: src/views/toolbox/migration/ResourceStep.tsx:238
 msgid "Back"
 msgstr "Quay lại"
@@ -2311,7 +2311,7 @@ msgstr "Công cụ"
 #: src/views/environment/php/ComposerTab.tsx:54
 #: src/views/firewall/SubscriptionView.tsx:132
 #: src/views/home/IndexView.tsx:185
-#: src/views/home/UpdateView.tsx:171
+#: src/views/home/update/UpdateView.tsx:123
 #: src/views/setting/SettingBase.tsx:68
 msgid "Update"
 msgstr "Cập nhật"
@@ -10273,7 +10273,6 @@ msgid "Server restarting..."
 msgstr "Đang khởi động lại máy chủ..."
 
 #: src/views/home/IndexView.tsx:183
-#: src/views/home/UpdateView.tsx:159
 msgid "A new version is available"
 msgstr "Đã có phiên bản mới"
 
@@ -10492,83 +10491,89 @@ msgstr "Top 5 tiến trình dùng CPU"
 msgid "Memory Top5 Processes"
 msgstr "Top 5 tiến trình dùng bộ nhớ"
 
-#: src/views/home/UpdateView.tsx:74
-msgid "Panel is restarting, please wait..."
-msgstr "Bảng điều khiển đang khởi động lại, vui lòng chờ..."
+#: src/views/home/update/Changelog.tsx:69
+msgid "No changelog available"
+msgstr "Chưa có nhật ký thay đổi"
 
-#: src/views/home/UpdateView.tsx:119
-msgid "Updating to v%{ v }..."
-msgstr "Đang cập nhật lên v%{ v }..."
+#: src/views/home/update/Changelog.tsx:72
+msgctxt "changelog"
+msgid "New"
+msgstr "Thêm mới"
 
-#: src/views/home/UpdateView.tsx:120
-msgid "Please do not close or refresh this page during the update"
-msgstr "Vui lòng không đóng hoặc làm mới trang này trong khi cập nhật"
+#: src/views/home/update/Changelog.tsx:73
+msgctxt "changelog"
+msgid "Improved"
+msgstr "Cải thiện"
 
-#: src/views/home/UpdateView.tsx:125
-msgid "Update failed"
-msgstr "Cập nhật thất bại"
+#: src/views/home/update/Changelog.tsx:74
+msgctxt "changelog"
+msgid "Fixed"
+msgstr "Sửa lỗi"
 
-#: src/views/home/UpdateView.tsx:132
-msgid "Update timed out"
-msgstr "Quá trình cập nhật đã hết thời gian chờ"
-
-#: src/views/home/UpdateView.tsx:133
-msgid "Update may have failed, please check the panel logs and refresh manually."
-msgstr "Quá trình cập nhật có thể đã thất bại, vui lòng kiểm tra nhật ký bảng điều khiển và làm mới trang thủ công."
-
-#: src/views/home/UpdateView.tsx:146
-msgid "Failed to check for updates"
-msgstr "Không thể kiểm tra bản cập nhật"
-
-#: src/views/home/UpdateView.tsx:155
-msgid "Checking for updates..."
-msgstr "Đang kiểm tra bản cập nhật..."
-
-#: src/views/home/UpdateView.tsx:169
-msgid "Update Panel"
-msgstr "Cập nhật bảng điều khiển"
-
-#: src/views/home/UpdateView.tsx:170
-msgid "Are you sure you want to update the panel?"
-msgstr "Bạn có chắc chắn muốn cập nhật bảng điều khiển?"
-
-#: src/views/home/UpdateView.tsx:175
-msgid "Update Now"
-msgstr "Cập nhật ngay"
-
-#: src/views/home/UpdateView.tsx:183
-msgid "Current version is the latest"
-msgstr "Bạn đang dùng phiên bản mới nhất"
-
-#: src/views/home/UpdateView.tsx:184
-msgid "Current version: v%{ v }"
-msgstr "Phiên bản hiện tại: v%{ v }"
-
-#: src/views/home/UpdateView.tsx:187
-msgid "Check Again"
-msgstr "Kiểm tra lại"
-
-#: src/views/home/UpdateView.tsx:261
-msgid "Latest"
-msgstr "Mới nhất"
-
-#: src/views/home/UpdateView.tsx:263
+#: src/views/home/update/Changelog.tsx:86
 #: src/views/setting/SettingBase.tsx:78
 msgid "Beta"
 msgstr "Beta"
 
-#: src/views/home/UpdateView.tsx:263
-#: src/views/setting/SettingBase.tsx:77
-msgid "Stable"
-msgstr "Ổn định"
+#: src/views/home/update/Changelog.tsx:88
+msgid "Current Version"
+msgstr "Phiên bản hiện tại"
 
-#: src/views/home/UpdateView.tsx:274
-msgid "No changelog available"
-msgstr "Chưa có nhật ký thay đổi"
+#: src/views/home/update/Changelog.tsx:90
+msgid "Latest"
+msgstr "Mới nhất"
 
-#: src/views/home/UpdateView.tsx:297
-msgid "Changelog"
-msgstr "Nhật ký thay đổi"
+#: src/views/home/update/UpdateOverlay.tsx:75
+msgid "Updating to v%{ v }"
+msgstr "Đang cập nhật lên v%{ v }"
+
+#: src/views/home/update/UpdateOverlay.tsx:76
+msgid "Updated to v%{ v }"
+msgstr "Đã cập nhật lên v%{ v }"
+
+#: src/views/home/update/UpdateOverlay.tsx:77
+msgid "Update failed"
+msgstr "Cập nhật thất bại"
+
+#: src/views/home/update/UpdateOverlay.tsx:78
+msgid "Update timed out"
+msgstr "Quá trình cập nhật đã hết thời gian chờ"
+
+#: src/views/home/update/UpdateView.tsx:54
+msgid "Panel is restarting, please wait..."
+msgstr "Bảng điều khiển đang khởi động lại, vui lòng chờ..."
+
+#: src/views/home/update/UpdateView.tsx:69
+msgid "Update may have failed, please check the panel logs and refresh manually."
+msgstr "Quá trình cập nhật có thể đã thất bại, vui lòng kiểm tra nhật ký bảng điều khiển và làm mới trang thủ công."
+
+#: src/views/home/update/UpdateView.tsx:111
+msgid "v%{ v } is available"
+msgstr "Đã có phiên bản v%{ v }"
+
+#: src/views/home/update/UpdateView.tsx:112
+msgid "Current version is the latest"
+msgstr "Bạn đang dùng phiên bản mới nhất"
+
+#: src/views/home/update/UpdateView.tsx:115
+msgid "Current version: v%{ v }"
+msgstr "Phiên bản hiện tại: v%{ v }"
+
+#: src/views/home/update/UpdateView.tsx:121
+msgid "Update Panel"
+msgstr "Cập nhật bảng điều khiển"
+
+#: src/views/home/update/UpdateView.tsx:122
+msgid "Are you sure you want to update the panel?"
+msgstr "Bạn có chắc chắn muốn cập nhật bảng điều khiển?"
+
+#: src/views/home/update/UpdateView.tsx:128
+msgid "Update Now"
+msgstr "Cập nhật ngay"
+
+#: src/views/home/update/UpdateView.tsx:133
+msgid "Check Again"
+msgstr "Kiểm tra lại"
 
 #: src/views/log/CleanPopover.tsx:46
 msgid "Delete logs on and before the selected date"
@@ -11776,6 +11781,10 @@ msgstr "Socket container"
 #: src/views/setting/SettingBase.tsx:71
 msgid "Update Channel"
 msgstr "Kênh cập nhật"
+
+#: src/views/setting/SettingBase.tsx:77
+msgid "Stable"
+msgstr "Ổn định"
 
 #: src/views/setting/SettingBase.tsx:84
 msgid "Auto Update"
