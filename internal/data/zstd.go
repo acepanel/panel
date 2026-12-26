@@ -20,22 +20,33 @@ var registerZstdSerializer = sync.OnceValue(func() error {
 	if err != nil {
 		return fmt.Errorf("create zstd encoder: %w", err)
 	}
-	decoder, err := zstd.NewReader(nil, zstd.WithDecoderConcurrency(1))
-	if err != nil {
-		return fmt.Errorf("create zstd decoder: %w", err)
-	}
-	schema.RegisterSerializer("zstd", &zstdSerializer{encoder: encoder, decoder: decoder})
+	schema.RegisterSerializer("zstd", &zstdSerializer{encoder: encoder})
 	return nil
 })
 
+var zstdDecoder = sync.OnceValues(func() (*zstd.Decoder, error) { return zstd.NewReader(nil) })
+
+// zstdDecode 未压缩的数据原样返回，可并发调用
+func zstdDecode(raw []byte) ([]byte, error) {
+	if !bytes.HasPrefix(raw, []byte{0x28, 0xb5, 0x2f, 0xfd}) {
+		return raw, nil
+	}
+	decoder, err := zstdDecoder()
+	if err != nil {
+		return nil, fmt.Errorf("create zstd decoder: %w", err)
+	}
+	decoded, err := decoder.DecodeAll(raw, nil)
+	if err != nil {
+		return nil, fmt.Errorf("decode zstd value: %w", err)
+	}
+	return decoded, nil
+}
+
 type zstdSerializer struct {
 	encoder *zstd.Encoder
-	decoder *zstd.Decoder
 }
 
 func (s *zstdSerializer) Scan(ctx context.Context, field *schema.Field, dst reflect.Value, dbValue any) error {
-	zstdFrameMagic := []byte{0x28, 0xb5, 0x2f, 0xfd}
-
 	fieldValue := reflect.New(field.FieldType)
 	if dbValue == nil {
 		field.ReflectValueOf(ctx, dst).Set(fieldValue.Elem())
@@ -52,12 +63,9 @@ func (s *zstdSerializer) Scan(ctx context.Context, field *schema.Field, dst refl
 		return fmt.Errorf("unsupported zstd database value %T", dbValue)
 	}
 
-	if bytes.HasPrefix(raw, zstdFrameMagic) {
-		decoded, err := s.decoder.DecodeAll(raw, nil)
-		if err != nil {
-			return fmt.Errorf("decode zstd value: %w", err)
-		}
-		raw = decoded
+	raw, err := zstdDecode(raw)
+	if err != nil {
+		return err
 	}
 
 	if field.FieldType.Kind() == reflect.String {

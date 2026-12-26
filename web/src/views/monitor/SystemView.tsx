@@ -153,22 +153,8 @@ function Charts({ data, times, loading }: ChartsProps) {
   const [nets, setNets] = useState<string[]>()
 
   const timeline = useMemo(() => toTimeline(times), [times])
-  const shownDisks = useMemo(
-    () =>
-      disks ??
-      busiestDevices(
-        data.disk_io.map((disk) => ({
-          name: disk.name,
-          speeds: [disk.read_speed, disk.write_speed],
-        })),
-      ),
-    [data, disks],
-  )
-  const shownNets = useMemo(
-    () =>
-      nets ?? busiestDevices(data.net.map((net) => ({ name: net.name, speeds: [net.tx, net.rx] }))),
-    [data, nets],
-  )
+  const shownDisks = useMemo(() => disks ?? busiestDevices(data.disk_io), [data, disks])
+  const shownNets = useMemo(() => nets ?? busiestDevices(data.net), [data, nets])
   const charts = useMemo(
     () => ({
       load: loadChart(data),
@@ -179,7 +165,7 @@ function Charts({ data, times, loading }: ChartsProps) {
   )
   const disk = useMemo(() => diskChart(data, shownDisks), [data, shownDisks])
   const network = useMemo(() => networkChart(data, shownNets), [data, shownNets])
-  const shared = { timeline, loading }
+  const shared = { timeline, interval: data.interval, loading }
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -215,6 +201,7 @@ interface ChartCardProps {
   title: string
   chart: Chart
   timeline: ReturnType<typeof toTimeline>
+  interval: number
   loading: boolean
   /** 可筛选的设备 */
   devices?: string[]
@@ -228,6 +215,7 @@ function ChartCard({
   title,
   chart,
   timeline,
+  interval,
   loading,
   devices = [],
   selected,
@@ -242,8 +230,8 @@ function ChartCard({
 
   // 重复设置 option 会还原缩放范围
   const option = useMemo(
-    () => toOption({ timeline, chart, token, scale, legendStart }),
-    [timeline, chart, token, scale, legendStart],
+    () => toOption({ timeline, interval, chart, token, scale, legendStart }),
+    [timeline, interval, chart, token, scale, legendStart],
   )
 
   return (
@@ -284,8 +272,8 @@ function ChartCard({
 function ChartStats({ chart: { stats, format } }: { chart: Chart }) {
   return (
     <div className="grid grid-cols-[repeat(4,auto)] gap-x-3 text-xs font-normal tabular-nums @max-lg:ms-auto">
-      {stats.map(({ name, values }, index) => {
-        const { current, average, max } = statsOf(values)
+      {stats.map(({ name, series }, index) => {
+        const { current, average, max } = statsOf(series)
         return (
           <Fragment key={name ?? ''}>
             <span className="self-end text-text-tertiary">{name}</span>

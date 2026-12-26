@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/acepanel/panel/v3/internal/biz"
+	"github.com/acepanel/panel/v3/pkg/types"
 )
 
 // Ensure that MonitorRepo does implement biz.MonitorRepo.
@@ -30,8 +31,11 @@ var _ biz.MonitorRepo = &MonitorRepo{}
 //			CreateFunc: func(monitor *biz.Monitor) error {
 //				panic("mock out the Create method")
 //			},
-//			ListFunc: func(start time.Time, end time.Time) ([]*biz.Monitor, error) {
+//			ListFunc: func(start time.Time, end time.Time) ([]*biz.MonitorSample, error) {
 //				panic("mock out the List method")
+//			},
+//			TopProcessesFunc: func(ids []uint) (map[uint]types.TopProcesses, error) {
+//				panic("mock out the TopProcesses method")
 //			},
 //			VacuumDBFunc: func() error {
 //				panic("mock out the VacuumDB method")
@@ -53,7 +57,10 @@ type MonitorRepo struct {
 	CreateFunc func(monitor *biz.Monitor) error
 
 	// ListFunc mocks the List method.
-	ListFunc func(start time.Time, end time.Time) ([]*biz.Monitor, error)
+	ListFunc func(start time.Time, end time.Time) ([]*biz.MonitorSample, error)
+
+	// TopProcessesFunc mocks the TopProcesses method.
+	TopProcessesFunc func(ids []uint) (map[uint]types.TopProcesses, error)
 
 	// VacuumDBFunc mocks the VacuumDB method.
 	VacuumDBFunc func() error
@@ -80,15 +87,21 @@ type MonitorRepo struct {
 			// End is the end argument value.
 			End time.Time
 		}
+		// TopProcesses holds details about calls to the TopProcesses method.
+		TopProcesses []struct {
+			// Ids is the ids argument value.
+			Ids []uint
+		}
 		// VacuumDB holds details about calls to the VacuumDB method.
 		VacuumDB []struct {
 		}
 	}
-	lockClear       sync.RWMutex
-	lockClearBefore sync.RWMutex
-	lockCreate      sync.RWMutex
-	lockList        sync.RWMutex
-	lockVacuumDB    sync.RWMutex
+	lockClear        sync.RWMutex
+	lockClearBefore  sync.RWMutex
+	lockCreate       sync.RWMutex
+	lockList         sync.RWMutex
+	lockTopProcesses sync.RWMutex
+	lockVacuumDB     sync.RWMutex
 }
 
 // Clear calls ClearFunc.
@@ -183,7 +196,7 @@ func (mock *MonitorRepo) CreateCalls() []struct {
 }
 
 // List calls ListFunc.
-func (mock *MonitorRepo) List(start time.Time, end time.Time) ([]*biz.Monitor, error) {
+func (mock *MonitorRepo) List(start time.Time, end time.Time) ([]*biz.MonitorSample, error) {
 	if mock.ListFunc == nil {
 		panic("MonitorRepo.ListFunc: method is nil but MonitorRepo.List was just called")
 	}
@@ -215,6 +228,38 @@ func (mock *MonitorRepo) ListCalls() []struct {
 	mock.lockList.RLock()
 	calls = mock.calls.List
 	mock.lockList.RUnlock()
+	return calls
+}
+
+// TopProcesses calls TopProcessesFunc.
+func (mock *MonitorRepo) TopProcesses(ids []uint) (map[uint]types.TopProcesses, error) {
+	if mock.TopProcessesFunc == nil {
+		panic("MonitorRepo.TopProcessesFunc: method is nil but MonitorRepo.TopProcesses was just called")
+	}
+	callInfo := struct {
+		Ids []uint
+	}{
+		Ids: ids,
+	}
+	mock.lockTopProcesses.Lock()
+	mock.calls.TopProcesses = append(mock.calls.TopProcesses, callInfo)
+	mock.lockTopProcesses.Unlock()
+	return mock.TopProcessesFunc(ids)
+}
+
+// TopProcessesCalls gets all the calls that were made to TopProcesses.
+// Check the length with:
+//
+//	len(mockedMonitorRepo.TopProcessesCalls())
+func (mock *MonitorRepo) TopProcessesCalls() []struct {
+	Ids []uint
+} {
+	var calls []struct {
+		Ids []uint
+	}
+	mock.lockTopProcesses.RLock()
+	calls = mock.calls.TopProcesses
+	mock.lockTopProcesses.RUnlock()
 	return calls
 }
 

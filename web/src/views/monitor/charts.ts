@@ -14,28 +14,35 @@ interface TopProcesses {
   disk_io: ProcessStat[]
 }
 
-interface NetSeries {
-  name: string
-  tx: string[]
-  rx: string[]
+/** 每点取所在时段的峰值，平均值按全部采样计算 */
+interface Series {
+  values: number[]
+  current: number
+  average: number
 }
 
-interface DiskSeries {
+/** 网卡为收发，磁盘为读写 */
+interface Device {
   name: string
-  read_speed: string[]
-  write_speed: string[]
+  in: Series
+  out: Series
 }
 
-/** 容量单位为 MB，速率单位为 KB/s */
+/** 容量单位为字节，速率单位为字节每秒 */
 export interface MonitorData {
-  /** 没有采样时各序列均为 null */
+  /** 没有采样时为 null */
   times: string[] | null
-  load: { load1: number[]; load5: number[]; load15: number[] }
-  cpu: { percent: string[] }
-  mem: { total: string; used: string[] }
-  swap: { used: string[] }
-  net: NetSeries[]
-  disk_io: DiskSeries[]
+  /** 每点覆盖的分钟数 */
+  interval: number
+  load1: Series
+  load5: Series
+  load15: Series
+  cpu: Series
+  memory: Series
+  memory_total: number
+  swap: Series
+  net: Device[]
+  disk_io: Device[]
   top_processes: TopProcesses[]
 }
 
@@ -46,8 +53,8 @@ interface Line {
 
 export interface Chart {
   lines: Line[]
-  /** 标题右侧的统计，一行一项，与标题同义的不写名称 */
-  stats: { name?: string; values: number[] }[]
+  /** 标题右侧的统计，一行一项，多条曲线时求和，与标题同义的不写名称 */
+  stats: { name?: string; series: Series[] }[]
   format: (value: number) => string
   yAxis: EChartsOption['yAxis']
   /** 数值换算到坐标轴单位的除数 */
@@ -56,59 +63,45 @@ export interface Chart {
   processes?: (index: number) => string
 }
 
-const KB = 1024
-const MB = 1024 ** 2
-
-const numbers = (values: (number | string)[], factor = 1) =>
-  values.map((value) => Number(value) * factor)
-
 const maxOf = (values: number[]) => values.reduce((max, value) => Math.max(max, value), 0)
-
-const sumOf = (rows: number[][]) =>
-  (rows[0] ?? []).map((_, i) => rows.reduce((sum, row) => sum + row[i]!, 0))
 
 const axisLabel = (unit: string) => ({
   formatter: (value: number) => `${Number(value.toFixed(1))}${unit}`,
 })
 
-export const loadChart = ({ load }: MonitorData): Chart => {
-  const recent = { name: $gettext('1 minute'), values: load.load1 }
+export const loadChart = ({ load1, load5, load15 }: MonitorData): Chart => {
+  const name = $gettext('1 minute')
   return {
     lines: [
-      recent,
-      { name: $gettext('5 minutes'), values: load.load5 },
-      { name: $gettext('15 minutes'), values: load.load15 },
+      { name, values: load1.values },
+      { name: $gettext('5 minutes'), values: load5.values },
+      { name: $gettext('15 minutes'), values: load15.values },
     ],
-    stats: [recent],
+    stats: [{ name, series: [load1] }],
     format: (value) => value.toFixed(2),
     yAxis: { type: 'value' },
   }
 }
 
-export const cpuChart = ({ cpu, top_processes }: MonitorData): Chart => {
-  const values = numbers(cpu.percent)
-  return {
-    lines: [{ name: $gettext('Usage'), values }],
-    stats: [{ values }],
-    format: (value) => `${value.toFixed(2)}%`,
-    yAxis: { type: 'value', min: 0, max: 100, axisLabel: axisLabel('%') },
-    processes: (index) =>
-      processTable(top_processes[index]?.cpu, ['CPU%'], (proc) => [`${proc.value.toFixed(1)}%`]),
-  }
-}
+export const cpuChart = ({ cpu, top_processes }: MonitorData): Chart => ({
+  lines: [{ name: $gettext('Usage'), values: cpu.values }],
+  stats: [{ series: [cpu] }],
+  format: (value) => `${value.toFixed(2)}%`,
+  yAxis: { type: 'value', min: 0, max: 100, axisLabel: axisLabel('%') },
+  processes: (index) =>
+    processTable(top_processes[index]?.cpu, ['CPU%'], (proc) => [`${proc.value.toFixed(1)}%`]),
+})
 
-export const memoryChart = ({ mem, swap, top_processes }: MonitorData): Chart => {
-  const values = numbers(mem.used, MB)
-  const swapUsed = numbers(swap.used, MB)
+export const memoryChart = ({ memory, memory_total, swap, top_processes }: MonitorData): Chart => {
   // Swap 可能比内存大
-  const top = Math.max(Number(mem.total) * MB, maxOf(swapUsed))
+  const top = Math.max(memory_total, maxOf(swap.values))
   const { unit, divisor } = byteScale(top)
   return {
     lines: [
-      { name: $gettext('Memory'), values },
-      { name: 'Swap', values: swapUsed },
+      { name: $gettext('Memory'), values: memory.values },
+      { name: 'Swap', values: swap.values },
     ],
-    stats: [{ values }],
+    stats: [{ series: [memory] }],
     format: formatBytes,
     yAxis: {
       type: 'value',
@@ -127,24 +120,19 @@ export const memoryChart = ({ mem, swap, top_processes }: MonitorData): Chart =>
 
 /** 每个设备进出各一条线，统计为所选设备之和 */
 const speedChart = (
-  devices: { name: string; out: string[]; in: string[] }[],
-  labels: { out: string; in: string },
+  devices: { name: string; first: Series; second: Series }[],
+  labels: [first: string, second: string],
 ): Chart => {
-  const rows = devices.map((device) => ({
-    name: device.name,
-    out: numbers(device.out, KB),
-    in: numbers(device.in, KB),
-  }))
-  const lines = rows.flatMap((row) => [
-    { name: `${row.name} ${labels.out}`, values: row.out },
-    { name: `${row.name} ${labels.in}`, values: row.in },
+  const lines = devices.flatMap(({ name, first, second }) => [
+    { name: `${name} ${labels[0]}`, values: first.values },
+    { name: `${name} ${labels[1]}`, values: second.values },
   ])
   const { unit, divisor } = byteScale(maxOf(lines.map(({ values }) => maxOf(values))))
   return {
     lines,
     stats: [
-      { name: labels.out, values: sumOf(rows.map((row) => row.out)) },
-      { name: labels.in, values: sumOf(rows.map((row) => row.in)) },
+      { name: labels[0], series: devices.map(({ first }) => first) },
+      { name: labels[1], series: devices.map(({ second }) => second) },
     ],
     format: formatSpeed,
     yAxis: { type: 'value', axisLabel: axisLabel(` ${unit}/s`) },
@@ -156,8 +144,8 @@ export const diskChart = ({ disk_io, top_processes }: MonitorData, names: string
   ...speedChart(
     disk_io
       .filter(({ name }) => names.includes(name))
-      .map((disk) => ({ name: disk.name, out: disk.read_speed, in: disk.write_speed })),
-    { out: $gettext('Read'), in: $gettext('Write') },
+      .map((disk) => ({ name: disk.name, first: disk.in, second: disk.out })),
+    [$gettext('Read'), $gettext('Write')],
   ),
   processes: (index) =>
     processTable(
@@ -171,31 +159,32 @@ export const networkChart = ({ net }: MonitorData, names: string[]): Chart =>
   speedChart(
     net
       .filter(({ name }) => names.includes(name))
-      .map((device) => ({ name: device.name, out: device.tx, in: device.rx })),
-    { out: $gettext('Upload'), in: $gettext('Download') },
+      .map((nic) => ({ name: nic.name, first: nic.out, second: nic.in })),
+    [$gettext('Upload'), $gettext('Download')],
   )
 
 const diskOf = (name: string) =>
   name.replace(/^((?:s|h|v|xv)d[a-z]+)\d+$|^((?:nvme|mmcblk).*\d)p\d+$/, '$1$2')
 
 /** 缺省显示流量最大的两个设备；分区的读写已计入所在磁盘 */
-export function busiestDevices(devices: { name: string; speeds: string[][] }[]) {
+export function busiestDevices(devices: Device[]) {
   const names = devices.map(({ name }) => name)
+  const flow = (device: Device) => device.in.average + device.out.average
   return devices
     .filter(({ name }) => diskOf(name) === name || !names.includes(diskOf(name)))
-    .map(({ name, speeds }) => ({
-      name,
-      total: speeds.flat().reduce((sum, value) => sum + Number(value), 0),
-    }))
-    .toSorted((a, b) => b.total - a.total)
+    .toSorted((a, b) => flow(b) - flow(a))
     .slice(0, 2)
     .map(({ name }) => name)
 }
 
-export const statsOf = (values: number[]) => ({
-  current: values.at(-1) ?? 0,
-  average: values.reduce((sum, value) => sum + value, 0) / (values.length || 1),
-  max: maxOf(values),
+const sumOf = (values: number[]) => values.reduce((sum, value) => sum + value, 0)
+
+export const statsOf = (series: Series[]) => ({
+  current: sumOf(series.map(({ current }) => current)),
+  average: sumOf(series.map(({ average }) => average)),
+  max: maxOf(
+    (series[0]?.values ?? []).map((_, i) => sumOf(series.map(({ values }) => values[i]!))),
+  ),
 })
 
 interface Point {
@@ -221,6 +210,8 @@ export function toTimeline(times: string[]): Point[] {
 
 interface OptionParams {
   timeline: Point[]
+  /** 每点覆盖的分钟数 */
+  interval: number
   chart: Chart
   token: GlobalToken
   /** 界面放大倍数 */
@@ -231,6 +222,7 @@ interface OptionParams {
 
 export function toOption({
   timeline,
+  interval,
   chart: { lines, format, yAxis, divisor = 1, processes },
   token,
   scale,
@@ -257,7 +249,9 @@ export function toOption({
           ({ marker, seriesName, seriesIndex }: any) =>
             `<div>${marker} ${echartsFormat.encodeHTML(seriesName)}: ${format(lines[seriesIndex]!.values[index]!)}</div>`,
         )
-        return `<div class="text-xs"><div class="mb-1 font-semibold">${formatDateTime(time)}</div>${values.join('')}${processes?.(index) ?? ''}</div>`
+        const until =
+          interval > 1 ? ` - ${dayjs(time).add(interval, 'minute').format('HH:mm:ss')}` : ''
+        return `<div class="text-xs"><div class="mb-1 font-semibold">${formatDateTime(time)}${until}</div>${values.join('')}${processes?.(index) ?? ''}</div>`
       },
     },
     xAxis: {

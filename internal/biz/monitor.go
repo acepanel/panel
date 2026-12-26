@@ -2,13 +2,14 @@ package biz
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"maps"
+	"math"
 	"slices"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
+	"github.com/samber/lo"
 	"github.com/spf13/cast"
 
 	"github.com/acepanel/panel/v3/internal/request"
@@ -23,11 +24,30 @@ type Monitor struct {
 	UpdatedAt time.Time         `json:"updated_at"`
 }
 
+// MonitorSample 采样中画图用到的部分
+type MonitorSample struct {
+	ID                   uint
+	CreatedAt            time.Time
+	CPU                  float64
+	Load1, Load5, Load15 float64
+	MemoryTotal          uint64
+	MemoryUsed           uint64
+	SwapUsed             uint64
+	Net, DiskIO          []MonitorCounter
+}
+
+// MonitorCounter 设备累计字节数，网卡为收发，磁盘为读写
+type MonitorCounter struct {
+	Name    string
+	In, Out uint64
+}
+
 type MonitorRepo interface {
 	Create(monitor *Monitor) error
 	ClearBefore(t time.Time) error
 	Clear() error
-	List(start, end time.Time) ([]*Monitor, error)
+	List(start, end time.Time) ([]*MonitorSample, error)
+	TopProcesses(ids []uint) (map[uint]types.TopProcesses, error)
 	VacuumDB() error
 }
 
@@ -110,12 +130,26 @@ func (uc *MonitorUsecase) Clear(ctx context.Context) error {
 }
 
 func (uc *MonitorUsecase) Detail(start, end time.Time) (types.MonitorDetail, error) {
-	monitors, err := uc.repo.List(start, end)
+	samples, err := uc.repo.List(start, end)
 	if err != nil {
 		return types.MonitorDetail{}, err
 	}
 
-	return uc.buildDetail(monitors), nil
+	detail, peaks := uc.buildDetail(samples)
+	ids := lo.FlatMap(peaks, func(p monitorPeaks, _ int) []uint { return []uint{p.cpu.id, p.memory.id, p.disk.id} })
+	processes, err := uc.repo.TopProcesses(lo.Uniq(ids))
+	if err != nil {
+		return types.MonitorDetail{}, err
+	}
+	for _, p := range peaks {
+		detail.TopProcesses = append(detail.TopProcesses, types.TopProcesses{
+			CPU:    processes[p.cpu.id].CPU,
+			Memory: processes[p.memory.id].Memory,
+			DiskIO: processes[p.disk.id].DiskIO,
+		})
+	}
+
+	return detail, nil
 }
 
 func (uc *MonitorUsecase) VacuumDB() error {
@@ -123,126 +157,162 @@ func (uc *MonitorUsecase) VacuumDB() error {
 }
 
 // buildDetail 第一条采样只作增量基准，不进时间轴
-func (uc *MonitorUsecase) buildDetail(monitors []*Monitor) types.MonitorDetail {
+func (uc *MonitorUsecase) buildDetail(samples []*MonitorSample) (types.MonitorDetail, []monitorPeaks) {
 	var detail types.MonitorDetail
-	if len(monitors) == 0 {
-		return detail
+	if len(samples) == 0 {
+		return detail, nil
 	}
 
-	nets := newMonitorSeries(len(monitors) - 1)
-	disks := newMonitorSeries(len(monitors) - 1)
-	record := func(idx int, info types.CurrentInfo, elapsed float64) {
-		for _, item := range info.Net {
-			if !tools.IgnoredNIC(item.Name) {
-				nets.record(idx, item.Name, monitorCounter{in: item.BytesRecv, out: item.BytesSent}, elapsed)
-			}
+	prev, samples := samples[0], samples[1:]
+	// 跨几天就每几分钟合并为一点，总数与一天的采样相当
+	if len(samples) > 0 {
+		days := samples[len(samples)-1].CreatedAt.Sub(prev.CreatedAt).Hours() / 24
+		detail.Interval = max(int(math.Ceil(days)), 1)
+	}
+	step := time.Duration(detail.Interval) * time.Minute
+	slots := make([]int, len(samples)) // 各采样所属的点
+	var last time.Time
+	for i, sample := range samples {
+		if at := sample.CreatedAt.Truncate(step); i == 0 || !at.Equal(last) {
+			detail.Times = append(detail.Times, at.Format(time.DateTime))
+			last = at
 		}
-		for _, item := range info.DiskIO {
-			disks.record(idx, item.Name, monitorCounter{in: item.ReadBytes, out: item.WriteBytes}, elapsed)
+		slots[i] = len(detail.Times) - 1
+	}
+
+	series := func(value func(sample *MonitorSample) float64) types.MonitorSeries {
+		s := newMonitorSeries(slots)
+		for i, sample := range samples {
+			s.add(i, value(sample))
 		}
+		return s.result()
 	}
+	detail.Load1 = series(func(sample *MonitorSample) float64 { return sample.Load1 })
+	detail.Load5 = series(func(sample *MonitorSample) float64 { return sample.Load5 })
+	detail.Load15 = series(func(sample *MonitorSample) float64 { return sample.Load15 })
+	detail.CPU = series(func(sample *MonitorSample) float64 { return sample.CPU })
+	detail.Memory = series(func(sample *MonitorSample) float64 { return float64(sample.MemoryUsed) })
+	detail.MemoryTotal = prev.MemoryTotal
+	detail.Swap = series(func(sample *MonitorSample) float64 { return float64(sample.SwapUsed) })
 
-	prev := monitors[0]
-	record(-1, prev.Info, 1)
-	detail.Mem.Total = monitorMB(prev.Info.Mem.Total)
-	detail.SWAP.Total = monitorMB(prev.Info.Swap.Total)
-
-	for i, monitor := range monitors[1:] {
-		info := monitor.Info
-		record(i, info, max(monitor.CreatedAt.Sub(prev.CreatedAt).Seconds(), 1))
-		prev = monitor
-
-		detail.Times = append(detail.Times, monitor.CreatedAt.Format(time.DateTime))
-		detail.Load.Load1 = append(detail.Load.Load1, info.Load.Load1)
-		detail.Load.Load5 = append(detail.Load.Load5, info.Load.Load5)
-		detail.Load.Load15 = append(detail.Load.Load15, info.Load.Load15)
-		detail.CPU.Percent = append(detail.CPU.Percent, fmt.Sprintf("%.2f", info.Percent))
-		detail.Mem.Available = append(detail.Mem.Available, monitorMB(info.Mem.Available))
-		detail.Mem.Used = append(detail.Mem.Used, monitorMB(info.Mem.Used))
-		detail.SWAP.Used = append(detail.SWAP.Used, monitorMB(info.Swap.Used))
-		detail.SWAP.Free = append(detail.SWAP.Free, monitorMB(info.Swap.Free))
-		detail.TopProcesses = append(detail.TopProcesses, info.TopProcesses)
+	nets, disks := newMonitorDevices(slots), newMonitorDevices(slots)
+	nets.record(-1, prev.Net, 1)
+	disks.record(-1, prev.DiskIO, 1)
+	peaks := make([]monitorPeaks, len(detail.Times))
+	for i, sample := range samples {
+		elapsed := max(sample.CreatedAt.Sub(prev.CreatedAt).Seconds(), 1)
+		prev = sample
+		nets.record(i, sample.Net, elapsed)
+		peak := &peaks[slots[i]]
+		peak.cpu.observe(sample.ID, sample.CPU)
+		peak.memory.observe(sample.ID, float64(sample.MemoryUsed))
+		peak.disk.observe(sample.ID, disks.record(i, sample.DiskIO, elapsed))
 	}
+	detail.Net = nets.result()
+	detail.DiskIO = disks.result()
 
-	detail.Net = make([]types.Network, 0, len(nets.devices))
-	for _, name := range slices.Sorted(maps.Keys(nets.devices)) {
-		device := nets.devices[name]
-		detail.Net = append(detail.Net, types.Network{Name: name, Sent: device.out, Recv: device.in, Tx: device.outRate, Rx: device.inRate})
-	}
-	detail.DiskIO = make([]types.DiskIO, 0, len(disks.devices))
-	for _, name := range slices.Sorted(maps.Keys(disks.devices)) {
-		device := disks.devices[name]
-		detail.DiskIO = append(detail.DiskIO, types.DiskIO{Name: name, ReadBytes: device.in, WriteBytes: device.out, ReadSpeed: device.inRate, WriteSpeed: device.outRate})
-	}
-
-	return detail
+	return detail, peaks
 }
 
-// monitorCounter 网卡为收发，磁盘为读写
-type monitorCounter struct {
-	in, out uint64
+// monitorPeaks 一个点内各指标最高的采样
+type monitorPeaks struct {
+	cpu, memory, disk monitorPeak
 }
 
-// monitorDevice 设备序列，缺席的时间点为零值
-type monitorDevice struct {
-	last                     int // 最近一次出现的采样下标
-	prev                     monitorCounter
-	in, out, inRate, outRate []string
+type monitorPeak struct {
+	id    uint
+	value float64
+}
+
+func (p *monitorPeak) observe(id uint, value float64) {
+	if p.id == 0 || value > p.value {
+		p.id, p.value = id, value
+	}
 }
 
 type monitorSeries struct {
-	points  int
+	slots  []int
+	values []float64
+	sum    float64
+	last   float64
+}
+
+func newMonitorSeries(slots []int) *monitorSeries {
+	points := 0
+	if len(slots) > 0 {
+		points = slots[len(slots)-1] + 1
+	}
+	return &monitorSeries{slots: slots, values: make([]float64, points)}
+}
+
+func (s *monitorSeries) add(idx int, value float64) {
+	slot := s.slots[idx]
+	s.values[slot] = max(s.values[slot], value)
+	s.sum += value
+	if idx == len(s.slots)-1 {
+		s.last = value
+	}
+}
+
+func (s *monitorSeries) result() types.MonitorSeries {
+	round := func(value float64) float64 { return math.Round(value*100) / 100 }
+	return types.MonitorSeries{
+		Values:  lo.Map(s.values, func(value float64, _ int) float64 { return round(value) }),
+		Current: round(s.last),
+		Average: round(s.sum / float64(max(len(s.slots), 1))),
+	}
+}
+
+type monitorDevice struct {
+	last    int // 最近一次出现的采样下标
+	prev    MonitorCounter
+	in, out *monitorSeries
+}
+
+// monitorDevices 各设备的速率，缺席的时间点为零值
+type monitorDevices struct {
+	slots   []int
 	devices map[string]*monitorDevice
 }
 
-func newMonitorSeries(points int) *monitorSeries {
-	return &monitorSeries{points: points, devices: make(map[string]*monitorDevice)}
+func newMonitorDevices(slots []int) *monitorDevices {
+	return &monitorDevices{slots: slots, devices: make(map[string]*monitorDevice)}
 }
 
-// record idx 为 -1 时只作增量基准
-func (s *monitorSeries) record(idx int, name string, cur monitorCounter, elapsed float64) {
-	device, ok := s.devices[name]
-	if !ok {
-		device = &monitorDevice{
-			in:      s.zeros(s.points),
-			out:     s.zeros(s.points),
-			inRate:  s.zeros(s.points),
-			outRate: s.zeros(s.points),
+// record 返回所有设备的速率之和，idx 为 -1 时只作增量基准
+func (s *monitorDevices) record(idx int, counters []MonitorCounter, elapsed float64) float64 {
+	var total float64
+	for _, cur := range counters {
+		device, ok := s.devices[cur.Name]
+		if !ok {
+			device = &monitorDevice{in: newMonitorSeries(s.slots), out: newMonitorSeries(s.slots)}
+			s.devices[cur.Name] = device
 		}
-		s.devices[name] = device
+		// 设备在上一采样点缺席时速率留零
+		if ok && device.last == idx-1 {
+			in := float64(s.delta(cur.In, device.prev.In)) / elapsed
+			out := float64(s.delta(cur.Out, device.prev.Out)) / elapsed
+			device.in.add(idx, in)
+			device.out.add(idx, out)
+			total += in + out
+		}
+		device.last, device.prev = idx, cur
 	}
-	// 设备在上一采样点缺席时速率留零
-	continuous := ok && device.last == idx-1
-	prev := device.prev
-	device.last, device.prev = idx, cur
-	if idx < 0 {
-		return
-	}
-
-	device.in[idx] = monitorMB(cur.in)
-	device.out[idx] = monitorMB(cur.out)
-	if continuous {
-		device.inRate[idx] = s.kbps(s.delta(cur.in, prev.in), elapsed)
-		device.outRate[idx] = s.kbps(s.delta(cur.out, prev.out), elapsed)
-	}
+	return total
 }
 
 // delta 计数器归零或回绕时增量为 0
-func (s *monitorSeries) delta(cur, prev uint64) uint64 {
+func (s *monitorDevices) delta(cur, prev uint64) uint64 {
 	if cur < prev {
 		return 0
 	}
 	return cur - prev
 }
 
-func (s *monitorSeries) zeros(n int) []string {
-	return slices.Repeat([]string{"0.00"}, n)
-}
-
-func (s *monitorSeries) kbps(bytes uint64, elapsed float64) string {
-	return fmt.Sprintf("%.2f", float64(bytes)/elapsed/1024)
-}
-
-func monitorMB(bytes uint64) string {
-	return fmt.Sprintf("%.2f", float64(bytes)/1024/1024)
+func (s *monitorDevices) result() []types.MonitorDevice {
+	names := lo.Reject(slices.Sorted(maps.Keys(s.devices)), func(name string, _ int) bool { return tools.IgnoredNIC(name) })
+	return lo.Map(names, func(name string, _ int) types.MonitorDevice {
+		device := s.devices[name]
+		return types.MonitorDevice{Name: name, In: device.in.result(), Out: device.out.result()}
+	})
 }
