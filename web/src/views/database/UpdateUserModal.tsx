@@ -91,7 +91,7 @@ function UpdateForm({ user, onReload, onClose }: UpdateFormProps) {
           label={$gettext('Others')}
           extra={$gettext('Shown as reported by the database and not managed by the panel')}
         >
-          <div className="cus-scroll-y max-h-50">
+          <div className="max-h-50 cus-scroll-y">
             {user.others.map((line: string, index: number) => (
               <div key={index}>{line}</div>
             ))}

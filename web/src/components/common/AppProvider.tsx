@@ -34,9 +34,10 @@ export default function AppProvider({ children }: { children: ReactNode }) {
         // 指标数字统一等宽
         statistic={{ classNames: { content: 'tabular-nums' } }}
         progress={{ classNames: { indicator: 'tabular-nums' } }}
+        // 较长的译文换行显示
+        tag={{ className: 'whitespace-normal' }}
         form={{
           colon: false,
-          labelWrap: true,
           validateMessages: { required: $gettext('This field is required') },
           scrollToFirstError: { focus: true, block: 'center' },
         }}

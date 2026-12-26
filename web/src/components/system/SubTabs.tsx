@@ -3,8 +3,9 @@ import clsx from 'clsx'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
-import toolbar from './TableToolbar.module.css'
-import styles from './tabs.module.css'
+import { tabItem } from './tabItem'
+
+import styles from './TableToolbar.module.css'
 
 interface SubTab {
   key: string
@@ -52,13 +53,27 @@ export default function SubTabs({
       // 缺省为悬停展开，触屏选中后不会收起
       more={{ trigger: ['click'] }}
       className={className}
-      classNames={{ header: styles.header, item: styles.item }}
+      classNames={{
+        // 手机上放不下时收进“更多”，单个按钮仍与标签同行
+        header: 'm-0 min-w-0 flex-auto before:border-none max-md:basis-3/4',
+        item: `${tabItem} not-has-[[aria-selected=true]]:hover:bg-bg-subtle`,
+      }}
       // 右侧内容放在标签栏之外，换行后标签栏仍按整行宽度计算
       renderTabBar={(props, DefaultTabBar) => (
-        <Flex wrap align="center" className={clsx(styles.bar, 'mb-4 gap-x-4 gap-y-2')}>
+        <Flex wrap align="center" className="mb-4 gap-x-4 gap-y-2">
           <DefaultTabBar {...props} />
-          <Flex wrap align="center" gap="small" className={clsx(toolbar.filters, styles.extra)}>
-            <div ref={setSlot} className={clsx(toolbar.filters, 'contents')} />
+          <Flex
+            wrap
+            align="center"
+            gap="small"
+            className={clsx(
+              styles.filters,
+              styles.aside,
+              // 没有内容时不占行
+              'ms-auto max-w-full not-has-[>:not(:empty)]:hidden',
+            )}
+          >
+            <div ref={setSlot} className={clsx(styles.filters, 'contents')} />
             {extra}
           </Flex>
         </Flex>

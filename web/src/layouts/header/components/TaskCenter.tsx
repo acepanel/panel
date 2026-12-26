@@ -121,7 +121,7 @@ function Tasks({ active }: TaskCenterProps) {
 
   const list = (
     <Flex vertical className="gap-2 max-md:min-h-0 max-md:flex-1 md:w-60 md:shrink-0">
-      <Flex vertical className="cus-scroll-y min-h-0 flex-1 gap-4">
+      <Flex vertical className="min-h-0 flex-1 cus-scroll-y gap-4">
         {renderGroup($gettext('In Progress'), running)}
         {renderGroup($gettext('Recent'), recent)}
       </Flex>

@@ -18,8 +18,6 @@ import { usePx } from '@/design/scale'
 import { useResponsive } from '@/hooks/useResponsive'
 import { $gettext } from '@/utils/gettext'
 
-import styles from './DataTable.module.css'
-
 export interface DataTableColumn<T> extends Omit<TableColumnType<T>, 'align'> {
   /** 数字列写 end，自动用等宽数字 */
   align?: 'center' | 'end'
@@ -84,7 +82,7 @@ function CellAnchor({ cell, ref }: { cell: HTMLElement; ref?: Ref<HTMLElement> }
 }
 
 interface OverflowTipProps {
-  className: string
+  className?: string
   children: ReactNode
   ref: Ref<HTMLDivElement>
 }
@@ -250,17 +248,18 @@ export default function DataTable<T extends object>({
     : (scroll?.x ?? minTotal)
 
   return (
-    <OverflowTip
-      ref={wrapper}
-      className={clsx(styles.table, fill && 'min-h-0 flex-1 overflow-hidden')}
-    >
+    <OverflowTip ref={wrapper} className={fill ? 'min-h-0 flex-1' : undefined}>
       <Table<T>
         showSorterTooltip={false}
         sortDirections={['descend', 'ascend']}
         {...props}
+        classNames={{
+          // 末行与外框的线重合
+          section:
+            'overflow-clip rounded-lg ring-1 ring-border-default [&_:is(.ant-table-row,.ant-table-placeholder):last-child>*]:border-b-0',
+        }}
         virtual={virtual}
-        // 首次加载时传 undefined 才不显示空状态
-        dataSource={loading && !dataSource?.length ? undefined : dataSource}
+        dataSource={dataSource}
         // 已有数据时短请求不闪遮罩
         loading={{ spinning: loading, delay: dataSource?.length ? 300 : 0 }}
         columns={mergedColumns}
@@ -268,7 +267,14 @@ export default function DataTable<T extends object>({
         rowSelection={rowSelection && { columnWidth: sizes?.rest ?? px(32), ...rowSelection }}
         components={components}
         scroll={{ ...scroll, x: scrollX, y: heightOf(scroll?.y) }}
-        locale={{ emptyText: <Empty description={emptyText}>{emptyAction}</Empty> }}
+        locale={{
+          // 首次加载与空状态等高
+          emptyText: (
+            <div className="grid min-h-40 items-center">
+              {!loading && <Empty description={emptyText}>{emptyAction}</Empty>}
+            </div>
+          ),
+        }}
         pagination={pagination}
       />
     </OverflowTip>

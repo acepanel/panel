@@ -3,9 +3,8 @@ import { DatePicker, type DatePickerProps } from 'antd'
 import clsx from 'clsx'
 import dayjs from 'dayjs'
 
+import { inlineClasses } from '@/components/system/inlineClasses'
 import { useResponsive } from '@/hooks/useResponsive'
-
-import styles from '@/components/system/InlineInput.module.css'
 
 interface DateTimePickerProps extends Pick<
   DatePickerProps,
@@ -31,9 +30,9 @@ export default function DateTimePicker({
   return (
     <DatePicker
       {...props}
-      suffix={suffix ?? (inline ? <EditOutlined className={styles.icon} /> : undefined)}
-      variant={inline ? undefined : variant}
-      className={clsx(inline && styles.inline, className)}
+      suffix={suffix ?? (inline ? <EditOutlined className={inlineClasses.icon} /> : undefined)}
+      variant={inline ? 'filled' : variant}
+      className={clsx(inline && [inlineClasses.root, inlineClasses.quiet], className)}
       // 选中日期时时间取当前时刻，缺省为零点
       showTime={{ defaultOpenValue: dayjs() }}
       // 手机上不弹出软键盘
@@ -42,6 +41,7 @@ export default function DateTimePicker({
       onChange={(date) => onChange?.(date ? date.startOf('second').valueOf() : null)}
       // 日期与时间并排约 420px，手机上改为上下排列，确定按钮吸底
       classNames={{
+        input: inline ? inlineClasses.input : undefined,
         popup: {
           root: 'max-md:[&_.ant-picker-datetime-panel]:flex-col',
           container: 'max-md:max-h-[45vh] max-md:overflow-y-auto',

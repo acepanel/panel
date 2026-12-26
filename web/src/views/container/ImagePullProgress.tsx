@@ -24,7 +24,7 @@ export default function ImagePullProgress({
         <Typography.Text type="secondary">{status}</Typography.Text>
       </Flex>
       <Progress status="active" percent={percentage} />
-      <div className="cus-scroll-y max-h-75 divide-y divide-border-default text-xs">
+      <div className="max-h-75 cus-scroll-y divide-y divide-border-default text-xs">
         {[...progress].map(([id, layer]) => (
           <Flex key={id} wrap justify="space-between" gap="small" className="py-2 pe-2">
             <span className="font-mono text-text-tertiary">{id.substring(0, 12)}</span>

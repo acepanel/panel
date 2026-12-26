@@ -174,7 +174,7 @@ function Gauge({ title, percent, note, items, top }: GaugeProps) {
       content={
         <div
           className={clsx(
-            'cus-scroll-y max-h-[50vh] max-w-[calc(100vw-3.5rem)] md:max-h-[clamp(17rem,100vh-32rem,27.5rem)]',
+            'max-h-[50vh] max-w-[calc(100vw-3.5rem)] cus-scroll-y md:max-h-[clamp(17rem,100vh-32rem,27.5rem)]',
             top ? 'w-165' : 'w-80',
           )}
         >

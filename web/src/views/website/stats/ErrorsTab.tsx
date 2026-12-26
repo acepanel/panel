@@ -108,7 +108,7 @@ function ErrorDetail({ row }: { row: any }) {
           key: 'body',
           label: $gettext('Request Body'),
           children: row.body ? (
-            <pre className="m-0 cus-scroll-y max-h-75 font-mono text-xs break-all whitespace-pre-wrap">
+            <pre className="m-0 max-h-75 cus-scroll-y font-mono text-xs break-all whitespace-pre-wrap">
               {row.body}
             </pre>
           ) : (

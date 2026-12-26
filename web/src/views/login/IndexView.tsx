@@ -150,7 +150,7 @@ export default function IndexView() {
     <div
       className={clsx(
         // 上下两行等高，卡片始终居中
-        'grid cus-scroll-y h-full grid-rows-[1fr_auto_1fr] justify-items-center gap-6 p-4',
+        'grid h-full cus-scroll-y grid-rows-[1fr_auto_1fr] justify-items-center gap-6 p-4',
         styles.backdrop,
       )}
     >

@@ -47,35 +47,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* 允许换行的标签缺省行高和对齐方式不同，会与表单外的字段、同行的必填字段差一两个像素 */
-  .ant-form-item-label-wrap {
-    line-height: inherit;
-
-    & > label {
-      vertical-align: top;
-    }
-  }
-
   /* 均分列宽，同一页的各组上下对齐 */
   .ant-descriptions-view > table {
     width: 100%;
-  }
-
-  /* 深色下的危险按钮压深底色 */
-  .dark .ant-btn-color-dangerous.ant-btn-variant-solid {
-    --ant-btn-color-base: #d4403a;
-    --ant-btn-color-hover: #c93932;
-    --ant-btn-color-active: #b8322b;
-  }
-
-  /* 较长的译文换行显示，不盖住右侧的列 */
-  .ant-table-cell .ant-tag {
-    white-space: normal;
-  }
-
-  /* 与同行文字居中对齐 */
-  .ant-table-cell .ant-switch-small {
-    vertical-align: text-bottom;
   }
 
   /* 触屏上扩大小控件的点击区 */
@@ -91,11 +65,6 @@
         content: '';
       }
     }
-  }
-
-  /* 标签的“更多”菜单缺省与卡片同色，改为与其它弹层一致 */
-  .ant-tabs-dropdown-menu {
-    background: var(--ant-color-bg-elevated);
   }
 }
 
@@ -131,20 +100,13 @@
   }
 }
 
+/* 悬停时才显示滚动条 */
 @utility cus-scroll-y {
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 0;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: transparent;
-    border-radius: var(--radius-sm);
-  }
-
-  &:hover::-webkit-scrollbar-thumb {
-    background-color: var(--color-border-strong);
+  &:hover {
+    scrollbar-color: var(--color-border-strong) transparent;
   }
 }

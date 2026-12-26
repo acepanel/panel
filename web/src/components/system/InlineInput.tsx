@@ -1,10 +1,11 @@
 import { EditOutlined, LoadingOutlined } from '@ant-design/icons'
 import { useMutation } from '@tanstack/react-query'
 import { Input } from 'antd'
+import clsx from 'clsx'
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 
-import styles from './InlineInput.module.css'
+import { inlineClasses } from './inlineClasses'
 
 interface InlineInputProps {
   value: string
@@ -28,12 +29,14 @@ export default function InlineInput({ value, onSave }: InlineInputProps) {
   return (
     <Input
       size="small"
-      className={styles.inline}
+      variant="filled"
+      className={clsx(inlineClasses.root, !isError && inlineClasses.quiet)}
+      classNames={{ input: inlineClasses.input }}
       title={text}
       value={text}
       disabled={isPending}
       status={isError ? 'error' : undefined}
-      suffix={isPending ? <LoadingOutlined /> : <EditOutlined className={styles.icon} />}
+      suffix={isPending ? <LoadingOutlined /> : <EditOutlined className={inlineClasses.icon} />}
       onChange={(e) => setText(e.target.value)}
       onPressEnter={(e) => {
         if (!e.nativeEvent.isComposing) e.currentTarget.blur()

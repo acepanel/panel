@@ -255,7 +255,7 @@ export default function ProgressStep({ status, onRetry, onReset }: ProgressStepP
         />
         {logs.length > 0 && (
           // 倒序排列使滚动条停在最新日志处
-          <div className="flex cus-scroll-y max-h-80 flex-col-reverse rounded-md bg-bg-subtle p-3">
+          <div className="flex max-h-80 cus-scroll-y flex-col-reverse rounded-md bg-bg-subtle p-3">
             <pre className="m-0 font-mono text-xs break-all whitespace-pre-wrap">
               {logs.join('\n')}
             </pre>

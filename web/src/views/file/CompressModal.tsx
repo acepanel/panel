@@ -73,7 +73,7 @@ function CompressForm({ path, onClose }: CompressFormProps) {
           </Flex>
         }
       >
-        <div className="cus-scroll-y max-h-32 rounded-md border border-border-default p-2">
+        <div className="max-h-32 cus-scroll-y rounded-md border border-border-default p-2">
           <Flex wrap align="center" gap="small">
             {paths.map((item) => (
               <Tag

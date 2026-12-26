@@ -213,7 +213,7 @@ function PortUsage({ port, protocol }: { port: number; protocol: string }) {
   if (isPending) return <Spin size="small" className="p-3" />
   if (!data?.length) return $gettext('No process information')
   return (
-    <div className="cus-scroll-y max-h-75 max-w-80 divide-y divide-border-default md:max-w-120">
+    <div className="max-h-75 max-w-80 cus-scroll-y divide-y divide-border-default md:max-w-120">
       {data.map((process: any) => (
         <div key={process.pid} className="py-2 first:pt-0 last:pb-0">
           <Flex gap="small">

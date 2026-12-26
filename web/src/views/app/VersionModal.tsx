@@ -83,7 +83,7 @@ function VersionForm({ item, onClose }: { item: Item; onClose: () => void }) {
       )}
       {log && (
         <Form.Item label={$gettext('Release Log')}>
-          <pre className="cus-scroll-y max-h-50 rounded-md bg-[var(--ant-color-fill-tertiary)] p-3 wrap-break-word whitespace-pre-wrap">
+          <pre className="max-h-50 cus-scroll-y rounded-md bg-[var(--ant-color-fill-tertiary)] p-3 wrap-break-word whitespace-pre-wrap">
             {log}
           </pre>
         </Form.Item>

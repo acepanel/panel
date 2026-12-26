@@ -15,7 +15,7 @@ export function RestTag({ items, shown }: RestTagProps) {
     <Popover
       placement="bottomLeft"
       content={
-        <div className="flex cus-scroll-y max-h-70 flex-col gap-1">
+        <div className="flex max-h-70 cus-scroll-y flex-col gap-1">
           {items.map((item) => (
             <span key={item}>{item}</span>
           ))}

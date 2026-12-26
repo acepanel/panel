@@ -10,7 +10,7 @@ export default function IndexView() {
   return (
     <div className="flex h-full flex-col">
       <SideLogo />
-      <SideMenu menus={menus} className="cus-scroll-y min-h-0 flex-1" />
+      <SideMenu menus={menus} className="min-h-0 flex-1 cus-scroll-y" />
       <SideSetting />
     </div>
   )

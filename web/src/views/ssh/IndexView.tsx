@@ -258,7 +258,7 @@ export default function IndexView() {
               </div>
             ))}
             {!sessions.length && (
-              <Flex vertical gap="medium" className="cus-scroll-y h-full p-2">
+              <Flex vertical gap="medium" className="h-full cus-scroll-y p-2">
                 <div className="text-lg font-semibold">{$gettext('New Session')}</div>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2">
                   <HostList tiles hosts={hosts} onSelect={openHost} />

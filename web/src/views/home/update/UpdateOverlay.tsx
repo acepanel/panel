@@ -82,7 +82,7 @@ export default function UpdateOverlay({
     if (phase === 'failed' || phase === 'timeout') {
       return (
         <Flex vertical align="center" gap="large">
-          <div className="cus-scroll-y max-h-[25vh] text-center wrap-anywhere text-text-secondary">
+          <div className="max-h-[25vh] cus-scroll-y text-center wrap-anywhere text-text-secondary">
             {text}
           </div>
           {phase === 'failed' ? (

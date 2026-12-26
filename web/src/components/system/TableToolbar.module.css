@@ -29,6 +29,21 @@
   .filters > :global(.ant-btn) {
     flex: none;
   }
+
+  /* SubTabs 右侧，单个按钮与标签同行，刷新按钮在行尾 */
+  .aside {
+    width: 100%;
+
+    &:has(> :only-child > :global(.ant-btn):only-child),
+    &:has(> :empty + :global(.ant-btn):last-child) {
+      width: auto;
+    }
+
+    & > :global(.ant-btn):last-child,
+    & > :only-child > :global(.ant-btn):last-child:not(:only-child) {
+      margin-inline-start: auto;
+    }
+  }
 }
 
 @media (width >= 48rem) {

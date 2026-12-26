@@ -160,6 +160,8 @@ const buildTheme = (dark: boolean, scale: number): ThemeConfig => {
         defaultShadow: 'none',
         primaryShadow: 'none',
         dangerShadow: 'none',
+        // 深色下的错误色偏亮，白字看不清
+        ...(dark && { colorError: '#dc4a41' }),
         defaultHoverBg: c.hover,
         defaultHoverColor: text,
         defaultHoverBorderColor: c.border,
@@ -219,6 +221,11 @@ const buildTheme = (dark: boolean, scale: number): ThemeConfig => {
         itemSelectedColor: c.brand,
         itemHoverColor: c.brandHover,
         inkBarColor: c.brand,
+        cardHeight: px(32),
+        cardGutter: px(6),
+        marginSM: px(6),
+        // “更多”菜单与其它弹层同色
+        colorBgContainer: c.popup,
       },
       Pagination: { colorPrimary: c.brand, colorPrimaryHover: c.brandHover },
       Segmented: {

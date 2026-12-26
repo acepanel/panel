@@ -63,7 +63,7 @@ export default function PageContainer({
           className={flex ? 'flex min-h-0 flex-1 flex-col' : 'flex-auto shrink-0'}
           classNames={{
             header: 'md:px-6',
-            body: clsx('max-md:p-3 md:p-6', flex && 'flex cus-scroll-y min-h-0 flex-1 flex-col'),
+            body: clsx('max-md:p-3 md:p-6', flex && 'flex min-h-0 flex-1 cus-scroll-y flex-col'),
           }}
         >
           {children}

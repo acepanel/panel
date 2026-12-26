@@ -92,7 +92,7 @@ function Content({ project, onSettings }: ContentProps) {
 
   return (
     <div className="flex gap-4 max-md:flex-col md:min-h-64">
-      <div className="cus-scroll-y shrink-0 border-border-default max-md:max-h-60 md:max-h-[60vh] md:w-60 md:border-e md:pe-4">
+      <div className="shrink-0 cus-scroll-y border-border-default max-md:max-h-60 md:max-h-[60vh] md:w-60 md:border-e md:pe-4">
         <Flex gap="small" className="mb-2">
           <Button className="flex-1" onClick={() => setMode('create')}>
             {$gettext('Create')}

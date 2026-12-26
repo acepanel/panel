@@ -186,7 +186,7 @@ export function FailureAlert({ failures }: { failures: CreateFailure[] }) {
       className="mb-6"
       title={$gettext('Failed: %{ count }', { count: failures.length })}
       description={
-        <div className="cus-scroll-y max-h-40 break-all whitespace-pre-wrap">
+        <div className="max-h-40 cus-scroll-y break-all whitespace-pre-wrap">
           {failures.map(({ name, reason }) => (
             <div key={name}>{`${name}: ${reason}`}</div>
           ))}
