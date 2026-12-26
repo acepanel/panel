@@ -4,6 +4,6 @@ import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'monitor',
-  menu: { icon: LineChartOutlined, order: 30 },
+  menu: { icon: LineChartOutlined, group: 'observe', order: 30 },
   pages: [{ path: '/monitor', title: 'Monitoring', component: () => import('./IndexView') }],
 } satisfies RouteModule

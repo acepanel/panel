@@ -51,7 +51,7 @@ export default function IndexView() {
           collapsible
           collapsed={collapsed}
           width={siderWidth}
-          collapsedWidth={px(80)}
+          collapsedWidth={px(56)}
           className="border-r border-border-default"
         >
           <SideBar />

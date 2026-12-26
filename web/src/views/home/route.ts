@@ -4,7 +4,7 @@ import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'home',
-  menu: { icon: HomeOutlined, order: 0 },
+  menu: { icon: HomeOutlined, group: 'overview', order: 0 },
   pages: [
     { path: '/', title: 'Home', component: () => import('./IndexView') },
     { path: '/update', title: 'Update', component: () => import('./UpdateView') },

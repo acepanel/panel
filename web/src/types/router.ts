@@ -16,7 +16,11 @@ export interface PageRoute {
 export interface RouteModule {
   /** 设置中的隐藏菜单按此名保存 */
   name: string
-  /** 侧边栏入口，指向 pages 的第一项，缺省则不显示 */
-  menu?: { icon: IconType; order: number }
+  /** 侧边栏入口，指向 pages 的第一项，缺省则不显示。相邻的 group 之间留出间隔，setting 固定在底部 */
+  menu?: {
+    icon: IconType
+    group: 'overview' | 'service' | 'observe' | 'system' | 'setting'
+    order: number
+  }
   pages: PageRoute[]
 }

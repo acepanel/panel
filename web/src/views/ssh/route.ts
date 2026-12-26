@@ -4,7 +4,7 @@ import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'ssh',
-  menu: { icon: CodeOutlined, order: 70 },
+  menu: { icon: CodeOutlined, group: 'system', order: 70 },
   pages: [
     { path: '/ssh', title: 'Terminal', component: () => import('./IndexView'), keepAlive: true },
   ],

@@ -19,12 +19,15 @@ export function useSiderWidth() {
   const { token } = theme.useToken()
 
   const menu = Math.max(
-    ...menus.map(({ title }) =>
-      measure(translateTitle(title), `${token.fontSize}px ${token.fontFamily}`),
+    ...menus.map(
+      ({ title, group }) =>
+        measure(translateTitle(title), `${token.fontSize}px ${token.fontFamily}`) +
+        // 设置右侧还有折叠按钮
+        (group === 'setting' ? px(48) : 0),
     ),
   )
   const logo = measure(name, `${token.fontWeightStrong} ${token.fontSizeLG}px ${token.fontFamily}`)
 
   // 依次为文字左侧的图标占位、右侧留白和 1px 边框
-  return Math.min(Math.ceil(Math.max(px(50) + menu, px(64) + logo)) + px(24) + 1, px(240))
+  return Math.min(Math.ceil(Math.max(px(46) + menu, px(60) + logo)) + px(20) + 1, px(240))
 }

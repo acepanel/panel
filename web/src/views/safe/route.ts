@@ -4,7 +4,7 @@ import type { RouteModule } from '@/types/router'
 
 export default {
   name: 'safe',
-  menu: { icon: SafetyCertificateOutlined, order: 40 },
+  menu: { icon: SafetyCertificateOutlined, group: 'observe', order: 40 },
   pages: [
     { path: '/safe', title: 'Security', component: () => import('@/views/firewall/IndexView') },
   ],

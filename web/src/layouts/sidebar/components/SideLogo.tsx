@@ -15,7 +15,7 @@ export default function SideLogo() {
       to="/"
       className={clsx(
         'flex h-14 shrink-0 items-center gap-2',
-        isMobile || !collapsed ? 'px-6' : 'justify-center px-4',
+        isMobile || !collapsed ? 'px-5' : 'justify-center px-3',
       )}
       onClick={() => setDrawerOpen(false)}
     >
