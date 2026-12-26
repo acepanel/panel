@@ -300,10 +300,10 @@ func (r *backupRepo) UpdatePanel(ctx context.Context, version, url, checksum str
 		return rollback(errors.New(r.t.Get("Failed to create temporary directory: %v", err)))
 	}
 	progress(r.t.Get("Downloading new version..."))
-	if _, err := shell.Execf(ctx, "aria2c -c --file-allocation=falloc --allow-overwrite=true --auto-file-renaming=false --retry-wait=5 --max-tries=5 -x 16 -s 16 -k 1M -d %s -o %s %s", workDir, name, url); err != nil {
+	if _, err := shell.Execf(ctx, "aria2c -c --file-allocation=none --allow-overwrite=true --auto-file-renaming=false --retry-wait=5 --max-tries=5 -x 16 -s 16 -k 1M -d %s -o %s %s", workDir, name, url); err != nil {
 		return rollback(errors.New(r.t.Get("Download failed: %v", err)))
 	}
-	if _, err := shell.Execf(ctx, "aria2c -c --file-allocation=falloc --allow-overwrite=true --auto-file-renaming=false --retry-wait=5 --max-tries=5 -x 1 -s 1 -k 1M -d %s -o %s %s", workDir, name+".sha256", checksum); err != nil {
+	if _, err := shell.Execf(ctx, "aria2c -c --file-allocation=none --allow-overwrite=true --auto-file-renaming=false --retry-wait=5 --max-tries=5 -x 1 -s 1 -k 1M -d %s -o %s %s", workDir, name+".sha256", checksum); err != nil {
 		return rollback(errors.New(r.t.Get("Download failed: %v", err)))
 	}
 	if !io.Exists(filepath.Join(workDir, name)) || !io.Exists(filepath.Join(workDir, name+".sha256")) {

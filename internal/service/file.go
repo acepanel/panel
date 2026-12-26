@@ -447,7 +447,7 @@ func (s *FileService) RemoteDownload(w http.ResponseWriter, r *http.Request) {
 	task.Key = "download:" + req.Path
 	task.Name = s.t.Get("Download remote file %v", filepath.Base(req.Path))
 	task.Status = biz.TaskStatusWaiting
-	task.Shell = fmt.Sprintf(`aria2c -c --file-allocation=falloc --allow-overwrite=true --auto-file-renaming=false --check-certificate=false --retry-wait=5 --max-tries=5 -x 16 -s 16 -k 1M -d '%s' -o '%s' '%s' && %s`, filepath.Dir(req.Path), filepath.Base(req.Path), req.URL, s.wwwShell(req.Path, false))
+	task.Shell = fmt.Sprintf(`aria2c -c --file-allocation=none --allow-overwrite=true --auto-file-renaming=false --check-certificate=false --retry-wait=5 --max-tries=5 -x 16 -s 16 -k 1M -d '%s' -o '%s' '%s' && %s`, filepath.Dir(req.Path), filepath.Base(req.Path), req.URL, s.wwwShell(req.Path, false))
 	task.CancelShell = fmt.Sprintf(`rm -f '%s' '%s.aria2'`, req.Path, req.Path)
 
 	if err = s.taskRepo.Push(task); err != nil {
