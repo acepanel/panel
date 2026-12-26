@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
-"PO-Revision-Date: 2026-12-26 10:48\n"
+"PO-Revision-Date: 2026-12-26 11:00\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -4294,7 +4294,7 @@ msgstr "máy chủ web hiện tại không hỗ trợ trang web mặc định"
 msgid "deploying certificate to website"
 msgstr "đang triển khai chứng chỉ cho trang web"
 
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
 msgid "device does not exist"
 msgstr "thiết bị không tồn tại"
 
@@ -4634,7 +4634,7 @@ msgstr "không thể tạo bản ghi giám sát"
 msgid "failed to create mount path: %v"
 msgstr "không thể tạo đường dẫn gắn kết: %v"
 
-#: internal/service/toolbox_disk.go:599
+#: internal/service/toolbox_disk.go:606
 msgid "failed to create mount point: %v"
 msgstr "không thể tạo điểm gắn kết: %v"
 
@@ -5033,8 +5033,8 @@ msgstr "không thể đăng nhập pgAdmin, vui lòng kiểm tra thông tin đă
 msgid "failed to login phpMyAdmin, please check the credentials and status of server %s"
 msgstr "không thể đăng nhập phpMyAdmin, vui lòng kiểm tra thông tin đăng nhập và trạng thái của máy chủ %s"
 
-#: internal/service/toolbox_disk.go:607
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
+#: internal/service/toolbox_disk.go:614
 msgid "failed to mount partition: %v"
 msgstr "không thể gắn kết phân vùng: %v"
 

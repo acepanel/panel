@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Russian\n"
-"PO-Revision-Date: 2026-12-26 10:48\n"
+"PO-Revision-Date: 2026-12-26 11:00\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -4294,7 +4294,7 @@ msgstr "текущий веб-сервер не поддерживает сай�
 msgid "deploying certificate to website"
 msgstr "развертывание сертификата на сайте"
 
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
 msgid "device does not exist"
 msgstr "устройство не существует"
 
@@ -4634,7 +4634,7 @@ msgstr "не удалось создать запись мониторинга"
 msgid "failed to create mount path: %v"
 msgstr "не удалось создать путь монтирования: %v"
 
-#: internal/service/toolbox_disk.go:599
+#: internal/service/toolbox_disk.go:606
 msgid "failed to create mount point: %v"
 msgstr "не удалось создать точку монтирования: %v"
 
@@ -5033,8 +5033,8 @@ msgstr "не удалось войти в pgAdmin, проверьте учетн
 msgid "failed to login phpMyAdmin, please check the credentials and status of server %s"
 msgstr "не удалось войти в phpMyAdmin, проверьте учетные данные и состояние сервера %s"
 
-#: internal/service/toolbox_disk.go:607
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
+#: internal/service/toolbox_disk.go:614
 msgid "failed to mount partition: %v"
 msgstr "не удалось подключить раздел: %v"
 

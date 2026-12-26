@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
-"PO-Revision-Date: 2026-12-26 10:48\n"
+"PO-Revision-Date: 2026-12-26 11:00\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -4294,7 +4294,7 @@ msgstr "当前 Web 服务器不支持默认网站"
 msgid "deploying certificate to website"
 msgstr "部署证书到网站"
 
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
 msgid "device does not exist"
 msgstr "设备不存在"
 
@@ -4634,7 +4634,7 @@ msgstr "创建监控记录失败"
 msgid "failed to create mount path: %v"
 msgstr "创建挂载路径失败： %v"
 
-#: internal/service/toolbox_disk.go:599
+#: internal/service/toolbox_disk.go:606
 msgid "failed to create mount point: %v"
 msgstr "创建挂载点失败：%v"
 
@@ -5033,8 +5033,8 @@ msgstr "登录 pgAdmin 失败，请检查 pgAdmin 的凭据"
 msgid "failed to login phpMyAdmin, please check the credentials and status of server %s"
 msgstr "登录 phpMyAdmin 失败，请检查服务器 %s 的凭据与状态"
 
-#: internal/service/toolbox_disk.go:607
-#: internal/service/toolbox_disk.go:611
+#: internal/service/toolbox_disk.go:593
+#: internal/service/toolbox_disk.go:614
 msgid "failed to mount partition: %v"
 msgstr "无法挂载分区：%v"
 
