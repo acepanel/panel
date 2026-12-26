@@ -1,5 +1,6 @@
+import { SettingOutlined } from '@ant-design/icons'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Button, Card, Empty, Flex, Skeleton, Spin, Typography } from 'antd'
+import { Button, Card, Empty, Flex, Popover, Skeleton, Spin, Typography } from 'antd'
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router'
 
@@ -8,12 +9,15 @@ import home from '@/api/panel/home'
 import { DragHandle } from '@/components/common/DragHandle'
 import type SortableListType from '@/components/common/SortableList'
 import LocalIcon from '@/components/custom/LocalIcon'
+import AppSwitch from '@/components/system/AppSwitch'
 import LoadError from '@/components/system/LoadError'
+import LoadState from '@/components/system/LoadState'
 import { message } from '@/utils/feedback'
 import { $gettext } from '@/utils/gettext'
 import { muteAlert } from '@/utils/http'
 import { openPage } from '@/utils/navigation'
 import { queryClient } from '@/utils/query'
+import type { App } from '@/views/app/types'
 
 // 拖拽库较大，不进首屏
 const SortableList = lazy(
@@ -83,9 +87,53 @@ export default function QuickApps() {
   }
 
   return (
-    <Card variant="borderless" title={$gettext('Quick Apps')}>
+    <Card
+      variant="borderless"
+      title={$gettext('Quick Apps')}
+      extra={
+        <Popover
+          trigger="click"
+          placement="bottomRight"
+          destroyOnHidden
+          title={$gettext('Show in Home')}
+          classNames={{ content: 'cus-scroll-y max-h-80 w-60' }}
+          content={<ShownApps />}
+        >
+          <Button icon={<SettingOutlined />}>{$gettext('Customize')}</Button>
+        </Popover>
+      }
+    >
       {renderApps()}
     </Card>
+  )
+}
+
+/** 选择哪些已安装的应用显示在首页 */
+function ShownApps() {
+  const { data, error, refetch } = useQuery<{ items: App[] | null }>({
+    queryKey: ['app', 'list', { installed: true }],
+    queryFn: () => muteAlert(() => app.list(1, 10000, undefined, undefined, true)),
+  })
+
+  const handleChange = async (slug: string, show: boolean) => {
+    await app.updateShow(slug, show)
+    await Promise.all([refetch(), queryClient.invalidateQueries({ queryKey: appsKey })])
+  }
+
+  if (!data) return <LoadState error={error} onRetry={refetch} />
+  if (!data.items?.length) return <Empty description={$gettext('App not installed')} />
+  return (
+    <Flex vertical className="gap-3">
+      {data.items.map(({ slug, name, show }) => (
+        <Flex key={slug} align="center" gap="small">
+          <LocalIcon type="app" name={slug} size={20} />
+          <Typography.Text ellipsis={{ tooltip: name }} className="flex-1">
+            {name}
+          </Typography.Text>
+          <AppSwitch size="small" value={show} onChange={(next) => handleChange(slug, next)} />
+        </Flex>
+      ))}
+    </Flex>
   )
 }
 

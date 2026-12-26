@@ -86,6 +86,14 @@ func (r *appRepo) UpdateShow(slug string, show bool) error {
 		return err
 	}
 
+	if show && !item.Show {
+		// 新显示的排在最后
+		var last int
+		if err = r.db.Model(&biz.App{}).Where("show = ?", true).Select("COALESCE(MAX(show_order), -1)").Scan(&last).Error; err != nil {
+			return err
+		}
+		item.ShowOrder = last + 1
+	}
 	item.Show = show
 
 	return r.db.Save(item).Error
