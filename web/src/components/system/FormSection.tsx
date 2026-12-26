@@ -1,7 +1,7 @@
 import { Card, Typography } from 'antd'
 import type { ReactNode } from 'react'
 
-import FormGrid from './FormGrid'
+import FormGrid, { type FormGridProps } from './FormGrid'
 
 export interface FormSectionProps {
   /** 只有一项设置时不写，字段名即标题 */
@@ -11,6 +11,8 @@ export interface FormSectionProps {
   description?: ReactNode
   /** 本组单独提交时的按钮，整页一起保存的用 FormActions */
   actions?: ReactNode
+  /** 字段数刚好排满一行时指定，缺省随屏宽变化 */
+  columns?: FormGridProps['columns']
   children: ReactNode
 }
 
@@ -20,12 +22,15 @@ export default function FormSection({
   extra,
   description,
   actions,
+  columns,
   children,
 }: FormSectionProps) {
   return (
     <Card title={title} extra={extra}>
       {description && <Typography.Paragraph type="secondary">{description}</Typography.Paragraph>}
-      <FormGrid flush={!actions}>{children}</FormGrid>
+      <FormGrid columns={columns} flush={!actions}>
+        {children}
+      </FormGrid>
       {actions}
     </Card>
   )

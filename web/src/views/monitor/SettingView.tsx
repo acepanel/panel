@@ -79,10 +79,18 @@ function SettingForm({ saved }: { saved: Settings }) {
   return (
     <Form {...formProps}>
       <Flex vertical gap="medium">
-        <FormSection title={$gettext('Monitoring')} extra={<ClearButton />}>
-          <Form.Item name={['monitor', 'enabled']} label={$gettext('Enable Monitoring')}>
-            <Switch />
-          </Form.Item>
+        <FormSection
+          title={$gettext('Monitoring')}
+          columns={3}
+          extra={
+            <Flex align="center" gap="small">
+              <ClearButton />
+              <Form.Item noStyle name={['monitor', 'enabled']}>
+                <Switch aria-label={$gettext('Enable Monitoring')} />
+              </Form.Item>
+            </Flex>
+          }
+        >
           <Form.Item
             name={['monitor', 'interval']}
             label={$gettext('Collection Interval')}
@@ -101,14 +109,10 @@ function SettingForm({ saved }: { saved: Settings }) {
             <InputNumber className="w-full" min={1} max={365} suffix={$gettext('days')} />
           </Form.Item>
         </FormSection>
-        <FormSection title={$gettext('System Event Notifications')}>
-          <Form.Item
-            name={['notify', 'events']}
-            label={$gettext('Events')}
-            className="md:col-span-2"
-          >
+        <FormSection title={$gettext('System Event Notifications')} columns={1}>
+          <Form.Item name={['notify', 'events']} label={$gettext('Events')}>
             <Checkbox.Group
-              className="grid w-full items-start gap-x-6 gap-y-2 md:grid-cols-2"
+              className="grid w-full items-start gap-x-6 gap-y-3 md:grid-cols-3 2xl:grid-cols-4"
               options={notifyEvents()}
             />
           </Form.Item>
@@ -142,7 +146,9 @@ function ClearButton() {
       okText={$gettext('Clear')}
       onConfirm={handleClear}
     >
-      <AppButton danger>{$gettext('Clear Monitoring Records')}</AppButton>
+      <AppButton danger type="text">
+        {$gettext('Clear Monitoring Records')}
+      </AppButton>
     </ConfirmDialog>
   )
 }

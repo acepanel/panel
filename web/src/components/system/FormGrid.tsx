@@ -8,9 +8,9 @@ const columnClasses = {
   4: 'md:grid-cols-4',
 }
 
-interface FormGridProps {
+export interface FormGridProps {
   children: ReactNode
-  /** 弹窗和嵌套卡片里的列数，手机上都是一列；缺省为页面表单的平时两列、宽屏三列 */
+  /** 列数，手机上都是一列；缺省为页面表单的平时两列、宽屏三列 */
   columns?: keyof typeof columnClasses
   /** 后面没有内容时抵消末行表单项的下边距 */
   flush?: boolean
