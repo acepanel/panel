@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
 "Language: vi_VN\n"
-"PO-Revision-Date: 2026-12-26 12:52\n"
+"PO-Revision-Date: 2026-12-26 13:45\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -578,13 +578,14 @@ msgstr "Trạng thái tải"
 
 #: src/components/common/PasswordInput.tsx:38
 #: src/components/common/PasswordInput.tsx:39
+#: src/components/common/RealtimeLog.tsx:325
 #: src/components/common/SqlDetail.tsx:29
 #: src/views/cert/ViewModal.tsx:58
 #: src/views/database/PasswordCell.tsx:43
 #: src/views/database/PasswordCell.tsx:44
 #: src/views/file/itemActions.ts:71
 #: src/views/file/itemActions.ts:92
-#: src/views/file/ToolBar.tsx:267
+#: src/views/file/ToolBar.tsx:253
 #: src/views/toolbox/SshView.tsx:337
 #: src/views/website/ListView.tsx:264
 msgid "Copy"
@@ -649,7 +650,7 @@ msgstr "Chọn tệp"
 #: src/views/environment/php/ModulesTab.tsx:75
 #: src/views/file/FileItem.tsx:78
 #: src/views/file/PropertyModal.tsx:42
-#: src/views/file/ToolBar.tsx:216
+#: src/views/file/ToolBar.tsx:202
 #: src/views/firewall/SubscriptionModal.tsx:75
 #: src/views/firewall/SubscriptionView.tsx:61
 #: src/views/home/TopProcesses.tsx:39
@@ -698,7 +699,7 @@ msgstr "Chủ sở hữu / Nhóm"
 #: src/views/database/RedisDataView.tsx:117
 #: src/views/file/FileItem.tsx:79
 #: src/views/file/PropertyModal.tsx:60
-#: src/views/file/ToolBar.tsx:217
+#: src/views/file/ToolBar.tsx:203
 #: src/views/file/UploadTable.tsx:182
 #: src/views/ssh/SftpBrowser.tsx:138
 #: src/views/toolbox/disk/DeviceModal.tsx:173
@@ -722,7 +723,7 @@ msgstr "Tính"
 #: src/components/common/PathSelector.tsx:160
 #: src/views/file/FileItem.tsx:82
 #: src/views/file/PropertyModal.tsx:76
-#: src/views/file/ToolBar.tsx:218
+#: src/views/file/ToolBar.tsx:204
 #: src/views/ssh/SftpBrowser.tsx:147
 msgid "Modification Time"
 msgstr "Thời gian sửa đổi"
@@ -868,7 +869,7 @@ msgstr "Lệnh có thể vẫn đang chạy. Đóng cửa sổ sẽ chấm dứt
 #: src/views/container/ContainerView.tsx:256
 #: src/views/database/ServerList.tsx:215
 #: src/views/file/itemActions.ts:64
-#: src/views/file/ToolBar.tsx:104
+#: src/views/file/ToolBar.tsx:100
 msgid "Terminal"
 msgstr "Terminal"
 
@@ -881,12 +882,12 @@ msgid "Failed to connect"
 msgstr "Không thể kết nối"
 
 #: src/components/common/realtime-log/LogLines.tsx:132
-#: src/components/common/RealtimeLog.tsx:65
+#: src/components/common/RealtimeLog.tsx:83
 msgid "No logs available"
 msgstr "Chưa có nhật ký"
 
 #: src/components/common/realtime-log/LogSearch.tsx:62
-#: src/components/common/RealtimeLog.tsx:294
+#: src/components/common/RealtimeLog.tsx:318
 #: src/components/file-editor/EditorToolbar.tsx:150
 #: src/components/file-editor/EditorToolbar.tsx:237
 #: src/components/file-editor/FileTree.tsx:318
@@ -906,46 +907,46 @@ msgstr "Tiếp theo"
 msgid "Only loaded logs are searched"
 msgstr "Chỉ tìm kiếm trong nhật ký đã tải"
 
-#: src/components/common/RealtimeLog.tsx:100
+#: src/components/common/RealtimeLog.tsx:135
 msgid "Connected"
 msgstr "Đã kết nối"
 
-#: src/components/common/RealtimeLog.tsx:101
+#: src/components/common/RealtimeLog.tsx:136
 #: src/views/container/hooks/useImagePull.ts:48
 #: src/views/ssh/TerminalPane.tsx:110
 msgid "Connecting..."
 msgstr "Đang kết nối..."
 
-#: src/components/common/RealtimeLog.tsx:102
+#: src/components/common/RealtimeLog.tsx:137
 msgid "Connection failed, retrying..."
 msgstr "Kết nối thất bại, đang thử lại..."
 
-#: src/components/common/RealtimeLog.tsx:103
-#: src/components/common/RealtimeLog.tsx:168
+#: src/components/common/RealtimeLog.tsx:138
+#: src/components/common/RealtimeLog.tsx:203
 msgid "Log output has ended"
 msgstr "Nhật ký đã kết thúc"
 
-#: src/components/common/RealtimeLog.tsx:118
+#: src/components/common/RealtimeLog.tsx:153
 msgid "No more logs"
 msgstr "Không còn nhật ký nào"
 
-#: src/components/common/RealtimeLog.tsx:134
+#: src/components/common/RealtimeLog.tsx:169
 #: src/views/cert/ObtainModal.tsx:153
 #: src/views/home/UpdateView.tsx:108
 #: src/views/home/UpdateView.tsx:110
 msgid "WebSocket connection failed"
 msgstr "Kết nối WebSocket thất bại"
 
-#: src/components/common/RealtimeLog.tsx:137
+#: src/components/common/RealtimeLog.tsx:172
 msgid "If logs cannot be loaded, please disable ad blockers!"
 msgstr "Nếu không tải được nhật ký, hãy tắt trình chặn quảng cáo!"
 
-#: src/components/common/RealtimeLog.tsx:146
+#: src/components/common/RealtimeLog.tsx:181
 #: src/views/apps/stalwart/QueueView.tsx:104
 msgid "Retry Now"
 msgstr "Thử lại ngay"
 
-#: src/components/common/RealtimeLog.tsx:170
+#: src/components/common/RealtimeLog.tsx:205
 #: src/components/file-editor/EditorToolbar.tsx:167
 #: src/components/file-editor/EditorToolbar.tsx:222
 #: src/components/file-editor/EditorToolbar.tsx:226
@@ -961,64 +962,76 @@ msgstr "Thử lại ngay"
 msgid "Refresh"
 msgstr "Làm mới"
 
-#: src/components/common/RealtimeLog.tsx:195
+#: src/components/common/RealtimeLog.tsx:225
+msgid "Jump to Top"
+msgstr "Lên đầu"
+
+#: src/components/common/RealtimeLog.tsx:235
 msgid "%{ count } new line"
 msgid_plural "%{ count } new lines"
 msgstr[0] "%{ count } dòng mới"
 
-#: src/components/common/RealtimeLog.tsx:280
-msgid "Pause Auto-scroll"
-msgstr "Tạm dừng tự động cuộn"
+#: src/components/common/RealtimeLog.tsx:236
+msgid "Jump to Bottom"
+msgstr "Xuống cuối"
 
-#: src/components/common/RealtimeLog.tsx:280
-msgid "Resume Auto-scroll"
-msgstr "Tiếp tục tự động cuộn"
+#: src/components/common/RealtimeLog.tsx:332
+#: src/components/file-editor/FileTree.tsx:372
+#: src/views/backup/ListView.tsx:136
+#: src/views/file/DownloadModal.tsx:74
+#: src/views/file/FileItem.tsx:401
+#: src/views/file/itemActions.ts:62
+#: src/views/monitor/charts.ts:163
+#: src/views/toolbox/SshView.tsx:289
+msgid "Download"
+msgstr "Tải xuống"
 
-#: src/components/common/RealtimeLog.tsx:286
-msgid "Jump to Top"
-msgstr "Lên đầu"
-
-#: src/components/common/RealtimeLog.tsx:301
-msgid "Disable Line Wrap"
-msgstr "Tắt tự động ngắt dòng"
-
-#: src/components/common/RealtimeLog.tsx:301
-msgid "Enable Line Wrap"
-msgstr "Bật tự động ngắt dòng"
-
-#: src/components/common/RealtimeLog.tsx:307
-msgid "Copy All"
-msgstr "Sao chép tất cả"
-
-#: src/components/common/RealtimeLog.tsx:313
-msgid "Download Log"
-msgstr "Tải xuống nhật ký"
-
-#: src/components/common/RealtimeLog.tsx:321
+#: src/components/common/RealtimeLog.tsx:341
 #: src/views/apps/supervisor/ProcessesView.tsx:197
 msgid "Are you sure you want to clear the log?"
 msgstr "Bạn có chắc chắn muốn xóa nhật ký?"
 
-#: src/components/common/RealtimeLog.tsx:330
+#: src/components/common/RealtimeLog.tsx:350
 #: src/views/apps/supervisor/ProcessesView.tsx:193
 #: src/views/apps/supervisor/ProcessesView.tsx:196
 msgid "Clear Log"
 msgstr "Xóa nhật ký"
 
-#: src/components/common/RealtimeLog.tsx:337
-msgid "Decrease Font Size"
-msgstr "Giảm cỡ chữ"
+#: src/components/common/RealtimeLog.tsx:352
+#: src/views/apps/supervisor/ProcessesView.tsx:198
+#: src/views/database/RedisDataView.tsx:210
+#: src/views/file/UploadTable.tsx:330
+#: src/views/monitor/AlertRecordView.tsx:76
+#: src/views/monitor/SettingView.tsx:146
+#: src/views/website/SettingView.tsx:276
+#: src/views/website/SettingView.tsx:279
+msgid "Clear"
+msgstr "Bỏ chọn"
 
-#: src/components/common/RealtimeLog.tsx:342
-msgid "Increase Font Size"
-msgstr "Tăng cỡ chữ"
+#: src/components/common/RealtimeLog.tsx:362
+#: src/components/file-editor/EditorSettingsModal.tsx:41
+msgid "Word Wrap"
+msgstr "Tự động ngắt dòng"
 
-#: src/components/common/RealtimeLog.tsx:348
+#: src/components/common/RealtimeLog.tsx:364
+#: src/components/file-editor/EditorSettingsModal.tsx:35
+#: src/views/ssh/IndexView.tsx:216
+#: src/views/ssh/IndexView.tsx:230
+#: src/views/ssh/IndexView.tsx:231
+msgid "Font Size"
+msgstr "Cỡ chữ"
+
+#: src/components/common/RealtimeLog.tsx:377
+#: src/components/file-editor/EditorSettingsModal.tsx:62
+msgid "Display"
+msgstr "Hiển thị"
+
+#: src/components/common/RealtimeLog.tsx:381
 #: src/views/ssh/IndexView.tsx:237
 msgid "Exit Fullscreen"
 msgstr "Thoát toàn màn hình"
 
-#: src/components/common/RealtimeLog.tsx:348
+#: src/components/common/RealtimeLog.tsx:381
 #: src/views/ssh/IndexView.tsx:237
 msgid "Fullscreen"
 msgstr "Toàn màn hình"
@@ -1316,23 +1329,6 @@ msgstr "Luồng"
 msgid "Start Time"
 msgstr "Thời gian khởi động"
 
-#: src/components/common/TaskWindow.tsx:53
-#: src/components/common/TaskWindow.tsx:87
-#: src/views/file/UploadTable.tsx:320
-#: src/views/task/TaskView.tsx:108
-msgid "Cancel Task"
-msgstr "Hủy tác vụ"
-
-#: src/components/common/TaskWindow.tsx:54
-#: src/views/task/TaskView.tsx:109
-msgid "Are you sure you want to cancel task %{ name }?"
-msgstr "Bạn có chắc chắn muốn hủy tác vụ %{ name }?"
-
-#: src/components/common/TaskWindow.tsx:59
-#: src/views/task/TaskView.tsx:50
-msgid "Canceled successfully"
-msgstr "Đã hủy"
-
 #: src/components/common/TuneItem.tsx:31
 #: src/views/apps/stalwart/DNSRecords.tsx:55
 msgid "Current value: %{ value }"
@@ -1442,17 +1438,6 @@ msgstr "Cơ bản"
 msgid "Tab Size"
 msgstr "Kích thước tab"
 
-#: src/components/file-editor/EditorSettingsModal.tsx:35
-#: src/views/ssh/IndexView.tsx:216
-#: src/views/ssh/IndexView.tsx:230
-#: src/views/ssh/IndexView.tsx:231
-msgid "Font Size"
-msgstr "Cỡ chữ"
-
-#: src/components/file-editor/EditorSettingsModal.tsx:41
-msgid "Word Wrap"
-msgstr "Tự động ngắt dòng"
-
 #: src/components/file-editor/EditorSettingsModal.tsx:47
 #: src/components/file-editor/EditorSettingsModal.tsx:68
 #: src/views/apps/mysql/MysqlConfigTuneView.tsx:211
@@ -1480,10 +1465,6 @@ msgstr "Dùng dấu cách"
 #: src/components/file-editor/EditorSettingsModal.tsx:57
 msgid "Show Minimap"
 msgstr "Hiện bản đồ thu nhỏ"
-
-#: src/components/file-editor/EditorSettingsModal.tsx:62
-msgid "Display"
-msgstr "Hiển thị"
 
 #: src/components/file-editor/EditorSettingsModal.tsx:64
 msgid "Line Numbers"
@@ -1750,8 +1731,8 @@ msgstr "Cài đặt"
 #: src/components/file-editor/EditorToolbar.tsx:188
 #: src/components/system/RowActions.tsx:130
 #: src/views/file/FileItem.tsx:411
-#: src/views/file/ToolBar.tsx:189
-#: src/views/file/ToolBar.tsx:281
+#: src/views/file/ToolBar.tsx:175
+#: src/views/file/ToolBar.tsx:267
 msgid "More"
 msgstr "Xem thêm"
 
@@ -1802,7 +1783,7 @@ msgstr "Đã đổi tên"
 #: src/views/container/containerActions.ts:52
 #: src/views/file/itemActions.ts:86
 #: src/views/file/itemActions.ts:100
-#: src/views/file/ToolBar.tsx:277
+#: src/views/file/ToolBar.tsx:263
 #: src/views/ssh/HostDrawer.tsx:90
 msgid "Delete"
 msgstr "Xóa"
@@ -1890,22 +1871,13 @@ msgstr "Không tìm thấy kết quả"
 
 #: src/components/file-editor/FileTree.tsx:365
 #: src/components/system/DataTable.tsx:153
+#: src/layouts/header/components/TaskCenter.tsx:84
 #: src/views/app/TemplateView.tsx:77
 #: src/views/file/ListView.tsx:362
 #: src/views/monitor/SystemView.tsx:78
 #: src/views/website/stats/GeoTab.tsx:152
 msgid "No data"
 msgstr "Không có dữ liệu"
-
-#: src/components/file-editor/FileTree.tsx:372
-#: src/views/backup/ListView.tsx:136
-#: src/views/file/DownloadModal.tsx:74
-#: src/views/file/FileItem.tsx:401
-#: src/views/file/itemActions.ts:62
-#: src/views/monitor/charts.ts:163
-#: src/views/toolbox/SshView.tsx:289
-msgid "Download"
-msgstr "Tải xuống"
 
 #: src/components/file-editor/FileTree.tsx:373
 #: src/views/container/ContainerRenameModal.tsx:28
@@ -1935,7 +1907,7 @@ msgstr "Bạn có chắc chắn muốn xóa %{count} mục?"
 #: src/components/system/ModalFooter.tsx:53
 #: src/utils/confirm.tsx:43
 #: src/utils/confirm.tsx:80
-#: src/views/file/ToolBar.tsx:207
+#: src/views/file/ToolBar.tsx:193
 #: src/views/file/UploadTable.tsx:148
 #: src/views/file/UploadTable.tsx:255
 #: src/views/file/UploadTable.tsx:325
@@ -2123,19 +2095,62 @@ msgstr "Viết gì đó..."
 msgid "Sticky Note"
 msgstr "Ghi nhớ"
 
-#: src/layouts/header/components/TaskStatus.tsx:40
+#: src/layouts/header/components/TaskCenter.tsx:61
+#: src/layouts/header/components/TaskStatus.tsx:108
+#: src/layouts/header/components/TaskStatus.tsx:126
+#: src/views/task/IndexView.tsx:16
+msgid "Panel Tasks"
+msgstr "Tác vụ panel"
+
+#: src/layouts/header/components/TaskCenter.tsx:125
+msgid "In Progress"
+msgstr "Đang thực hiện"
+
+#: src/layouts/header/components/TaskCenter.tsx:126
+msgid "Recent"
+msgstr "Gần đây"
+
+#: src/layouts/header/components/TaskCenter.tsx:136
+msgid "View All"
+msgstr "Xem tất cả"
+
+#: src/layouts/header/components/TaskCenter.tsx:152
+#: src/views/file/PathInput.tsx:38
+#: src/views/home/UpdateView.tsx:127
+#: src/views/toolbox/migration/ResourceStep.tsx:238
+msgid "Back"
+msgstr "Quay lại"
+
+#: src/layouts/header/components/TaskCenter.tsx:193
+#: src/views/task/TaskView.tsx:50
+msgid "Canceled successfully"
+msgstr "Đã hủy"
+
+#: src/layouts/header/components/TaskCenter.tsx:200
+#: src/layouts/header/components/TaskCenter.tsx:205
+#: src/views/file/UploadTable.tsx:320
+#: src/views/task/TaskView.tsx:108
+msgid "Cancel Task"
+msgstr "Hủy tác vụ"
+
+#: src/layouts/header/components/TaskCenter.tsx:201
+#: src/views/task/TaskView.tsx:109
+msgid "Are you sure you want to cancel task %{ name }?"
+msgstr "Bạn có chắc chắn muốn hủy tác vụ %{ name }?"
+
+#: src/layouts/header/components/TaskStatus.tsx:47
 #: src/utils/task.tsx:17
 #: src/views/file/UploadTable.tsx:37
 msgid "Completed"
 msgstr "Đã hoàn tất"
 
-#: src/layouts/header/components/TaskStatus.tsx:50
+#: src/layouts/header/components/TaskStatus.tsx:57
 #: src/views/monitor/metrics.ts:196
 msgid "Background task failed"
 msgstr "Tác vụ nền thất bại"
 
-#: src/layouts/header/components/TaskStatus.tsx:54
-#: src/utils/task.tsx:37
+#: src/layouts/header/components/TaskStatus.tsx:61
+#: src/utils/task.tsx:38
 #: src/views/apps/stalwart/SettingView.tsx:129
 #: src/views/cert/CertView.tsx:93
 #: src/views/database/PasswordCell.tsx:33
@@ -2146,16 +2161,6 @@ msgstr "Tác vụ nền thất bại"
 #: src/views/website/stats/StatusCodesTab.tsx:55
 msgid "View"
 msgstr "Xem"
-
-#: src/layouts/header/components/TaskStatus.tsx:105
-#: src/layouts/header/components/TaskStatus.tsx:119
-#: src/views/task/IndexView.tsx:16
-msgid "Panel Tasks"
-msgstr "Tác vụ panel"
-
-#: src/layouts/header/components/TaskStatus.tsx:120
-msgid "No running tasks"
-msgstr "Không có tác vụ nào đang chạy"
 
 #: src/layouts/header/components/ThemeMode.tsx:28
 msgid "Switch Theme"
@@ -2491,7 +2496,7 @@ msgstr "Thất bại"
 msgid "Canceled"
 msgstr "Đã hủy"
 
-#: src/utils/task.tsx:35
+#: src/utils/task.tsx:36
 msgid "Task submitted, please check progress in background tasks"
 msgstr "Đã gửi tác vụ, vui lòng xem tiến độ trong mục tác vụ nền"
 
@@ -7013,16 +7018,6 @@ msgstr "Bạn có chắc chắn muốn dừng tiến trình %{ name }?"
 msgid "Are you sure you want to restart process %{ name }?"
 msgstr "Bạn có chắc chắn muốn khởi động lại tiến trình %{ name }?"
 
-#: src/views/apps/supervisor/ProcessesView.tsx:198
-#: src/views/database/RedisDataView.tsx:210
-#: src/views/file/UploadTable.tsx:330
-#: src/views/monitor/AlertRecordView.tsx:76
-#: src/views/monitor/SettingView.tsx:146
-#: src/views/website/SettingView.tsx:276
-#: src/views/website/SettingView.tsx:279
-msgid "Clear"
-msgstr "Bỏ chọn"
-
 #: src/views/apps/supervisor/ProcessesView.tsx:240
 #: src/views/monitor/metrics.ts:125
 msgid "Service Not Running"
@@ -7381,7 +7376,7 @@ msgstr "Tải lên chứng chỉ"
 #: src/views/cert/UploadCertModal.tsx:48
 #: src/views/file/itemActions.ts:108
 #: src/views/file/ListView.tsx:369
-#: src/views/file/ToolBar.tsx:125
+#: src/views/file/ToolBar.tsx:111
 #: src/views/monitor/charts.ts:163
 msgid "Upload"
 msgstr "Tải lên"
@@ -9213,20 +9208,20 @@ msgstr "Rất tiếc, trang bạn truy cập không tồn tại."
 msgid "Back to Home"
 msgstr "Về trang chủ"
 
-#: src/views/file/CompressModal.tsx:21
-#: src/views/file/CompressModal.tsx:121
+#: src/views/file/CompressModal.tsx:22
+#: src/views/file/CompressModal.tsx:122
 #: src/views/file/FileItem.tsx:401
 #: src/views/file/itemActions.ts:78
 #: src/views/file/itemActions.ts:97
-#: src/views/file/ToolBar.tsx:250
+#: src/views/file/ToolBar.tsx:236
 msgid "Compress"
 msgstr "Nén"
 
-#: src/views/file/CompressModal.tsx:70
+#: src/views/file/CompressModal.tsx:71
 msgid "Files to compress"
 msgstr "Tệp cần nén"
 
-#: src/views/file/CompressModal.tsx:91
+#: src/views/file/CompressModal.tsx:92
 msgid "Compress to"
 msgstr "Nén vào"
 
@@ -9306,7 +9301,7 @@ msgid "New file name"
 msgstr "Tên tệp mới"
 
 #: src/views/file/DownloadModal.tsx:21
-#: src/views/file/ToolBar.tsx:103
+#: src/views/file/ToolBar.tsx:99
 msgid "Remote Download"
 msgstr "Tải xuống từ xa"
 
@@ -9350,7 +9345,7 @@ msgstr "Bỏ khỏi mục yêu thích"
 #: src/views/file/PermissionModal.tsx:33
 #: src/views/file/PermissionModal.tsx:90
 #: src/views/file/PropertyModal.tsx:63
-#: src/views/file/ToolBar.tsx:251
+#: src/views/file/ToolBar.tsx:237
 msgid "Permission"
 msgstr "Quyền"
 
@@ -9382,7 +9377,7 @@ msgstr "Vui lòng đánh dấu trước các tệp/thư mục cần sao chép ho
 msgid "Moved successfully"
 msgstr "Đã di chuyển"
 
-#: src/views/file/IndexView.tsx:67
+#: src/views/file/IndexView.tsx:66
 msgid "Drop files to upload"
 msgstr "Thả tệp để tải lên"
 
@@ -9400,7 +9395,7 @@ msgid "Uncompress"
 msgstr "Giải nén"
 
 #: src/views/file/itemActions.ts:52
-#: src/views/file/ToolBar.tsx:203
+#: src/views/file/ToolBar.tsx:189
 msgid "Paste"
 msgstr "Dán"
 
@@ -9414,7 +9409,7 @@ msgstr "Thêm vào mục yêu thích"
 
 #: src/views/file/itemActions.ts:72
 #: src/views/file/itemActions.ts:93
-#: src/views/file/ToolBar.tsx:268
+#: src/views/file/ToolBar.tsx:254
 msgid "Move"
 msgstr "Di chuyển"
 
@@ -9436,14 +9431,8 @@ msgstr "Không có tệp nào"
 msgid "%{count} item(s)"
 msgstr "%{count} mục"
 
-#: src/views/file/PathInput.tsx:38
-#: src/views/home/UpdateView.tsx:127
-#: src/views/toolbox/migration/ResourceStep.tsx:238
-msgid "Back"
-msgstr "Quay lại"
-
 #: src/views/file/PathInput.tsx:45
-#: src/views/file/ToolBar.tsx:161
+#: src/views/file/ToolBar.tsx:147
 msgid "Forward"
 msgstr "Tiến"
 
@@ -9452,27 +9441,27 @@ msgid "Include subdirectories"
 msgstr "Bao gồm thư mục con"
 
 #: src/views/file/PathInput.tsx:96
-#: src/views/file/ToolBar.tsx:168
+#: src/views/file/ToolBar.tsx:154
 msgid "Hide hidden files"
 msgstr "Không hiện tệp ẩn"
 
 #: src/views/file/PathInput.tsx:96
-#: src/views/file/ToolBar.tsx:168
+#: src/views/file/ToolBar.tsx:154
 msgid "Show hidden files"
 msgstr "Hiện tệp ẩn"
 
 #: src/views/file/PathInput.tsx:110
-#: src/views/file/ToolBar.tsx:173
+#: src/views/file/ToolBar.tsx:159
 msgid "Switch to list view"
 msgstr "Chuyển sang dạng danh sách"
 
 #: src/views/file/PathInput.tsx:115
-#: src/views/file/ToolBar.tsx:173
+#: src/views/file/ToolBar.tsx:159
 msgid "Switch to grid view"
 msgstr "Chuyển sang dạng lưới"
 
 #: src/views/file/PathInput.tsx:120
-#: src/views/file/ToolBar.tsx:165
+#: src/views/file/ToolBar.tsx:151
 msgid "New Tab"
 msgstr "Tab mới"
 
@@ -9580,35 +9569,21 @@ msgstr "Liên kết"
 msgid "Expire Time"
 msgstr "Thời gian hết hạn"
 
-#: src/views/file/TaskQueueWindow.tsx:22
-msgid "%{ n } task failed"
-msgid_plural "%{ n } tasks failed"
-msgstr[0] "%{ n } tác vụ thất bại"
-
-#: src/views/file/TaskQueueWindow.tsx:26
-msgid "All tasks completed"
-msgstr "Tất cả tác vụ đã hoàn tất"
-
-#: src/views/file/TaskQueueWindow.tsx:80
-#: src/views/file/ToolBar.tsx:109
-msgid "Task Queue"
-msgstr "Hàng đợi tác vụ"
-
 #: src/views/file/TerminalModal.tsx:22
 msgid "Terminal - %{ path }"
 msgstr "Terminal - %{ path }"
 
-#: src/views/file/ToolBar.tsx:178
-#: src/views/file/ToolBar.tsx:233
+#: src/views/file/ToolBar.tsx:164
+#: src/views/file/ToolBar.tsx:219
 msgid "Sort"
 msgstr "Sắp xếp"
 
-#: src/views/file/ToolBar.tsx:259
+#: src/views/file/ToolBar.tsx:245
 #: src/views/file/UploadTable.tsx:258
 msgid "Deselect"
 msgstr "Bỏ chọn"
 
-#: src/views/file/ToolBar.tsx:265
+#: src/views/file/ToolBar.tsx:251
 #: src/views/toolbox/LogView.tsx:247
 msgid "%{count} item(s) selected"
 msgstr "Đã chọn %{count} mục"
