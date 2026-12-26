@@ -17,6 +17,8 @@ type Monitoring struct {
 	monitorRepo *biz.MonitorUsecase
 	settingRepo *biz.SettingUsecase
 	t           *gotext.Locale
+	cpu         *tools.CPUMeter
+	processes   *tools.ProcessMeter
 	lastRun     time.Time
 	cleanedAt   time.Time
 }
@@ -34,6 +36,8 @@ func NewMonitoring(
 			monitorRepo: monitorUsecase,
 			settingRepo: settingUsecase,
 			t:           t,
+			cpu:         tools.NewCPUMeter(),
+			processes:   tools.NewProcessMeter(),
 		},
 	}
 }
@@ -54,7 +58,9 @@ func (r *Monitoring) Run(_ context.Context) error {
 	r.lastRun = time.Now()
 
 	info := tools.CurrentInfo(nil, nil)
-	info.TopProcesses = tools.CollectTopProcesses(true)
+	// 与进程统计同一时段，瞬时值会被同在整分钟启动的定时任务拉高
+	info.Percent = r.cpu.Percent()
+	info.TopProcesses = r.processes.TopProcesses()
 
 	// 去除部分数据以减少存储
 	info.Disk = nil

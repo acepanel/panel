@@ -12,6 +12,7 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/pkg/apploader"
+	"github.com/acepanel/panel/v3/pkg/tools"
 )
 
 const (
@@ -122,6 +123,7 @@ type AlertUsecase struct {
 	loader    *apploader.Loader
 	log       *slog.Logger
 	t         *gotext.Locale
+	cpu       *tools.CPUMeter
 
 	mu         sync.Mutex
 	hits       map[string]uint      // 连续命中次数
@@ -158,6 +160,7 @@ func NewAlertUsecase(
 		loader:     loader,
 		log:        log,
 		t:          t,
+		cpu:        tools.NewCPUMeter(),
 		hits:       make(map[string]uint),
 		silenced:   make(map[string]time.Time),
 		netSnaps:   make(map[string]ioSnapshot),

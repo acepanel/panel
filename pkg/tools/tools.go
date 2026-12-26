@@ -83,6 +83,16 @@ func CurrentInfo(nets, disks []string) types.CurrentInfo {
 
 // CollectTopProcesses 采集各指标 Top 5 进程，withCPU 为 false 时跳过 CPU
 func CollectTopProcesses(withCPU bool) types.TopProcesses {
+	if !withCPU {
+		return new(ProcessMeter).TopProcesses()
+	}
+	meter := NewProcessMeter()
+	time.Sleep(500 * time.Millisecond)
+	return meter.TopProcesses()
+}
+
+// TopProcesses 采集各指标 Top 5 进程
+func (m *ProcessMeter) TopProcesses() types.TopProcesses {
 	// 空切片使接口返回 [] 而非 null
 	result := types.TopProcesses{CPU: []types.ProcessStat{}, Memory: []types.ProcessStat{}, DiskIO: []types.ProcessStat{}}
 	procs, err := process.Processes()
@@ -90,13 +100,7 @@ func CollectTopProcesses(withCPU bool) types.TopProcesses {
 		return result
 	}
 
-	// CPUPercent 是生命周期均值，改用窗口内两次采样的差值
-	if withCPU {
-		for _, p := range procs {
-			_, _ = p.Percent(0)
-		}
-		time.Sleep(500 * time.Millisecond)
-	}
+	percents := m.percents(procs)
 
 	type procMetrics struct {
 		proc    *process.Process
@@ -115,10 +119,7 @@ func CollectTopProcesses(withCPU bool) types.TopProcesses {
 			continue
 		}
 
-		m := procMetrics{proc: p, pid: p.Pid, name: name}
-		if withCPU {
-			m.cpu, _ = p.Percent(0)
-		}
+		m := procMetrics{proc: p, pid: p.Pid, name: name, cpu: percents[p.Pid]}
 		if memInfo, err := p.MemoryInfo(); err == nil && memInfo != nil {
 			m.rss = memInfo.RSS
 		}

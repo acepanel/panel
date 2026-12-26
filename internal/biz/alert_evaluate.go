@@ -42,6 +42,8 @@ func (uc *AlertUsecase) Evaluate(ctx context.Context) error {
 	var info types.CurrentInfo
 	if lo.SomeBy(enabled, func(rule *AlertRule) bool { return uc.needsSystemInfo(rule.Type) }) {
 		info = tools.CurrentInfo(nil, nil)
+		// 瞬时值会被同在整分钟启动的定时任务拉高
+		info.Percent = uc.cpu.Percent()
 		uc.updateSnapshots(info, now)
 	}
 
