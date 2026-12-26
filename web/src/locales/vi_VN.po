@@ -10,10 +10,10 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
 "Language: vi_VN\n"
-"PO-Revision-Date: 2026-12-26 08:15\n"
+"PO-Revision-Date: 2026-12-26 09:28\n"
 
 #: src/components/common/AddableSelect.tsx:22
-#: src/components/common/DynamicInput.tsx:118
+#: src/components/common/DynamicInput.tsx:136
 #: src/components/common/KeyValueEditor.tsx:111
 #: src/views/apps/fail2ban/AddJailModal.tsx:107
 #: src/views/apps/frp/FrpProxyModal.tsx:77
@@ -84,7 +84,7 @@ msgstr "Chứng chỉ tùy chỉnh"
 #: src/views/cert/CertView.tsx:66
 #: src/views/cert/DnsModal.tsx:68
 #: src/views/container/ComposeFormModal.tsx:86
-#: src/views/container/ContainerCreate.tsx:177
+#: src/views/container/ContainerCreate.tsx:195
 #: src/views/database/DatabaseList.tsx:72
 #: src/views/database/DatabaseList.tsx:240
 #: src/views/database/ElasticsearchDocModal.tsx:85
@@ -112,7 +112,7 @@ msgstr "Chứng chỉ tùy chỉnh"
 #: src/views/monitor/ChannelModal.tsx:85
 #: src/views/monitor/ChannelView.tsx:42
 #: src/views/monitor/SettingView.tsx:76
-#: src/views/project/EditModal.tsx:140
+#: src/views/project/EditModal.tsx:141
 #: src/views/project/ProxyModal.tsx:318
 #: src/views/setting/EditModal.tsx:62
 #: src/views/setting/IndexView.tsx:120
@@ -218,7 +218,7 @@ msgstr "Tài trợ"
 
 #: src/components/common/AppProvider.tsx:40
 #: src/utils/rules.ts:11
-#: src/views/app/TemplateDeployModal.tsx:339
+#: src/views/app/TemplateDeployModal.tsx:340
 #: src/views/container/create/rules.ts:7
 #: src/views/container/create/rules.ts:34
 #: src/views/firewall/CreateModal.tsx:122
@@ -275,7 +275,7 @@ msgstr "Tên miền"
 msgid "Cleared successfully"
 msgstr "Đã xóa"
 
-#: src/components/common/ConfigEditorPane.tsx:119
+#: src/components/common/ConfigEditorPane.tsx:118
 #: src/components/common/UnsavedActions.tsx:24
 #: src/views/apps/fail2ban/IndexView.tsx:97
 msgid "Discard"
@@ -526,7 +526,7 @@ msgstr "Phóng to"
 msgid "Close"
 msgstr "Đóng"
 
-#: src/components/common/DynamicInput.tsx:99
+#: src/components/common/DynamicInput.tsx:111
 #: src/components/common/KeyValueEditor.tsx:105
 #: src/views/file/UploadTable.tsx:148
 #: src/views/website/edit/BasicAuthSection.tsx:66
@@ -745,7 +745,7 @@ msgstr "Thư mục"
 #: src/views/cert/CertModal.tsx:156
 #: src/views/cert/DnsModal.tsx:103
 #: src/views/container/ComposeFormModal.tsx:114
-#: src/views/container/ContainerCreate.tsx:234
+#: src/views/container/ContainerCreate.tsx:252
 #: src/views/container/NetworkView.tsx:191
 #: src/views/container/VolumeView.tsx:155
 #: src/views/database/CreateDatabaseModal.tsx:118
@@ -792,7 +792,7 @@ msgstr "Chọn thư mục hiện tại"
 #: src/views/cert/DnsModal.tsx:68
 #: src/views/cert/UploadCertModal.tsx:40
 #: src/views/container/ComposeFormModal.tsx:86
-#: src/views/container/ContainerCreate.tsx:177
+#: src/views/container/ContainerCreate.tsx:195
 #: src/views/container/NetworkView.tsx:162
 #: src/views/container/VolumeView.tsx:140
 #: src/views/database/CreateDatabaseModal.tsx:84
@@ -863,7 +863,7 @@ msgstr "Lệnh có thể vẫn đang chạy. Đóng cửa sổ sẽ chấm dứt
 #: src/components/common/PtyTerminalModal.tsx:64
 #: src/locales/menu.ts:19
 #: src/views/container/ContainerView.tsx:171
-#: src/views/container/ContainerView.tsx:251
+#: src/views/container/ContainerView.tsx:256
 #: src/views/database/ServerList.tsx:215
 #: src/views/file/itemActions.ts:64
 #: src/views/file/ToolBar.tsx:104
@@ -888,7 +888,7 @@ msgstr "Chưa có nhật ký"
 #: src/components/file-editor/EditorToolbar.tsx:150
 #: src/components/file-editor/EditorToolbar.tsx:237
 #: src/components/file-editor/FileTree.tsx:318
-#: src/components/system/SearchInput.tsx:14
+#: src/components/system/SearchInput.tsx:16
 msgid "Search"
 msgstr "Tìm kiếm"
 
@@ -993,13 +993,13 @@ msgid "Download Log"
 msgstr "Tải xuống nhật ký"
 
 #: src/components/common/RealtimeLog.tsx:321
-#: src/views/apps/supervisor/ProcessesView.tsx:191
+#: src/views/apps/supervisor/ProcessesView.tsx:197
 msgid "Are you sure you want to clear the log?"
 msgstr "Bạn có chắc chắn muốn xóa nhật ký?"
 
 #: src/components/common/RealtimeLog.tsx:330
-#: src/views/apps/supervisor/ProcessesView.tsx:187
-#: src/views/apps/supervisor/ProcessesView.tsx:190
+#: src/views/apps/supervisor/ProcessesView.tsx:193
+#: src/views/apps/supervisor/ProcessesView.tsx:196
 msgid "Clear Log"
 msgstr "Xóa nhật ký"
 
@@ -1049,13 +1049,13 @@ msgstr "Toàn màn hình"
 #: src/views/apps/stalwart/IndexView.tsx:62
 #: src/views/apps/supervisor/IndexView.tsx:39
 #: src/views/apps/supervisor/ProcessesView.tsx:126
-#: src/views/apps/supervisor/ProcessesView.tsx:183
+#: src/views/apps/supervisor/ProcessesView.tsx:189
 #: src/views/container/ComposeLogModal.tsx:29
 #: src/views/container/ComposeView.tsx:170
 #: src/views/container/ContainerView.tsx:168
 #: src/views/environment/PHPView.tsx:100
 #: src/views/project/EditFields.tsx:294
-#: src/views/project/EditModal.tsx:176
+#: src/views/project/EditModal.tsx:177
 #: src/views/project/ListView.tsx:243
 #: src/views/project/ListView.tsx:327
 #: src/views/task/CronView.tsx:137
@@ -1070,7 +1070,7 @@ msgstr "Đang khởi động..."
 
 #: src/components/common/ServiceStatus.tsx:50
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:90
-#: src/views/apps/supervisor/ProcessesView.tsx:181
+#: src/views/apps/supervisor/ProcessesView.tsx:187
 #: src/views/project/ListView.tsx:277
 #: src/views/project/ProxyModal.tsx:144
 #: src/views/website/ListView.tsx:74
@@ -1099,7 +1099,7 @@ msgstr "Đang khởi động lại..."
 #: src/views/apps/mysql/TopSQL.tsx:62
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:53
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:108
-#: src/views/apps/supervisor/ProcessesView.tsx:176
+#: src/views/apps/supervisor/ProcessesView.tsx:182
 #: src/views/project/ListView.tsx:292
 msgid "Restarted successfully"
 msgstr "Đã khởi động lại"
@@ -1160,7 +1160,7 @@ msgstr "Đã dừng"
 
 #: src/components/common/ServiceStatus.tsx:107
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:88
-#: src/views/apps/supervisor/ProcessesView.tsx:180
+#: src/views/apps/supervisor/ProcessesView.tsx:186
 #: src/views/container/ComposeView.tsx:173
 #: src/views/container/ComposeView.tsx:175
 #: src/views/container/containerActions.ts:14
@@ -1174,6 +1174,7 @@ msgstr "Khởi động"
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:49
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:106
 #: src/views/apps/supervisor/ProcessesView.tsx:174
+#: src/views/apps/supervisor/ProcessesView.tsx:179
 #: src/views/container/containerActions.ts:26
 #: src/views/home/IndexView.tsx:173
 #: src/views/home/IndexView.tsx:204
@@ -1390,7 +1391,7 @@ msgstr "Quay lại"
 #: src/views/apps/nginx/StreamServerForm.tsx:100
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:108
 #: src/views/container/ComposeFormModal.tsx:114
-#: src/views/container/ContainerCreate.tsx:234
+#: src/views/container/ContainerCreate.tsx:252
 #: src/views/database/ElasticsearchDocModal.tsx:112
 #: src/views/database/RedisKeyModal.tsx:184
 #: src/views/firewall/SubscriptionModal.tsx:108
@@ -1421,7 +1422,7 @@ msgstr "Không thể lưu các tệp: %{ files }"
 msgid "All files saved successfully"
 msgstr "Đã lưu tất cả các tệp"
 
-#: src/components/file-editor/EditorPane.tsx:144
+#: src/components/file-editor/EditorPane.tsx:146
 msgid "Select a file to edit"
 msgstr "Chọn một tệp để chỉnh sửa"
 
@@ -1830,7 +1831,7 @@ msgstr "Bạn có chắc chắn muốn xóa %{ name }?"
 #: src/views/apps/stalwart/AccountView.tsx:74
 #: src/views/apps/stalwart/DomainView.tsx:60
 #: src/views/apps/stalwart/QueueView.tsx:57
-#: src/views/apps/supervisor/ProcessesView.tsx:199
+#: src/views/apps/supervisor/ProcessesView.tsx:205
 #: src/views/backup/ListView.tsx:79
 #: src/views/backup/StorageView.tsx:57
 #: src/views/cert/CertView.tsx:72
@@ -1972,7 +1973,7 @@ msgstr "Đã sửa %{ count } mục"
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:209
 #: src/views/apps/rsync/ModuleModal.tsx:98
 #: src/views/apps/supervisor/EditProcessModal.tsx:106
-#: src/views/project/EditModal.tsx:188
+#: src/views/project/EditModal.tsx:189
 #: src/views/setting/access.tsx:52
 #: src/views/setting/access.tsx:53
 msgid "Save and Restart"
@@ -2256,7 +2257,7 @@ msgstr "Trang chủ"
 #: src/views/apps/grafana/GrafanaConfigTuneView.tsx:76
 #: src/views/container/create/OptionGroups.tsx:26
 #: src/views/log/OperationLog.tsx:23
-#: src/views/project/EditModal.tsx:171
+#: src/views/project/EditModal.tsx:172
 #: src/views/setting/IndexView.tsx:94
 msgid "Security"
 msgstr "Bảo mật"
@@ -2349,11 +2350,11 @@ msgstr "Lỗi"
 msgid "%{count} file(s) already in the queue"
 msgstr "%{count} tệp đã có trong hàng đợi"
 
-#: src/stores/modules/upload/index.ts:319
+#: src/stores/modules/upload/index.ts:323
 msgid "%{count} file(s) failed to upload"
 msgstr "Không thể tải lên %{count} tệp"
 
-#: src/stores/modules/upload/index.ts:321
+#: src/stores/modules/upload/index.ts:325
 msgid "Upload completed"
 msgstr "Đã tải lên xong"
 
@@ -2518,11 +2519,11 @@ msgstr "Script chạy trước"
 msgid "Runs before configure, can be used to download and prepare third-party module sources."
 msgstr "Chạy trước configure, có thể dùng để tải xuống và chuẩn bị mã nguồn của mô-đun bên thứ ba."
 
-#: src/views/app/CustomFields.tsx:44
+#: src/views/app/CustomFields.tsx:45
 msgid "Compile Params"
 msgstr "Tham số biên dịch"
 
-#: src/views/app/CustomFields.tsx:45
+#: src/views/app/CustomFields.tsx:46
 msgid "One param per line, appended to the end of configure. Lines starting with # are ignored."
 msgstr "Mỗi dòng một tham số, được thêm vào cuối lệnh configure. Các dòng bắt đầu bằng # sẽ bị bỏ qua."
 
@@ -2560,7 +2561,7 @@ msgstr "Cập nhật bộ nhớ đệm"
 
 #: src/views/app/InstalledView.tsx:93
 #: src/views/app/ItemTable.tsx:109
-#: src/views/container/ContainerCreate.tsx:149
+#: src/views/container/ContainerCreate.tsx:166
 msgid "Confirm Update"
 msgstr "Xác nhận cập nhật"
 
@@ -2749,9 +2750,9 @@ msgstr "Triển khai"
 msgid "Compose Content"
 msgstr "Nội dung Compose"
 
-#: src/views/app/TemplateDeployModal.tsx:301
+#: src/views/app/TemplateDeployModal.tsx:302
 #: src/views/container/ComposeFormModal.tsx:107
-#: src/views/container/ContainerCreate.tsx:224
+#: src/views/container/ContainerCreate.tsx:242
 #: src/views/container/ContainerInfoModal.tsx:173
 #: src/views/project/CreateModal.tsx:247
 #: src/views/project/EditFields.tsx:74
@@ -2759,27 +2760,27 @@ msgstr "Nội dung Compose"
 msgid "Environment Variables"
 msgstr "Biến môi trường"
 
-#: src/views/app/TemplateDeployModal.tsx:303
+#: src/views/app/TemplateDeployModal.tsx:304
 msgid "Variable Name"
 msgstr "Tên biến"
 
-#: src/views/app/TemplateDeployModal.tsx:304
+#: src/views/app/TemplateDeployModal.tsx:305
 msgid "Variable Value"
 msgstr "Giá trị biến"
 
-#: src/views/app/TemplateDeployModal.tsx:329
+#: src/views/app/TemplateDeployModal.tsx:330
 msgid "Left side shows the original compose, right side shows the new compose. You can edit the right side."
 msgstr "Bên trái là Compose cũ, bên phải là Compose mới. Bạn có thể chỉnh sửa bên phải."
 
-#: src/views/app/TemplateDeployModal.tsx:342
+#: src/views/app/TemplateDeployModal.tsx:343
 msgid "Please enter URL"
 msgstr "Vui lòng nhập URL"
 
-#: src/views/app/TemplateDeployModal.tsx:345
+#: src/views/app/TemplateDeployModal.tsx:346
 msgid "Please enter a valid URL"
 msgstr "Vui lòng nhập URL hợp lệ"
 
-#: src/views/app/TemplateDeployModal.tsx:358
+#: src/views/app/TemplateDeployModal.tsx:359
 msgid "Select value"
 msgstr "Chọn giá trị"
 
@@ -3457,16 +3458,21 @@ msgstr "Danh sách cấm"
 msgid "Unbanned successfully"
 msgstr "Đã bỏ cấm"
 
-#: src/views/apps/fail2ban/JailInfoModal.tsx:67
+#: src/views/apps/fail2ban/JailInfoModal.tsx:70
+#: src/views/apps/fail2ban/JailInfoModal.tsx:73
 msgid "Unban"
 msgstr "Bỏ cấm"
 
-#: src/views/apps/fail2ban/JailInfoModal.tsx:81
+#: src/views/apps/fail2ban/JailInfoModal.tsx:72
+msgid "Are you sure you want to unban %{ ip }?"
+msgstr "Bạn có chắc chắn muốn bỏ cấm %{ ip }?"
+
+#: src/views/apps/fail2ban/JailInfoModal.tsx:91
 #: src/views/apps/fail2ban/JailsView.tsx:91
 msgid "Currently Banned"
 msgstr "Đang bị cấm"
 
-#: src/views/apps/fail2ban/JailInfoModal.tsx:84
+#: src/views/apps/fail2ban/JailInfoModal.tsx:94
 msgid "Total Bans"
 msgstr "Tổng số lần cấm"
 
@@ -3476,7 +3482,7 @@ msgstr "Tổng số lần cấm"
 #: src/views/apps/nginx/StreamList.tsx:98
 #: src/views/apps/rsync/ModulesView.tsx:107
 #: src/views/apps/stalwart/AccountView.tsx:124
-#: src/views/apps/supervisor/ProcessesView.tsx:184
+#: src/views/apps/supervisor/ProcessesView.tsx:190
 #: src/views/backup/StorageView.tsx:105
 #: src/views/cert/CertView.tsx:101
 #: src/views/cert/CredentialTable.tsx:92
@@ -5164,7 +5170,7 @@ msgid "Proxy Pass"
 msgstr "Đích proxy"
 
 #: src/views/apps/nginx/NginxStreamView.tsx:61
-#: src/views/database/ServerList.tsx:227
+#: src/views/database/ServerList.tsx:232
 #: src/views/database/ServerModal.tsx:28
 #: src/views/website/edit/UpstreamCard.tsx:110
 msgid "Add Server"
@@ -5382,7 +5388,7 @@ msgstr "Đã đặt lại mật khẩu"
 
 #: src/views/apps/pgadmin/IndexView.tsx:125
 #: src/views/apps/stalwart/SettingView.tsx:49
-#: src/views/project/EditModal.tsx:165
+#: src/views/project/EditModal.tsx:166
 #: src/views/toolbox/SshView.tsx:77
 #: src/views/toolbox/SystemView.tsx:46
 #: src/views/website/EditModal.tsx:320
@@ -6822,7 +6828,7 @@ msgid "Create Reverse Proxy Website"
 msgstr "Tạo trang web proxy ngược"
 
 #: src/views/apps/supervisor/AddProcessModal.tsx:19
-#: src/views/apps/supervisor/ProcessesView.tsx:215
+#: src/views/apps/supervisor/ProcessesView.tsx:221
 msgid "Add Process"
 msgstr "Thêm tiến trình"
 
@@ -6993,7 +6999,11 @@ msgstr "Thời gian hoạt động"
 msgid "Are you sure you want to stop process %{ name }?"
 msgstr "Bạn có chắc chắn muốn dừng tiến trình %{ name }?"
 
-#: src/views/apps/supervisor/ProcessesView.tsx:192
+#: src/views/apps/supervisor/ProcessesView.tsx:176
+msgid "Are you sure you want to restart process %{ name }?"
+msgstr "Bạn có chắc chắn muốn khởi động lại tiến trình %{ name }?"
+
+#: src/views/apps/supervisor/ProcessesView.tsx:198
 #: src/views/database/RedisDataView.tsx:210
 #: src/views/file/UploadTable.tsx:330
 #: src/views/monitor/AlertRecordView.tsx:76
@@ -7003,7 +7013,7 @@ msgstr "Bạn có chắc chắn muốn dừng tiến trình %{ name }?"
 msgid "Clear"
 msgstr "Bỏ chọn"
 
-#: src/views/apps/supervisor/ProcessesView.tsx:234
+#: src/views/apps/supervisor/ProcessesView.tsx:240
 #: src/views/monitor/metrics.ts:125
 msgid "Service Not Running"
 msgstr "Dịch vụ không chạy"
@@ -7581,15 +7591,15 @@ msgid "Compose"
 msgstr "Compose"
 
 #: src/views/container/ComposeFormModal.tsx:109
-#: src/views/container/ContainerCreate.tsx:225
-#: src/views/container/ContainerCreate.tsx:228
+#: src/views/container/ContainerCreate.tsx:243
+#: src/views/container/ContainerCreate.tsx:246
 #: src/views/project/CreateModal.tsx:249
 #: src/views/project/EditFields.tsx:76
 msgid "Variable name"
 msgstr "Tên biến"
 
 #: src/views/container/ComposeFormModal.tsx:110
-#: src/views/container/ContainerCreate.tsx:229
+#: src/views/container/ContainerCreate.tsx:247
 #: src/views/project/CreateModal.tsx:250
 #: src/views/project/EditFields.tsx:77
 msgid "Variable value"
@@ -7673,20 +7683,20 @@ msgstr "Đã buộc dừng"
 msgid "Are you sure you want to stop %{count} items?"
 msgstr "Bạn có chắc chắn muốn dừng %{count} mục?"
 
-#: src/views/container/ContainerCreate.tsx:49
+#: src/views/container/ContainerCreate.tsx:52
 msgid "Edit Container"
 msgstr "Chỉnh sửa container"
 
-#: src/views/container/ContainerCreate.tsx:49
+#: src/views/container/ContainerCreate.tsx:52
 #: src/views/container/ContainerView.tsx:206
 msgid "Create Container"
 msgstr "Tạo container"
 
-#: src/views/container/ContainerCreate.tsx:150
+#: src/views/container/ContainerCreate.tsx:167
 msgid "Updating will remove the current container and recreate it with the new configuration. Data not stored in mounted volumes will be lost. Continue?"
 msgstr "Khi cập nhật, container hiện tại sẽ bị xóa và tạo lại với cấu hình mới. Dữ liệu không lưu trong volume được gắn kết sẽ bị mất. Tiếp tục?"
 
-#: src/views/container/ContainerCreate.tsx:153
+#: src/views/container/ContainerCreate.tsx:170
 #: src/views/file/confirms.tsx:21
 #: src/views/file/ConflictModal.tsx:118
 #: src/views/file/UploadTable.tsx:138
@@ -7694,7 +7704,7 @@ msgstr "Khi cập nhật, container hiện tại sẽ bị xóa và tạo lại 
 msgid "Continue"
 msgstr "Tiếp tục"
 
-#: src/views/container/ContainerCreate.tsx:213
+#: src/views/container/ContainerCreate.tsx:231
 msgid "The original container has been removed. Correct the settings and submit again to recreate it."
 msgstr "Container ban đầu đã bị xóa. Hãy sửa cài đặt rồi gửi lại để tạo lại container."
 
@@ -7906,14 +7916,14 @@ msgstr "Lệnh khởi động"
 
 #: src/views/container/create/OptionGroups.tsx:24
 #: src/views/project/EditFields.tsx:205
-#: src/views/project/EditModal.tsx:171
+#: src/views/project/EditModal.tsx:172
 #: src/views/website/SettingView.tsx:284
 msgid "Resource Limits"
 msgstr "Giới hạn tài nguyên"
 
 #: src/views/container/create/OptionGroups.tsx:27
 #: src/views/project/EditFields.tsx:308
-#: src/views/project/EditModal.tsx:176
+#: src/views/project/EditModal.tsx:177
 #: src/views/setting/SettingBase.tsx:101
 msgid "Other"
 msgstr "Khác"
@@ -8036,7 +8046,7 @@ msgid "Hard Limit"
 msgstr "Giới hạn cứng"
 
 #: src/views/container/create/rules.ts:17
-#: src/views/database/ServerList.tsx:304
+#: src/views/database/ServerList.tsx:309
 msgid "Invalid"
 msgstr "Không hợp lệ"
 
@@ -8390,7 +8400,7 @@ msgstr "Tạo cơ sở dữ liệu"
 
 #: src/views/database/CreateDatabaseModal.tsx:93
 #: src/views/database/CreateUserModal.tsx:83
-#: src/views/database/UserList.tsx:180
+#: src/views/database/UserList.tsx:181
 msgid "Select server"
 msgstr "Chọn máy chủ"
 
@@ -8402,7 +8412,7 @@ msgstr "Tên cơ sở dữ liệu"
 
 #: src/views/database/CreateDatabaseModal.tsx:105
 #: src/views/database/CreateUserModal.tsx:32
-#: src/views/database/UserList.tsx:168
+#: src/views/database/UserList.tsx:169
 #: src/views/setting/CreateModal.tsx:19
 #: src/views/setting/SettingUser.tsx:149
 msgid "Create User"
@@ -8411,7 +8421,7 @@ msgstr "Tạo người dùng"
 #: src/views/database/CreateDatabaseModal.tsx:130
 #: src/views/database/DatabaseList.tsx:92
 #: src/views/database/DatabaseList.tsx:254
-#: src/views/database/UserList.tsx:246
+#: src/views/database/UserList.tsx:247
 #: src/views/file/PermissionModal.tsx:97
 #: src/views/file/PermissionModal.tsx:128
 #: src/views/file/PropertyModal.tsx:68
@@ -8503,12 +8513,12 @@ msgstr "Nội dung"
 msgid "Create Document"
 msgstr "Tạo tài liệu"
 
-#: src/views/database/ElasticsearchDocList.tsx:106
+#: src/views/database/ElasticsearchDocList.tsx:107
 msgid "Search query, e.g. field:value"
 msgstr "Truy vấn tìm kiếm, ví dụ: field:value"
 
-#: src/views/database/ElasticsearchDocList.tsx:116
 #: src/views/database/ElasticsearchDocList.tsx:117
+#: src/views/database/ElasticsearchDocList.tsx:118
 msgid "Back to Indices"
 msgstr "Quay lại danh sách chỉ mục"
 
@@ -8627,13 +8637,13 @@ msgstr "Không thể xóa máy chủ tích hợp sẵn. Nếu cần xóa, vui l�
 msgid "Update Date"
 msgstr "Ngày cập nhật"
 
-#: src/views/database/ServerList.tsx:271
-#: src/views/database/ServerList.tsx:287
+#: src/views/database/ServerList.tsx:276
+#: src/views/database/ServerList.tsx:292
 msgid "Sync"
 msgstr "Đồng bộ"
 
-#: src/views/database/ServerList.tsx:301
-#: src/views/database/UserList.tsx:234
+#: src/views/database/ServerList.tsx:306
+#: src/views/database/UserList.tsx:235
 msgid "Valid"
 msgstr "Hợp lệ"
 
@@ -8679,25 +8689,25 @@ msgid "Edit User"
 msgstr "Chỉnh sửa người dùng"
 
 #: src/views/database/UpdateUserModal.tsx:91
-#: src/views/database/UserList.tsx:252
+#: src/views/database/UserList.tsx:253
 #: src/views/file/PermissionModal.tsx:128
 msgid "Others"
 msgstr "Khác"
 
 #: src/views/database/UpdateUserModal.tsx:92
-#: src/views/database/UserList.tsx:256
+#: src/views/database/UserList.tsx:257
 msgid "Shown as reported by the database and not managed by the panel"
 msgstr "Hiển thị đúng như cơ sở dữ liệu trả về, không do bảng điều khiển quản lý"
 
-#: src/views/database/UserList.tsx:223
+#: src/views/database/UserList.tsx:224
 msgid "Read failed"
 msgstr "Không thể đọc"
 
-#: src/views/database/UserList.tsx:229
+#: src/views/database/UserList.tsx:230
 msgid "This account no longer exists in the database"
 msgstr "Tài khoản này không còn tồn tại trong cơ sở dữ liệu"
 
-#: src/views/database/UserList.tsx:230
+#: src/views/database/UserList.tsx:231
 msgid "Not found"
 msgstr "Không tìm thấy"
 
@@ -11517,7 +11527,7 @@ msgstr "Lệnh tải lại tùy chỉnh (không bắt buộc)"
 msgid "Edit Project - %{ name }"
 msgstr "Chỉnh sửa dự án - %{ name }"
 
-#: src/views/project/EditModal.tsx:168
+#: src/views/project/EditModal.tsx:169
 msgid "Runtime Settings"
 msgstr "Cài đặt chạy"
 

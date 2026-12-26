@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
-"PO-Revision-Date: 2026-12-26 07:17\n"
+"PO-Revision-Date: 2026-12-26 09:28\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -4539,8 +4539,8 @@ msgstr "không thể sao lưu bảng điều khiển trước khi cập nhật"
 msgid "failed to bind certificate to mail server: %v"
 msgstr "không thể liên kết chứng chỉ với máy chủ thư: %v"
 
-#: internal/data/ssh.go:69
-#: internal/data/ssh.go:99
+#: internal/data/ssh.go:100
+#: internal/data/ssh.go:70
 msgid "failed to check ssh connection: %v"
 msgstr "không thể kiểm tra kết nối SSH: %v"
 
@@ -4589,7 +4589,7 @@ msgstr "không thể cấu hình header proxy cho máy chủ thư"
 msgid "failed to connect target server: %v"
 msgstr "không thể kết nối đến máy chủ đích: %v"
 
-#: internal/data/ssh.go:368
+#: internal/data/ssh.go:369
 msgid "failed to connect to %s: %v"
 msgstr "không thể kết nối đến %s: %v"
 
@@ -5037,7 +5037,7 @@ msgstr "không thể gắn kết phân vùng: %v"
 msgid "failed to obtain panel certificate via ACME"
 msgstr "không thể lấy chứng chỉ của bảng điều khiển qua ACME"
 
-#: internal/data/ssh.go:373
+#: internal/data/ssh.go:374
 msgid "failed to open sftp session on %s: %v"
 msgstr "không thể mở phiên SFTP trên %s: %v"
 
