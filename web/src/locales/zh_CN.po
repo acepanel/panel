@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Simplified\n"
 "Language: zh_CN\n"
-"PO-Revision-Date: 2026-12-26 09:51\n"
+"PO-Revision-Date: 2026-12-26 10:48\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -30,6 +30,7 @@ msgstr ""
 #: src/views/monitor/AlertRuleModal.tsx:141
 #: src/views/monitor/ChannelModal.tsx:114
 #: src/views/tamper/RuleModal.tsx:117
+#: src/views/toolbox/disk/FstabModal.tsx:125
 msgid "Add"
 msgstr "添加"
 
@@ -124,6 +125,7 @@ msgstr "自定义证书"
 #: src/views/tamper/TamperView.tsx:146
 #: src/views/task/CreateModal.tsx:139
 #: src/views/task/CronView.tsx:62
+#: src/views/toolbox/disk/FstabModal.tsx:77
 #: src/views/toolbox/SystemView.tsx:79
 #: src/views/toolbox/SystemView.tsx:106
 #: src/views/toolbox/SystemView.tsx:158
@@ -269,7 +271,7 @@ msgstr "域名"
 #: src/views/firewall/scan/BlocksPane.tsx:42
 #: src/views/firewall/scan/EventsPane.tsx:73
 #: src/views/monitor/AlertRecordView.tsx:31
-#: src/views/monitor/SettingView.tsx:130
+#: src/views/monitor/SettingView.tsx:134
 #: src/views/tamper/LogPane.tsx:26
 #: src/views/website/SettingView.tsx:250
 msgid "Cleared successfully"
@@ -644,7 +646,7 @@ msgstr "选择文件"
 #: src/views/container/VolumeView.tsx:41
 #: src/views/database/ServerList.tsx:130
 #: src/views/database/ServerModal.tsx:84
-#: src/views/environment/php/ModulesTab.tsx:72
+#: src/views/environment/php/ModulesTab.tsx:75
 #: src/views/file/FileItem.tsx:78
 #: src/views/file/PropertyModal.tsx:42
 #: src/views/file/ToolBar.tsx:216
@@ -1402,6 +1404,7 @@ msgstr "返回"
 #: src/views/ssh/HostModal.tsx:123
 #: src/views/tamper/RuleModal.tsx:117
 #: src/views/task/CreateModal.tsx:180
+#: src/views/toolbox/disk/FstabModal.tsx:125
 #: src/views/toolbox/SshView.tsx:89
 #: src/views/toolbox/SystemView.tsx:167
 #: src/views/toolbox/WebHookView.tsx:277
@@ -1512,7 +1515,7 @@ msgstr "尾部"
 
 #: src/components/file-editor/EditorSettingsModal.tsx:81
 #: src/views/app/StoreToolbar.tsx:40
-#: src/views/environment/php/ModulesTab.tsx:52
+#: src/views/environment/php/ModulesTab.tsx:55
 #: src/views/firewall/RuleView.tsx:146
 #: src/views/log/FilterSelect.tsx:28
 #: src/views/project/IndexView.tsx:15
@@ -2060,7 +2063,7 @@ msgstr "重试"
 #: src/views/database/RedisDataView.tsx:125
 #: src/views/database/ServerList.tsx:202
 #: src/views/database/UserList.tsx:139
-#: src/views/environment/php/ModulesTab.tsx:93
+#: src/views/environment/php/ModulesTab.tsx:96
 #: src/views/file/FileItem.tsx:83
 #: src/views/file/FileItem.tsx:367
 #: src/views/file/ShareModal.tsx:231
@@ -2079,7 +2082,7 @@ msgstr "重试"
 #: src/views/task/CronView.tsx:130
 #: src/views/task/TaskView.tsx:90
 #: src/views/toolbox/disk/DiskList.tsx:179
-#: src/views/toolbox/disk/FstabView.tsx:61
+#: src/views/toolbox/disk/FstabView.tsx:65
 #: src/views/toolbox/disk/LvmView.tsx:97
 #: src/views/toolbox/disk/LvmView.tsx:160
 #: src/views/toolbox/disk/LvmView.tsx:213
@@ -2269,7 +2272,7 @@ msgid "Login"
 msgstr "登录"
 
 #: src/locales/menu.ts:16
-#: src/views/monitor/SettingView.tsx:82
+#: src/views/monitor/SettingView.tsx:83
 msgid "Monitoring"
 msgstr "监控"
 
@@ -2295,9 +2298,9 @@ msgid "Toolbox"
 msgstr "工具箱"
 
 #: src/locales/menu.ts:22
-#: src/views/app/InstalledView.tsx:97
-#: src/views/app/InstalledView.tsx:101
-#: src/views/app/InstalledView.tsx:101
+#: src/views/app/InstalledView.tsx:99
+#: src/views/app/InstalledView.tsx:103
+#: src/views/app/InstalledView.tsx:103
 #: src/views/app/ItemTable.tsx:107
 #: src/views/app/ItemTable.tsx:111
 #: src/views/environment/php/ComposerTab.tsx:54
@@ -2337,7 +2340,7 @@ msgid "Container engine not installed"
 msgstr "容器引擎未安装"
 
 #: src/router/guard/app-install-guard.ts:20
-#: src/views/app/InstalledView.tsx:124
+#: src/views/app/InstalledView.tsx:126
 msgid "App not installed"
 msgstr "应用未安装"
 
@@ -2359,7 +2362,7 @@ msgid "Upload completed"
 msgstr "上传完成"
 
 #: src/utils/bulk.ts:32
-#: src/views/app/InstalledView.tsx:69
+#: src/views/app/InstalledView.tsx:74
 #: src/views/firewall/shared.tsx:187
 #: src/views/toolbox/LogView.tsx:183
 #: src/views/toolbox/migration/ProgressStep.tsx:114
@@ -2387,8 +2390,8 @@ msgstr "复制失败"
 #: src/utils/common/index.ts:31
 #: src/views/monitor/metrics.ts:102
 #: src/views/monitor/metrics.ts:114
-#: src/views/monitor/SettingView.tsx:94
-#: src/views/monitor/SettingView.tsx:101
+#: src/views/monitor/SettingView.tsx:102
+#: src/views/monitor/SettingView.tsx:109
 msgid "days"
 msgstr "天"
 
@@ -2534,18 +2537,18 @@ msgstr "缓存更新成功"
 #: src/views/app/IndexView.tsx:33
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:59
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:60
-#: src/views/environment/php/ModulesTab.tsx:53
-#: src/views/environment/php/ModulesTab.tsx:87
+#: src/views/environment/php/ModulesTab.tsx:56
+#: src/views/environment/php/ModulesTab.tsx:90
 msgid "Installed"
 msgstr "已安装"
 
 #: src/views/app/IndexView.tsx:34
-#: src/views/app/InstalledView.tsx:128
+#: src/views/app/InstalledView.tsx:130
 msgid "Native App"
 msgstr "原生应用"
 
 #: src/views/app/IndexView.tsx:35
-#: src/views/app/InstalledView.tsx:80
+#: src/views/app/InstalledView.tsx:46
 msgid "Operating Environment"
 msgstr "运行环境"
 
@@ -2559,13 +2562,13 @@ msgstr "容器模板"
 msgid "Update Cache"
 msgstr "更新缓存"
 
-#: src/views/app/InstalledView.tsx:93
+#: src/views/app/InstalledView.tsx:95
 #: src/views/app/ItemTable.tsx:109
 #: src/views/container/ContainerCreate.tsx:166
 msgid "Confirm Update"
 msgstr "确认更新"
 
-#: src/views/app/InstalledView.tsx:94
+#: src/views/app/InstalledView.tsx:96
 msgid "Updating may reset related configurations to default state, are you sure to update the selected apps and environments?"
 msgstr "更新可能会将相关配置重置为默认状态，您确定要更新所选应用和环境吗？"
 
@@ -2611,7 +2614,7 @@ msgstr "部分运行"
 #: src/views/container/ImageView.tsx:82
 #: src/views/database/ServerList.tsx:157
 #: src/views/database/UserList.tsx:96
-#: src/views/environment/php/ModulesTab.tsx:81
+#: src/views/environment/php/ModulesTab.tsx:84
 #: src/views/file/UploadTable.tsx:195
 #: src/views/firewall/RuleView.tsx:126
 #: src/views/log/HttpLog.tsx:42
@@ -2650,15 +2653,15 @@ msgstr "管理"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:109
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:117
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:122
-#: src/views/environment/php/ModulesTab.tsx:102
-#: src/views/environment/php/ModulesTab.tsx:109
+#: src/views/environment/php/ModulesTab.tsx:106
+#: src/views/environment/php/ModulesTab.tsx:113
 msgid "Uninstall"
 msgstr "卸载"
 
 #: src/views/app/ItemTable.tsx:122
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:104
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:120
-#: src/views/environment/php/ModulesTab.tsx:105
+#: src/views/environment/php/ModulesTab.tsx:109
 msgid "Confirm Uninstall"
 msgstr "确认卸载"
 
@@ -2671,8 +2674,8 @@ msgstr "确认卸载"
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:131
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:135
 #: src/views/environment/php/ComposerTab.tsx:45
-#: src/views/environment/php/ModulesTab.tsx:115
-#: src/views/environment/php/ModulesTab.tsx:121
+#: src/views/environment/php/ModulesTab.tsx:119
+#: src/views/environment/php/ModulesTab.tsx:125
 msgid "Install"
 msgstr "安装"
 
@@ -3337,6 +3340,7 @@ msgstr "添加规则"
 #: src/views/apps/stalwart/DomainView.tsx:184
 #: src/views/apps/supervisor/AddProcessModal.tsx:35
 #: src/views/database/ServerModal.tsx:66
+#: src/views/toolbox/disk/FstabModal.tsx:80
 msgid "Added successfully"
 msgstr "添加成功"
 
@@ -3502,6 +3506,8 @@ msgstr "总封禁次数"
 #: src/views/ssh/HostDrawer.tsx:75
 #: src/views/tamper/RulePane.tsx:94
 #: src/views/task/CronView.tsx:138
+#: src/views/toolbox/disk/FstabModal.tsx:37
+#: src/views/toolbox/disk/FstabView.tsx:71
 #: src/views/toolbox/WebHookView.tsx:151
 #: src/views/website/ListView.tsx:372
 msgid "Edit"
@@ -5738,7 +5744,7 @@ msgstr "混合"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:55
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:233
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:61
-#: src/views/environment/php/ModulesTab.tsx:89
+#: src/views/environment/php/ModulesTab.tsx:92
 #: src/views/firewall/IndexView.tsx:75
 msgid "Not Installed"
 msgstr "未安装"
@@ -5766,14 +5772,14 @@ msgstr "请确保已在所有使用扩展 %{ ext_name } 的数据库中将其删
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:120
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:133
-#: src/views/environment/php/ModulesTab.tsx:117
+#: src/views/environment/php/ModulesTab.tsx:121
 msgid "Confirm Install"
 msgstr "确认安装"
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:121
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:234
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:134
-#: src/views/environment/php/ModulesTab.tsx:118
+#: src/views/environment/php/ModulesTab.tsx:122
 msgid "Are you sure you want to install %{ name }?"
 msgstr "您确定要安装 %{ name } 吗？"
 
@@ -5969,7 +5975,7 @@ msgid "Config"
 msgstr "配置"
 
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:121
-#: src/views/environment/php/ModulesTab.tsx:106
+#: src/views/environment/php/ModulesTab.tsx:110
 msgid "Are you sure you want to uninstall %{ name }?"
 msgstr "您确定要卸载 %{ name } 吗？"
 
@@ -6362,6 +6368,8 @@ msgstr "您确定要删除挂载 %{ path } 吗？"
 
 #: src/views/apps/s3fs/IndexView.tsx:92
 #: src/views/apps/s3fs/IndexView.tsx:114
+#: src/views/toolbox/disk/FstabModal.tsx:37
+#: src/views/toolbox/disk/FstabView.tsx:88
 msgid "Add Mount"
 msgstr "添加挂载"
 
@@ -7007,7 +7015,7 @@ msgstr "您确定要重启进程 %{ name } 吗？"
 #: src/views/database/RedisDataView.tsx:210
 #: src/views/file/UploadTable.tsx:330
 #: src/views/monitor/AlertRecordView.tsx:76
-#: src/views/monitor/SettingView.tsx:142
+#: src/views/monitor/SettingView.tsx:146
 #: src/views/website/SettingView.tsx:276
 #: src/views/website/SettingView.tsx:279
 msgid "Clear"
@@ -8237,7 +8245,7 @@ msgid "Volumes"
 msgstr "卷"
 
 #: src/views/container/LabelOptionFields.tsx:22
-#: src/views/toolbox/disk/FstabView.tsx:54
+#: src/views/toolbox/disk/FstabView.tsx:58
 msgid "Options"
 msgstr "选项"
 
@@ -8334,7 +8342,8 @@ msgstr "卷中的所有数据都将丢失"
 #: src/views/home/ResourceOverview.tsx:127
 #: src/views/toolbox/disk/DeviceModal.tsx:160
 #: src/views/toolbox/disk/DiskList.tsx:165
-#: src/views/toolbox/disk/FstabView.tsx:38
+#: src/views/toolbox/disk/FstabModal.tsx:113
+#: src/views/toolbox/disk/FstabView.tsx:42
 msgid "Mount Point"
 msgstr "挂载点"
 
@@ -8767,6 +8776,10 @@ msgstr "FPM 配置"
 #: src/views/environment/php/LogTab.tsx:34
 msgid "Slow Logs"
 msgstr "慢日志"
+
+#: src/views/environment/php/ModulesTab.tsx:90
+msgid "Built-in"
+msgstr "内置"
 
 #: src/views/environment/php/OpcacheTab.tsx:47
 msgid "Hit Rate"
@@ -10774,7 +10787,7 @@ msgstr "静默期"
 
 #: src/views/monitor/AlertRuleModal.tsx:117
 #: src/views/monitor/AlertRuleView.tsx:97
-#: src/views/monitor/SettingView.tsx:91
+#: src/views/monitor/SettingView.tsx:99
 #: src/views/setting/SettingSafe.tsx:59
 msgid "minutes"
 msgstr "分钟"
@@ -10786,7 +10799,7 @@ msgstr "指标每分钟检查一次。条件连续满足设定的次数后才会
 #: src/views/monitor/AlertRuleModal.tsx:127
 #: src/views/monitor/AlertRuleView.tsx:105
 #: src/views/monitor/IndexView.tsx:21
-#: src/views/monitor/SettingView.tsx:115
+#: src/views/monitor/SettingView.tsx:119
 msgid "Notify Channels"
 msgstr "通知渠道"
 
@@ -11102,41 +11115,41 @@ msgstr "SSH 登录"
 msgid "SSH brute-force attempts"
 msgstr "SSH 暴力破解尝试"
 
-#: src/views/monitor/SettingView.tsx:83
+#: src/views/monitor/SettingView.tsx:89
 #: src/views/monitor/SystemView.tsx:137
 msgid "Enable Monitoring"
 msgstr "启用监控"
 
-#: src/views/monitor/SettingView.tsx:88
+#: src/views/monitor/SettingView.tsx:96
 msgid "Collection Interval"
 msgstr "采集间隔"
 
-#: src/views/monitor/SettingView.tsx:93
+#: src/views/monitor/SettingView.tsx:101
 msgid "Save Days"
 msgstr "保存天数"
 
-#: src/views/monitor/SettingView.tsx:98
+#: src/views/monitor/SettingView.tsx:106
 msgid "Alert Record Retention"
 msgstr "告警记录保留"
 
-#: src/views/monitor/SettingView.tsx:104
+#: src/views/monitor/SettingView.tsx:112
 msgid "System Event Notifications"
 msgstr "系统事件通知"
 
-#: src/views/monitor/SettingView.tsx:107
+#: src/views/monitor/SettingView.tsx:113
 msgid "Events"
 msgstr "事件"
 
-#: src/views/monitor/SettingView.tsx:117
+#: src/views/monitor/SettingView.tsx:121
 msgid "Select channels to receive event notifications"
 msgstr "选择接收事件通知的渠道"
 
-#: src/views/monitor/SettingView.tsx:138
-#: src/views/monitor/SettingView.tsx:145
+#: src/views/monitor/SettingView.tsx:142
+#: src/views/monitor/SettingView.tsx:150
 msgid "Clear Monitoring Records"
 msgstr "清除监控记录"
 
-#: src/views/monitor/SettingView.tsx:139
+#: src/views/monitor/SettingView.tsx:143
 msgid "All collected monitoring data will be permanently deleted. Alert records are not affected."
 msgstr "所有已采集的监控数据都将被永久删除，告警记录不受影响。"
 
@@ -12558,6 +12571,7 @@ msgid "Mounted successfully"
 msgstr "挂载成功"
 
 #: src/views/toolbox/disk/DeviceModal.tsx:93
+#: src/views/toolbox/disk/FstabModal.tsx:116
 msgid "e.g., /mnt/data"
 msgstr "例如 /mnt/data"
 
@@ -12566,10 +12580,12 @@ msgid "Auto-mount on boot"
 msgstr "启动时自动挂载"
 
 #: src/views/toolbox/disk/DeviceModal.tsx:108
+#: src/views/toolbox/disk/FstabModal.tsx:121
 msgid "Mount Options"
 msgstr "挂载选项"
 
 #: src/views/toolbox/disk/DeviceModal.tsx:109
+#: src/views/toolbox/disk/FstabModal.tsx:122
 msgid "e.g., defaults,noatime"
 msgstr "例如 defaults,noatime"
 
@@ -12591,7 +12607,8 @@ msgstr "警告：格式化将清除所有数据！"
 
 #: src/views/toolbox/disk/DeviceModal.tsx:158
 #: src/views/toolbox/disk/DiskList.tsx:133
-#: src/views/toolbox/disk/FstabView.tsx:47
+#: src/views/toolbox/disk/FstabModal.tsx:91
+#: src/views/toolbox/disk/FstabView.tsx:51
 #: src/views/toolbox/disk/LvmModal.tsx:94
 #: src/views/toolbox/disk/LvmView.tsx:77
 #: src/views/toolbox/disk/RaidView.tsx:150
@@ -12600,11 +12617,12 @@ msgstr "设备"
 
 #: src/views/toolbox/disk/DeviceModal.tsx:167
 #: src/views/toolbox/disk/DiskList.tsx:159
-#: src/views/toolbox/disk/FstabView.tsx:45
+#: src/views/toolbox/disk/FstabView.tsx:49
 msgid "FS"
 msgstr "文件系统"
 
 #: src/views/toolbox/disk/DeviceModal.tsx:182
+#: src/views/toolbox/disk/FstabModal.tsx:103
 msgid "Filesystem Type"
 msgstr "文件系统类型"
 
@@ -12632,15 +12650,15 @@ msgstr "您确定要卸载这个分区吗？"
 msgid "System Disk"
 msgstr "系统盘"
 
-#: src/views/toolbox/disk/FstabView.tsx:33
+#: src/views/toolbox/disk/FstabView.tsx:37
 msgid "Fstab entry removed successfully"
 msgstr "Fstab 条目已成功移除"
 
-#: src/views/toolbox/disk/FstabView.tsx:69
+#: src/views/toolbox/disk/FstabView.tsx:74
 msgid "Are you sure you want to remove the fstab entry for %{ mountPoint }? This will prevent auto-mount on boot."
 msgstr "您确定要删除 %{ mountPoint } 的 fstab 条目吗？这将阻止在启动时自动挂载。"
 
-#: src/views/toolbox/disk/FstabView.tsx:95
+#: src/views/toolbox/disk/FstabView.tsx:107
 msgid "No fstab entries"
 msgstr "无 fstab 条目"
 
