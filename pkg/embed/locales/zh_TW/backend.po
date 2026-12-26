@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Traditional\n"
-"PO-Revision-Date: 2026-12-22 10:56\n"
+"PO-Revision-Date: 2026-12-26 07:17\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -31,11 +31,11 @@ msgstr "%d 個鏡像"
 msgid "%s does not resolve, add an A record pointing to this server"
 msgstr "%s 無法解析，請新增指向本伺服器的 A 記錄"
 
-#: internal/biz/database.go:313
+#: internal/biz/database.go:312
 msgid "%s does not support database comment"
 msgstr "%s 不支援資料庫註解"
 
-#: internal/biz/database.go:288
+#: internal/biz/database.go:287
 msgid "%s does not support database owner"
 msgstr "%s 不支援資料庫擁有者"
 
@@ -149,11 +149,11 @@ msgstr "AcePanel 服務狀態：%s"
 msgid "AcePanel service stopped"
 msgstr "AcePanel 服務已停止"
 
-#: internal/apps/mysql/app.go:737
+#: internal/apps/mysql/app.go:746
 msgid "Active Connections"
 msgstr "活動連接"
 
-#: internal/apps/elasticsearch/app.go:118
+#: internal/apps/elasticsearch/app.go:114
 msgid "Active Primary Shards"
 msgstr "活躍主分片"
 
@@ -165,7 +165,7 @@ msgstr "活躍處理程序"
 msgid "Active Queries"
 msgstr "活躍查詢"
 
-#: internal/apps/elasticsearch/app.go:117
+#: internal/apps/elasticsearch/app.go:113
 msgid "Active Shards"
 msgstr "活躍分片"
 
@@ -411,11 +411,11 @@ msgstr "繁忙的 Worker"
 msgid "Bytes Per Key"
 msgstr "每個鍵的位元組數"
 
-#: internal/apps/mysql/app.go:736
+#: internal/apps/mysql/app.go:745
 msgid "Bytes Received"
 msgstr "已接收字節"
 
-#: internal/apps/mysql/app.go:735
+#: internal/apps/mysql/app.go:744
 msgid "Bytes Sent"
 msgstr "已發送字節"
 
@@ -540,11 +540,11 @@ msgstr "ClouDNS"
 msgid "CloudFlare"
 msgstr "CloudFlare"
 
-#: internal/apps/elasticsearch/app.go:113
+#: internal/apps/elasticsearch/app.go:109
 msgid "Cluster Name"
 msgstr "叢集名稱"
 
-#: internal/apps/elasticsearch/app.go:114
+#: internal/apps/elasticsearch/app.go:110
 msgid "Cluster Status"
 msgstr "叢集狀態"
 
@@ -565,7 +565,7 @@ msgstr "編排"
 msgid "Composer is not installed"
 msgstr "未安裝 Composer"
 
-#: internal/service/file.go:546
+#: internal/service/file.go:551
 msgid "Compress %v"
 msgstr "壓縮 %v"
 
@@ -888,7 +888,7 @@ msgstr "下載失敗：%v"
 msgid "Download file check failed"
 msgstr "下載檔案檢查失敗"
 
-#: internal/service/file.go:443
+#: internal/service/file.go:448
 msgid "Download remote file %v"
 msgstr "下載遠端檔案 %v"
 
@@ -1093,11 +1093,11 @@ msgstr "刪除使用者失敗：%v"
 msgid "Failed to generate 2FA: %v"
 msgstr "生成兩步驗證失敗：%v"
 
-#: internal/service/setting.go:176
+#: internal/service/setting.go:182
 msgid "Failed to get ACME account: %v"
 msgstr "取得 ACME 帳戶失敗：%v"
 
-#: internal/service/setting.go:172
+#: internal/service/setting.go:178
 msgid "Failed to get a panel user: %v"
 msgstr "取得面板使用者失敗：%v"
 
@@ -1188,7 +1188,7 @@ msgstr "無法儲存使用者資訊：%v"
 msgid "Failed to save website: %v"
 msgstr "儲存網站失敗：%v"
 
-#: internal/service/ws.go:216
+#: internal/service/ws.go:217
 msgid "Failed to start command: %v"
 msgstr "啟動命令失敗：%v"
 
@@ -1304,11 +1304,11 @@ msgstr "論壇：https://tom.moe"
 msgid "Fragmentation Ratio"
 msgstr "碎片率"
 
-#: internal/apps/mysql/app.go:743
+#: internal/apps/mysql/app.go:752
 msgid "Full Joins without Index"
 msgstr "沒有使用索引的 Join"
 
-#: internal/apps/mysql/app.go:744
+#: internal/apps/mysql/app.go:753
 msgid "Full Range Joins without Index"
 msgstr "沒有使用索引的範圍 Join"
 
@@ -1490,7 +1490,7 @@ msgstr "實體化檢視的增量維護"
 msgid "Index"
 msgstr "索引"
 
-#: internal/apps/mysql/app.go:739
+#: internal/apps/mysql/app.go:748
 msgid "Index Hit Rate"
 msgstr "索引命中率"
 
@@ -1504,7 +1504,7 @@ msgstr "初始化失敗：%v"
 msgid "Initialize AcePanel (use only under guidance)"
 msgstr "初始化 AcePanel（僅在指導下使用）"
 
-#: internal/apps/mysql/app.go:740
+#: internal/apps/mysql/app.go:749
 msgid "Innodb Index Hit Rate"
 msgstr "Innodb 索引命中率"
 
@@ -1704,7 +1704,7 @@ msgstr "本地 IPv4： %s://%s:%d%s"
 msgid "Local IPv6: %s://[%s]:%d%s"
 msgstr "本地 IPv6： %s://[%s]:%d%s"
 
-#: internal/biz/backup_storage.go:122
+#: internal/biz/backup_storage.go:124
 #: internal/data/backup.go:113
 msgid "Local Storage"
 msgstr "本機儲存"
@@ -1849,11 +1849,11 @@ msgstr "方式"
 msgid "Metric"
 msgstr "指標"
 
-#: internal/biz/toolbox_migration_import.go:338
+#: internal/biz/toolbox_migration_import.go:345
 msgid "Migrated from %s"
 msgstr "從 %s 遷移"
 
-#: internal/biz/toolbox_migration.go:291
+#: internal/biz/toolbox_migration.go:288
 msgid "Migration completed"
 msgstr "遷移完成"
 
@@ -1965,7 +1965,7 @@ msgstr "沒有可檢測的公網 IPv4 位址"
 msgid "Node ID"
 msgstr "節點 ID"
 
-#: internal/biz/toolbox_migration_import.go:351
+#: internal/biz/toolbox_migration_import.go:358
 msgid "Node.js dependencies were not installed; install dependencies and start the project manually"
 msgstr "未安裝 Node.js 依賴；請安裝依賴並手動開始項目"
 
@@ -1993,11 +1993,11 @@ msgstr "分區數量"
 msgid "Number"
 msgstr "數量"
 
-#: internal/apps/elasticsearch/app.go:116
+#: internal/apps/elasticsearch/app.go:112
 msgid "Number of Data Nodes"
 msgstr "資料節點數量"
 
-#: internal/apps/elasticsearch/app.go:115
+#: internal/apps/elasticsearch/app.go:111
 msgid "Number of Nodes"
 msgstr "節點數量"
 
@@ -2041,7 +2041,7 @@ msgstr "原使用者名稱"
 msgid "Old username cannot be empty"
 msgstr "舊使用者名稱不能為空"
 
-#: internal/apps/mysql/app.go:742
+#: internal/apps/mysql/app.go:751
 msgid "Open Tables"
 msgstr "已開啟的表"
 
@@ -2202,7 +2202,7 @@ msgstr "路徑"
 msgid "Peak Allocated"
 msgstr "配置峰值"
 
-#: internal/apps/mysql/app.go:738
+#: internal/apps/mysql/app.go:747
 msgid "Peak Connections"
 msgstr "峰值連接數"
 
@@ -2393,19 +2393,19 @@ msgstr "Python-%s 未安裝"
 msgid "QQ Group：12370907"
 msgstr "QQ 群：12370907"
 
-#: internal/apps/mysql/app.go:751
+#: internal/apps/mysql/app.go:760
 msgid "Query Cache Hit Rate"
 msgstr "查詢快取命中率"
 
-#: internal/apps/mysql/app.go:748
+#: internal/apps/mysql/app.go:757
 msgid "Query Cache Hits"
 msgstr "查詢快取命中次數"
 
-#: internal/apps/mysql/app.go:749
+#: internal/apps/mysql/app.go:758
 msgid "Query Cache Inserts"
 msgstr "查詢快取插入次數"
 
-#: internal/apps/mysql/app.go:750
+#: internal/apps/mysql/app.go:759
 msgid "Query Cache Not Cached"
 msgstr "查詢快取未快取次數"
 
@@ -2437,7 +2437,7 @@ msgstr "倉庫源"
 msgid "Reload the web server (use only under guidance)"
 msgstr "重載 Web 伺服器（僅在指導下使用）"
 
-#: internal/apps/elasticsearch/app.go:119
+#: internal/apps/elasticsearch/app.go:115
 msgid "Relocating Shards"
 msgstr "遷移中的分片"
 
@@ -2517,7 +2517,7 @@ msgstr "恢復網站備份"
 msgid "Reverse DNS (PTR)"
 msgstr "反向解析 (PTR)"
 
-#: internal/apps/mysql/app.go:734
+#: internal/apps/mysql/app.go:743
 msgid "Rollbacks per Second"
 msgstr "每秒回滾"
 
@@ -2577,7 +2577,7 @@ msgstr "SSL 憑證"
 msgid "SSL Certificate Key"
 msgstr "SSL 私鑰"
 
-#: internal/apps/redis/app.go:396
+#: internal/apps/redis/app.go:398
 msgid "Scan %s big keys"
 msgstr "掃描 %s 大型鍵"
 
@@ -2711,7 +2711,7 @@ msgstr "標識"
 msgid "Sort"
 msgstr "排序"
 
-#: internal/apps/mysql/app.go:746
+#: internal/apps/mysql/app.go:755
 msgid "Sort Merge Passes"
 msgstr "排序後的合併次數"
 
@@ -2807,7 +2807,7 @@ msgstr "策略"
 msgid "Sub Type"
 msgstr "子類型"
 
-#: internal/apps/mysql/app.go:745
+#: internal/apps/mysql/app.go:754
 msgid "Subqueries without Index"
 msgstr "沒有索引的子查詢"
 
@@ -2864,7 +2864,7 @@ msgstr "TLS 版本"
 msgid "Table"
 msgstr "表"
 
-#: internal/apps/mysql/app.go:747
+#: internal/apps/mysql/app.go:756
 msgid "Table Locks Waited"
 msgstr "等待表鎖定"
 
@@ -2910,7 +2910,7 @@ msgstr "任務已成功清除"
 msgid "Temp Path"
 msgstr "臨時路徑"
 
-#: internal/apps/mysql/app.go:741
+#: internal/apps/mysql/app.go:750
 msgid "Temporary Tables Created on Disk"
 msgstr "在磁碟上建立的臨時資料表"
 
@@ -2995,7 +2995,7 @@ msgstr "已分配記憶體總量"
 msgid "Total Commands Processed"
 msgstr "已處理的命令總數"
 
-#: internal/apps/mysql/app.go:732
+#: internal/apps/mysql/app.go:741
 #: internal/apps/postgresql/app.go:144
 msgid "Total Connections"
 msgstr "總連接數"
@@ -3016,7 +3016,7 @@ msgstr "記憶體使用總量"
 msgid "Total Processes"
 msgstr "處理程序總數"
 
-#: internal/apps/mysql/app.go:731
+#: internal/apps/mysql/app.go:740
 msgid "Total Queries"
 msgstr "查詢總數"
 
@@ -3036,7 +3036,7 @@ msgstr "總握手數"
 msgid "Total requests"
 msgstr "總請求數"
 
-#: internal/apps/mysql/app.go:733
+#: internal/apps/mysql/app.go:742
 msgid "Transactions per Second"
 msgstr "每秒事務"
 
@@ -3069,11 +3069,11 @@ msgstr "UV 鍵最大值"
 msgid "Unable to update app list cache in offline mode"
 msgstr "無法在離線模式下更新應用程式列表快取"
 
-#: internal/apps/elasticsearch/app.go:120
+#: internal/apps/elasticsearch/app.go:116
 msgid "Unassigned Shards"
 msgstr "未分配的分片"
 
-#: internal/service/file.go:575
+#: internal/service/file.go:580
 msgid "Uncompress %v"
 msgstr "解壓 %v"
 
@@ -3165,7 +3165,7 @@ msgstr "更新環境 %s"
 msgid "Update website certificate from files"
 msgstr "從檔案更新網站憑證"
 
-#: internal/apps/mysql/app.go:730
+#: internal/apps/mysql/app.go:739
 msgid "Uptime"
 msgstr "運作時間"
 
@@ -3406,19 +3406,19 @@ msgstr "是"
 msgid "Zip is a library for handling ZIP files"
 msgstr "Zip 是一個用於處理 ZIP 檔案的函式庫"
 
-#: internal/biz/toolbox_migration.go:376
+#: internal/biz/toolbox_migration.go:377
 msgid "[%s] migration completed"
 msgstr "[%s] 遷移完成"
 
-#: internal/biz/toolbox_migration.go:373
+#: internal/biz/toolbox_migration.go:374
 msgid "[%s] migration completed with warnings"
 msgstr "[%s] 遷移完成但有警告"
 
-#: internal/biz/toolbox_migration.go:370
+#: internal/biz/toolbox_migration.go:371
 msgid "[%s] migration failed: %v"
 msgstr "[%s] 遷移失敗：%v"
 
-#: internal/biz/toolbox_migration.go:357
+#: internal/biz/toolbox_migration.go:358
 msgid "[%s] start migrating"
 msgstr "[%s] 開始遷移"
 
@@ -3475,23 +3475,23 @@ msgstr "[AcePanel] 測試通知"
 msgid "[AcePanel] Website Expired"
 msgstr "[AcePanel] 網站已到期"
 
-#: internal/biz/toolbox_migration_import.go:68
+#: internal/biz/toolbox_migration_import.go:69
 msgid "a database with the same name already exists on the target server"
 msgstr "目標伺服器上已存在同名資料庫"
 
-#: internal/biz/toolbox_migration_import.go:80
+#: internal/biz/toolbox_migration_import.go:82
 msgid "a project with the same name already exists on the target server"
 msgstr "目標伺服器上已存在同名項目"
 
-#: internal/biz/toolbox_migration.go:334
+#: internal/biz/toolbox_migration.go:335
 msgid "a required dependency did not migrate successfully"
 msgstr "必需的依賴項未能成功遷移"
 
-#: internal/biz/toolbox_migration.go:327
+#: internal/biz/toolbox_migration.go:328
 msgid "a required dependency was not selected"
 msgstr "未選擇必需的依賴項"
 
-#: internal/biz/toolbox_migration_import.go:43
+#: internal/biz/toolbox_migration_import.go:44
 msgid "a website with the same name already exists on the target server"
 msgstr "目標伺服器上已存在同名網站"
 
@@ -3560,7 +3560,7 @@ msgstr "應用程式 %s 不支援目前面板版本"
 msgid "app %s requires panel version %s, current version %s"
 msgstr "應用程式 %s 需要面板版本 %s，目前版本 %s"
 
-#: internal/apps/redis/app.go:404
+#: internal/apps/redis/app.go:406
 msgid "app big keys scan queued"
 msgstr "應用程式大型鍵掃描已加入佇列"
 
@@ -3597,8 +3597,8 @@ msgstr "應用程式參數調優已儲存"
 #: internal/apps/clickhouse/app.go:129
 #: internal/apps/common/common.go:29
 #: internal/apps/docker/app.go:67
-#: internal/apps/elasticsearch/app.go:157
-#: internal/apps/fail2ban/app.go:333
+#: internal/apps/elasticsearch/app.go:153
+#: internal/apps/fail2ban/app.go:342
 #: internal/apps/frp/app.go:110
 #: internal/apps/frp/app.go:162
 #: internal/apps/frp/app.go:195
@@ -3616,7 +3616,7 @@ msgstr "應用程式參數調優已儲存"
 #: internal/apps/pureftpd/app.go:223
 #: internal/apps/redis/app.go:157
 #: internal/apps/rocketmq/app.go:101
-#: internal/apps/supervisor/app.go:166
+#: internal/apps/supervisor/app.go:169
 msgid "app config viewed"
 msgstr "已查看應用程式配置"
 
@@ -3744,7 +3744,7 @@ msgid "background task is running, restart is prohibited, please try again later
 msgstr "背景任務正在執行，禁止重啟，請稍後再試"
 
 #: internal/service/home.go:363
-#: internal/service/ws.go:458
+#: internal/service/ws.go:487
 msgid "background task is running, updating is prohibited, please try again later"
 msgstr "背景任務正在執行，禁止更新，請稍後再試"
 
@@ -3777,11 +3777,11 @@ msgstr "已查看備份列表"
 msgid "backup restored"
 msgstr "備份已恢復"
 
-#: internal/biz/backup_storage.go:146
+#: internal/biz/backup_storage.go:148
 msgid "backup storage created"
 msgstr "備份儲存已建立"
 
-#: internal/biz/backup_storage.go:185
+#: internal/biz/backup_storage.go:187
 msgid "backup storage deleted"
 msgstr "備份儲存已刪除"
 
@@ -3793,7 +3793,7 @@ msgstr "已查看備份儲存列表"
 msgid "backup storage not found"
 msgstr "未找到備份儲存"
 
-#: internal/biz/backup_storage.go:170
+#: internal/biz/backup_storage.go:172
 msgid "backup storage updated"
 msgstr "備份儲存已更新"
 
@@ -3836,11 +3836,11 @@ msgid "built-in servers are managed by the panel, please uninstall the correspon
 msgstr "內建伺服器由面板管理，請解除安裝對應的應用程式以刪除"
 
 #: internal/service/backup.go:168
-#: internal/service/file.go:424
+#: internal/service/file.go:429
 msgid "can't download a directory"
 msgstr "無法下載目錄"
 
-#: internal/biz/website.go:465
+#: internal/biz/website.go:476
 msgid "can't find %s database server, add it with the acepanel database add-server command"
 msgstr "找不到 %s 資料庫伺服器，請使用 acepanel database add-server 命令新增"
 
@@ -3956,7 +3956,7 @@ msgstr "憑證檔案沒有變化"
 msgid "certificate renewal failed"
 msgstr "憑證續簽失敗"
 
-#: internal/service/file.go:291
+#: internal/service/file.go:296
 msgid "character %s on line %d cannot be saved as %s"
 msgstr "無法將第 %d 行的字符 %s 儲存為 %s"
 
@@ -3965,27 +3965,27 @@ msgstr "無法將第 %d 行的字符 %s 儲存為 %s"
 msgid "check server connection failed"
 msgstr "檢查伺服器連接失敗"
 
-#: internal/service/file.go:805
+#: internal/service/file.go:810
 msgid "chunk %d is missing"
 msgstr "缺少分塊 %d"
 
-#: internal/service/file.go:768
+#: internal/service/file.go:773
 msgid "chunk hash mismatch"
 msgstr "分塊哈希不匹配"
 
-#: internal/service/file.go:734
+#: internal/service/file.go:739
 msgid "chunk index out of range"
 msgstr "分塊索引超出範圍"
 
-#: internal/service/file.go:764
+#: internal/service/file.go:769
 msgid "chunk size mismatch"
 msgstr "分塊大小不匹配"
 
-#: internal/service/file.go:728
+#: internal/service/file.go:733
 msgid "chunk upload not started"
 msgstr "分塊上傳未開始"
 
-#: internal/service/file.go:800
+#: internal/service/file.go:805
 msgid "chunk upload not started or chunk count mismatch"
 msgstr "分塊上傳未開始或分塊數量不匹配"
 
@@ -3997,7 +3997,7 @@ msgstr "找不到客戶端 %d"
 msgid "client ip changed, please login again"
 msgstr "客戶端 IP 已更改，請重新登入"
 
-#: internal/service/ws.go:210
+#: internal/service/ws.go:211
 msgid "command is empty"
 msgstr "命令為空"
 
@@ -4005,7 +4005,11 @@ msgstr "命令為空"
 msgid "compose %s already exists"
 msgstr "編排 %s 已存在"
 
-#: internal/biz/container_compose.go:61
+#: internal/biz/container_compose.go:68
+msgid "compose containers viewed"
+msgstr "已查看編排容器"
+
+#: internal/biz/container_compose.go:82
 msgid "compose created"
 msgstr "編排已建立"
 
@@ -4013,27 +4017,27 @@ msgstr "編排已建立"
 msgid "compose created from template"
 msgstr "已從範本建立編排"
 
-#: internal/biz/container_compose.go:100
+#: internal/biz/container_compose.go:121
 msgid "compose deleted"
 msgstr "編排已刪除"
 
-#: internal/biz/container_compose.go:42
+#: internal/biz/container_compose.go:47
 msgid "compose list viewed"
 msgstr "已查看編排列表"
 
-#: internal/biz/container_compose.go:79
+#: internal/biz/container_compose.go:100
 msgid "compose started"
 msgstr "編排已啟動"
 
-#: internal/biz/container_compose.go:88
+#: internal/biz/container_compose.go:109
 msgid "compose stopped"
 msgstr "編排已停止"
 
-#: internal/biz/container_compose.go:70
+#: internal/biz/container_compose.go:91
 msgid "compose updated"
 msgstr "編排已更新"
 
-#: internal/biz/container_compose.go:52
+#: internal/biz/container_compose.go:57
 msgid "compose viewed"
 msgstr "已查看編排"
 
@@ -4064,7 +4068,7 @@ msgstr "容器已建立"
 msgid "container deleted"
 msgstr "容器已刪除"
 
-#: internal/service/ws.go:362
+#: internal/service/ws.go:363
 msgid "container exec session opened"
 msgstr "已開啟容器終端機工作階段"
 
@@ -4076,7 +4080,7 @@ msgstr "容器已強制停止"
 msgid "container list viewed"
 msgstr "已查看容器列表"
 
-#: internal/service/file.go:984
+#: internal/service/file.go:1007
 msgid "container log viewed"
 msgstr "已查看容器日誌"
 
@@ -4125,8 +4129,8 @@ msgstr "容器已清理"
 msgid "could not find database backup file"
 msgstr "找不到資料庫備份檔案"
 
-#: internal/service/file.go:349
-#: internal/service/file.go:686
+#: internal/service/file.go:354
+#: internal/service/file.go:691
 msgid "create directory error: %v"
 msgstr "建立目錄錯誤：%v"
 
@@ -4134,7 +4138,7 @@ msgstr "建立目錄錯誤：%v"
 msgid "cron created"
 msgstr "計劃任務已建立"
 
-#: internal/biz/cron.go:195
+#: internal/biz/cron.go:201
 msgid "cron deleted"
 msgstr "計劃任務已刪除"
 
@@ -4142,7 +4146,11 @@ msgstr "計劃任務已刪除"
 msgid "cron list viewed"
 msgstr "已查看計劃任務列表"
 
-#: internal/biz/cron.go:221
+#: internal/biz/cron.go:127
+msgid "cron name already exists"
+msgstr "計劃任務名已存在"
+
+#: internal/biz/cron.go:227
 msgid "cron status updated"
 msgstr "計劃任務狀態已更新"
 
@@ -4150,7 +4158,7 @@ msgstr "計劃任務狀態已更新"
 msgid "cron task exited abnormally"
 msgstr "計劃任務異常結束"
 
-#: internal/biz/cron.go:173
+#: internal/biz/cron.go:179
 msgid "cron updated"
 msgstr "計劃任務已更新"
 
@@ -4162,7 +4170,7 @@ msgstr "已查看計劃任務"
 msgid "cross-origin request denied"
 msgstr "跨來源請求被拒絕"
 
-#: internal/biz/database.go:159
+#: internal/biz/database.go:158
 msgid "database %s already exists"
 msgstr "資料庫 %s 已存在"
 
@@ -4174,15 +4182,15 @@ msgstr "資料庫備份壓縮包包含多個轉儲檔案"
 msgid "database backup contains too many nested archives"
 msgstr "資料庫備份包含過多層巢狀壓縮包"
 
-#: internal/biz/database.go:319
+#: internal/biz/database.go:318
 msgid "database comment updated"
 msgstr "資料庫註解已更新"
 
-#: internal/biz/database.go:210
+#: internal/biz/database.go:209
 msgid "database created"
 msgstr "資料庫已建立"
 
-#: internal/biz/database.go:237
+#: internal/biz/database.go:236
 msgid "database deleted"
 msgstr "資料庫已刪除"
 
@@ -4196,7 +4204,7 @@ msgstr "資料庫不存在：%s"
 msgid "database export failed: %v"
 msgstr "資料庫匯出失敗：%v"
 
-#: internal/biz/toolbox_migration_import.go:147
+#: internal/biz/toolbox_migration_import.go:154
 msgid "database import failed: %v"
 msgstr "資料庫匯入失敗：%v"
 
@@ -4204,7 +4212,7 @@ msgstr "資料庫匯入失敗：%v"
 msgid "database list viewed"
 msgstr "已查看資料庫列表"
 
-#: internal/biz/database.go:294
+#: internal/biz/database.go:293
 msgid "database owner updated"
 msgstr "資料庫擁有者已更新"
 
@@ -4240,7 +4248,7 @@ msgstr "資料庫伺服器已更新"
 msgid "database server users synced"
 msgstr "資料庫伺服器使用者已同步"
 
-#: internal/biz/database.go:171
+#: internal/biz/database.go:170
 msgid "database user %s does not exist"
 msgstr "資料庫使用者 %s 不存在"
 
@@ -4310,7 +4318,7 @@ msgstr "已查看磁碟列表"
 msgid "disk read speed"
 msgstr "磁碟讀取速率"
 
-#: internal/service/toolbox_system.go:106
+#: internal/service/toolbox_system.go:134
 msgid "disk space is insufficient, current free %s"
 msgstr "磁碟空間不足，目前可用 %s"
 
@@ -4334,7 +4342,7 @@ msgstr "域名不存在"
 msgid "download callback failed"
 msgstr "下載回呼失敗"
 
-#: internal/biz/toolbox_migration.go:420
+#: internal/biz/toolbox_migration.go:421
 msgid "downloading"
 msgstr "正在下載"
 
@@ -4428,7 +4436,7 @@ msgstr "執行環境已更新"
 msgid "event notification dropped, too many pending sends"
 msgstr "事件通知已丟棄，待發送數量過多"
 
-#: internal/service/ws.go:89
+#: internal/service/ws.go:90
 msgid "exec session opened"
 msgstr "已開啟命令執行工作階段"
 
@@ -4463,31 +4471,31 @@ msgstr "exporter %s 沒有設定檔"
 msgid "extension %s does not exist"
 msgstr "擴展 %s 不存在"
 
-#: internal/apps/fail2ban/app.go:283
+#: internal/apps/fail2ban/app.go:292
 msgid "fail2ban ban list viewed"
 msgstr "已查看 Fail2ban 封禁列表"
 
-#: internal/apps/fail2ban/app.go:304
+#: internal/apps/fail2ban/app.go:313
 msgid "fail2ban ip unbanned"
 msgstr "Fail2ban IP 已解封"
 
-#: internal/apps/fail2ban/app.go:168
+#: internal/apps/fail2ban/app.go:177
 msgid "fail2ban jail created"
 msgstr "Fail2ban 規則已建立"
 
-#: internal/apps/fail2ban/app.go:236
+#: internal/apps/fail2ban/app.go:245
 msgid "fail2ban jail deleted"
 msgstr "Fail2ban 規則已刪除"
 
-#: internal/apps/fail2ban/app.go:69
+#: internal/apps/fail2ban/app.go:78
 msgid "fail2ban jail list viewed"
 msgstr "已查看 Fail2ban 規則列表"
 
-#: internal/apps/fail2ban/app.go:200
+#: internal/apps/fail2ban/app.go:209
 msgid "fail2ban jail updated"
 msgstr "Fail2ban 規則已更新"
 
-#: internal/apps/fail2ban/app.go:326
+#: internal/apps/fail2ban/app.go:335
 msgid "fail2ban whitelist saved"
 msgstr "Fail2ban 白名單已儲存"
 
@@ -4531,8 +4539,8 @@ msgstr "更新前備份面板失敗"
 msgid "failed to bind certificate to mail server: %v"
 msgstr "繫結憑證到郵件伺服器失敗：%v"
 
-#: internal/data/ssh.go:68
-#: internal/data/ssh.go:98
+#: internal/data/ssh.go:69
+#: internal/data/ssh.go:99
 msgid "failed to check ssh connection: %v"
 msgstr "檢查 ssh 連接失敗：%v"
 
@@ -4560,7 +4568,7 @@ msgstr "清除過期使用者工作階段失敗"
 msgid "failed to clear expired website stats"
 msgstr "清除過期網站統計失敗"
 
-#: internal/service/systemctl.go:136
+#: internal/service/systemctl.go:153
 msgid "failed to clear log for %s service: %v"
 msgstr "無法清除 %s 服務的日誌：%v"
 
@@ -4581,7 +4589,7 @@ msgstr "配置郵件伺服器反代標頭失敗"
 msgid "failed to connect target server: %v"
 msgstr "連接目標伺服器失敗：%v"
 
-#: internal/data/ssh.go:367
+#: internal/data/ssh.go:368
 msgid "failed to connect to %s: %v"
 msgstr "連線 %s 失敗：%v"
 
@@ -4601,7 +4609,7 @@ msgstr "建立 .ssh 目錄失敗：%v"
 msgid "failed to create database on target: %v"
 msgstr "在目標端建立資料庫失敗：%v"
 
-#: internal/biz/toolbox_migration_import.go:166
+#: internal/biz/toolbox_migration_import.go:173
 #: internal/biz/toolbox_migration_push.go:197
 msgid "failed to create database user on target: %v"
 msgstr "在目標端建立資料庫使用者失敗：%v"
@@ -4642,7 +4650,7 @@ msgstr "建立 passwd 檔案失敗：%v"
 msgid "failed to create physical volume: %v"
 msgstr "建立實體卷冊失敗：%v"
 
-#: internal/data/project.go:265
+#: internal/data/project.go:280
 msgid "failed to create project directory"
 msgstr "建立項目目錄失敗"
 
@@ -4650,7 +4658,7 @@ msgstr "建立項目目錄失敗"
 msgid "failed to create project on target: %v"
 msgstr "在目標端建立專案失敗：%v"
 
-#: internal/biz/toolbox_migration.go:409
+#: internal/biz/toolbox_migration.go:410
 msgid "failed to create source backup: %v"
 msgstr "建立源備份失敗：%v"
 
@@ -4686,7 +4694,7 @@ msgstr "刪除 Stream 伺服器配置失敗：%v"
 msgid "failed to delete stream upstream config: %v"
 msgstr "刪除 Stream 上游配置失敗：%v"
 
-#: internal/data/project.go:318
+#: internal/data/project.go:333
 msgid "failed to delete systemd config"
 msgstr "刪除 systemd 配置失敗"
 
@@ -4694,7 +4702,7 @@ msgstr "刪除 systemd 配置失敗"
 msgid "failed to detach eBPF program"
 msgstr "卸載 eBPF 程式失敗"
 
-#: internal/service/systemctl.go:81
+#: internal/service/systemctl.go:98
 msgid "failed to disable %s service: %v"
 msgstr "禁用 %s 服務失敗：%v"
 
@@ -4702,7 +4710,7 @@ msgstr "禁用 %s 服務失敗：%v"
 msgid "failed to disable expired website"
 msgstr "停用到期網站失敗"
 
-#: internal/biz/website.go:434
+#: internal/biz/website.go:439
 msgid "failed to discard unissued website cert"
 msgstr "捨棄未簽發的網站憑證失敗"
 
@@ -4711,7 +4719,7 @@ msgstr "捨棄未簽發的網站憑證失敗"
 msgid "failed to download ipdb"
 msgstr "下載 ipdb 失敗"
 
-#: internal/biz/toolbox_migration.go:421
+#: internal/biz/toolbox_migration.go:422
 msgid "failed to download source backup: %v"
 msgstr "下載源備份失敗：%v"
 
@@ -4723,7 +4731,7 @@ msgstr "移除已替換的防竄改條目失敗"
 msgid "failed to drop stale tamper entries"
 msgstr "移除失效的防竄改條目失敗"
 
-#: internal/service/systemctl.go:75
+#: internal/service/systemctl.go:92
 msgid "failed to enable %s service: %v"
 msgstr "啟用 %s 服務失敗：%v"
 
@@ -4762,7 +4770,7 @@ msgstr "產生自簽名憑證失敗"
 msgid "failed to generate self-signed certificate: %v"
 msgstr "生成自簽名憑證失敗：%v"
 
-#: internal/data/project.go:269
+#: internal/data/project.go:284
 msgid "failed to generate systemd config"
 msgstr "生成 systemd 配置失敗"
 
@@ -4775,11 +4783,15 @@ msgstr "獲取 %s 資訊失敗：%v"
 msgid "failed to get %s service enable status: %v"
 msgstr "無法取得 %s 服務啟用狀態：%v"
 
+#: internal/service/systemctl.go:83
+msgid "failed to get %s service resource usage: %v"
+msgstr "無法取得 %s 服務資源用量：%v"
+
 #: internal/service/systemctl.go:50
 msgid "failed to get %s service running status: %v"
 msgstr "無法取得 %s 服務執行狀態：%v"
 
-#: internal/apps/elasticsearch/app.go:81
+#: internal/apps/elasticsearch/app.go:77
 #: internal/apps/redis/app.go:91
 msgid "failed to get %s status: %v"
 msgstr "獲取 %s 狀態失敗：%v"
@@ -4809,7 +4821,7 @@ msgstr "取得 MongoDB 管理員密碼失敗：%v"
 msgid "failed to get MySQL status: %v"
 msgstr "取得 MySQL 狀態失敗：%v"
 
-#: internal/service/toolbox_system.go:235
+#: internal/service/toolbox_system.go:252
 msgid "failed to get NTP configuration: %v"
 msgstr "取得 NTP 設定失敗：%v"
 
@@ -4825,7 +4837,7 @@ msgstr "取得 OPcache 狀態失敗：%v"
 msgid "failed to get SMART info for device %s"
 msgstr "取得裝置 %s 的 SMART 資訊失敗"
 
-#: internal/service/toolbox_system.go:53
+#: internal/service/toolbox_system.go:55
 msgid "failed to get SWAP: %v"
 msgstr "無法取得 SWAP：%v"
 
@@ -4847,7 +4859,7 @@ msgstr "取得面板使用者失敗"
 msgid "failed to get apache workers: %v"
 msgstr "取得 apache 工作處理程序失敗：%v"
 
-#: internal/service/toolbox_system.go:159
+#: internal/service/toolbox_system.go:176
 msgid "failed to get available timezones: %v"
 msgstr "無法取得可用時區：%v"
 
@@ -4860,7 +4872,7 @@ msgstr "取得憑證失敗"
 msgid "failed to get disk list: %v"
 msgstr "取得磁碟清單失敗：%v"
 
-#: internal/service/toolbox_system.go:102
+#: internal/service/toolbox_system.go:131
 msgid "failed to get disk space: %v"
 msgstr "無法取得磁碟空間：%v"
 
@@ -4888,8 +4900,8 @@ msgstr "取得首頁範本檔案失敗：%v"
 msgid "failed to get kafka status: %v"
 msgstr "取得 kafka 狀態失敗：%v"
 
-#: internal/apps/supervisor/app.go:143
-#: internal/apps/supervisor/app.go:311
+#: internal/apps/supervisor/app.go:146
+#: internal/apps/supervisor/app.go:314
 msgid "failed to get log path for process %s: %v"
 msgstr "無法取得處理程序 %s 的日誌路徑：%v"
 
@@ -4945,18 +4957,18 @@ msgid "failed to get system info: %v"
 msgstr "無法取得系統資訊：%v"
 
 #: internal/service/home.go:373
-#: internal/service/ws.go:467
+#: internal/service/ws.go:494
 msgid "failed to get the latest version download link"
 msgstr "無法取得最新版本下載連結"
 
 #: internal/service/home.go:307
 #: internal/service/home.go:329
 #: internal/service/home.go:369
-#: internal/service/ws.go:463
+#: internal/service/ws.go:491
 msgid "failed to get the latest version: %v"
 msgstr "無法取得最新版本：%v"
 
-#: internal/apps/fail2ban/app.go:254
+#: internal/apps/fail2ban/app.go:263
 msgid "failed to get the status of rule %s: %v"
 msgstr "獲取規則 %s 的狀態失敗：%v"
 
@@ -4964,7 +4976,7 @@ msgstr "獲取規則 %s 的狀態失敗：%v"
 msgid "failed to get the update information: %v"
 msgstr "無法取得更新資訊：%v"
 
-#: internal/service/toolbox_system.go:148
+#: internal/service/toolbox_system.go:165
 msgid "failed to get timezone: %v"
 msgstr "無法取得時區：%v"
 
@@ -5025,7 +5037,7 @@ msgstr "無法掛載分區：%v"
 msgid "failed to obtain panel certificate via ACME"
 msgstr "透過 ACME 取得面板憑證失敗"
 
-#: internal/data/ssh.go:372
+#: internal/data/ssh.go:373
 msgid "failed to open sftp session on %s: %v"
 msgstr "在 %s 上開啟 SFTP 工作階段失敗：%v"
 
@@ -5064,7 +5076,7 @@ msgstr "解析私鑰失敗：%v"
 msgid "failed to parse smartctl output: %v"
 msgstr "解析 smartctl 輸出失敗：%v"
 
-#: internal/data/project.go:98
+#: internal/data/project.go:102
 msgid "failed to parse systemd config"
 msgstr "解析 systemd 配置失敗"
 
@@ -5089,7 +5101,7 @@ msgstr "儲存防竄改日誌失敗"
 msgid "failed to protect new tamper entries"
 msgstr "保護新增防竄改條目失敗"
 
-#: internal/service/ws.go:396
+#: internal/service/ws.go:397
 msgid "failed to pull image: %v"
 msgstr "拉取鏡像失敗：%v"
 
@@ -5101,12 +5113,12 @@ msgstr "查詢到期網站失敗"
 msgid "failed to read certificate files: %v"
 msgstr "讀取憑證檔案失敗：%v"
 
-#: internal/service/ws.go:100
+#: internal/service/ws.go:101
 msgid "failed to read command output: %v"
 msgstr "讀取命令輸出失敗：%v"
 
-#: internal/service/ws.go:205
-#: internal/service/ws.go:78
+#: internal/service/ws.go:206
+#: internal/service/ws.go:79
 msgid "failed to read command: %v"
 msgstr "讀取命令失敗：%v"
 
@@ -5130,9 +5142,9 @@ msgstr "讀取 fstab 失敗：%v"
 msgid "failed to read generated key: %v"
 msgstr "讀取生成的密鑰失敗：%v"
 
-#: internal/service/ws.go:290
-#: internal/service/ws.go:387
-#: internal/service/ws.go:539
+#: internal/service/ws.go:291
+#: internal/service/ws.go:388
+#: internal/service/ws.go:545
 msgid "failed to read params: %v"
 msgstr "讀取參數失敗：%v"
 
@@ -5149,7 +5161,7 @@ msgstr "讀取環形緩衝區失敗"
 msgid "failed to read scan blocks"
 msgstr "讀取掃描屏蔽記錄失敗"
 
-#: internal/biz/toolbox_migration.go:389
+#: internal/biz/toolbox_migration.go:390
 msgid "failed to read source resource detail: %v"
 msgstr "讀取源資源詳情失敗：%v"
 
@@ -5204,7 +5216,7 @@ msgstr "重新整理防火牆訂閱失敗"
 msgid "failed to refresh renewal info"
 msgstr "重新整理續簽資訊失敗"
 
-#: internal/biz/toolbox_migration.go:296
+#: internal/biz/toolbox_migration.go:297
 msgid "failed to refresh source resource list: %v"
 msgstr "重新整理源資源列表失敗：%v"
 
@@ -5212,7 +5224,7 @@ msgstr "重新整理源資源列表失敗：%v"
 msgid "failed to register account: %v"
 msgstr "註冊帳戶失敗：%v"
 
-#: internal/service/systemctl.go:93
+#: internal/service/systemctl.go:110
 msgid "failed to reload %s service: %v"
 msgstr "重新載入 %s 服務失敗：%v"
 
@@ -5240,7 +5252,7 @@ msgstr "刪除物理卷失敗：%v"
 msgid "failed to remove volume group: %v"
 msgstr "刪除卷組失敗：%v"
 
-#: internal/data/project.go:310
+#: internal/data/project.go:325
 msgid "failed to rename systemd config"
 msgstr "重命名 systemd 配置失敗"
 
@@ -5278,7 +5290,7 @@ msgstr "重設密碼失敗：%v"
 msgid "failed to resize filesystem: %v"
 msgstr "調整檔案系統大小失敗：%v"
 
-#: internal/service/systemctl.go:87
+#: internal/service/systemctl.go:104
 msgid "failed to restart %s service: %v"
 msgstr "重新啟動 %s 服務失敗：%v"
 
@@ -5286,7 +5298,7 @@ msgstr "重新啟動 %s 服務失敗：%v"
 msgid "failed to restart pgAdmin: %v"
 msgstr "重啟 pgAdmin 失敗：%v"
 
-#: internal/biz/database.go:245
+#: internal/biz/database.go:244
 msgid "failed to revoke privileges on the deleted database"
 msgstr "撤銷已刪除資料庫上的權限失敗"
 
@@ -5302,7 +5314,7 @@ msgstr "回退網路介面失敗：%v"
 msgid "failed to run benchmark: %v"
 msgstr "跑分失敗：%v"
 
-#: internal/service/ws.go:84
+#: internal/service/ws.go:85
 msgid "failed to run command: %v"
 msgstr "執行命令失敗：%v"
 
@@ -5351,11 +5363,11 @@ msgstr "發送健康通知失敗"
 msgid "failed to set MongoDB admin password: %v"
 msgstr "設定 MongoDB 管理員密碼失敗：%v"
 
-#: internal/service/toolbox_system.go:255
+#: internal/service/toolbox_system.go:272
 msgid "failed to set NTP servers: %v"
 msgstr "設定 NTP 伺服器失敗：%v"
 
-#: internal/service/toolbox_system.go:126
+#: internal/service/toolbox_system.go:150
 msgid "failed to set SWAP permission: %v"
 msgstr "設定 SWAP 權限失敗：%v"
 
@@ -5363,11 +5375,11 @@ msgstr "設定 SWAP 權限失敗：%v"
 msgid "failed to set database owner on target: %v"
 msgstr "在目標端設定資料庫擁有者失敗：%v"
 
-#: internal/service/toolbox_system.go:281
+#: internal/service/toolbox_system.go:298
 msgid "failed to set hostname: %v"
 msgstr "設定主機名稱失敗：%v"
 
-#: internal/service/toolbox_system.go:304
+#: internal/service/toolbox_system.go:321
 msgid "failed to set hosts: %v"
 msgstr "設定 hosts 失敗：%v"
 
@@ -5377,11 +5389,11 @@ msgstr "設定 hosts 失敗：%v"
 msgid "failed to set postgres password: %v"
 msgstr "設定 postgres 密碼失敗：%v"
 
-#: internal/service/systemctl.go:99
+#: internal/service/systemctl.go:116
 msgid "failed to start %s service: %v"
 msgstr "啟動 %s 服務失敗：%v"
 
-#: internal/service/ws.go:359
+#: internal/service/ws.go:360
 msgid "failed to start container terminal: %v"
 msgstr "啟動容器終端失敗：%v"
 
@@ -5397,7 +5409,7 @@ msgstr "啟動防竄改檔案監視器失敗，新增檔案攔截不可用"
 msgid "failed to start website stat listener"
 msgstr "啟動網站統計監聽器失敗"
 
-#: internal/service/systemctl.go:105
+#: internal/service/systemctl.go:122
 msgid "failed to stop %s service: %v"
 msgstr "停止 %s 服務失敗：%v"
 
@@ -5434,7 +5446,7 @@ msgstr "更新 SSH 連接埠失敗：%v"
 msgid "failed to update apps cache"
 msgstr "更新應用程式快取失敗"
 
-#: internal/service/toolbox_ssh.go:253
+#: internal/service/toolbox_ssh.go:252
 msgid "failed to update authorized_keys: %v"
 msgstr "更新 authorized_keys 失敗：%v"
 
@@ -5578,27 +5590,27 @@ msgstr "寫入 Memcached 失敗： %v"
 msgid "failed to write webhook script: %v"
 msgstr "寫入 Web 掛鉤腳本失敗：%v"
 
-#: internal/service/file.go:556
+#: internal/service/file.go:561
 msgid "file compress task created"
 msgstr "檔案壓縮任務已建立"
 
-#: internal/service/file.go:138
+#: internal/service/file.go:143
 msgid "file content viewed"
 msgstr "已查看檔案內容"
 
-#: internal/service/file.go:408
+#: internal/service/file.go:413
 msgid "file copied"
 msgstr "檔案已複製"
 
-#: internal/service/file.go:94
+#: internal/service/file.go:99
 msgid "file created"
 msgstr "檔案已建立"
 
-#: internal/service/file.go:332
+#: internal/service/file.go:337
 msgid "file deleted"
 msgstr "檔案已刪除"
 
-#: internal/service/file.go:428
+#: internal/service/file.go:433
 msgid "file downloaded"
 msgstr "檔案已下載"
 
@@ -5618,27 +5630,27 @@ msgstr "檔案收藏已更新"
 msgid "file is required"
 msgstr "檔案是必填項"
 
-#: internal/service/file.go:115
+#: internal/service/file.go:120
 msgid "file is too large, please download it to view"
 msgstr "檔案太大，請下載後查看"
 
-#: internal/service/file.go:665
+#: internal/service/file.go:670
 msgid "file list viewed"
 msgstr "已查看檔案列表"
 
-#: internal/service/file.go:191
+#: internal/service/file.go:196
 msgid "file log viewed"
 msgstr "已查看日誌檔案"
 
-#: internal/service/file.go:404
+#: internal/service/file.go:409
 msgid "file moved"
 msgstr "檔案已移動"
 
-#: internal/service/file.go:527
+#: internal/service/file.go:532
 msgid "file permission updated"
 msgstr "檔案權限已更新"
 
-#: internal/service/file.go:307
+#: internal/service/file.go:312
 msgid "file saved"
 msgstr "檔案已儲存"
 
@@ -5654,16 +5666,16 @@ msgstr "檔案分享已刪除"
 msgid "file share downloaded"
 msgstr "分享檔案已下載"
 
-#: internal/service/file.go:271
+#: internal/service/file.go:276
 msgid "file truncated"
 msgstr "檔案已清空"
 
-#: internal/service/file.go:587
+#: internal/service/file.go:592
 msgid "file uncompress task created"
 msgstr "檔案解壓縮任務已建立"
 
-#: internal/service/file.go:381
-#: internal/service/file.go:821
+#: internal/service/file.go:386
+#: internal/service/file.go:826
 msgid "file uploaded"
 msgstr "檔案已上傳"
 
@@ -5815,7 +5827,7 @@ msgstr "FTP 使用者密碼已更新"
 msgid "gRPC is a high-performance, open-source, and general-purpose RPC framework"
 msgstr "gRPC 是一個高性能、開源和通用的 RPC 框架"
 
-#: internal/apps/fail2ban/app.go:131
+#: internal/apps/fail2ban/app.go:140
 msgid "get service port failed, please check if it is installed"
 msgstr "取得服務連接埠失敗，請檢查是否已安裝"
 
@@ -5851,19 +5863,19 @@ msgstr "大於"
 msgid "greater than or equal to"
 msgstr "大於等於"
 
-#: internal/service/toolbox_system.go:286
+#: internal/service/toolbox_system.go:303
 msgid "hostname updated"
 msgstr "主機名稱已更新"
 
-#: internal/service/toolbox_system.go:268
+#: internal/service/toolbox_system.go:285
 msgid "hostname viewed"
 msgstr "已查看主機名稱"
 
-#: internal/service/toolbox_system.go:308
+#: internal/service/toolbox_system.go:325
 msgid "hosts file saved"
 msgstr "hosts 檔案已儲存"
 
-#: internal/service/toolbox_system.go:292
+#: internal/service/toolbox_system.go:309
 msgid "hosts file viewed"
 msgstr "已查看 hosts 檔案"
 
@@ -5887,13 +5899,13 @@ msgstr "鏡像已匯入"
 msgid "image list viewed"
 msgstr "已查看鏡像列表"
 
-#: internal/service/ws.go:404
+#: internal/service/ws.go:405
 msgid "image pull error"
 msgstr "鏡像拉取錯誤"
 
 #: internal/biz/container_image.go:68
 #: internal/biz/container_image.go:96
-#: internal/service/ws.go:425
+#: internal/service/ws.go:426
 msgid "image pulled"
 msgstr "鏡像已拉取"
 
@@ -6173,11 +6185,11 @@ msgstr "序列化遷移進度錯誤"
 msgid "maximum number of custom configurations reached (limit: %d)"
 msgstr "已達到自定義配置的最大數量（限制：%d）"
 
-#: internal/service/setting.go:156
+#: internal/service/setting.go:162
 msgid "memo updated"
 msgstr "便簽已更新"
 
-#: internal/service/setting.go:139
+#: internal/service/setting.go:145
 msgid "memo viewed"
 msgstr "已查看便簽"
 
@@ -6235,7 +6247,7 @@ msgstr "監控設定已更新"
 msgid "monitor setting viewed"
 msgstr "已查看監控設定"
 
-#: internal/biz/cron.go:240
+#: internal/biz/cron.go:246
 msgid "more than one directory gets the backup name %s, use placeholders such as {parent} or {path} in the backup name to tell them apart"
 msgstr "有多個目錄的備份名稱都是 %s，請在備份名稱中使用 {parent} 或 {path} 等預留位置加以區分"
 
@@ -6374,8 +6386,8 @@ msgstr "Nginx Stream 上游已更新"
 msgid "no RAID configuration detected"
 msgstr "未偵測到 RAID 配置"
 
-#: internal/biz/toolbox_migration_import.go:109
-#: internal/biz/toolbox_migration_import.go:159
+#: internal/biz/toolbox_migration_import.go:116
+#: internal/biz/toolbox_migration_import.go:166
 msgid "no compatible database server is installed on the target"
 msgstr "目標端未安裝相容的資料庫伺服器"
 
@@ -6456,11 +6468,11 @@ msgstr "通知設定已更新"
 msgid "notify setting viewed"
 msgstr "已查看通知設定"
 
-#: internal/service/toolbox_system.go:259
+#: internal/service/toolbox_system.go:276
 msgid "ntp servers updated"
 msgstr "NTP 伺服器已更新"
 
-#: internal/service/toolbox_system.go:239
+#: internal/service/toolbox_system.go:256
 msgid "ntp servers viewed"
 msgstr "已查看 NTP 伺服器"
 
@@ -6472,11 +6484,11 @@ msgstr "取得並儲存憑證"
 msgid "only PHP runtime websites can be migrated: %s"
 msgstr "只能遷移 PHP 執行環境網站：%s"
 
-#: internal/service/file.go:356
+#: internal/service/file.go:361
 msgid "open file error: %v"
 msgstr "開啟檔案錯誤：%v"
 
-#: internal/service/file.go:740
+#: internal/service/file.go:745
 msgid "open upload file error: %v"
 msgstr "開啟上傳檔案錯誤：%v"
 
@@ -6492,7 +6504,7 @@ msgstr "更新後缺少面板二進位檔"
 msgid "panel certificate"
 msgstr "面板憑證"
 
-#: internal/service/setting.go:108
+#: internal/service/setting.go:114
 msgid "panel certificate obtained"
 msgstr "面板憑證已取得"
 
@@ -6500,7 +6512,7 @@ msgstr "面板憑證已取得"
 msgid "panel certificate renewed"
 msgstr "面板憑證已續簽"
 
-#: internal/service/setting.go:127
+#: internal/service/setting.go:133
 msgid "panel certificate updated"
 msgstr "面板憑證已更新"
 
@@ -6550,7 +6562,7 @@ msgstr "面板服務檔案遺失"
 msgid "panel settings updated"
 msgstr "面板設定已更新"
 
-#: internal/service/setting.go:53
+#: internal/service/setting.go:56
 msgid "panel settings viewed"
 msgstr "已查看面板設定"
 
@@ -6606,8 +6618,8 @@ msgstr "路徑不存在：%s"
 msgid "path is not a directory: %s"
 msgstr "路徑不是目錄：%s"
 
-#: internal/service/file.go:163
-#: internal/service/ws.go:118
+#: internal/service/file.go:168
+#: internal/service/ws.go:119
 msgid "path, service or container is required"
 msgstr "路徑、服務或容器是必填項"
 
@@ -6718,13 +6730,13 @@ msgstr "Ping 狀態已更新"
 msgid "please cancel the task first"
 msgstr "請先取消任務"
 
-#: internal/biz/toolbox_migration.go:472
+#: internal/biz/toolbox_migration.go:473
 msgid "please connect to the source server first"
 msgstr "請先連接源伺服器"
 
 #: internal/biz/user.go:154
-#: internal/service/file.go:1027
-#: internal/service/file.go:319
+#: internal/service/file.go:1050
+#: internal/service/file.go:324
 #: internal/service/website.go:149
 #: internal/service/website.go:187
 msgid "please don't do this"
@@ -6782,23 +6794,23 @@ msgstr "PostgreSQL 工作階段已終止"
 msgid "preparing renewal"
 msgstr "準備續簽"
 
-#: internal/apps/supervisor/app.go:256
+#: internal/apps/supervisor/app.go:259
 msgid "process %s already exists"
 msgstr "處理 %s 已存在"
 
-#: internal/service/process.go:104
+#: internal/service/process.go:113
 msgid "process killed"
 msgstr "處理程序已終止"
 
-#: internal/service/process.go:77
+#: internal/service/process.go:86
 msgid "process list viewed"
 msgstr "已查看處理程序列表"
 
-#: internal/service/process.go:130
+#: internal/service/process.go:139
 msgid "process signal sent"
 msgstr "已向處理程序發送訊號"
 
-#: internal/service/process.go:149
+#: internal/service/process.go:158
 msgid "process viewed"
 msgstr "已查看處理程序"
 
@@ -6814,7 +6826,7 @@ msgstr "項目備份失敗：%v"
 msgid "project created"
 msgstr "專案已建立"
 
-#: internal/biz/project.go:205
+#: internal/biz/project.go:213
 msgid "project deleted"
 msgstr "專案已刪除"
 
@@ -6823,6 +6835,7 @@ msgid "project list viewed"
 msgstr "已查看專案列表"
 
 #: internal/biz/project.go:108
+#: internal/biz/project.go:142
 msgid "project name already exists"
 msgstr "項目名已存在"
 
@@ -6830,7 +6843,7 @@ msgstr "項目名已存在"
 msgid "project status"
 msgstr "項目狀態"
 
-#: internal/biz/project.go:175
+#: internal/biz/project.go:183
 msgid "project updated"
 msgstr "專案已更新"
 
@@ -6934,7 +6947,7 @@ msgstr "已查看 Redis 鍵"
 msgid "relay password is required"
 msgstr "請填寫中繼密碼"
 
-#: internal/service/file.go:459
+#: internal/service/file.go:464
 msgid "remote download task created"
 msgstr "遠端下載任務已建立"
 
@@ -6946,7 +6959,7 @@ msgstr "續簽憑證，域名：%s"
 msgid "request body is too large, the maximum is %d MB"
 msgstr "請求內容過大，最大為 %d MB"
 
-#: internal/biz/toolbox_migration.go:455
+#: internal/biz/toolbox_migration.go:456
 #: internal/data/toolbox_migration_baota.go:556
 #: internal/data/toolbox_migration_baota.go:582
 #: internal/data/toolbox_migration_baota.go:598
@@ -6967,7 +6980,7 @@ msgstr "重寫規則、自訂設定、速率限制和真實 IP 設定不會遷�
 msgid "root password updated"
 msgstr "root 密碼已更新"
 
-#: internal/service/toolbox_ssh.go:260
+#: internal/service/toolbox_ssh.go:259
 msgid "root ssh key generated"
 msgstr "root SSH 金鑰已產生"
 
@@ -6991,16 +7004,16 @@ msgstr "已查看 Rsync 模組列表"
 msgid "rsync module updated"
 msgstr "Rsync 模組已更新"
 
-#: internal/apps/fail2ban/app.go:251
+#: internal/apps/fail2ban/app.go:260
 msgid "rule %s is not running, please try restarting Fail2ban"
 msgstr "規則 %s 未運行，請嘗試重啟 Fail2ban"
 
-#: internal/apps/fail2ban/app.go:141
+#: internal/apps/fail2ban/app.go:150
 msgid "rule already exists"
 msgstr "規則已存在"
 
-#: internal/apps/fail2ban/app.go:181
-#: internal/apps/fail2ban/app.go:213
+#: internal/apps/fail2ban/app.go:190
+#: internal/apps/fail2ban/app.go:222
 msgid "rule not found"
 msgstr "找不到規則"
 
@@ -7027,11 +7040,11 @@ msgstr "S3fs 掛載已刪除"
 msgid "s3fs mount list viewed"
 msgstr "已查看 S3fs 掛載列表"
 
-#: internal/service/file.go:699
-#: internal/service/file.go:747
-#: internal/service/file.go:757
-#: internal/service/file.go:775
+#: internal/service/file.go:704
+#: internal/service/file.go:752
+#: internal/service/file.go:762
 #: internal/service/file.go:780
+#: internal/service/file.go:785
 msgid "save chunk error: %v"
 msgstr "儲存分塊錯誤：%v"
 
@@ -7088,31 +7101,31 @@ msgstr "伺服器已重啟"
 msgid "service %s is not running"
 msgstr "服務 %s 未執行"
 
-#: internal/service/systemctl.go:80
+#: internal/service/systemctl.go:97
 msgid "service disabled"
 msgstr "服務已禁用"
 
-#: internal/service/systemctl.go:74
+#: internal/service/systemctl.go:91
 msgid "service enabled"
 msgstr "服務已啟用"
 
-#: internal/service/systemctl.go:140
+#: internal/service/systemctl.go:157
 msgid "service log cleared"
 msgstr "服務日誌已清除"
 
-#: internal/service/file.go:917
+#: internal/service/file.go:937
 msgid "service log viewed"
 msgstr "已查看服務日誌"
 
-#: internal/service/systemctl.go:92
+#: internal/service/systemctl.go:109
 msgid "service reloaded"
 msgstr "服務已重載"
 
-#: internal/service/systemctl.go:86
+#: internal/service/systemctl.go:103
 msgid "service restarted"
 msgstr "服務已重啟"
 
-#: internal/service/systemctl.go:98
+#: internal/service/systemctl.go:115
 msgid "service started"
 msgstr "服務已啟動"
 
@@ -7120,7 +7133,7 @@ msgstr "服務已啟動"
 msgid "service status"
 msgstr "服務狀態"
 
-#: internal/service/systemctl.go:104
+#: internal/service/systemctl.go:121
 msgid "service stopped"
 msgstr "服務已停止"
 
@@ -7165,11 +7178,11 @@ msgstr "未安裝 smartmontools，請先安裝它（例如：apt install smartmo
 msgid "some of the selected websites do not exist"
 msgstr "所選網站中有部分不存在"
 
-#: internal/service/ws.go:298
+#: internal/service/ws.go:299
 msgid "source and destination are the same file"
 msgstr "來源檔案與目標檔案相同"
 
-#: internal/service/ws.go:294
+#: internal/service/ws.go:295
 msgid "source and destination path are required"
 msgstr "來源路徑與目標路徑不能為空"
 
@@ -7233,7 +7246,7 @@ msgstr "SSH 伺服器公鑰驗證已更新"
 msgid "ssh server root login updated"
 msgstr "SSH 伺服器 Root 登入策略已更新"
 
-#: internal/service/ws.go:265
+#: internal/service/ws.go:266
 msgid "ssh session opened"
 msgstr "已開啟 SSH 工作階段"
 
@@ -7264,39 +7277,39 @@ msgstr "Stream 上游配置已存在：%s"
 msgid "stream upstream not found: %s"
 msgstr "未找到 Stream 上游：%s"
 
-#: internal/apps/supervisor/app.go:191
+#: internal/apps/supervisor/app.go:194
 msgid "supervisor process config saved"
 msgstr "Supervisor 處理程序配置已儲存"
 
-#: internal/apps/supervisor/app.go:289
+#: internal/apps/supervisor/app.go:292
 msgid "supervisor process created"
 msgstr "Supervisor 處理程序已建立"
 
-#: internal/apps/supervisor/app.go:333
+#: internal/apps/supervisor/app.go:336
 msgid "supervisor process deleted"
 msgstr "Supervisor 處理程序已刪除"
 
-#: internal/apps/supervisor/app.go:113
+#: internal/apps/supervisor/app.go:116
 msgid "supervisor process list viewed"
 msgstr "已查看 Supervisor 處理程序列表"
 
-#: internal/apps/supervisor/app.go:130
+#: internal/apps/supervisor/app.go:133
 msgid "supervisor process restarted"
 msgstr "Supervisor 處理程序已重啟"
 
-#: internal/apps/supervisor/app.go:242
+#: internal/apps/supervisor/app.go:245
 msgid "supervisor process setting updated"
 msgstr "Supervisor 處理程序設定已更新"
 
-#: internal/apps/supervisor/app.go:122
+#: internal/apps/supervisor/app.go:125
 msgid "supervisor process started"
 msgstr "Supervisor 處理程序已啟動"
 
-#: internal/apps/supervisor/app.go:126
+#: internal/apps/supervisor/app.go:129
 msgid "supervisor process stopped"
 msgstr "Supervisor 處理程序已停止"
 
-#: internal/service/toolbox_system.go:141
+#: internal/service/toolbox_system.go:98
 msgid "swap updated"
 msgstr "SWAP 已更新"
 
@@ -7304,7 +7317,7 @@ msgstr "SWAP 已更新"
 msgid "swap usage"
 msgstr "Swap 使用率"
 
-#: internal/service/toolbox_system.go:64
+#: internal/service/toolbox_system.go:66
 msgid "swap viewed"
 msgstr "已查看 SWAP"
 
@@ -7312,11 +7325,11 @@ msgstr "已查看 SWAP"
 msgid "sync from server %s"
 msgstr "從伺服器 %s 同步"
 
-#: internal/service/toolbox_system.go:228
+#: internal/service/toolbox_system.go:245
 msgid "system time synced"
 msgstr "系統時間已同步"
 
-#: internal/service/toolbox_system.go:201
+#: internal/service/toolbox_system.go:218
 msgid "system time updated"
 msgstr "系統時間已更新"
 
@@ -7410,13 +7423,14 @@ msgstr "目標端命令執行失敗"
 msgid "target import failed: %v"
 msgstr "目標端匯入失敗：%v"
 
-#: internal/service/file.go:111
+#: internal/service/file.go:116
 msgid "target is a directory"
 msgstr "目標是一個目錄"
 
-#: internal/service/file.go:343
-#: internal/service/file.go:682
-#: internal/service/file.go:812
+#: internal/service/file.go:348
+#: internal/service/file.go:687
+#: internal/service/file.go:80
+#: internal/service/file.go:817
 msgid "target path %s already exists"
 msgstr "目標路徑 %s 已存在"
 
@@ -7456,7 +7470,7 @@ msgstr "已查看範本列表"
 msgid "template viewed"
 msgstr "已查看範本"
 
-#: internal/service/ws.go:220
+#: internal/service/ws.go:221
 msgid "terminal session opened"
 msgstr "已開啟終端機工作階段"
 
@@ -7464,7 +7478,7 @@ msgstr "已開啟終端機工作階段"
 msgid "the administrator account used by the panel cannot be deleted"
 msgstr "面板使用的管理員帳戶不能刪除"
 
-#: internal/biz/cron.go:236
+#: internal/biz/cron.go:242
 msgid "the backup name for %s must not be empty or contain a slash"
 msgstr "%s 的備份名稱不能為空或包含斜線"
 
@@ -7476,7 +7490,7 @@ msgstr "與目標伺服器的連接已中斷"
 msgid "the created website could not be found on target"
 msgstr "在目標端找不到已建立的網站"
 
-#: internal/biz/toolbox_migration_import.go:131
+#: internal/biz/toolbox_migration_import.go:138
 msgid "the database was imported but the source password was unavailable; reset the database user password and update the website configuration manually"
 msgstr "資料庫已匯入，但無法獲取源密碼；請重設資料庫使用者密碼並手動更新網站配置"
 
@@ -7488,15 +7502,15 @@ msgstr "預設域名不能刪除"
 msgid "the file system of the panel directory does not support direct IO, disk performance cannot be measured"
 msgstr "面板目錄所在的檔案系統不支援直接 IO，無法測量磁碟效能"
 
-#: internal/biz/toolbox_migration_import.go:40
-#: internal/biz/toolbox_migration_import.go:58
-#: internal/biz/toolbox_migration_import.go:72
-#: internal/biz/toolbox_migration_import.go:77
+#: internal/biz/toolbox_migration_import.go:41
+#: internal/biz/toolbox_migration_import.go:59
+#: internal/biz/toolbox_migration_import.go:74
+#: internal/biz/toolbox_migration_import.go:79
 msgid "the name contains characters not allowed by AcePanel"
 msgstr "名稱包含 AcePanel 不允許的字元"
 
 #: internal/biz/database_server.go:184
-#: internal/biz/toolbox_migration_import.go:38
+#: internal/biz/toolbox_migration_import.go:39
 msgid "the name is reserved by AcePanel"
 msgstr "該名稱已被 AcePanel 保留"
 
@@ -7509,23 +7523,23 @@ msgstr "面板目錄位於記憶體檔案系統上，無法測量磁碟效能"
 msgid "the private key does not match the certificate"
 msgstr "私鑰與憑證不匹配"
 
-#: internal/biz/toolbox_migration_import.go:380
+#: internal/biz/toolbox_migration_import.go:387
 msgid "the project was migrated, but its reverse proxy website already exists on the target"
 msgstr "項目已遷移，但其反向代理網站已存在於目標端"
 
-#: internal/biz/toolbox_migration_import.go:390
+#: internal/biz/toolbox_migration_import.go:397
 msgid "the project was migrated, but its reverse proxy website could not be created: %v"
 msgstr "項目已遷移，但無法建立其反向代理網站：%v"
 
-#: internal/biz/toolbox_migration_import.go:357
+#: internal/biz/toolbox_migration_import.go:364
 msgid "the project was not started; start it manually"
 msgstr "項目未啟動；請手動啟動"
 
-#: internal/biz/toolbox_migration_import.go:116
+#: internal/biz/toolbox_migration_import.go:123
 msgid "the source PostgreSQL major version is newer than the target version"
 msgstr "源 PostgreSQL 主版本高於目標版本"
 
-#: internal/biz/toolbox_migration_import.go:353
+#: internal/biz/toolbox_migration_import.go:360
 msgid "the source Python virtual environment was not migrated; create an environment, install dependencies, and start the project manually"
 msgstr "未遷移源 Python 虛擬環境；請建立環境、安裝依賴並手動開始項目"
 
@@ -7535,7 +7549,7 @@ msgstr "未遷移源 Python 虛擬環境；請建立環境、安裝依賴並手�
 msgid "the source backup did not finish in time"
 msgstr "源備份未能及時完成"
 
-#: internal/biz/toolbox_migration_import.go:136
+#: internal/biz/toolbox_migration_import.go:143
 msgid "the source is MariaDB and the target is MySQL"
 msgstr "源端為 MariaDB，目標端為 MySQL"
 
@@ -7543,12 +7557,12 @@ msgstr "源端為 MariaDB，目標端為 MySQL"
 msgid "the source path is empty"
 msgstr "源路徑為空"
 
-#: internal/biz/toolbox_migration_import.go:314
+#: internal/biz/toolbox_migration_import.go:321
 #: internal/data/toolbox_migration_baota.go:615
 msgid "the source project start command is missing"
 msgstr "源項目缺少啟動命令"
 
-#: internal/biz/toolbox_migration_import.go:209
+#: internal/biz/toolbox_migration_import.go:216
 msgid "the source reverse proxy target could not be determined"
 msgstr "無法確定源反向代理目標"
 
@@ -7557,32 +7571,32 @@ msgstr "無法確定源反向代理目標"
 msgid "the source task failed"
 msgstr "源任務執行失敗"
 
-#: internal/biz/toolbox_migration_import.go:284
+#: internal/biz/toolbox_migration_import.go:291
 msgid "the source uses PHP %d, the target does not have it installed, PHP %d was used instead"
 msgstr "源伺服器使用 PHP %d，目標伺服器未安裝該版本，已改用 PHP %d"
 
-#: internal/biz/toolbox_migration_import.go:329
+#: internal/biz/toolbox_migration_import.go:336
 msgid "the target project directory is not empty"
 msgstr "目標項目目錄不為空"
 
-#: internal/biz/toolbox_migration_import.go:62
+#: internal/biz/toolbox_migration_import.go:63
 msgid "the target server does not have a compatible %s database server"
 msgstr "目標伺服器上沒有相容的 %s 資料庫伺服器"
 
-#: internal/biz/toolbox_migration_import.go:318
-#: internal/biz/toolbox_migration_import.go:83
+#: internal/biz/toolbox_migration_import.go:325
+#: internal/biz/toolbox_migration_import.go:85
 msgid "the target server does not have a compatible %s runtime for version %s"
 msgstr "目標伺服器上沒有與 %s 版本 %s 相容的執行環境"
 
-#: internal/biz/toolbox_migration_import.go:475
+#: internal/biz/toolbox_migration_import.go:482
 msgid "the target server does not have user %s"
 msgstr "目標伺服器上不存在使用者 %s"
 
-#: internal/biz/toolbox_migration_import.go:265
+#: internal/biz/toolbox_migration_import.go:272
 msgid "the target server has no PHP installed, the website was created without PHP"
 msgstr "目標伺服器未安裝 PHP，已建立不使用 PHP 的網站"
 
-#: internal/biz/toolbox_migration_import.go:180
+#: internal/biz/toolbox_migration_import.go:187
 msgid "the target website directory is not empty"
 msgstr "目標網站目錄不為空"
 
@@ -7614,11 +7628,11 @@ msgstr "此憑證未與 ACME 帳戶關聯，無法簽發"
 msgid "this certificate was not imported from a path and cannot be renewed"
 msgstr "此憑證不是從路徑匯入的，無法續簽"
 
-#: internal/service/toolbox_system.go:185
+#: internal/service/toolbox_system.go:202
 msgid "timezone updated"
 msgstr "時區已更新"
 
-#: internal/service/toolbox_system.go:166
+#: internal/service/toolbox_system.go:183
 msgid "timezone viewed"
 msgstr "已查看時區"
 
@@ -7645,7 +7659,7 @@ msgid "unable to check for updates in offline mode"
 msgstr "離線模式下無法檢查更新"
 
 #: internal/service/home.go:358
-#: internal/service/ws.go:454
+#: internal/service/ws.go:484
 msgid "unable to update in offline mode"
 msgstr "離線模式下無法更新"
 
@@ -7657,8 +7671,8 @@ msgstr "解壓縮後的備份為空，已中止恢復"
 msgid "unexpected status code: %d"
 msgstr "意外的狀態碼：%d"
 
-#: internal/biz/toolbox_migration_import.go:320
-#: internal/biz/toolbox_migration_import.go:85
+#: internal/biz/toolbox_migration_import.go:327
+#: internal/biz/toolbox_migration_import.go:87
 #: internal/service/cli_service.go:18
 msgid "unknown"
 msgstr "未知"
@@ -7668,7 +7682,7 @@ msgstr "未知"
 msgid "unknown backup type"
 msgstr "未知備份類型"
 
-#: internal/apps/fail2ban/app.go:127
+#: internal/apps/fail2ban/app.go:136
 msgid "unknown service"
 msgstr "未知服務"
 
@@ -7697,7 +7711,7 @@ msgstr "不支援的檔案類型"
 msgid "unsupported filesystem type: %s"
 msgstr "不支援的檔案系統類型：%s"
 
-#: internal/biz/toolbox_migration.go:433
+#: internal/biz/toolbox_migration.go:434
 #: internal/biz/toolbox_migration_push.go:119
 #: internal/data/toolbox_migration_baota.go:260
 #: internal/data/toolbox_migration_baota.go:770
@@ -7710,43 +7724,43 @@ msgstr "不支援的遷移資源類型：%s"
 msgid "unsupported source panel: %s"
 msgstr "不支援的源面板：%s"
 
-#: internal/data/cron.go:306
+#: internal/data/cron.go:315
 msgid "unsupported system"
 msgstr "不支援的系統"
 
-#: internal/service/ws.go:529
+#: internal/service/ws.go:535
 msgid "upgrade cert ws error"
 msgstr "憑證 WebSocket 升級錯誤"
 
-#: internal/service/ws.go:348
+#: internal/service/ws.go:349
 msgid "upgrade container terminal ws error"
 msgstr "容器終端機 WebSocket 升級錯誤"
 
-#: internal/service/ws.go:68
+#: internal/service/ws.go:69
 msgid "upgrade exec ws error"
 msgstr "命令執行 WebSocket 升級錯誤"
 
-#: internal/service/ws.go:124
+#: internal/service/ws.go:125
 msgid "upgrade follow ws error"
 msgstr "日誌追蹤 WebSocket 升級錯誤"
 
-#: internal/service/ws.go:377
+#: internal/service/ws.go:378
 msgid "upgrade image pull ws error"
 msgstr "鏡像拉取 WebSocket 升級錯誤"
 
-#: internal/service/ws.go:473
+#: internal/service/ws.go:456
 msgid "upgrade panel update ws error"
 msgstr "面板更新 WebSocket 升級錯誤"
 
-#: internal/service/ws.go:195
+#: internal/service/ws.go:196
 msgid "upgrade pty ws error"
 msgstr "PTY WebSocket 升級錯誤"
 
-#: internal/service/ws.go:245
+#: internal/service/ws.go:246
 msgid "upgrade session ws error"
 msgstr "SSH 工作階段 WebSocket 升級錯誤"
 
-#: internal/service/ws.go:280
+#: internal/service/ws.go:281
 msgid "upgrade ssh transfer ws error"
 msgstr "SSH 傳輸 WebSocket 升級錯誤"
 
@@ -7754,7 +7768,7 @@ msgstr "SSH 傳輸 WebSocket 升級錯誤"
 msgid "upload certificate cannot be set to auto renewal"
 msgstr "上傳的憑證無法設定為自動續期"
 
-#: internal/service/file.go:366
+#: internal/service/file.go:371
 msgid "upload file error: %v"
 msgstr "上傳檔案錯誤：%v"
 
@@ -7927,11 +7941,11 @@ msgstr "網站本小時 5xx 回應數"
 msgid "website backup failed: %v"
 msgstr "網站備份失敗：%v"
 
-#: internal/biz/website.go:340
+#: internal/biz/website.go:345
 msgid "website cert updated"
 msgstr "網站憑證已更新"
 
-#: internal/biz/website.go:288
+#: internal/biz/website.go:293
 msgid "website config reset"
 msgstr "網站配置已重設"
 
@@ -7939,7 +7953,7 @@ msgstr "網站配置已重設"
 msgid "website config viewed"
 msgstr "已查看網站配置"
 
-#: internal/biz/toolbox_migration_import.go:244
+#: internal/biz/toolbox_migration_import.go:251
 msgid "website configuration import failed: %v"
 msgstr "網站配置匯入失敗：%v"
 
@@ -7959,7 +7973,7 @@ msgstr "已查看網站預設配置"
 msgid "website default site updated"
 msgstr "預設網站已更新"
 
-#: internal/biz/website.go:256
+#: internal/biz/website.go:261
 msgid "website deleted"
 msgstr "網站已刪除"
 
@@ -7971,7 +7985,7 @@ msgstr "網站目錄不存在"
 msgid "website error rate this hour"
 msgstr "網站本小時錯誤率"
 
-#: internal/biz/website.go:330
+#: internal/biz/website.go:335
 msgid "website expire time updated"
 msgstr "網站過期時間已更新"
 
@@ -7983,7 +7997,7 @@ msgstr "網站已到期並已停用"
 msgid "website expiry"
 msgstr "網站到期"
 
-#: internal/biz/toolbox_migration_import.go:220
+#: internal/biz/toolbox_migration_import.go:227
 msgid "website file import failed: %v"
 msgstr "網站檔案匯入失敗：%v"
 
@@ -7995,11 +8009,11 @@ msgstr "已查看網站列表"
 msgid "website not found"
 msgstr "網站不存在"
 
-#: internal/biz/website.go:355
+#: internal/biz/website.go:360
 msgid "website project updated"
 msgstr "網站所屬專案已更新"
 
-#: internal/biz/website.go:274
+#: internal/biz/website.go:279
 msgid "website remark updated"
 msgstr "網站備註已更新"
 
@@ -8027,7 +8041,7 @@ msgstr "網站統計資料已清除"
 msgid "website stats viewed"
 msgstr "已查看網站統計資料"
 
-#: internal/biz/website.go:312
+#: internal/biz/website.go:317
 msgid "website status updated"
 msgstr "網站狀態已更新"
 
@@ -8051,21 +8065,21 @@ msgstr "WebSocket 升級錯誤"
 msgid "wildcard domains cannot use HTTP verification"
 msgstr "萬用字元網域無法使用 HTTP 驗證"
 
-#: internal/biz/website.go:390
+#: internal/biz/website.go:395
 msgid "wildcard domains require DNS verification, please select a DNS provider"
 msgstr "萬用字元域名需要 DNS 驗證，請選擇一個 DNS 提供商"
 
-#: internal/service/ws.go:554
+#: internal/service/ws.go:560
 msgid "write cert progress error"
 msgstr "寫入憑證進度錯誤"
 
-#: internal/service/file.go:373
-#: internal/service/file.go:377
-#: internal/service/file.go:816
+#: internal/service/file.go:378
+#: internal/service/file.go:382
+#: internal/service/file.go:821
 msgid "write file error: %v"
 msgstr "寫入檔案錯誤：%v"
 
-#: internal/service/ws.go:421
+#: internal/service/ws.go:422
 msgid "write image pull progress error"
 msgstr "寫入鏡像拉取進度錯誤"
 
