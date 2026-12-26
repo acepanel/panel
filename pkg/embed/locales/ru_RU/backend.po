@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Russian\n"
-"PO-Revision-Date: 2026-12-26 09:28\n"
+"PO-Revision-Date: 2026-12-26 09:51\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -6235,15 +6235,15 @@ msgstr "модуль %s уже существует"
 msgid "module %s does not exist"
 msgstr "модуль %s не существует"
 
-#: internal/biz/monitor.go:107
+#: internal/biz/monitor.go:127
 msgid "monitor data cleared"
 msgstr "данные мониторинга очищены"
 
-#: internal/biz/monitor.go:89
+#: internal/biz/monitor.go:109
 msgid "monitor setting updated"
 msgstr "настройки мониторинга обновлены"
 
-#: internal/biz/monitor.go:69
+#: internal/biz/monitor.go:89
 msgid "monitor setting viewed"
 msgstr "просмотрены настройки мониторинга"
 

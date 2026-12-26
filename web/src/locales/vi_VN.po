@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
 "Language: vi_VN\n"
-"PO-Revision-Date: 2026-12-26 09:28\n"
+"PO-Revision-Date: 2026-12-26 09:51\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -1237,9 +1237,9 @@ msgstr "Mức sử dụng CPU"
 #: src/views/environment/php/ProcessCard.tsx:64
 #: src/views/home/ResourceOverview.tsx:100
 #: src/views/home/TopProcesses.tsx:32
-#: src/views/monitor/charts.ts:108
-#: src/views/monitor/charts.ts:122
-#: src/views/monitor/SystemView.tsx:193
+#: src/views/monitor/charts.ts:101
+#: src/views/monitor/charts.ts:115
+#: src/views/monitor/SystemView.tsx:179
 #: src/views/project/ListView.tsx:141
 #: src/views/toolbox/BenchmarkView.tsx:109
 #: src/views/toolbox/BenchmarkView.tsx:170
@@ -1261,7 +1261,7 @@ msgid "Disk Write"
 msgstr "Ghi ổ đĩa"
 
 #: src/components/common/ServiceUsage.tsx:222
-#: src/views/monitor/charts.ts:350
+#: src/views/monitor/charts.ts:344
 #: src/views/tamper/LogPane.tsx:43
 #: src/views/toolbox/IndexView.tsx:23
 #: src/views/toolbox/NetworkView.tsx:92
@@ -1276,7 +1276,7 @@ msgstr "Tiến trình"
 #: src/views/container/create/HealthcheckFields.tsx:11
 #: src/views/container/create/StartupFields.tsx:12
 #: src/views/home/TopProcesses.tsx:50
-#: src/views/monitor/charts.ts:353
+#: src/views/monitor/charts.ts:347
 msgid "Command"
 msgstr "Lệnh"
 
@@ -1293,7 +1293,7 @@ msgstr "Lệnh"
 #: src/views/home/TopProcesses.tsx:48
 #: src/views/log/OperationLog.tsx:28
 #: src/views/log/SSHLog.tsx:73
-#: src/views/monitor/charts.ts:352
+#: src/views/monitor/charts.ts:346
 #: src/views/setting/IndexView.tsx:96
 #: src/views/toolbox/process/ProcessDetailModal.tsx:102
 #: src/views/toolbox/ProcessView.tsx:165
@@ -1899,7 +1899,7 @@ msgstr "Không có dữ liệu"
 #: src/views/file/DownloadModal.tsx:74
 #: src/views/file/FileItem.tsx:401
 #: src/views/file/itemActions.ts:62
-#: src/views/monitor/charts.ts:175
+#: src/views/monitor/charts.ts:163
 #: src/views/toolbox/SshView.tsx:289
 msgid "Download"
 msgstr "Tải xuống"
@@ -2922,7 +2922,7 @@ msgstr "Tinh chỉnh tham số"
 #: src/views/container/create/BasicFields.tsx:50
 #: src/views/home/RealtimeMonitor.tsx:188
 #: src/views/monitor/metrics.ts:64
-#: src/views/monitor/SystemView.tsx:204
+#: src/views/monitor/SystemView.tsx:190
 #: src/views/toolbox/IndexView.tsx:24
 msgid "Network"
 msgstr "Mạng"
@@ -7372,7 +7372,7 @@ msgstr "Tải lên chứng chỉ"
 #: src/views/file/itemActions.ts:108
 #: src/views/file/ListView.tsx:369
 #: src/views/file/ToolBar.tsx:125
-#: src/views/monitor/charts.ts:175
+#: src/views/monitor/charts.ts:163
 msgid "Upload"
 msgstr "Tải lên"
 
@@ -9468,14 +9468,14 @@ msgstr "Áp dụng cho tất cả tệp và thư mục con"
 #: src/views/file/PermissionModal.tsx:121
 #: src/views/home/RealtimeMonitor.tsx:103
 #: src/views/home/RealtimeMonitor.tsx:121
-#: src/views/monitor/charts.ts:160
+#: src/views/monitor/charts.ts:148
 msgid "Read"
 msgstr "Đọc"
 
 #: src/views/file/PermissionModal.tsx:122
 #: src/views/home/RealtimeMonitor.tsx:104
 #: src/views/home/RealtimeMonitor.tsx:122
-#: src/views/monitor/charts.ts:160
+#: src/views/monitor/charts.ts:148
 msgid "Write"
 msgstr "Ghi"
 
@@ -9853,8 +9853,8 @@ msgid "Search IP"
 msgstr "Tìm kiếm IP"
 
 #: src/views/firewall/RuleView.tsx:83
-msgid "No inbound allow rules with unoccupied ports"
-msgstr "Không có quy tắc cho phép lưu lượng vào nào có cổng chưa được sử dụng"
+msgid "No unused rules"
+msgstr "Không có quy tắc nào chưa sử dụng"
 
 #: src/views/firewall/RuleView.tsx:99
 msgid "Import finished: %{succeeded} succeeded, %{failed} failed"
@@ -9865,8 +9865,8 @@ msgid "Search by port or address"
 msgstr "Tìm theo cổng hoặc địa chỉ"
 
 #: src/views/firewall/RuleView.tsx:176
-msgid "Select Unused Port Rules"
-msgstr "Chọn quy tắc cổng chưa sử dụng"
+msgid "Select Unused"
+msgstr "Chọn mục chưa sử dụng"
 
 #: src/views/firewall/RuleView.tsx:214
 msgid "No process information"
@@ -10889,27 +10889,27 @@ msgstr "Bỏ qua xác minh chứng chỉ"
 msgid "Test"
 msgstr "Gửi thử"
 
-#: src/views/monitor/charts.ts:75
+#: src/views/monitor/charts.ts:73
 msgid "1 minute"
 msgstr "1 phút"
 
-#: src/views/monitor/charts.ts:79
+#: src/views/monitor/charts.ts:77
 msgid "5 minutes"
 msgstr "5 phút"
 
-#: src/views/monitor/charts.ts:80
+#: src/views/monitor/charts.ts:78
 msgid "15 minutes"
 msgstr "15 phút"
 
-#: src/views/monitor/charts.ts:91
+#: src/views/monitor/charts.ts:87
 msgid "Usage"
 msgstr "Mức sử dụng"
 
-#: src/views/monitor/charts.ts:165
+#: src/views/monitor/charts.ts:153
 msgid "Total Read"
 msgstr "Tổng lượng đọc"
 
-#: src/views/monitor/charts.ts:165
+#: src/views/monitor/charts.ts:153
 msgid "Total Write"
 msgstr "Tổng lượng ghi"
 
@@ -11144,23 +11144,23 @@ msgstr "Tất cả dữ liệu giám sát đã thu thập sẽ bị xóa vĩnh v
 msgid "Monitoring is disabled, no new data is being collected."
 msgstr "Giám sát đang tắt, không thu thập dữ liệu mới."
 
-#: src/views/monitor/SystemView.tsx:189
+#: src/views/monitor/SystemView.tsx:175
 msgid "Load"
 msgstr "Tải"
 
-#: src/views/monitor/SystemView.tsx:196
+#: src/views/monitor/SystemView.tsx:182
 msgid "Disk I/O"
 msgstr "I/O ổ đĩa"
 
-#: src/views/monitor/SystemView.tsx:293
+#: src/views/monitor/SystemView.tsx:281
 msgid "Current Value"
 msgstr "Giá trị hiện tại"
 
-#: src/views/monitor/SystemView.tsx:294
+#: src/views/monitor/SystemView.tsx:282
 msgid "Average"
 msgstr "Trung bình"
 
-#: src/views/monitor/SystemView.tsx:295
+#: src/views/monitor/SystemView.tsx:283
 msgid "Maximum"
 msgstr "Tối đa"
 

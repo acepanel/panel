@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Chinese Traditional\n"
-"PO-Revision-Date: 2026-12-26 09:28\n"
+"PO-Revision-Date: 2026-12-26 09:51\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -6235,15 +6235,15 @@ msgstr "模組 %s 已存在"
 msgid "module %s does not exist"
 msgstr "模組 %s 不存在"
 
-#: internal/biz/monitor.go:107
+#: internal/biz/monitor.go:127
 msgid "monitor data cleared"
 msgstr "監控資料已清除"
 
-#: internal/biz/monitor.go:89
+#: internal/biz/monitor.go:109
 msgid "monitor setting updated"
 msgstr "監控設定已更新"
 
-#: internal/biz/monitor.go:69
+#: internal/biz/monitor.go:89
 msgid "monitor setting viewed"
 msgstr "已查看監控設定"
 
