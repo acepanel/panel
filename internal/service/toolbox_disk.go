@@ -585,7 +585,14 @@ func (s *ToolboxDiskService) applyFstab(ctx context.Context, old, entry *disk.Fs
 	if slices.Contains(strings.Split(entry.Options, ","), "noauto") {
 		return nil
 	}
-	return s.mount(ctx, entry.MountPoint, "")
+	if err := s.mount(ctx, entry.MountPoint, ""); err != nil {
+		return err
+	}
+	// 带 nofail 时设备不存在也返回成功，磁盘已拔掉的旧条目仍可修改
+	if (old == nil || old.Device != entry.Device) && !s.mounted(ctx, entry.MountPoint) {
+		return errors.New(s.t.Get("failed to mount partition: %v", s.t.Get("device does not exist")))
+	}
+	return nil
 }
 
 func (s *ToolboxDiskService) mounted(ctx context.Context, path string) bool {
@@ -605,10 +612,6 @@ func (s *ToolboxDiskService) mount(ctx context.Context, path, device string) err
 	// 网络存储连不上时会一直等待
 	if _, err := shell.ExecfWithTimeout(ctx, time.Minute, "%s", command); err != nil {
 		return errors.New(s.t.Get("failed to mount partition: %v", err))
-	}
-	// 带 nofail 时设备不存在也返回成功
-	if !s.mounted(ctx, path) {
-		return errors.New(s.t.Get("failed to mount partition: %v", s.t.Get("device does not exist")))
 	}
 	return nil
 }
