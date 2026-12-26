@@ -15,7 +15,7 @@ import { Link } from 'react-router'
 import home from '@/api/panel/home'
 import LoadError from '@/components/system/LoadError'
 import PageContainer from '@/components/system/PageContainer'
-import { useTabStore } from '@/stores'
+import { useTabStore, useVisibleMenus } from '@/stores'
 import { formatDuration } from '@/utils/common'
 import { confirmAction } from '@/utils/confirm'
 import { message } from '@/utils/feedback'
@@ -212,6 +212,7 @@ function Actions({ onRestarted }: { onRestarted: () => void }) {
 }
 
 function Counts() {
+  const menus = useVisibleMenus()
   const { data } = useQuery({
     queryKey: ['home', 'countInfo'],
     queryFn: () => muteAlert(() => home.countInfo()),
@@ -240,10 +241,10 @@ function Counts() {
       icon: <ScheduleOutlined />,
     },
     // 容器引擎未安装时后端返回 -1
-  ].filter(({ value }) => !data || value >= 0)
+  ].filter(({ to, value }) => menus.some(({ path }) => path === to) && (!data || value >= 0))
 
   return (
-    <div className="grid auto-cols-fr grid-flow-col gap-3 max-md:gap-1.5">
+    <div className="grid auto-cols-fr grid-flow-col gap-3 empty:hidden max-md:gap-1.5">
       {items.map(({ label, value, to, tab, icon }) => (
         <Link
           key={to}
