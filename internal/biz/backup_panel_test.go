@@ -2,10 +2,12 @@ package biz
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 
 	"github.com/libtnb/assert/check"
 	"github.com/libtnb/assert/must"
+	"github.com/samber/lo"
 
 	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/pkg/api"
@@ -81,30 +83,40 @@ func TestBackupUsecaseLatestPanel(t *testing.T) {
 	check.Error(t, err)
 }
 
-func TestBackupUsecaseCurrentPanelChangelog(t *testing.T) {
+func TestBackupUsecasePanelChangelog(t *testing.T) {
 	old := app.Version
 	t.Cleanup(func() { app.Version = old })
 
-	cache := &stubCacheRepo{all: api.Versions{{Version: "3.1.1"}, {Version: "3.1.0", Description: "notes"}}}
-	uc := &BackupUsecase{cache: cache}
+	var all api.Versions
+	for i := 14; i >= 0; i-- {
+		all = append(all, api.Version{Version: fmt.Sprintf("3.1.%d", i)})
+	}
+	names := func(versions api.Versions) []string {
+		return lo.Map(versions, func(item api.Version, _ int) string { return item.Version })
+	}
+	cache := &stubCacheRepo{all: all, newer: api.Versions{{Version: "3.1.14"}, {Version: "3.1.13"}}}
+	uc := &BackupUsecase{cache: cache, setting: stubSettingRepo{}}
 
-	app.Version = "3.1.0"
-	versions, err := uc.CurrentPanelChangelog()
+	// 待更新的全部列出，当前版本起往前只取 10 个
+	app.Version = "3.1.12"
+	versions, err := uc.PanelChangelog()
 	must.NoError(t, err)
 	check.Equal(t, cache.channel, "stable")
-	check.DeepEqual(t, *versions, api.Versions{{Version: "3.1.0", Description: "notes"}})
+	check.DeepEqual(t, names(versions), []string{
+		"3.1.14", "3.1.13", "3.1.12", "3.1.11", "3.1.10", "3.1.9", "3.1.8", "3.1.7", "3.1.6", "3.1.5", "3.1.4", "3.1.3",
+	})
 
+	cache.newer = nil
 	app.Version = "3.2.0-beta.1"
-	versions, err = uc.CurrentPanelChangelog()
+	_, err = uc.PanelChangelog()
 	must.NoError(t, err)
 	check.Equal(t, cache.channel, "beta")
-	check.Equal(t, len(*versions), 0)
 
 	cache.err = errors.New("boom")
-	_, err = uc.CurrentPanelChangelog()
+	_, err = uc.PanelChangelog()
 	check.Error(t, err)
 
 	app.Version = "dev build"
-	_, err = uc.CurrentPanelChangelog()
+	_, err = uc.PanelChangelog()
 	check.Error(t, err)
 }

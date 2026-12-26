@@ -58,7 +58,7 @@ var _ biz.BackupRepo = &BackupRepo{}
 //			RestoreFunc: func(ctx context.Context, typ biz.BackupType, backup string, target string) error {
 //				panic("mock out the Restore method")
 //			},
-//			UpdatePanelFunc: func(ctx context.Context, version string, url string, checksum string, progress func(string)) error {
+//			UpdatePanelFunc: func(ctx context.Context, version string, url string, checksum string, progress func(biz.UpdateProgress)) error {
 //				panic("mock out the UpdatePanel method")
 //			},
 //		}
@@ -105,7 +105,7 @@ type BackupRepo struct {
 	RestoreFunc func(ctx context.Context, typ biz.BackupType, backup string, target string) error
 
 	// UpdatePanelFunc mocks the UpdatePanel method.
-	UpdatePanelFunc func(ctx context.Context, version string, url string, checksum string, progress func(string)) error
+	UpdatePanelFunc func(ctx context.Context, version string, url string, checksum string, progress func(biz.UpdateProgress)) error
 
 	// calls tracks calls to the methods.
 	calls struct {
@@ -226,7 +226,7 @@ type BackupRepo struct {
 			// Checksum is the checksum argument value.
 			Checksum string
 			// Progress is the progress argument value.
-			Progress func(string)
+			Progress func(biz.UpdateProgress)
 		}
 	}
 	lockClearExpired        sync.RWMutex
@@ -721,7 +721,7 @@ func (mock *BackupRepo) RestoreCalls() []struct {
 }
 
 // UpdatePanel calls UpdatePanelFunc.
-func (mock *BackupRepo) UpdatePanel(ctx context.Context, version string, url string, checksum string, progress func(string)) error {
+func (mock *BackupRepo) UpdatePanel(ctx context.Context, version string, url string, checksum string, progress func(biz.UpdateProgress)) error {
 	if mock.UpdatePanelFunc == nil {
 		panic("BackupRepo.UpdatePanelFunc: method is nil but BackupRepo.UpdatePanel was just called")
 	}
@@ -730,7 +730,7 @@ func (mock *BackupRepo) UpdatePanel(ctx context.Context, version string, url str
 		Version  string
 		URL      string
 		Checksum string
-		Progress func(string)
+		Progress func(biz.UpdateProgress)
 	}{
 		Ctx:      ctx,
 		Version:  version,
@@ -753,14 +753,14 @@ func (mock *BackupRepo) UpdatePanelCalls() []struct {
 	Version  string
 	URL      string
 	Checksum string
-	Progress func(string)
+	Progress func(biz.UpdateProgress)
 } {
 	var calls []struct {
 		Ctx      context.Context
 		Version  string
 		URL      string
 		Checksum string
-		Progress func(string)
+		Progress func(biz.UpdateProgress)
 	}
 	mock.lockUpdatePanel.RLock()
 	calls = mock.calls.UpdatePanel

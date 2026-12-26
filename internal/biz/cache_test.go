@@ -18,6 +18,11 @@ type stubCacheRepo struct {
 	err     error
 	failed  CacheKey
 	sets    []CacheKey
+	newer   api.Versions
+}
+
+func (s *stubCacheRepo) FetchIntermediateVersions(string) (*api.Versions, error) {
+	return &s.newer, nil
 }
 
 func (s *stubCacheRepo) FetchLatestVersion(channel string) (*api.Version, error) {

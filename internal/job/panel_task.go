@@ -191,8 +191,10 @@ func (r *PanelTask) updatePanel(ctx context.Context) {
 		if newer, err := release.Newer(); err != nil || !newer {
 			return
 		}
-		if err = r.backupRepo.UpdatePanel(ctx, release, func(msg string) {
-			r.log.Debug(r.t.Get("panel updating"), slog.String("type", biz.OperationTypePanel), slog.String("progress", msg))
+		if err = r.backupRepo.UpdatePanel(ctx, release, func(progress biz.UpdateProgress) {
+			if progress.Percent == 0 {
+				r.log.Debug(r.t.Get("panel updating"), slog.String("type", biz.OperationTypePanel), slog.String("progress", progress.Message))
+			}
 		}); err != nil {
 			r.log.Warn(r.t.Get("failed to update panel"), slog.String("type", biz.OperationTypePanel), slog.Uint64("operator_id", 0), slog.Any("err", err))
 			return

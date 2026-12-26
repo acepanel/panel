@@ -116,3 +116,20 @@ func TestDatabaseArchiveExtDetectsRAR(t *testing.T) {
 	must.NoError(t, os.WriteFile(path, []byte("Rar!\x1a\x07\x01\x00"), 0600))
 	check.Equal(t, (&backupRepo{}).databaseArchiveExt(path), ".7z")
 }
+
+func TestAria2Progress(t *testing.T) {
+	repo := &backupRepo{}
+	for line, want := range map[string]struct {
+		percent int
+		speed   string
+	}{
+		"[#666c8f 11MiB/32MiB(34%) CN:16 DL:4.6MiB ETA:4s]": {34, "4.6MiB/s"},
+		"[#2089b0 32MiB/32MiB(100%) CN:1 DL:115KiB]":        {100, "115KiB/s"},
+		"[#666c8f 0B/0B CN:1 DL:0B]":                        {},
+		"FILE: /opt/ace/panel/.update-work/panel.zip":       {},
+	} {
+		percent, speed := repo.aria2Progress(line)
+		check.Equal(t, percent, want.percent)
+		check.Equal(t, speed, want.speed)
+	}
+}

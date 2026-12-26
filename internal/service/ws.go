@@ -460,26 +460,29 @@ func (s *WsService) PanelUpdate(w http.ResponseWriter, r *http.Request) {
 
 	// 请求取消后仍能发出最终状态
 	//nolint:contextcheck
-	write := func(status, msg string) {
+	write := func(status string, progress biz.UpdateProgress) {
 		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 5*time.Second)
 		defer cancel()
-		_ = s.writeJSON(ctx, ws, map[string]any{"status": status, "msg": msg})
+		_ = s.writeJSON(ctx, ws, struct {
+			Status string `json:"status"`
+			biz.UpdateProgress
+		}{status, progress})
 	}
 
-	if err = s.updatePanel(r.Context(), func(msg string) { write("progress", msg) }); err != nil {
-		write("error", err.Error())
+	if err = s.updatePanel(r.Context(), func(progress biz.UpdateProgress) { write("progress", progress) }); err != nil {
+		write("error", biz.UpdateProgress{Message: err.Error()})
 		_ = ws.Close(websocket.StatusNormalClosure, "")
 		return
 	}
 
-	write("success", "success")
+	write("success", biz.UpdateProgress{})
 	_ = ws.Close(websocket.StatusNormalClosure, "")
 
 	tools.RestartPanel(r.Context())
 }
 
 // updatePanel 检查能否升级并执行
-func (s *WsService) updatePanel(ctx context.Context, progress func(msg string)) error {
+func (s *WsService) updatePanel(ctx context.Context, progress func(biz.UpdateProgress)) error {
 	if offline, _ := s.settingRepo.GetBool(biz.SettingKeyOfflineMode); offline {
 		return errors.New(s.t.Get("unable to update in offline mode"))
 	}

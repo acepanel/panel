@@ -30,8 +30,10 @@ func (s *CliService) Update(ctx context.Context, cmd *cli.Command) error {
 		return errors.New(s.t.Get("Download URL is empty"))
 	}
 
-	if err = s.backupRepo.UpdatePanel(ctx, release, func(msg string) {
-		fmt.Println("|-" + msg)
+	if err = s.backupRepo.UpdatePanel(ctx, release, func(progress biz.UpdateProgress) {
+		if progress.Percent == 0 {
+			fmt.Println("|-" + progress.Message)
+		}
 	}); err != nil {
 		return err
 	}

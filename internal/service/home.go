@@ -335,11 +335,7 @@ func (s *HomeService) UpdateInfo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	changelog := s.backupRepo.CurrentPanelChangelog
-	if newer {
-		changelog = s.backupRepo.PanelChangelog
-	}
-	versions, err := changelog()
+	versions, err := s.backupRepo.PanelChangelog()
 	if err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to get the update information: %v", err))
 		return

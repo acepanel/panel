@@ -7,6 +7,6 @@ export default {
   menu: { icon: HomeOutlined, group: 'overview', order: 0 },
   pages: [
     { path: '/', title: 'Home', component: () => import('./IndexView') },
-    { path: '/update', title: 'Update', component: () => import('./UpdateView') },
+    { path: '/update', title: 'Update', component: () => import('./update/UpdateView') },
   ],
 } satisfies RouteModule

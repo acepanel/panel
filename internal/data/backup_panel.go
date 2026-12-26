@@ -1,13 +1,16 @@
 package data
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -260,9 +263,11 @@ func (r *backupRepo) restorePanel(ctx context.Context, backup string) error {
 	return nil
 }
 
-func (r *backupRepo) UpdatePanel(ctx context.Context, version, url, checksum string, progress func(string)) error {
-	if progress == nil {
-		progress = func(string) {}
+func (r *backupRepo) UpdatePanel(ctx context.Context, version, url, checksum string, progress func(biz.UpdateProgress)) error {
+	report := func(step biz.UpdateStep, message string) {
+		if progress != nil {
+			progress(biz.UpdateProgress{Step: step, Message: message})
+		}
 	}
 
 	if !r.updating.CompareAndSwap(false, true) {
@@ -283,7 +288,7 @@ func (r *backupRepo) UpdatePanel(ctx context.Context, version, url, checksum str
 
 	app.Status.Store(app.StatusUpgrade)
 
-	progress(r.t.Get("Preparing to update to %s...", version))
+	report(biz.UpdateStepPrepare, r.t.Get("Preparing to update to %s...", version))
 	if err := io.Remove(workDir); err != nil {
 		return rollback(errors.New(r.t.Get("Failed to clean up temporary directory: %v", err)))
 	}
@@ -291,7 +296,7 @@ func (r *backupRepo) UpdatePanel(ctx context.Context, version, url, checksum str
 		return rollback(errors.New(r.t.Get("Failed to optimize database: %v", err)))
 	}
 
-	progress(r.t.Get("Backing up panel data..."))
+	report(biz.UpdateStepBackup, r.t.Get("Backing up panel data..."))
 	if err := r.CreatePanel(ctx); err != nil {
 		r.log.Warn(r.t.Get("failed to backup panel before update"), slog.Any("err", err))
 	}
@@ -299,8 +304,13 @@ func (r *backupRepo) UpdatePanel(ctx context.Context, version, url, checksum str
 	if err := os.MkdirAll(workDir, 0700); err != nil {
 		return rollback(errors.New(r.t.Get("Failed to create temporary directory: %v", err)))
 	}
-	progress(r.t.Get("Downloading new version..."))
-	if _, err := shell.Execf(ctx, "aria2c -c --file-allocation=none --allow-overwrite=true --auto-file-renaming=false --retry-wait=5 --max-tries=5 -x 16 -s 16 -k 1M -d %s -o %s %s", workDir, name, url); err != nil {
+	downloading := r.t.Get("Downloading new version...")
+	report(biz.UpdateStepDownload, downloading)
+	if err := r.downloadPanel(ctx, workDir, name, url, func(percent int, speed string) {
+		if progress != nil {
+			progress(biz.UpdateProgress{Step: biz.UpdateStepDownload, Message: downloading, Percent: percent, Speed: speed})
+		}
+	}); err != nil {
 		return rollback(errors.New(r.t.Get("Download failed: %v", err)))
 	}
 	if _, err := shell.Execf(ctx, "aria2c -c --file-allocation=none --allow-overwrite=true --auto-file-renaming=false --retry-wait=5 --max-tries=5 -x 1 -s 1 -k 1M -d %s -o %s %s", workDir, name+".sha256", checksum); err != nil {
@@ -310,7 +320,7 @@ func (r *backupRepo) UpdatePanel(ctx context.Context, version, url, checksum str
 		return rollback(errors.New(r.t.Get("Download file check failed")))
 	}
 
-	progress(r.t.Get("Verifying download file..."))
+	report(biz.UpdateStepVerify, r.t.Get("Verifying download file..."))
 	check, err := shell.ExecfWithDir(ctx, workDir, "sha256sum -c %s --ignore-missing", name+".sha256")
 	if err == nil && check != name+": OK" {
 		err = fmt.Errorf("unexpected sha256sum output: %s", check)
@@ -319,7 +329,7 @@ func (r *backupRepo) UpdatePanel(ctx context.Context, version, url, checksum str
 		return rollback(errors.New(r.t.Get("Verify download file failed: %v", err)))
 	}
 
-	progress(r.t.Get("Extracting new version..."))
+	report(biz.UpdateStepExtract, r.t.Get("Extracting new version..."))
 	if err := io.UnCompress(ctx, filepath.Join(workDir, name), newDir); err != nil {
 		return rollback(errors.New(r.t.Get("Unzip new version failed: %v", err)))
 	}
@@ -329,21 +339,57 @@ func (r *backupRepo) UpdatePanel(ctx context.Context, version, url, checksum str
 
 	// 替换运行中的面板文件期间不可取消
 	applyCtx := context.WithoutCancel(ctx)
-	progress(r.t.Get("Applying update..."))
+	report(biz.UpdateStepApply, r.t.Get("Applying update..."))
 	if err := r.applyUpdate(applyCtx, newDir); err != nil {
 		return rollback(errors.New(r.t.Get("Applying update failed: %v", err)))
 	}
 
-	progress(r.t.Get("Finishing up..."))
+	report(biz.UpdateStepFinish, r.t.Get("Finishing up..."))
 	if err := r.finishUpdate(applyCtx, version); err != nil {
 		return rollback(errors.New(r.t.Get("Finishing update failed: %v", err)))
 	}
 
 	_ = io.Remove(workDir)
-	progress(r.t.Get("Update completed"))
+	report(biz.UpdateStepDone, r.t.Get("Update completed"))
 
 	// 面板由调用方重启
 	return nil
+}
+
+// downloadPanel 下载安装包，每秒回报一次进度
+func (r *backupRepo) downloadPanel(ctx context.Context, dir, name, url string, progress func(percent int, speed string)) error {
+	out, err := shell.ExecWithPipe(ctx, fmt.Sprintf("aria2c -c --file-allocation=none --allow-overwrite=true --auto-file-renaming=false --retry-wait=5 --max-tries=5 --summary-interval=1 -x 16 -s 16 -k 1M -d %s -o %s %s", dir, name, url))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = out.Close() }()
+
+	var reason string
+	scanner := bufio.NewScanner(out)
+	for scanner.Scan() {
+		line := scanner.Text()
+		if percent, speed := r.aria2Progress(line); percent > 0 {
+			progress(percent, speed)
+		} else if strings.Contains(line, "errorCode=") {
+			reason = strings.TrimSpace(line)
+		}
+	}
+	if err = scanner.Err(); err != nil {
+		return fmt.Errorf("%w %s", err, reason)
+	}
+	return nil
+}
+
+var aria2Summary = regexp.MustCompile(`^\[#\w+ \S+\((\d+)%\).* DL:([\w.]+)`)
+
+// aria2Progress 解析形如 [#666c8f 11MiB/32MiB(34%) CN:16 DL:4.6MiB ETA:4s] 的行，其余的返回 0
+func (r *backupRepo) aria2Progress(line string) (int, string) {
+	match := aria2Summary.FindStringSubmatch(line)
+	if match == nil {
+		return 0, ""
+	}
+	percent, _ := strconv.Atoi(match[1])
+	return percent, match[2] + "/s"
 }
 
 // applyUpdate 用新版本替换程序文件

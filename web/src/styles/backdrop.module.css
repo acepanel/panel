@@ -1,4 +1,5 @@
-.page {
+/* 登录页和更新画面的背景 */
+.backdrop {
   isolation: isolate;
 
   &::before,

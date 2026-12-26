@@ -50,6 +50,28 @@ func ParseBackupName(file string) (string, time.Time, bool) {
 	return matches[1], at, true
 }
 
+// UpdateStep 面板更新的步骤，按执行顺序
+type UpdateStep string
+
+const (
+	UpdateStepPrepare  UpdateStep = "prepare"
+	UpdateStepBackup   UpdateStep = "backup"
+	UpdateStepDownload UpdateStep = "download"
+	UpdateStepVerify   UpdateStep = "verify"
+	UpdateStepExtract  UpdateStep = "extract"
+	UpdateStepApply    UpdateStep = "apply"
+	UpdateStepFinish   UpdateStep = "finish"
+	UpdateStepDone     UpdateStep = "done"
+)
+
+// UpdateProgress 面板更新进度，每步开始时上报一次
+type UpdateProgress struct {
+	Step    UpdateStep `json:"step"`
+	Message string     `json:"msg"`
+	Percent int        `json:"percent"` // 步骤开始时为 0，只有下载中途会更新
+	Speed   string     `json:"speed"`   // 下载速度，如 4.6MiB/s
+}
+
 // PanelRelease 最新面板版本，URL 可能为空
 type PanelRelease struct {
 	Version  string
@@ -84,7 +106,7 @@ type BackupRepo interface {
 	CutoffUpload(ctx context.Context, account uint, typ BackupType, name string, files []string) error
 	GetDefaultPath(typ BackupType) string
 	FixPanel(ctx context.Context) error
-	UpdatePanel(ctx context.Context, version, url, checksum string, progress func(string)) error
+	UpdatePanel(ctx context.Context, version, url, checksum string, progress func(UpdateProgress)) error
 }
 
 type BackupUsecase struct {
@@ -248,31 +270,31 @@ func (uc *BackupUsecase) LatestPanel() (*PanelRelease, error) {
 	return release, nil
 }
 
-// PanelChangelog 取当前版本之后发布的全部版本
-func (uc *BackupUsecase) PanelChangelog() (*api.Versions, error) {
-	channel, _ := uc.setting.Get(SettingKeyChannel)
-	return uc.cache.FetchIntermediateVersions(channel)
-}
-
-// CurrentPanelChangelog 当前版本更新日志
-func (uc *BackupUsecase) CurrentPanelChangelog() (*api.Versions, error) {
+// PanelChangelog 待更新的各版本，以及当前版本起往前的 10 个，由新到旧
+func (uc *BackupUsecase) PanelChangelog() (api.Versions, error) {
 	current, err := version.NewVersion(app.Version)
 	if err != nil {
 		return nil, err
 	}
-
+	channel, _ := uc.setting.Get(SettingKeyChannel)
+	newer, err := uc.cache.FetchIntermediateVersions(channel)
+	if err != nil {
+		return nil, err
+	}
 	// 预发布版只在 beta 渠道列出
 	versions, err := uc.cache.FetchVersions(lo.Ternary(current.Prerelease() == "", "stable", "beta"))
 	if err != nil {
 		return nil, err
 	}
 
-	return new(lo.Filter(*versions, func(item api.Version, _ int) bool {
-		return item.Version == app.Version
-	})), nil
+	history := lo.Filter(*versions, func(item api.Version, _ int) bool {
+		v, err := version.NewVersion(item.Version)
+		return err == nil && v.LessThanOrEqual(current)
+	})
+	return append(*newer, lo.Slice(history, 0, 10)...), nil
 }
 
-func (uc *BackupUsecase) UpdatePanel(ctx context.Context, release *PanelRelease, progress func(string)) error {
+func (uc *BackupUsecase) UpdatePanel(ctx context.Context, release *PanelRelease, progress func(UpdateProgress)) error {
 	fromVersion := app.Version
 	if err := uc.repo.UpdatePanel(ctx, release.Version, release.URL, release.Checksum, progress); err != nil {
 		return err

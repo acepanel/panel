@@ -1,0 +1,53 @@
+/* 标志与 index.html 的启动画面同样大小、位置，更新后重新加载时衔接 */
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25em;
+  align-items: center;
+  font-size: max(20px, 2.3vmin);
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  width: 5.5em;
+  height: 5.5em;
+  place-items: center;
+  overflow: hidden;
+  background: var(--tone, color-mix(in srgb, var(--color-text-primary) 8%, transparent));
+  border-radius: 1.125em;
+
+  &::before {
+    position: absolute;
+    inset: -25%;
+    content: '';
+    background: conic-gradient(transparent 40%, var(--color-brand));
+    animation: spin 1.4s linear infinite;
+  }
+
+  &::after {
+    position: absolute;
+    inset: 0.1em;
+    content: '';
+    background: var(--color-bg-elevated);
+    border-radius: 1em;
+  }
+
+  & > img {
+    z-index: 1;
+    width: 4em;
+    height: 4em;
+    object-fit: contain;
+  }
+}
+
+/* 完成或失败后停下，整圈显示结果的颜色 */
+.still::before {
+  display: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

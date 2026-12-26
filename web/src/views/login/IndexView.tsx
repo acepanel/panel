@@ -34,7 +34,7 @@ import { message, notification } from '@/utils/feedback'
 import { $gettext } from '@/utils/gettext'
 import { queryClient } from '@/utils/query'
 
-import styles from './login.module.css'
+import styles from '@/styles/backdrop.module.css'
 
 const loadEncrypt = () => import('@/utils/encrypt')
 
@@ -151,7 +151,7 @@ export default function IndexView() {
       className={clsx(
         // 上下两行等高，卡片始终居中
         'grid cus-scroll-y h-full grid-rows-[1fr_auto_1fr] justify-items-center gap-6 p-4',
-        styles.page,
+        styles.backdrop,
       )}
     >
       <ConfigProvider theme={{ token: { controlHeightLG: px(48) } }}>
