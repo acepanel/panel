@@ -43,13 +43,7 @@ func (m *CPUMeter) total(t cpu.TimesStat) float64 {
 // ProcessMeter 计算各进程两次读取之间的平均 CPU 使用率，单核满载为 100
 type ProcessMeter struct {
 	at    time.Time
-	times map[processKey]float64 // 累计 CPU 秒数
-}
-
-// processKey PID 会被复用，须连同创建时间识别
-type processKey struct {
-	pid     int32
-	created int64
+	times map[int32]float64 // 各 PID 累计 CPU 秒数
 }
 
 func NewProcessMeter() *ProcessMeter {
@@ -66,18 +60,21 @@ func (m *ProcessMeter) percents(procs []*process.Process) map[int32]float64 {
 	elapsed := now.Sub(m.at).Seconds()
 	first := m.at.IsZero()
 
-	times := make(map[processKey]float64, len(procs))
+	times := make(map[int32]float64, len(procs))
 	percents := make(map[int32]float64, len(procs))
 	for _, p := range procs {
 		stat, err := p.Times()
 		if err != nil {
 			continue
 		}
-		created, _ := p.CreateTime()
-		key := processKey{pid: p.Pid, created: created}
-		times[key] = stat.User + stat.System
+		used, last := stat.User+stat.System, m.times[p.Pid]
+		times[p.Pid] = used
+		// 累计值变小说明 PID 已被复用
+		if used < last {
+			last = 0
+		}
 		if !first {
-			percents[p.Pid] = (times[key] - m.times[key]) / elapsed * 100
+			percents[p.Pid] = (used - last) / elapsed * 100
 		}
 	}
 	m.at, m.times = now, times

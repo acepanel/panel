@@ -30,4 +30,11 @@ func TestMeterAverages(t *testing.T) {
 	percent = total.Percent()
 	check.Greater(t, percent, 0.0)
 	check.LessOrEqual(t, percent, 100.0)
+
+	// PID 被复用
+	meter.times[procs[0].Pid] = 1e6
+	meter.at = time.Now().Add(-time.Minute)
+	percent = meter.percents(procs)[procs[0].Pid]
+	check.Greater(t, percent, 0.0)
+	check.Less(t, percent, 100.0)
 }
