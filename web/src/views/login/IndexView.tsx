@@ -8,19 +8,33 @@ import {
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useLocalStorageState } from 'ahooks'
-import { Alert, Button, Card, Checkbox, Flex, Form, Input, Spin, Typography } from 'antd'
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  ConfigProvider,
+  Flex,
+  Form,
+  Input,
+  Spin,
+  Typography,
+} from 'antd'
+import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 
 import user from '@/api/panel/user'
-import bgImg from '@/assets/images/login_bg.webp'
 import logoImg from '@/assets/images/logo.svg'
-import PageContainer from '@/components/system/PageContainer'
+import AppFooter from '@/components/common/AppFooter'
+import { usePx } from '@/design/scale'
 import { useAsyncPending } from '@/hooks/useAsyncPending'
 import { useThemeStore } from '@/stores'
 import { message, notification } from '@/utils/feedback'
 import { $gettext } from '@/utils/gettext'
 import { queryClient } from '@/utils/query'
+
+import styles from './login.module.css'
 
 const loadEncrypt = () => import('@/utils/encrypt')
 
@@ -33,6 +47,7 @@ const twoFAQuery = (username: string) => ({
 
 export default function IndexView() {
   const navigate = useNavigate()
+  const px = usePx()
   const name = useThemeStore((state) => state.name)
   const logo = useThemeStore((state) => state.logo)
   const [redirect] = useState(
@@ -133,113 +148,114 @@ export default function IndexView() {
 
   return (
     <div
-      // 与底色相乘，暗色下背景图随之变暗
-      className="flex h-full flex-col bg-bg-base bg-cover bg-blend-multiply"
-      style={{ backgroundImage: `url(${bgImg})` }}
+      className={clsx(
+        // 上下两行等高，卡片始终居中
+        'grid cus-scroll-y h-full grid-rows-[1fr_auto_1fr] justify-items-center gap-6 p-4',
+        styles.page,
+      )}
     >
-      <PageContainer bare showFooter>
-        {/* 顶部位置固定，内容增减时表单不跳动 */}
-        <Flex
-          vertical
-          align="center"
-          gap="large"
-          className="mx-auto mt-[18vh] w-full max-w-95 max-md:mt-[8vh]"
+      <ConfigProvider theme={{ token: { controlHeightLG: px(48) } }}>
+        <Card
+          className="row-start-2 w-full max-w-110 shadow-md"
+          classNames={{ body: 'p-6 md:p-10' }}
         >
-          <img src={logo || logoImg} alt={name} className="size-20 object-contain" />
-          <Card variant="borderless" className="w-full">
-            <Typography.Title level={2} className="mb-6 text-center">
+          <Flex vertical align="center" gap="medium" className="mb-8">
+            <img src={logo || logoImg} alt={name} className="size-20 object-contain" />
+            <Typography.Title level={2} className="m-0 text-center">
               {name}
             </Typography.Title>
-
-            <Spin
+          </Flex>
+          <Spin
+            size="large"
+            spinning={passkey.isPending}
+            description={$gettext('Authenticating with passkey...')}
+          >
+            <Form
+              form={form}
               size="large"
-              spinning={passkey.isPending}
-              description={$gettext('Authenticating with passkey...')}
+              onFocus={loadEncrypt}
+              initialValues={{
+                username: saved?.username ?? '',
+                password: saved?.password ?? '',
+                pass_code: '',
+                captcha_code: '',
+                safe_login: true,
+              }}
+              onFinish={() => run(handleLogin)}
             >
-              <Form
-                form={form}
-                size="large"
-                onFocus={loadEncrypt}
-                initialValues={{
-                  username: saved?.username ?? '',
-                  password: saved?.password ?? '',
-                  pass_code: '',
-                  captcha_code: '',
-                  safe_login: true,
-                }}
-                onFinish={() => run(handleLogin)}
-              >
-                <Form.Item name="username" rules={[{ required: true }]}>
+              <Form.Item name="username" rules={[{ required: true }]}>
+                <Input
+                  autoFocus={!account}
+                  autoComplete="username"
+                  maxLength={32}
+                  prefix={<UserOutlined />}
+                  placeholder={$gettext('Username')}
+                  onBlur={(e) => setAccount(e.target.value)}
+                />
+              </Form.Item>
+              <Form.Item name="password" rules={[{ required: true }]}>
+                <Input.Password
+                  autoFocus={!!account}
+                  autoComplete="current-password"
+                  maxLength={32}
+                  prefix={<LockOutlined />}
+                  placeholder={$gettext('Password')}
+                />
+              </Form.Item>
+              {needTwoFA && (
+                <Form.Item name="pass_code" rules={[{ required: true }]}>
                   <Input
-                    autoFocus={!account}
-                    autoComplete="username"
-                    maxLength={32}
-                    prefix={<UserOutlined />}
-                    placeholder={$gettext('Username')}
-                    onBlur={(e) => setAccount(e.target.value)}
+                    autoFocus={focusCode || (!!saved?.password && account === saved.username)}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    prefix={<MobileOutlined />}
+                    placeholder={$gettext('2FA Code')}
                   />
                 </Form.Item>
-                <Form.Item name="password" rules={[{ required: true }]}>
-                  <Input.Password
-                    autoFocus={!!account}
-                    autoComplete="current-password"
-                    maxLength={32}
-                    prefix={<LockOutlined />}
-                    placeholder={$gettext('Password')}
-                  />
-                </Form.Item>
-                {needTwoFA && (
-                  <Form.Item name="pass_code" rules={[{ required: true }]}>
-                    <Input
-                      autoFocus={focusCode || (!!saved?.password && account === saved.username)}
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      prefix={<MobileOutlined />}
-                      placeholder={$gettext('2FA Code')}
-                    />
+              )}
+              {captcha?.required && (
+                <CaptchaField
+                  image={captcha.image}
+                  loading={captchaLoading}
+                  onRefresh={refreshCaptcha}
+                />
+              )}
+              <Form.Item>
+                <Flex wrap gap="medium">
+                  <Form.Item noStyle name="safe_login" valuePropName="checked">
+                    <Checkbox>{$gettext('Safe Login')}</Checkbox>
                   </Form.Item>
-                )}
-                {captcha?.required && (
-                  <CaptchaField
-                    image={captcha.image}
-                    loading={captchaLoading}
-                    onRefresh={refreshCaptcha}
-                  />
-                )}
-                <Form.Item>
-                  <Flex wrap gap="medium">
-                    <Form.Item noStyle name="safe_login" valuePropName="checked">
-                      <Checkbox>{$gettext('Safe Login')}</Checkbox>
-                    </Form.Item>
-                    <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
-                      {$gettext('Remember Me')}
-                    </Checkbox>
-                  </Flex>
-                </Form.Item>
-                <Flex vertical gap="medium">
-                  <Button block type="primary" htmlType="submit" loading={logining}>
-                    {$gettext('Login')}
-                  </Button>
-                  {passkeyEnabled && (
-                    <Button block icon={<KeyOutlined />} onClick={() => loginWithPasskey()}>
-                      {$gettext('Login with Passkey')}
-                    </Button>
-                  )}
+                  <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
+                    {$gettext('Remember Me')}
+                  </Checkbox>
                 </Flex>
-              </Form>
-            </Spin>
-            {passkey.isError && (
-              <Alert
-                showIcon
-                type="warning"
-                className="mt-6"
-                title={$gettext('Passkey login failed, please use username and password.')}
-              />
-            )}
-          </Card>
-        </Flex>
-      </PageContainer>
+              </Form.Item>
+              <Flex vertical gap="medium">
+                <Button block type="primary" htmlType="submit" loading={logining}>
+                  {$gettext('Login')}
+                </Button>
+                {passkeyEnabled && (
+                  <Button block icon={<KeyOutlined />} onClick={() => loginWithPasskey()}>
+                    {$gettext('Login with Passkey')}
+                  </Button>
+                )}
+              </Flex>
+            </Form>
+          </Spin>
+          {passkey.isError && (
+            <Alert
+              showIcon
+              type="warning"
+              className="mt-6"
+              title={$gettext('Passkey login failed, please use username and password.')}
+            />
+          )}
+        </Card>
+      </ConfigProvider>
+      <div className="row-start-3 self-end">
+        <AppFooter />
+      </div>
     </div>
   )
 }
@@ -273,7 +289,7 @@ function CaptchaField({ image, loading, onRefresh }: CaptchaFieldProps) {
           src={`data:image/png;base64,${image}`}
           alt={$gettext('Captcha Code')}
           title={$gettext('Refresh')}
-          className="h-10 cursor-pointer rounded-lg"
+          className="h-12 cursor-pointer rounded-lg"
           onClick={onRefresh}
         />
       </Spin>

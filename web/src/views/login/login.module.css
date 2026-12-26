@@ -1,0 +1,35 @@
+.page {
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    content: '';
+  }
+
+  /* 两角的光晕 */
+  &::before {
+    background:
+      radial-gradient(
+        circle 70vmax at 0% 0%,
+        color-mix(in srgb, var(--color-brand) 22%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        circle 70vmax at 100% 100%,
+        color-mix(in srgb, var(--color-info) 16%, transparent),
+        transparent
+      );
+  }
+
+  /* 以卡片为中心向外淡出的网格 */
+  &::after {
+    --line: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) center / 3rem 3rem,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) center / 3rem 3rem;
+    mask-image: radial-gradient(closest-side, #000, transparent);
+  }
+}

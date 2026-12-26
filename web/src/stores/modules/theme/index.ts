@@ -61,11 +61,12 @@ export const useThemeStore = create<ThemeState>()(
     }),
     {
       name: 'theme',
-      partialize: ({ darkMode, collapsed, locale, name }) => ({
+      partialize: ({ darkMode, collapsed, locale, name, logo }) => ({
         darkMode,
         collapsed,
         locale,
         name,
+        logo,
       }),
     },
   ),

@@ -5,6 +5,7 @@ import { translateTitle } from '@/locales/menu'
 import { useThemeStore } from '@/stores'
 import { loadingBar } from '@/utils/feedback'
 
+import { hideLoading } from './hideLoading'
 import { useCurrentTitle } from './useCurrentPage'
 
 export default function Root() {
@@ -12,9 +13,7 @@ export default function Root() {
   const name = useThemeStore((state) => state.name)
   const navigating = useNavigation().state !== 'idle'
 
-  useEffect(() => {
-    document.getElementById('loading')?.remove()
-  }, [])
+  useEffect(hideLoading, [])
 
   useEffect(() => {
     if (!navigating) return
