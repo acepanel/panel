@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
-"PO-Revision-Date: 2026-12-22 10:56\n"
+"PO-Revision-Date: 2026-12-26 07:17\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -31,11 +31,11 @@ msgstr "%d image"
 msgid "%s does not resolve, add an A record pointing to this server"
 msgstr "%s không phân giải được, hãy thêm bản ghi A trỏ đến máy chủ này"
 
-#: internal/biz/database.go:313
+#: internal/biz/database.go:312
 msgid "%s does not support database comment"
 msgstr "%s không hỗ trợ ghi chú cơ sở dữ liệu"
 
-#: internal/biz/database.go:288
+#: internal/biz/database.go:287
 msgid "%s does not support database owner"
 msgstr "%s không hỗ trợ chủ sở hữu cơ sở dữ liệu"
 
@@ -149,11 +149,11 @@ msgstr "Trạng thái dịch vụ AcePanel: %s"
 msgid "AcePanel service stopped"
 msgstr "Đã dừng dịch vụ AcePanel"
 
-#: internal/apps/mysql/app.go:737
+#: internal/apps/mysql/app.go:746
 msgid "Active Connections"
 msgstr "Số kết nối đang hoạt động"
 
-#: internal/apps/elasticsearch/app.go:118
+#: internal/apps/elasticsearch/app.go:114
 msgid "Active Primary Shards"
 msgstr "Số shard chính đang hoạt động"
 
@@ -165,7 +165,7 @@ msgstr "Số tiến trình đang hoạt động"
 msgid "Active Queries"
 msgstr "Số truy vấn đang chạy"
 
-#: internal/apps/elasticsearch/app.go:117
+#: internal/apps/elasticsearch/app.go:113
 msgid "Active Shards"
 msgstr "Số shard đang hoạt động"
 
@@ -411,11 +411,11 @@ msgstr "Số worker đang bận"
 msgid "Bytes Per Key"
 msgstr "Số byte mỗi khóa"
 
-#: internal/apps/mysql/app.go:736
+#: internal/apps/mysql/app.go:745
 msgid "Bytes Received"
 msgstr "Số byte đã nhận"
 
-#: internal/apps/mysql/app.go:735
+#: internal/apps/mysql/app.go:744
 msgid "Bytes Sent"
 msgstr "Số byte đã gửi"
 
@@ -540,11 +540,11 @@ msgstr "ClouDNS"
 msgid "CloudFlare"
 msgstr "CloudFlare"
 
-#: internal/apps/elasticsearch/app.go:113
+#: internal/apps/elasticsearch/app.go:109
 msgid "Cluster Name"
 msgstr "Tên cụm"
 
-#: internal/apps/elasticsearch/app.go:114
+#: internal/apps/elasticsearch/app.go:110
 msgid "Cluster Status"
 msgstr "Trạng thái cụm"
 
@@ -565,7 +565,7 @@ msgstr "Compose"
 msgid "Composer is not installed"
 msgstr "Chưa cài đặt Composer"
 
-#: internal/service/file.go:546
+#: internal/service/file.go:551
 msgid "Compress %v"
 msgstr "Nén %v"
 
@@ -888,7 +888,7 @@ msgstr "Không thể tải xuống: %v"
 msgid "Download file check failed"
 msgstr "Kiểm tra tệp tải xuống thất bại"
 
-#: internal/service/file.go:443
+#: internal/service/file.go:448
 msgid "Download remote file %v"
 msgstr "Tải xuống tệp từ xa %v"
 
@@ -1093,11 +1093,11 @@ msgstr "Không thể xóa người dùng: %v"
 msgid "Failed to generate 2FA: %v"
 msgstr "Không thể tạo 2FA: %v"
 
-#: internal/service/setting.go:176
+#: internal/service/setting.go:182
 msgid "Failed to get ACME account: %v"
 msgstr "Không thể lấy tài khoản ACME: %v"
 
-#: internal/service/setting.go:172
+#: internal/service/setting.go:178
 msgid "Failed to get a panel user: %v"
 msgstr "Không thể lấy người dùng của bảng điều khiển: %v"
 
@@ -1188,7 +1188,7 @@ msgstr "Không thể lưu thông tin người dùng: %v"
 msgid "Failed to save website: %v"
 msgstr "Không thể lưu trang web: %v"
 
-#: internal/service/ws.go:216
+#: internal/service/ws.go:217
 msgid "Failed to start command: %v"
 msgstr "Không thể khởi chạy lệnh: %v"
 
@@ -1304,11 +1304,11 @@ msgstr "Diễn đàn: https://tom.moe"
 msgid "Fragmentation Ratio"
 msgstr "Tỷ lệ phân mảnh"
 
-#: internal/apps/mysql/app.go:743
+#: internal/apps/mysql/app.go:752
 msgid "Full Joins without Index"
 msgstr "Số join không dùng chỉ mục"
 
-#: internal/apps/mysql/app.go:744
+#: internal/apps/mysql/app.go:753
 msgid "Full Range Joins without Index"
 msgstr "Số join theo khoảng không dùng chỉ mục"
 
@@ -1490,7 +1490,7 @@ msgstr "Cập nhật gia tăng cho materialized view"
 msgid "Index"
 msgstr "Chỉ mục"
 
-#: internal/apps/mysql/app.go:739
+#: internal/apps/mysql/app.go:748
 msgid "Index Hit Rate"
 msgstr "Tỷ lệ trúng chỉ mục"
 
@@ -1504,7 +1504,7 @@ msgstr "Không thể khởi tạo: %v"
 msgid "Initialize AcePanel (use only under guidance)"
 msgstr "Khởi tạo AcePanel (chỉ sử dụng khi được hướng dẫn)"
 
-#: internal/apps/mysql/app.go:740
+#: internal/apps/mysql/app.go:749
 msgid "Innodb Index Hit Rate"
 msgstr "Tỷ lệ trúng chỉ mục InnoDB"
 
@@ -1704,7 +1704,7 @@ msgstr "IPv4 cục bộ: %s://%s:%d%s"
 msgid "Local IPv6: %s://[%s]:%d%s"
 msgstr "IPv6 cục bộ: %s://[%s]:%d%s"
 
-#: internal/biz/backup_storage.go:122
+#: internal/biz/backup_storage.go:124
 #: internal/data/backup.go:113
 msgid "Local Storage"
 msgstr "Lưu trữ cục bộ"
@@ -1849,11 +1849,11 @@ msgstr "Phương thức"
 msgid "Metric"
 msgstr "Chỉ số"
 
-#: internal/biz/toolbox_migration_import.go:338
+#: internal/biz/toolbox_migration_import.go:345
 msgid "Migrated from %s"
 msgstr "Được di chuyển từ %s"
 
-#: internal/biz/toolbox_migration.go:291
+#: internal/biz/toolbox_migration.go:288
 msgid "Migration completed"
 msgstr "Đã di chuyển xong"
 
@@ -1965,7 +1965,7 @@ msgstr "Không có địa chỉ IPv4 công khai để kiểm tra"
 msgid "Node ID"
 msgstr "ID node"
 
-#: internal/biz/toolbox_migration_import.go:351
+#: internal/biz/toolbox_migration_import.go:358
 msgid "Node.js dependencies were not installed; install dependencies and start the project manually"
 msgstr "Chưa cài đặt các gói phụ thuộc Node.js; hãy cài đặt các gói phụ thuộc và khởi động dự án thủ công"
 
@@ -1993,11 +1993,11 @@ msgstr "Số phân vùng"
 msgid "Number"
 msgstr "Số lượng"
 
-#: internal/apps/elasticsearch/app.go:116
+#: internal/apps/elasticsearch/app.go:112
 msgid "Number of Data Nodes"
 msgstr "Số node dữ liệu"
 
-#: internal/apps/elasticsearch/app.go:115
+#: internal/apps/elasticsearch/app.go:111
 msgid "Number of Nodes"
 msgstr "Số node"
 
@@ -2041,7 +2041,7 @@ msgstr "Tên người dùng cũ"
 msgid "Old username cannot be empty"
 msgstr "Tên người dùng cũ không được để trống"
 
-#: internal/apps/mysql/app.go:742
+#: internal/apps/mysql/app.go:751
 msgid "Open Tables"
 msgstr "Số bảng đang mở"
 
@@ -2202,7 +2202,7 @@ msgstr "Đường dẫn"
 msgid "Peak Allocated"
 msgstr "Mức cấp phát cao nhất"
 
-#: internal/apps/mysql/app.go:738
+#: internal/apps/mysql/app.go:747
 msgid "Peak Connections"
 msgstr "Số kết nối cao nhất"
 
@@ -2393,19 +2393,19 @@ msgstr "Python-%s chưa được cài đặt"
 msgid "QQ Group：12370907"
 msgstr "Nhóm QQ: 12370907"
 
-#: internal/apps/mysql/app.go:751
+#: internal/apps/mysql/app.go:760
 msgid "Query Cache Hit Rate"
 msgstr "Tỷ lệ trúng bộ nhớ đệm truy vấn"
 
-#: internal/apps/mysql/app.go:748
+#: internal/apps/mysql/app.go:757
 msgid "Query Cache Hits"
 msgstr "Số lần trúng bộ nhớ đệm truy vấn"
 
-#: internal/apps/mysql/app.go:749
+#: internal/apps/mysql/app.go:758
 msgid "Query Cache Inserts"
 msgstr "Số lần chèn vào bộ nhớ đệm truy vấn"
 
-#: internal/apps/mysql/app.go:750
+#: internal/apps/mysql/app.go:759
 msgid "Query Cache Not Cached"
 msgstr "Số truy vấn không được lưu đệm"
 
@@ -2437,7 +2437,7 @@ msgstr "Registry"
 msgid "Reload the web server (use only under guidance)"
 msgstr "Tải lại máy chủ web (chỉ sử dụng khi được hướng dẫn)"
 
-#: internal/apps/elasticsearch/app.go:119
+#: internal/apps/elasticsearch/app.go:115
 msgid "Relocating Shards"
 msgstr "Số shard đang di chuyển"
 
@@ -2517,7 +2517,7 @@ msgstr "Khôi phục bản sao lưu trang web"
 msgid "Reverse DNS (PTR)"
 msgstr "DNS ngược (PTR)"
 
-#: internal/apps/mysql/app.go:734
+#: internal/apps/mysql/app.go:743
 msgid "Rollbacks per Second"
 msgstr "Số rollback mỗi giây"
 
@@ -2577,7 +2577,7 @@ msgstr "Chứng chỉ SSL"
 msgid "SSL Certificate Key"
 msgstr "Khóa riêng SSL"
 
-#: internal/apps/redis/app.go:396
+#: internal/apps/redis/app.go:398
 msgid "Scan %s big keys"
 msgstr "Quét khóa lớn của %s"
 
@@ -2711,7 +2711,7 @@ msgstr "Định danh"
 msgid "Sort"
 msgstr "Sắp xếp"
 
-#: internal/apps/mysql/app.go:746
+#: internal/apps/mysql/app.go:755
 msgid "Sort Merge Passes"
 msgstr "Số lượt hợp nhất khi sắp xếp"
 
@@ -2807,7 +2807,7 @@ msgstr "Hành động"
 msgid "Sub Type"
 msgstr "Loại con"
 
-#: internal/apps/mysql/app.go:745
+#: internal/apps/mysql/app.go:754
 msgid "Subqueries without Index"
 msgstr "Số truy vấn con không dùng chỉ mục"
 
@@ -2864,7 +2864,7 @@ msgstr "Phiên bản TLS"
 msgid "Table"
 msgstr "Bảng"
 
-#: internal/apps/mysql/app.go:747
+#: internal/apps/mysql/app.go:756
 msgid "Table Locks Waited"
 msgstr "Số lần chờ khóa bảng"
 
@@ -2910,7 +2910,7 @@ msgstr "Đã xóa các tác vụ"
 msgid "Temp Path"
 msgstr "Đường dẫn tạm"
 
-#: internal/apps/mysql/app.go:741
+#: internal/apps/mysql/app.go:750
 msgid "Temporary Tables Created on Disk"
 msgstr "Số bảng tạm tạo trên ổ đĩa"
 
@@ -2995,7 +2995,7 @@ msgstr "Tổng bộ nhớ đã cấp phát"
 msgid "Total Commands Processed"
 msgstr "Tổng số lệnh đã xử lý"
 
-#: internal/apps/mysql/app.go:732
+#: internal/apps/mysql/app.go:741
 #: internal/apps/postgresql/app.go:144
 msgid "Total Connections"
 msgstr "Tổng số kết nối"
@@ -3016,7 +3016,7 @@ msgstr "Tổng bộ nhớ đã dùng"
 msgid "Total Processes"
 msgstr "Tổng số tiến trình"
 
-#: internal/apps/mysql/app.go:731
+#: internal/apps/mysql/app.go:740
 msgid "Total Queries"
 msgstr "Tổng số truy vấn"
 
@@ -3036,7 +3036,7 @@ msgstr "Tổng số lần bắt tay"
 msgid "Total requests"
 msgstr "Tổng số yêu cầu"
 
-#: internal/apps/mysql/app.go:733
+#: internal/apps/mysql/app.go:742
 msgid "Transactions per Second"
 msgstr "Số giao dịch mỗi giây"
 
@@ -3069,11 +3069,11 @@ msgstr "Số khóa UV tối đa"
 msgid "Unable to update app list cache in offline mode"
 msgstr "Không thể cập nhật bộ nhớ đệm danh sách ứng dụng ở chế độ ngoại tuyến"
 
-#: internal/apps/elasticsearch/app.go:120
+#: internal/apps/elasticsearch/app.go:116
 msgid "Unassigned Shards"
 msgstr "Số shard chưa được gán"
 
-#: internal/service/file.go:575
+#: internal/service/file.go:580
 msgid "Uncompress %v"
 msgstr "Giải nén %v"
 
@@ -3165,7 +3165,7 @@ msgstr "Cập nhật môi trường chạy %s"
 msgid "Update website certificate from files"
 msgstr "Cập nhật chứng chỉ trang web từ tệp"
 
-#: internal/apps/mysql/app.go:730
+#: internal/apps/mysql/app.go:739
 msgid "Uptime"
 msgstr "Thời gian hoạt động"
 
@@ -3406,19 +3406,19 @@ msgstr "Có"
 msgid "Zip is a library for handling ZIP files"
 msgstr "Zip là thư viện xử lý tệp ZIP"
 
-#: internal/biz/toolbox_migration.go:376
+#: internal/biz/toolbox_migration.go:377
 msgid "[%s] migration completed"
 msgstr "[%s] đã di chuyển xong"
 
-#: internal/biz/toolbox_migration.go:373
+#: internal/biz/toolbox_migration.go:374
 msgid "[%s] migration completed with warnings"
 msgstr "[%s] đã di chuyển xong nhưng có cảnh báo"
 
-#: internal/biz/toolbox_migration.go:370
+#: internal/biz/toolbox_migration.go:371
 msgid "[%s] migration failed: %v"
 msgstr "[%s] không thể di chuyển: %v"
 
-#: internal/biz/toolbox_migration.go:357
+#: internal/biz/toolbox_migration.go:358
 msgid "[%s] start migrating"
 msgstr "[%s] bắt đầu di chuyển"
 
@@ -3475,23 +3475,23 @@ msgstr "[AcePanel] Thông báo thử nghiệm"
 msgid "[AcePanel] Website Expired"
 msgstr "[AcePanel] Trang web đã hết hạn"
 
-#: internal/biz/toolbox_migration_import.go:68
+#: internal/biz/toolbox_migration_import.go:69
 msgid "a database with the same name already exists on the target server"
 msgstr "cơ sở dữ liệu cùng tên đã tồn tại trên máy chủ đích"
 
-#: internal/biz/toolbox_migration_import.go:80
+#: internal/biz/toolbox_migration_import.go:82
 msgid "a project with the same name already exists on the target server"
 msgstr "dự án cùng tên đã tồn tại trên máy chủ đích"
 
-#: internal/biz/toolbox_migration.go:334
+#: internal/biz/toolbox_migration.go:335
 msgid "a required dependency did not migrate successfully"
 msgstr "một thành phần phụ thuộc bắt buộc chưa được di chuyển thành công"
 
-#: internal/biz/toolbox_migration.go:327
+#: internal/biz/toolbox_migration.go:328
 msgid "a required dependency was not selected"
 msgstr "chưa chọn một thành phần phụ thuộc bắt buộc"
 
-#: internal/biz/toolbox_migration_import.go:43
+#: internal/biz/toolbox_migration_import.go:44
 msgid "a website with the same name already exists on the target server"
 msgstr "trang web cùng tên đã tồn tại trên máy chủ đích"
 
@@ -3560,7 +3560,7 @@ msgstr "ứng dụng %s không hỗ trợ phiên bản bảng điều khiển hi
 msgid "app %s requires panel version %s, current version %s"
 msgstr "ứng dụng %s yêu cầu bảng điều khiển phiên bản %s, phiên bản hiện tại là %s"
 
-#: internal/apps/redis/app.go:404
+#: internal/apps/redis/app.go:406
 msgid "app big keys scan queued"
 msgstr "đã đưa tác vụ quét khóa lớn của ứng dụng vào hàng đợi"
 
@@ -3597,8 +3597,8 @@ msgstr "đã lưu tinh chỉnh tham số ứng dụng"
 #: internal/apps/clickhouse/app.go:129
 #: internal/apps/common/common.go:29
 #: internal/apps/docker/app.go:67
-#: internal/apps/elasticsearch/app.go:157
-#: internal/apps/fail2ban/app.go:333
+#: internal/apps/elasticsearch/app.go:153
+#: internal/apps/fail2ban/app.go:342
 #: internal/apps/frp/app.go:110
 #: internal/apps/frp/app.go:162
 #: internal/apps/frp/app.go:195
@@ -3616,7 +3616,7 @@ msgstr "đã lưu tinh chỉnh tham số ứng dụng"
 #: internal/apps/pureftpd/app.go:223
 #: internal/apps/redis/app.go:157
 #: internal/apps/rocketmq/app.go:101
-#: internal/apps/supervisor/app.go:166
+#: internal/apps/supervisor/app.go:169
 msgid "app config viewed"
 msgstr "đã xem cấu hình ứng dụng"
 
@@ -3744,7 +3744,7 @@ msgid "background task is running, restart is prohibited, please try again later
 msgstr "tác vụ nền đang chạy, không được phép khởi động lại, vui lòng thử lại sau"
 
 #: internal/service/home.go:363
-#: internal/service/ws.go:458
+#: internal/service/ws.go:487
 msgid "background task is running, updating is prohibited, please try again later"
 msgstr "tác vụ nền đang chạy, không được phép cập nhật, vui lòng thử lại sau"
 
@@ -3777,11 +3777,11 @@ msgstr "đã xem danh sách bản sao lưu"
 msgid "backup restored"
 msgstr "đã khôi phục bản sao lưu"
 
-#: internal/biz/backup_storage.go:146
+#: internal/biz/backup_storage.go:148
 msgid "backup storage created"
 msgstr "đã tạo kho lưu trữ sao lưu"
 
-#: internal/biz/backup_storage.go:185
+#: internal/biz/backup_storage.go:187
 msgid "backup storage deleted"
 msgstr "đã xóa kho lưu trữ sao lưu"
 
@@ -3793,7 +3793,7 @@ msgstr "đã xem danh sách kho lưu trữ sao lưu"
 msgid "backup storage not found"
 msgstr "không tìm thấy kho lưu trữ sao lưu"
 
-#: internal/biz/backup_storage.go:170
+#: internal/biz/backup_storage.go:172
 msgid "backup storage updated"
 msgstr "đã cập nhật kho lưu trữ sao lưu"
 
@@ -3836,11 +3836,11 @@ msgid "built-in servers are managed by the panel, please uninstall the correspon
 msgstr "máy chủ tích hợp sẵn do bảng điều khiển quản lý, vui lòng gỡ cài đặt ứng dụng tương ứng để xóa"
 
 #: internal/service/backup.go:168
-#: internal/service/file.go:424
+#: internal/service/file.go:429
 msgid "can't download a directory"
 msgstr "không thể tải xuống thư mục"
 
-#: internal/biz/website.go:465
+#: internal/biz/website.go:476
 msgid "can't find %s database server, add it with the acepanel database add-server command"
 msgstr "không tìm thấy máy chủ cơ sở dữ liệu %s, hãy thêm bằng lệnh acepanel database add-server"
 
@@ -3956,7 +3956,7 @@ msgstr "tệp chứng chỉ không thay đổi"
 msgid "certificate renewal failed"
 msgstr "gia hạn chứng chỉ thất bại"
 
-#: internal/service/file.go:291
+#: internal/service/file.go:296
 msgid "character %s on line %d cannot be saved as %s"
 msgstr "không thể lưu ký tự %s ở dòng %d bằng bảng mã %s"
 
@@ -3965,27 +3965,27 @@ msgstr "không thể lưu ký tự %s ở dòng %d bằng bảng mã %s"
 msgid "check server connection failed"
 msgstr "kiểm tra kết nối máy chủ thất bại"
 
-#: internal/service/file.go:805
+#: internal/service/file.go:810
 msgid "chunk %d is missing"
 msgstr "thiếu phần tải lên %d"
 
-#: internal/service/file.go:768
+#: internal/service/file.go:773
 msgid "chunk hash mismatch"
 msgstr "mã băm của phần tải lên không khớp"
 
-#: internal/service/file.go:734
+#: internal/service/file.go:739
 msgid "chunk index out of range"
 msgstr "chỉ số phần tải lên nằm ngoài phạm vi"
 
-#: internal/service/file.go:764
+#: internal/service/file.go:769
 msgid "chunk size mismatch"
 msgstr "kích thước phần tải lên không khớp"
 
-#: internal/service/file.go:728
+#: internal/service/file.go:733
 msgid "chunk upload not started"
 msgstr "chưa bắt đầu tải lên theo từng phần"
 
-#: internal/service/file.go:800
+#: internal/service/file.go:805
 msgid "chunk upload not started or chunk count mismatch"
 msgstr "chưa bắt đầu tải lên theo từng phần hoặc số lượng phần không khớp"
 
@@ -3997,7 +3997,7 @@ msgstr "không tìm thấy client %d"
 msgid "client ip changed, please login again"
 msgstr "địa chỉ IP của client đã thay đổi, vui lòng đăng nhập lại"
 
-#: internal/service/ws.go:210
+#: internal/service/ws.go:211
 msgid "command is empty"
 msgstr "lệnh trống"
 
@@ -4005,7 +4005,11 @@ msgstr "lệnh trống"
 msgid "compose %s already exists"
 msgstr "Compose %s đã tồn tại"
 
-#: internal/biz/container_compose.go:61
+#: internal/biz/container_compose.go:68
+msgid "compose containers viewed"
+msgstr "đã xem container của Compose"
+
+#: internal/biz/container_compose.go:82
 msgid "compose created"
 msgstr "đã tạo Compose"
 
@@ -4013,27 +4017,27 @@ msgstr "đã tạo Compose"
 msgid "compose created from template"
 msgstr "đã tạo Compose từ mẫu"
 
-#: internal/biz/container_compose.go:100
+#: internal/biz/container_compose.go:121
 msgid "compose deleted"
 msgstr "đã xóa Compose"
 
-#: internal/biz/container_compose.go:42
+#: internal/biz/container_compose.go:47
 msgid "compose list viewed"
 msgstr "đã xem danh sách Compose"
 
-#: internal/biz/container_compose.go:79
+#: internal/biz/container_compose.go:100
 msgid "compose started"
 msgstr "đã khởi động Compose"
 
-#: internal/biz/container_compose.go:88
+#: internal/biz/container_compose.go:109
 msgid "compose stopped"
 msgstr "đã dừng Compose"
 
-#: internal/biz/container_compose.go:70
+#: internal/biz/container_compose.go:91
 msgid "compose updated"
 msgstr "đã cập nhật Compose"
 
-#: internal/biz/container_compose.go:52
+#: internal/biz/container_compose.go:57
 msgid "compose viewed"
 msgstr "đã xem Compose"
 
@@ -4064,7 +4068,7 @@ msgstr "đã tạo container"
 msgid "container deleted"
 msgstr "đã xóa container"
 
-#: internal/service/ws.go:362
+#: internal/service/ws.go:363
 msgid "container exec session opened"
 msgstr "đã mở phiên terminal của container"
 
@@ -4076,7 +4080,7 @@ msgstr "đã buộc dừng container"
 msgid "container list viewed"
 msgstr "đã xem danh sách container"
 
-#: internal/service/file.go:984
+#: internal/service/file.go:1007
 msgid "container log viewed"
 msgstr "đã xem nhật ký container"
 
@@ -4125,8 +4129,8 @@ msgstr "đã dọn dẹp container"
 msgid "could not find database backup file"
 msgstr "không tìm thấy tệp sao lưu cơ sở dữ liệu"
 
-#: internal/service/file.go:349
-#: internal/service/file.go:686
+#: internal/service/file.go:354
+#: internal/service/file.go:691
 msgid "create directory error: %v"
 msgstr "không thể tạo thư mục: %v"
 
@@ -4134,7 +4138,7 @@ msgstr "không thể tạo thư mục: %v"
 msgid "cron created"
 msgstr "đã tạo tác vụ định kỳ"
 
-#: internal/biz/cron.go:195
+#: internal/biz/cron.go:201
 msgid "cron deleted"
 msgstr "đã xóa tác vụ định kỳ"
 
@@ -4142,7 +4146,11 @@ msgstr "đã xóa tác vụ định kỳ"
 msgid "cron list viewed"
 msgstr "đã xem danh sách tác vụ định kỳ"
 
-#: internal/biz/cron.go:221
+#: internal/biz/cron.go:127
+msgid "cron name already exists"
+msgstr "tên tác vụ định kỳ đã tồn tại"
+
+#: internal/biz/cron.go:227
 msgid "cron status updated"
 msgstr "đã cập nhật trạng thái tác vụ định kỳ"
 
@@ -4150,7 +4158,7 @@ msgstr "đã cập nhật trạng thái tác vụ định kỳ"
 msgid "cron task exited abnormally"
 msgstr "tác vụ định kỳ thoát bất thường"
 
-#: internal/biz/cron.go:173
+#: internal/biz/cron.go:179
 msgid "cron updated"
 msgstr "đã cập nhật tác vụ định kỳ"
 
@@ -4162,7 +4170,7 @@ msgstr "đã xem tác vụ định kỳ"
 msgid "cross-origin request denied"
 msgstr "yêu cầu cross-origin bị từ chối"
 
-#: internal/biz/database.go:159
+#: internal/biz/database.go:158
 msgid "database %s already exists"
 msgstr "cơ sở dữ liệu %s đã tồn tại"
 
@@ -4174,15 +4182,15 @@ msgstr "tệp nén sao lưu cơ sở dữ liệu chứa nhiều tệp dump"
 msgid "database backup contains too many nested archives"
 msgstr "bản sao lưu cơ sở dữ liệu chứa quá nhiều lớp tệp nén lồng nhau"
 
-#: internal/biz/database.go:319
+#: internal/biz/database.go:318
 msgid "database comment updated"
 msgstr "đã cập nhật ghi chú cơ sở dữ liệu"
 
-#: internal/biz/database.go:210
+#: internal/biz/database.go:209
 msgid "database created"
 msgstr "đã tạo cơ sở dữ liệu"
 
-#: internal/biz/database.go:237
+#: internal/biz/database.go:236
 msgid "database deleted"
 msgstr "đã xóa cơ sở dữ liệu"
 
@@ -4196,7 +4204,7 @@ msgstr "cơ sở dữ liệu không tồn tại: %s"
 msgid "database export failed: %v"
 msgstr "không thể xuất cơ sở dữ liệu: %v"
 
-#: internal/biz/toolbox_migration_import.go:147
+#: internal/biz/toolbox_migration_import.go:154
 msgid "database import failed: %v"
 msgstr "không thể nhập cơ sở dữ liệu: %v"
 
@@ -4204,7 +4212,7 @@ msgstr "không thể nhập cơ sở dữ liệu: %v"
 msgid "database list viewed"
 msgstr "đã xem danh sách cơ sở dữ liệu"
 
-#: internal/biz/database.go:294
+#: internal/biz/database.go:293
 msgid "database owner updated"
 msgstr "đã cập nhật chủ sở hữu cơ sở dữ liệu"
 
@@ -4240,7 +4248,7 @@ msgstr "đã cập nhật máy chủ cơ sở dữ liệu"
 msgid "database server users synced"
 msgstr "đã đồng bộ người dùng của máy chủ cơ sở dữ liệu"
 
-#: internal/biz/database.go:171
+#: internal/biz/database.go:170
 msgid "database user %s does not exist"
 msgstr "người dùng cơ sở dữ liệu %s không tồn tại"
 
@@ -4310,7 +4318,7 @@ msgstr "đã xem danh sách ổ đĩa"
 msgid "disk read speed"
 msgstr "tốc độ đọc ổ đĩa"
 
-#: internal/service/toolbox_system.go:106
+#: internal/service/toolbox_system.go:134
 msgid "disk space is insufficient, current free %s"
 msgstr "không đủ dung lượng ổ đĩa, hiện còn trống %s"
 
@@ -4334,7 +4342,7 @@ msgstr "không tìm thấy tên miền"
 msgid "download callback failed"
 msgstr "không thể gọi callback tải xuống"
 
-#: internal/biz/toolbox_migration.go:420
+#: internal/biz/toolbox_migration.go:421
 msgid "downloading"
 msgstr "đang tải xuống"
 
@@ -4428,7 +4436,7 @@ msgstr "đã cập nhật môi trường chạy"
 msgid "event notification dropped, too many pending sends"
 msgstr "đã bỏ qua thông báo sự kiện, có quá nhiều thông báo đang chờ gửi"
 
-#: internal/service/ws.go:89
+#: internal/service/ws.go:90
 msgid "exec session opened"
 msgstr "đã mở phiên thực thi lệnh"
 
@@ -4463,31 +4471,31 @@ msgstr "exporter %s không có tệp cấu hình"
 msgid "extension %s does not exist"
 msgstr "tiện ích mở rộng %s không tồn tại"
 
-#: internal/apps/fail2ban/app.go:283
+#: internal/apps/fail2ban/app.go:292
 msgid "fail2ban ban list viewed"
 msgstr "đã xem danh sách cấm của Fail2ban"
 
-#: internal/apps/fail2ban/app.go:304
+#: internal/apps/fail2ban/app.go:313
 msgid "fail2ban ip unbanned"
 msgstr "đã bỏ cấm IP trong Fail2ban"
 
-#: internal/apps/fail2ban/app.go:168
+#: internal/apps/fail2ban/app.go:177
 msgid "fail2ban jail created"
 msgstr "đã tạo quy tắc Fail2ban"
 
-#: internal/apps/fail2ban/app.go:236
+#: internal/apps/fail2ban/app.go:245
 msgid "fail2ban jail deleted"
 msgstr "đã xóa quy tắc Fail2ban"
 
-#: internal/apps/fail2ban/app.go:69
+#: internal/apps/fail2ban/app.go:78
 msgid "fail2ban jail list viewed"
 msgstr "đã xem danh sách quy tắc Fail2ban"
 
-#: internal/apps/fail2ban/app.go:200
+#: internal/apps/fail2ban/app.go:209
 msgid "fail2ban jail updated"
 msgstr "đã cập nhật quy tắc Fail2ban"
 
-#: internal/apps/fail2ban/app.go:326
+#: internal/apps/fail2ban/app.go:335
 msgid "fail2ban whitelist saved"
 msgstr "đã lưu danh sách trắng của Fail2ban"
 
@@ -4531,8 +4539,8 @@ msgstr "không thể sao lưu bảng điều khiển trước khi cập nhật"
 msgid "failed to bind certificate to mail server: %v"
 msgstr "không thể liên kết chứng chỉ với máy chủ thư: %v"
 
-#: internal/data/ssh.go:68
-#: internal/data/ssh.go:98
+#: internal/data/ssh.go:69
+#: internal/data/ssh.go:99
 msgid "failed to check ssh connection: %v"
 msgstr "không thể kiểm tra kết nối SSH: %v"
 
@@ -4560,7 +4568,7 @@ msgstr "không thể xóa các phiên người dùng hết hạn"
 msgid "failed to clear expired website stats"
 msgstr "không thể xóa dữ liệu thống kê đã hết hạn của trang web"
 
-#: internal/service/systemctl.go:136
+#: internal/service/systemctl.go:153
 msgid "failed to clear log for %s service: %v"
 msgstr "không thể xóa nhật ký của dịch vụ %s: %v"
 
@@ -4581,7 +4589,7 @@ msgstr "không thể cấu hình header proxy cho máy chủ thư"
 msgid "failed to connect target server: %v"
 msgstr "không thể kết nối đến máy chủ đích: %v"
 
-#: internal/data/ssh.go:367
+#: internal/data/ssh.go:368
 msgid "failed to connect to %s: %v"
 msgstr "không thể kết nối đến %s: %v"
 
@@ -4601,7 +4609,7 @@ msgstr "không thể tạo thư mục .ssh: %v"
 msgid "failed to create database on target: %v"
 msgstr "không thể tạo cơ sở dữ liệu trên máy chủ đích: %v"
 
-#: internal/biz/toolbox_migration_import.go:166
+#: internal/biz/toolbox_migration_import.go:173
 #: internal/biz/toolbox_migration_push.go:197
 msgid "failed to create database user on target: %v"
 msgstr "không thể tạo người dùng cơ sở dữ liệu trên máy chủ đích: %v"
@@ -4642,7 +4650,7 @@ msgstr "không thể tạo tệp passwd: %v"
 msgid "failed to create physical volume: %v"
 msgstr "không thể tạo physical volume: %v"
 
-#: internal/data/project.go:265
+#: internal/data/project.go:280
 msgid "failed to create project directory"
 msgstr "không thể tạo thư mục dự án"
 
@@ -4650,7 +4658,7 @@ msgstr "không thể tạo thư mục dự án"
 msgid "failed to create project on target: %v"
 msgstr "không thể tạo dự án trên máy chủ đích: %v"
 
-#: internal/biz/toolbox_migration.go:409
+#: internal/biz/toolbox_migration.go:410
 msgid "failed to create source backup: %v"
 msgstr "không thể tạo bản sao lưu nguồn: %v"
 
@@ -4686,7 +4694,7 @@ msgstr "không thể xóa cấu hình máy chủ Stream: %v"
 msgid "failed to delete stream upstream config: %v"
 msgstr "không thể xóa cấu hình upstream Stream: %v"
 
-#: internal/data/project.go:318
+#: internal/data/project.go:333
 msgid "failed to delete systemd config"
 msgstr "không thể xóa cấu hình systemd"
 
@@ -4694,7 +4702,7 @@ msgstr "không thể xóa cấu hình systemd"
 msgid "failed to detach eBPF program"
 msgstr "không thể gỡ chương trình eBPF"
 
-#: internal/service/systemctl.go:81
+#: internal/service/systemctl.go:98
 msgid "failed to disable %s service: %v"
 msgstr "không thể tắt dịch vụ %s: %v"
 
@@ -4702,7 +4710,7 @@ msgstr "không thể tắt dịch vụ %s: %v"
 msgid "failed to disable expired website"
 msgstr "không thể tắt trang web hết hạn"
 
-#: internal/biz/website.go:434
+#: internal/biz/website.go:439
 msgid "failed to discard unissued website cert"
 msgstr "không thể loại bỏ chứng chỉ trang web chưa được cấp"
 
@@ -4711,7 +4719,7 @@ msgstr "không thể loại bỏ chứng chỉ trang web chưa được cấp"
 msgid "failed to download ipdb"
 msgstr "không thể tải xuống IPDB"
 
-#: internal/biz/toolbox_migration.go:421
+#: internal/biz/toolbox_migration.go:422
 msgid "failed to download source backup: %v"
 msgstr "không thể tải xuống bản sao lưu nguồn: %v"
 
@@ -4723,7 +4731,7 @@ msgstr "không thể loại bỏ các mục chống giả mạo đã bị thay t
 msgid "failed to drop stale tamper entries"
 msgstr "không thể loại bỏ các mục chống giả mạo đã lỗi thời"
 
-#: internal/service/systemctl.go:75
+#: internal/service/systemctl.go:92
 msgid "failed to enable %s service: %v"
 msgstr "không thể bật dịch vụ %s: %v"
 
@@ -4762,7 +4770,7 @@ msgstr "không thể tạo chứng chỉ tự ký"
 msgid "failed to generate self-signed certificate: %v"
 msgstr "không thể tạo chứng chỉ tự ký: %v"
 
-#: internal/data/project.go:269
+#: internal/data/project.go:284
 msgid "failed to generate systemd config"
 msgstr "không thể tạo cấu hình systemd"
 
@@ -4775,11 +4783,15 @@ msgstr "không thể lấy thông tin %s: %v"
 msgid "failed to get %s service enable status: %v"
 msgstr "không thể lấy trạng thái bật của dịch vụ %s: %v"
 
+#: internal/service/systemctl.go:83
+msgid "failed to get %s service resource usage: %v"
+msgstr "không thể lấy mức sử dụng tài nguyên của dịch vụ %s: %v"
+
 #: internal/service/systemctl.go:50
 msgid "failed to get %s service running status: %v"
 msgstr "không thể lấy trạng thái chạy của dịch vụ %s: %v"
 
-#: internal/apps/elasticsearch/app.go:81
+#: internal/apps/elasticsearch/app.go:77
 #: internal/apps/redis/app.go:91
 msgid "failed to get %s status: %v"
 msgstr "không thể lấy trạng thái %s: %v"
@@ -4809,7 +4821,7 @@ msgstr "không thể lấy mật khẩu quản trị MongoDB: %v"
 msgid "failed to get MySQL status: %v"
 msgstr "không thể lấy trạng thái MySQL: %v"
 
-#: internal/service/toolbox_system.go:235
+#: internal/service/toolbox_system.go:252
 msgid "failed to get NTP configuration: %v"
 msgstr "không thể lấy cấu hình NTP: %v"
 
@@ -4825,7 +4837,7 @@ msgstr "không thể lấy trạng thái OPcache: %v"
 msgid "failed to get SMART info for device %s"
 msgstr "không thể lấy thông tin SMART của thiết bị %s"
 
-#: internal/service/toolbox_system.go:53
+#: internal/service/toolbox_system.go:55
 msgid "failed to get SWAP: %v"
 msgstr "không thể lấy thông tin swap: %v"
 
@@ -4847,7 +4859,7 @@ msgstr "không thể lấy người dùng của bảng điều khiển"
 msgid "failed to get apache workers: %v"
 msgstr "không thể lấy thông tin tiến trình worker của Apache: %v"
 
-#: internal/service/toolbox_system.go:159
+#: internal/service/toolbox_system.go:176
 msgid "failed to get available timezones: %v"
 msgstr "không thể lấy danh sách múi giờ khả dụng: %v"
 
@@ -4860,7 +4872,7 @@ msgstr "không thể lấy danh sách chứng chỉ"
 msgid "failed to get disk list: %v"
 msgstr "không thể lấy danh sách ổ đĩa: %v"
 
-#: internal/service/toolbox_system.go:102
+#: internal/service/toolbox_system.go:131
 msgid "failed to get disk space: %v"
 msgstr "không thể lấy dung lượng ổ đĩa: %v"
 
@@ -4888,8 +4900,8 @@ msgstr "không thể lấy tệp mẫu trang chủ: %v"
 msgid "failed to get kafka status: %v"
 msgstr "không thể lấy trạng thái Kafka: %v"
 
-#: internal/apps/supervisor/app.go:143
-#: internal/apps/supervisor/app.go:311
+#: internal/apps/supervisor/app.go:146
+#: internal/apps/supervisor/app.go:314
 msgid "failed to get log path for process %s: %v"
 msgstr "không thể lấy đường dẫn nhật ký của tiến trình %s: %v"
 
@@ -4945,18 +4957,18 @@ msgid "failed to get system info: %v"
 msgstr "không thể lấy thông tin hệ thống: %v"
 
 #: internal/service/home.go:373
-#: internal/service/ws.go:467
+#: internal/service/ws.go:494
 msgid "failed to get the latest version download link"
 msgstr "không thể lấy liên kết tải xuống của phiên bản mới nhất"
 
 #: internal/service/home.go:307
 #: internal/service/home.go:329
 #: internal/service/home.go:369
-#: internal/service/ws.go:463
+#: internal/service/ws.go:491
 msgid "failed to get the latest version: %v"
 msgstr "không thể lấy phiên bản mới nhất: %v"
 
-#: internal/apps/fail2ban/app.go:254
+#: internal/apps/fail2ban/app.go:263
 msgid "failed to get the status of rule %s: %v"
 msgstr "không thể lấy trạng thái của quy tắc %s: %v"
 
@@ -4964,7 +4976,7 @@ msgstr "không thể lấy trạng thái của quy tắc %s: %v"
 msgid "failed to get the update information: %v"
 msgstr "không thể lấy thông tin cập nhật: %v"
 
-#: internal/service/toolbox_system.go:148
+#: internal/service/toolbox_system.go:165
 msgid "failed to get timezone: %v"
 msgstr "không thể lấy múi giờ: %v"
 
@@ -5025,7 +5037,7 @@ msgstr "không thể gắn kết phân vùng: %v"
 msgid "failed to obtain panel certificate via ACME"
 msgstr "không thể lấy chứng chỉ của bảng điều khiển qua ACME"
 
-#: internal/data/ssh.go:372
+#: internal/data/ssh.go:373
 msgid "failed to open sftp session on %s: %v"
 msgstr "không thể mở phiên SFTP trên %s: %v"
 
@@ -5064,7 +5076,7 @@ msgstr "không thể phân tích khóa riêng: %v"
 msgid "failed to parse smartctl output: %v"
 msgstr "không thể phân tích kết quả của smartctl: %v"
 
-#: internal/data/project.go:98
+#: internal/data/project.go:102
 msgid "failed to parse systemd config"
 msgstr "không thể phân tích cấu hình systemd"
 
@@ -5089,7 +5101,7 @@ msgstr "không thể lưu nhật ký chống giả mạo"
 msgid "failed to protect new tamper entries"
 msgstr "không thể bảo vệ các mục chống giả mạo mới"
 
-#: internal/service/ws.go:396
+#: internal/service/ws.go:397
 msgid "failed to pull image: %v"
 msgstr "không thể kéo image: %v"
 
@@ -5101,12 +5113,12 @@ msgstr "không thể truy vấn các trang web hết hạn"
 msgid "failed to read certificate files: %v"
 msgstr "không thể đọc tệp chứng chỉ: %v"
 
-#: internal/service/ws.go:100
+#: internal/service/ws.go:101
 msgid "failed to read command output: %v"
 msgstr "không thể đọc kết quả đầu ra của lệnh: %v"
 
-#: internal/service/ws.go:205
-#: internal/service/ws.go:78
+#: internal/service/ws.go:206
+#: internal/service/ws.go:79
 msgid "failed to read command: %v"
 msgstr "không thể đọc lệnh: %v"
 
@@ -5130,9 +5142,9 @@ msgstr "không thể đọc fstab: %v"
 msgid "failed to read generated key: %v"
 msgstr "không thể đọc khóa đã tạo: %v"
 
-#: internal/service/ws.go:290
-#: internal/service/ws.go:387
-#: internal/service/ws.go:539
+#: internal/service/ws.go:291
+#: internal/service/ws.go:388
+#: internal/service/ws.go:545
 msgid "failed to read params: %v"
 msgstr "không thể đọc tham số: %v"
 
@@ -5149,7 +5161,7 @@ msgstr "không thể đọc ring buffer"
 msgid "failed to read scan blocks"
 msgstr "không thể đọc danh sách chặn do quét"
 
-#: internal/biz/toolbox_migration.go:389
+#: internal/biz/toolbox_migration.go:390
 msgid "failed to read source resource detail: %v"
 msgstr "không thể đọc chi tiết tài nguyên nguồn: %v"
 
@@ -5204,7 +5216,7 @@ msgstr "không thể làm mới đăng ký theo dõi của tường lửa"
 msgid "failed to refresh renewal info"
 msgstr "không thể làm mới thông tin gia hạn"
 
-#: internal/biz/toolbox_migration.go:296
+#: internal/biz/toolbox_migration.go:297
 msgid "failed to refresh source resource list: %v"
 msgstr "không thể làm mới danh sách tài nguyên nguồn: %v"
 
@@ -5212,7 +5224,7 @@ msgstr "không thể làm mới danh sách tài nguyên nguồn: %v"
 msgid "failed to register account: %v"
 msgstr "không thể đăng ký tài khoản: %v"
 
-#: internal/service/systemctl.go:93
+#: internal/service/systemctl.go:110
 msgid "failed to reload %s service: %v"
 msgstr "không thể tải lại dịch vụ %s: %v"
 
@@ -5240,7 +5252,7 @@ msgstr "không thể xóa physical volume: %v"
 msgid "failed to remove volume group: %v"
 msgstr "không thể xóa volume group: %v"
 
-#: internal/data/project.go:310
+#: internal/data/project.go:325
 msgid "failed to rename systemd config"
 msgstr "không thể đổi tên cấu hình systemd"
 
@@ -5278,7 +5290,7 @@ msgstr "không thể đặt lại mật khẩu: %v"
 msgid "failed to resize filesystem: %v"
 msgstr "không thể điều chỉnh kích thước hệ thống tệp: %v"
 
-#: internal/service/systemctl.go:87
+#: internal/service/systemctl.go:104
 msgid "failed to restart %s service: %v"
 msgstr "không thể khởi động lại dịch vụ %s: %v"
 
@@ -5286,7 +5298,7 @@ msgstr "không thể khởi động lại dịch vụ %s: %v"
 msgid "failed to restart pgAdmin: %v"
 msgstr "không thể khởi động lại pgAdmin: %v"
 
-#: internal/biz/database.go:245
+#: internal/biz/database.go:244
 msgid "failed to revoke privileges on the deleted database"
 msgstr "không thể thu hồi đặc quyền trên cơ sở dữ liệu đã xóa"
 
@@ -5302,7 +5314,7 @@ msgstr "không thể hoàn tác thay đổi giao diện mạng: %v"
 msgid "failed to run benchmark: %v"
 msgstr "không thể đo hiệu năng: %v"
 
-#: internal/service/ws.go:84
+#: internal/service/ws.go:85
 msgid "failed to run command: %v"
 msgstr "không thể chạy lệnh: %v"
 
@@ -5351,11 +5363,11 @@ msgstr "không thể gửi thông báo tình trạng bảng điều khiển"
 msgid "failed to set MongoDB admin password: %v"
 msgstr "không thể đặt mật khẩu quản trị MongoDB: %v"
 
-#: internal/service/toolbox_system.go:255
+#: internal/service/toolbox_system.go:272
 msgid "failed to set NTP servers: %v"
 msgstr "không thể đặt máy chủ NTP: %v"
 
-#: internal/service/toolbox_system.go:126
+#: internal/service/toolbox_system.go:150
 msgid "failed to set SWAP permission: %v"
 msgstr "không thể đặt quyền cho swap: %v"
 
@@ -5363,11 +5375,11 @@ msgstr "không thể đặt quyền cho swap: %v"
 msgid "failed to set database owner on target: %v"
 msgstr "không thể đặt chủ sở hữu cơ sở dữ liệu trên máy chủ đích: %v"
 
-#: internal/service/toolbox_system.go:281
+#: internal/service/toolbox_system.go:298
 msgid "failed to set hostname: %v"
 msgstr "không thể đặt hostname: %v"
 
-#: internal/service/toolbox_system.go:304
+#: internal/service/toolbox_system.go:321
 msgid "failed to set hosts: %v"
 msgstr "không thể ghi tệp hosts: %v"
 
@@ -5377,11 +5389,11 @@ msgstr "không thể ghi tệp hosts: %v"
 msgid "failed to set postgres password: %v"
 msgstr "không thể đặt mật khẩu postgres: %v"
 
-#: internal/service/systemctl.go:99
+#: internal/service/systemctl.go:116
 msgid "failed to start %s service: %v"
 msgstr "không thể khởi động dịch vụ %s: %v"
 
-#: internal/service/ws.go:359
+#: internal/service/ws.go:360
 msgid "failed to start container terminal: %v"
 msgstr "không thể khởi động terminal của container: %v"
 
@@ -5397,7 +5409,7 @@ msgstr "không thể khởi động trình theo dõi tệp chống giả mạo, 
 msgid "failed to start website stat listener"
 msgstr "không thể khởi động listener thống kê trang web"
 
-#: internal/service/systemctl.go:105
+#: internal/service/systemctl.go:122
 msgid "failed to stop %s service: %v"
 msgstr "không thể dừng dịch vụ %s: %v"
 
@@ -5434,7 +5446,7 @@ msgstr "không thể cập nhật cổng SSH: %v"
 msgid "failed to update apps cache"
 msgstr "không thể cập nhật bộ nhớ đệm ứng dụng"
 
-#: internal/service/toolbox_ssh.go:253
+#: internal/service/toolbox_ssh.go:252
 msgid "failed to update authorized_keys: %v"
 msgstr "không thể cập nhật authorized_keys: %v"
 
@@ -5578,27 +5590,27 @@ msgstr "không thể ghi vào Memcached: %v"
 msgid "failed to write webhook script: %v"
 msgstr "không thể ghi script WebHook: %v"
 
-#: internal/service/file.go:556
+#: internal/service/file.go:561
 msgid "file compress task created"
 msgstr "đã tạo tác vụ nén tệp"
 
-#: internal/service/file.go:138
+#: internal/service/file.go:143
 msgid "file content viewed"
 msgstr "đã xem nội dung tệp"
 
-#: internal/service/file.go:408
+#: internal/service/file.go:413
 msgid "file copied"
 msgstr "đã sao chép tệp"
 
-#: internal/service/file.go:94
+#: internal/service/file.go:99
 msgid "file created"
 msgstr "đã tạo tệp"
 
-#: internal/service/file.go:332
+#: internal/service/file.go:337
 msgid "file deleted"
 msgstr "đã xóa tệp"
 
-#: internal/service/file.go:428
+#: internal/service/file.go:433
 msgid "file downloaded"
 msgstr "đã tải xuống tệp"
 
@@ -5618,27 +5630,27 @@ msgstr "đã cập nhật tệp trong mục yêu thích"
 msgid "file is required"
 msgstr "bắt buộc phải có tệp"
 
-#: internal/service/file.go:115
+#: internal/service/file.go:120
 msgid "file is too large, please download it to view"
 msgstr "tệp quá lớn, vui lòng tải xuống để xem"
 
-#: internal/service/file.go:665
+#: internal/service/file.go:670
 msgid "file list viewed"
 msgstr "đã xem danh sách tệp"
 
-#: internal/service/file.go:191
+#: internal/service/file.go:196
 msgid "file log viewed"
 msgstr "đã xem tệp nhật ký"
 
-#: internal/service/file.go:404
+#: internal/service/file.go:409
 msgid "file moved"
 msgstr "đã di chuyển tệp"
 
-#: internal/service/file.go:527
+#: internal/service/file.go:532
 msgid "file permission updated"
 msgstr "đã cập nhật quyền tệp"
 
-#: internal/service/file.go:307
+#: internal/service/file.go:312
 msgid "file saved"
 msgstr "đã lưu tệp"
 
@@ -5654,16 +5666,16 @@ msgstr "đã xóa chia sẻ tệp"
 msgid "file share downloaded"
 msgstr "đã tải xuống tệp được chia sẻ"
 
-#: internal/service/file.go:271
+#: internal/service/file.go:276
 msgid "file truncated"
 msgstr "đã xóa trống nội dung tệp"
 
-#: internal/service/file.go:587
+#: internal/service/file.go:592
 msgid "file uncompress task created"
 msgstr "đã tạo tác vụ giải nén tệp"
 
-#: internal/service/file.go:381
-#: internal/service/file.go:821
+#: internal/service/file.go:386
+#: internal/service/file.go:826
 msgid "file uploaded"
 msgstr "đã tải lên tệp"
 
@@ -5815,7 +5827,7 @@ msgstr "đã cập nhật mật khẩu người dùng FTP"
 msgid "gRPC is a high-performance, open-source, and general-purpose RPC framework"
 msgstr "gRPC là framework RPC đa dụng, mã nguồn mở, hiệu năng cao"
 
-#: internal/apps/fail2ban/app.go:131
+#: internal/apps/fail2ban/app.go:140
 msgid "get service port failed, please check if it is installed"
 msgstr "không thể lấy cổng dịch vụ, vui lòng kiểm tra xem dịch vụ đã được cài đặt chưa"
 
@@ -5851,19 +5863,19 @@ msgstr "lớn hơn"
 msgid "greater than or equal to"
 msgstr "lớn hơn hoặc bằng"
 
-#: internal/service/toolbox_system.go:286
+#: internal/service/toolbox_system.go:303
 msgid "hostname updated"
 msgstr "đã cập nhật hostname"
 
-#: internal/service/toolbox_system.go:268
+#: internal/service/toolbox_system.go:285
 msgid "hostname viewed"
 msgstr "đã xem hostname"
 
-#: internal/service/toolbox_system.go:308
+#: internal/service/toolbox_system.go:325
 msgid "hosts file saved"
 msgstr "đã lưu tệp hosts"
 
-#: internal/service/toolbox_system.go:292
+#: internal/service/toolbox_system.go:309
 msgid "hosts file viewed"
 msgstr "đã xem tệp hosts"
 
@@ -5887,13 +5899,13 @@ msgstr "đã nhập image"
 msgid "image list viewed"
 msgstr "đã xem danh sách image"
 
-#: internal/service/ws.go:404
+#: internal/service/ws.go:405
 msgid "image pull error"
 msgstr "lỗi kéo image"
 
 #: internal/biz/container_image.go:68
 #: internal/biz/container_image.go:96
-#: internal/service/ws.go:425
+#: internal/service/ws.go:426
 msgid "image pulled"
 msgstr "đã kéo image"
 
@@ -6173,11 +6185,11 @@ msgstr "lỗi tuần tự hóa tiến độ di chuyển"
 msgid "maximum number of custom configurations reached (limit: %d)"
 msgstr "đã đạt số lượng cấu hình tùy chỉnh tối đa (giới hạn: %d)"
 
-#: internal/service/setting.go:156
+#: internal/service/setting.go:162
 msgid "memo updated"
 msgstr "đã cập nhật ghi nhớ"
 
-#: internal/service/setting.go:139
+#: internal/service/setting.go:145
 msgid "memo viewed"
 msgstr "đã xem ghi nhớ"
 
@@ -6235,7 +6247,7 @@ msgstr "đã cập nhật cài đặt giám sát"
 msgid "monitor setting viewed"
 msgstr "đã xem cài đặt giám sát"
 
-#: internal/biz/cron.go:240
+#: internal/biz/cron.go:246
 msgid "more than one directory gets the backup name %s, use placeholders such as {parent} or {path} in the backup name to tell them apart"
 msgstr "có nhiều thư mục trùng tên bản sao lưu %s, hãy dùng các phần giữ chỗ như {parent} hoặc {path} trong tên bản sao lưu để phân biệt"
 
@@ -6374,8 +6386,8 @@ msgstr "đã cập nhật upstream Stream của Nginx"
 msgid "no RAID configuration detected"
 msgstr "không phát hiện cấu hình RAID"
 
-#: internal/biz/toolbox_migration_import.go:109
-#: internal/biz/toolbox_migration_import.go:159
+#: internal/biz/toolbox_migration_import.go:116
+#: internal/biz/toolbox_migration_import.go:166
 msgid "no compatible database server is installed on the target"
 msgstr "máy chủ đích chưa cài đặt máy chủ cơ sở dữ liệu tương thích"
 
@@ -6456,11 +6468,11 @@ msgstr "đã cập nhật cài đặt thông báo"
 msgid "notify setting viewed"
 msgstr "đã xem cài đặt thông báo"
 
-#: internal/service/toolbox_system.go:259
+#: internal/service/toolbox_system.go:276
 msgid "ntp servers updated"
 msgstr "đã cập nhật máy chủ NTP"
 
-#: internal/service/toolbox_system.go:239
+#: internal/service/toolbox_system.go:256
 msgid "ntp servers viewed"
 msgstr "đã xem máy chủ NTP"
 
@@ -6472,11 +6484,11 @@ msgstr "đang lấy và lưu chứng chỉ"
 msgid "only PHP runtime websites can be migrated: %s"
 msgstr "chỉ có thể di chuyển trang web dùng môi trường chạy PHP: %s"
 
-#: internal/service/file.go:356
+#: internal/service/file.go:361
 msgid "open file error: %v"
 msgstr "không thể mở tệp: %v"
 
-#: internal/service/file.go:740
+#: internal/service/file.go:745
 msgid "open upload file error: %v"
 msgstr "không thể mở tệp tải lên: %v"
 
@@ -6492,7 +6504,7 @@ msgstr "thiếu tệp nhị phân của bảng điều khiển sau khi cập nh�
 msgid "panel certificate"
 msgstr "chứng chỉ của bảng điều khiển"
 
-#: internal/service/setting.go:108
+#: internal/service/setting.go:114
 msgid "panel certificate obtained"
 msgstr "đã lấy chứng chỉ của bảng điều khiển"
 
@@ -6500,7 +6512,7 @@ msgstr "đã lấy chứng chỉ của bảng điều khiển"
 msgid "panel certificate renewed"
 msgstr "đã gia hạn chứng chỉ của bảng điều khiển"
 
-#: internal/service/setting.go:127
+#: internal/service/setting.go:133
 msgid "panel certificate updated"
 msgstr "đã cập nhật chứng chỉ của bảng điều khiển"
 
@@ -6550,7 +6562,7 @@ msgstr "thiếu tệp dịch vụ của bảng điều khiển"
 msgid "panel settings updated"
 msgstr "đã cập nhật cài đặt bảng điều khiển"
 
-#: internal/service/setting.go:53
+#: internal/service/setting.go:56
 msgid "panel settings viewed"
 msgstr "đã xem cài đặt bảng điều khiển"
 
@@ -6606,8 +6618,8 @@ msgstr "đường dẫn không tồn tại: %s"
 msgid "path is not a directory: %s"
 msgstr "đường dẫn không phải là thư mục: %s"
 
-#: internal/service/file.go:163
-#: internal/service/ws.go:118
+#: internal/service/file.go:168
+#: internal/service/ws.go:119
 msgid "path, service or container is required"
 msgstr "cần chỉ định đường dẫn, dịch vụ hoặc container"
 
@@ -6718,13 +6730,13 @@ msgstr "đã cập nhật trạng thái ping"
 msgid "please cancel the task first"
 msgstr "vui lòng hủy tác vụ trước"
 
-#: internal/biz/toolbox_migration.go:472
+#: internal/biz/toolbox_migration.go:473
 msgid "please connect to the source server first"
 msgstr "vui lòng kết nối đến máy chủ nguồn trước"
 
 #: internal/biz/user.go:154
-#: internal/service/file.go:1027
-#: internal/service/file.go:319
+#: internal/service/file.go:1050
+#: internal/service/file.go:324
 #: internal/service/website.go:149
 #: internal/service/website.go:187
 msgid "please don't do this"
@@ -6782,23 +6794,23 @@ msgstr "đã kết thúc phiên PostgreSQL"
 msgid "preparing renewal"
 msgstr "đang chuẩn bị gia hạn"
 
-#: internal/apps/supervisor/app.go:256
+#: internal/apps/supervisor/app.go:259
 msgid "process %s already exists"
 msgstr "tiến trình %s đã tồn tại"
 
-#: internal/service/process.go:104
+#: internal/service/process.go:113
 msgid "process killed"
 msgstr "đã kết thúc tiến trình"
 
-#: internal/service/process.go:77
+#: internal/service/process.go:86
 msgid "process list viewed"
 msgstr "đã xem danh sách tiến trình"
 
-#: internal/service/process.go:130
+#: internal/service/process.go:139
 msgid "process signal sent"
 msgstr "đã gửi tín hiệu đến tiến trình"
 
-#: internal/service/process.go:149
+#: internal/service/process.go:158
 msgid "process viewed"
 msgstr "đã xem tiến trình"
 
@@ -6814,7 +6826,7 @@ msgstr "không thể sao lưu dự án: %v"
 msgid "project created"
 msgstr "đã tạo dự án"
 
-#: internal/biz/project.go:205
+#: internal/biz/project.go:213
 msgid "project deleted"
 msgstr "đã xóa dự án"
 
@@ -6823,6 +6835,7 @@ msgid "project list viewed"
 msgstr "đã xem danh sách dự án"
 
 #: internal/biz/project.go:108
+#: internal/biz/project.go:142
 msgid "project name already exists"
 msgstr "tên dự án đã tồn tại"
 
@@ -6830,7 +6843,7 @@ msgstr "tên dự án đã tồn tại"
 msgid "project status"
 msgstr "trạng thái dự án"
 
-#: internal/biz/project.go:175
+#: internal/biz/project.go:183
 msgid "project updated"
 msgstr "đã cập nhật dự án"
 
@@ -6934,7 +6947,7 @@ msgstr "đã xem khóa Redis"
 msgid "relay password is required"
 msgstr "cần nhập mật khẩu relay"
 
-#: internal/service/file.go:459
+#: internal/service/file.go:464
 msgid "remote download task created"
 msgstr "đã tạo tác vụ tải xuống từ xa"
 
@@ -6946,7 +6959,7 @@ msgstr "đang gia hạn chứng chỉ, tên miền: %s"
 msgid "request body is too large, the maximum is %d MB"
 msgstr "nội dung yêu cầu quá lớn, tối đa là %d MB"
 
-#: internal/biz/toolbox_migration.go:455
+#: internal/biz/toolbox_migration.go:456
 #: internal/data/toolbox_migration_baota.go:556
 #: internal/data/toolbox_migration_baota.go:582
 #: internal/data/toolbox_migration_baota.go:598
@@ -6967,7 +6980,7 @@ msgstr "quy tắc rewrite, cấu hình tùy chỉnh, giới hạn tốc độ v�
 msgid "root password updated"
 msgstr "đã cập nhật mật khẩu root"
 
-#: internal/service/toolbox_ssh.go:260
+#: internal/service/toolbox_ssh.go:259
 msgid "root ssh key generated"
 msgstr "đã tạo khóa SSH của root"
 
@@ -6991,16 +7004,16 @@ msgstr "đã xem danh sách mô-đun Rsync"
 msgid "rsync module updated"
 msgstr "đã cập nhật mô-đun Rsync"
 
-#: internal/apps/fail2ban/app.go:251
+#: internal/apps/fail2ban/app.go:260
 msgid "rule %s is not running, please try restarting Fail2ban"
 msgstr "quy tắc %s không chạy, vui lòng thử khởi động lại Fail2ban"
 
-#: internal/apps/fail2ban/app.go:141
+#: internal/apps/fail2ban/app.go:150
 msgid "rule already exists"
 msgstr "quy tắc đã tồn tại"
 
-#: internal/apps/fail2ban/app.go:181
-#: internal/apps/fail2ban/app.go:213
+#: internal/apps/fail2ban/app.go:190
+#: internal/apps/fail2ban/app.go:222
 msgid "rule not found"
 msgstr "không tìm thấy quy tắc"
 
@@ -7027,11 +7040,11 @@ msgstr "đã xóa điểm gắn kết S3fs"
 msgid "s3fs mount list viewed"
 msgstr "đã xem danh sách điểm gắn kết S3fs"
 
-#: internal/service/file.go:699
-#: internal/service/file.go:747
-#: internal/service/file.go:757
-#: internal/service/file.go:775
+#: internal/service/file.go:704
+#: internal/service/file.go:752
+#: internal/service/file.go:762
 #: internal/service/file.go:780
+#: internal/service/file.go:785
 msgid "save chunk error: %v"
 msgstr "không thể lưu phần tải lên: %v"
 
@@ -7088,31 +7101,31 @@ msgstr "đã khởi động lại máy chủ"
 msgid "service %s is not running"
 msgstr "dịch vụ %s không chạy"
 
-#: internal/service/systemctl.go:80
+#: internal/service/systemctl.go:97
 msgid "service disabled"
 msgstr "đã tắt dịch vụ"
 
-#: internal/service/systemctl.go:74
+#: internal/service/systemctl.go:91
 msgid "service enabled"
 msgstr "đã bật dịch vụ"
 
-#: internal/service/systemctl.go:140
+#: internal/service/systemctl.go:157
 msgid "service log cleared"
 msgstr "đã xóa nhật ký dịch vụ"
 
-#: internal/service/file.go:917
+#: internal/service/file.go:937
 msgid "service log viewed"
 msgstr "đã xem nhật ký dịch vụ"
 
-#: internal/service/systemctl.go:92
+#: internal/service/systemctl.go:109
 msgid "service reloaded"
 msgstr "đã tải lại dịch vụ"
 
-#: internal/service/systemctl.go:86
+#: internal/service/systemctl.go:103
 msgid "service restarted"
 msgstr "đã khởi động lại dịch vụ"
 
-#: internal/service/systemctl.go:98
+#: internal/service/systemctl.go:115
 msgid "service started"
 msgstr "đã khởi động dịch vụ"
 
@@ -7120,7 +7133,7 @@ msgstr "đã khởi động dịch vụ"
 msgid "service status"
 msgstr "trạng thái dịch vụ"
 
-#: internal/service/systemctl.go:104
+#: internal/service/systemctl.go:121
 msgid "service stopped"
 msgstr "đã dừng dịch vụ"
 
@@ -7165,11 +7178,11 @@ msgstr "chưa cài đặt smartmontools, vui lòng cài đặt trước (ví d�
 msgid "some of the selected websites do not exist"
 msgstr "một số trang web đã chọn không tồn tại"
 
-#: internal/service/ws.go:298
+#: internal/service/ws.go:299
 msgid "source and destination are the same file"
 msgstr "nguồn và đích là cùng một tệp"
 
-#: internal/service/ws.go:294
+#: internal/service/ws.go:295
 msgid "source and destination path are required"
 msgstr "đường dẫn nguồn và đích không được để trống"
 
@@ -7233,7 +7246,7 @@ msgstr "đã cập nhật xác thực bằng khóa công khai của máy chủ S
 msgid "ssh server root login updated"
 msgstr "đã cập nhật chính sách đăng nhập root của máy chủ SSH"
 
-#: internal/service/ws.go:265
+#: internal/service/ws.go:266
 msgid "ssh session opened"
 msgstr "đã mở phiên SSH"
 
@@ -7264,39 +7277,39 @@ msgstr "cấu hình upstream Stream đã tồn tại: %s"
 msgid "stream upstream not found: %s"
 msgstr "không tìm thấy upstream Stream: %s"
 
-#: internal/apps/supervisor/app.go:191
+#: internal/apps/supervisor/app.go:194
 msgid "supervisor process config saved"
 msgstr "đã lưu cấu hình tiến trình Supervisor"
 
-#: internal/apps/supervisor/app.go:289
+#: internal/apps/supervisor/app.go:292
 msgid "supervisor process created"
 msgstr "đã tạo tiến trình Supervisor"
 
-#: internal/apps/supervisor/app.go:333
+#: internal/apps/supervisor/app.go:336
 msgid "supervisor process deleted"
 msgstr "đã xóa tiến trình Supervisor"
 
-#: internal/apps/supervisor/app.go:113
+#: internal/apps/supervisor/app.go:116
 msgid "supervisor process list viewed"
 msgstr "đã xem danh sách tiến trình Supervisor"
 
-#: internal/apps/supervisor/app.go:130
+#: internal/apps/supervisor/app.go:133
 msgid "supervisor process restarted"
 msgstr "đã khởi động lại tiến trình Supervisor"
 
-#: internal/apps/supervisor/app.go:242
+#: internal/apps/supervisor/app.go:245
 msgid "supervisor process setting updated"
 msgstr "đã cập nhật cài đặt tiến trình Supervisor"
 
-#: internal/apps/supervisor/app.go:122
+#: internal/apps/supervisor/app.go:125
 msgid "supervisor process started"
 msgstr "đã khởi động tiến trình Supervisor"
 
-#: internal/apps/supervisor/app.go:126
+#: internal/apps/supervisor/app.go:129
 msgid "supervisor process stopped"
 msgstr "đã dừng tiến trình Supervisor"
 
-#: internal/service/toolbox_system.go:141
+#: internal/service/toolbox_system.go:98
 msgid "swap updated"
 msgstr "đã cập nhật swap"
 
@@ -7304,7 +7317,7 @@ msgstr "đã cập nhật swap"
 msgid "swap usage"
 msgstr "mức sử dụng swap"
 
-#: internal/service/toolbox_system.go:64
+#: internal/service/toolbox_system.go:66
 msgid "swap viewed"
 msgstr "đã xem swap"
 
@@ -7312,11 +7325,11 @@ msgstr "đã xem swap"
 msgid "sync from server %s"
 msgstr "đồng bộ từ máy chủ %s"
 
-#: internal/service/toolbox_system.go:228
+#: internal/service/toolbox_system.go:245
 msgid "system time synced"
 msgstr "đã đồng bộ thời gian hệ thống"
 
-#: internal/service/toolbox_system.go:201
+#: internal/service/toolbox_system.go:218
 msgid "system time updated"
 msgstr "đã cập nhật thời gian hệ thống"
 
@@ -7410,13 +7423,14 @@ msgstr "lệnh trên máy chủ đích thất bại"
 msgid "target import failed: %v"
 msgstr "không thể nhập dữ liệu vào máy chủ đích: %v"
 
-#: internal/service/file.go:111
+#: internal/service/file.go:116
 msgid "target is a directory"
 msgstr "đích là một thư mục"
 
-#: internal/service/file.go:343
-#: internal/service/file.go:682
-#: internal/service/file.go:812
+#: internal/service/file.go:348
+#: internal/service/file.go:687
+#: internal/service/file.go:80
+#: internal/service/file.go:817
 msgid "target path %s already exists"
 msgstr "đường dẫn đích %s đã tồn tại"
 
@@ -7456,7 +7470,7 @@ msgstr "đã xem danh sách mẫu"
 msgid "template viewed"
 msgstr "đã xem mẫu"
 
-#: internal/service/ws.go:220
+#: internal/service/ws.go:221
 msgid "terminal session opened"
 msgstr "đã mở phiên terminal"
 
@@ -7464,7 +7478,7 @@ msgstr "đã mở phiên terminal"
 msgid "the administrator account used by the panel cannot be deleted"
 msgstr "không thể xóa tài khoản quản trị mà bảng điều khiển đang sử dụng"
 
-#: internal/biz/cron.go:236
+#: internal/biz/cron.go:242
 msgid "the backup name for %s must not be empty or contain a slash"
 msgstr "tên bản sao lưu của %s không được để trống hoặc chứa dấu gạch chéo"
 
@@ -7476,7 +7490,7 @@ msgstr "kết nối đến máy chủ đích đã bị gián đoạn"
 msgid "the created website could not be found on target"
 msgstr "không tìm thấy trang web vừa tạo trên máy chủ đích"
 
-#: internal/biz/toolbox_migration_import.go:131
+#: internal/biz/toolbox_migration_import.go:138
 msgid "the database was imported but the source password was unavailable; reset the database user password and update the website configuration manually"
 msgstr "đã nhập cơ sở dữ liệu nhưng không lấy được mật khẩu nguồn; hãy đặt lại mật khẩu người dùng cơ sở dữ liệu và cập nhật cấu hình trang web thủ công"
 
@@ -7488,15 +7502,15 @@ msgstr "không thể xóa tên miền mặc định"
 msgid "the file system of the panel directory does not support direct IO, disk performance cannot be measured"
 msgstr "hệ thống tệp của thư mục bảng điều khiển không hỗ trợ direct IO, không thể đo hiệu năng ổ đĩa"
 
-#: internal/biz/toolbox_migration_import.go:40
-#: internal/biz/toolbox_migration_import.go:58
-#: internal/biz/toolbox_migration_import.go:72
-#: internal/biz/toolbox_migration_import.go:77
+#: internal/biz/toolbox_migration_import.go:41
+#: internal/biz/toolbox_migration_import.go:59
+#: internal/biz/toolbox_migration_import.go:74
+#: internal/biz/toolbox_migration_import.go:79
 msgid "the name contains characters not allowed by AcePanel"
 msgstr "tên chứa ký tự không được AcePanel cho phép"
 
 #: internal/biz/database_server.go:184
-#: internal/biz/toolbox_migration_import.go:38
+#: internal/biz/toolbox_migration_import.go:39
 msgid "the name is reserved by AcePanel"
 msgstr "tên này được AcePanel dành riêng"
 
@@ -7509,23 +7523,23 @@ msgstr "thư mục bảng điều khiển nằm trên hệ thống tệp trong b
 msgid "the private key does not match the certificate"
 msgstr "khóa riêng không khớp với chứng chỉ"
 
-#: internal/biz/toolbox_migration_import.go:380
+#: internal/biz/toolbox_migration_import.go:387
 msgid "the project was migrated, but its reverse proxy website already exists on the target"
 msgstr "đã di chuyển dự án, nhưng trang web proxy ngược của dự án đã tồn tại trên máy chủ đích"
 
-#: internal/biz/toolbox_migration_import.go:390
+#: internal/biz/toolbox_migration_import.go:397
 msgid "the project was migrated, but its reverse proxy website could not be created: %v"
 msgstr "đã di chuyển dự án, nhưng không thể tạo trang web proxy ngược của dự án: %v"
 
-#: internal/biz/toolbox_migration_import.go:357
+#: internal/biz/toolbox_migration_import.go:364
 msgid "the project was not started; start it manually"
 msgstr "dự án chưa được khởi động; hãy khởi động thủ công"
 
-#: internal/biz/toolbox_migration_import.go:116
+#: internal/biz/toolbox_migration_import.go:123
 msgid "the source PostgreSQL major version is newer than the target version"
 msgstr "phiên bản chính của PostgreSQL nguồn mới hơn phiên bản trên máy chủ đích"
 
-#: internal/biz/toolbox_migration_import.go:353
+#: internal/biz/toolbox_migration_import.go:360
 msgid "the source Python virtual environment was not migrated; create an environment, install dependencies, and start the project manually"
 msgstr "môi trường ảo Python nguồn chưa được di chuyển; hãy tạo môi trường, cài đặt các gói phụ thuộc và khởi động dự án thủ công"
 
@@ -7535,7 +7549,7 @@ msgstr "môi trường ảo Python nguồn chưa được di chuyển; hãy tạ
 msgid "the source backup did not finish in time"
 msgstr "quá trình sao lưu ở máy chủ nguồn không hoàn tất kịp thời"
 
-#: internal/biz/toolbox_migration_import.go:136
+#: internal/biz/toolbox_migration_import.go:143
 msgid "the source is MariaDB and the target is MySQL"
 msgstr "nguồn là MariaDB còn đích là MySQL"
 
@@ -7543,12 +7557,12 @@ msgstr "nguồn là MariaDB còn đích là MySQL"
 msgid "the source path is empty"
 msgstr "đường dẫn nguồn trống"
 
-#: internal/biz/toolbox_migration_import.go:314
+#: internal/biz/toolbox_migration_import.go:321
 #: internal/data/toolbox_migration_baota.go:615
 msgid "the source project start command is missing"
 msgstr "dự án nguồn thiếu lệnh khởi động"
 
-#: internal/biz/toolbox_migration_import.go:209
+#: internal/biz/toolbox_migration_import.go:216
 msgid "the source reverse proxy target could not be determined"
 msgstr "không thể xác định đích của proxy ngược nguồn"
 
@@ -7557,32 +7571,32 @@ msgstr "không thể xác định đích của proxy ngược nguồn"
 msgid "the source task failed"
 msgstr "tác vụ ở máy chủ nguồn thất bại"
 
-#: internal/biz/toolbox_migration_import.go:284
+#: internal/biz/toolbox_migration_import.go:291
 msgid "the source uses PHP %d, the target does not have it installed, PHP %d was used instead"
 msgstr "máy chủ nguồn dùng PHP %d nhưng máy chủ đích chưa cài phiên bản này, đã dùng PHP %d thay thế"
 
-#: internal/biz/toolbox_migration_import.go:329
+#: internal/biz/toolbox_migration_import.go:336
 msgid "the target project directory is not empty"
 msgstr "thư mục dự án đích không trống"
 
-#: internal/biz/toolbox_migration_import.go:62
+#: internal/biz/toolbox_migration_import.go:63
 msgid "the target server does not have a compatible %s database server"
 msgstr "máy chủ đích không có máy chủ cơ sở dữ liệu %s tương thích"
 
-#: internal/biz/toolbox_migration_import.go:318
-#: internal/biz/toolbox_migration_import.go:83
+#: internal/biz/toolbox_migration_import.go:325
+#: internal/biz/toolbox_migration_import.go:85
 msgid "the target server does not have a compatible %s runtime for version %s"
 msgstr "máy chủ đích không có môi trường chạy %s tương thích với phiên bản %s"
 
-#: internal/biz/toolbox_migration_import.go:475
+#: internal/biz/toolbox_migration_import.go:482
 msgid "the target server does not have user %s"
 msgstr "máy chủ đích không có người dùng %s"
 
-#: internal/biz/toolbox_migration_import.go:265
+#: internal/biz/toolbox_migration_import.go:272
 msgid "the target server has no PHP installed, the website was created without PHP"
 msgstr "máy chủ đích chưa cài đặt PHP, đã tạo trang web không dùng PHP"
 
-#: internal/biz/toolbox_migration_import.go:180
+#: internal/biz/toolbox_migration_import.go:187
 msgid "the target website directory is not empty"
 msgstr "thư mục trang web đích không trống"
 
@@ -7614,11 +7628,11 @@ msgstr "chứng chỉ này chưa liên kết với tài khoản ACME nên không
 msgid "this certificate was not imported from a path and cannot be renewed"
 msgstr "chứng chỉ này không được nhập từ đường dẫn nên không thể gia hạn"
 
-#: internal/service/toolbox_system.go:185
+#: internal/service/toolbox_system.go:202
 msgid "timezone updated"
 msgstr "đã cập nhật múi giờ"
 
-#: internal/service/toolbox_system.go:166
+#: internal/service/toolbox_system.go:183
 msgid "timezone viewed"
 msgstr "đã xem múi giờ"
 
@@ -7645,7 +7659,7 @@ msgid "unable to check for updates in offline mode"
 msgstr "không thể kiểm tra cập nhật ở chế độ ngoại tuyến"
 
 #: internal/service/home.go:358
-#: internal/service/ws.go:454
+#: internal/service/ws.go:484
 msgid "unable to update in offline mode"
 msgstr "không thể cập nhật ở chế độ ngoại tuyến"
 
@@ -7657,8 +7671,8 @@ msgstr "bản sao lưu sau khi giải nén bị trống, đã hủy khôi phục
 msgid "unexpected status code: %d"
 msgstr "mã trạng thái không mong đợi: %d"
 
-#: internal/biz/toolbox_migration_import.go:320
-#: internal/biz/toolbox_migration_import.go:85
+#: internal/biz/toolbox_migration_import.go:327
+#: internal/biz/toolbox_migration_import.go:87
 #: internal/service/cli_service.go:18
 msgid "unknown"
 msgstr "không xác định"
@@ -7668,7 +7682,7 @@ msgstr "không xác định"
 msgid "unknown backup type"
 msgstr "loại sao lưu không xác định"
 
-#: internal/apps/fail2ban/app.go:127
+#: internal/apps/fail2ban/app.go:136
 msgid "unknown service"
 msgstr "dịch vụ không xác định"
 
@@ -7697,7 +7711,7 @@ msgstr "loại tệp không được hỗ trợ"
 msgid "unsupported filesystem type: %s"
 msgstr "loại hệ thống tệp không được hỗ trợ: %s"
 
-#: internal/biz/toolbox_migration.go:433
+#: internal/biz/toolbox_migration.go:434
 #: internal/biz/toolbox_migration_push.go:119
 #: internal/data/toolbox_migration_baota.go:260
 #: internal/data/toolbox_migration_baota.go:770
@@ -7710,43 +7724,43 @@ msgstr "loại tài nguyên di chuyển không được hỗ trợ: %s"
 msgid "unsupported source panel: %s"
 msgstr "bảng điều khiển nguồn không được hỗ trợ: %s"
 
-#: internal/data/cron.go:306
+#: internal/data/cron.go:315
 msgid "unsupported system"
 msgstr "hệ thống không được hỗ trợ"
 
-#: internal/service/ws.go:529
+#: internal/service/ws.go:535
 msgid "upgrade cert ws error"
 msgstr "lỗi nâng cấp WebSocket cho chứng chỉ"
 
-#: internal/service/ws.go:348
+#: internal/service/ws.go:349
 msgid "upgrade container terminal ws error"
 msgstr "lỗi nâng cấp WebSocket cho terminal của container"
 
-#: internal/service/ws.go:68
+#: internal/service/ws.go:69
 msgid "upgrade exec ws error"
 msgstr "lỗi nâng cấp WebSocket khi thực thi lệnh"
 
-#: internal/service/ws.go:124
+#: internal/service/ws.go:125
 msgid "upgrade follow ws error"
 msgstr "lỗi nâng cấp WebSocket khi theo dõi nhật ký"
 
-#: internal/service/ws.go:377
+#: internal/service/ws.go:378
 msgid "upgrade image pull ws error"
 msgstr "lỗi nâng cấp WebSocket khi kéo image"
 
-#: internal/service/ws.go:473
+#: internal/service/ws.go:456
 msgid "upgrade panel update ws error"
 msgstr "lỗi nâng cấp WebSocket khi cập nhật bảng điều khiển"
 
-#: internal/service/ws.go:195
+#: internal/service/ws.go:196
 msgid "upgrade pty ws error"
 msgstr "lỗi nâng cấp WebSocket cho PTY"
 
-#: internal/service/ws.go:245
+#: internal/service/ws.go:246
 msgid "upgrade session ws error"
 msgstr "lỗi nâng cấp WebSocket cho phiên SSH"
 
-#: internal/service/ws.go:280
+#: internal/service/ws.go:281
 msgid "upgrade ssh transfer ws error"
 msgstr "lỗi nâng cấp WebSocket khi truyền tệp qua SSH"
 
@@ -7754,7 +7768,7 @@ msgstr "lỗi nâng cấp WebSocket khi truyền tệp qua SSH"
 msgid "upload certificate cannot be set to auto renewal"
 msgstr "không thể bật tự động gia hạn cho chứng chỉ tải lên"
 
-#: internal/service/file.go:366
+#: internal/service/file.go:371
 msgid "upload file error: %v"
 msgstr "không thể tải lên tệp: %v"
 
@@ -7927,11 +7941,11 @@ msgstr "số phản hồi 5xx của trang web trong giờ này"
 msgid "website backup failed: %v"
 msgstr "không thể sao lưu trang web: %v"
 
-#: internal/biz/website.go:340
+#: internal/biz/website.go:345
 msgid "website cert updated"
 msgstr "đã cập nhật chứng chỉ trang web"
 
-#: internal/biz/website.go:288
+#: internal/biz/website.go:293
 msgid "website config reset"
 msgstr "đã đặt lại cấu hình trang web"
 
@@ -7939,7 +7953,7 @@ msgstr "đã đặt lại cấu hình trang web"
 msgid "website config viewed"
 msgstr "đã xem cấu hình trang web"
 
-#: internal/biz/toolbox_migration_import.go:244
+#: internal/biz/toolbox_migration_import.go:251
 msgid "website configuration import failed: %v"
 msgstr "không thể nhập cấu hình trang web: %v"
 
@@ -7959,7 +7973,7 @@ msgstr "đã xem cấu hình mặc định của trang web"
 msgid "website default site updated"
 msgstr "đã cập nhật trang web mặc định"
 
-#: internal/biz/website.go:256
+#: internal/biz/website.go:261
 msgid "website deleted"
 msgstr "đã xóa trang web"
 
@@ -7971,7 +7985,7 @@ msgstr "thư mục trang web không tồn tại"
 msgid "website error rate this hour"
 msgstr "tỷ lệ lỗi của trang web trong giờ này"
 
-#: internal/biz/website.go:330
+#: internal/biz/website.go:335
 msgid "website expire time updated"
 msgstr "đã cập nhật thời gian hết hạn của trang web"
 
@@ -7983,7 +7997,7 @@ msgstr "trang web đã hết hạn và bị tắt"
 msgid "website expiry"
 msgstr "thời hạn trang web"
 
-#: internal/biz/toolbox_migration_import.go:220
+#: internal/biz/toolbox_migration_import.go:227
 msgid "website file import failed: %v"
 msgstr "không thể nhập tệp trang web: %v"
 
@@ -7995,11 +8009,11 @@ msgstr "đã xem danh sách trang web"
 msgid "website not found"
 msgstr "không tìm thấy trang web"
 
-#: internal/biz/website.go:355
+#: internal/biz/website.go:360
 msgid "website project updated"
 msgstr "đã cập nhật dự án của trang web"
 
-#: internal/biz/website.go:274
+#: internal/biz/website.go:279
 msgid "website remark updated"
 msgstr "đã cập nhật ghi chú trang web"
 
@@ -8027,7 +8041,7 @@ msgstr "đã xóa dữ liệu thống kê trang web"
 msgid "website stats viewed"
 msgstr "đã xem dữ liệu thống kê trang web"
 
-#: internal/biz/website.go:312
+#: internal/biz/website.go:317
 msgid "website status updated"
 msgstr "đã cập nhật trạng thái trang web"
 
@@ -8051,21 +8065,21 @@ msgstr "lỗi nâng cấp kết nối WebSocket"
 msgid "wildcard domains cannot use HTTP verification"
 msgstr "tên miền ký tự đại diện (wildcard) không thể dùng xác minh HTTP"
 
-#: internal/biz/website.go:390
+#: internal/biz/website.go:395
 msgid "wildcard domains require DNS verification, please select a DNS provider"
 msgstr "tên miền ký tự đại diện (wildcard) cần xác minh qua DNS, vui lòng chọn nhà cung cấp DNS"
 
-#: internal/service/ws.go:554
+#: internal/service/ws.go:560
 msgid "write cert progress error"
 msgstr "lỗi ghi tiến độ chứng chỉ"
 
-#: internal/service/file.go:373
-#: internal/service/file.go:377
-#: internal/service/file.go:816
+#: internal/service/file.go:378
+#: internal/service/file.go:382
+#: internal/service/file.go:821
 msgid "write file error: %v"
 msgstr "không thể ghi tệp: %v"
 
-#: internal/service/ws.go:421
+#: internal/service/ws.go:422
 msgid "write image pull progress error"
 msgstr "lỗi ghi tiến độ kéo image"
 

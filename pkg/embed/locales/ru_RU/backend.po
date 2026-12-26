@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Russian\n"
-"PO-Revision-Date: 2026-12-22 10:56\n"
+"PO-Revision-Date: 2026-12-26 07:17\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -31,11 +31,11 @@ msgstr "Образов: %d"
 msgid "%s does not resolve, add an A record pointing to this server"
 msgstr "%s не разрешается в IP-адрес, добавьте запись A, указывающую на этот сервер"
 
-#: internal/biz/database.go:313
+#: internal/biz/database.go:312
 msgid "%s does not support database comment"
 msgstr "%s не поддерживает комментарии к базам данных"
 
-#: internal/biz/database.go:288
+#: internal/biz/database.go:287
 msgid "%s does not support database owner"
 msgstr "%s не поддерживает владельцев баз данных"
 
@@ -149,11 +149,11 @@ msgstr "Состояние службы AcePanel: %s"
 msgid "AcePanel service stopped"
 msgstr "Служба AcePanel остановлена"
 
-#: internal/apps/mysql/app.go:737
+#: internal/apps/mysql/app.go:746
 msgid "Active Connections"
 msgstr "Активные соединения"
 
-#: internal/apps/elasticsearch/app.go:118
+#: internal/apps/elasticsearch/app.go:114
 msgid "Active Primary Shards"
 msgstr "Активные первичные шарды"
 
@@ -165,7 +165,7 @@ msgstr "Активные процессы"
 msgid "Active Queries"
 msgstr "Активные запросы"
 
-#: internal/apps/elasticsearch/app.go:117
+#: internal/apps/elasticsearch/app.go:113
 msgid "Active Shards"
 msgstr "Активные шарды"
 
@@ -411,11 +411,11 @@ msgstr "Занятые рабочие процессы"
 msgid "Bytes Per Key"
 msgstr "Байт на ключ"
 
-#: internal/apps/mysql/app.go:736
+#: internal/apps/mysql/app.go:745
 msgid "Bytes Received"
 msgstr "Получено байт"
 
-#: internal/apps/mysql/app.go:735
+#: internal/apps/mysql/app.go:744
 msgid "Bytes Sent"
 msgstr "Отправлено байт"
 
@@ -540,11 +540,11 @@ msgstr "ClouDNS"
 msgid "CloudFlare"
 msgstr "CloudFlare"
 
-#: internal/apps/elasticsearch/app.go:113
+#: internal/apps/elasticsearch/app.go:109
 msgid "Cluster Name"
 msgstr "Имя кластера"
 
-#: internal/apps/elasticsearch/app.go:114
+#: internal/apps/elasticsearch/app.go:110
 msgid "Cluster Status"
 msgstr "Состояние кластера"
 
@@ -565,7 +565,7 @@ msgstr "Compose"
 msgid "Composer is not installed"
 msgstr "Composer не установлен"
 
-#: internal/service/file.go:546
+#: internal/service/file.go:551
 msgid "Compress %v"
 msgstr "Сжатие %v"
 
@@ -888,7 +888,7 @@ msgstr "Не удалось скачать файл: %v"
 msgid "Download file check failed"
 msgstr "Скачанный файл не прошел проверку"
 
-#: internal/service/file.go:443
+#: internal/service/file.go:448
 msgid "Download remote file %v"
 msgstr "Скачивание файла %v по URL"
 
@@ -1093,11 +1093,11 @@ msgstr "Не удалось удалить пользователя: %v"
 msgid "Failed to generate 2FA: %v"
 msgstr "Не удалось сгенерировать данные 2FA: %v"
 
-#: internal/service/setting.go:176
+#: internal/service/setting.go:182
 msgid "Failed to get ACME account: %v"
 msgstr "Не удалось получить учетную запись ACME: %v"
 
-#: internal/service/setting.go:172
+#: internal/service/setting.go:178
 msgid "Failed to get a panel user: %v"
 msgstr "Не удалось получить пользователя панели: %v"
 
@@ -1188,7 +1188,7 @@ msgstr "Не удалось сохранить данные пользовате
 msgid "Failed to save website: %v"
 msgstr "Не удалось сохранить сайт: %v"
 
-#: internal/service/ws.go:216
+#: internal/service/ws.go:217
 msgid "Failed to start command: %v"
 msgstr "Не удалось запустить команду: %v"
 
@@ -1304,11 +1304,11 @@ msgstr "Форум: https://tom.moe"
 msgid "Fragmentation Ratio"
 msgstr "Коэффициент фрагментации"
 
-#: internal/apps/mysql/app.go:743
+#: internal/apps/mysql/app.go:752
 msgid "Full Joins without Index"
 msgstr "JOIN без индекса"
 
-#: internal/apps/mysql/app.go:744
+#: internal/apps/mysql/app.go:753
 msgid "Full Range Joins without Index"
 msgstr "JOIN по диапазону без индекса"
 
@@ -1490,7 +1490,7 @@ msgstr "Инкрементное обновление материализова
 msgid "Index"
 msgstr "Индекс"
 
-#: internal/apps/mysql/app.go:739
+#: internal/apps/mysql/app.go:748
 msgid "Index Hit Rate"
 msgstr "Доля попаданий в индекс"
 
@@ -1504,7 +1504,7 @@ msgstr "Не удалось выполнить инициализацию: %v"
 msgid "Initialize AcePanel (use only under guidance)"
 msgstr "Инициализировать AcePanel (только по указанию поддержки)"
 
-#: internal/apps/mysql/app.go:740
+#: internal/apps/mysql/app.go:749
 msgid "Innodb Index Hit Rate"
 msgstr "Доля попаданий в индекс InnoDB"
 
@@ -1704,7 +1704,7 @@ msgstr "Локальный IPv4: %s://%s:%d%s"
 msgid "Local IPv6: %s://[%s]:%d%s"
 msgstr "Локальный IPv6: %s://[%s]:%d%s"
 
-#: internal/biz/backup_storage.go:122
+#: internal/biz/backup_storage.go:124
 #: internal/data/backup.go:113
 msgid "Local Storage"
 msgstr "Локальное хранилище"
@@ -1849,11 +1849,11 @@ msgstr "Метод"
 msgid "Metric"
 msgstr "Метрика"
 
-#: internal/biz/toolbox_migration_import.go:338
+#: internal/biz/toolbox_migration_import.go:345
 msgid "Migrated from %s"
 msgstr "Перенесено из %s"
 
-#: internal/biz/toolbox_migration.go:291
+#: internal/biz/toolbox_migration.go:288
 msgid "Migration completed"
 msgstr "Миграция завершена"
 
@@ -1965,7 +1965,7 @@ msgstr "Нет публичного IPv4-адреса для проверки"
 msgid "Node ID"
 msgstr "ID узла"
 
-#: internal/biz/toolbox_migration_import.go:351
+#: internal/biz/toolbox_migration_import.go:358
 msgid "Node.js dependencies were not installed; install dependencies and start the project manually"
 msgstr "Зависимости Node.js не установлены; установите их и запустите проект вручную"
 
@@ -1993,11 +1993,11 @@ msgstr "Число партиций"
 msgid "Number"
 msgstr "Количество"
 
-#: internal/apps/elasticsearch/app.go:116
+#: internal/apps/elasticsearch/app.go:112
 msgid "Number of Data Nodes"
 msgstr "Число узлов данных"
 
-#: internal/apps/elasticsearch/app.go:115
+#: internal/apps/elasticsearch/app.go:111
 msgid "Number of Nodes"
 msgstr "Число узлов"
 
@@ -2041,7 +2041,7 @@ msgstr "Старое имя пользователя"
 msgid "Old username cannot be empty"
 msgstr "Старое имя пользователя не может быть пустым"
 
-#: internal/apps/mysql/app.go:742
+#: internal/apps/mysql/app.go:751
 msgid "Open Tables"
 msgstr "Открытые таблицы"
 
@@ -2202,7 +2202,7 @@ msgstr "Пути"
 msgid "Peak Allocated"
 msgstr "Пик выделенной памяти"
 
-#: internal/apps/mysql/app.go:738
+#: internal/apps/mysql/app.go:747
 msgid "Peak Connections"
 msgstr "Пиковое число соединений"
 
@@ -2393,19 +2393,19 @@ msgstr "Python-%s не установлен"
 msgid "QQ Group：12370907"
 msgstr "Группа QQ: 12370907"
 
-#: internal/apps/mysql/app.go:751
+#: internal/apps/mysql/app.go:760
 msgid "Query Cache Hit Rate"
 msgstr "Доля попаданий в кэш запросов"
 
-#: internal/apps/mysql/app.go:748
+#: internal/apps/mysql/app.go:757
 msgid "Query Cache Hits"
 msgstr "Попадания в кэш запросов"
 
-#: internal/apps/mysql/app.go:749
+#: internal/apps/mysql/app.go:758
 msgid "Query Cache Inserts"
 msgstr "Добавления в кэш запросов"
 
-#: internal/apps/mysql/app.go:750
+#: internal/apps/mysql/app.go:759
 msgid "Query Cache Not Cached"
 msgstr "Запросы, не сохраненные в кэше"
 
@@ -2437,7 +2437,7 @@ msgstr "Реестр"
 msgid "Reload the web server (use only under guidance)"
 msgstr "Перезагрузить конфигурацию веб-сервера (только по указанию поддержки)"
 
-#: internal/apps/elasticsearch/app.go:119
+#: internal/apps/elasticsearch/app.go:115
 msgid "Relocating Shards"
 msgstr "Перемещаемые шарды"
 
@@ -2517,7 +2517,7 @@ msgstr "Восстановить сайт из резервной копии"
 msgid "Reverse DNS (PTR)"
 msgstr "Обратная запись DNS (PTR)"
 
-#: internal/apps/mysql/app.go:734
+#: internal/apps/mysql/app.go:743
 msgid "Rollbacks per Second"
 msgstr "Откатов в секунду"
 
@@ -2577,7 +2577,7 @@ msgstr "Сертификат SSL"
 msgid "SSL Certificate Key"
 msgstr "Закрытый ключ SSL"
 
-#: internal/apps/redis/app.go:396
+#: internal/apps/redis/app.go:398
 msgid "Scan %s big keys"
 msgstr "Поиск больших ключей %s"
 
@@ -2711,7 +2711,7 @@ msgstr "Идентификаторы"
 msgid "Sort"
 msgstr "Сортировка"
 
-#: internal/apps/mysql/app.go:746
+#: internal/apps/mysql/app.go:755
 msgid "Sort Merge Passes"
 msgstr "Проходы слияния при сортировке"
 
@@ -2807,7 +2807,7 @@ msgstr "Действие"
 msgid "Sub Type"
 msgstr "Подтип"
 
-#: internal/apps/mysql/app.go:745
+#: internal/apps/mysql/app.go:754
 msgid "Subqueries without Index"
 msgstr "Подзапросы без индекса"
 
@@ -2864,7 +2864,7 @@ msgstr "Версии TLS"
 msgid "Table"
 msgstr "Таблица"
 
-#: internal/apps/mysql/app.go:747
+#: internal/apps/mysql/app.go:756
 msgid "Table Locks Waited"
 msgstr "Ожидания блокировок таблиц"
 
@@ -2910,7 +2910,7 @@ msgstr "Очередь задач очищена"
 msgid "Temp Path"
 msgstr "Путь к временным файлам"
 
-#: internal/apps/mysql/app.go:741
+#: internal/apps/mysql/app.go:750
 msgid "Temporary Tables Created on Disk"
 msgstr "Временные таблицы, созданные на диске"
 
@@ -2995,7 +2995,7 @@ msgstr "Всего выделено памяти"
 msgid "Total Commands Processed"
 msgstr "Всего выполнено команд"
 
-#: internal/apps/mysql/app.go:732
+#: internal/apps/mysql/app.go:741
 #: internal/apps/postgresql/app.go:144
 msgid "Total Connections"
 msgstr "Всего соединений"
@@ -3016,7 +3016,7 @@ msgstr "Общее использование памяти"
 msgid "Total Processes"
 msgstr "Всего процессов"
 
-#: internal/apps/mysql/app.go:731
+#: internal/apps/mysql/app.go:740
 msgid "Total Queries"
 msgstr "Всего запросов"
 
@@ -3036,7 +3036,7 @@ msgstr "Всего рукопожатий"
 msgid "Total requests"
 msgstr "Всего запросов"
 
-#: internal/apps/mysql/app.go:733
+#: internal/apps/mysql/app.go:742
 msgid "Transactions per Second"
 msgstr "Транзакций в секунду"
 
@@ -3069,11 +3069,11 @@ msgstr "Макс. число ключей UV"
 msgid "Unable to update app list cache in offline mode"
 msgstr "В автономном режиме нельзя обновить кэш списка приложений"
 
-#: internal/apps/elasticsearch/app.go:120
+#: internal/apps/elasticsearch/app.go:116
 msgid "Unassigned Shards"
 msgstr "Неназначенные шарды"
 
-#: internal/service/file.go:575
+#: internal/service/file.go:580
 msgid "Uncompress %v"
 msgstr "Распаковка %v"
 
@@ -3165,7 +3165,7 @@ msgstr "Обновление среды выполнения %s"
 msgid "Update website certificate from files"
 msgstr "Обновить сертификат сайта из файлов"
 
-#: internal/apps/mysql/app.go:730
+#: internal/apps/mysql/app.go:739
 msgid "Uptime"
 msgstr "Время работы"
 
@@ -3406,19 +3406,19 @@ msgstr "Да"
 msgid "Zip is a library for handling ZIP files"
 msgstr "Zip — библиотека для работы с файлами ZIP"
 
-#: internal/biz/toolbox_migration.go:376
+#: internal/biz/toolbox_migration.go:377
 msgid "[%s] migration completed"
 msgstr "[%s] миграция завершена"
 
-#: internal/biz/toolbox_migration.go:373
+#: internal/biz/toolbox_migration.go:374
 msgid "[%s] migration completed with warnings"
 msgstr "[%s] миграция завершена с предупреждениями"
 
-#: internal/biz/toolbox_migration.go:370
+#: internal/biz/toolbox_migration.go:371
 msgid "[%s] migration failed: %v"
 msgstr "[%s] не удалось выполнить миграцию: %v"
 
-#: internal/biz/toolbox_migration.go:357
+#: internal/biz/toolbox_migration.go:358
 msgid "[%s] start migrating"
 msgstr "[%s] начало миграции"
 
@@ -3475,23 +3475,23 @@ msgstr "[AcePanel] Тестовое уведомление"
 msgid "[AcePanel] Website Expired"
 msgstr "[AcePanel] Срок действия сайта истек"
 
-#: internal/biz/toolbox_migration_import.go:68
+#: internal/biz/toolbox_migration_import.go:69
 msgid "a database with the same name already exists on the target server"
 msgstr "на целевом сервере уже есть база данных с таким именем"
 
-#: internal/biz/toolbox_migration_import.go:80
+#: internal/biz/toolbox_migration_import.go:82
 msgid "a project with the same name already exists on the target server"
 msgstr "на целевом сервере уже есть проект с таким именем"
 
-#: internal/biz/toolbox_migration.go:334
+#: internal/biz/toolbox_migration.go:335
 msgid "a required dependency did not migrate successfully"
 msgstr "не удалось перенести обязательную зависимость"
 
-#: internal/biz/toolbox_migration.go:327
+#: internal/biz/toolbox_migration.go:328
 msgid "a required dependency was not selected"
 msgstr "не выбрана обязательная зависимость"
 
-#: internal/biz/toolbox_migration_import.go:43
+#: internal/biz/toolbox_migration_import.go:44
 msgid "a website with the same name already exists on the target server"
 msgstr "на целевом сервере уже есть сайт с таким именем"
 
@@ -3560,7 +3560,7 @@ msgstr "приложение %s не поддерживает текущую в�
 msgid "app %s requires panel version %s, current version %s"
 msgstr "приложению %s требуется версия панели %s, текущая версия: %s"
 
-#: internal/apps/redis/app.go:404
+#: internal/apps/redis/app.go:406
 msgid "app big keys scan queued"
 msgstr "поиск больших ключей приложения добавлен в очередь"
 
@@ -3597,8 +3597,8 @@ msgstr "настройка параметров приложения сохра�
 #: internal/apps/clickhouse/app.go:129
 #: internal/apps/common/common.go:29
 #: internal/apps/docker/app.go:67
-#: internal/apps/elasticsearch/app.go:157
-#: internal/apps/fail2ban/app.go:333
+#: internal/apps/elasticsearch/app.go:153
+#: internal/apps/fail2ban/app.go:342
 #: internal/apps/frp/app.go:110
 #: internal/apps/frp/app.go:162
 #: internal/apps/frp/app.go:195
@@ -3616,7 +3616,7 @@ msgstr "настройка параметров приложения сохра�
 #: internal/apps/pureftpd/app.go:223
 #: internal/apps/redis/app.go:157
 #: internal/apps/rocketmq/app.go:101
-#: internal/apps/supervisor/app.go:166
+#: internal/apps/supervisor/app.go:169
 msgid "app config viewed"
 msgstr "просмотрена конфигурация приложения"
 
@@ -3744,7 +3744,7 @@ msgid "background task is running, restart is prohibited, please try again later
 msgstr "выполняется фоновая задача, перезапуск невозможен, повторите попытку позже"
 
 #: internal/service/home.go:363
-#: internal/service/ws.go:458
+#: internal/service/ws.go:487
 msgid "background task is running, updating is prohibited, please try again later"
 msgstr "выполняется фоновая задача, обновление невозможно, повторите попытку позже"
 
@@ -3777,11 +3777,11 @@ msgstr "просмотрен список резервных копий"
 msgid "backup restored"
 msgstr "данные восстановлены из резервной копии"
 
-#: internal/biz/backup_storage.go:146
+#: internal/biz/backup_storage.go:148
 msgid "backup storage created"
 msgstr "хранилище резервных копий создано"
 
-#: internal/biz/backup_storage.go:185
+#: internal/biz/backup_storage.go:187
 msgid "backup storage deleted"
 msgstr "хранилище резервных копий удалено"
 
@@ -3793,7 +3793,7 @@ msgstr "просмотрен список хранилищ резервных к
 msgid "backup storage not found"
 msgstr "хранилище резервных копий не найдено"
 
-#: internal/biz/backup_storage.go:170
+#: internal/biz/backup_storage.go:172
 msgid "backup storage updated"
 msgstr "хранилище резервных копий обновлено"
 
@@ -3836,11 +3836,11 @@ msgid "built-in servers are managed by the panel, please uninstall the correspon
 msgstr "встроенными серверами управляет панель; чтобы убрать такой сервер, удалите соответствующее приложение"
 
 #: internal/service/backup.go:168
-#: internal/service/file.go:424
+#: internal/service/file.go:429
 msgid "can't download a directory"
 msgstr "скачать каталог нельзя"
 
-#: internal/biz/website.go:465
+#: internal/biz/website.go:476
 msgid "can't find %s database server, add it with the acepanel database add-server command"
 msgstr "сервер базы данных %s не найден, добавьте его командой acepanel database add-server"
 
@@ -3956,7 +3956,7 @@ msgstr "файлы сертификата не изменились"
 msgid "certificate renewal failed"
 msgstr "не удалось продлить сертификат"
 
-#: internal/service/file.go:291
+#: internal/service/file.go:296
 msgid "character %s on line %d cannot be saved as %s"
 msgstr "символ %s в строке %d нельзя сохранить в кодировке %s"
 
@@ -3965,27 +3965,27 @@ msgstr "символ %s в строке %d нельзя сохранить в к
 msgid "check server connection failed"
 msgstr "не удалось проверить подключение к серверу"
 
-#: internal/service/file.go:805
+#: internal/service/file.go:810
 msgid "chunk %d is missing"
 msgstr "часть %d отсутствует"
 
-#: internal/service/file.go:768
+#: internal/service/file.go:773
 msgid "chunk hash mismatch"
 msgstr "хэш части не совпадает"
 
-#: internal/service/file.go:734
+#: internal/service/file.go:739
 msgid "chunk index out of range"
 msgstr "индекс части вне допустимого диапазона"
 
-#: internal/service/file.go:764
+#: internal/service/file.go:769
 msgid "chunk size mismatch"
 msgstr "размер части не совпадает"
 
-#: internal/service/file.go:728
+#: internal/service/file.go:733
 msgid "chunk upload not started"
 msgstr "загрузка по частям не начата"
 
-#: internal/service/file.go:800
+#: internal/service/file.go:805
 msgid "chunk upload not started or chunk count mismatch"
 msgstr "загрузка по частям не начата или число частей не совпадает"
 
@@ -3997,7 +3997,7 @@ msgstr "клиент %d не найден"
 msgid "client ip changed, please login again"
 msgstr "IP-адрес клиента изменился, войдите снова"
 
-#: internal/service/ws.go:210
+#: internal/service/ws.go:211
 msgid "command is empty"
 msgstr "команда не указана"
 
@@ -4005,7 +4005,11 @@ msgstr "команда не указана"
 msgid "compose %s already exists"
 msgstr "проект Compose %s уже существует"
 
-#: internal/biz/container_compose.go:61
+#: internal/biz/container_compose.go:68
+msgid "compose containers viewed"
+msgstr "просмотрены контейнеры проекта Compose"
+
+#: internal/biz/container_compose.go:82
 msgid "compose created"
 msgstr "проект Compose создан"
 
@@ -4013,27 +4017,27 @@ msgstr "проект Compose создан"
 msgid "compose created from template"
 msgstr "проект Compose создан из шаблона"
 
-#: internal/biz/container_compose.go:100
+#: internal/biz/container_compose.go:121
 msgid "compose deleted"
 msgstr "проект Compose удален"
 
-#: internal/biz/container_compose.go:42
+#: internal/biz/container_compose.go:47
 msgid "compose list viewed"
 msgstr "просмотрен список проектов Compose"
 
-#: internal/biz/container_compose.go:79
+#: internal/biz/container_compose.go:100
 msgid "compose started"
 msgstr "проект Compose запущен"
 
-#: internal/biz/container_compose.go:88
+#: internal/biz/container_compose.go:109
 msgid "compose stopped"
 msgstr "проект Compose остановлен"
 
-#: internal/biz/container_compose.go:70
+#: internal/biz/container_compose.go:91
 msgid "compose updated"
 msgstr "проект Compose обновлен"
 
-#: internal/biz/container_compose.go:52
+#: internal/biz/container_compose.go:57
 msgid "compose viewed"
 msgstr "просмотрен проект Compose"
 
@@ -4064,7 +4068,7 @@ msgstr "контейнер создан"
 msgid "container deleted"
 msgstr "контейнер удален"
 
-#: internal/service/ws.go:362
+#: internal/service/ws.go:363
 msgid "container exec session opened"
 msgstr "открыт сеанс терминала контейнера"
 
@@ -4076,7 +4080,7 @@ msgstr "контейнер принудительно остановлен"
 msgid "container list viewed"
 msgstr "просмотрен список контейнеров"
 
-#: internal/service/file.go:984
+#: internal/service/file.go:1007
 msgid "container log viewed"
 msgstr "просмотрен журнал контейнера"
 
@@ -4125,8 +4129,8 @@ msgstr "неиспользуемые контейнеры удалены"
 msgid "could not find database backup file"
 msgstr "файл резервной копии базы данных не найден"
 
-#: internal/service/file.go:349
-#: internal/service/file.go:686
+#: internal/service/file.go:354
+#: internal/service/file.go:691
 msgid "create directory error: %v"
 msgstr "ошибка создания каталога: %v"
 
@@ -4134,7 +4138,7 @@ msgstr "ошибка создания каталога: %v"
 msgid "cron created"
 msgstr "задание cron создано"
 
-#: internal/biz/cron.go:195
+#: internal/biz/cron.go:201
 msgid "cron deleted"
 msgstr "задание cron удалено"
 
@@ -4142,7 +4146,11 @@ msgstr "задание cron удалено"
 msgid "cron list viewed"
 msgstr "просмотрен список заданий cron"
 
-#: internal/biz/cron.go:221
+#: internal/biz/cron.go:127
+msgid "cron name already exists"
+msgstr "задание cron с таким именем уже существует"
+
+#: internal/biz/cron.go:227
 msgid "cron status updated"
 msgstr "состояние задания cron изменено"
 
@@ -4150,7 +4158,7 @@ msgstr "состояние задания cron изменено"
 msgid "cron task exited abnormally"
 msgstr "задание cron завершилось аварийно"
 
-#: internal/biz/cron.go:173
+#: internal/biz/cron.go:179
 msgid "cron updated"
 msgstr "задание cron обновлено"
 
@@ -4162,7 +4170,7 @@ msgstr "просмотрено задание cron"
 msgid "cross-origin request denied"
 msgstr "кросс-доменный запрос отклонен"
 
-#: internal/biz/database.go:159
+#: internal/biz/database.go:158
 msgid "database %s already exists"
 msgstr "база данных %s уже существует"
 
@@ -4174,15 +4182,15 @@ msgstr "архив резервной копии базы данных соде�
 msgid "database backup contains too many nested archives"
 msgstr "резервная копия базы данных содержит слишком много уровней вложенных архивов"
 
-#: internal/biz/database.go:319
+#: internal/biz/database.go:318
 msgid "database comment updated"
 msgstr "комментарий к базе данных изменен"
 
-#: internal/biz/database.go:210
+#: internal/biz/database.go:209
 msgid "database created"
 msgstr "база данных создана"
 
-#: internal/biz/database.go:237
+#: internal/biz/database.go:236
 msgid "database deleted"
 msgstr "база данных удалена"
 
@@ -4196,7 +4204,7 @@ msgstr "база данных не существует: %s"
 msgid "database export failed: %v"
 msgstr "не удалось экспортировать базу данных: %v"
 
-#: internal/biz/toolbox_migration_import.go:147
+#: internal/biz/toolbox_migration_import.go:154
 msgid "database import failed: %v"
 msgstr "не удалось импортировать базу данных: %v"
 
@@ -4204,7 +4212,7 @@ msgstr "не удалось импортировать базу данных: %v
 msgid "database list viewed"
 msgstr "просмотрен список баз данных"
 
-#: internal/biz/database.go:294
+#: internal/biz/database.go:293
 msgid "database owner updated"
 msgstr "владелец базы данных изменен"
 
@@ -4240,7 +4248,7 @@ msgstr "сервер базы данных обновлен"
 msgid "database server users synced"
 msgstr "пользователи сервера базы данных синхронизированы"
 
-#: internal/biz/database.go:171
+#: internal/biz/database.go:170
 msgid "database user %s does not exist"
 msgstr "пользователь базы данных %s не существует"
 
@@ -4310,7 +4318,7 @@ msgstr "просмотрен список дисков"
 msgid "disk read speed"
 msgstr "скорость чтения с диска"
 
-#: internal/service/toolbox_system.go:106
+#: internal/service/toolbox_system.go:134
 msgid "disk space is insufficient, current free %s"
 msgstr "недостаточно места на диске, сейчас свободно %s"
 
@@ -4334,7 +4342,7 @@ msgstr "домен не найден"
 msgid "download callback failed"
 msgstr "не удалось выполнить callback-запрос о скачивании"
 
-#: internal/biz/toolbox_migration.go:420
+#: internal/biz/toolbox_migration.go:421
 msgid "downloading"
 msgstr "скачивание"
 
@@ -4428,7 +4436,7 @@ msgstr "среда выполнения обновлена"
 msgid "event notification dropped, too many pending sends"
 msgstr "уведомление о событии отброшено: слишком много уведомлений ожидает отправки"
 
-#: internal/service/ws.go:89
+#: internal/service/ws.go:90
 msgid "exec session opened"
 msgstr "открыт сеанс выполнения команд"
 
@@ -4463,31 +4471,31 @@ msgstr "у экспортера %s нет файла конфигурации"
 msgid "extension %s does not exist"
 msgstr "расширение %s не существует"
 
-#: internal/apps/fail2ban/app.go:283
+#: internal/apps/fail2ban/app.go:292
 msgid "fail2ban ban list viewed"
 msgstr "просмотрен список блокировок Fail2ban"
 
-#: internal/apps/fail2ban/app.go:304
+#: internal/apps/fail2ban/app.go:313
 msgid "fail2ban ip unbanned"
 msgstr "IP разблокирован в Fail2ban"
 
-#: internal/apps/fail2ban/app.go:168
+#: internal/apps/fail2ban/app.go:177
 msgid "fail2ban jail created"
 msgstr "правило Fail2ban создано"
 
-#: internal/apps/fail2ban/app.go:236
+#: internal/apps/fail2ban/app.go:245
 msgid "fail2ban jail deleted"
 msgstr "правило Fail2ban удалено"
 
-#: internal/apps/fail2ban/app.go:69
+#: internal/apps/fail2ban/app.go:78
 msgid "fail2ban jail list viewed"
 msgstr "просмотрен список правил Fail2ban"
 
-#: internal/apps/fail2ban/app.go:200
+#: internal/apps/fail2ban/app.go:209
 msgid "fail2ban jail updated"
 msgstr "правило Fail2ban обновлено"
 
-#: internal/apps/fail2ban/app.go:326
+#: internal/apps/fail2ban/app.go:335
 msgid "fail2ban whitelist saved"
 msgstr "белый список Fail2ban сохранен"
 
@@ -4531,8 +4539,8 @@ msgstr "не удалось создать резервную копию пан�
 msgid "failed to bind certificate to mail server: %v"
 msgstr "не удалось привязать сертификат к почтовому серверу: %v"
 
-#: internal/data/ssh.go:68
-#: internal/data/ssh.go:98
+#: internal/data/ssh.go:69
+#: internal/data/ssh.go:99
 msgid "failed to check ssh connection: %v"
 msgstr "не удалось проверить подключение по SSH: %v"
 
@@ -4560,7 +4568,7 @@ msgstr "не удалось удалить истекшие сеансы пол�
 msgid "failed to clear expired website stats"
 msgstr "не удалось удалить устаревшую статистику сайтов"
 
-#: internal/service/systemctl.go:136
+#: internal/service/systemctl.go:153
 msgid "failed to clear log for %s service: %v"
 msgstr "не удалось очистить журнал службы %s: %v"
 
@@ -4581,7 +4589,7 @@ msgstr "не удалось настроить заголовки прокси �
 msgid "failed to connect target server: %v"
 msgstr "не удалось подключиться к целевому серверу: %v"
 
-#: internal/data/ssh.go:367
+#: internal/data/ssh.go:368
 msgid "failed to connect to %s: %v"
 msgstr "не удалось подключиться к %s: %v"
 
@@ -4601,7 +4609,7 @@ msgstr "не удалось создать каталог .ssh: %v"
 msgid "failed to create database on target: %v"
 msgstr "не удалось создать базу данных на целевом сервере: %v"
 
-#: internal/biz/toolbox_migration_import.go:166
+#: internal/biz/toolbox_migration_import.go:173
 #: internal/biz/toolbox_migration_push.go:197
 msgid "failed to create database user on target: %v"
 msgstr "не удалось создать пользователя базы данных на целевом сервере: %v"
@@ -4642,7 +4650,7 @@ msgstr "не удалось создать файл passwd: %v"
 msgid "failed to create physical volume: %v"
 msgstr "не удалось создать физический том: %v"
 
-#: internal/data/project.go:265
+#: internal/data/project.go:280
 msgid "failed to create project directory"
 msgstr "не удалось создать каталог проекта"
 
@@ -4650,7 +4658,7 @@ msgstr "не удалось создать каталог проекта"
 msgid "failed to create project on target: %v"
 msgstr "не удалось создать проект на целевом сервере: %v"
 
-#: internal/biz/toolbox_migration.go:409
+#: internal/biz/toolbox_migration.go:410
 msgid "failed to create source backup: %v"
 msgstr "не удалось создать резервную копию на исходном сервере: %v"
 
@@ -4686,7 +4694,7 @@ msgstr "не удалось удалить конфигурацию сервер
 msgid "failed to delete stream upstream config: %v"
 msgstr "не удалось удалить конфигурацию upstream Stream: %v"
 
-#: internal/data/project.go:318
+#: internal/data/project.go:333
 msgid "failed to delete systemd config"
 msgstr "не удалось удалить конфигурацию systemd"
 
@@ -4694,7 +4702,7 @@ msgstr "не удалось удалить конфигурацию systemd"
 msgid "failed to detach eBPF program"
 msgstr "не удалось отключить программу eBPF"
 
-#: internal/service/systemctl.go:81
+#: internal/service/systemctl.go:98
 msgid "failed to disable %s service: %v"
 msgstr "не удалось отключить службу %s: %v"
 
@@ -4702,7 +4710,7 @@ msgstr "не удалось отключить службу %s: %v"
 msgid "failed to disable expired website"
 msgstr "не удалось отключить сайт с истекшим сроком действия"
 
-#: internal/biz/website.go:434
+#: internal/biz/website.go:439
 msgid "failed to discard unissued website cert"
 msgstr "не удалось удалить невыпущенный сертификат сайта"
 
@@ -4711,7 +4719,7 @@ msgstr "не удалось удалить невыпущенный сертиф
 msgid "failed to download ipdb"
 msgstr "не удалось скачать базу ipdb"
 
-#: internal/biz/toolbox_migration.go:421
+#: internal/biz/toolbox_migration.go:422
 msgid "failed to download source backup: %v"
 msgstr "не удалось скачать резервную копию с исходного сервера: %v"
 
@@ -4723,7 +4731,7 @@ msgstr "не удалось удалить замененные записи з�
 msgid "failed to drop stale tamper entries"
 msgstr "не удалось удалить устаревшие записи защиты от изменений"
 
-#: internal/service/systemctl.go:75
+#: internal/service/systemctl.go:92
 msgid "failed to enable %s service: %v"
 msgstr "не удалось включить службу %s: %v"
 
@@ -4762,7 +4770,7 @@ msgstr "не удалось создать самоподписанный сер
 msgid "failed to generate self-signed certificate: %v"
 msgstr "не удалось создать самоподписанный сертификат: %v"
 
-#: internal/data/project.go:269
+#: internal/data/project.go:284
 msgid "failed to generate systemd config"
 msgstr "не удалось создать конфигурацию systemd"
 
@@ -4775,11 +4783,15 @@ msgstr "не удалось получить сведения о %s: %v"
 msgid "failed to get %s service enable status: %v"
 msgstr "не удалось узнать, включена ли служба %s: %v"
 
+#: internal/service/systemctl.go:83
+msgid "failed to get %s service resource usage: %v"
+msgstr "не удалось получить данные о потреблении ресурсов службой %s: %v"
+
 #: internal/service/systemctl.go:50
 msgid "failed to get %s service running status: %v"
 msgstr "не удалось узнать, работает ли служба %s: %v"
 
-#: internal/apps/elasticsearch/app.go:81
+#: internal/apps/elasticsearch/app.go:77
 #: internal/apps/redis/app.go:91
 msgid "failed to get %s status: %v"
 msgstr "не удалось получить состояние %s: %v"
@@ -4809,7 +4821,7 @@ msgstr "не удалось получить пароль администрат
 msgid "failed to get MySQL status: %v"
 msgstr "не удалось получить состояние MySQL: %v"
 
-#: internal/service/toolbox_system.go:235
+#: internal/service/toolbox_system.go:252
 msgid "failed to get NTP configuration: %v"
 msgstr "не удалось получить конфигурацию NTP: %v"
 
@@ -4825,7 +4837,7 @@ msgstr "не удалось получить состояние OPcache: %v"
 msgid "failed to get SMART info for device %s"
 msgstr "не удалось получить данные SMART для устройства %s"
 
-#: internal/service/toolbox_system.go:53
+#: internal/service/toolbox_system.go:55
 msgid "failed to get SWAP: %v"
 msgstr "не удалось получить сведения о swap: %v"
 
@@ -4847,7 +4859,7 @@ msgstr "не удалось получить пользователя панел
 msgid "failed to get apache workers: %v"
 msgstr "не удалось получить рабочие процессы Apache: %v"
 
-#: internal/service/toolbox_system.go:159
+#: internal/service/toolbox_system.go:176
 msgid "failed to get available timezones: %v"
 msgstr "не удалось получить список доступных часовых поясов: %v"
 
@@ -4860,7 +4872,7 @@ msgstr "не удалось получить сертификаты"
 msgid "failed to get disk list: %v"
 msgstr "не удалось получить список дисков: %v"
 
-#: internal/service/toolbox_system.go:102
+#: internal/service/toolbox_system.go:131
 msgid "failed to get disk space: %v"
 msgstr "не удалось получить сведения о месте на диске: %v"
 
@@ -4888,8 +4900,8 @@ msgstr "не удалось получить файл шаблона главн�
 msgid "failed to get kafka status: %v"
 msgstr "не удалось получить состояние Kafka: %v"
 
-#: internal/apps/supervisor/app.go:143
-#: internal/apps/supervisor/app.go:311
+#: internal/apps/supervisor/app.go:146
+#: internal/apps/supervisor/app.go:314
 msgid "failed to get log path for process %s: %v"
 msgstr "не удалось получить путь к журналу процесса %s: %v"
 
@@ -4945,18 +4957,18 @@ msgid "failed to get system info: %v"
 msgstr "не удалось получить сведения о системе: %v"
 
 #: internal/service/home.go:373
-#: internal/service/ws.go:467
+#: internal/service/ws.go:494
 msgid "failed to get the latest version download link"
 msgstr "не удалось получить ссылку для скачивания последней версии"
 
 #: internal/service/home.go:307
 #: internal/service/home.go:329
 #: internal/service/home.go:369
-#: internal/service/ws.go:463
+#: internal/service/ws.go:491
 msgid "failed to get the latest version: %v"
 msgstr "не удалось получить последнюю версию: %v"
 
-#: internal/apps/fail2ban/app.go:254
+#: internal/apps/fail2ban/app.go:263
 msgid "failed to get the status of rule %s: %v"
 msgstr "не удалось получить состояние правила %s: %v"
 
@@ -4964,7 +4976,7 @@ msgstr "не удалось получить состояние правила %
 msgid "failed to get the update information: %v"
 msgstr "не удалось получить сведения об обновлении: %v"
 
-#: internal/service/toolbox_system.go:148
+#: internal/service/toolbox_system.go:165
 msgid "failed to get timezone: %v"
 msgstr "не удалось получить часовой пояс: %v"
 
@@ -5025,7 +5037,7 @@ msgstr "не удалось подключить раздел: %v"
 msgid "failed to obtain panel certificate via ACME"
 msgstr "не удалось получить сертификат панели через ACME"
 
-#: internal/data/ssh.go:372
+#: internal/data/ssh.go:373
 msgid "failed to open sftp session on %s: %v"
 msgstr "не удалось открыть сеанс SFTP на %s: %v"
 
@@ -5064,7 +5076,7 @@ msgstr "не удалось разобрать закрытый ключ: %v"
 msgid "failed to parse smartctl output: %v"
 msgstr "не удалось разобрать вывод smartctl: %v"
 
-#: internal/data/project.go:98
+#: internal/data/project.go:102
 msgid "failed to parse systemd config"
 msgstr "не удалось разобрать конфигурацию systemd"
 
@@ -5089,7 +5101,7 @@ msgstr "не удалось сохранить журнал защиты от и
 msgid "failed to protect new tamper entries"
 msgstr "не удалось установить защиту от изменений для новых записей"
 
-#: internal/service/ws.go:396
+#: internal/service/ws.go:397
 msgid "failed to pull image: %v"
 msgstr "не удалось скачать образ: %v"
 
@@ -5101,12 +5113,12 @@ msgstr "не удалось получить список сайтов с ист
 msgid "failed to read certificate files: %v"
 msgstr "не удалось прочитать файлы сертификата: %v"
 
-#: internal/service/ws.go:100
+#: internal/service/ws.go:101
 msgid "failed to read command output: %v"
 msgstr "не удалось прочитать вывод команды: %v"
 
-#: internal/service/ws.go:205
-#: internal/service/ws.go:78
+#: internal/service/ws.go:206
+#: internal/service/ws.go:79
 msgid "failed to read command: %v"
 msgstr "не удалось прочитать команду: %v"
 
@@ -5130,9 +5142,9 @@ msgstr "не удалось прочитать fstab: %v"
 msgid "failed to read generated key: %v"
 msgstr "не удалось прочитать созданный ключ: %v"
 
-#: internal/service/ws.go:290
-#: internal/service/ws.go:387
-#: internal/service/ws.go:539
+#: internal/service/ws.go:291
+#: internal/service/ws.go:388
+#: internal/service/ws.go:545
 msgid "failed to read params: %v"
 msgstr "не удалось прочитать параметры: %v"
 
@@ -5149,7 +5161,7 @@ msgstr "не удалось прочитать кольцевой буфер"
 msgid "failed to read scan blocks"
 msgstr "не удалось прочитать записи о блокировках за сканирование"
 
-#: internal/biz/toolbox_migration.go:389
+#: internal/biz/toolbox_migration.go:390
 msgid "failed to read source resource detail: %v"
 msgstr "не удалось получить сведения об исходном ресурсе: %v"
 
@@ -5204,7 +5216,7 @@ msgstr "не удалось обновить данные подписки бр�
 msgid "failed to refresh renewal info"
 msgstr "не удалось обновить сведения о продлении"
 
-#: internal/biz/toolbox_migration.go:296
+#: internal/biz/toolbox_migration.go:297
 msgid "failed to refresh source resource list: %v"
 msgstr "не удалось обновить список исходных ресурсов: %v"
 
@@ -5212,7 +5224,7 @@ msgstr "не удалось обновить список исходных ре�
 msgid "failed to register account: %v"
 msgstr "не удалось зарегистрировать учетную запись: %v"
 
-#: internal/service/systemctl.go:93
+#: internal/service/systemctl.go:110
 msgid "failed to reload %s service: %v"
 msgstr "не удалось перезагрузить службу %s: %v"
 
@@ -5240,7 +5252,7 @@ msgstr "не удалось удалить физический том: %v"
 msgid "failed to remove volume group: %v"
 msgstr "не удалось удалить группу томов: %v"
 
-#: internal/data/project.go:310
+#: internal/data/project.go:325
 msgid "failed to rename systemd config"
 msgstr "не удалось переименовать конфигурацию systemd"
 
@@ -5278,7 +5290,7 @@ msgstr "не удалось сбросить пароль: %v"
 msgid "failed to resize filesystem: %v"
 msgstr "не удалось изменить размер файловой системы: %v"
 
-#: internal/service/systemctl.go:87
+#: internal/service/systemctl.go:104
 msgid "failed to restart %s service: %v"
 msgstr "не удалось перезапустить службу %s: %v"
 
@@ -5286,7 +5298,7 @@ msgstr "не удалось перезапустить службу %s: %v"
 msgid "failed to restart pgAdmin: %v"
 msgstr "не удалось перезапустить pgAdmin: %v"
 
-#: internal/biz/database.go:245
+#: internal/biz/database.go:244
 msgid "failed to revoke privileges on the deleted database"
 msgstr "не удалось отозвать привилегии после удаления базы данных"
 
@@ -5302,7 +5314,7 @@ msgstr "не удалось откатить изменения сетевого
 msgid "failed to run benchmark: %v"
 msgstr "не удалось выполнить тест производительности: %v"
 
-#: internal/service/ws.go:84
+#: internal/service/ws.go:85
 msgid "failed to run command: %v"
 msgstr "не удалось выполнить команду: %v"
 
@@ -5351,11 +5363,11 @@ msgstr "не удалось отправить уведомление о про�
 msgid "failed to set MongoDB admin password: %v"
 msgstr "не удалось задать пароль администратора MongoDB: %v"
 
-#: internal/service/toolbox_system.go:255
+#: internal/service/toolbox_system.go:272
 msgid "failed to set NTP servers: %v"
 msgstr "не удалось задать NTP-серверы: %v"
 
-#: internal/service/toolbox_system.go:126
+#: internal/service/toolbox_system.go:150
 msgid "failed to set SWAP permission: %v"
 msgstr "не удалось установить права на swap-файл: %v"
 
@@ -5363,11 +5375,11 @@ msgstr "не удалось установить права на swap-файл: 
 msgid "failed to set database owner on target: %v"
 msgstr "не удалось назначить владельца базы данных на целевом сервере: %v"
 
-#: internal/service/toolbox_system.go:281
+#: internal/service/toolbox_system.go:298
 msgid "failed to set hostname: %v"
 msgstr "не удалось задать имя хоста: %v"
 
-#: internal/service/toolbox_system.go:304
+#: internal/service/toolbox_system.go:321
 msgid "failed to set hosts: %v"
 msgstr "не удалось сохранить файл hosts: %v"
 
@@ -5377,11 +5389,11 @@ msgstr "не удалось сохранить файл hosts: %v"
 msgid "failed to set postgres password: %v"
 msgstr "не удалось задать пароль пользователя postgres: %v"
 
-#: internal/service/systemctl.go:99
+#: internal/service/systemctl.go:116
 msgid "failed to start %s service: %v"
 msgstr "не удалось запустить службу %s: %v"
 
-#: internal/service/ws.go:359
+#: internal/service/ws.go:360
 msgid "failed to start container terminal: %v"
 msgstr "не удалось запустить терминал контейнера: %v"
 
@@ -5397,7 +5409,7 @@ msgstr "не удалось запустить отслеживание файл
 msgid "failed to start website stat listener"
 msgstr "не удалось запустить приемник статистики сайтов"
 
-#: internal/service/systemctl.go:105
+#: internal/service/systemctl.go:122
 msgid "failed to stop %s service: %v"
 msgstr "не удалось остановить службу %s: %v"
 
@@ -5434,7 +5446,7 @@ msgstr "не удалось изменить порт SSH: %v"
 msgid "failed to update apps cache"
 msgstr "не удалось обновить кэш приложений"
 
-#: internal/service/toolbox_ssh.go:253
+#: internal/service/toolbox_ssh.go:252
 msgid "failed to update authorized_keys: %v"
 msgstr "не удалось обновить authorized_keys: %v"
 
@@ -5578,27 +5590,27 @@ msgstr "не удалось записать данные в Memcached: %v"
 msgid "failed to write webhook script: %v"
 msgstr "не удалось записать скрипт WebHook: %v"
 
-#: internal/service/file.go:556
+#: internal/service/file.go:561
 msgid "file compress task created"
 msgstr "задача сжатия файлов создана"
 
-#: internal/service/file.go:138
+#: internal/service/file.go:143
 msgid "file content viewed"
 msgstr "просмотрено содержимое файла"
 
-#: internal/service/file.go:408
+#: internal/service/file.go:413
 msgid "file copied"
 msgstr "файл скопирован"
 
-#: internal/service/file.go:94
+#: internal/service/file.go:99
 msgid "file created"
 msgstr "файл создан"
 
-#: internal/service/file.go:332
+#: internal/service/file.go:337
 msgid "file deleted"
 msgstr "файл удален"
 
-#: internal/service/file.go:428
+#: internal/service/file.go:433
 msgid "file downloaded"
 msgstr "файл скачан"
 
@@ -5618,27 +5630,27 @@ msgstr "запись в избранном обновлена"
 msgid "file is required"
 msgstr "необходимо указать файл"
 
-#: internal/service/file.go:115
+#: internal/service/file.go:120
 msgid "file is too large, please download it to view"
 msgstr "файл слишком большой, скачайте его для просмотра"
 
-#: internal/service/file.go:665
+#: internal/service/file.go:670
 msgid "file list viewed"
 msgstr "просмотрен список файлов"
 
-#: internal/service/file.go:191
+#: internal/service/file.go:196
 msgid "file log viewed"
 msgstr "просмотрен файл журнала"
 
-#: internal/service/file.go:404
+#: internal/service/file.go:409
 msgid "file moved"
 msgstr "файл перемещен"
 
-#: internal/service/file.go:527
+#: internal/service/file.go:532
 msgid "file permission updated"
 msgstr "права на файл изменены"
 
-#: internal/service/file.go:307
+#: internal/service/file.go:312
 msgid "file saved"
 msgstr "файл сохранен"
 
@@ -5654,16 +5666,16 @@ msgstr "общий доступ к файлу отменен"
 msgid "file share downloaded"
 msgstr "файл скачан по ссылке для общего доступа"
 
-#: internal/service/file.go:271
+#: internal/service/file.go:276
 msgid "file truncated"
 msgstr "файл очищен"
 
-#: internal/service/file.go:587
+#: internal/service/file.go:592
 msgid "file uncompress task created"
 msgstr "задача распаковки файла создана"
 
-#: internal/service/file.go:381
-#: internal/service/file.go:821
+#: internal/service/file.go:386
+#: internal/service/file.go:826
 msgid "file uploaded"
 msgstr "файл загружен"
 
@@ -5815,7 +5827,7 @@ msgstr "пароль пользователя FTP изменен"
 msgid "gRPC is a high-performance, open-source, and general-purpose RPC framework"
 msgstr "gRPC — высокопроизводительный универсальный RPC-фреймворк с открытым исходным кодом"
 
-#: internal/apps/fail2ban/app.go:131
+#: internal/apps/fail2ban/app.go:140
 msgid "get service port failed, please check if it is installed"
 msgstr "не удалось получить порт службы, проверьте, установлена ли она"
 
@@ -5851,19 +5863,19 @@ msgstr "больше"
 msgid "greater than or equal to"
 msgstr "больше или равно"
 
-#: internal/service/toolbox_system.go:286
+#: internal/service/toolbox_system.go:303
 msgid "hostname updated"
 msgstr "имя хоста изменено"
 
-#: internal/service/toolbox_system.go:268
+#: internal/service/toolbox_system.go:285
 msgid "hostname viewed"
 msgstr "просмотрено имя хоста"
 
-#: internal/service/toolbox_system.go:308
+#: internal/service/toolbox_system.go:325
 msgid "hosts file saved"
 msgstr "файл hosts сохранен"
 
-#: internal/service/toolbox_system.go:292
+#: internal/service/toolbox_system.go:309
 msgid "hosts file viewed"
 msgstr "просмотрен файл hosts"
 
@@ -5887,13 +5899,13 @@ msgstr "образ импортирован"
 msgid "image list viewed"
 msgstr "просмотрен список образов"
 
-#: internal/service/ws.go:404
+#: internal/service/ws.go:405
 msgid "image pull error"
 msgstr "ошибка скачивания образа"
 
 #: internal/biz/container_image.go:68
 #: internal/biz/container_image.go:96
-#: internal/service/ws.go:425
+#: internal/service/ws.go:426
 msgid "image pulled"
 msgstr "образ скачан"
 
@@ -6173,11 +6185,11 @@ msgstr "ошибка сериализации данных о ходе мигр�
 msgid "maximum number of custom configurations reached (limit: %d)"
 msgstr "достигнуто максимальное число пользовательских конфигураций (лимит: %d)"
 
-#: internal/service/setting.go:156
+#: internal/service/setting.go:162
 msgid "memo updated"
 msgstr "заметки обновлены"
 
-#: internal/service/setting.go:139
+#: internal/service/setting.go:145
 msgid "memo viewed"
 msgstr "просмотрены заметки"
 
@@ -6235,7 +6247,7 @@ msgstr "настройки мониторинга обновлены"
 msgid "monitor setting viewed"
 msgstr "просмотрены настройки мониторинга"
 
-#: internal/biz/cron.go:240
+#: internal/biz/cron.go:246
 msgid "more than one directory gets the backup name %s, use placeholders such as {parent} or {path} in the backup name to tell them apart"
 msgstr "имя резервной копии %s получают сразу несколько каталогов; чтобы различать их, используйте в имени переменные, например {parent} или {path}"
 
@@ -6374,8 +6386,8 @@ msgstr "upstream Nginx Stream обновлен"
 msgid "no RAID configuration detected"
 msgstr "конфигурация RAID не обнаружена"
 
-#: internal/biz/toolbox_migration_import.go:109
-#: internal/biz/toolbox_migration_import.go:159
+#: internal/biz/toolbox_migration_import.go:116
+#: internal/biz/toolbox_migration_import.go:166
 msgid "no compatible database server is installed on the target"
 msgstr "на целевом сервере не установлен совместимый сервер базы данных"
 
@@ -6456,11 +6468,11 @@ msgstr "настройки уведомлений обновлены"
 msgid "notify setting viewed"
 msgstr "просмотрены настройки уведомлений"
 
-#: internal/service/toolbox_system.go:259
+#: internal/service/toolbox_system.go:276
 msgid "ntp servers updated"
 msgstr "NTP-серверы обновлены"
 
-#: internal/service/toolbox_system.go:239
+#: internal/service/toolbox_system.go:256
 msgid "ntp servers viewed"
 msgstr "просмотрены NTP-серверы"
 
@@ -6472,11 +6484,11 @@ msgstr "получение и сохранение сертификата"
 msgid "only PHP runtime websites can be migrated: %s"
 msgstr "перенести можно только сайты со средой выполнения PHP: %s"
 
-#: internal/service/file.go:356
+#: internal/service/file.go:361
 msgid "open file error: %v"
 msgstr "ошибка открытия файла: %v"
 
-#: internal/service/file.go:740
+#: internal/service/file.go:745
 msgid "open upload file error: %v"
 msgstr "ошибка открытия загружаемого файла: %v"
 
@@ -6492,7 +6504,7 @@ msgstr "после обновления отсутствует исполняе�
 msgid "panel certificate"
 msgstr "сертификат панели"
 
-#: internal/service/setting.go:108
+#: internal/service/setting.go:114
 msgid "panel certificate obtained"
 msgstr "сертификат панели получен"
 
@@ -6500,7 +6512,7 @@ msgstr "сертификат панели получен"
 msgid "panel certificate renewed"
 msgstr "сертификат панели продлен"
 
-#: internal/service/setting.go:127
+#: internal/service/setting.go:133
 msgid "panel certificate updated"
 msgstr "сертификат панели обновлен"
 
@@ -6550,7 +6562,7 @@ msgstr "отсутствует файл службы панели"
 msgid "panel settings updated"
 msgstr "настройки панели обновлены"
 
-#: internal/service/setting.go:53
+#: internal/service/setting.go:56
 msgid "panel settings viewed"
 msgstr "просмотрены настройки панели"
 
@@ -6606,8 +6618,8 @@ msgstr "путь не существует: %s"
 msgid "path is not a directory: %s"
 msgstr "путь не является каталогом: %s"
 
-#: internal/service/file.go:163
-#: internal/service/ws.go:118
+#: internal/service/file.go:168
+#: internal/service/ws.go:119
 msgid "path, service or container is required"
 msgstr "необходимо указать путь, службу или контейнер"
 
@@ -6718,13 +6730,13 @@ msgstr "состояние ping изменено"
 msgid "please cancel the task first"
 msgstr "сначала отмените задачу"
 
-#: internal/biz/toolbox_migration.go:472
+#: internal/biz/toolbox_migration.go:473
 msgid "please connect to the source server first"
 msgstr "сначала подключитесь к исходному серверу"
 
 #: internal/biz/user.go:154
-#: internal/service/file.go:1027
-#: internal/service/file.go:319
+#: internal/service/file.go:1050
+#: internal/service/file.go:324
 #: internal/service/website.go:149
 #: internal/service/website.go:187
 msgid "please don't do this"
@@ -6782,23 +6794,23 @@ msgstr "сеанс PostgreSQL завершен"
 msgid "preparing renewal"
 msgstr "подготовка к продлению"
 
-#: internal/apps/supervisor/app.go:256
+#: internal/apps/supervisor/app.go:259
 msgid "process %s already exists"
 msgstr "процесс %s уже существует"
 
-#: internal/service/process.go:104
+#: internal/service/process.go:113
 msgid "process killed"
 msgstr "процесс принудительно завершен"
 
-#: internal/service/process.go:77
+#: internal/service/process.go:86
 msgid "process list viewed"
 msgstr "просмотрен список процессов"
 
-#: internal/service/process.go:130
+#: internal/service/process.go:139
 msgid "process signal sent"
 msgstr "сигнал отправлен процессу"
 
-#: internal/service/process.go:149
+#: internal/service/process.go:158
 msgid "process viewed"
 msgstr "просмотрен процесс"
 
@@ -6814,7 +6826,7 @@ msgstr "не удалось создать резервную копию про�
 msgid "project created"
 msgstr "проект создан"
 
-#: internal/biz/project.go:205
+#: internal/biz/project.go:213
 msgid "project deleted"
 msgstr "проект удален"
 
@@ -6823,6 +6835,7 @@ msgid "project list viewed"
 msgstr "просмотрен список проектов"
 
 #: internal/biz/project.go:108
+#: internal/biz/project.go:142
 msgid "project name already exists"
 msgstr "проект с таким именем уже существует"
 
@@ -6830,7 +6843,7 @@ msgstr "проект с таким именем уже существует"
 msgid "project status"
 msgstr "состояние проекта"
 
-#: internal/biz/project.go:175
+#: internal/biz/project.go:183
 msgid "project updated"
 msgstr "проект обновлен"
 
@@ -6934,7 +6947,7 @@ msgstr "просмотрен ключ Redis"
 msgid "relay password is required"
 msgstr "укажите пароль релея"
 
-#: internal/service/file.go:459
+#: internal/service/file.go:464
 msgid "remote download task created"
 msgstr "задача скачивания по URL создана"
 
@@ -6946,7 +6959,7 @@ msgstr "продление сертификата, домены: %s"
 msgid "request body is too large, the maximum is %d MB"
 msgstr "слишком большое тело запроса, максимум — %d МБ"
 
-#: internal/biz/toolbox_migration.go:455
+#: internal/biz/toolbox_migration.go:456
 #: internal/data/toolbox_migration_baota.go:556
 #: internal/data/toolbox_migration_baota.go:582
 #: internal/data/toolbox_migration_baota.go:598
@@ -6967,7 +6980,7 @@ msgstr "правила rewrite, пользовательские конфигу�
 msgid "root password updated"
 msgstr "пароль root изменен"
 
-#: internal/service/toolbox_ssh.go:260
+#: internal/service/toolbox_ssh.go:259
 msgid "root ssh key generated"
 msgstr "SSH-ключ root создан"
 
@@ -6991,16 +7004,16 @@ msgstr "просмотрен список модулей Rsync"
 msgid "rsync module updated"
 msgstr "модуль Rsync обновлен"
 
-#: internal/apps/fail2ban/app.go:251
+#: internal/apps/fail2ban/app.go:260
 msgid "rule %s is not running, please try restarting Fail2ban"
 msgstr "правило %s не запущено, попробуйте перезапустить Fail2ban"
 
-#: internal/apps/fail2ban/app.go:141
+#: internal/apps/fail2ban/app.go:150
 msgid "rule already exists"
 msgstr "правило уже существует"
 
-#: internal/apps/fail2ban/app.go:181
-#: internal/apps/fail2ban/app.go:213
+#: internal/apps/fail2ban/app.go:190
+#: internal/apps/fail2ban/app.go:222
 msgid "rule not found"
 msgstr "правило не найдено"
 
@@ -7027,11 +7040,11 @@ msgstr "точка монтирования S3fs удалена"
 msgid "s3fs mount list viewed"
 msgstr "просмотрен список точек монтирования S3fs"
 
-#: internal/service/file.go:699
-#: internal/service/file.go:747
-#: internal/service/file.go:757
-#: internal/service/file.go:775
+#: internal/service/file.go:704
+#: internal/service/file.go:752
+#: internal/service/file.go:762
 #: internal/service/file.go:780
+#: internal/service/file.go:785
 msgid "save chunk error: %v"
 msgstr "ошибка сохранения части: %v"
 
@@ -7088,31 +7101,31 @@ msgstr "сервер перезагружен"
 msgid "service %s is not running"
 msgstr "служба %s не работает"
 
-#: internal/service/systemctl.go:80
+#: internal/service/systemctl.go:97
 msgid "service disabled"
 msgstr "служба отключена"
 
-#: internal/service/systemctl.go:74
+#: internal/service/systemctl.go:91
 msgid "service enabled"
 msgstr "служба включена"
 
-#: internal/service/systemctl.go:140
+#: internal/service/systemctl.go:157
 msgid "service log cleared"
 msgstr "журнал службы очищен"
 
-#: internal/service/file.go:917
+#: internal/service/file.go:937
 msgid "service log viewed"
 msgstr "просмотрен журнал службы"
 
-#: internal/service/systemctl.go:92
+#: internal/service/systemctl.go:109
 msgid "service reloaded"
 msgstr "служба перезагружена"
 
-#: internal/service/systemctl.go:86
+#: internal/service/systemctl.go:103
 msgid "service restarted"
 msgstr "служба перезапущена"
 
-#: internal/service/systemctl.go:98
+#: internal/service/systemctl.go:115
 msgid "service started"
 msgstr "служба запущена"
 
@@ -7120,7 +7133,7 @@ msgstr "служба запущена"
 msgid "service status"
 msgstr "состояние службы"
 
-#: internal/service/systemctl.go:104
+#: internal/service/systemctl.go:121
 msgid "service stopped"
 msgstr "служба остановлена"
 
@@ -7165,11 +7178,11 @@ msgstr "пакет smartmontools не установлен, сначала ус�
 msgid "some of the selected websites do not exist"
 msgstr "некоторые из выбранных сайтов не существуют"
 
-#: internal/service/ws.go:298
+#: internal/service/ws.go:299
 msgid "source and destination are the same file"
 msgstr "исходный и целевой файлы совпадают"
 
-#: internal/service/ws.go:294
+#: internal/service/ws.go:295
 msgid "source and destination path are required"
 msgstr "необходимо указать исходный и целевой пути"
 
@@ -7233,7 +7246,7 @@ msgstr "настройка входа по ключу на сервере SSH о
 msgid "ssh server root login updated"
 msgstr "настройка входа root на сервере SSH обновлена"
 
-#: internal/service/ws.go:265
+#: internal/service/ws.go:266
 msgid "ssh session opened"
 msgstr "открыт сеанс SSH"
 
@@ -7264,39 +7277,39 @@ msgstr "конфигурация upstream Stream уже существует: %s
 msgid "stream upstream not found: %s"
 msgstr "upstream Stream не найден: %s"
 
-#: internal/apps/supervisor/app.go:191
+#: internal/apps/supervisor/app.go:194
 msgid "supervisor process config saved"
 msgstr "конфигурация процесса Supervisor сохранена"
 
-#: internal/apps/supervisor/app.go:289
+#: internal/apps/supervisor/app.go:292
 msgid "supervisor process created"
 msgstr "процесс Supervisor создан"
 
-#: internal/apps/supervisor/app.go:333
+#: internal/apps/supervisor/app.go:336
 msgid "supervisor process deleted"
 msgstr "процесс Supervisor удален"
 
-#: internal/apps/supervisor/app.go:113
+#: internal/apps/supervisor/app.go:116
 msgid "supervisor process list viewed"
 msgstr "просмотрен список процессов Supervisor"
 
-#: internal/apps/supervisor/app.go:130
+#: internal/apps/supervisor/app.go:133
 msgid "supervisor process restarted"
 msgstr "процесс Supervisor перезапущен"
 
-#: internal/apps/supervisor/app.go:242
+#: internal/apps/supervisor/app.go:245
 msgid "supervisor process setting updated"
 msgstr "настройки процесса Supervisor обновлены"
 
-#: internal/apps/supervisor/app.go:122
+#: internal/apps/supervisor/app.go:125
 msgid "supervisor process started"
 msgstr "процесс Supervisor запущен"
 
-#: internal/apps/supervisor/app.go:126
+#: internal/apps/supervisor/app.go:129
 msgid "supervisor process stopped"
 msgstr "процесс Supervisor остановлен"
 
-#: internal/service/toolbox_system.go:141
+#: internal/service/toolbox_system.go:98
 msgid "swap updated"
 msgstr "настройки swap обновлены"
 
@@ -7304,7 +7317,7 @@ msgstr "настройки swap обновлены"
 msgid "swap usage"
 msgstr "использование swap"
 
-#: internal/service/toolbox_system.go:64
+#: internal/service/toolbox_system.go:66
 msgid "swap viewed"
 msgstr "просмотрены настройки swap"
 
@@ -7312,11 +7325,11 @@ msgstr "просмотрены настройки swap"
 msgid "sync from server %s"
 msgstr "синхронизировано с сервера %s"
 
-#: internal/service/toolbox_system.go:228
+#: internal/service/toolbox_system.go:245
 msgid "system time synced"
 msgstr "системное время синхронизировано"
 
-#: internal/service/toolbox_system.go:201
+#: internal/service/toolbox_system.go:218
 msgid "system time updated"
 msgstr "системное время изменено"
 
@@ -7410,13 +7423,14 @@ msgstr "не удалось выполнить команду на целево�
 msgid "target import failed: %v"
 msgstr "не удалось выполнить импорт на целевом сервере: %v"
 
-#: internal/service/file.go:111
+#: internal/service/file.go:116
 msgid "target is a directory"
 msgstr "целевой объект является каталогом"
 
-#: internal/service/file.go:343
-#: internal/service/file.go:682
-#: internal/service/file.go:812
+#: internal/service/file.go:348
+#: internal/service/file.go:687
+#: internal/service/file.go:80
+#: internal/service/file.go:817
 msgid "target path %s already exists"
 msgstr "целевой путь %s уже существует"
 
@@ -7456,7 +7470,7 @@ msgstr "просмотрен список шаблонов"
 msgid "template viewed"
 msgstr "просмотрен шаблон"
 
-#: internal/service/ws.go:220
+#: internal/service/ws.go:221
 msgid "terminal session opened"
 msgstr "открыт сеанс терминала"
 
@@ -7464,7 +7478,7 @@ msgstr "открыт сеанс терминала"
 msgid "the administrator account used by the panel cannot be deleted"
 msgstr "учетную запись администратора, которую использует панель, нельзя удалить"
 
-#: internal/biz/cron.go:236
+#: internal/biz/cron.go:242
 msgid "the backup name for %s must not be empty or contain a slash"
 msgstr "имя резервной копии для %s не должно быть пустым или содержать косую черту"
 
@@ -7476,7 +7490,7 @@ msgstr "соединение с целевым сервером прервано
 msgid "the created website could not be found on target"
 msgstr "созданный сайт не найден на целевом сервере"
 
-#: internal/biz/toolbox_migration_import.go:131
+#: internal/biz/toolbox_migration_import.go:138
 msgid "the database was imported but the source password was unavailable; reset the database user password and update the website configuration manually"
 msgstr "база данных импортирована, но получить исходный пароль не удалось; сбросьте пароль пользователя базы данных и обновите конфигурацию сайта вручную"
 
@@ -7488,15 +7502,15 @@ msgstr "домен по умолчанию нельзя удалить"
 msgid "the file system of the panel directory does not support direct IO, disk performance cannot be measured"
 msgstr "файловая система каталога панели не поддерживает прямой ввод-вывод (direct IO), измерить производительность диска невозможно"
 
-#: internal/biz/toolbox_migration_import.go:40
-#: internal/biz/toolbox_migration_import.go:58
-#: internal/biz/toolbox_migration_import.go:72
-#: internal/biz/toolbox_migration_import.go:77
+#: internal/biz/toolbox_migration_import.go:41
+#: internal/biz/toolbox_migration_import.go:59
+#: internal/biz/toolbox_migration_import.go:74
+#: internal/biz/toolbox_migration_import.go:79
 msgid "the name contains characters not allowed by AcePanel"
 msgstr "имя содержит символы, недопустимые в AcePanel"
 
 #: internal/biz/database_server.go:184
-#: internal/biz/toolbox_migration_import.go:38
+#: internal/biz/toolbox_migration_import.go:39
 msgid "the name is reserved by AcePanel"
 msgstr "это имя зарезервировано AcePanel"
 
@@ -7509,23 +7523,23 @@ msgstr "каталог панели находится в файловой си�
 msgid "the private key does not match the certificate"
 msgstr "закрытый ключ не соответствует сертификату"
 
-#: internal/biz/toolbox_migration_import.go:380
+#: internal/biz/toolbox_migration_import.go:387
 msgid "the project was migrated, but its reverse proxy website already exists on the target"
 msgstr "проект перенесен, но его сайт с обратным прокси уже существует на целевом сервере"
 
-#: internal/biz/toolbox_migration_import.go:390
+#: internal/biz/toolbox_migration_import.go:397
 msgid "the project was migrated, but its reverse proxy website could not be created: %v"
 msgstr "проект перенесен, но не удалось создать его сайт с обратным прокси: %v"
 
-#: internal/biz/toolbox_migration_import.go:357
+#: internal/biz/toolbox_migration_import.go:364
 msgid "the project was not started; start it manually"
 msgstr "проект не запущен; запустите его вручную"
 
-#: internal/biz/toolbox_migration_import.go:116
+#: internal/biz/toolbox_migration_import.go:123
 msgid "the source PostgreSQL major version is newer than the target version"
 msgstr "основная версия PostgreSQL на исходном сервере новее, чем на целевом"
 
-#: internal/biz/toolbox_migration_import.go:353
+#: internal/biz/toolbox_migration_import.go:360
 msgid "the source Python virtual environment was not migrated; create an environment, install dependencies, and start the project manually"
 msgstr "виртуальное окружение Python не перенесено с исходного сервера; создайте окружение, установите зависимости и запустите проект вручную"
 
@@ -7535,7 +7549,7 @@ msgstr "виртуальное окружение Python не перенесен
 msgid "the source backup did not finish in time"
 msgstr "резервное копирование на исходном сервере не завершилось вовремя"
 
-#: internal/biz/toolbox_migration_import.go:136
+#: internal/biz/toolbox_migration_import.go:143
 msgid "the source is MariaDB and the target is MySQL"
 msgstr "на исходном сервере MariaDB, а на целевом — MySQL"
 
@@ -7543,12 +7557,12 @@ msgstr "на исходном сервере MariaDB, а на целевом —
 msgid "the source path is empty"
 msgstr "исходный путь не указан"
 
-#: internal/biz/toolbox_migration_import.go:314
+#: internal/biz/toolbox_migration_import.go:321
 #: internal/data/toolbox_migration_baota.go:615
 msgid "the source project start command is missing"
 msgstr "у исходного проекта не указана команда запуска"
 
-#: internal/biz/toolbox_migration_import.go:209
+#: internal/biz/toolbox_migration_import.go:216
 msgid "the source reverse proxy target could not be determined"
 msgstr "не удалось определить адрес проксирования исходного обратного прокси"
 
@@ -7557,32 +7571,32 @@ msgstr "не удалось определить адрес проксирова
 msgid "the source task failed"
 msgstr "не удалось выполнить задачу на исходном сервере"
 
-#: internal/biz/toolbox_migration_import.go:284
+#: internal/biz/toolbox_migration_import.go:291
 msgid "the source uses PHP %d, the target does not have it installed, PHP %d was used instead"
 msgstr "на исходном сервере используется PHP %d, на целевом эта версия не установлена, вместо нее используется PHP %d"
 
-#: internal/biz/toolbox_migration_import.go:329
+#: internal/biz/toolbox_migration_import.go:336
 msgid "the target project directory is not empty"
 msgstr "каталог проекта на целевом сервере не пуст"
 
-#: internal/biz/toolbox_migration_import.go:62
+#: internal/biz/toolbox_migration_import.go:63
 msgid "the target server does not have a compatible %s database server"
 msgstr "на целевом сервере нет совместимого сервера базы данных %s"
 
-#: internal/biz/toolbox_migration_import.go:318
-#: internal/biz/toolbox_migration_import.go:83
+#: internal/biz/toolbox_migration_import.go:325
+#: internal/biz/toolbox_migration_import.go:85
 msgid "the target server does not have a compatible %s runtime for version %s"
 msgstr "на целевом сервере нет совместимой среды выполнения %s для версии %s"
 
-#: internal/biz/toolbox_migration_import.go:475
+#: internal/biz/toolbox_migration_import.go:482
 msgid "the target server does not have user %s"
 msgstr "на целевом сервере нет пользователя %s"
 
-#: internal/biz/toolbox_migration_import.go:265
+#: internal/biz/toolbox_migration_import.go:272
 msgid "the target server has no PHP installed, the website was created without PHP"
 msgstr "на целевом сервере не установлен PHP, сайт создан без PHP"
 
-#: internal/biz/toolbox_migration_import.go:180
+#: internal/biz/toolbox_migration_import.go:187
 msgid "the target website directory is not empty"
 msgstr "каталог сайта на целевом сервере не пуст"
 
@@ -7614,11 +7628,11 @@ msgstr "этот сертификат не привязан к учетной з
 msgid "this certificate was not imported from a path and cannot be renewed"
 msgstr "для этого сертификата не указан путь к файлам, продлить его нельзя"
 
-#: internal/service/toolbox_system.go:185
+#: internal/service/toolbox_system.go:202
 msgid "timezone updated"
 msgstr "часовой пояс изменен"
 
-#: internal/service/toolbox_system.go:166
+#: internal/service/toolbox_system.go:183
 msgid "timezone viewed"
 msgstr "просмотрен часовой пояс"
 
@@ -7645,7 +7659,7 @@ msgid "unable to check for updates in offline mode"
 msgstr "в автономном режиме нельзя проверить наличие обновлений"
 
 #: internal/service/home.go:358
-#: internal/service/ws.go:454
+#: internal/service/ws.go:484
 msgid "unable to update in offline mode"
 msgstr "в автономном режиме нельзя выполнить обновление"
 
@@ -7657,8 +7671,8 @@ msgstr "распакованная резервная копия пуста, в�
 msgid "unexpected status code: %d"
 msgstr "неожиданный код состояния: %d"
 
-#: internal/biz/toolbox_migration_import.go:320
-#: internal/biz/toolbox_migration_import.go:85
+#: internal/biz/toolbox_migration_import.go:327
+#: internal/biz/toolbox_migration_import.go:87
 #: internal/service/cli_service.go:18
 msgid "unknown"
 msgstr "неизвестно"
@@ -7668,7 +7682,7 @@ msgstr "неизвестно"
 msgid "unknown backup type"
 msgstr "неизвестный тип резервной копии"
 
-#: internal/apps/fail2ban/app.go:127
+#: internal/apps/fail2ban/app.go:136
 msgid "unknown service"
 msgstr "неизвестная служба"
 
@@ -7697,7 +7711,7 @@ msgstr "неподдерживаемый тип файла"
 msgid "unsupported filesystem type: %s"
 msgstr "неподдерживаемый тип файловой системы: %s"
 
-#: internal/biz/toolbox_migration.go:433
+#: internal/biz/toolbox_migration.go:434
 #: internal/biz/toolbox_migration_push.go:119
 #: internal/data/toolbox_migration_baota.go:260
 #: internal/data/toolbox_migration_baota.go:770
@@ -7710,43 +7724,43 @@ msgstr "неподдерживаемый тип ресурса для мигра
 msgid "unsupported source panel: %s"
 msgstr "неподдерживаемая исходная панель: %s"
 
-#: internal/data/cron.go:306
+#: internal/data/cron.go:315
 msgid "unsupported system"
 msgstr "неподдерживаемая система"
 
-#: internal/service/ws.go:529
+#: internal/service/ws.go:535
 msgid "upgrade cert ws error"
 msgstr "ошибка установки соединения WebSocket для выпуска сертификата"
 
-#: internal/service/ws.go:348
+#: internal/service/ws.go:349
 msgid "upgrade container terminal ws error"
 msgstr "ошибка установки соединения WebSocket для терминала контейнера"
 
-#: internal/service/ws.go:68
+#: internal/service/ws.go:69
 msgid "upgrade exec ws error"
 msgstr "ошибка установки соединения WebSocket для выполнения команд"
 
-#: internal/service/ws.go:124
+#: internal/service/ws.go:125
 msgid "upgrade follow ws error"
 msgstr "ошибка установки соединения WebSocket для отслеживания журнала"
 
-#: internal/service/ws.go:377
+#: internal/service/ws.go:378
 msgid "upgrade image pull ws error"
 msgstr "ошибка установки соединения WebSocket для скачивания образа"
 
-#: internal/service/ws.go:473
+#: internal/service/ws.go:456
 msgid "upgrade panel update ws error"
 msgstr "ошибка установки соединения WebSocket для обновления панели"
 
-#: internal/service/ws.go:195
+#: internal/service/ws.go:196
 msgid "upgrade pty ws error"
 msgstr "ошибка установки соединения WebSocket для PTY"
 
-#: internal/service/ws.go:245
+#: internal/service/ws.go:246
 msgid "upgrade session ws error"
 msgstr "ошибка установки соединения WebSocket для сеанса SSH"
 
-#: internal/service/ws.go:280
+#: internal/service/ws.go:281
 msgid "upgrade ssh transfer ws error"
 msgstr "ошибка установки соединения WebSocket для передачи файлов по SSH"
 
@@ -7754,7 +7768,7 @@ msgstr "ошибка установки соединения WebSocket для п
 msgid "upload certificate cannot be set to auto renewal"
 msgstr "для загруженного сертификата нельзя включить автопродление"
 
-#: internal/service/file.go:366
+#: internal/service/file.go:371
 msgid "upload file error: %v"
 msgstr "ошибка загрузки файла: %v"
 
@@ -7927,11 +7941,11 @@ msgstr "ответы 5xx сайта за текущий час"
 msgid "website backup failed: %v"
 msgstr "не удалось создать резервную копию сайта: %v"
 
-#: internal/biz/website.go:340
+#: internal/biz/website.go:345
 msgid "website cert updated"
 msgstr "сертификат сайта обновлен"
 
-#: internal/biz/website.go:288
+#: internal/biz/website.go:293
 msgid "website config reset"
 msgstr "конфигурация сайта сброшена"
 
@@ -7939,7 +7953,7 @@ msgstr "конфигурация сайта сброшена"
 msgid "website config viewed"
 msgstr "просмотрена конфигурация сайта"
 
-#: internal/biz/toolbox_migration_import.go:244
+#: internal/biz/toolbox_migration_import.go:251
 msgid "website configuration import failed: %v"
 msgstr "не удалось импортировать конфигурацию сайта: %v"
 
@@ -7959,7 +7973,7 @@ msgstr "просмотрена конфигурация сайтов по умо
 msgid "website default site updated"
 msgstr "сайт по умолчанию изменен"
 
-#: internal/biz/website.go:256
+#: internal/biz/website.go:261
 msgid "website deleted"
 msgstr "сайт удален"
 
@@ -7971,7 +7985,7 @@ msgstr "каталог сайта не существует"
 msgid "website error rate this hour"
 msgstr "доля ошибок сайта за текущий час"
 
-#: internal/biz/website.go:330
+#: internal/biz/website.go:335
 msgid "website expire time updated"
 msgstr "срок действия сайта изменен"
 
@@ -7983,7 +7997,7 @@ msgstr "срок действия сайта истек, сайт отключе
 msgid "website expiry"
 msgstr "истечение срока действия сайта"
 
-#: internal/biz/toolbox_migration_import.go:220
+#: internal/biz/toolbox_migration_import.go:227
 msgid "website file import failed: %v"
 msgstr "не удалось импортировать файлы сайта: %v"
 
@@ -7995,11 +8009,11 @@ msgstr "просмотрен список сайтов"
 msgid "website not found"
 msgstr "сайт не найден"
 
-#: internal/biz/website.go:355
+#: internal/biz/website.go:360
 msgid "website project updated"
 msgstr "проект сайта изменен"
 
-#: internal/biz/website.go:274
+#: internal/biz/website.go:279
 msgid "website remark updated"
 msgstr "примечание к сайту изменено"
 
@@ -8027,7 +8041,7 @@ msgstr "статистика сайтов очищена"
 msgid "website stats viewed"
 msgstr "просмотрена статистика сайтов"
 
-#: internal/biz/website.go:312
+#: internal/biz/website.go:317
 msgid "website status updated"
 msgstr "состояние сайта изменено"
 
@@ -8051,21 +8065,21 @@ msgstr "ошибка установки соединения WebSocket"
 msgid "wildcard domains cannot use HTTP verification"
 msgstr "для wildcard-доменов нельзя использовать проверку через HTTP"
 
-#: internal/biz/website.go:390
+#: internal/biz/website.go:395
 msgid "wildcard domains require DNS verification, please select a DNS provider"
 msgstr "для wildcard-доменов требуется проверка через DNS, выберите DNS-провайдера"
 
-#: internal/service/ws.go:554
+#: internal/service/ws.go:560
 msgid "write cert progress error"
 msgstr "ошибка записи данных о ходе выпуска сертификата"
 
-#: internal/service/file.go:373
-#: internal/service/file.go:377
-#: internal/service/file.go:816
+#: internal/service/file.go:378
+#: internal/service/file.go:382
+#: internal/service/file.go:821
 msgid "write file error: %v"
 msgstr "ошибка записи файла: %v"
 
-#: internal/service/ws.go:421
+#: internal/service/ws.go:422
 msgid "write image pull progress error"
 msgstr "ошибка записи данных о ходе скачивания образа"
 
