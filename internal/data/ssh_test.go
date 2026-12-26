@@ -151,6 +151,47 @@ func TestSSHTransferInterrupted(t *testing.T) {
 	}
 }
 
+func TestSSHTransferIgnoresPlantedLink(t *testing.T) {
+	db := newDBForTest(t)
+	must.NoError(t, db.AutoMigrate(&biz.SSH{}))
+	repo := &sshRepo{t: gotext.NewLocale("", "en"), db: db, conns: make(map[uint]*sftpConn)}
+
+	root := t.TempDir()
+	must.NoError(t, repo.Create(&request.SSHCreate{Name: "host", Host: "127.0.0.1", Port: newSFTPServerForTest(t, root), AuthMethod: "password", User: "root", Password: "secret"}))
+	hosts, _, err := repo.List(1, 10)
+	must.NoError(t, err)
+
+	outside := t.TempDir()
+	src, secret := filepath.Join(outside, "src.txt"), filepath.Join(outside, "secret")
+	must.NoError(t, os.WriteFile(src, []byte("new"), 0644))
+	must.NoError(t, os.WriteFile(secret, []byte("secret"), 0600))
+
+	local := t.TempDir()
+	for _, target := range []struct {
+		id        uint
+		dir, path string
+	}{
+		{0, local, filepath.Join(local, "dst.txt")},
+		{hosts[0].ID, root, "dst.txt"},
+	} {
+		file := filepath.Join(target.dir, "dst.txt")
+		must.NoError(t, os.WriteFile(file, []byte("old"), 0644))
+		must.NoError(t, os.Symlink(secret, file+".transfer"))
+
+		must.NoError(t, repo.TransferFile(t.Context(), 0, src, target.id, target.path, func(int64, int64) {}))
+		got, err := os.ReadFile(secret)
+		must.NoError(t, err)
+		check.Equal(t, string(got), "secret")
+		stat, err := os.Lstat(file)
+		must.NoError(t, err)
+		check.True(t, stat.Mode().IsRegular())
+		// 只有目标文件和预置的链接
+		entries, err := os.ReadDir(target.dir)
+		must.NoError(t, err)
+		check.Len(t, entries, 2)
+	}
+}
+
 func TestSSHCachedConnDroppedOnUpdateAndDelete(t *testing.T) {
 	db := newDBForTest(t)
 	must.NoError(t, db.AutoMigrate(&biz.SSH{}))

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/leonelquinteros/gotext"
+	"github.com/libtnb/utils/str"
 	"github.com/pkg/sftp"
 	cryptossh "golang.org/x/crypto/ssh"
 	"gorm.io/gorm"
@@ -463,13 +464,13 @@ func newTransferTarget(client *sftp.Client, path string) (*transferTarget, error
 	} else if resolved, err := client.RealPath(path); err == nil {
 		target.path = resolved
 	}
-	target.temp = target.path + ".transfer"
+	target.temp = filepath.Join(filepath.Dir(target.path), ".transfer-"+str.Random(16))
 
 	var err error
 	if client == nil {
-		target.file, err = os.OpenFile(target.temp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+		target.file, err = os.OpenFile(target.temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	} else {
-		target.file, err = client.Create(target.temp)
+		target.file, err = client.OpenFile(target.temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	}
 	return target, err
 }
