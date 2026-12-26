@@ -13,7 +13,7 @@ msgstr ""
 "X-Crowdin-File-ID: 1166\n"
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
-"PO-Revision-Date: 2026-12-26 13:45\n"
+"PO-Revision-Date: 2026-12-26 16:23\n"
 
 #: pkg/tui/tui.go:152
 msgid "#%d, leave empty to finish"
@@ -213,7 +213,7 @@ msgstr "Tỷ lệ phân mảnh của bộ cấp phát"
 msgid "Allow or remove a port rule"
 msgstr "Cho phép cổng hoặc xóa quy tắc cổng"
 
-#: internal/service/cli_panel.go:188
+#: internal/service/cli_panel.go:190
 msgid "Already initialized"
 msgstr "Đã được khởi tạo trước đó"
 
@@ -257,11 +257,11 @@ msgstr "Pool ứng dụng"
 msgid "Application management"
 msgstr "Quản lý ứng dụng"
 
-#: internal/data/backup_panel.go:334
+#: internal/data/backup_panel.go:344
 msgid "Applying update failed: %v"
 msgstr "Không thể áp dụng bản cập nhật: %v"
 
-#: internal/data/backup_panel.go:332
+#: internal/data/backup_panel.go:342
 msgid "Applying update..."
 msgstr "Đang áp dụng bản cập nhật..."
 
@@ -277,7 +277,7 @@ msgstr "Phân quyền"
 msgid "Automated partition management"
 msgstr "Quản lý phân vùng tự động"
 
-#: internal/data/backup_panel.go:294
+#: internal/data/backup_panel.go:299
 msgid "Backing up panel data..."
 msgstr "Đang sao lưu dữ liệu bảng điều khiển..."
 
@@ -687,7 +687,7 @@ msgstr "Sao lưu dữ liệu"
 msgid "Data restore"
 msgstr "Khôi phục dữ liệu"
 
-#: internal/service/cli_panel.go:52
+#: internal/service/cli_panel.go:54
 msgid "Data synchronized successfully"
 msgstr "Đã đồng bộ dữ liệu"
 
@@ -879,12 +879,12 @@ msgstr "Hoàn tất"
 msgid "Download URL is empty"
 msgstr "URL tải xuống trống"
 
-#: internal/data/backup_panel.go:304
-#: internal/data/backup_panel.go:307
+#: internal/data/backup_panel.go:314
+#: internal/data/backup_panel.go:317
 msgid "Download failed: %v"
 msgstr "Không thể tải xuống: %v"
 
-#: internal/data/backup_panel.go:310
+#: internal/data/backup_panel.go:320
 msgid "Download file check failed"
 msgstr "Kiểm tra tệp tải xuống thất bại"
 
@@ -892,7 +892,7 @@ msgstr "Kiểm tra tệp tải xuống thất bại"
 msgid "Download remote file %v"
 msgstr "Tải xuống tệp từ xa %v"
 
-#: internal/data/backup_panel.go:302
+#: internal/data/backup_panel.go:307
 msgid "Downloading new version..."
 msgstr "Đang tải xuống phiên bản mới..."
 
@@ -977,7 +977,7 @@ msgid "Entrance, e.g. /mypanel, random if omitted"
 msgstr "Đường dẫn truy cập, ví dụ: /mypanel, để trống sẽ tạo ngẫu nhiên"
 
 #: internal/service/cli_entrance.go:32
-#: internal/service/cli_panel.go:111
+#: internal/service/cli_panel.go:113
 msgid "Entrance: %s"
 msgstr "Đường dẫn truy cập: %s"
 
@@ -985,7 +985,7 @@ msgstr "Đường dẫn truy cập: %s"
 msgid "Environment"
 msgstr "Môi trường"
 
-#: internal/biz/backup.go:298
+#: internal/biz/backup.go:320
 #: internal/job/cert_renew.go:187
 #: internal/taskqueue/runner.go:183
 msgid "Error"
@@ -1035,7 +1035,7 @@ msgstr "Thời gian hết hạn"
 msgid "Export image to %s"
 msgstr "Xuất image ra %s"
 
-#: internal/data/backup_panel.go:322
+#: internal/data/backup_panel.go:332
 msgid "Extracting new version..."
 msgstr "Đang giải nén phiên bản mới..."
 
@@ -1056,7 +1056,7 @@ msgstr "Không thể đổi mật khẩu: %v"
 msgid "Failed to change username: %v"
 msgstr "Không thể đổi tên người dùng: %v"
 
-#: internal/data/backup_panel.go:288
+#: internal/data/backup_panel.go:293
 msgid "Failed to clean up temporary directory: %v"
 msgstr "Không thể dọn dẹp thư mục tạm: %v"
 
@@ -1064,12 +1064,12 @@ msgstr "Không thể dọn dẹp thư mục tạm: %v"
 msgid "Failed to clear passkeys: %v"
 msgstr "Không thể xóa các passkey: %v"
 
-#: internal/service/cli_panel.go:178
+#: internal/service/cli_panel.go:180
 msgid "Failed to clear tasks: %v"
 msgstr "Không thể xóa các tác vụ: %v"
 
-#: internal/data/backup_panel.go:195
-#: internal/data/backup_panel.go:300
+#: internal/data/backup_panel.go:198
+#: internal/data/backup_panel.go:305
 msgid "Failed to create temporary directory: %v"
 msgstr "Không thể tạo thư mục tạm: %v"
 
@@ -1113,7 +1113,7 @@ msgstr "Không thể lấy thông tin ứng dụng: %v"
 msgid "Failed to get container log path: %v"
 msgstr "Không thể lấy đường dẫn nhật ký của container: %v"
 
-#: internal/service/cli_panel.go:101
+#: internal/service/cli_panel.go:103
 msgid "Failed to get entrance"
 msgstr "Không thể lấy đường dẫn truy cập"
 
@@ -1121,7 +1121,7 @@ msgstr "Không thể lấy đường dẫn truy cập"
 msgid "Failed to get latest version: %v"
 msgstr "Không thể lấy phiên bản mới nhất: %v"
 
-#: internal/service/cli_panel.go:97
+#: internal/service/cli_panel.go:99
 msgid "Failed to get port"
 msgstr "Không thể lấy cổng"
 
@@ -1129,7 +1129,7 @@ msgstr "Không thể lấy cổng"
 msgid "Failed to get setting: %v"
 msgstr "Không thể lấy cài đặt: %v"
 
-#: internal/service/cli_panel.go:72
+#: internal/service/cli_panel.go:74
 msgid "Failed to get user info: %v"
 msgstr "Không thể lấy thông tin người dùng: %v"
 
@@ -1149,7 +1149,7 @@ msgstr "Không thể lấy thông tin trang web: %v"
 msgid "Failed to obtain panel certificate via ACME, using self-signed certificate: %v"
 msgstr "Không thể lấy chứng chỉ của bảng điều khiển qua ACME, đang dùng chứng chỉ tự ký: %v"
 
-#: internal/data/backup_panel.go:291
+#: internal/data/backup_panel.go:296
 msgid "Failed to optimize database: %v"
 msgstr "Không thể tối ưu hóa cơ sở dữ liệu: %v"
 
@@ -1166,7 +1166,7 @@ msgstr "Không thể đọc dữ liệu nhập: %v"
 msgid "Failed to read private key file: %v"
 msgstr "Không thể đọc tệp khóa riêng: %v"
 
-#: internal/data/backup_panel.go:130
+#: internal/data/backup_panel.go:133
 msgid "Failed to remove %s.db: %v"
 msgstr "Không thể xóa %s.db: %v"
 
@@ -1174,13 +1174,13 @@ msgstr "Không thể xóa %s.db: %v"
 msgid "Failed to save app: %v"
 msgstr "Không thể lưu ứng dụng: %v"
 
-#: internal/service/cli_panel.go:91
+#: internal/service/cli_panel.go:93
 #: internal/service/cli_setting.go:40
 msgid "Failed to save setting: %v"
 msgstr "Không thể lưu cài đặt: %v"
 
-#: internal/service/cli_panel.go:84
-#: internal/service/cli_panel.go:87
+#: internal/service/cli_panel.go:86
+#: internal/service/cli_panel.go:89
 msgid "Failed to save user info: %v"
 msgstr "Không thể lưu thông tin người dùng: %v"
 
@@ -1192,27 +1192,27 @@ msgstr "Không thể lưu trang web: %v"
 msgid "Failed to start command: %v"
 msgstr "Không thể khởi chạy lệnh: %v"
 
-#: internal/data/backup_panel.go:139
+#: internal/data/backup_panel.go:142
 msgid "Failed to start panel: %v"
 msgstr "Không thể khởi động bảng điều khiển: %v"
 
-#: internal/data/backup_panel.go:123
+#: internal/data/backup_panel.go:126
 msgid "Failed to stop panel: %v"
 msgstr "Không thể dừng bảng điều khiển: %v"
 
-#: internal/service/cli_panel.go:46
+#: internal/service/cli_panel.go:48
 msgid "Failed to synchronize app data: %v"
 msgstr "Không thể đồng bộ dữ liệu ứng dụng: %v"
 
-#: internal/service/cli_panel.go:45
+#: internal/service/cli_panel.go:47
 msgid "Failed to synchronize categories data: %v"
 msgstr "Không thể đồng bộ dữ liệu danh mục: %v"
 
-#: internal/service/cli_panel.go:47
+#: internal/service/cli_panel.go:49
 msgid "Failed to synchronize environment data: %v"
 msgstr "Không thể đồng bộ dữ liệu môi trường chạy: %v"
 
-#: internal/service/cli_panel.go:48
+#: internal/service/cli_panel.go:50
 msgid "Failed to synchronize template data: %v"
 msgstr "Không thể đồng bộ dữ liệu mẫu: %v"
 
@@ -1244,7 +1244,7 @@ msgstr "Tên tệp"
 msgid "Fileinfo is a library used to identify file types"
 msgstr "Fileinfo là thư viện nhận dạng loại tệp"
 
-#: internal/data/backup_panel.go:117
+#: internal/data/backup_panel.go:120
 msgid "Files are normal and do not need to be repaired, please run acepanel update to update the panel"
 msgstr "Các tệp bình thường, không cần sửa chữa, vui lòng chạy acepanel update để cập nhật bảng điều khiển"
 
@@ -1256,11 +1256,11 @@ msgstr "Loại hệ thống tệp"
 msgid "Find Time"
 msgstr "Thời gian theo dõi"
 
-#: internal/data/backup_panel.go:337
+#: internal/data/backup_panel.go:347
 msgid "Finishing up..."
 msgstr "Đang hoàn tất cập nhật..."
 
-#: internal/data/backup_panel.go:339
+#: internal/data/backup_panel.go:349
 msgid "Finishing update failed: %v"
 msgstr "Không thể hoàn tất cập nhật: %v"
 
@@ -1458,11 +1458,11 @@ msgstr "Số tiến trình nhàn rỗi"
 msgid "Idle Workers"
 msgstr "Số worker nhàn rỗi"
 
-#: internal/service/cli_panel.go:115
+#: internal/service/cli_panel.go:117
 msgid "If you cannot access, please check whether the server's security group and firewall allow port %d"
 msgstr "Nếu không thể truy cập, hãy kiểm tra xem nhóm bảo mật và tường lửa của máy chủ đã cho phép cổng %d hay chưa"
 
-#: internal/service/cli_panel.go:116
+#: internal/service/cli_panel.go:118
 msgid "If you still cannot access, try running `acepanel https off` to turn off panel HTTPS"
 msgstr "Nếu vẫn không thể truy cập, hãy thử chạy `acepanel https off` để tắt HTTPS của bảng điều khiển"
 
@@ -1494,9 +1494,9 @@ msgstr "Chỉ mục"
 msgid "Index Hit Rate"
 msgstr "Tỷ lệ trúng chỉ mục"
 
-#: internal/service/cli_panel.go:236
-#: internal/service/cli_panel.go:276
-#: internal/service/cli_panel.go:282
+#: internal/service/cli_panel.go:238
+#: internal/service/cli_panel.go:278
+#: internal/service/cli_panel.go:284
 msgid "Initialization failed: %v"
 msgstr "Không thể khởi tạo: %v"
 
@@ -1881,11 +1881,11 @@ msgstr "Chỉ số MongoDB"
 msgid "Mount Point"
 msgstr "Điểm gắn kết"
 
-#: internal/data/backup_panel.go:226
+#: internal/data/backup_panel.go:229
 msgid "Move acepanel file failed: %v"
 msgstr "Không thể di chuyển tệp acepanel: %v"
 
-#: internal/data/backup_panel.go:217
+#: internal/data/backup_panel.go:220
 msgid "Move panel file failed: %v"
 msgstr "Không thể di chuyển tệp của bảng điều khiển: %v"
 
@@ -1945,7 +1945,7 @@ msgstr "Không"
 msgid "No Anonymous"
 msgstr "Không cho phép ẩn danh"
 
-#: internal/data/backup_panel.go:166
+#: internal/data/backup_panel.go:169
 msgid "No backup file found, unable to automatically repair"
 msgstr "Không tìm thấy tệp sao lưu, không thể tự động sửa chữa"
 
@@ -2172,11 +2172,11 @@ msgstr "Mật khẩu phải có ít nhất 6 ký tự"
 msgid "Password not provided, pass it as an argument or set the %s environment variable"
 msgstr "Chưa cung cấp mật khẩu, hãy truyền mật khẩu dưới dạng đối số hoặc đặt biến môi trường %s"
 
-#: internal/service/cli_panel.go:106
+#: internal/service/cli_panel.go:108
 msgid "Password: %s"
 msgstr "Mật khẩu: %s"
 
-#: internal/service/cli_panel.go:108
+#: internal/service/cli_panel.go:110
 msgid "Password: ******* (use -f to force reset)"
 msgstr "Mật khẩu: ******* (dùng -f để buộc đặt lại)"
 
@@ -2218,7 +2218,7 @@ msgstr "PhpRedis kết nối và thao tác dữ liệu trên cơ sở dữ liệ
 msgid "Ping allowed: %t"
 msgstr "Cho phép ping: %t"
 
-#: internal/service/cli_panel.go:114
+#: internal/service/cli_panel.go:116
 msgid "Please choose the appropriate address to access the panel based on your network situation"
 msgstr "Hãy chọn địa chỉ phù hợp với môi trường mạng của bạn để truy cập bảng điều khiển"
 
@@ -2258,7 +2258,7 @@ msgstr "Vui lòng chỉ định ít nhất một tên miền"
 msgid "Please specify the certificate ID or use --all"
 msgstr "Vui lòng chỉ định ID chứng chỉ hoặc dùng --all"
 
-#: internal/service/cli_panel.go:125
+#: internal/service/cli_panel.go:127
 msgid "Please specify the port"
 msgstr "Vui lòng chỉ định cổng"
 
@@ -2282,11 +2282,11 @@ msgstr "Đã cho phép cổng %s"
 msgid "Port %s removed successfully"
 msgstr "Đã xóa cổng %s"
 
-#: internal/service/cli_panel.go:139
+#: internal/service/cli_panel.go:141
 msgid "Port already in use"
 msgstr "Cổng đã được sử dụng"
 
-#: internal/service/cli_panel.go:154
+#: internal/service/cli_panel.go:156
 msgid "Port changed to %d"
 msgstr "Đã đổi cổng thành %d"
 
@@ -2295,11 +2295,11 @@ msgid "Port or port range, e.g. 8888 or 8000-9000"
 msgstr "Cổng hoặc dải cổng, ví dụ: 8888 hoặc 8000-9000"
 
 #: internal/service/cli_firewall.go:79
-#: internal/service/cli_panel.go:128
+#: internal/service/cli_panel.go:130
 msgid "Port range error"
 msgstr "Dải cổng không hợp lệ"
 
-#: internal/service/cli_panel.go:110
+#: internal/service/cli_panel.go:112
 msgid "Port: %d"
 msgstr "Cổng: %d"
 
@@ -2319,7 +2319,7 @@ msgstr "Các cổng 25, 465 và 993 đang lắng nghe trên máy chủ này; hã
 msgid "PostgreSQL database metrics"
 msgstr "Chỉ số cơ sở dữ liệu PostgreSQL"
 
-#: internal/data/backup_panel.go:286
+#: internal/data/backup_panel.go:291
 msgid "Preparing to update to %s..."
 msgstr "Đang chuẩn bị cập nhật lên %s..."
 
@@ -2445,7 +2445,7 @@ msgstr "Số shard đang di chuyển"
 msgid "Remove panel application mark (use only under guidance)"
 msgstr "Xóa đánh dấu ứng dụng trong bảng điều khiển (chỉ sử dụng khi được hướng dẫn)"
 
-#: internal/data/backup_panel.go:214
+#: internal/data/backup_panel.go:217
 msgid "Remove panel file failed: %v"
 msgstr "Không thể xóa tệp của bảng điều khiển: %v"
 
@@ -2872,7 +2872,7 @@ msgstr "Số lần chờ khóa bảng"
 msgid "Tables"
 msgstr "Bảng"
 
-#: internal/biz/backup.go:297
+#: internal/biz/backup.go:319
 #: internal/request/attributes.go:172
 msgid "Target"
 msgstr "Mục tiêu"
@@ -2902,7 +2902,7 @@ msgstr "Mục tiêu"
 msgid "Task"
 msgstr "Tác vụ"
 
-#: internal/service/cli_panel.go:181
+#: internal/service/cli_panel.go:183
 msgid "Tasks cleared successfully"
 msgstr "Đã xóa các tác vụ"
 
@@ -2938,7 +2938,7 @@ msgstr "Ngưỡng"
 #: internal/biz/alert_evaluate.go:407
 #: internal/biz/alert_ssh.go:62
 #: internal/biz/alert_ssh.go:76
-#: internal/biz/backup.go:299
+#: internal/biz/backup.go:321
 #: internal/biz/notify.go:186
 #: internal/biz/tamper.go:444
 #: internal/job/cert_renew.go:188
@@ -2951,7 +2951,7 @@ msgstr "Ngưỡng"
 msgid "Time"
 msgstr "Thời gian"
 
-#: internal/service/cli_panel.go:168
+#: internal/service/cli_panel.go:170
 msgid "Time synchronized successfully"
 msgstr "Đã đồng bộ thời gian"
 
@@ -3044,7 +3044,7 @@ msgstr "Số giao dịch mỗi giây"
 msgid "Trusted Proxies"
 msgstr "Proxy đáng tin cậy"
 
-#: internal/biz/backup.go:296
+#: internal/biz/backup.go:318
 #: internal/request/attributes.go:185
 msgid "Type"
 msgstr "Loại"
@@ -3117,15 +3117,15 @@ msgstr "Loại trang web không được hỗ trợ: %s"
 msgid "Unused container images: %d"
 msgstr "Image container không sử dụng: %d"
 
-#: internal/data/backup_panel.go:199
+#: internal/data/backup_panel.go:202
 msgid "Unzip backup file failed: %v"
 msgstr "Không thể giải nén tệp sao lưu: %v"
 
-#: internal/data/backup_panel.go:327
+#: internal/data/backup_panel.go:337
 msgid "Unzip new version failed, missing file"
 msgstr "Không thể giải nén phiên bản mới, thiếu tệp"
 
-#: internal/data/backup_panel.go:324
+#: internal/data/backup_panel.go:334
 msgid "Unzip new version failed: %v"
 msgstr "Không thể giải nén phiên bản mới: %v"
 
@@ -3149,7 +3149,7 @@ msgstr "Cập nhật ứng dụng %s"
 msgid "Update application"
 msgstr "Cập nhật ứng dụng"
 
-#: internal/data/backup_panel.go:343
+#: internal/data/backup_panel.go:353
 msgid "Update completed"
 msgstr "Đã cập nhật xong"
 
@@ -3201,7 +3201,7 @@ msgstr "User Agent"
 msgid "User email (generated from the username if not filled)"
 msgstr "Email người dùng (để trống sẽ tạo theo tên người dùng)"
 
-#: internal/service/cli_panel.go:70
+#: internal/service/cli_panel.go:72
 #: internal/service/cli_user.go:196
 msgid "User not exists"
 msgstr "Người dùng không tồn tại"
@@ -3235,7 +3235,7 @@ msgstr "Đã đổi tên người dùng %s thành %s"
 msgid "Username cannot be empty"
 msgstr "Tên người dùng không được để trống"
 
-#: internal/service/cli_panel.go:104
+#: internal/service/cli_panel.go:106
 msgid "Username: %s"
 msgstr "Tên người dùng: %s"
 
@@ -3252,11 +3252,11 @@ msgstr "Giá trị"
 msgid "Vector similarity search"
 msgstr "Tìm kiếm tương đồng vector"
 
-#: internal/data/backup_panel.go:319
+#: internal/data/backup_panel.go:329
 msgid "Verify download file failed: %v"
 msgstr "Không thể xác minh tệp tải xuống: %v"
 
-#: internal/data/backup_panel.go:313
+#: internal/data/backup_panel.go:323
 msgid "Verifying download file..."
 msgstr "Đang xác minh tệp tải xuống..."
 
@@ -3279,7 +3279,7 @@ msgstr "Đang chờ"
 msgid "Warning: %s"
 msgstr "Cảnh báo: %s"
 
-#: internal/service/cli_panel.go:117
+#: internal/service/cli_panel.go:119
 msgid "Warning: After turning off panel HTTPS, the security of the panel will be greatly reduced, please operate with caution"
 msgstr "Cảnh báo: Sau khi tắt HTTPS, độ bảo mật của bảng điều khiển sẽ giảm đáng kể, hãy thao tác thận trọng"
 
@@ -3430,7 +3430,7 @@ msgstr "[AcePanel] Cảnh báo: %s"
 msgid "[AcePanel] Background Task Failed"
 msgstr "[AcePanel] Tác vụ nền thất bại"
 
-#: internal/biz/backup.go:295
+#: internal/biz/backup.go:317
 msgid "[AcePanel] Backup Failed"
 msgstr "[AcePanel] Sao lưu thất bại"
 
@@ -3738,13 +3738,13 @@ msgstr "tác vụ nền thất bại"
 msgid "background task is running, modifying some settings is prohibited, please try again later"
 msgstr "tác vụ nền đang chạy, không được phép thay đổi một số cài đặt, vui lòng thử lại sau"
 
-#: internal/service/home.go:389
-#: internal/service/home.go:400
+#: internal/service/home.go:385
+#: internal/service/home.go:396
 msgid "background task is running, restart is prohibited, please try again later"
 msgstr "tác vụ nền đang chạy, không được phép khởi động lại, vui lòng thử lại sau"
 
-#: internal/service/home.go:363
-#: internal/service/ws.go:487
+#: internal/service/home.go:359
+#: internal/service/ws.go:490
 msgid "background task is running, updating is prohibited, please try again later"
 msgstr "tác vụ nền đang chạy, không được phép cập nhật, vui lòng thử lại sau"
 
@@ -3752,7 +3752,7 @@ msgstr "tác vụ nền đang chạy, không được phép cập nhật, vui l�
 msgid "backup created"
 msgstr "đã tạo bản sao lưu"
 
-#: internal/biz/backup.go:183
+#: internal/biz/backup.go:205
 msgid "backup deleted"
 msgstr "đã xóa bản sao lưu"
 
@@ -3773,7 +3773,7 @@ msgstr "tệp sao lưu không tồn tại"
 msgid "backup list viewed"
 msgstr "đã xem danh sách bản sao lưu"
 
-#: internal/biz/backup.go:193
+#: internal/biz/backup.go:215
 msgid "backup restored"
 msgstr "đã khôi phục bản sao lưu"
 
@@ -3805,7 +3805,7 @@ msgstr "đã xem kho lưu trữ sao lưu"
 msgid "backup task created"
 msgstr "đã tạo tác vụ sao lưu"
 
-#: internal/biz/backup.go:295
+#: internal/biz/backup.go:317
 msgid "backup task failed"
 msgstr "tác vụ sao lưu thất bại"
 
@@ -4535,7 +4535,7 @@ msgstr "không thể tự động chặn IP"
 msgid "failed to backup panel"
 msgstr "không thể sao lưu bảng điều khiển"
 
-#: internal/data/backup_panel.go:296
+#: internal/data/backup_panel.go:301
 msgid "failed to backup panel before update"
 msgstr "không thể sao lưu bảng điều khiển trước khi cập nhật"
 
@@ -4964,15 +4964,15 @@ msgstr "không thể lấy cài đặt phát hiện quét"
 msgid "failed to get system info: %v"
 msgstr "không thể lấy thông tin hệ thống: %v"
 
-#: internal/service/home.go:373
-#: internal/service/ws.go:494
+#: internal/service/home.go:369
+#: internal/service/ws.go:497
 msgid "failed to get the latest version download link"
 msgstr "không thể lấy liên kết tải xuống của phiên bản mới nhất"
 
 #: internal/service/home.go:307
 #: internal/service/home.go:329
-#: internal/service/home.go:369
-#: internal/service/ws.go:491
+#: internal/service/home.go:365
+#: internal/service/ws.go:494
 msgid "failed to get the latest version: %v"
 msgstr "không thể lấy phiên bản mới nhất: %v"
 
@@ -4980,7 +4980,7 @@ msgstr "không thể lấy phiên bản mới nhất: %v"
 msgid "failed to get the status of rule %s: %v"
 msgstr "không thể lấy trạng thái của quy tắc %s: %v"
 
-#: internal/service/home.go:344
+#: internal/service/home.go:340
 msgid "failed to get the update information: %v"
 msgstr "không thể lấy thông tin cập nhật: %v"
 
@@ -5156,7 +5156,7 @@ msgstr "không thể đọc khóa đã tạo: %v"
 
 #: internal/service/ws.go:291
 #: internal/service/ws.go:388
-#: internal/service/ws.go:545
+#: internal/service/ws.go:548
 msgid "failed to read params: %v"
 msgstr "không thể đọc tham số: %v"
 
@@ -5360,7 +5360,7 @@ msgstr "không thể chọn cơ sở dữ liệu: %v"
 msgid "failed to send alert notification"
 msgstr "không thể gửi thông báo cảnh báo"
 
-#: internal/biz/backup.go:301
+#: internal/biz/backup.go:323
 msgid "failed to send backup failure notification"
 msgstr "không thể gửi thông báo sao lưu thất bại"
 
@@ -5481,7 +5481,7 @@ msgstr "không thể cập nhật quy tắc tường lửa: %v"
 msgid "failed to update network interface: %v"
 msgstr "không thể cập nhật giao diện mạng: %v"
 
-#: internal/job/panel_task.go:197
+#: internal/job/panel_task.go:199
 msgid "failed to update panel"
 msgstr "không thể cập nhật bảng điều khiển"
 
@@ -6017,7 +6017,7 @@ msgstr "kích thước không hợp lệ"
 msgid "invalid slot name"
 msgstr "tên slot không hợp lệ"
 
-#: internal/service/home.go:425
+#: internal/service/home.go:421
 msgid "invalid type"
 msgstr "loại không hợp lệ"
 
@@ -6522,7 +6522,7 @@ msgstr "không thể mở tệp: %v"
 msgid "open upload file error: %v"
 msgstr "không thể mở tệp tải lên: %v"
 
-#: internal/data/backup_panel.go:396
+#: internal/data/backup_panel.go:442
 msgid "panel binary is missing after update"
 msgstr "thiếu tệp nhị phân của bảng điều khiển sau khi cập nhật"
 
@@ -6546,11 +6546,11 @@ msgstr "đã gia hạn chứng chỉ của bảng điều khiển"
 msgid "panel certificate updated"
 msgstr "đã cập nhật chứng chỉ của bảng điều khiển"
 
-#: internal/service/home.go:508
+#: internal/service/home.go:504
 msgid "panel goroutines viewed"
 msgstr "đã xem goroutine của bảng điều khiển"
 
-#: internal/data/backup_panel.go:269
+#: internal/data/backup_panel.go:274
 msgid "panel is already updating, please try again later"
 msgstr "bảng điều khiển đang được cập nhật, vui lòng thử lại sau"
 
@@ -6571,11 +6571,11 @@ msgstr "phát hiện đăng nhập vào bảng điều khiển"
 msgid "panel reported a health issue"
 msgstr "bảng điều khiển báo cáo có sự cố"
 
-#: internal/service/home.go:394
+#: internal/service/home.go:390
 msgid "panel restarted"
 msgstr "đã khởi động lại bảng điều khiển"
 
-#: internal/service/home.go:434
+#: internal/service/home.go:430
 msgid "panel runtime info viewed"
 msgstr "đã xem thông tin runtime của bảng điều khiển"
 
@@ -6584,7 +6584,7 @@ msgstr "đã xem thông tin runtime của bảng điều khiển"
 msgid "panel self-signed certificate renewed"
 msgstr "đã gia hạn chứng chỉ tự ký của bảng điều khiển"
 
-#: internal/data/backup_panel.go:393
+#: internal/data/backup_panel.go:439
 msgid "panel service file is missing"
 msgstr "thiếu tệp dịch vụ của bảng điều khiển"
 
@@ -6596,11 +6596,11 @@ msgstr "đã cập nhật cài đặt bảng điều khiển"
 msgid "panel settings viewed"
 msgstr "đã xem cài đặt bảng điều khiển"
 
-#: internal/biz/backup.go:282
+#: internal/biz/backup.go:304
 msgid "panel updated"
 msgstr "đã cập nhật bảng điều khiển"
 
-#: internal/job/panel_task.go:195
+#: internal/job/panel_task.go:196
 msgid "panel updating"
 msgstr "bảng điều khiển đang cập nhật"
 
@@ -7123,7 +7123,7 @@ msgstr "máy chủ không thuộc loại Redis"
 msgid "server not found"
 msgstr "không tìm thấy máy chủ"
 
-#: internal/service/home.go:405
+#: internal/service/home.go:401
 msgid "server restarted"
 msgstr "đã khởi động lại máy chủ"
 
@@ -7688,8 +7688,8 @@ msgstr "có quá nhiều lượt đăng nhập đang được xử lý, vui lòn
 msgid "unable to check for updates in offline mode"
 msgstr "không thể kiểm tra cập nhật ở chế độ ngoại tuyến"
 
-#: internal/service/home.go:358
-#: internal/service/ws.go:484
+#: internal/service/home.go:354
+#: internal/service/ws.go:487
 msgid "unable to update in offline mode"
 msgstr "không thể cập nhật ở chế độ ngoại tuyến"
 
@@ -7758,7 +7758,7 @@ msgstr "bảng điều khiển nguồn không được hỗ trợ: %s"
 msgid "unsupported system"
 msgstr "hệ thống không được hỗ trợ"
 
-#: internal/service/ws.go:535
+#: internal/service/ws.go:538
 msgid "upgrade cert ws error"
 msgstr "lỗi nâng cấp WebSocket cho chứng chỉ"
 
@@ -8099,7 +8099,7 @@ msgstr "tên miền ký tự đại diện (wildcard) không thể dùng xác mi
 msgid "wildcard domains require DNS verification, please select a DNS provider"
 msgstr "tên miền ký tự đại diện (wildcard) cần xác minh qua DNS, vui lòng chọn nhà cung cấp DNS"
 
-#: internal/service/ws.go:560
+#: internal/service/ws.go:563
 msgid "write cert progress error"
 msgstr "lỗi ghi tiến độ chứng chỉ"
 
@@ -8174,13 +8174,13 @@ msgstr "{field} phải là biểu thức cron hợp lệ"
 msgid "{field} must be one of {0+}"
 msgstr "{field} phải là một trong các giá trị {0+}"
 
-#: internal/data/backup_panel.go:171
+#: internal/data/backup_panel.go:174
 msgid "|-Backup file used: %s"
 msgstr "|-Tệp sao lưu được dùng: %s"
 
 #: internal/data/backup.go:261
 #: internal/data/backup.go:507
-#: internal/data/backup_panel.go:79
+#: internal/data/backup_panel.go:82
 msgid "|-Backup file: %s"
 msgstr "|-Tệp sao lưu: %s"
 
@@ -8193,7 +8193,7 @@ msgid "|-Backup target: %s"
 msgstr "|-Đối tượng sao lưu: %s"
 
 #: internal/data/backup.go:157
-#: internal/data/backup_panel.go:78
+#: internal/data/backup_panel.go:81
 msgid "|-Backup time: %s"
 msgstr "|-Thời gian sao lưu: %s"
 
@@ -8231,8 +8231,8 @@ msgstr "|-Loại dọn dẹp: %s"
 msgid "|-File size: %s"
 msgstr "|-Kích thước tệp: %s"
 
-#: internal/data/backup_panel.go:142
-#: internal/data/backup_panel.go:256
+#: internal/data/backup_panel.go:145
+#: internal/data/backup_panel.go:259
 msgid "|-Fix completed"
 msgstr "|-Đã sửa chữa xong"
 
@@ -8240,7 +8240,7 @@ msgstr "|-Đã sửa chữa xong"
 msgid "|-Fixing file permissions..."
 msgstr "|-Đang sửa quyền tệp..."
 
-#: internal/data/backup_panel.go:133
+#: internal/data/backup_panel.go:136
 msgid "|-Found %s.db is abnormal, removed it"
 msgstr "|-Phát hiện %s.db bất thường, đã xóa"
 
@@ -8270,7 +8270,7 @@ msgstr "|-Đang nhập: %s / %s (%.1f%%, %s/s)"
 msgid "|-Keep count: %d"
 msgstr "|-Số bản giữ lại: %d"
 
-#: internal/data/backup_panel.go:203
+#: internal/data/backup_panel.go:206
 msgid "|-Move backup file..."
 msgstr "|-Đang di chuyển tệp sao lưu..."
 
@@ -8323,11 +8323,11 @@ msgstr "|-Loại xoay vòng: website"
 msgid "|-Running cron task: %s"
 msgstr "|-Đang chạy tác vụ định kỳ: %s"
 
-#: internal/data/backup_panel.go:237
+#: internal/data/backup_panel.go:240
 msgid "|-Set key file permissions..."
 msgstr "|-Đang đặt quyền cho các tệp quan trọng..."
 
-#: internal/data/backup_panel.go:87
+#: internal/data/backup_panel.go:90
 msgid "|-Start fixing the panel..."
 msgstr "|-Bắt đầu sửa chữa bảng điều khiển..."
 
@@ -8358,7 +8358,7 @@ msgstr "|-Thư mục tạm: %s"
 msgid "|-Uncompressing backup..."
 msgstr "|-Đang giải nén bản sao lưu..."
 
-#: internal/data/backup_panel.go:191
+#: internal/data/backup_panel.go:194
 msgid "|-Unzip backup file..."
 msgstr "|-Đang giải nén tệp sao lưu..."
 
