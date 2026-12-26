@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: acepanel\n"
 "Language-Team: Vietnamese\n"
 "Language: vi_VN\n"
-"PO-Revision-Date: 2026-12-26 16:23\n"
+"PO-Revision-Date: 2026-12-26 17:33\n"
 
 #: src/components/common/AddableSelect.tsx:22
 #: src/components/common/DynamicInput.tsx:136
@@ -20,10 +20,10 @@ msgstr ""
 #: src/views/apps/frp/FrpVisitorModal.tsx:167
 #: src/views/apps/nginx/StreamServerForm.tsx:100
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:108
-#: src/views/apps/pureftpd/IndexView.tsx:222
+#: src/views/apps/pureftpd/IndexView.tsx:221
 #: src/views/apps/rsync/ModuleModal.tsx:98
-#: src/views/apps/stalwart/AccountView.tsx:297
-#: src/views/apps/stalwart/DomainView.tsx:200
+#: src/views/apps/stalwart/AccountView.tsx:296
+#: src/views/apps/stalwart/DomainView.tsx:199
 #: src/views/apps/supervisor/AddProcessModal.tsx:82
 #: src/views/backup/StorageModal.tsx:112
 #: src/views/database/ServerModal.tsx:93
@@ -64,19 +64,19 @@ msgstr "Chứng chỉ tùy chỉnh"
 #: src/views/apps/frp/FrpVisitorModal.tsx:99
 #: src/views/apps/frp/IndexView.tsx:160
 #: src/views/apps/frp/ItemTable.tsx:57
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:191
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:190
 #: src/views/apps/nginx/StreamServerForm.tsx:59
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:62
 #: src/views/apps/openlitespeed/PHPView.tsx:25
 #: src/views/apps/openlitespeed/RealIPView.tsx:58
 #: src/views/apps/pgadmin/IndexView.tsx:113
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:47
-#: src/views/apps/prometheus/PrometheusExportersView.tsx:196
-#: src/views/apps/pureftpd/IndexView.tsx:233
+#: src/views/apps/prometheus/PrometheusExportersView.tsx:190
+#: src/views/apps/pureftpd/IndexView.tsx:232
 #: src/views/apps/rsync/ModuleModal.tsx:57
-#: src/views/apps/stalwart/AccountView.tsx:308
-#: src/views/apps/stalwart/AccountView.tsx:357
-#: src/views/apps/stalwart/DomainView.tsx:215
+#: src/views/apps/stalwart/AccountView.tsx:307
+#: src/views/apps/stalwart/AccountView.tsx:356
+#: src/views/apps/stalwart/DomainView.tsx:214
 #: src/views/apps/stalwart/SettingView.tsx:38
 #: src/views/apps/supervisor/EditProcessModal.tsx:75
 #: src/views/backup/StorageModal.tsx:89
@@ -87,9 +87,9 @@ msgstr "Chứng chỉ tùy chỉnh"
 #: src/views/container/ComposeFormModal.tsx:86
 #: src/views/container/ContainerCreate.tsx:195
 #: src/views/database/DatabaseList.tsx:72
-#: src/views/database/DatabaseList.tsx:240
+#: src/views/database/DatabaseList.tsx:239
 #: src/views/database/ElasticsearchDocModal.tsx:85
-#: src/views/database/RedisDataView.tsx:277
+#: src/views/database/RedisDataView.tsx:276
 #: src/views/database/RedisKeyModal.tsx:123
 #: src/views/database/ServerList.tsx:113
 #: src/views/database/ServerModal.tsx:66
@@ -117,7 +117,7 @@ msgstr "Chứng chỉ tùy chỉnh"
 #: src/views/project/ProxyModal.tsx:318
 #: src/views/setting/EditModal.tsx:62
 #: src/views/setting/IndexView.tsx:120
-#: src/views/setting/TokenModal.tsx:168
+#: src/views/setting/TokenModal.tsx:167
 #: src/views/ssh/HostModal.tsx:91
 #: src/views/tamper/RuleModal.tsx:79
 #: src/views/tamper/RulePane.tsx:31
@@ -132,7 +132,7 @@ msgstr "Chứng chỉ tùy chỉnh"
 #: src/views/toolbox/SystemView.tsx:276
 #: src/views/toolbox/SystemView.tsx:301
 #: src/views/toolbox/WebHookView.tsx:70
-#: src/views/toolbox/WebHookView.tsx:219
+#: src/views/toolbox/WebHookView.tsx:218
 #: src/views/website/EditModal.tsx:241
 #: src/views/website/ListView.tsx:80
 #: src/views/website/ListView.tsx:86
@@ -218,7 +218,7 @@ msgstr "Cộng đồng"
 msgid "Sponsor"
 msgstr "Tài trợ"
 
-#: src/components/common/AppProvider.tsx:40
+#: src/components/common/AppProvider.tsx:41
 #: src/utils/rules.ts:11
 #: src/views/app/TemplateDeployModal.tsx:340
 #: src/views/container/create/rules.ts:7
@@ -298,7 +298,7 @@ msgstr "Bỏ thay đổi"
 #: src/views/tamper/RulePane.tsx:55
 #: src/views/task/CronView.tsx:88
 #: src/views/toolbox/WebHookView.tsx:92
-#: src/views/toolbox/WebHookView.tsx:268
+#: src/views/toolbox/WebHookView.tsx:267
 msgid "Enabled"
 msgstr "Đã bật"
 
@@ -312,7 +312,7 @@ msgstr "Đã bật"
 #: src/views/toolbox/network/InterfaceForm.tsx:76
 #: src/views/website/edit/AdvancedTab.tsx:210
 #: src/views/website/edit/UpstreamCard.tsx:60
-#: src/views/website/ListView.tsx:320
+#: src/views/website/ListView.tsx:319
 msgid "Disabled"
 msgstr "Đã tắt"
 
@@ -523,7 +523,7 @@ msgstr "Phóng to"
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:50
 #: src/views/cert/ObtainModal.tsx:256
 #: src/views/file/UploadTable.tsx:332
-#: src/views/setting/TokenModal.tsx:202
+#: src/views/setting/TokenModal.tsx:201
 #: src/views/ssh/IndexView.tsx:146
 msgid "Close"
 msgstr "Đóng"
@@ -553,7 +553,7 @@ msgstr "Khóa"
 
 #: src/components/common/LoadStatusTable.tsx:49
 #: src/views/apps/nginx/NginxStreamView.tsx:58
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:354
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:352
 #: src/views/apps/rsync/ModulesView.tsx:89
 #: src/views/apps/supervisor/EditProcessModal.tsx:119
 #: src/views/container/ContainerInfoModal.tsx:148
@@ -563,7 +563,7 @@ msgstr "Có"
 
 #: src/components/common/LoadStatusTable.tsx:51
 #: src/views/apps/nginx/NginxStreamView.tsx:58
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:354
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:352
 #: src/views/apps/rsync/ModulesView.tsx:89
 #: src/views/apps/supervisor/EditProcessModal.tsx:120
 #: src/views/container/ContainerInfoModal.tsx:148
@@ -572,7 +572,7 @@ msgid "No"
 msgstr "Không"
 
 #: src/components/common/LoadStatusTable.tsx:82
-#: src/views/home/ResourceOverview.tsx:75
+#: src/views/home/ResourceOverview.tsx:76
 msgid "Load Status"
 msgstr "Trạng thái tải"
 
@@ -587,7 +587,7 @@ msgstr "Trạng thái tải"
 #: src/views/file/itemActions.ts:92
 #: src/views/file/ToolBar.tsx:253
 #: src/views/toolbox/SshView.tsx:337
-#: src/views/website/ListView.tsx:264
+#: src/views/website/ListView.tsx:263
 msgid "Copy"
 msgstr "Sao chép"
 
@@ -627,12 +627,12 @@ msgstr "Chọn tệp"
 #: src/views/apps/frp/FrpVisitorModal.tsx:112
 #: src/views/apps/frp/ItemTable.tsx:68
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:66
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:202
-#: src/views/apps/nginx/StreamList.tsx:82
-#: src/views/apps/nginx/StreamList.tsx:125
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:201
+#: src/views/apps/nginx/StreamList.tsx:81
+#: src/views/apps/nginx/StreamList.tsx:124
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:45
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:49
-#: src/views/apps/redis/RedisPerformanceView.tsx:158
+#: src/views/apps/redis/RedisPerformanceView.tsx:156
 #: src/views/apps/rsync/ModuleModal.tsx:66
 #: src/views/apps/rsync/ModulesView.tsx:51
 #: src/views/apps/stalwart/DNSRecords.tsx:118
@@ -647,7 +647,7 @@ msgstr "Chọn tệp"
 #: src/views/container/VolumeView.tsx:41
 #: src/views/database/ServerList.tsx:130
 #: src/views/database/ServerModal.tsx:84
-#: src/views/environment/php/ModulesTab.tsx:75
+#: src/views/environment/php/ModulesTab.tsx:74
 #: src/views/file/FileItem.tsx:78
 #: src/views/file/PropertyModal.tsx:42
 #: src/views/file/ToolBar.tsx:202
@@ -673,7 +673,7 @@ msgstr "Chọn tệp"
 #: src/views/toolbox/process/ProcessDetailModal.tsx:183
 #: src/views/toolbox/ProcessView.tsx:127
 #: src/views/toolbox/WebHookView.tsx:81
-#: src/views/toolbox/WebHookView.tsx:249
+#: src/views/toolbox/WebHookView.tsx:248
 #: src/views/website/CreateModal.tsx:158
 #: src/views/website/edit/CustomConfigCard.tsx:37
 msgid "Name"
@@ -689,8 +689,8 @@ msgid "Owner / Group"
 msgstr "Chủ sở hữu / Nhóm"
 
 #: src/components/common/PathSelector.tsx:141
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:203
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:306
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:202
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:304
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:154
 #: src/views/apps/stalwart/QueueView.tsx:79
 #: src/views/backup/ListView.tsx:85
@@ -729,7 +729,7 @@ msgid "Modification Time"
 msgstr "Thời gian sửa đổi"
 
 #: src/components/common/PathSelector.tsx:174
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:304
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:302
 #: src/views/file/NewButton.tsx:12
 #: src/views/file/PropertyModal.tsx:55
 #: src/views/file/UploadTable.tsx:176
@@ -753,7 +753,7 @@ msgstr "Thư mục"
 #: src/views/container/VolumeView.tsx:155
 #: src/views/database/CreateDatabaseModal.tsx:118
 #: src/views/database/CreateUserModal.tsx:95
-#: src/views/database/ElasticsearchDataView.tsx:196
+#: src/views/database/ElasticsearchDataView.tsx:195
 #: src/views/database/ElasticsearchDocModal.tsx:112
 #: src/views/database/RedisKeyModal.tsx:184
 #: src/views/firewall/CreateForwardModal.tsx:63
@@ -764,14 +764,14 @@ msgstr "Thư mục"
 #: src/views/project/ProxyModal.tsx:98
 #: src/views/project/ProxyModal.tsx:199
 #: src/views/setting/CreateModal.tsx:51
-#: src/views/setting/TokenModal.tsx:188
+#: src/views/setting/TokenModal.tsx:187
 #: src/views/ssh/HostModal.tsx:123
-#: src/views/ssh/SftpBrowser.tsx:254
+#: src/views/ssh/SftpBrowser.tsx:253
 #: src/views/task/CreateModal.tsx:180
 #: src/views/toolbox/disk/LvmModal.tsx:114
 #: src/views/toolbox/disk/LvmModal.tsx:153
 #: src/views/toolbox/disk/LvmModal.tsx:201
-#: src/views/toolbox/WebHookView.tsx:277
+#: src/views/toolbox/WebHookView.tsx:276
 #: src/views/website/BulkCreateModal.tsx:221
 #: src/views/website/CreateModal.tsx:214
 msgid "Create"
@@ -782,11 +782,11 @@ msgstr "Tạo"
 msgid "Up"
 msgstr "Lên"
 
-#: src/components/common/PathSelector.tsx:221
+#: src/components/common/PathSelector.tsx:220
 msgid "Select Current Directory"
 msgstr "Chọn thư mục hiện tại"
 
-#: src/components/common/PathSelector.tsx:242
+#: src/components/common/PathSelector.tsx:241
 #: src/components/file-editor/FileTree.tsx:207
 #: src/views/app/TemplateDeployModal.tsx:64
 #: src/views/backup/StorageModal.tsx:89
@@ -800,22 +800,22 @@ msgstr "Chọn thư mục hiện tại"
 #: src/views/container/VolumeView.tsx:140
 #: src/views/database/CreateDatabaseModal.tsx:84
 #: src/views/database/CreateUserModal.tsx:75
-#: src/views/database/ElasticsearchDataView.tsx:187
+#: src/views/database/ElasticsearchDataView.tsx:186
 #: src/views/file/hooks/useInlineEdit.ts:43
 #: src/views/firewall/CreateForwardModal.tsx:39
 #: src/views/firewall/CreateIpModal.tsx:60
 #: src/views/firewall/CreateModal.tsx:95
 #: src/views/firewall/SubscriptionModal.tsx:63
 #: src/views/setting/CreateModal.tsx:34
-#: src/views/setting/TokenModal.tsx:198
+#: src/views/setting/TokenModal.tsx:197
 #: src/views/ssh/HostModal.tsx:91
 #: src/views/task/CreateModal.tsx:41
 #: src/views/task/CreateModal.tsx:52
-#: src/views/toolbox/WebHookView.tsx:219
+#: src/views/toolbox/WebHookView.tsx:218
 msgid "Created successfully"
 msgstr "Đã tạo"
 
-#: src/components/common/PathSelector.tsx:251
+#: src/components/common/PathSelector.tsx:250
 #: src/views/container/create/BasicFields.tsx:45
 #: src/views/file/DownloadModal.tsx:53
 #: src/views/file/hooks/useInlineEdit.ts:33
@@ -823,13 +823,13 @@ msgstr "Đã tạo"
 msgid "Invalid name"
 msgstr "Tên không hợp lệ"
 
-#: src/components/common/PathSelector.tsx:262
+#: src/components/common/PathSelector.tsx:261
 #: src/components/file-editor/FileTree.tsx:268
 #: src/views/file/FileItem.tsx:129
 msgid "Folder name"
 msgstr "Tên thư mục"
 
-#: src/components/common/PathSelector.tsx:262
+#: src/components/common/PathSelector.tsx:261
 #: src/components/file-editor/FileTree.tsx:268
 #: src/views/file/FileItem.tsx:129
 msgid "File name"
@@ -1071,8 +1071,8 @@ msgstr "Toàn màn hình"
 #: src/views/environment/PHPView.tsx:100
 #: src/views/project/EditFields.tsx:294
 #: src/views/project/EditModal.tsx:177
-#: src/views/project/ListView.tsx:243
-#: src/views/project/ListView.tsx:327
+#: src/views/project/ListView.tsx:242
+#: src/views/project/ListView.tsx:326
 #: src/views/task/CronView.tsx:137
 #: src/views/task/TaskView.tsx:98
 #: src/views/website/EditModal.tsx:425
@@ -1086,7 +1086,7 @@ msgstr "Đang khởi động..."
 #: src/components/common/ServiceStatus.tsx:50
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:90
 #: src/views/apps/supervisor/ProcessesView.tsx:187
-#: src/views/project/ListView.tsx:277
+#: src/views/project/ListView.tsx:276
 #: src/views/project/ProxyModal.tsx:144
 #: src/views/website/ListView.tsx:74
 msgid "Started successfully"
@@ -1099,7 +1099,7 @@ msgstr "Đang dừng..."
 #: src/components/common/ServiceStatus.tsx:52
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:102
 #: src/views/apps/supervisor/ProcessesView.tsx:170
-#: src/views/project/ListView.tsx:283
+#: src/views/project/ListView.tsx:282
 #: src/views/project/ProxyModal.tsx:144
 #: src/views/website/ListView.tsx:74
 msgid "Stopped successfully"
@@ -1115,7 +1115,7 @@ msgstr "Đang khởi động lại..."
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:53
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:108
 #: src/views/apps/supervisor/ProcessesView.tsx:182
-#: src/views/project/ListView.tsx:292
+#: src/views/project/ListView.tsx:291
 msgid "Restarted successfully"
 msgstr "Đã khởi động lại"
 
@@ -1125,7 +1125,7 @@ msgstr "Đang tải lại..."
 
 #: src/components/common/ServiceStatus.tsx:56
 #: src/views/environment/PHPView.tsx:38
-#: src/views/project/ListView.tsx:298
+#: src/views/project/ListView.tsx:297
 msgid "Reloaded successfully"
 msgstr "Đã tải lại"
 
@@ -1144,12 +1144,12 @@ msgstr "Đang tải..."
 #: src/components/common/ServiceStatus.tsx:75
 #: src/utils/task.tsx:16
 #: src/views/app/ItemTable.tsx:50
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:349
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:347
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:64
 #: src/views/apps/supervisor/ProcessesView.tsx:37
 #: src/views/container/containerStatus.ts:18
 #: src/views/firewall/IndexView.tsx:76
-#: src/views/project/ListView.tsx:251
+#: src/views/project/ListView.tsx:250
 #: src/views/toolbox/migration/ProgressStep.tsx:60
 #: src/views/toolbox/migration/ResourceStep.tsx:149
 #: src/views/toolbox/process/ProcessStatus.tsx:7
@@ -1160,12 +1160,12 @@ msgstr "Đang chạy"
 
 #: src/components/common/ServiceStatus.tsx:77
 #: src/views/app/ItemTable.tsx:51
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:351
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:349
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:66
 #: src/views/apps/supervisor/ProcessesView.tsx:43
 #: src/views/container/containerStatus.ts:27
 #: src/views/firewall/IndexView.tsx:76
-#: src/views/project/ListView.tsx:255
+#: src/views/project/ListView.tsx:254
 #: src/views/tamper/TamperView.tsx:97
 #: src/views/toolbox/migration/ResourceStep.tsx:151
 #: src/views/toolbox/process/ProcessStatus.tsx:10
@@ -1180,7 +1180,7 @@ msgstr "Đã dừng"
 #: src/views/container/ComposeView.tsx:175
 #: src/views/container/containerActions.ts:14
 #: src/views/file/UploadTable.tsx:243
-#: src/views/project/ListView.tsx:326
+#: src/views/project/ListView.tsx:325
 msgid "Start"
 msgstr "Khởi động"
 
@@ -1193,7 +1193,7 @@ msgstr "Khởi động"
 #: src/views/container/containerActions.ts:26
 #: src/views/home/IndexView.tsx:173
 #: src/views/home/IndexView.tsx:204
-#: src/views/project/ListView.tsx:329
+#: src/views/project/ListView.tsx:328
 msgid "Restart"
 msgstr "Khởi động lại"
 
@@ -1201,14 +1201,14 @@ msgstr "Khởi động lại"
 #: src/layouts/tab/components/ContextMenu.tsx:43
 #: src/router/PageError.tsx:20
 #: src/views/environment/PHPView.tsx:48
-#: src/views/project/ListView.tsx:332
+#: src/views/project/ListView.tsx:331
 msgid "Reload"
 msgstr "Tải lại"
 
 #: src/components/common/ServiceStatus.tsx:121
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:96
 #: src/views/container/ContainerView.tsx:121
-#: src/views/project/ListView.tsx:319
+#: src/views/project/ListView.tsx:318
 msgid "Are you sure you want to stop %{ service }?"
 msgstr "Bạn có chắc chắn muốn dừng %{ service }?"
 
@@ -1222,8 +1222,8 @@ msgstr "Bạn có chắc chắn muốn dừng %{ service }?"
 #: src/views/container/ComposeView.tsx:194
 #: src/views/container/containerActions.ts:20
 #: src/views/firewall/SettingView.tsx:50
-#: src/views/project/ListView.tsx:317
-#: src/views/project/ListView.tsx:322
+#: src/views/project/ListView.tsx:316
+#: src/views/project/ListView.tsx:321
 msgid "Stop"
 msgstr "Dừng"
 
@@ -1244,13 +1244,13 @@ msgid "CPU Usage"
 msgstr "Mức sử dụng CPU"
 
 #: src/components/common/ServiceUsage.tsx:158
-#: src/components/common/ServiceUsage.tsx:247
+#: src/components/common/ServiceUsage.tsx:246
 #: src/views/apps/postgresql/PostgresqlConfigTuneView.tsx:106
 #: src/views/apps/redis/RedisConfigTuneView.tsx:70
 #: src/views/apps/redis/RedisPerformanceView.tsx:40
 #: src/views/environment/php/OpcacheTab.tsx:87
-#: src/views/environment/php/ProcessCard.tsx:64
-#: src/views/home/ResourceOverview.tsx:100
+#: src/views/environment/php/ProcessCard.tsx:63
+#: src/views/home/ResourceOverview.tsx:101
 #: src/views/home/TopProcesses.tsx:32
 #: src/views/monitor/charts.ts:101
 #: src/views/monitor/charts.ts:115
@@ -1275,7 +1275,7 @@ msgstr "Đọc ổ đĩa"
 msgid "Disk Write"
 msgstr "Ghi ổ đĩa"
 
-#: src/components/common/ServiceUsage.tsx:222
+#: src/components/common/ServiceUsage.tsx:221
 #: src/views/monitor/charts.ts:344
 #: src/views/tamper/LogPane.tsx:43
 #: src/views/toolbox/IndexView.tsx:23
@@ -1283,10 +1283,10 @@ msgstr "Ghi ổ đĩa"
 msgid "Process"
 msgstr "Tiến trình"
 
-#: src/components/common/ServiceUsage.tsx:225
-#: src/views/apps/redis/RedisPerformanceView.tsx:85
-#: src/views/apps/redis/RedisPerformanceView.tsx:89
-#: src/views/apps/redis/RedisPerformanceView.tsx:167
+#: src/components/common/ServiceUsage.tsx:224
+#: src/views/apps/redis/RedisPerformanceView.tsx:84
+#: src/views/apps/redis/RedisPerformanceView.tsx:88
+#: src/views/apps/redis/RedisPerformanceView.tsx:165
 #: src/views/container/ContainerInfoModal.tsx:164
 #: src/views/container/create/HealthcheckFields.tsx:11
 #: src/views/container/create/StartupFields.tsx:12
@@ -1295,11 +1295,11 @@ msgstr "Tiến trình"
 msgid "Command"
 msgstr "Lệnh"
 
-#: src/components/common/ServiceUsage.tsx:232
+#: src/components/common/ServiceUsage.tsx:231
 #: src/views/apps/frp/IndexView.tsx:173
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:238
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:135
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:99
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:237
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:134
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:98
 #: src/views/apps/rsync/ModuleModal.tsx:77
 #: src/views/apps/rsync/ModulesView.tsx:69
 #: src/views/container/create/StartupFields.tsx:34
@@ -1312,18 +1312,18 @@ msgstr "Lệnh"
 #: src/views/setting/IndexView.tsx:96
 #: src/views/toolbox/process/ProcessDetailModal.tsx:102
 #: src/views/toolbox/ProcessView.tsx:165
-#: src/views/toolbox/WebHookView.tsx:254
+#: src/views/toolbox/WebHookView.tsx:253
 msgid "User"
 msgstr "Người dùng"
 
-#: src/components/common/ServiceUsage.tsx:255
+#: src/components/common/ServiceUsage.tsx:254
 #: src/views/toolbox/BenchmarkView.tsx:165
 #: src/views/toolbox/process/ProcessDetailModal.tsx:104
 #: src/views/toolbox/ProcessView.tsx:178
 msgid "Threads"
 msgstr "Luồng"
 
-#: src/components/common/ServiceUsage.tsx:262
+#: src/components/common/ServiceUsage.tsx:261
 #: src/views/toolbox/process/ProcessDetailModal.tsx:117
 #: src/views/toolbox/ProcessView.tsx:187
 msgid "Start Time"
@@ -1336,7 +1336,7 @@ msgstr "Giá trị hiện tại: %{ value }"
 
 #: src/components/common/TuneItem.tsx:31
 #: src/components/file-editor/EditorSettingsModal.tsx:77
-#: src/views/cert/CertView.tsx:225
+#: src/views/cert/CertView.tsx:224
 #: src/views/container/create/BasicFields.tsx:73
 #: src/views/database/UserList.tsx:90
 #: src/views/firewall/hooks/useRuleTable.tsx:113
@@ -1396,14 +1396,14 @@ msgstr "Quay lại"
 #: src/views/monitor/AlertRuleModal.tsx:141
 #: src/views/monitor/ChannelModal.tsx:114
 #: src/views/project/ProxyModal.tsx:365
-#: src/views/setting/TokenModal.tsx:188
+#: src/views/setting/TokenModal.tsx:187
 #: src/views/ssh/HostModal.tsx:123
 #: src/views/tamper/RuleModal.tsx:117
 #: src/views/task/CreateModal.tsx:180
 #: src/views/toolbox/disk/FstabModal.tsx:125
 #: src/views/toolbox/SshView.tsx:89
 #: src/views/toolbox/SystemView.tsx:167
-#: src/views/toolbox/WebHookView.tsx:277
+#: src/views/toolbox/WebHookView.tsx:276
 msgid "Save"
 msgstr "Lưu"
 
@@ -1769,7 +1769,7 @@ msgid "Target name already exists"
 msgstr "Tên đích đã tồn tại"
 
 #: src/components/file-editor/FileTree.tsx:224
-#: src/views/database/RedisDataView.tsx:297
+#: src/views/database/RedisDataView.tsx:296
 msgid "Renamed successfully"
 msgstr "Đã đổi tên"
 
@@ -1790,7 +1790,7 @@ msgstr "Xóa"
 
 #: src/components/file-editor/FileTree.tsx:241
 #: src/components/system/deleteAction.ts:18
-#: src/views/cert/CredentialTable.tsx:139
+#: src/views/cert/CredentialTable.tsx:138
 #: src/views/container/ContainerView.tsx:186
 #: src/views/container/hooks/useResourceList.tsx:42
 #: src/views/database/DatabaseList.tsx:149
@@ -1808,7 +1808,7 @@ msgstr "Bạn có chắc chắn muốn xóa %{ name }?"
 #: src/views/apps/frp/ItemTable.tsx:63
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:61
 #: src/views/apps/nginx/StreamList.tsx:59
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:331
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:330
 #: src/views/apps/pureftpd/IndexView.tsx:107
 #: src/views/apps/rsync/ModulesView.tsx:46
 #: src/views/apps/s3fs/IndexView.tsx:36
@@ -1833,7 +1833,7 @@ msgstr "Bạn có chắc chắn muốn xóa %{ name }?"
 #: src/views/firewall/SubscriptionView.tsx:139
 #: src/views/monitor/AlertRuleView.tsx:53
 #: src/views/monitor/ChannelView.tsx:53
-#: src/views/project/ListView.tsx:308
+#: src/views/project/ListView.tsx:307
 #: src/views/setting/PasskeyModal.tsx:58
 #: src/views/setting/SettingUser.tsx:75
 #: src/views/setting/TokenModal.tsx:64
@@ -1842,7 +1842,7 @@ msgstr "Bạn có chắc chắn muốn xóa %{ name }?"
 #: src/views/task/CronView.tsx:75
 #: src/views/task/TaskView.tsx:57
 #: src/views/toolbox/WebHookView.tsx:76
-#: src/views/website/ListView.tsx:366
+#: src/views/website/ListView.tsx:365
 msgid "Deleted successfully"
 msgstr "Đã xóa"
 
@@ -1870,10 +1870,10 @@ msgid "No results found"
 msgstr "Không tìm thấy kết quả"
 
 #: src/components/file-editor/FileTree.tsx:365
-#: src/components/system/DataTable.tsx:153
+#: src/components/system/DataTable.tsx:149
 #: src/layouts/header/components/TaskCenter.tsx:84
 #: src/views/app/TemplateView.tsx:77
-#: src/views/file/ListView.tsx:362
+#: src/views/file/ListView.tsx:363
 #: src/views/monitor/SystemView.tsx:78
 #: src/views/website/stats/GeoTab.tsx:152
 msgid "No data"
@@ -1884,7 +1884,7 @@ msgstr "Không có dữ liệu"
 #: src/views/container/ContainerRenameModal.tsx:56
 #: src/views/container/ContainerView.tsx:181
 #: src/views/database/RedisDataView.tsx:142
-#: src/views/database/RedisDataView.tsx:306
+#: src/views/database/RedisDataView.tsx:305
 #: src/views/file/confirms.tsx:19
 #: src/views/file/ConflictModal.tsx:39
 #: src/views/file/itemActions.ts:74
@@ -1899,7 +1899,7 @@ msgstr "Nhập đường dẫn"
 #: src/components/system/BulkDeleteButton.tsx:20
 #: src/views/container/hooks/useResourceList.tsx:65
 #: src/views/file/confirms.tsx:37
-#: src/views/firewall/hooks/useRuleTable.tsx:163
+#: src/views/firewall/hooks/useRuleTable.tsx:162
 msgid "Are you sure you want to delete %{count} items?"
 msgstr "Bạn có chắc chắn muốn xóa %{count} mục?"
 
@@ -1944,8 +1944,8 @@ msgstr "Đã sửa %{ count } mục"
 #: src/views/apps/frp/FrpProxyModal.tsx:77
 #: src/views/apps/frp/FrpVisitorModal.tsx:167
 #: src/views/apps/frp/IndexView.tsx:169
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:224
-#: src/views/apps/prometheus/PrometheusExportersView.tsx:209
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:223
+#: src/views/apps/prometheus/PrometheusExportersView.tsx:203
 #: src/views/apps/rsync/ModuleModal.tsx:98
 #: src/views/apps/supervisor/EditProcessModal.tsx:106
 #: src/views/project/EditModal.tsx:189
@@ -1978,12 +1978,12 @@ msgstr "Hãy thử chạy \"acepanel fix\" trên máy chủ để phát hiện v
 #: src/views/backup/UploadModal.tsx:77
 #: src/views/cert/ObtainModal.tsx:261
 #: src/views/container/ImagePullModal.tsx:117
-#: src/views/file/ListView.tsx:365
+#: src/views/file/ListView.tsx:366
 #: src/views/file/UploadTable.tsx:138
 #: src/views/file/UploadTable.tsx:307
 #: src/views/home/update/UpdateOverlay.tsx:92
 #: src/views/ssh/IndexView.tsx:189
-#: src/views/ssh/SftpBrowser.tsx:207
+#: src/views/ssh/SftpBrowser.tsx:206
 #: src/views/ssh/TerminalPane.tsx:129
 #: src/views/ssh/TransferList.tsx:50
 #: src/views/ssh/TransferList.tsx:136
@@ -2000,19 +2000,19 @@ msgstr "Thử lại"
 #: src/views/apps/fail2ban/JailsView.tsx:126
 #: src/views/apps/frp/ItemTable.tsx:97
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:99
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:225
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:314
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:173
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:252
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:337
-#: src/views/apps/nginx/StreamList.tsx:92
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:224
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:312
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:172
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:250
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:334
+#: src/views/apps/nginx/StreamList.tsx:91
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:73
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:212
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:366
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:165
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:364
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:164
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:78
 #: src/views/apps/pureftpd/IndexView.tsx:131
-#: src/views/apps/redis/RedisPerformanceView.tsx:193
+#: src/views/apps/redis/RedisPerformanceView.tsx:191
 #: src/views/apps/rsync/ModulesView.tsx:101
 #: src/views/apps/s3fs/IndexView.tsx:66
 #: src/views/apps/stalwart/AccountView.tsx:118
@@ -2035,7 +2035,7 @@ msgstr "Thử lại"
 #: src/views/database/RedisDataView.tsx:125
 #: src/views/database/ServerList.tsx:202
 #: src/views/database/UserList.tsx:139
-#: src/views/environment/php/ModulesTab.tsx:96
+#: src/views/environment/php/ModulesTab.tsx:95
 #: src/views/file/FileItem.tsx:83
 #: src/views/file/FileItem.tsx:367
 #: src/views/file/ShareModal.tsx:231
@@ -2117,7 +2117,7 @@ msgstr "Xem tất cả"
 #: src/layouts/header/components/TaskCenter.tsx:152
 #: src/views/file/PathInput.tsx:38
 #: src/views/home/update/UpdateOverlay.tsx:90
-#: src/views/toolbox/migration/ResourceStep.tsx:238
+#: src/views/toolbox/migration/ResourceStep.tsx:237
 msgid "Back"
 msgstr "Quay lại"
 
@@ -2182,9 +2182,9 @@ msgstr "Đã đăng xuất!"
 
 #: src/layouts/header/components/UserAvatar.tsx:39
 #: src/views/apps/pureftpd/IndexView.tsx:139
-#: src/views/apps/pureftpd/IndexView.tsx:180
+#: src/views/apps/pureftpd/IndexView.tsx:179
 #: src/views/apps/stalwart/AccountView.tsx:127
-#: src/views/apps/stalwart/AccountView.tsx:212
+#: src/views/apps/stalwart/AccountView.tsx:211
 #: src/views/database/DatabaseAccounts.tsx:76
 #: src/views/setting/PasswordModal.tsx:26
 msgid "Change Password"
@@ -2195,7 +2195,7 @@ msgstr "Đổi mật khẩu"
 #: src/views/cert/DnsView.tsx:29
 #: src/views/firewall/shared.tsx:43
 #: src/views/firewall/shared.tsx:47
-#: src/views/project/ListView.tsx:257
+#: src/views/project/ListView.tsx:256
 #: src/views/toolbox/BenchmarkView.tsx:155
 #: src/views/website/stats/GeoTab.tsx:73
 msgid "Unknown"
@@ -2240,13 +2240,13 @@ msgstr "Container"
 
 #: src/locales/menu.ts:10
 #: src/views/apps/grafana/GrafanaConfigTuneView.tsx:45
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:235
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:178
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:142
-#: src/views/apps/mysql/TopSQL.tsx:144
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:193
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:106
-#: src/views/apps/redis/RedisPerformanceView.tsx:165
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:234
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:177
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:141
+#: src/views/apps/mysql/TopSQL.tsx:143
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:187
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:105
+#: src/views/apps/redis/RedisPerformanceView.tsx:163
 #: src/views/backup/TargetField.tsx:27
 #: src/views/database/RedisDataView.tsx:204
 #: src/views/home/IndexView.tsx:223
@@ -2346,7 +2346,7 @@ msgstr "Chưa cài đặt container engine"
 
 #: src/router/guard/app-install-guard.ts:20
 #: src/views/app/InstalledView.tsx:126
-#: src/views/home/QuickApps.tsx:124
+#: src/views/home/QuickApps.tsx:131
 msgid "App not installed"
 msgstr "Chưa cài đặt ứng dụng"
 
@@ -2414,7 +2414,7 @@ msgstr "phút"
 #: src/views/apps/fail2ban/AddJailModal.tsx:180
 #: src/views/apps/fail2ban/JailsView.tsx:115
 #: src/views/apps/fail2ban/JailsView.tsx:123
-#: src/views/database/RedisDataView.tsx:284
+#: src/views/database/RedisDataView.tsx:283
 #: src/views/database/RedisKeyModal.tsx:181
 msgid "sec"
 msgstr "giây"
@@ -2484,7 +2484,7 @@ msgstr "Đang chờ"
 #: src/views/file/UploadTable.tsx:38
 #: src/views/firewall/SubscriptionView.tsx:116
 #: src/views/log/SSHLog.tsx:29
-#: src/views/project/ListView.tsx:244
+#: src/views/project/ListView.tsx:243
 #: src/views/toolbox/BenchmarkView.tsx:278
 #: src/views/toolbox/BenchmarkView.tsx:384
 #: src/views/toolbox/migration/ProgressStep.tsx:63
@@ -2544,7 +2544,7 @@ msgstr "Đã cập nhật bộ nhớ đệm"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:59
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:60
 #: src/views/environment/php/ModulesTab.tsx:56
-#: src/views/environment/php/ModulesTab.tsx:90
+#: src/views/environment/php/ModulesTab.tsx:89
 msgid "Installed"
 msgstr "Đã cài đặt"
 
@@ -2620,7 +2620,7 @@ msgstr "Chạy một phần"
 #: src/views/container/ImageView.tsx:82
 #: src/views/database/ServerList.tsx:157
 #: src/views/database/UserList.tsx:96
-#: src/views/environment/php/ModulesTab.tsx:84
+#: src/views/environment/php/ModulesTab.tsx:83
 #: src/views/file/UploadTable.tsx:195
 #: src/views/firewall/RuleView.tsx:126
 #: src/views/log/HttpLog.tsx:42
@@ -2660,15 +2660,15 @@ msgstr "Quản lý"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:109
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:117
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:122
-#: src/views/environment/php/ModulesTab.tsx:106
-#: src/views/environment/php/ModulesTab.tsx:113
+#: src/views/environment/php/ModulesTab.tsx:105
+#: src/views/environment/php/ModulesTab.tsx:112
 msgid "Uninstall"
 msgstr "Gỡ cài đặt"
 
 #: src/views/app/ItemTable.tsx:122
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:104
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:120
-#: src/views/environment/php/ModulesTab.tsx:109
+#: src/views/environment/php/ModulesTab.tsx:108
 msgid "Confirm Uninstall"
 msgstr "Xác nhận gỡ cài đặt"
 
@@ -2681,8 +2681,8 @@ msgstr "Xác nhận gỡ cài đặt"
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:131
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:135
 #: src/views/environment/php/ComposerTab.tsx:45
-#: src/views/environment/php/ModulesTab.tsx:119
-#: src/views/environment/php/ModulesTab.tsx:125
+#: src/views/environment/php/ModulesTab.tsx:118
+#: src/views/environment/php/ModulesTab.tsx:124
 msgid "Install"
 msgstr "Cài đặt"
 
@@ -2920,7 +2920,7 @@ msgstr "Ví dụ: 5"
 #: src/views/apps/prometheus/IndexView.tsx:28
 #: src/views/apps/pureftpd/IndexView.tsx:45
 #: src/views/apps/redis/RedisIndex.tsx:38
-#: src/views/apps/redis/RedisPerformanceView.tsx:260
+#: src/views/apps/redis/RedisPerformanceView.tsx:258
 #: src/views/apps/rocketmq/IndexView.tsx:27
 #: src/views/environment/PHPView.tsx:96
 msgid "Parameter Tuning"
@@ -3026,7 +3026,7 @@ msgstr "Trạng thái hoạt động"
 #: src/views/apps/minio/IndexView.tsx:20
 #: src/views/apps/mongodb/IndexView.tsx:24
 #: src/views/apps/mysql/MysqlIndex.tsx:35
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:278
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:277
 #: src/views/apps/nginx/WebServerIndex.tsx:52
 #: src/views/apps/phpmyadmin/IndexView.tsx:33
 #: src/views/apps/podman/IndexView.tsx:42
@@ -3164,7 +3164,7 @@ msgstr "Chọn driver cgroup"
 #: src/views/apps/docker/DockerConfigTuneView.tsx:242
 #: src/views/apps/docker/DockerConfigTuneView.tsx:259
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:75
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:219
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:218
 #: src/views/apps/stalwart/DomainView.tsx:74
 #: src/views/project/EditFields.tsx:108
 #: src/views/website/edit/ProxyCacheFields.tsx:115
@@ -3337,14 +3337,14 @@ msgstr "Thêm quy tắc"
 #: src/views/apps/fail2ban/AddJailModal.tsx:85
 #: src/views/apps/frp/FrpProxyModal.tsx:52
 #: src/views/apps/frp/FrpVisitorModal.tsx:99
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:191
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:190
 #: src/views/apps/nginx/StreamServerForm.tsx:59
 #: src/views/apps/nginx/StreamUpstreamForm.tsx:62
-#: src/views/apps/pureftpd/IndexView.tsx:195
+#: src/views/apps/pureftpd/IndexView.tsx:194
 #: src/views/apps/rsync/ModuleModal.tsx:57
-#: src/views/apps/s3fs/IndexView.tsx:127
-#: src/views/apps/stalwart/AccountView.tsx:255
-#: src/views/apps/stalwart/DomainView.tsx:184
+#: src/views/apps/s3fs/IndexView.tsx:126
+#: src/views/apps/stalwart/AccountView.tsx:254
+#: src/views/apps/stalwart/DomainView.tsx:183
 #: src/views/apps/supervisor/AddProcessModal.tsx:35
 #: src/views/database/ServerModal.tsx:66
 #: src/views/toolbox/disk/FstabModal.tsx:80
@@ -3356,8 +3356,8 @@ msgstr "Đã thêm"
 #: src/views/apps/frp/FrpVisitorModal.tsx:118
 #: src/views/apps/frp/ItemTable.tsx:89
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:80
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:205
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:346
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:204
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:344
 #: src/views/apps/stalwart/DNSRecords.tsx:101
 #: src/views/backup/StorageModal.tsx:96
 #: src/views/backup/StorageView.tsx:71
@@ -3490,7 +3490,7 @@ msgstr "Tổng số lần cấm"
 #: src/views/apps/fail2ban/JailsView.tsx:132
 #: src/views/apps/frp/ItemTable.tsx:103
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:105
-#: src/views/apps/nginx/StreamList.tsx:98
+#: src/views/apps/nginx/StreamList.tsx:97
 #: src/views/apps/rsync/ModulesView.tsx:107
 #: src/views/apps/stalwart/AccountView.tsx:124
 #: src/views/apps/supervisor/ProcessesView.tsx:190
@@ -3507,7 +3507,7 @@ msgstr "Tổng số lần cấm"
 #: src/views/firewall/SubscriptionView.tsx:129
 #: src/views/monitor/AlertRuleView.tsx:119
 #: src/views/monitor/ChannelView.tsx:98
-#: src/views/project/ListView.tsx:328
+#: src/views/project/ListView.tsx:327
 #: src/views/setting/SettingUser.tsx:127
 #: src/views/setting/TokenModal.tsx:106
 #: src/views/ssh/HostDrawer.tsx:75
@@ -3516,7 +3516,7 @@ msgstr "Tổng số lần cấm"
 #: src/views/toolbox/disk/FstabModal.tsx:37
 #: src/views/toolbox/disk/FstabView.tsx:71
 #: src/views/toolbox/WebHookView.tsx:151
-#: src/views/website/ListView.tsx:372
+#: src/views/website/ListView.tsx:371
 msgid "Edit"
 msgstr "Chỉnh sửa"
 
@@ -4068,9 +4068,9 @@ msgid "Limit Side (transport.bandwidthLimitMode)"
 msgstr "Phía áp dụng giới hạn (transport.bandwidthLimitMode)"
 
 #: src/views/apps/frp/ProxyAdvancedFields.tsx:93
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:399
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:99
-#: src/views/apps/redis/RedisPerformanceView.tsx:108
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:396
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:98
+#: src/views/apps/redis/RedisPerformanceView.tsx:107
 msgid "Client"
 msgstr "Client"
 
@@ -4325,36 +4325,36 @@ msgid "Level (level)"
 msgstr "Mức (level)"
 
 #: src/views/apps/grafana/GrafanaDataSourcesView.tsx:115
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:143
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:142
 msgid "Add Data Source"
 msgstr "Thêm nguồn dữ liệu"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:142
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:141
 msgid "Edit Data Source"
 msgstr "Chỉnh sửa nguồn dữ liệu"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:203
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:202
 msgid "e.g. Prometheus"
 msgstr "Ví dụ: Prometheus"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:211
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:210
 msgid "Access"
 msgstr "Truy cập"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:214
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:213
 msgid "Server (Proxy)"
 msgstr "Máy chủ (proxy)"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:215
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:214
 msgid "Browser (Direct)"
 msgstr "Trình duyệt (trực tiếp)"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:241
-#: src/views/apps/pureftpd/IndexView.tsx:208
-#: src/views/apps/pureftpd/IndexView.tsx:239
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:240
+#: src/views/apps/pureftpd/IndexView.tsx:207
+#: src/views/apps/pureftpd/IndexView.tsx:238
 #: src/views/apps/rsync/ModuleModal.tsx:80
-#: src/views/apps/stalwart/AccountView.tsx:289
-#: src/views/apps/stalwart/AccountView.tsx:365
+#: src/views/apps/stalwart/AccountView.tsx:288
+#: src/views/apps/stalwart/AccountView.tsx:364
 #: src/views/apps/stalwart/SettingView.tsx:126
 #: src/views/apps/stalwart/SettingView.tsx:233
 #: src/views/backup/StorageModal.tsx:290
@@ -4376,7 +4376,7 @@ msgstr "Trình duyệt (trực tiếp)"
 msgid "Password"
 msgstr "Mật khẩu"
 
-#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:244
+#: src/views/apps/grafana/GrafanaDataSourcesView.tsx:243
 msgid "Leave empty to keep unchanged"
 msgstr "Để trống nếu không thay đổi"
 
@@ -4763,78 +4763,78 @@ msgstr "Bạn có chắc chắn muốn chạy %{ op } trên %{ table }?"
 msgid "All databases"
 msgstr "Tất cả cơ sở dữ liệu"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:185
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:184
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:146
 msgid "Table"
 msgstr "Bảng"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:191
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:190
 msgid "Engine"
 msgstr "Công cụ lưu trữ"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:193
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:192
 #: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:37
 #: src/views/log/DatabaseLog.tsx:28
 msgid "Rows"
 msgstr "Số hàng"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:213
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:212
 msgid "Fragment Rate"
 msgstr "Tỷ lệ phân mảnh"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:265
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:264
 msgid "Purged successfully"
 msgstr "Đã dọn dẹp"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:275
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:274
 msgid "Binary log is not enabled."
 msgstr "Chưa bật nhật ký nhị phân (binlog)."
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:293
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:292
 msgid "File Count"
 msgstr "Số tệp"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:294
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:293
 msgid "Total Size"
 msgstr "Tổng kích thước"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:323
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:321
 msgid "Purge to Here"
 msgstr "Dọn đến đây"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:326
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:324
 msgid "Confirm Purge"
 msgstr "Xác nhận dọn dẹp"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:327
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:325
 msgid "This will delete all binlogs before %{ file }. If a replica has not applied them yet, replication will break. Are you sure?"
 msgstr "Thao tác này sẽ xóa tất cả binlog trước %{ file }. Nếu có replica chưa áp dụng các binlog đó, quá trình nhân bản sẽ bị gián đoạn. Bạn có chắc chắn không?"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:331
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:329
 msgid "Purge"
 msgstr "Dọn dẹp"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:364
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:362
 msgid "This instance is not a replica."
 msgstr "Phiên bản này không phải là replica."
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:370
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:368
 msgid "Source Host"
 msgstr "Host nguồn"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:371
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:369
 msgid "Delay (s)"
 msgstr "Độ trễ (giây)"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:372
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:370
 msgid "IO Thread"
 msgstr "Luồng IO"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:373
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:371
 msgid "SQL Thread"
 msgstr "Luồng SQL"
 
-#: src/views/apps/mysql/MysqlMaintenanceView.tsx:374
+#: src/views/apps/mysql/MysqlMaintenanceView.tsx:372
 msgid "Last Error"
 msgstr "Lỗi gần nhất"
 
@@ -4868,8 +4868,8 @@ msgstr "Đã cấu hình performance_schema, hãy khởi động lại dịch v�
 
 #: src/views/apps/mysql/MysqlPerformanceView.tsx:88
 #: src/views/apps/mysql/MysqlPerformanceView.tsx:104
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:173
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:180
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:172
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:179
 #: src/views/toolbox/ProcessView.tsx:204
 #: src/views/toolbox/ProcessView.tsx:207
 msgid "Terminate"
@@ -4881,11 +4881,11 @@ msgid "Terminated successfully"
 msgstr "Đã ngắt kết nối"
 
 #: src/views/apps/mysql/MysqlPerformanceView.tsx:104
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:176
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:175
 msgid "Confirm Terminate"
 msgstr "Xác nhận ngắt kết nối"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:135
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:134
 #: src/views/apps/rsync/ModuleModal.tsx:85
 #: src/views/apps/rsync/ModulesView.tsx:77
 #: src/views/backup/StorageModal.tsx:277
@@ -4896,69 +4896,69 @@ msgstr "Xác nhận ngắt kết nối"
 msgid "Host"
 msgstr "Host"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:150
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:295
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:404
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:114
-#: src/views/environment/php/ProcessCard.tsx:35
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:149
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:292
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:401
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:113
+#: src/views/environment/php/ProcessCard.tsx:34
 msgid "State"
 msgstr "Trạng thái"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:164
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:310
-#: src/views/apps/redis/RedisPerformanceView.tsx:175
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:163
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:307
+#: src/views/apps/redis/RedisPerformanceView.tsx:173
 #: src/views/log/DatabaseLog.tsx:21
 #: src/views/log/HttpLog.tsx:51
 #: src/views/toolbox/migration/ProgressStep.tsx:153
 msgid "Duration"
 msgstr "Thời lượng"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:181
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:345
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:180
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:342
 msgid "Are you sure you want to terminate connection %{ id }?"
 msgstr "Bạn có chắc chắn muốn ngắt kết nối %{ id }?"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:217
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:216
 msgid "Lock waits detected, check the blocking connections below."
 msgstr "Phát hiện tình trạng chờ khóa, hãy kiểm tra các kết nối gây chặn bên dưới."
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:226
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:224
 msgid "Waiting Thread"
 msgstr "Luồng đang chờ"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:232
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:230
 msgid "Waiting SQL"
 msgstr "SQL đang chờ"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:239
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:237
 msgid "Blocking Thread"
 msgstr "Luồng gây chặn"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:245
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:243
 msgid "Blocking SQL"
 msgstr "SQL gây chặn"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:260
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:258
 msgid "Terminate Blocker"
 msgstr "Ngắt kết nối gây chặn"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:261
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:259
 msgid "Are you sure you want to terminate the blocking connection %{ id }?"
 msgstr "Bạn có chắc chắn muốn ngắt kết nối gây chặn %{ id }?"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:282
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:279
 msgid "Transaction ID"
 msgstr "ID giao dịch"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:289
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:286
 msgid "Thread ID"
 msgstr "ID luồng"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:319
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:316
 msgid "Rows Locked"
 msgstr "Số hàng bị khóa"
 
-#: src/views/apps/mysql/MysqlPerformanceView.tsx:328
+#: src/views/apps/mysql/MysqlPerformanceView.tsx:325
 msgid "Rows Modified"
 msgstr "Số hàng đã sửa"
 
@@ -4976,7 +4976,7 @@ msgstr "Đã đặt lại"
 #: src/views/apps/mysql/TopSQL.tsx:92
 #: src/views/apps/openlitespeed/RealIPView.tsx:68
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:83
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:202
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:196
 #: src/views/apps/stalwart/SettingView.tsx:208
 #: src/views/firewall/IndexView.tsx:109
 #: src/views/firewall/IndexView.tsx:110
@@ -5000,15 +5000,15 @@ msgstr "Bạn có chắc chắn muốn đặt lại toàn bộ thống kê SQL?"
 msgid "Reset Statistics"
 msgstr "Đặt lại thống kê"
 
-#: src/views/apps/mysql/TopSQL.tsx:151
+#: src/views/apps/mysql/TopSQL.tsx:150
 msgid "Calls"
 msgstr "Số lần gọi"
 
-#: src/views/apps/mysql/TopSQL.tsx:152
+#: src/views/apps/mysql/TopSQL.tsx:151
 msgid "Total Time (ms)"
 msgstr "Tổng thời gian (ms)"
 
-#: src/views/apps/mysql/TopSQL.tsx:153
+#: src/views/apps/mysql/TopSQL.tsx:152
 msgid "Mean Time (ms)"
 msgstr "Thời gian trung bình (ms)"
 
@@ -5168,10 +5168,10 @@ msgid "Listen"
 msgstr "Lắng nghe"
 
 #: src/views/apps/nginx/NginxStreamView.tsx:41
-#: src/views/apps/openlitespeed/PHPView.tsx:62
+#: src/views/apps/openlitespeed/PHPView.tsx:61
 #: src/views/firewall/hooks/useRuleTable.tsx:108
 #: src/views/firewall/scan/EventsPane.tsx:79
-#: src/views/firewall/scan/OverviewPane.tsx:228
+#: src/views/firewall/scan/OverviewPane.tsx:227
 #: src/views/toolbox/NetworkView.tsx:113
 msgid "Protocol"
 msgstr "Giao thức"
@@ -5232,7 +5232,7 @@ msgstr "Thêm upstream Stream"
 msgid "Edit Stream Upstream"
 msgstr "Chỉnh sửa upstream Stream"
 
-#: src/views/apps/nginx/StreamList.tsx:126
+#: src/views/apps/nginx/StreamList.tsx:125
 msgid "Only letters, numbers, underscores and hyphens"
 msgstr "Chỉ được chứa chữ cái, chữ số, dấu gạch dưới và dấu gạch ngang"
 
@@ -5342,7 +5342,7 @@ msgstr "IP thực"
 msgid "LSAPI is the native protocol of OpenLiteSpeed and performs better than FastCGI. It requires the LSPHP binary shipped with the panel PHP; if it is not available, reinstall the PHP version first."
 msgstr "LSAPI là giao thức gốc của OpenLiteSpeed và có hiệu năng tốt hơn FastCGI. Giao thức này cần tệp nhị phân LSPHP đi kèm PHP của bảng điều khiển; nếu không khả dụng, hãy cài đặt lại phiên bản PHP đó trước."
 
-#: src/views/apps/openlitespeed/PHPView.tsx:44
+#: src/views/apps/openlitespeed/PHPView.tsx:43
 #: src/views/project/CreateModal.tsx:300
 #: src/views/website/CreateModal.tsx:174
 #: src/views/website/edit/AdvancedTab.tsx:134
@@ -5350,14 +5350,14 @@ msgstr "LSAPI là giao thức gốc của OpenLiteSpeed và có hiệu năng t�
 msgid "PHP Version"
 msgstr "Phiên bản PHP"
 
-#: src/views/apps/openlitespeed/PHPView.tsx:57
+#: src/views/apps/openlitespeed/PHPView.tsx:56
 #: src/views/tamper/SettingPane.tsx:96
 #: src/views/toolbox/disk/DiskList.tsx:117
 #: src/views/toolbox/disk/LvmModal.tsx:174
 msgid "Available"
 msgstr "Khả dụng"
 
-#: src/views/apps/openlitespeed/PHPView.tsx:57
+#: src/views/apps/openlitespeed/PHPView.tsx:56
 msgid "Not Available"
 msgstr "Không khả dụng"
 
@@ -5751,7 +5751,7 @@ msgstr "Hỗn hợp"
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:55
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:233
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:61
-#: src/views/environment/php/ModulesTab.tsx:92
+#: src/views/environment/php/ModulesTab.tsx:91
 #: src/views/firewall/IndexView.tsx:75
 msgid "Not Installed"
 msgstr "Chưa cài đặt"
@@ -5779,14 +5779,14 @@ msgstr "Hãy đảm bảo đã xóa tiện ích mở rộng %{ ext_name } (DROP 
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:120
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:133
-#: src/views/environment/php/ModulesTab.tsx:121
+#: src/views/environment/php/ModulesTab.tsx:120
 msgid "Confirm Install"
 msgstr "Xác nhận cài đặt"
 
 #: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:121
 #: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:234
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:134
-#: src/views/environment/php/ModulesTab.tsx:122
+#: src/views/environment/php/ModulesTab.tsx:121
 msgid "Are you sure you want to install %{ name }?"
 msgstr "Bạn có chắc chắn muốn cài đặt %{ name }?"
 
@@ -5794,22 +5794,22 @@ msgstr "Bạn có chắc chắn muốn cài đặt %{ name }?"
 msgid "Extensions need to be enabled in the database with CREATE EXTENSION, and some may require restarting PostgreSQL."
 msgstr "Cần bật tiện ích mở rộng trong cơ sở dữ liệu bằng CREATE EXTENSION, một số tiện ích có thể yêu cầu khởi động lại PostgreSQL."
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:157
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:151
 msgid "Enable Extension"
 msgstr "Bật tiện ích mở rộng"
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:185
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:179
 #: src/views/firewall/IndexView.tsx:100
 #: src/views/monitor/SystemView.tsx:126
 #: src/views/setting/TwoFaModal.tsx:49
 msgid "Enabled successfully"
 msgstr "Đã bật"
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:195
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:189
 msgid "CREATE EXTENSION %{ ext_name } will be executed in the selected database. Enabling in template1 makes new databases inherit it."
 msgstr "Lệnh CREATE EXTENSION %{ ext_name } sẽ được thực thi trong cơ sở dữ liệu đã chọn. Nếu bật trong template1, các cơ sở dữ liệu tạo mới sẽ tự động kế thừa tiện ích này."
 
-#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:200
+#: src/views/apps/postgresql/PostgresqlExtensionsView.tsx:194
 #: src/views/backup/TargetField.tsx:32
 msgid "Select database"
 msgstr "Chọn cơ sở dữ liệu"
@@ -5842,53 +5842,53 @@ msgstr "VACUUM gần nhất"
 msgid "Last Analyze"
 msgstr "ANALYZE gần nhất"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:305
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:304
 msgid "WAL Status"
 msgstr "Trạng thái WAL"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:308
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:307
 msgid "WAL Size"
 msgstr "Kích thước WAL"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:309
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:308
 msgid "Archived Count"
 msgstr "Số WAL đã lưu trữ"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:310
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:309
 msgid "Archive Failed Count"
 msgstr "Số lần lưu trữ thất bại"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:314
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:313
 msgid "Replication Slots"
 msgstr "Slot nhân bản"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:318
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:317
 msgid "Replication Status"
 msgstr "Trạng thái nhân bản"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:340
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:338
 msgid "Slot Name"
 msgstr "Tên slot"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:348
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:346
 #: src/views/apps/stalwart/DNSRecords.tsx:19
-#: src/views/home/ResourceOverview.tsx:109
+#: src/views/home/ResourceOverview.tsx:110
 msgid "Active"
 msgstr "Đang hoạt động"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:359
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:357
 msgid "Retained WAL"
 msgstr "WAL được giữ lại"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:375
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:373
 msgid "After deleting slot %{ name }, the corresponding subscription or standby will not be able to continue syncing. Are you sure?"
 msgstr "Sau khi xóa slot %{ name }, subscription hoặc máy chủ standby tương ứng sẽ không thể tiếp tục đồng bộ. Bạn có chắc chắn không?"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:406
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:403
 msgid "Sync State"
 msgstr "Trạng thái đồng bộ"
 
-#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:411
+#: src/views/apps/postgresql/PostgresqlMaintenanceView.tsx:408
 msgid "Lag"
 msgstr "Độ trễ"
 
@@ -5908,23 +5908,23 @@ msgstr "Chưa bật pg_stat_statements. Sau khi bật, hệ thống sẽ thu th�
 msgid "pg_stat_statements is configured, restart PostgreSQL to take effect."
 msgstr "Đã cấu hình pg_stat_statements, hãy khởi động lại PostgreSQL để có hiệu lực."
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:123
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:122
 msgid "Blocked By"
 msgstr "Bị chặn bởi"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:131
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:130
 msgid "Wait Event"
 msgstr "Sự kiện chờ"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:147
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:146
 msgid "Transaction Duration"
 msgstr "Thời lượng giao dịch"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:156
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:155
 msgid "Query Duration"
 msgstr "Thời lượng truy vấn"
 
-#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:177
+#: src/views/apps/postgresql/PostgresqlPerformanceView.tsx:176
 msgid "Are you sure you want to terminate session %{ pid }?"
 msgstr "Bạn có chắc chắn muốn kết thúc phiên %{ pid }?"
 
@@ -5972,7 +5972,7 @@ msgstr "Ví dụ: 10s"
 
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:71
 #: src/views/apps/stalwart/AccountView.tsx:88
-#: src/views/apps/stalwart/AccountView.tsx:332
+#: src/views/apps/stalwart/AccountView.tsx:331
 #: src/views/project/EditFields.tsx:53
 msgid "Description"
 msgstr "Mô tả"
@@ -5982,7 +5982,7 @@ msgid "Config"
 msgstr "Cấu hình"
 
 #: src/views/apps/prometheus/PrometheusExportersView.tsx:121
-#: src/views/environment/php/ModulesTab.tsx:110
+#: src/views/environment/php/ModulesTab.tsx:109
 msgid "Are you sure you want to uninstall %{ name }?"
 msgstr "Bạn có chắc chắn muốn gỡ cài đặt %{ name }?"
 
@@ -5990,7 +5990,7 @@ msgstr "Bạn có chắc chắn muốn gỡ cài đặt %{ name }?"
 msgid "Manage Prometheus exporters. Exporters collect metrics from various services."
 msgstr "Quản lý các Prometheus exporter. Exporter thu thập chỉ số từ nhiều dịch vụ khác nhau."
 
-#: src/views/apps/prometheus/PrometheusExportersView.tsx:170
+#: src/views/apps/prometheus/PrometheusExportersView.tsx:164
 msgid "Exporter Configuration"
 msgstr "Cấu hình exporter"
 
@@ -6003,8 +6003,8 @@ msgid "Modify Pure-Ftpd listening port"
 msgstr "Đổi cổng lắng nghe của Pure-FTPd"
 
 #: src/views/apps/pureftpd/IndexView.tsx:112
-#: src/views/apps/pureftpd/IndexView.tsx:205
-#: src/views/apps/stalwart/AccountView.tsx:273
+#: src/views/apps/pureftpd/IndexView.tsx:204
+#: src/views/apps/stalwart/AccountView.tsx:272
 #: src/views/apps/stalwart/SettingView.tsx:125
 #: src/views/apps/stalwart/SettingView.tsx:228
 #: src/views/backup/StorageModal.tsx:283
@@ -6026,28 +6026,28 @@ msgid "Username"
 msgstr "Tên người dùng"
 
 #: src/views/apps/pureftpd/IndexView.tsx:151
-#: src/views/apps/pureftpd/IndexView.tsx:173
+#: src/views/apps/pureftpd/IndexView.tsx:172
 #: src/views/website/edit/BasicAuthSection.tsx:112
 msgid "Add User"
 msgstr "Thêm người dùng"
 
-#: src/views/apps/pureftpd/IndexView.tsx:206
+#: src/views/apps/pureftpd/IndexView.tsx:205
 #: src/views/backup/StorageModal.tsx:284
 #: src/views/backup/StorageModal.tsx:338
 #: src/views/container/ImagePullModal.tsx:134
 #: src/views/database/AccountFields.tsx:86
-#: src/views/database/DatabaseList.tsx:255
+#: src/views/database/DatabaseList.tsx:254
 msgid "Enter username"
 msgstr "Nhập tên người dùng"
 
-#: src/views/apps/pureftpd/IndexView.tsx:210
-#: src/views/apps/pureftpd/IndexView.tsx:241
-#: src/views/apps/stalwart/AccountView.tsx:291
-#: src/views/apps/stalwart/AccountView.tsx:372
+#: src/views/apps/pureftpd/IndexView.tsx:209
+#: src/views/apps/pureftpd/IndexView.tsx:240
+#: src/views/apps/stalwart/AccountView.tsx:290
+#: src/views/apps/stalwart/AccountView.tsx:371
 msgid "It is recommended to use the generator to generate a random password"
 msgstr "Nên dùng trình tạo để tạo mật khẩu ngẫu nhiên"
 
-#: src/views/apps/pureftpd/IndexView.tsx:215
+#: src/views/apps/pureftpd/IndexView.tsx:214
 #: src/views/apps/rsync/ModuleModal.tsx:73
 #: src/views/apps/rsync/ModulesView.tsx:60
 #: src/views/container/ComposeView.tsx:88
@@ -6060,7 +6060,7 @@ msgstr "Nên dùng trình tạo để tạo mật khẩu ngẫu nhiên"
 msgid "Directory"
 msgstr "Thư mục"
 
-#: src/views/apps/pureftpd/IndexView.tsx:219
+#: src/views/apps/pureftpd/IndexView.tsx:218
 msgid "Enter the directory authorized to the user"
 msgstr "Nhập thư mục mà người dùng được phép truy cập"
 
@@ -6189,12 +6189,12 @@ msgstr "Bạn có chắc chắn muốn đặt lại nhật ký truy vấn chậm
 msgid "Reset Slow Log"
 msgstr "Đặt lại nhật ký truy vấn chậm"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:92
-#: src/views/environment/php/ProcessCard.tsx:55
+#: src/views/apps/redis/RedisPerformanceView.tsx:91
+#: src/views/environment/php/ProcessCard.tsx:54
 msgid "Duration (ms)"
 msgstr "Thời lượng (ms)"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:101
+#: src/views/apps/redis/RedisPerformanceView.tsx:100
 #: src/views/backup/ListView.tsx:92
 #: src/views/log/columns.tsx:21
 #: src/views/monitor/AlertRecordView.tsx:36
@@ -6204,54 +6204,54 @@ msgstr "Thời lượng (ms)"
 msgid "Time"
 msgstr "Thời gian"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:132
+#: src/views/apps/redis/RedisPerformanceView.tsx:131
 msgid "Killed successfully"
 msgstr "Đã ngắt kết nối"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:151
+#: src/views/apps/redis/RedisPerformanceView.tsx:149
 #: src/views/firewall/RuleView.tsx:143
 #: src/views/ssh/HostModal.tsx:98
 #: src/views/toolbox/network/InterfaceForm.tsx:86
 msgid "Address"
 msgstr "Địa chỉ"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:184
+#: src/views/apps/redis/RedisPerformanceView.tsx:182
 #: src/views/toolbox/PanelView.tsx:74
 #: src/views/toolbox/process/ProcessStatus.tsx:11
 #: src/views/toolbox/ProcessView.tsx:247
 msgid "Idle"
 msgstr "Nhàn rỗi"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:201
-#: src/views/apps/redis/RedisPerformanceView.tsx:208
+#: src/views/apps/redis/RedisPerformanceView.tsx:199
+#: src/views/apps/redis/RedisPerformanceView.tsx:206
 msgid "Kill"
 msgstr "Ngắt kết nối"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:204
+#: src/views/apps/redis/RedisPerformanceView.tsx:202
 msgid "Confirm Kill"
 msgstr "Xác nhận ngắt kết nối"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:205
+#: src/views/apps/redis/RedisPerformanceView.tsx:203
 msgid "Are you sure you want to kill connection %{ addr }?"
 msgstr "Bạn có chắc chắn muốn ngắt kết nối %{ addr }?"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:240
+#: src/views/apps/redis/RedisPerformanceView.tsx:238
 msgid "Confirm Scan"
 msgstr "Xác nhận quét"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:241
+#: src/views/apps/redis/RedisPerformanceView.tsx:239
 msgid "Scanning traverses all keys and may take a while on large datasets. The result will be in the task log."
 msgstr "Quá trình quét sẽ duyệt qua tất cả các khóa và có thể mất nhiều thời gian với tập dữ liệu lớn. Kết quả sẽ được ghi vào nhật ký tác vụ."
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:244
+#: src/views/apps/redis/RedisPerformanceView.tsx:242
 msgid "Scan"
 msgstr "Quét"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:247
+#: src/views/apps/redis/RedisPerformanceView.tsx:245
 msgid "Scan Big Keys"
 msgstr "Quét khóa lớn"
 
-#: src/views/apps/redis/RedisPerformanceView.tsx:255
+#: src/views/apps/redis/RedisPerformanceView.tsx:253
 msgid "maxmemory is not configured, memory usage can grow without limit. Set a memory limit and eviction policy in Parameter Tuning."
 msgstr "Chưa cấu hình maxmemory, mức sử dụng bộ nhớ có thể tăng không giới hạn. Hãy đặt giới hạn bộ nhớ và chính sách loại bỏ khóa trong mục Tinh chỉnh tham số."
 
@@ -6374,41 +6374,41 @@ msgid "Are you sure you want to delete mount %{ path }?"
 msgstr "Bạn có chắc chắn muốn xóa điểm gắn kết %{ path }?"
 
 #: src/views/apps/s3fs/IndexView.tsx:92
-#: src/views/apps/s3fs/IndexView.tsx:114
+#: src/views/apps/s3fs/IndexView.tsx:113
 #: src/views/toolbox/disk/FstabModal.tsx:37
 #: src/views/toolbox/disk/FstabView.tsx:88
 msgid "Add Mount"
 msgstr "Thêm điểm gắn kết"
 
-#: src/views/apps/s3fs/IndexView.tsx:138
+#: src/views/apps/s3fs/IndexView.tsx:137
 msgid "Enter Bucket name (COS format: xxxx-ID)"
 msgstr "Nhập tên bucket (định dạng COS: xxxx-ID)"
 
-#: src/views/apps/s3fs/IndexView.tsx:142
+#: src/views/apps/s3fs/IndexView.tsx:141
 msgid "Region Endpoint"
 msgstr "Endpoint khu vực"
 
-#: src/views/apps/s3fs/IndexView.tsx:144
+#: src/views/apps/s3fs/IndexView.tsx:143
 msgid "Enter complete URL of region endpoint (e.g., https://oss-cn-beijing.aliyuncs.com)"
 msgstr "Nhập URL đầy đủ của endpoint khu vực (ví dụ: https://oss-cn-beijing.aliyuncs.com)"
 
-#: src/views/apps/s3fs/IndexView.tsx:152
+#: src/views/apps/s3fs/IndexView.tsx:151
 msgid "Enter AK key"
 msgstr "Nhập khóa AK"
 
-#: src/views/apps/s3fs/IndexView.tsx:155
+#: src/views/apps/s3fs/IndexView.tsx:154
 msgid "Enter SK key"
 msgstr "Nhập khóa SK"
 
-#: src/views/apps/s3fs/IndexView.tsx:158
+#: src/views/apps/s3fs/IndexView.tsx:157
 msgid "Mount Directory"
 msgstr "Thư mục gắn kết"
 
-#: src/views/apps/s3fs/IndexView.tsx:162
+#: src/views/apps/s3fs/IndexView.tsx:161
 msgid "Enter mount directory (e.g., /oss)"
 msgstr "Nhập thư mục gắn kết (ví dụ: /oss)"
 
-#: src/views/apps/s3fs/IndexView.tsx:165
+#: src/views/apps/s3fs/IndexView.tsx:164
 #: src/views/toolbox/disk/DeviceModal.tsx:32
 #: src/views/toolbox/disk/DeviceModal.tsx:99
 #: src/views/toolbox/disk/DiskList.tsx:187
@@ -6425,7 +6425,7 @@ msgid "Email"
 msgstr "Email"
 
 #: src/views/apps/stalwart/AccountView.tsx:96
-#: src/views/apps/stalwart/AccountView.tsx:335
+#: src/views/apps/stalwart/AccountView.tsx:334
 msgid "Quota"
 msgstr "Hạn mức"
 
@@ -6441,7 +6441,7 @@ msgid "Unlimited"
 msgstr "Không giới hạn"
 
 #: src/views/apps/stalwart/AccountView.tsx:104
-#: src/views/apps/stalwart/AccountView.tsx:341
+#: src/views/apps/stalwart/AccountView.tsx:340
 msgid "Aliases"
 msgstr "Bí danh"
 
@@ -6457,7 +6457,7 @@ msgid "Are you sure you want to delete mailbox %{ email }? All of its mail will 
 msgstr "Bạn có chắc chắn muốn xóa hộp thư %{ email }? Toàn bộ thư trong hộp thư này sẽ bị xóa."
 
 #: src/views/apps/stalwart/AccountView.tsx:146
-#: src/views/apps/stalwart/AccountView.tsx:198
+#: src/views/apps/stalwart/AccountView.tsx:197
 msgid "Add Mailbox"
 msgstr "Thêm hộp thư"
 
@@ -6465,24 +6465,24 @@ msgstr "Thêm hộp thư"
 msgid "All domains"
 msgstr "Tất cả tên miền"
 
-#: src/views/apps/stalwart/AccountView.tsx:204
+#: src/views/apps/stalwart/AccountView.tsx:203
 msgid "Edit Mailbox"
 msgstr "Chỉnh sửa hộp thư"
 
-#: src/views/apps/stalwart/AccountView.tsx:283
+#: src/views/apps/stalwart/AccountView.tsx:282
 msgid "Select domain"
 msgstr "Chọn tên miền"
 
-#: src/views/apps/stalwart/AccountView.tsx:333
+#: src/views/apps/stalwart/AccountView.tsx:332
 #: src/views/apps/stalwart/DNSRecords.tsx:37
 msgid "Optional"
 msgstr "Không bắt buộc"
 
-#: src/views/apps/stalwart/AccountView.tsx:342
+#: src/views/apps/stalwart/AccountView.tsx:341
 msgid "Quota 0 means unlimited. Aliases must be full addresses under a domain managed here."
 msgstr "Hạn mức 0 nghĩa là không giới hạn. Bí danh phải là địa chỉ đầy đủ thuộc một tên miền được quản lý tại đây."
 
-#: src/views/apps/stalwart/AccountView.tsx:367
+#: src/views/apps/stalwart/AccountView.tsx:366
 msgid "Changing the password signs out all clients and removes app passwords of this mailbox."
 msgstr "Đổi mật khẩu sẽ đăng xuất mọi ứng dụng thư và xóa các mật khẩu ứng dụng của hộp thư này."
 
@@ -6508,7 +6508,7 @@ msgstr "Đã thêm %{ count } bản ghi"
 
 #: src/views/apps/stalwart/DNSRecords.tsx:139
 #: src/views/apps/stalwart/DomainView.tsx:107
-#: src/views/apps/stalwart/DomainView.tsx:164
+#: src/views/apps/stalwart/DomainView.tsx:163
 msgid "DNS Records"
 msgstr "Bản ghi DNS"
 
@@ -6520,24 +6520,24 @@ msgstr "Thêm các bản ghi này tại nhà cung cấp DNS cho vùng %{ zone }.
 msgid "Recheck"
 msgstr "Kiểm tra lại"
 
-#: src/views/apps/stalwart/DNSRecords.tsx:187
+#: src/views/apps/stalwart/DNSRecords.tsx:186
 msgid "Publish via DNS Provider"
 msgstr "Công bố qua nhà cung cấp DNS"
 
-#: src/views/apps/stalwart/DNSRecords.tsx:215
+#: src/views/apps/stalwart/DNSRecords.tsx:214
 msgid "No DNS account is configured. Add one under Certificates → DNS Accounts to publish records with one click, or add them manually."
 msgstr "Chưa cấu hình tài khoản DNS nào. Hãy thêm tài khoản tại Chứng chỉ → Tài khoản DNS để công bố bản ghi chỉ với một cú nhấp, hoặc thêm bản ghi thủ công."
 
-#: src/views/apps/stalwart/DNSRecords.tsx:227
+#: src/views/apps/stalwart/DNSRecords.tsx:226
 msgid "Selected records that are not active yet will be added through the DNS account below. Existing records are not modified."
 msgstr "Các bản ghi đã chọn nhưng chưa có hiệu lực sẽ được thêm qua tài khoản DNS bên dưới. Các bản ghi hiện có sẽ không bị sửa đổi."
 
-#: src/views/apps/stalwart/DNSRecords.tsx:242
+#: src/views/apps/stalwart/DNSRecords.tsx:241
 msgid "Add Selected Records"
 msgstr "Thêm các bản ghi đã chọn"
 
 #: src/views/apps/stalwart/DomainView.tsx:65
-#: src/views/apps/stalwart/DomainView.tsx:192
+#: src/views/apps/stalwart/DomainView.tsx:191
 #: src/views/cert/CertModal.tsx:170
 #: src/views/cert/CertView.tsx:111
 #: src/views/cert/ObtainModal.tsx:191
@@ -6549,7 +6549,7 @@ msgid "Domain"
 msgstr "Tên miền"
 
 #: src/views/apps/stalwart/DomainView.tsx:79
-#: src/views/apps/stalwart/DomainView.tsx:155
+#: src/views/apps/stalwart/DomainView.tsx:154
 msgid "Catch-all Address"
 msgstr "Địa chỉ catch-all"
 
@@ -6566,19 +6566,19 @@ msgid "Are you sure you want to delete domain %{ name }? All mailboxes under thi
 msgstr "Bạn có chắc chắn muốn xóa tên miền %{ name }? Tất cả hộp thư thuộc tên miền này cùng toàn bộ thư cũng sẽ bị xóa."
 
 #: src/views/apps/stalwart/DomainView.tsx:126
-#: src/views/apps/stalwart/DomainView.tsx:148
+#: src/views/apps/stalwart/DomainView.tsx:147
 msgid "Add Domain"
 msgstr "Thêm tên miền"
 
-#: src/views/apps/stalwart/DomainView.tsx:194
+#: src/views/apps/stalwart/DomainView.tsx:193
 msgid "DKIM keys are generated automatically. After adding, open DNS Records to publish the MX, SPF, DKIM and DMARC records."
 msgstr "Khóa DKIM được tạo tự động. Sau khi thêm, hãy mở mục Bản ghi DNS để công bố các bản ghi MX, SPF, DKIM và DMARC."
 
-#: src/views/apps/stalwart/DomainView.tsx:223
+#: src/views/apps/stalwart/DomainView.tsx:222
 msgid "Mailbox"
 msgstr "Hộp thư"
 
-#: src/views/apps/stalwart/DomainView.tsx:224
+#: src/views/apps/stalwart/DomainView.tsx:223
 msgid "Mail sent to addresses that do not exist under %{ domain } will be delivered to this mailbox. Leave empty to disable."
 msgstr "Thư gửi đến các địa chỉ không tồn tại thuộc %{ domain } sẽ được chuyển vào hộp thư này. Để trống để tắt."
 
@@ -6649,7 +6649,7 @@ msgstr "Danh sách này chỉ gồm các thư đang chờ gửi. Thư gửi thà
 msgid "Search sender or recipient"
 msgstr "Tìm người gửi hoặc người nhận"
 
-#: src/views/apps/stalwart/QueueView.tsx:170
+#: src/views/apps/stalwart/QueueView.tsx:169
 msgid "%{ count } retries"
 msgstr "Đã thử lại %{ count } lần"
 
@@ -6800,7 +6800,7 @@ msgstr "Trang web proxy ngược đã sẵn sàng"
 
 #: src/views/apps/stalwart/StatusView.tsx:187
 #: src/views/project/CreateModal.tsx:259
-#: src/views/project/ListView.tsx:335
+#: src/views/project/ListView.tsx:334
 #: src/views/setting/SettingSafe.tsx:106
 #: src/views/website/websiteTypes.ts:4
 msgid "Reverse Proxy"
@@ -6996,12 +6996,12 @@ msgid "Daemon Logs"
 msgstr "Nhật ký daemon"
 
 #: src/views/apps/supervisor/ProcessesView.tsx:39
-#: src/views/project/ListView.tsx:252
+#: src/views/project/ListView.tsx:251
 msgid "Starting"
 msgstr "Đang khởi động"
 
 #: src/views/apps/supervisor/ProcessesView.tsx:41
-#: src/views/project/ListView.tsx:254
+#: src/views/project/ListView.tsx:253
 msgid "Stopping"
 msgstr "Đang dừng"
 
@@ -7018,7 +7018,7 @@ msgstr "Bạn có chắc chắn muốn dừng tiến trình %{ name }?"
 msgid "Are you sure you want to restart process %{ name }?"
 msgstr "Bạn có chắc chắn muốn khởi động lại tiến trình %{ name }?"
 
-#: src/views/apps/supervisor/ProcessesView.tsx:240
+#: src/views/apps/supervisor/ProcessesView.tsx:239
 #: src/views/monitor/metrics.ts:125
 msgid "Service Not Running"
 msgstr "Dịch vụ không chạy"
@@ -7351,7 +7351,7 @@ msgstr "Gia hạn"
 
 #: src/views/cert/CertView.tsx:118
 #: src/views/setting/TokenModal.tsx:75
-#: src/views/setting/TokenModal.tsx:181
+#: src/views/setting/TokenModal.tsx:180
 msgid "Expiration Time"
 msgstr "Thời gian hết hạn"
 
@@ -7372,21 +7372,21 @@ msgstr "Lần gia hạn tiếp theo"
 msgid "Upload Certificate"
 msgstr "Tải lên chứng chỉ"
 
-#: src/views/cert/CertView.tsx:234
+#: src/views/cert/CertView.tsx:233
 #: src/views/cert/UploadCertModal.tsx:48
 #: src/views/file/itemActions.ts:108
-#: src/views/file/ListView.tsx:369
+#: src/views/file/ListView.tsx:370
 #: src/views/file/ToolBar.tsx:111
 #: src/views/monitor/charts.ts:163
 msgid "Upload"
 msgstr "Tải lên"
 
-#: src/views/cert/CertView.tsx:247
+#: src/views/cert/CertView.tsx:246
 #: src/views/website/edit/HttpsTab.tsx:52
 msgid "Not issued"
 msgstr "Chưa cấp"
 
-#: src/views/cert/CredentialTable.tsx:142
+#: src/views/cert/CredentialTable.tsx:141
 msgid "It is used by certificates %{ domains }, which may fail to renew after deletion."
 msgstr "Đang được các chứng chỉ %{ domains } sử dụng, việc gia hạn chúng có thể thất bại sau khi xóa."
 
@@ -7725,7 +7725,7 @@ msgstr "Thông tin cơ bản"
 
 #: src/views/container/ContainerInfoModal.tsx:62
 #: src/views/toolbox/WebHookView.tsx:86
-#: src/views/toolbox/WebHookView.tsx:262
+#: src/views/toolbox/WebHookView.tsx:261
 msgid "Raw Output"
 msgstr "Đầu ra thô"
 
@@ -8051,7 +8051,7 @@ msgid "Hard Limit"
 msgstr "Giới hạn cứng"
 
 #: src/views/container/create/rules.ts:17
-#: src/views/database/ServerList.tsx:309
+#: src/views/database/ServerList.tsx:308
 msgid "Invalid"
 msgstr "Không hợp lệ"
 
@@ -8336,7 +8336,7 @@ msgid "All data in the volume will be lost"
 msgstr "Toàn bộ dữ liệu trong volume sẽ bị mất"
 
 #: src/views/container/VolumeView.tsx:65
-#: src/views/home/ResourceOverview.tsx:127
+#: src/views/home/ResourceOverview.tsx:128
 #: src/views/toolbox/disk/DeviceModal.tsx:160
 #: src/views/toolbox/disk/DiskList.tsx:165
 #: src/views/toolbox/disk/FstabModal.tsx:113
@@ -8426,8 +8426,8 @@ msgstr "Tạo người dùng"
 
 #: src/views/database/CreateDatabaseModal.tsx:130
 #: src/views/database/DatabaseList.tsx:92
-#: src/views/database/DatabaseList.tsx:254
-#: src/views/database/UserList.tsx:247
+#: src/views/database/DatabaseList.tsx:253
+#: src/views/database/UserList.tsx:246
 #: src/views/file/PermissionModal.tsx:97
 #: src/views/file/PermissionModal.tsx:128
 #: src/views/file/PropertyModal.tsx:68
@@ -8468,7 +8468,7 @@ msgid "Encoding"
 msgstr "Bảng mã"
 
 #: src/views/database/DatabaseList.tsx:140
-#: src/views/database/DatabaseList.tsx:222
+#: src/views/database/DatabaseList.tsx:221
 msgid "Change Owner"
 msgstr "Đổi chủ sở hữu"
 
@@ -8476,12 +8476,12 @@ msgstr "Đổi chủ sở hữu"
 msgid "Databases on server %{ server } could not be read: %{ error }"
 msgstr "Không thể đọc các cơ sở dữ liệu trên máy chủ %{ server }: %{ error }"
 
-#: src/views/database/DatabaseList.tsx:250
+#: src/views/database/DatabaseList.tsx:249
 msgid "Only the owner of the database itself is changed. Tables already in it still belong to their previous owners, and the new owner cannot read them by default."
 msgstr "Chỉ thay đổi chủ sở hữu của chính cơ sở dữ liệu. Các bảng đã có trong đó vẫn thuộc về chủ sở hữu cũ và theo mặc định, chủ sở hữu mới không thể đọc các bảng này."
 
 #: src/views/database/ElasticsearchDataView.tsx:78
-#: src/views/database/ElasticsearchDataView.tsx:193
+#: src/views/database/ElasticsearchDataView.tsx:192
 msgid "Index Name"
 msgstr "Tên chỉ mục"
 
@@ -8499,11 +8499,11 @@ msgid "Browse"
 msgstr "Duyệt"
 
 #: src/views/database/ElasticsearchDataView.tsx:141
-#: src/views/database/ElasticsearchDataView.tsx:173
+#: src/views/database/ElasticsearchDataView.tsx:172
 msgid "Create Index"
 msgstr "Tạo chỉ mục"
 
-#: src/views/database/ElasticsearchDataView.tsx:194
+#: src/views/database/ElasticsearchDataView.tsx:193
 msgid "Enter index name"
 msgstr "Nhập tên chỉ mục"
 
@@ -8552,7 +8552,7 @@ msgstr "Định dạng JSON"
 #: src/views/database/RedisDataView.tsx:33
 #: src/views/firewall/scan/BlocksPane.tsx:66
 #: src/views/firewall/scan/SettingPane.tsx:240
-#: src/views/website/ListView.tsx:342
+#: src/views/website/ListView.tsx:341
 msgid "Permanent"
 msgstr "Vĩnh viễn"
 
@@ -8579,24 +8579,24 @@ msgstr "Bạn có chắc chắn muốn làm trống cơ sở dữ liệu hiện 
 msgid "Clear DB"
 msgstr "Làm trống DB"
 
-#: src/views/database/RedisDataView.tsx:243
+#: src/views/database/RedisDataView.tsx:242
 msgid "Set TTL"
 msgstr "Đặt TTL"
 
-#: src/views/database/RedisDataView.tsx:251
+#: src/views/database/RedisDataView.tsx:250
 msgid "Rename Key"
 msgstr "Đổi tên khóa"
 
-#: src/views/database/RedisDataView.tsx:283
+#: src/views/database/RedisDataView.tsx:282
 #: src/views/database/RedisKeyModal.tsx:180
 msgid "-1 means no expiration"
 msgstr "-1 nghĩa là không hết hạn"
 
-#: src/views/database/RedisDataView.tsx:303
+#: src/views/database/RedisDataView.tsx:302
 msgid "New Key"
 msgstr "Khóa mới"
 
-#: src/views/database/RedisDataView.tsx:304
+#: src/views/database/RedisDataView.tsx:303
 msgid "Enter new key name"
 msgstr "Nhập tên khóa mới"
 
@@ -8643,13 +8643,13 @@ msgstr "Không thể xóa máy chủ tích hợp sẵn. Nếu cần xóa, vui l�
 msgid "Update Date"
 msgstr "Ngày cập nhật"
 
-#: src/views/database/ServerList.tsx:276
-#: src/views/database/ServerList.tsx:292
+#: src/views/database/ServerList.tsx:275
+#: src/views/database/ServerList.tsx:291
 msgid "Sync"
 msgstr "Đồng bộ"
 
-#: src/views/database/ServerList.tsx:306
-#: src/views/database/UserList.tsx:235
+#: src/views/database/ServerList.tsx:305
+#: src/views/database/UserList.tsx:234
 msgid "Valid"
 msgstr "Hợp lệ"
 
@@ -8695,25 +8695,25 @@ msgid "Edit User"
 msgstr "Chỉnh sửa người dùng"
 
 #: src/views/database/UpdateUserModal.tsx:91
-#: src/views/database/UserList.tsx:253
+#: src/views/database/UserList.tsx:252
 #: src/views/file/PermissionModal.tsx:128
 msgid "Others"
 msgstr "Khác"
 
 #: src/views/database/UpdateUserModal.tsx:92
-#: src/views/database/UserList.tsx:257
+#: src/views/database/UserList.tsx:256
 msgid "Shown as reported by the database and not managed by the panel"
 msgstr "Hiển thị đúng như cơ sở dữ liệu trả về, không do bảng điều khiển quản lý"
 
-#: src/views/database/UserList.tsx:224
+#: src/views/database/UserList.tsx:223
 msgid "Read failed"
 msgstr "Không thể đọc"
 
-#: src/views/database/UserList.tsx:230
+#: src/views/database/UserList.tsx:229
 msgid "This account no longer exists in the database"
 msgstr "Tài khoản này không còn tồn tại trong cơ sở dữ liệu"
 
-#: src/views/database/UserList.tsx:231
+#: src/views/database/UserList.tsx:230
 msgid "Not found"
 msgstr "Không tìm thấy"
 
@@ -8774,7 +8774,7 @@ msgstr "Cấu hình FPM"
 msgid "Slow Logs"
 msgstr "Nhật ký yêu cầu chậm"
 
-#: src/views/environment/php/ModulesTab.tsx:90
+#: src/views/environment/php/ModulesTab.tsx:89
 msgid "Built-in"
 msgstr "Tích hợp sẵn"
 
@@ -8820,7 +8820,7 @@ msgid "Used"
 msgstr "Đã dùng"
 
 #: src/views/environment/php/OpcacheTab.tsx:90
-#: src/views/home/ResourceOverview.tsx:108
+#: src/views/home/ResourceOverview.tsx:109
 #: src/views/toolbox/disk/LvmView.tsx:85
 #: src/views/toolbox/disk/LvmView.tsx:142
 msgid "Free"
@@ -8854,7 +8854,7 @@ msgstr "PHPInfo"
 msgid "FPM Processes"
 msgstr "Tiến trình FPM"
 
-#: src/views/environment/php/ProcessCard.tsx:45
+#: src/views/environment/php/ProcessCard.tsx:44
 #: src/views/website/stats/ClientsTab.tsx:25
 #: src/views/website/stats/GeoTab.tsx:105
 #: src/views/website/stats/GeoTab.tsx:155
@@ -8869,14 +8869,14 @@ msgstr "Tiến trình FPM"
 msgid "Requests"
 msgstr "Số yêu cầu"
 
-#: src/views/environment/php/ProcessCard.tsx:52
+#: src/views/environment/php/ProcessCard.tsx:51
 #: src/views/log/HttpLog.tsx:34
 #: src/views/website/stats/ErrorsTab.tsx:33
 msgid "Method"
 msgstr "Phương thức"
 
-#: src/views/environment/php/ProcessCard.tsx:73
-#: src/views/toolbox/WebHookView.tsx:273
+#: src/views/environment/php/ProcessCard.tsx:72
+#: src/views/toolbox/WebHookView.tsx:272
 msgid "Script"
 msgstr "Script"
 
@@ -9422,11 +9422,11 @@ msgstr "Sao chép đường dẫn"
 msgid "Properties"
 msgstr "Thuộc tính"
 
-#: src/views/file/ListView.tsx:362
+#: src/views/file/ListView.tsx:363
 msgid "No files"
 msgstr "Không có tệp nào"
 
-#: src/views/file/ListView.tsx:385
+#: src/views/file/ListView.tsx:386
 #: src/views/file/PermissionModal.tsx:26
 msgid "%{count} item(s)"
 msgstr "%{count} mục"
@@ -9970,11 +9970,11 @@ msgstr "Số cổng"
 msgid "Top 10 Source IPs"
 msgstr "Top 10 IP nguồn"
 
-#: src/views/firewall/scan/OverviewPane.tsx:231
+#: src/views/firewall/scan/OverviewPane.tsx:230
 msgid "IP Count"
 msgstr "Số IP"
 
-#: src/views/firewall/scan/OverviewPane.tsx:241
+#: src/views/firewall/scan/OverviewPane.tsx:240
 msgid "Top 10 Scanned Ports"
 msgstr "Top 10 cổng bị quét"
 
@@ -10321,7 +10321,8 @@ msgstr "Bạn chưa đặt ứng dụng nào để hiển thị tại đây!"
 msgid "Quick Apps"
 msgstr "Ứng dụng truy cập nhanh"
 
-#: src/views/home/QuickApps.tsx:102
+#: src/views/home/QuickApps.tsx:107
+#: src/views/home/QuickApps.tsx:108
 msgid "Customize"
 msgstr "Tùy chỉnh"
 
@@ -10375,111 +10376,111 @@ msgstr "Ổ đĩa"
 msgid "Running blocked"
 msgstr "Đang bị nghẽn"
 
-#: src/views/home/ResourceOverview.tsx:30
+#: src/views/home/ResourceOverview.tsx:31
 msgid "Running slowly"
 msgstr "Hoạt động chậm"
 
-#: src/views/home/ResourceOverview.tsx:31
+#: src/views/home/ResourceOverview.tsx:32
 msgid "Running normally"
 msgstr "Hoạt động bình thường"
 
-#: src/views/home/ResourceOverview.tsx:32
+#: src/views/home/ResourceOverview.tsx:33
 msgid "Running smoothly"
 msgstr "Hoạt động mượt mà"
 
-#: src/views/home/ResourceOverview.tsx:60
+#: src/views/home/ResourceOverview.tsx:61
 msgid "Resource Overview"
 msgstr "Tổng quan tài nguyên"
 
-#: src/views/home/ResourceOverview.tsx:79
+#: src/views/home/ResourceOverview.tsx:80
 msgid "Last 1 minute"
 msgstr "1 phút qua"
 
-#: src/views/home/ResourceOverview.tsx:80
+#: src/views/home/ResourceOverview.tsx:81
 msgid "Last 5 minutes"
 msgstr "5 phút qua"
 
-#: src/views/home/ResourceOverview.tsx:81
+#: src/views/home/ResourceOverview.tsx:82
 msgid "Last 15 minutes"
 msgstr "15 phút qua"
 
-#: src/views/home/ResourceOverview.tsx:87
+#: src/views/home/ResourceOverview.tsx:88
 msgid "cores"
 msgstr "nhân"
 
-#: src/views/home/ResourceOverview.tsx:90
+#: src/views/home/ResourceOverview.tsx:91
 #: src/views/toolbox/disk/RaidView.tsx:102
 #: src/views/toolbox/disk/RaidView.tsx:175
 #: src/views/toolbox/disk/SmartView.tsx:109
 msgid "Model"
 msgstr "Model"
 
-#: src/views/home/ResourceOverview.tsx:91
+#: src/views/home/ResourceOverview.tsx:92
 msgid "CPU Count"
 msgstr "Số lượng CPU"
 
-#: src/views/home/ResourceOverview.tsx:92
+#: src/views/home/ResourceOverview.tsx:93
 #: src/views/toolbox/BenchmarkView.tsx:160
 msgid "Cores"
 msgstr "Số nhân"
 
-#: src/views/home/ResourceOverview.tsx:93
+#: src/views/home/ResourceOverview.tsx:94
 msgid "Cache"
 msgstr "Bộ nhớ đệm"
 
-#: src/views/home/ResourceOverview.tsx:105
+#: src/views/home/ResourceOverview.tsx:106
 msgid "Physical Memory Size"
 msgstr "Dung lượng bộ nhớ vật lý"
 
-#: src/views/home/ResourceOverview.tsx:106
+#: src/views/home/ResourceOverview.tsx:107
 msgid "Physical Memory Used"
 msgstr "Bộ nhớ vật lý đã dùng"
 
-#: src/views/home/ResourceOverview.tsx:107
+#: src/views/home/ResourceOverview.tsx:108
 msgid "Physical Memory Available"
 msgstr "Bộ nhớ vật lý khả dụng"
 
-#: src/views/home/ResourceOverview.tsx:110
+#: src/views/home/ResourceOverview.tsx:111
 msgid "Inactive"
 msgstr "Không hoạt động"
 
-#: src/views/home/ResourceOverview.tsx:111
+#: src/views/home/ResourceOverview.tsx:112
 msgid "Shared"
 msgstr "Dùng chung"
 
-#: src/views/home/ResourceOverview.tsx:113
+#: src/views/home/ResourceOverview.tsx:114
 msgid "Committed"
 msgstr "Đã commit"
 
-#: src/views/home/ResourceOverview.tsx:114
+#: src/views/home/ResourceOverview.tsx:115
 msgid "Commit Limit"
 msgstr "Giới hạn commit"
 
-#: src/views/home/ResourceOverview.tsx:115
+#: src/views/home/ResourceOverview.tsx:116
 msgid "SWAP Size"
 msgstr "Dung lượng swap"
 
-#: src/views/home/ResourceOverview.tsx:117
+#: src/views/home/ResourceOverview.tsx:118
 msgid "SWAP Used"
 msgstr "Swap đã dùng"
 
-#: src/views/home/ResourceOverview.tsx:128
+#: src/views/home/ResourceOverview.tsx:129
 msgid "File System"
 msgstr "Hệ thống tệp"
 
-#: src/views/home/ResourceOverview.tsx:129
+#: src/views/home/ResourceOverview.tsx:130
 msgid "Inodes Usage"
 msgstr "Mức sử dụng inode"
 
-#: src/views/home/ResourceOverview.tsx:130
+#: src/views/home/ResourceOverview.tsx:131
 msgid "Inodes Total"
 msgstr "Tổng số inode"
 
-#: src/views/home/ResourceOverview.tsx:131
+#: src/views/home/ResourceOverview.tsx:132
 msgid "Inodes Used"
 msgstr "Inode đã dùng"
 
-#: src/views/home/ResourceOverview.tsx:132
+#: src/views/home/ResourceOverview.tsx:133
 msgid "Inodes Available"
 msgstr "Inode khả dụng"
 
@@ -11567,15 +11568,15 @@ msgstr "Đã tắt tự khởi động"
 msgid "CPU"
 msgstr "CPU"
 
-#: src/views/project/ListView.tsx:253
+#: src/views/project/ListView.tsx:252
 msgid "Reloading"
 msgstr "Đang tải lại"
 
-#: src/views/project/ListView.tsx:341
+#: src/views/project/ListView.tsx:340
 msgid "Are you sure you want to delete project %{ name }?"
 msgstr "Bạn có chắc chắn muốn xóa dự án %{ name }?"
 
-#: src/views/project/ListView.tsx:346
+#: src/views/project/ListView.tsx:345
 msgid "Also delete bound websites"
 msgstr "Đồng thời xóa các trang web đã liên kết"
 
@@ -11662,7 +11663,7 @@ msgstr ".NET"
 #: src/views/setting/access.tsx:57
 #: src/views/task/CreateModal.tsx:154
 #: src/views/task/taskType.ts:28
-#: src/views/toolbox/WebHookView.tsx:237
+#: src/views/toolbox/WebHookView.tsx:236
 msgid "Access URL"
 msgstr "Truy cập URL"
 
@@ -11709,23 +11710,23 @@ msgstr "Passkey chỉ khả dụng khi truy cập qua tên miền đã ràng bu�
 msgid "Security Settings"
 msgstr "Cài đặt bảo mật"
 
-#: src/views/setting/PasskeyModal.tsx:150
+#: src/views/setting/PasskeyModal.tsx:149
 msgid "Registration was cancelled"
 msgstr "Quá trình đăng ký đã bị hủy"
 
-#: src/views/setting/PasskeyModal.tsx:152
+#: src/views/setting/PasskeyModal.tsx:151
 msgid "Passkey registration failed: %{msg}"
 msgstr "Không thể đăng ký passkey: %{msg}"
 
-#: src/views/setting/PasskeyModal.tsx:158
+#: src/views/setting/PasskeyModal.tsx:157
 msgid "Passkey registered successfully"
 msgstr "Đã đăng ký passkey"
 
-#: src/views/setting/PasskeyModal.tsx:166
+#: src/views/setting/PasskeyModal.tsx:165
 msgid "Passkey name"
 msgstr "Tên passkey"
 
-#: src/views/setting/PasskeyModal.tsx:178
+#: src/views/setting/PasskeyModal.tsx:177
 msgid "Register New Passkey"
 msgstr "Đăng ký passkey mới"
 
@@ -11985,34 +11986,34 @@ msgstr "Token truy cập"
 
 #: src/views/setting/TokenModal.tsx:69
 #: src/views/setting/TokenModal.tsx:108
-#: src/views/setting/TokenModal.tsx:218
+#: src/views/setting/TokenModal.tsx:217
 #: src/views/toolbox/migration/ConnectStep.tsx:100
 msgid "Token ID"
 msgstr "ID token"
 
 #: src/views/setting/TokenModal.tsx:86
-#: src/views/setting/TokenModal.tsx:178
+#: src/views/setting/TokenModal.tsx:177
 msgid "IP White List"
 msgstr "Danh sách trắng IP"
 
 #: src/views/setting/TokenModal.tsx:121
-#: src/views/setting/TokenModal.tsx:141
+#: src/views/setting/TokenModal.tsx:140
 msgid "Create Access Token"
 msgstr "Tạo token truy cập"
 
-#: src/views/setting/TokenModal.tsx:141
+#: src/views/setting/TokenModal.tsx:140
 msgid "Edit Token"
 msgstr "Chỉnh sửa token"
 
-#: src/views/setting/TokenModal.tsx:184
+#: src/views/setting/TokenModal.tsx:183
 msgid "Please select the expiration time"
 msgstr "Chọn thời gian hết hạn"
 
-#: src/views/setting/TokenModal.tsx:208
+#: src/views/setting/TokenModal.tsx:207
 msgid "Token is only displayed once, please save it before closing the dialog."
 msgstr "Token chỉ hiển thị một lần, vui lòng lưu lại trước khi đóng hộp thoại."
 
-#: src/views/setting/TokenModal.tsx:223
+#: src/views/setting/TokenModal.tsx:222
 #: src/views/toolbox/migration/ConnectStep.tsx:103
 msgid "Access token"
 msgstr "Token truy cập"
@@ -12097,11 +12098,11 @@ msgstr "Thư mục cha"
 msgid "Create Directory"
 msgstr "Tạo thư mục"
 
-#: src/views/ssh/SftpBrowser.tsx:205
+#: src/views/ssh/SftpBrowser.tsx:204
 msgid "Empty directory"
 msgstr "Thư mục trống"
 
-#: src/views/ssh/SftpBrowser.tsx:247
+#: src/views/ssh/SftpBrowser.tsx:246
 #: src/views/task/TypeFields.tsx:250
 msgid "Directory name"
 msgstr "Tên thư mục"
@@ -12348,11 +12349,11 @@ msgstr "Tránh chạy trùng lặp: bỏ qua lần chạy này nếu lần trư�
 msgid "Run"
 msgstr "Chạy"
 
-#: src/views/task/CronView.tsx:177
+#: src/views/task/CronView.tsx:176
 msgid "Run Task - %{ name }"
 msgstr "Chạy tác vụ - %{ name }"
 
-#: src/views/task/CronView.tsx:208
+#: src/views/task/CronView.tsx:207
 #: src/views/task/TypeFields.tsx:299
 msgid "Retention Count"
 msgstr "Số bản giữ lại"
@@ -13187,7 +13188,7 @@ msgstr "Đang di chuyển"
 msgid "Migration done"
 msgstr "Đã di chuyển xong"
 
-#: src/views/toolbox/migration/ProgressStep.tsx:291
+#: src/views/toolbox/migration/ProgressStep.tsx:290
 msgid "%{ started }, running for %{ elapsed }"
 msgstr "%{ started }, đã chạy được %{ elapsed }"
 
@@ -13227,16 +13228,16 @@ msgstr "Dừng các dịch vụ đang chạy trong khi tạo bản sao lưu"
 msgid "Source: %{ panel }"
 msgstr "Nguồn: %{ panel }"
 
-#: src/views/toolbox/migration/ResourceStep.tsx:240
-#: src/views/toolbox/migration/ResourceStep.tsx:242
+#: src/views/toolbox/migration/ResourceStep.tsx:239
+#: src/views/toolbox/migration/ResourceStep.tsx:241
 msgid "Start migration"
 msgstr "Bắt đầu di chuyển"
 
-#: src/views/toolbox/migration/ResourceStep.tsx:241
+#: src/views/toolbox/migration/ResourceStep.tsx:240
 msgid "Are you sure you want to start migrating the selected resources?"
 msgstr "Bạn có chắc chắn muốn bắt đầu di chuyển các tài nguyên đã chọn?"
 
-#: src/views/toolbox/migration/ResourceStep.tsx:247
+#: src/views/toolbox/migration/ResourceStep.tsx:246
 msgid "Start migration (%{ count })"
 msgstr "Bắt đầu di chuyển (%{ count })"
 
@@ -13415,7 +13416,7 @@ msgid "MAC"
 msgstr "MAC"
 
 #: src/views/toolbox/network/InterfaceView.tsx:199
-#: src/views/toolbox/network/InterfaceView.tsx:271
+#: src/views/toolbox/network/InterfaceView.tsx:270
 msgid "Configure"
 msgstr "Cấu hình"
 
@@ -13899,28 +13900,28 @@ msgid "Call Count"
 msgstr "Số lần gọi"
 
 #: src/views/toolbox/WebHookView.tsx:161
-#: src/views/toolbox/WebHookView.tsx:187
+#: src/views/toolbox/WebHookView.tsx:186
 msgid "Create WebHook"
 msgstr "Tạo WebHook"
 
-#: src/views/toolbox/WebHookView.tsx:187
+#: src/views/toolbox/WebHookView.tsx:186
 msgid "Edit WebHook"
 msgstr "Chỉnh sửa WebHook"
 
+#: src/views/toolbox/WebHookView.tsx:203
 #: src/views/toolbox/WebHookView.tsx:204
-#: src/views/toolbox/WebHookView.tsx:205
 msgid "Copy URL"
 msgstr "Sao chép URL"
 
-#: src/views/toolbox/WebHookView.tsx:250
+#: src/views/toolbox/WebHookView.tsx:249
 msgid "Enter WebHook name"
 msgstr "Nhập tên WebHook"
 
-#: src/views/toolbox/WebHookView.tsx:255
+#: src/views/toolbox/WebHookView.tsx:254
 msgid "User to run the script (default: root)"
 msgstr "Người dùng chạy script (mặc định: root)"
 
-#: src/views/toolbox/WebHookView.tsx:263
+#: src/views/toolbox/WebHookView.tsx:262
 msgid "Return script output as raw text instead of JSON"
 msgstr "Trả về đầu ra của script dưới dạng văn bản thô thay vì JSON"
 
@@ -13979,7 +13980,7 @@ msgstr "Ghi chú: Ghi chú của trang web, có thể để trống."
 
 #: src/views/website/CreateModal.tsx:37
 #: src/views/website/ListView.tsx:200
-#: src/views/website/ListView.tsx:227
+#: src/views/website/ListView.tsx:226
 msgid "Create Website"
 msgstr "Tạo trang web"
 
@@ -14184,8 +14185,8 @@ msgid "TLS Version"
 msgstr "Phiên bản TLS"
 
 #: src/views/website/edit/HttpsTab.tsx:152
-#: src/views/website/ListView.tsx:314
-#: src/views/website/ListView.tsx:320
+#: src/views/website/ListView.tsx:313
+#: src/views/website/ListView.tsx:319
 msgid "Not configured"
 msgstr "Chưa cấu hình"
 
@@ -14692,15 +14693,15 @@ msgstr "Ngày hết hạn"
 msgid "This will delete the website directory but not the database with the same name. Are you sure you want to delete the selected websites?"
 msgstr "Thao tác này sẽ xóa thư mục trang web nhưng không xóa cơ sở dữ liệu cùng tên. Bạn có chắc chắn muốn xóa các trang web đã chọn?"
 
-#: src/views/website/ListView.tsx:378
+#: src/views/website/ListView.tsx:377
 msgid "Are you sure you want to delete website %{ name }?"
 msgstr "Bạn có chắc chắn muốn xóa trang web %{ name }?"
 
-#: src/views/website/ListView.tsx:383
+#: src/views/website/ListView.tsx:382
 msgid "Delete website directory"
 msgstr "Xóa thư mục trang web"
 
-#: src/views/website/ListView.tsx:387
+#: src/views/website/ListView.tsx:386
 msgid "Delete local database and user with the same name"
 msgstr "Xóa cơ sở dữ liệu cục bộ và người dùng cùng tên"
 
