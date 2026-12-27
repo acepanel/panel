@@ -252,8 +252,8 @@ importers:
         specifier: 2.0.2
         version: 2.0.2(@babel/runtime@8.1.8)(@nginx/reference-lib@1.1.43)(monaco-editor@0.58.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       node-forge:
-        specifier: 1.4.5
-        version: 1.4.5
+        specifier: 1.4.6
+        version: 1.4.6
       p-limit:
         specifier: 7.3.3
         version: 7.3.3
@@ -1929,8 +1929,8 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
-  node-forge@1.4.5:
-    resolution: {integrity: sha512-z5BfO63F15VDXH2JaidFCClCyILPNIKoy1IewBTLXecAmQGNsSGbepQR+jOpam3QXvs94vj1VP6j6i4QtOojmA==}
+  node-forge@1.4.6:
+    resolution: {integrity: sha512-TfSckJ2cQVc0278DYavJwgd0CZPs7RJQa+2C4djhAgfkw7WFUnSN6XxappCOylq55VBJKKI+7sHM5IdolkXjDg==}
     engines: {node: '>= 6.13.0'}
 
   npm-normalize-package-bin@6.0.0:
@@ -3691,7 +3691,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  node-forge@1.4.5: {}
+  node-forge@1.4.6: {}
 
   npm-normalize-package-bin@6.0.0: {}
 
