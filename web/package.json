@@ -27,7 +27,7 @@
     "@ant-design/icons": "6.3.4",
     "@dnd-kit/helpers": "0.5.4",
     "@dnd-kit/react": "0.5.4",
-    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.0",
     "@simplewebauthn/browser": "14.2.0",
     "@tanstack/react-query": "5.109.0",
     "@xterm/addon-clipboard": "0.2.0",
