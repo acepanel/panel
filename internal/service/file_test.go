@@ -163,6 +163,7 @@ func TestFileUnCompressPermission(t *testing.T) {
 
 	wantCmd, err := pkgio.UnCompressShell("/tmp/archive.zip", "/opt/ace/sites/demo", true)
 	must.NoError(t, err)
+	wantCmd += " && acepanel file fix-zip-names '/tmp/archive.zip' '/opt/ace/sites/demo'"
 	svc := &FileService{t: locale, log: slog.New(slog.DiscardHandler)}
 
 	cases := []struct {

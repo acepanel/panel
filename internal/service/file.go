@@ -580,6 +580,9 @@ func (s *FileService) UnCompress(w http.ResponseWriter, r *http.Request) {
 	task.Name = s.t.Get("Uncompress %v", filepath.Base(req.File))
 	task.Status = biz.TaskStatusWaiting
 	task.Shell = cmd
+	if strings.EqualFold(filepath.Ext(req.File), ".zip") {
+		task.Shell += fmt.Sprintf(" && acepanel file fix-zip-names %s %s", shell.Quote(req.File), shell.Quote(req.Path))
+	}
 	if req.SetPermission {
 		task.Shell += " && " + s.wwwShell(req.Path, true)
 	}

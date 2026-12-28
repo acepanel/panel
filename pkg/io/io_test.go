@@ -1,6 +1,8 @@
 package io
 
 import (
+	"archive/zip"
+	"io/fs"
 	"os"
 	"os/exec"
 	"os/user"
@@ -10,6 +12,8 @@ import (
 
 	"github.com/libtnb/assert/check"
 	"github.com/libtnb/assert/must"
+
+	"github.com/acepanel/panel/v3/pkg/charset"
 )
 
 // archiveExts 归档格式，支持多文件
@@ -172,6 +176,62 @@ func TestCompressQuotesNames(t *testing.T) {
 	}
 }
 
+func TestUnCompressWindowsZip(t *testing.T) {
+	requireArchiveTools(t, ".zip")
+	encode := func(name, encoding string) *zip.FileHeader {
+		data, err := charset.Encode([]byte(name), encoding)
+		must.NoError(t, err)
+		return &zip.FileHeader{Name: string(data), NonUTF8: true}
+	}
+	unix := &zip.FileHeader{Name: `unix\name.txt`}
+	unix.SetMode(0644)
+
+	for name, tc := range map[string]struct {
+		headers []*zip.FileHeader
+		want    []string
+	}{
+		"backslash": {
+			headers: []*zip.FileHeader{
+				{Name: `internal\backup\`, ExternalAttrs: 0x10}, {Name: `internal\backup\backup.go`}, {Name: `..\escape.txt`}, unix,
+			},
+			want: []string{".", "escape.txt", "internal", "internal/backup", "internal/backup/backup.go", `unix\name.txt`},
+		},
+		"gbk": {
+			headers: []*zip.FileHeader{
+				encode("目录/", "gbk"), encode("目录/文件.txt", "gbk"), encode(`誠\说明.txt`, "gbk"), {Name: "图片/照片.jpg"},
+			},
+			want: []string{".", "图片", "图片/照片.jpg", "目录", "目录/文件.txt", "誠", "誠/说明.txt"},
+		},
+		"cp437": {
+			headers: []*zip.FileHeader{encode("è.txt", charset.CP437), encode("é.txt", charset.CP437)},
+			want:    []string{".", "è.txt", "é.txt"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			abs := t.TempDir()
+			archive := filepath.Join(abs, "windows.zip")
+			f, err := os.Create(archive)
+			must.NoError(t, err)
+			w := zip.NewWriter(f)
+			for _, header := range tc.headers {
+				_, err = w.CreateHeader(header)
+				must.NoError(t, err)
+			}
+			must.NoError(t, w.Close())
+			must.NoError(t, f.Close())
+
+			dst := filepath.Join(abs, "out")
+			must.NoError(t, UnCompress(t.Context(), archive, dst))
+			var got []string
+			must.NoError(t, fs.WalkDir(os.DirFS(dst), ".", func(path string, _ fs.DirEntry, err error) error {
+				got = append(got, path)
+				return err
+			}))
+			check.DeepEqual(t, got, tc.want)
+		})
+	}
+}
+
 func TestCompressOverwritesExistingArchive(t *testing.T) {
 	abs := t.TempDir()
 	must.NoError(t, Write(filepath.Join(abs, "old.txt"), "old", 0644))
@@ -198,7 +258,7 @@ func TestCompressShellQuotesArguments(t *testing.T) {
 
 	cmd, err = UnCompressShell("/data/it's.zip", "/data/out dir", false)
 	must.NoError(t, err)
-	check.Equal(t, cmd, `mkdir -p '/data/out dir' && 7z x -y -snld '/data/it'\''s.zip' -o'/data/out dir'`)
+	check.Equal(t, cmd, `mkdir -p '/data/out dir' && 7z x -y -mcp=65001 -snld '/data/it'\''s.zip' -o'/data/out dir'`)
 }
 
 func TestCompressShellVerbose(t *testing.T) {
@@ -214,7 +274,8 @@ func TestCompressShellVerbose(t *testing.T) {
 	}
 
 	for src, want := range map[string]string{
-		"/data/in.zip":    "7z x -y -bb1 -snld '/data/in.zip' -o'/data/out'",
+		"/data/in.zip":    "7z x -y -bb1 -mcp=65001 -snld '/data/in.zip' -o'/data/out'",
+		"/data/in.7z":     "7z x -y -bb1 -snld '/data/in.7z' -o'/data/out'",
 		"/data/in.tar.xz": "tar -x -v -J -f '/data/in.tar.xz' -C '/data/out'",
 		"/data/in.zst":    "zstd -v -dc -- '/data/in.zst' > '/data/out/in'",
 	} {

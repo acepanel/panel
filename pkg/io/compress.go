@@ -1,14 +1,19 @@
 package io
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/samber/lo"
 
+	"github.com/acepanel/panel/v3/pkg/charset"
 	"github.com/acepanel/panel/v3/pkg/shell"
 )
 
@@ -43,8 +48,75 @@ func UnCompress(ctx context.Context, src, dst string) error {
 	if err != nil {
 		return err
 	}
-	_, err = shell.Exec(ctx, cmd)
-	return err
+	if _, err = shell.Exec(ctx, cmd); err != nil {
+		return err
+	}
+	if format, _ := formatArchiveByPath(src); format == Zip {
+		return FixZipNames(src, dst)
+	}
+	return nil
+}
+
+// FixZipNames 修正 Windows 所打 zip 解压后的文件名
+func FixZipNames(src, dst string) error {
+	r, err := zip.OpenReader(src)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = r.Close() }()
+	root, err := os.OpenRoot(dst)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = root.Close() }()
+
+	names := []byte(strings.Join(lo.FilterMap(r.File, func(f *zip.File, _ int) (string, bool) {
+		return f.Name, f.NonUTF8
+	}), "\n"))
+	encoding := charset.Detect(names)
+	// GBK 解不通时用 zip 默认的 CP437
+	if decoded, _ := charset.Decode(names, encoding); bytes.ContainsRune(decoded, utf8.RuneError) {
+		encoding = charset.CP437
+	}
+
+	var errs []error
+	for _, f := range r.File {
+		// 3 为 Unix，反斜杠是合法字符
+		if f.CreatorVersion>>8 == 3 {
+			continue
+		}
+		name := []byte(f.Name)
+		if f.NonUTF8 {
+			if name, err = charset.Decode(name, encoding); err != nil {
+				return err
+			}
+		}
+		from := filepath.Clean("/" + f.Name)[1:]
+		to := filepath.Clean("/" + strings.ReplaceAll(string(name), `\`, "/"))[1:]
+		if from == to {
+			continue
+		}
+		info, err := root.Lstat(from)
+		if err != nil {
+			continue
+		}
+
+		if info.IsDir() {
+			err = root.MkdirAll(to, 0755)
+		} else if err = root.MkdirAll(filepath.Dir(to), 0755); err == nil {
+			err = root.Rename(from, to)
+		}
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		// 清理搬空的旧目录
+		for dir := from; dir != "." && !strings.HasPrefix(to+"/", dir+"/"); dir = filepath.Dir(dir) {
+			_ = root.Remove(dir)
+		}
+	}
+
+	return errors.Join(errs...)
 }
 
 // CompressShell 生成压缩命令，verbose 时逐文件输出
@@ -94,6 +166,7 @@ func CompressShell(dir string, src []string, dst string, verbose bool) (string, 
 	), nil
 }
 
+// UnCompressShell 生成解压命令，zip 解压后需再调用 FixZipNames
 func UnCompressShell(src, dst string, verbose bool) (string, error) {
 	if !filepath.IsAbs(src) || !filepath.IsAbs(dst) {
 		return "", errors.New("src and dst must be absolute path")
@@ -107,7 +180,14 @@ func UnCompressShell(src, dst string, verbose bool) (string, error) {
 	var cmd string
 	switch format {
 	case Zip, SevenZip:
-		cmd = fmt.Sprintf("7z x -y%s -snld %s -o%s", lo.Ternary(verbose, " -bb1", ""), source, target)
+		// 65001 让文件名按原始字节落盘
+		cmd = fmt.Sprintf(
+			"7z x -y%s%s -snld %s -o%s",
+			lo.Ternary(verbose, " -bb1", ""),
+			lo.Ternary(format == Zip, " -mcp=65001", ""),
+			source,
+			target,
+		)
 	case Tar, TGz, TBz2, TXz, TZst:
 		cmd = fmt.Sprintf("tar -x%s %s -f %s -C %s", lo.Ternary(verbose, " -v", ""), tarFilter(format), source, target)
 	case Gz, Bz2, Xz, Zst:

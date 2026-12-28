@@ -19,6 +19,7 @@ const (
 	UTF8    = "utf-8"
 	Auto    = "auto"
 	GB18030 = "gb18030"
+	CP437   = "cp437"
 )
 
 // UTF-16 与 UTF-8 BOM 用 unicode 包，htmlindex 不处理 BOM
@@ -33,6 +34,7 @@ var encodings = map[string]encoding.Encoding{
 	"euc-jp":       japanese.EUCJP,
 	"iso-2022-jp":  japanese.ISO2022JP,
 	"euc-kr":       korean.EUCKR,
+	CP437:          charmap.CodePage437,
 	"windows-1252": charmap.Windows1252,
 	"windows-1251": charmap.Windows1251,
 }
