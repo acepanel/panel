@@ -19,3 +19,12 @@ type ToolboxSSHRootLogin struct {
 type ToolboxSSHRootPassword struct {
 	Password string `form:"password" json:"password" validate:"required && password"`
 }
+
+type ToolboxSSHRootKey struct {
+	KeyType string `query:"key_type" json:"key_type" validate:"in:ed25519,rsa,mldsa44-ed25519,mldsa87-p384"`
+}
+
+type ToolboxSSHGenerateRootKey struct {
+	ToolboxSSHRootKey
+	Overwrite bool `json:"overwrite"`
+}

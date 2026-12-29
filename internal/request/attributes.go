@@ -115,6 +115,7 @@ func Attributes(t *gotext.Locale) map[string]string {
 		"Operation":             t.Get("Operation"),
 		"Operator":              t.Get("Operator"),
 		"Order":                 t.Get("Order"),
+		"Overwrite":             t.Get("Overwrite"),
 		"Owner":                 t.Get("Owner"),
 		"PID":                   t.Get("PID"),
 		"Page":                  t.Get("Page"),
