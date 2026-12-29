@@ -136,28 +136,27 @@ func Match(cert x509.Certificate, key crypto.Signer) bool {
 func EncodeKey(key crypto.Signer) ([]byte, error) {
 	var pemType string
 	var keyBytes []byte
+	var err error
 	switch key := key.(type) {
 	case *ecdsa.PrivateKey:
-		var err error
-		pemType = "EC"
+		pemType = "EC PRIVATE KEY"
 		keyBytes, err = x509.MarshalECPrivateKey(key)
-		if err != nil {
-			return nil, err
-		}
 	case *rsa.PrivateKey:
-		pemType = "RSA"
+		pemType = "RSA PRIVATE KEY"
 		keyBytes = x509.MarshalPKCS1PrivateKey(key)
 	case ed25519.PrivateKey:
-		var err error
-		pemType = "ED25519"
+		pemType = "ED25519 PRIVATE KEY"
 		keyBytes, err = x509.MarshalPKCS8PrivateKey(key)
-		if err != nil {
-			return nil, err
-		}
+	case *mldsa.PrivateKey:
+		pemType = "PRIVATE KEY"
+		keyBytes, err = x509.MarshalPKCS8PrivateKey(key)
 	default:
 		return nil, fmt.Errorf("unsupported key type %T", key)
 	}
-	pemKey := pem.Block{Type: pemType + " PRIVATE KEY", Bytes: keyBytes}
+	if err != nil {
+		return nil, err
+	}
+	pemKey := pem.Block{Type: pemType, Bytes: keyBytes}
 	return pem.EncodeToMemory(&pemKey), nil
 }
 

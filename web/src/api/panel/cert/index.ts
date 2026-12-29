@@ -1,7 +1,14 @@
 import { http } from '@/utils/http'
 
+export interface CAProvider {
+  label: string
+  value: string
+  /** 账户密钥，首项为该 CA 的默认算法 */
+  algorithms: { label: string; value: string }[]
+}
+
 export default {
-  caProviders: (): any => http.get('/cert/ca_providers'),
+  caProviders: () => http.get<CAProvider[]>('/cert/ca_providers'),
   dnsProviders: (): any => http.get('/cert/dns_providers'),
   algorithms: (): any => http.get('/cert/algorithms'),
   accounts: (page: number, limit: number): any =>

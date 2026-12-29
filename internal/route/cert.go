@@ -19,7 +19,7 @@ func CertRoutes(
 	certAccount := certAccountService
 
 	return Endpoints{
-		{Method: http.MethodGet, Path: "/api/cert/ca_providers", Handler: cert.CAProviders, Summary: "CA 提供商列表", Tags: []string{"证书"}},
+		{Method: http.MethodGet, Path: "/api/cert/ca_providers", Handler: cert.CAProviders, Summary: "CA 提供商列表", Tags: []string{"证书"}, Document: DescribeResp[service.Envelope[[]service.CAProvider]]()},
 		{Method: http.MethodGet, Path: "/api/cert/dns_providers", Handler: cert.DNSProviders, Summary: "DNS 提供商列表", Tags: []string{"证书"}},
 		{Method: http.MethodGet, Path: "/api/cert/algorithms", Handler: cert.Algorithms, Summary: "密钥算法列表", Tags: []string{"证书"}},
 		{Method: http.MethodGet, Path: "/api/cert/cert", Handler: cert.List, Summary: "证书列表", Tags: []string{"证书"},

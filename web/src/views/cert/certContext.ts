@@ -1,8 +1,10 @@
 import { createContext } from 'react'
 
+import type { CAProvider } from '@/api/panel/cert'
+
 export interface CertOptions {
   algorithms: any[]
-  caProviders: any[]
+  caProviders: CAProvider[]
   dnsProviders: any[]
   websites: { label: string; value: number; domains?: string[] }[]
   accounts: { label: string; value: number }[]

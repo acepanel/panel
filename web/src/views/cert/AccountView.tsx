@@ -9,7 +9,7 @@ import { accountListKey } from './certs'
 import CredentialTable from './CredentialTable'
 
 export default function AccountView() {
-  const { caProviders, algorithms } = use(CertContext)
+  const { caProviders } = use(CertContext)
 
   return (
     <CredentialTable
@@ -35,7 +35,9 @@ export default function AccountView() {
           ellipsis: true,
           // 已下线的密钥类型不在选项里，原样显示
           render: (_, row) =>
-            algorithms.find((item) => item.value === row.key_type)?.label ?? row.key_type,
+            caProviders
+              .find((ca) => ca.value === row.ca)
+              ?.algorithms.find((item) => item.value === row.key_type)?.label ?? row.key_type,
         },
       ]}
       createText={$gettext('Create Account')}

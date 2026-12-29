@@ -32,12 +32,3 @@ func TestBackupStorageListPaging(t *testing.T) {
 		check.DeepEqual(t, lo.Map(items, func(item *biz.BackupStorage, _ int) uint { return item.ID }), want)
 	}
 }
-
-func TestCertAccountEAB(t *testing.T) {
-	check.Nil(t, (&biz.CertAccount{CA: "letsencrypt"}).EAB())
-	for _, ca := range []string{"googlecn", "google", "litessl", "zerossl", "sslcom"} {
-		eab := (&biz.CertAccount{CA: ca, Kid: "kid", HmacEncoded: "mac"}).EAB()
-		must.NotNil(t, eab)
-		check.Equal(t, eab.KeyID, "kid")
-	}
-}

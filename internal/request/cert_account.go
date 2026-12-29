@@ -5,7 +5,7 @@ type CertAccountCreate struct {
 	Email       string `form:"email" json:"email" validate:"required && email"`
 	Kid         string `form:"kid" json:"kid"`
 	HmacEncoded string `form:"hmac_encoded" json:"hmac_encoded"`
-	KeyType     string `form:"key_type" json:"key_type" validate:"required && in:P384,3072,4096"`
+	KeyType     string `form:"key_type" json:"key_type" validate:"in:P384,3072,4096,MLDSA44,MLDSA65,MLDSA87"`
 }
 
 type CertAccountUpdate struct {

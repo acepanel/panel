@@ -46,7 +46,7 @@ export default function IndexView() {
   const error = queries.find((query) => query.error)?.error ?? null
   const retry = () => Promise.all(queries.map((query) => query.error && query.refetch()))
 
-  const caList: any[] = caProviders.data ?? []
+  const caList = caProviders.data ?? []
   const options: CertOptions = {
     algorithms: algorithms.data ?? [],
     caProviders: caList,

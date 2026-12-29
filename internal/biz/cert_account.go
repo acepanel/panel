@@ -1,10 +1,12 @@
 package biz
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"log/slog"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
@@ -21,7 +23,7 @@ type CertAccount struct {
 	Kid         string    `gorm:"not null;default:''" json:"kid"`
 	HmacEncoded string    `gorm:"not null;default:''" json:"hmac_encoded"`
 	PrivateKey  string    `gorm:"not null;default:''" json:"private_key"`
-	KeyType     string    `gorm:"not null;default:'P384'" json:"key_type"` // P384、3072、4096
+	KeyType     string    `gorm:"not null;default:'P384'" json:"key_type"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
 
@@ -41,14 +43,6 @@ func (r *CertAccount) Directory() string {
 	return caDirectories[r.CA]
 }
 
-// EAB 返回账户的 EAB 凭据，不需要时为 nil
-func (r *CertAccount) EAB() *acme.EAB {
-	if !slices.Contains([]string{"googlecn", "google", "litessl", "zerossl", "sslcom"}, r.CA) {
-		return nil
-	}
-	return &acme.EAB{KeyID: r.Kid, MACKey: r.HmacEncoded}
-}
-
 type CertAccountRepo interface {
 	List(page, limit uint) ([]*CertAccount, int64, error)
 	Get(id uint) (*CertAccount, error)
@@ -62,6 +56,7 @@ type CertAccountRepo interface {
 }
 
 type CertAccountUsecase struct {
+	mu       sync.Mutex // 避免并发编辑用旧账户覆盖换钥结果
 	repo     CertAccountRepo
 	userRepo UserRepo
 	t        *gotext.Locale
@@ -101,24 +96,12 @@ func (uc *CertAccountUsecase) GetDefault(ctx context.Context, userID uint) (*Cer
 		return account, nil
 	}
 
-	req := &request.CertAccountCreate{
-		CA:      "letsencrypt",
-		Email:   user.Email,
-		KeyType: string(acme.KeyP384),
-	}
-
-	return uc.Create(ctx, req)
+	return uc.Create(ctx, &request.CertAccountCreate{CA: "letsencrypt", Email: user.Email})
 }
 
 func (uc *CertAccountUsecase) Create(ctx context.Context, req *request.CertAccountCreate) (*CertAccount, error) {
 	account := new(CertAccount)
-	account.CA = req.CA
-	account.Email = req.Email
-	account.Kid = req.Kid
-	account.HmacEncoded = req.HmacEncoded
-	account.KeyType = req.KeyType
-
-	if err := uc.register(ctx, account); err != nil {
+	if err := uc.register(ctx, account, req); err != nil {
 		return nil, err
 	}
 
@@ -126,37 +109,81 @@ func (uc *CertAccountUsecase) Create(ctx context.Context, req *request.CertAccou
 		return nil, err
 	}
 
-	uc.log.Info(uc.t.Get("cert account created"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(account.ID)), slog.String("ca", req.CA), slog.String("email", req.Email))
+	uc.log.Info(uc.t.Get("cert account created"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(account.ID)), slog.String("ca", req.CA), slog.String("email", req.Email), slog.String("key_type", account.KeyType))
 
 	return account, nil
 }
 
 func (uc *CertAccountUsecase) Update(ctx context.Context, req *request.CertAccountUpdate) error {
+	uc.mu.Lock()
+	defer uc.mu.Unlock()
+
 	account, err := uc.repo.Get(req.ID)
 	if err != nil {
 		return err
 	}
 
-	account.CA = req.CA
-	account.Email = req.Email
-	account.Kid = req.Kid
-	account.HmacEncoded = req.HmacEncoded
-	account.KeyType = req.KeyType
-
-	if err = uc.register(ctx, account); err != nil {
-		return err
+	if req.CA != account.CA {
+		if err = uc.register(ctx, account, &req.CertAccountCreate); err != nil {
+			return err
+		}
+	} else {
+		keyType := cmp.Or(req.KeyType, account.KeyType)
+		if keyType == account.KeyType && req.Email == account.Email {
+			return nil
+		}
+		if err = uc.updateAccount(ctx, account, req.Email, keyType); err != nil {
+			return err
+		}
 	}
 
 	if err = uc.repo.Save(account); err != nil {
 		return err
 	}
-
-	uc.log.Info(uc.t.Get("cert account updated"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(req.ID)), slog.String("ca", req.CA), slog.String("email", req.Email), slog.String("key_type", req.KeyType))
+	uc.log.Info(uc.t.Get("cert account updated"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(req.ID)), slog.String("ca", req.CA), slog.String("email", req.Email), slog.String("key_type", account.KeyType))
 
 	return nil
 }
 
+// EAB 仅在注册时使用，编辑同一 CA 的账户保留原有身份
+func (uc *CertAccountUsecase) updateAccount(ctx context.Context, account *CertAccount, email, keyType string) error {
+	directory := account.Directory()
+	if keyType != account.KeyType && !slices.Contains(acme.AccountKeyTypes(directory), acme.KeyType(keyType)) {
+		return errors.New(uc.t.Get("unsupported account key type for this CA"))
+	}
+	client, err := acme.NewPrivateKeyAccount(ctx, account.PrivateKey, directory, uc.log)
+	if err != nil {
+		return errors.New(uc.t.Get("failed to get ACME account: %v", err))
+	}
+	if account.Email != email {
+		if err = client.UpdateContact(ctx, email); err != nil {
+			return errors.New(uc.t.Get("failed to update ACME account contact: %v", err))
+		}
+		account.Email = email
+	}
+	if keyType == account.KeyType {
+		return nil
+	}
+
+	key, err := acme.GenerateAccountKey(directory, acme.KeyType(keyType))
+	if err != nil {
+		return errors.New(uc.t.Get("failed to generate account key: %v", err))
+	}
+	encoded, err := cert.EncodeKey(key)
+	if err != nil {
+		return errors.New(uc.t.Get("failed to get private key: %v", err))
+	}
+	if err = client.ChangeAccountKey(ctx, key); err != nil {
+		return errors.New(uc.t.Get("failed to rotate ACME account key: %v", err))
+	}
+	account.PrivateKey, account.KeyType = string(encoded), keyType
+	return nil
+}
+
 func (uc *CertAccountUsecase) Delete(ctx context.Context, id uint) error {
+	uc.mu.Lock()
+	defer uc.mu.Unlock()
+
 	account, err := uc.repo.Get(id)
 	if err != nil {
 		return err
@@ -172,10 +199,19 @@ func (uc *CertAccountUsecase) Delete(ctx context.Context, id uint) error {
 }
 
 // register 向 CA 注册账户并回填私钥
-func (uc *CertAccountUsecase) register(ctx context.Context, account *CertAccount) error {
+func (uc *CertAccountUsecase) register(ctx context.Context, account *CertAccount, req *request.CertAccountCreate) error {
+	account.CA = req.CA
+	account.Email = req.Email
+	account.Kid, account.HmacEncoded = "", ""
 	directory := account.Directory()
 	if directory == "" {
 		return errors.New(uc.t.Get("unsupported CA"))
+	}
+
+	algorithms := acme.AccountKeyTypes(directory)
+	account.KeyType = cmp.Or(req.KeyType, string(algorithms[0]))
+	if !slices.Contains(algorithms, acme.KeyType(account.KeyType)) {
+		return errors.New(uc.t.Get("unsupported account key type for this CA"))
 	}
 
 	// letsencrypt 不需要 EAB
@@ -188,7 +224,7 @@ func (uc *CertAccountUsecase) register(ctx context.Context, account *CertAccount
 	case "zerossl":
 		eab, err = uc.repo.GetZeroSSLEAB(account.Email)
 	default:
-		eab = &acme.EAB{KeyID: account.Kid, MACKey: account.HmacEncoded}
+		eab = &acme.EAB{KeyID: req.Kid, MACKey: req.HmacEncoded}
 	}
 	if err != nil {
 		return err

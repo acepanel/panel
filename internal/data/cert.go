@@ -157,7 +157,7 @@ func (r *certRepo) GetClient(ctx context.Context, cert *biz.Cert) (*acme.Client,
 		return nil, errors.New(r.t.Get("this certificate is not associated with an ACME account and cannot be obtained"))
 	}
 
-	return acme.NewPrivateKeyAccount(ctx, cert.Account.Email, cert.Account.PrivateKey, cert.Account.Directory(), cert.Account.EAB(), r.log)
+	return acme.NewPrivateKeyAccount(ctx, cert.Account.PrivateKey, cert.Account.Directory(), r.log)
 }
 
 func (r *certRepo) GenerateSelfSigned(domains []string) ([]byte, []byte, error) {
@@ -194,7 +194,7 @@ func (r *certRepo) ObtainPanel(
 	names []string,
 	webServer string,
 ) ([]byte, []byte, error) {
-	client, err := acme.NewPrivateKeyAccount(ctx, account.Email, account.PrivateKey, acme.CALetsEncrypt, nil, r.log)
+	client, err := acme.NewPrivateKeyAccount(ctx, account.PrivateKey, acme.CALetsEncrypt, r.log)
 	if err != nil {
 		return nil, nil, err
 	}

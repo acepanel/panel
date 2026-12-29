@@ -6,6 +6,7 @@ import (
 
 	"github.com/leonelquinteros/gotext"
 	"github.com/libtnb/chix/v2"
+	"github.com/samber/lo"
 
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
@@ -27,33 +28,24 @@ func NewCertService(certUsecase *biz.CertUsecase, t *gotext.Locale, log *slog.Lo
 	}
 }
 
+type CAProvider struct {
+	types.LV
+	Algorithms []types.LV `json:"algorithms"`
+}
+
 func (s *CertService) CAProviders(w http.ResponseWriter, r *http.Request) {
-	Success(w, []types.LV{
-		{
-			Label: "Let's Encrypt",
-			Value: "letsencrypt",
-		},
-		{
-			Label: "GoogleCN",
-			Value: "googlecn",
-		},
-		{
-			Label: "LiteSSL",
-			Value: "litessl",
-		},
-		{
-			Label: "ZeroSSL",
-			Value: "zerossl",
-		},
-		{
-			Label: "SSL.com",
-			Value: "sslcom",
-		},
-		{
-			Label: "Google",
-			Value: "google",
-		},
-	})
+	providers := []types.LV{
+		{Label: "Let's Encrypt", Value: "letsencrypt"},
+		{Label: "GoogleCN", Value: "googlecn"},
+		{Label: "LiteSSL", Value: "litessl"},
+		{Label: "ZeroSSL", Value: "zerossl"},
+		{Label: "SSL.com", Value: "sslcom"},
+		{Label: "Google", Value: "google"},
+	}
+	Success(w, lo.Map(providers, func(provider types.LV, _ int) CAProvider {
+		account := biz.CertAccount{CA: provider.Value}
+		return CAProvider{LV: provider, Algorithms: s.algorithms(acme.AccountKeyTypes(account.Directory()))}
+	}))
 }
 
 func (s *CertService) DNSProviders(w http.ResponseWriter, r *http.Request) {
@@ -98,19 +90,20 @@ func (s *CertService) DNSProviders(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *CertService) Algorithms(w http.ResponseWriter, r *http.Request) {
-	Success(w, []types.LV{
-		{
-			Label: "P-384",
-			Value: string(acme.KeyP384),
-		},
-		{
-			Label: "RSA-3072",
-			Value: string(acme.KeyRSA3072),
-		},
-		{
-			Label: "RSA-4096",
-			Value: string(acme.KeyRSA4096),
-		},
+	Success(w, s.algorithms([]acme.KeyType{acme.KeyP384, acme.KeyRSA3072, acme.KeyRSA4096}))
+}
+
+func (s *CertService) algorithms(keys []acme.KeyType) []types.LV {
+	labels := map[acme.KeyType]string{
+		acme.KeyP384:    "P-384",
+		acme.KeyRSA3072: "RSA-3072",
+		acme.KeyRSA4096: "RSA-4096",
+		acme.KeyMLDSA44: "ML-DSA-44",
+		acme.KeyMLDSA65: "ML-DSA-65",
+		acme.KeyMLDSA87: "ML-DSA-87",
+	}
+	return lo.Map(keys, func(key acme.KeyType, _ int) types.LV {
+		return types.LV{Label: labels[key], Value: string(key)}
 	})
 }
 
