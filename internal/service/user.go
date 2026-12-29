@@ -2,13 +2,13 @@ package service
 
 import (
 	"bytes"
-	"crypto/rsa"
+	"crypto/hpke"
+	"crypto/mlkem"
 	"encoding/base64"
+	"encoding/json"
 	"image/png"
 	"log/slog"
 	"net/http"
-	"strings"
-	"sync"
 	"time"
 
 	"github.com/dchest/captcha"
@@ -22,7 +22,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/pkg/config"
 	"github.com/acepanel/panel/v3/pkg/cookie"
-	"github.com/acepanel/panel/v3/pkg/rsacrypto"
 )
 
 // loginFailThreshold 失败达到该次数后需要验证码
@@ -36,8 +35,7 @@ type UserService struct {
 	userSessionRepo *biz.UserSessionUsecase
 	notifyRepo      *biz.NotifyUsecase
 	guard           *loginGuard
-	key             func() (*rsa.PrivateKey, error) // 登录加密密钥，进程内只生成一次
-	nonces          *pendingStore[struct{}]         // 已签发、尚未使用的登录随机数
+	loginKeys       *pendingStore[[]byte] // 每次登录只暂存 64 字节的 ML-KEM 私钥种子
 }
 
 func NewUserService(
@@ -56,33 +54,33 @@ func NewUserService(
 		userSessionRepo: userSessionUsecase,
 		notifyRepo:      notifyUsecase,
 		guard:           newLoginGuard(),
-		key:             sync.OnceValues(rsacrypto.GenerateKey),
-		nonces:          newPendingStore[struct{}](),
+		loginKeys:       newPendingStore(func(seed []byte) { clear(seed) }),
 	}
 }
 
-// GetKey 获取登录公钥和一次性随机数
+type LoginKey struct {
+	Key   string `json:"key"`
+	Nonce string `json:"nonce"`
+}
+
+// GetKey 获取一次性登录公钥，禁止缓存后重复使用
 func (s *UserService) GetKey(w http.ResponseWriter, r *http.Request) {
-	key, err := s.key()
+	w.Header().Set("Cache-Control", "no-store")
+	key, err := mlkem.GenerateKey1024()
 	if err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	pk, err := rsacrypto.PublicKeyToString(&key.PublicKey)
-	if err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
+		ErrorSystem(w)
 		return
 	}
 
-	nonce, ok := s.nonces.Put(struct{}{})
+	nonce, ok := s.loginKeys.Put(key.Bytes())
 	if !ok {
 		Error(w, http.StatusServiceUnavailable, s.t.Get("too many logins in progress, please try again later"))
 		return
 	}
 
-	Success(w, chix.M{
-		"key":   pk,
-		"nonce": nonce,
+	Success(w, LoginKey{
+		Key:   base64.StdEncoding.EncodeToString(key.EncapsulationKey().Bytes()),
+		Nonce: nonce,
 	})
 }
 
@@ -108,7 +106,42 @@ func (s *UserService) GetCaptcha(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+type loginCredentials struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+	PassCode string `json:"pass_code"`
+}
+
+func (s *UserService) decryptLogin(req *request.UserLogin) (*loginCredentials, bool) {
+	// 先取走私钥，密文无效时也不能复用
+	seed, ok := s.loginKeys.Take(req.Nonce)
+	if !ok {
+		return nil, false
+	}
+	defer clear(seed)
+	ciphertext, err := base64.StdEncoding.DecodeString(req.Ciphertext)
+	if err != nil {
+		return nil, false
+	}
+	key, err := hpke.MLKEM1024().NewPrivateKey(seed)
+	if err != nil {
+		return nil, false
+	}
+	info := []byte("AcePanel login v1:" + req.Nonce)
+	plaintext, err := hpke.Open(key, hpke.HKDFSHA512(), hpke.AES256GCM(), info, ciphertext)
+	if err != nil {
+		return nil, false
+	}
+	defer clear(plaintext)
+	var credentials loginCredentials
+	if err := json.Unmarshal(plaintext, &credentials); err != nil || credentials.Username == "" || credentials.Password == "" {
+		return nil, false
+	}
+	return &credentials, true
+}
+
 func (s *UserService) Login(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 8<<10)
 	req, err := Bind[request.UserLogin](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
@@ -123,32 +156,23 @@ func (s *UserService) Login(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	key, err := s.key()
-	if err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	decryptedUsername, _ := rsacrypto.DecryptData(key, req.Username)
-	decryptedPassword, _ := rsacrypto.DecryptData(key, req.Password)
-
-	// 密码密文带一次性随机数，防止登录请求重放
-	nonce, password, _ := strings.Cut(string(decryptedPassword), ":")
-	if _, ok := s.nonces.Take(nonce); !ok {
+	credentials, ok := s.decryptLogin(req)
+	if !ok {
 		Error(w, http.StatusForbidden, s.t.Get("invalid key, please refresh the page"))
 		return
 	}
 
-	user, err := s.userRepo.CheckPassword(string(decryptedUsername), password)
+	user, err := s.userRepo.CheckPassword(credentials.Username, credentials.Password)
 	if err != nil {
-		s.loginFailed(r, ip, string(decryptedUsername))
+		s.loginFailed(r, ip, credentials.Username)
 		Error(w, http.StatusForbidden, "%v", err)
 		return
 	}
 
 	// 2FA 失败同样计入失败次数
 	if user.TwoFA != "" {
-		if valid := totp.Validate(req.PassCode, user.TwoFA); !valid {
-			s.loginFailed(r, ip, string(decryptedUsername))
+		if valid := totp.Validate(credentials.PassCode, user.TwoFA); !valid {
+			s.loginFailed(r, ip, credentials.Username)
 			Error(w, http.StatusForbidden, s.t.Get("invalid 2FA code"))
 			return
 		}

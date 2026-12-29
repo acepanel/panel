@@ -1,23 +1,15 @@
 import { http, type HttpOptions } from '@/utils/http'
 
+export interface LoginKey {
+  key: string
+  nonce: string
+}
+
 export default {
-  // 公钥与一次性随机数
-  key: (): any => http.get('/user/key'),
+  key: () => http.get<LoginKey>('/user/key'),
   captcha: (): any => http.get('/user/captcha'),
-  login: (
-    username: string,
-    password: string,
-    pass_code: string,
-    captcha_id: string,
-    captcha_code: string,
-  ): any =>
-    http.post('/user/login', {
-      username,
-      password,
-      pass_code,
-      captcha_id,
-      captcha_code,
-    }),
+  login: (data: { nonce: string; ciphertext: string; captcha_id: string; captcha_code: string }) =>
+    http.post('/user/login', data),
   logout: (): any => http.post('/user/logout'),
   isLogin: (): any => http.get('/user/is_login'),
   isTwoFA: (username: string, options?: HttpOptions): any =>

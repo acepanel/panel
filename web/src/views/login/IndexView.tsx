@@ -36,7 +36,7 @@ import { queryClient } from '@/utils/query'
 
 import styles from '@/styles/backdrop.module.css'
 
-const loadEncrypt = () => import('@/utils/encrypt')
+const loadEncrypt = () => import('@/utils/encrypt').catch(() => null)
 
 const twoFAQuery = (username: string) => ({
   queryKey: ['user', 'isTwoFA', username],
@@ -115,26 +115,25 @@ export default function IndexView() {
       return
     }
 
-    // 随机数只能使用一次，每次登录重新获取
-    const [secret, { rsaEncrypt }] = await Promise.all([
-      user.key().catch(() => null),
-      loadEncrypt(),
-    ])
-    if (!secret) {
-      message.warning(
-        $gettext('Failed to get encryption public key, please refresh the page and try again'),
+    // 每次提交使用独立的登录密钥
+    const [secret, encryption] = await Promise.all([user.key(), loadEncrypt()])
+    const ciphertext = await encryption
+      ?.encryptLogin(secret, { username, password, pass_code })
+      .catch(() => null)
+    if (!ciphertext) {
+      message.error(
+        $gettext('Failed to encrypt login credentials. Please refresh the page and try again.'),
       )
       return
     }
 
     try {
-      await user.login(
-        rsaEncrypt(username, secret.key),
-        rsaEncrypt(`${secret.nonce}:${password}`, secret.key),
-        pass_code,
-        captcha?.id ?? '',
-        captcha_code.trim(),
-      )
+      await user.login({
+        nonce: secret.nonce,
+        ciphertext,
+        captcha_id: captcha?.id ?? '',
+        captcha_code: captcha_code.trim(),
+      })
     } catch (error) {
       void refreshCaptcha()
       throw error

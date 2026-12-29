@@ -59,8 +59,8 @@ func NewUserPasskeyService(
 		userSessionRepo: userSessionUsecase,
 		userRepo:        userUsecase,
 		notifyRepo:      notifyUsecase,
-		registers:       newPendingStore[webauthn.SessionData](),
-		logins:          newPendingStore[webauthn.SessionData](),
+		registers:       newPendingStore[webauthn.SessionData](nil),
+		logins:          newPendingStore[webauthn.SessionData](nil),
 	}
 }
 

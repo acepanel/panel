@@ -5,9 +5,8 @@ type UserID struct {
 }
 
 type UserLogin struct {
-	Username    string `json:"username" validate:"required"` // RSA-OAEP 加密
-	Password    string `json:"password" validate:"required"` // RSA-OAEP 加密，明文为 随机数:密码
-	PassCode    string `json:"pass_code"`                    // 2FA 验证码
+	Nonce       string `json:"nonce" validate:"required"`
+	Ciphertext  string `json:"ciphertext" validate:"required"` // Base64 编码的 HPKE 密文
 	CaptchaID   string `json:"captcha_id"`
 	CaptchaCode string `json:"captcha_code"`
 }
