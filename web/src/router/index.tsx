@@ -1,6 +1,7 @@
 import { createBrowserRouter, matchPath, redirect, type RouteObject } from 'react-router'
 
 import type { PageRoute } from '@/types/router'
+import { readRememberedLogin } from '@/utils/rememberLogin'
 import { bindRouter } from '@/utils/router'
 
 import { appInstallGuard, checkInstalled } from './guard/app-install-guard'
@@ -45,11 +46,10 @@ export function createRouter() {
           children: [{ ErrorBoundary: PageError, children: pages.map(toRoute) }],
         },
         ...redirects.map((path) => ({ path, element: null, loader: () => redirect('/safe') })),
-        toRoute({
-          path: '/login',
-          title: 'Login',
-          component: login,
-        }),
+        {
+          ...toRoute({ path: '/login', title: 'Login', component: login }),
+          loader: readRememberedLogin,
+        },
         toRoute({
           path: '*',
           title: '404',

@@ -58,7 +58,7 @@ function EditForm({ item: { id, ...item }, onClose }: { item: any; onClose: () =
     if (password) await user.updatePassword(id, password)
 
     onClose()
-    if (password && isSelf) relogin()
+    if (password && isSelf) await relogin()
     else message.success($gettext('Saved successfully'))
   }
 

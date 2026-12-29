@@ -22,7 +22,7 @@ import {
 } from 'antd'
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate, useLoaderData, useNavigate } from 'react-router'
 
 import user from '@/api/panel/user'
 import logoImg from '@/assets/images/logo.svg'
@@ -33,6 +33,7 @@ import { useThemeStore } from '@/stores'
 import { message, notification } from '@/utils/feedback'
 import { $gettext } from '@/utils/gettext'
 import { queryClient } from '@/utils/query'
+import { forgetLogin, type readRememberedLogin, rememberLogin } from '@/utils/rememberLogin'
 
 import styles from '@/styles/backdrop.module.css'
 
@@ -55,10 +56,11 @@ export default function IndexView() {
   )
 
   const [form] = Form.useForm()
-  const [remember, setRemember] = useLocalStorageState('isRemember', { defaultValue: false })
-  const [saved, setSaved] = useLocalStorageState<
-    { username: string; password: string } | undefined
-  >('loginInfo')
+  const saved = useLoaderData<typeof readRememberedLogin>()
+  const [remember, setRemember] = useLocalStorageState('isRemember', {
+    defaultValue: false,
+    listenStorageChange: true,
+  })
   // 已输入完的用户名，据此查询是否要两步验证
   const [account, setAccount] = useState(saved?.username ?? '')
   const [focusCode, setFocusCode] = useState(false)
@@ -138,7 +140,14 @@ export default function IndexView() {
       void refreshCaptcha()
       throw error
     }
-    setSaved(remember ? { username, password } : undefined)
+    if (remember) {
+      try {
+        await rememberLogin({ username, password })
+      } catch {
+        await forgetLogin()
+        message.warning($gettext('Signed in, but your browser could not save your login details.'))
+      }
+    }
     await handleSuccess()
   }
 
@@ -219,7 +228,14 @@ export default function IndexView() {
                 />
               )}
               <Form.Item>
-                <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
+                <Checkbox
+                  checked={remember}
+                  disabled={logining}
+                  onChange={(e) => {
+                    setRemember(e.target.checked)
+                    if (!e.target.checked) void forgetLogin()
+                  }}
+                >
                   {$gettext('Remember Me')}
                 </Checkbox>
               </Form.Item>

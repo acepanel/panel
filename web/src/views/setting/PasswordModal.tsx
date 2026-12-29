@@ -36,7 +36,7 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
   const handleUpdate = async () => {
     await user.updatePassword(useUserStore.getState().id, form.getFieldsValue(true).password)
     onClose()
-    relogin()
+    await relogin()
   }
 
   return (

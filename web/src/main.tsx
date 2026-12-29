@@ -8,6 +8,7 @@ import AppProvider from '@/components/common/AppProvider'
 import { createRouter, preload } from '@/router'
 import { usePermissionStore, useThemeStore } from '@/stores'
 import { HttpError } from '@/utils/http'
+import { migrateRememberedLogin } from '@/utils/rememberLogin'
 
 import App from './App'
 
@@ -38,5 +39,5 @@ const render = (children: ReactNode) =>
 // 先挂载反馈容器，启动阶段的请求出错也能弹框
 flushSync(() => render(null))
 preload()
-await setupPanel()
+await Promise.all([setupPanel(), migrateRememberedLogin()])
 render(<App router={createRouter()} />)
