@@ -121,6 +121,7 @@ func (s *UserPasskeyService) BeginRegister(w http.ResponseWriter, r *http.Reques
 
 	creation, sessionData, err := wa.BeginRegistration(
 		wUser,
+		webauthn.WithCredentialParameters(webauthn.CredentialParametersPQCRecommendedL3()),
 		webauthn.WithAuthenticatorSelection(protocol.AuthenticatorSelection{
 			ResidentKey:        protocol.ResidentKeyRequirementRequired,
 			RequireResidentKey: protocol.ResidentKeyRequired(),
