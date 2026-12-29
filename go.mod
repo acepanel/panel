@@ -145,6 +145,6 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 )
 
-replace github.com/mholt/acmez/v3 => github.com/libtnb/acmez/v3 v3.0.0-20260406165834-a264acd02292
+replace github.com/mholt/acmez/v3 => github.com/libtnb/acmez/v3 v3.0.0-20261229112846-636d7db18f1f
 
 tool github.com/libtnb/wire/cmd/wire
