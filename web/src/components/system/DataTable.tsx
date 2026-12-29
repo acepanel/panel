@@ -256,7 +256,7 @@ export default function DataTable<T extends object>({
         classNames={{
           // 末行与外框的线重合
           section:
-            'overflow-clip rounded-lg ring-1 ring-border-default [&_:is(.ant-table-row,.ant-table-placeholder):last-child>*]:border-b-0',
+            'overflow-clip rounded-lg border border-border-default [&_:is(.ant-table-row,.ant-table-placeholder):last-child>*]:border-b-0',
         }}
         virtual={virtual}
         dataSource={dataSource}

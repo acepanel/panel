@@ -179,8 +179,8 @@ function Gauge({ title, percent, note, items, top }: GaugeProps) {
           )}
         >
           {top && (
-            // 与加载完的表格同高，气泡不因内容变化而移位
-            <div className="mb-4 min-h-66">
+            // 加载时与 5 行的表格同高，减少移位
+            <div className="mb-4 has-[.ant-skeleton]:min-h-66.25">
               <Suspense fallback={<Skeleton active paragraph={{ rows: 5 }} />}>
                 <TopProcesses type={top} />
               </Suspense>
