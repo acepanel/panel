@@ -87,6 +87,38 @@ func TestDatabaseServerUpdate(t *testing.T) {
 	check.Equal(t, calls[0].Server.Host, "::1")
 }
 
+func TestDatabaseServerTLS(t *testing.T) {
+	var saved biz.DatabaseServer
+	repo := &mocks.DatabaseServerRepo{
+		CheckServerFunc: func(context.Context, *biz.DatabaseServer) error { return nil },
+		CreateFunc:      func(server *biz.DatabaseServer) error { saved = *server; return nil },
+		FindFunc:        func(uint) (*biz.DatabaseServer, error) { server := saved; return &server, nil },
+		SaveFunc:        func(server *biz.DatabaseServer) error { saved = *server; return nil },
+	}
+	uc := newDatabaseServerUsecase(repo)
+	ctx := t.Context()
+	must.NoError(t, uc.Create(ctx, &request.DatabaseServerCreate{Name: "remote", Type: "postgresql", Host: "db.test", Port: 5432, TLS: true}))
+	check.True(t, saved.TLS)
+
+	// 老客户端未传开关时不能关闭已有的 TLS
+	update := &request.DatabaseServerUpdate{ID: 1, Host: "db.test", Port: 5432}
+	must.NoError(t, uc.Update(ctx, update))
+	check.True(t, saved.TLS)
+	update.TLS = new(false)
+	must.NoError(t, uc.Update(ctx, update))
+	check.False(t, saved.TLS)
+	probes := repo.CheckServerCalls()
+	must.Len(t, probes, 3)
+	check.True(t, probes[0].Server.TLS)
+	check.True(t, probes[1].Server.TLS)
+	check.False(t, probes[2].Server.TLS)
+
+	check.Error(t, uc.Create(ctx, &request.DatabaseServerCreate{Name: "file", Type: "sqlite", Host: "/tmp/db", TLS: true}))
+	asCli(t)
+	check.Error(t, uc.Create(ctx, &request.DatabaseServerCreate{Name: "local_mysql", Type: "mysql", Host: "localhost", TLS: true}))
+	check.Len(t, repo.CheckServerCalls(), 3)
+}
+
 func TestDatabaseServerDeleteBuiltIn(t *testing.T) {
 	repo := &mocks.DatabaseServerRepo{
 		FindFunc: func(id uint) (*biz.DatabaseServer, error) {

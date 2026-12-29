@@ -20,10 +20,8 @@ type ClickHouse struct {
 	password string
 }
 
-func NewClickHouse(ctx context.Context, username, password, address string) (*ClickHouse, error) {
-	client := resty.New()
-	client.SetBaseURL("http://" + address)
-	client.SetTimeout(10 * 1000 * 1000 * 1000) // 10 秒
+func NewClickHouse(ctx context.Context, username, password, address string, useTLS bool) (*ClickHouse, error) {
+	client := newHTTPClient(address, useTLS)
 
 	ch := &ClickHouse{
 		client:   client,

@@ -468,7 +468,10 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 	for _, server := range servers {
 		prefix := fmt.Sprintf("%s:%d:*:%s:", escapePgpass(server.Host), server.Port, escapePgpass(server.Username))
 		prefixes = append(prefixes, prefix)
-		entries = append(entries, prefix+escapePgpass(server.Password))
+		// 不向可能降级为明文的 pgAdmin 连接同步密码，旧凭据也需移除
+		if !server.TLS {
+			entries = append(entries, prefix+escapePgpass(server.Password))
+		}
 	}
 	var lines []string
 	if raw, err := io.Read(pgpass); err == nil {
@@ -503,6 +506,9 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 
 	missing := make(map[string]serverEntry)
 	for i, server := range servers {
+		if server.TLS {
+			continue
+		}
 		if _, ok := existing[fmt.Sprintf("%s:%d:%s", server.Host, server.Port, server.Username)]; ok {
 			continue
 		}

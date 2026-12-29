@@ -14,6 +14,21 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 )
 
+func TestDatabaseServerTLSRoundTrip(t *testing.T) {
+	repo := &databaseServerRepo{db: newDatabaseDBForTest(t)}
+	server := &biz.DatabaseServer{Name: "remote", Host: "db.test", Type: biz.DatabaseTypeRedis, TLS: true}
+	must.NoError(t, repo.Create(server))
+	saved, err := repo.Find(server.ID)
+	must.NoError(t, err)
+	check.True(t, saved.TLS)
+	check.Equal(t, saved.Host, "db.test")
+	saved.TLS = false
+	must.NoError(t, repo.Save(saved))
+	updated, err := repo.Find(server.ID)
+	must.NoError(t, err)
+	check.False(t, updated.TLS)
+}
+
 func TestDatabaseServerDelete(t *testing.T) {
 	db := newDatabaseDBForTest(t)
 	must.NoError(t, db.Create(&biz.DatabaseServer{Name: "remote", Type: biz.DatabaseTypeRedis}).Error)

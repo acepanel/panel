@@ -100,7 +100,7 @@ func (r *backupRepo) openMySQL(ctx context.Context, target string) (*db.MySQL, s
 	if err != nil {
 		return nil, "", err
 	}
-	mysql, err := db.NewMySQL(ctx, "root", password, db.MySQLSocket(app.Root), "unix")
+	mysql, err := db.NewMySQL(ctx, "root", password, db.MySQLSocket(app.Root), false, "unix")
 	if err != nil {
 		return nil, "", err
 	}
@@ -186,7 +186,7 @@ func (r *backupRepo) checkPostgres(ctx context.Context, target string) (string, 
 		return "", 0, err
 	}
 	port := db.PostgresPort(app.Root)
-	postgres, err := db.NewPostgres(ctx, "postgres", password, "127.0.0.1", port)
+	postgres, err := db.NewPostgres(ctx, "postgres", password, "127.0.0.1", port, false)
 	if err != nil {
 		return "", 0, err
 	}

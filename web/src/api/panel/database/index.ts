@@ -1,5 +1,14 @@
 import { http } from '@/utils/http'
 
+export interface ServerConnection {
+  host: string
+  port: number
+  tls: boolean
+  username: string
+  password: string
+  remark: string
+}
+
 export default {
   list: (page: number, limit: number, type?: string, keyword?: string) =>
     http.get(`/database`, { params: { page, limit, type, keyword } }),
@@ -12,10 +21,11 @@ export default {
     http.post(`/database/comment`, { server_id, name, comment }),
   serverList: (page: number, limit: number) =>
     http.get('/database_server', { params: { page, limit } }),
-  serverCreate: (data: any) => http.post('/database_server', data),
+  serverCreate: (data: ServerConnection & { name: string; type: string }) =>
+    http.post('/database_server', data),
   // 失败原因在行内展示
   serverStatus: (id: number) => http.get(`/database_server/${id}/status`, { noAlert: true }),
-  serverUpdate: (id: number, data: any) => http.put(`/database_server/${id}`, data),
+  serverUpdate: (id: number, data: ServerConnection) => http.put(`/database_server/${id}`, data),
   serverDelete: (id: number) => http.delete(`/database_server/${id}`),
   serverSync: (id: number) => http.post(`/database_server/${id}/sync`),
   serverRemark: (id: number, remark: string) =>

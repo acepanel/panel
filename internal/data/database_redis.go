@@ -118,7 +118,7 @@ func (r *databaseRedisRepo) getClient(ctx context.Context, serverID uint, dbInde
 		return nil, errors.New(r.t.Get("server is not Redis type"))
 	}
 
-	client, err := db.NewRedis(ctx, server.Username, server.Password, server.Address())
+	client, err := db.NewRedis(ctx, server.Username, server.Password, server.Address(), server.TLS)
 	if err != nil {
 		return nil, errors.New(r.t.Get("failed to connect to Redis: %v", err))
 	}

@@ -36,6 +36,7 @@ type DatabaseServer struct {
 	Type      DatabaseType `gorm:"not null;default:''" json:"type"`
 	Host      string       `gorm:"not null;default:''" json:"host"`
 	Port      uint         `gorm:"not null;default:0" json:"port"`
+	TLS       bool         `gorm:"not null;default:false" json:"tls"`
 	Username  string       `gorm:"not null;default:''" json:"username"`
 	Password  string       `gorm:"not null;default:''" json:"password"`
 	BuiltIn   bool         `gorm:"-:all" json:"built_in"`
@@ -178,6 +179,13 @@ func (uc *DatabaseServerUsecase) FindByName(name string) (*DatabaseServer, error
 	return uc.repo.FindByName(name)
 }
 
+func (uc *DatabaseServerUsecase) checkConnection(ctx context.Context, server *DatabaseServer) error {
+	if server.TLS && (server.Type == DatabaseTypeSQLite || slices.Contains(builtInDatabaseServers, server.Name)) {
+		return errors.New(uc.t.Get("TLS is only available for external database servers"))
+	}
+	return uc.repo.CheckServer(ctx, server)
+}
+
 func (uc *DatabaseServerUsecase) Create(ctx context.Context, req *request.DatabaseServerCreate) error {
 	// 内置名只允许数据库应用经 CLI 登记
 	if !app.IsCli && slices.Contains(builtInDatabaseServers, req.Name) {
@@ -189,12 +197,13 @@ func (uc *DatabaseServerUsecase) Create(ctx context.Context, req *request.Databa
 		Type:     DatabaseType(req.Type),
 		Host:     req.Host,
 		Port:     req.Port,
+		TLS:      req.TLS,
 		Username: req.Username,
 		Password: req.Password,
 		Remark:   req.Remark,
 	}
 
-	if err := uc.repo.CheckServer(ctx, databaseServer); err != nil {
+	if err := uc.checkConnection(ctx, databaseServer); err != nil {
 		return fmt.Errorf("%s: %w", uc.t.Get("check server connection failed"), err)
 	}
 
@@ -202,7 +211,7 @@ func (uc *DatabaseServerUsecase) Create(ctx context.Context, req *request.Databa
 		return err
 	}
 
-	uc.log.Info(uc.t.Get("database server created"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(databaseServer.ID)), slog.String("name", databaseServer.Name), slog.String("server_type", string(databaseServer.Type)), slog.String("host", databaseServer.Host), slog.Uint64("port", uint64(databaseServer.Port)), slog.String("username", databaseServer.Username))
+	uc.log.Info(uc.t.Get("database server created"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(databaseServer.ID)), slog.String("name", databaseServer.Name), slog.String("server_type", string(databaseServer.Type)), slog.String("host", databaseServer.Host), slog.Uint64("port", uint64(databaseServer.Port)), slog.Bool("tls", databaseServer.TLS), slog.String("username", databaseServer.Username))
 
 	return nil
 }
@@ -218,11 +227,14 @@ func (uc *DatabaseServerUsecase) Update(ctx context.Context, req *request.Databa
 
 	server.Host = req.Host
 	server.Port = req.Port
+	if req.TLS != nil {
+		server.TLS = *req.TLS
+	}
 	server.Username = req.Username
 	server.Password = req.Password
 	server.Remark = req.Remark
 
-	if err = uc.repo.CheckServer(ctx, server); err != nil {
+	if err = uc.checkConnection(ctx, server); err != nil {
 		return fmt.Errorf("%s: %w", uc.t.Get("check server connection failed"), err)
 	}
 
@@ -230,7 +242,7 @@ func (uc *DatabaseServerUsecase) Update(ctx context.Context, req *request.Databa
 		return err
 	}
 
-	uc.log.Info(uc.t.Get("database server updated"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(server.ID)), slog.String("name", server.Name), slog.String("server_type", string(server.Type)), slog.String("host", server.Host), slog.Uint64("port", uint64(server.Port)), slog.String("username", server.Username))
+	uc.log.Info(uc.t.Get("database server updated"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(server.ID)), slog.String("name", server.Name), slog.String("server_type", string(server.Type)), slog.String("host", server.Host), slog.Uint64("port", uint64(server.Port)), slog.Bool("tls", server.TLS), slog.String("username", server.Username))
 
 	return nil
 }

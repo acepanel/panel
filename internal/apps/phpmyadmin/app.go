@@ -115,6 +115,11 @@ func (s *App) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if server.TLS {
+		service.Error(w, http.StatusUnprocessableEntity, s.t.Get("automatic phpMyAdmin login is unavailable for TLS database connections"))
+		return
+	}
+
 	// 从数据库页登录时证书可能尚未同步
 	s.SyncCert(context.WithoutCancel(r.Context()))
 

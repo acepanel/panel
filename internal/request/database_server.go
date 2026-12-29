@@ -5,6 +5,7 @@ type DatabaseServerCreate struct {
 	Type     string `form:"type" json:"type" validate:"required && in:mysql,postgresql,redis,clickhouse,mongodb,sqlite,elasticsearch"`
 	Host     string `form:"host" json:"host" validate:"required"`
 	Port     uint   `form:"port" json:"port" validate:"min:1 && max:65535"`
+	TLS      bool   `form:"tls" json:"tls"`
 	Username string `form:"username" json:"username"`
 	Password string `form:"password" json:"password"`
 	Remark   string `form:"remark" json:"remark"`
@@ -14,6 +15,7 @@ type DatabaseServerUpdate struct {
 	ID       uint   `form:"id" json:"id" validate:"required && exists:database_servers,id"`
 	Host     string `form:"host" json:"host" validate:"required"`
 	Port     uint   `form:"port" json:"port" validate:"min:1 && max:65535"`
+	TLS      *bool  `form:"tls" json:"tls"`
 	Username string `form:"username" json:"username"`
 	Password string `form:"password" json:"password"`
 	Remark   string `form:"remark" json:"remark"`

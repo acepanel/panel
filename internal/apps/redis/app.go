@@ -416,7 +416,7 @@ func (s *App) connect(ctx context.Context) (*db.Redis, error) {
 	}
 	password := confval.Directive.Get(config, "requirepass")
 
-	return db.NewRedis(ctx, "", password, net.JoinHostPort("127.0.0.1", s.port(config)))
+	return db.NewRedis(ctx, "", password, net.JoinHostPort("127.0.0.1", s.port(config)), false)
 }
 
 // apply 重启服务并把端口与密码同步到数据库服务器记录

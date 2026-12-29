@@ -238,6 +238,12 @@ func init() {
 			return tx.AutoMigrate(&biz.DailySummary{})
 		},
 	})
+	Migrations = append(Migrations, &gormigrate.Migration{
+		ID: "20261230-add-database-server-tls",
+		Migrate: func(tx *gorm.DB) error {
+			return tx.AutoMigrate(&biz.DatabaseServer{})
+		},
+	})
 }
 
 // normalizeDatabaseUsers 合并重复的用户记录

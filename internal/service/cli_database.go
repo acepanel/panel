@@ -16,6 +16,7 @@ func (s *CliService) DatabaseAddServer(ctx context.Context, cmd *cli.Command) er
 		Name:     cmd.String("name"),
 		Host:     cmd.String("host"),
 		Port:     cmd.Uint("port"),
+		TLS:      cmd.Bool("tls"),
 		Username: cmd.String("username"),
 		Password: cmd.String("password"),
 		Remark:   cmd.String("remark"),

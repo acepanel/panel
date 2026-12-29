@@ -150,7 +150,7 @@ func (s *App) SetRootPassword(w http.ResponseWriter, r *http.Request) {
 	oldRootPassword, _ := s.settingRepo.Get(biz.SettingKeyMySQLRootPassword)
 	// 改密与写回设置不随请求取消
 	ctx := context.WithoutCancel(r.Context())
-	mysql, err := db.NewMySQL(r.Context(), "root", oldRootPassword, db.MySQLSocket(app.Root), "unix")
+	mysql, err := db.NewMySQL(r.Context(), "root", oldRootPassword, db.MySQLSocket(app.Root), false, "unix")
 	if err != nil {
 		if err = db.MySQLResetRootPassword(ctx, req.Password, app.Root); err != nil {
 			service.Error(w, http.StatusInternalServerError, "%v", err)
@@ -846,7 +846,7 @@ func (s *App) connect(ctx context.Context) (*db.MySQL, error) {
 		return nil, err
 	}
 
-	return db.NewMySQL(ctx, "root", rootPassword, db.MySQLSocket(app.Root), "unix")
+	return db.NewMySQL(ctx, "root", rootPassword, db.MySQLSocket(app.Root), false, "unix")
 }
 
 func (s *App) isMariaDB(ctx context.Context, mysql *db.MySQL) bool {

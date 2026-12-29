@@ -1,9 +1,9 @@
 import { DownOutlined, LockOutlined, PlusOutlined, SyncOutlined } from '@ant-design/icons'
 import { useIsFetching, useQuery } from '@tanstack/react-query'
-import { Badge, Button, Dropdown, Flex, Spin, Tooltip } from 'antd'
+import { Badge, Button, Dropdown, Flex, Spin, Tag, Tooltip } from 'antd'
 import { useState } from 'react'
 
-import database from '@/api/panel/database'
+import database, { type ServerConnection } from '@/api/panel/database'
 import PtyTerminalModal from '@/components/common/PtyTerminalModal'
 import DataTable, { type DataTableColumn } from '@/components/system/DataTable'
 import { deleteAction } from '@/components/system/deleteAction'
@@ -13,7 +13,7 @@ import RefreshButton from '@/components/system/RefreshButton'
 import RowActions from '@/components/system/RowActions'
 import TableToolbar from '@/components/system/TableToolbar'
 import { usePagedTable } from '@/hooks/usePagedTable'
-import { formatDateTime } from '@/utils/common'
+import { formatDateTime, wrapIPv6 } from '@/utils/common'
 import { confirmAction } from '@/utils/confirm'
 import { databaseFeatures } from '@/utils/database'
 import { message } from '@/utils/feedback'
@@ -29,27 +29,69 @@ import ServerModal from './ServerModal'
 const listKey = ['database', 'serverList']
 const statusKey = ['database', 'serverStatus']
 
+function terminalDisabledReason(type: string) {
+  if (type === 'redis') {
+    return $gettext(
+      'The Redis terminal is unavailable because redis-cli may not verify the TLS hostname.',
+    )
+  }
+  if (type === 'clickhouse') {
+    return $gettext(
+      'The ClickHouse terminal requires a separate native TLS port. The panel uses the HTTPS port.',
+    )
+  }
+}
+
+const quote = (s: string) => `'${s.replaceAll("'", String.raw`'\''`)}'`
+
 /** 连接服务器的命令，不支持的类型返回 undefined */
-const terminalCommand = ({ type, host, port, username, password }: any) => {
+const terminalCommand = ({
+  type,
+  host,
+  port,
+  username,
+  password,
+  tls,
+}: ServerConnection & { type: string }) => {
+  if (tls && terminalDisabledReason(type)) return
+
+  const hostname = quote(host.replace(/^\[(.*)\]$/, '$1'))
+  const address = `${wrapIPv6(host)}:${port}`
+  const ca =
+    'ca=/etc/ssl/certs/ca-certificates.crt; [ -r "$ca" ] || ca=/etc/pki/tls/certs/ca-bundle.crt'
   switch (type) {
-    case 'mysql':
-      return `mysql -u'${username}' -p'${password}' -h'${host}' -P'${port}'`
-    case 'postgresql':
-      return password
-        ? `PGPASSWORD='${password}' psql -U '${username}' -h '${host}' -p '${port}'`
-        : `su - postgres -c 'psql'`
+    case 'mysql': {
+      const args = `-u${quote(username)} -p${quote(password)} -h${hostname} -P${port}`
+      if (!tls) return `mysql ${args}`
+      return [
+        ca,
+        // MariaDB 的 mysql 客户端没有 --ssl-mode
+        'verify=--ssl-mode=VERIFY_IDENTITY',
+        'mysql --no-defaults --version | grep -qi MariaDB && verify=--ssl-verify-server-cert',
+        `mysql --no-defaults --protocol=TCP "$verify" --ssl-ca="$ca" ${args}`,
+      ].join('; ')
+    }
+    case 'postgresql': {
+      if (!tls && !password) return "su - postgres -c 'psql'"
+      const env = tls
+        ? `${ca}; PGSSLMODE=verify-full PGSSLROOTCERT="$ca" PGGSSENCMODE=disable `
+        : ''
+      return `${env}PGPASSWORD=${quote(password)} psql -U ${quote(username || 'postgres')} -h ${hostname} -p ${port}`
+    }
     case 'redis':
-      return password
-        ? `redis-cli -h '${host}' -p '${port}' -a '${password}'`
-        : `redis-cli -h '${host}' -p '${port}'`
+      return `redis-cli -h ${hostname} -p ${port}${password ? ` -a ${quote(password)}` : ''}`
     case 'clickhouse':
-      return `clickhouse-client --host '${host}' --port 9000 --user '${username}' --password '${password}'`
-    case 'mongodb':
-      return `mongosh mongodb://${username}:${password}@${host}:${port}/admin`
+      return `clickhouse-client --host ${hostname} --port 9000 --user ${quote(username)} --password ${quote(password)}`
+    case 'mongodb': {
+      const auth = username
+        ? `${encodeURIComponent(username)}:${encodeURIComponent(password)}@`
+        : ''
+      return `mongosh ${tls ? '--tls ' : ''}${quote(`mongodb://${auth}${address}/admin`)}`
+    }
     case 'sqlite':
-      return `sqlite3 '${host}'`
+      return `sqlite3 ${quote(host)}`
     case 'elasticsearch':
-      return `curl -s 'http://${host}:${port}/_cat/indices?v'`
+      return `curl -q -sS ${quote(`${tls ? 'https' : 'http'}://${address}/_cat/indices?v`)}`
   }
 }
 
@@ -141,6 +183,11 @@ export default function ServerList({ servers }: ServerListProps) {
               <ServerLabel type={row.type} name={row.name} />
             </a>
           )}
+          {row.tls && (
+            <Tooltip title={terminalDisabledReason(row.type)}>
+              <Tag color="green">{$gettext('TLS')}</Tag>
+            </Tooltip>
+          )}
           {row.built_in && (
             <Tooltip
               title={$gettext(
@@ -213,6 +260,7 @@ export default function ServerList({ servers }: ServerListProps) {
             {
               key: 'terminal',
               label: $gettext('Terminal'),
+              disabled: row.tls && !!terminalDisabledReason(row.type),
               onClick: () => handleTerminal(row),
             },
             !row.built_in &&

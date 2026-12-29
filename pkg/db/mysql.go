@@ -22,20 +22,26 @@ type MySQL struct {
 	partialRevokes *bool // nil 表示尚未查询
 }
 
-func NewMySQL(ctx context.Context, username, password, address string, typ ...string) (*MySQL, error) {
+func mysqlConfig(username, password, address string, useTLS bool, typ ...string) *mysql.Config {
 	cfg := mysql.NewConfig()
 	cfg.User = username
 	cfg.Passwd = password
 	cfg.Net = "tcp"
 	if len(typ) > 0 && typ[0] == "unix" {
 		cfg.Net = "unix"
+	} else if useTLS {
+		cfg.TLSConfig = "true"
 	}
 	cfg.Addr = address
 	// 不设读写超时，长语句的期限由 ctx 控制
 	cfg.Timeout = 5 * time.Second
 	// CREATE USER 等语句不支持服务端预处理，参数由驱动转义
 	cfg.InterpolateParams = true
-	connector, err := mysql.NewConnector(cfg)
+	return cfg
+}
+
+func NewMySQL(ctx context.Context, username, password, address string, useTLS bool, typ ...string) (*MySQL, error) {
+	connector, err := mysql.NewConnector(mysqlConfig(username, password, address, useTLS, typ...))
 	if err != nil {
 		return nil, fmt.Errorf("init mysql connection failed: %w", err)
 	}

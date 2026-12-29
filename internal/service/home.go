@@ -193,7 +193,7 @@ func (s *HomeService) CountInfo(w http.ResponseWriter, r *http.Request) {
 	var databaseCount int
 	if mysqlInstalled {
 		rootPassword, _ := s.settingRepo.Get(biz.SettingKeyMySQLRootPassword)
-		mysql, err := db.NewMySQL(r.Context(), "root", rootPassword, db.MySQLSocket(app.Root), "unix")
+		mysql, err := db.NewMySQL(r.Context(), "root", rootPassword, db.MySQLSocket(app.Root), false, "unix")
 		if err == nil {
 			defer mysql.Close()
 			databases, err := mysql.Databases(r.Context())
@@ -204,7 +204,7 @@ func (s *HomeService) CountInfo(w http.ResponseWriter, r *http.Request) {
 	}
 	if postgresqlInstalled {
 		if server, err := s.databaseServerRepo.FindByName("local_postgresql"); err == nil {
-			if postgres, err := db.NewPostgres(r.Context(), server.Username, server.Password, server.Host, server.Port); err == nil {
+			if postgres, err := db.NewPostgres(r.Context(), server.Username, server.Password, server.Host, server.Port, server.TLS); err == nil {
 				defer postgres.Close()
 				if databases, err := postgres.Databases(r.Context()); err == nil {
 					databaseCount += len(databases)

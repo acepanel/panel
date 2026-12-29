@@ -38,6 +38,10 @@ func DatabaseCommand(t *gotext.Locale, cliService *service.CliService) *cli.Comm
 						Usage:    t.Get("Server port"),
 						Required: true,
 					},
+					&cli.BoolFlag{
+						Name:  "tls",
+						Usage: t.Get("Use TLS and verify the database server certificate"),
+					},
 					&cli.StringFlag{
 						Name:  "username",
 						Usage: t.Get("Server username"),

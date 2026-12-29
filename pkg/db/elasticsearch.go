@@ -14,10 +14,8 @@ type Elasticsearch struct {
 	client *resty.Client
 }
 
-func NewElasticsearch(ctx context.Context, address, username, password string) (*Elasticsearch, error) {
-	client := resty.New()
-	client.SetBaseURL("http://" + address)
-	client.SetTimeout(10 * 1000 * 1000 * 1000) // 10 秒
+func NewElasticsearch(ctx context.Context, address, username, password string, useTLS bool) (*Elasticsearch, error) {
+	client := newHTTPClient(address, useTLS)
 	if username != "" && password != "" {
 		client.SetBasicAuth(username, password)
 	}

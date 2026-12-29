@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Dropdown } from 'antd'
+import { Dropdown, Tooltip } from 'antd'
 
 import pgadmin from '@/api/apps/pgadmin'
 import phpmyadmin from '@/api/apps/phpmyadmin'
@@ -7,6 +7,7 @@ import app from '@/api/panel/app'
 import LocalIcon from '@/components/custom/LocalIcon'
 import AppButton from '@/components/system/AppButton'
 import { useAsyncPending } from '@/hooks/useAsyncPending'
+import { $gettext } from '@/utils/gettext'
 import { localUrl } from '@/utils/navigation'
 
 const useInstalled = (slug: string) => {
@@ -34,18 +35,31 @@ export function PhpMyAdminButton({ servers }: PhpMyAdminButtonProps) {
   }
 
   const icon = <LocalIcon type="app" name="phpmyadmin" size={16} />
+  const unavailable = $gettext('phpMyAdmin automatic login is unavailable for TLS connections.')
   if (servers.length === 1) {
     return (
-      <AppButton icon={icon} onClick={() => handleOpen(servers[0].id)}>
-        phpMyAdmin
-      </AppButton>
+      <Tooltip title={servers[0].tls && unavailable}>
+        <span>
+          <AppButton
+            icon={icon}
+            disabled={servers[0].tls}
+            onClick={() => handleOpen(servers[0].id)}
+          >
+            phpMyAdmin
+          </AppButton>
+        </span>
+      </Tooltip>
     )
   }
   return (
     <Dropdown
       trigger={['click']}
       menu={{
-        items: servers.map((server) => ({ key: server.id, label: server.name })),
+        items: servers.map((server) => ({
+          key: server.id,
+          label: server.tls ? `${server.name} — ${unavailable}` : server.name,
+          disabled: server.tls,
+        })),
         onClick: ({ key }) => run(() => handleOpen(Number(key))),
       }}
     >
@@ -57,16 +71,18 @@ export function PhpMyAdminButton({ servers }: PhpMyAdminButtonProps) {
 }
 
 /** 免密打开 pgAdmin，未安装时不显示 */
-export function PgAdminButton() {
+export function PgAdminButton({ hasTLS = false }: { hasTLS?: boolean }) {
   const installed = useInstalled('pgadmin')
   if (!installed) return null
 
   return (
-    <AppButton
-      icon={<LocalIcon type="app" name="pgadmin" size={16} />}
-      onClick={async () => window.open(localUrl(await pgadmin.login()))}
-    >
-      pgAdmin
-    </AppButton>
+    <Tooltip title={hasTLS && $gettext('Configure TLS connections separately in pgAdmin.')}>
+      <AppButton
+        icon={<LocalIcon type="app" name="pgadmin" size={16} />}
+        onClick={async () => window.open(localUrl(await pgadmin.login()))}
+      >
+        pgAdmin
+      </AppButton>
+    </Tooltip>
   )
 }

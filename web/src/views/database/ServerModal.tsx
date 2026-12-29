@@ -1,4 +1,4 @@
-import { Form, Input, InputNumber, Select } from 'antd'
+import { Form, Input, InputNumber, Select, Switch } from 'antd'
 
 import database from '@/api/panel/database'
 import PasswordInput from '@/components/common/PasswordInput'
@@ -39,6 +39,7 @@ const defaultModel = () => ({
   name: '',
   host: '127.0.0.1',
   port: databaseFeatures(defaultType).port,
+  tls: false,
   username: '',
   password: '',
   remark: '',
@@ -49,12 +50,19 @@ function ServerForm({ server, onClose }: { server?: any; onClose: () => void }) 
 
   const handleTypeChange = (type: string) => {
     const { port, file } = databaseFeatures(type)
-    form.setFieldsValue({ port, host: file ? '' : '127.0.0.1' })
+    form.setFieldsValue({ port, host: file ? '' : '127.0.0.1', ...(file && { tls: false }) })
   }
 
   const handleSubmit = async () => {
-    const { type, name, host, port, username, password, remark } = form.getFieldsValue(true)
-    const values = { host, port, username, password, remark }
+    const { type, name, host, port, tls, username, password, remark } = form.getFieldsValue(true)
+    const values = {
+      host,
+      port,
+      tls: !databaseFeatures(type).file && tls,
+      username,
+      password,
+      remark,
+    }
     if (server) {
       // 更新接口不接收名字和类型
       await database.serverUpdate(server.id, values)
@@ -68,7 +76,7 @@ function ServerForm({ server, onClose }: { server?: any; onClose: () => void }) 
   }
 
   return (
-    <Form form={form} layout="vertical" initialValues={server ?? defaultModel()}>
+    <Form form={form} layout="vertical" initialValues={{ ...defaultModel(), ...server }}>
       <FormGrid columns={2}>
         <Form.Item name="type" label={$gettext('Type')} rules={[{ required: true }]}>
           <Select
@@ -129,6 +137,17 @@ function ConnectionFields() {
       </Form.Item>
       <Form.Item name="password" label={$gettext('Password')}>
         <PasswordInput generate={false} placeholder={$gettext('Enter database server password')} />
+      </Form.Item>
+      <Form.Item
+        name="tls"
+        label={$gettext('TLS')}
+        valuePropName="checked"
+        className="col-span-full"
+        extra={$gettext(
+          "Use the server's TLS port. The certificate must match the host and be trusted by the panel server. If verification fails, the connection will fail.",
+        )}
+      >
+        <Switch />
       </Form.Item>
     </FormGrid>
   )

@@ -10,6 +10,18 @@ import (
 	"github.com/libtnb/assert/must"
 )
 
+func TestMySQLTLS(t *testing.T) {
+	cfg := mysqlConfig("root", "secret", "db.example.com:3306", true)
+	check.Equal(t, cfg.Net, "tcp")
+	check.Equal(t, cfg.TLSConfig, "true")
+	check.False(t, cfg.AllowFallbackToPlaintext)
+	check.Empty(t, mysqlConfig("root", "secret", "127.0.0.1:3306", false).TLSConfig)
+
+	socket := mysqlConfig("root", "secret", "/tmp/mysql.sock", true, "unix")
+	check.Equal(t, socket.Net, "unix")
+	check.Empty(t, socket.TLSConfig)
+}
+
 func TestMySQLGrantPattern(t *testing.T) {
 	cases := []struct {
 		name    string

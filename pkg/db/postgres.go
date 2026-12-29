@@ -18,12 +18,14 @@ type Postgres struct {
 	password string
 	address  string
 	port     uint
+	useTLS   bool
 }
 
 func NewPostgres(
 	ctx context.Context,
 	username, password, address string,
 	port uint,
+	useTLS bool,
 	database ...string,
 ) (*Postgres, error) {
 	dbname := "postgres"
@@ -33,7 +35,7 @@ func NewPostgres(
 	if username == "" && password == "" {
 		username = "postgres"
 	}
-	db, err := sql.Open("postgres", postgresDSN(username, password, address, port, dbname))
+	db, err := sql.Open("postgres", postgresDSN(username, password, address, port, dbname, useTLS))
 	if err != nil {
 		return nil, fmt.Errorf("init postgres connection failed: %w", err)
 	}
@@ -41,7 +43,7 @@ func NewPostgres(
 		_ = db.Close()
 		return nil, fmt.Errorf("connect to postgres failed: %w", err)
 	}
-	return &Postgres{db: db, username: username, password: password, address: address, port: port}, nil
+	return &Postgres{db: db, username: username, password: password, address: address, port: port, useTLS: useTLS}, nil
 }
 
 func (r *Postgres) Close() {
@@ -123,7 +125,7 @@ func (r *Postgres) UserDrop(ctx context.Context, user User) error {
 	// 连不上的库跳过，DROP ROLE 失败时一并返回连接错误
 	var unreachable []error
 	for _, database := range databases {
-		conn, connErr := NewPostgres(ctx, r.username, r.password, r.address, r.port, database)
+		conn, connErr := NewPostgres(ctx, r.username, r.password, r.address, r.port, r.useTLS, database)
 		if connErr != nil {
 			unreachable = append(unreachable, connErr)
 			continue
@@ -294,10 +296,14 @@ func (r postgresRole) others() []string {
 	return others
 }
 
-func postgresDSN(username, password, address string, port uint, dbname string) string {
+func postgresDSN(username, password, address string, port uint, dbname string, useTLS bool) string {
 	dsnEscaper := strings.NewReplacer(`\`, `\\`, `'`, `\'`)
 
-	dsn := fmt.Sprintf(`host=%s port=%d user='%s' dbname='%s' sslmode=disable connect_timeout=5`, address, port, dsnEscaper.Replace(username), dsnEscaper.Replace(dbname))
+	ssl := "sslmode=disable"
+	if useTLS {
+		ssl = "sslmode=verify-full sslrootcert=system"
+	}
+	dsn := fmt.Sprintf(`host='%s' port=%d user='%s' dbname='%s' %s connect_timeout=5`, dsnEscaper.Replace(address), port, dsnEscaper.Replace(username), dsnEscaper.Replace(dbname), ssl)
 	if password != "" {
 		dsn += ` password='` + dsnEscaper.Replace(password) + `'`
 	}
