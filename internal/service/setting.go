@@ -91,11 +91,14 @@ func (s *SettingService) ObtainCert(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var crt, key []byte
-	if conf.HTTP.TLS == "self-signed" {
-		//nolint:contextcheck
-		crt, key, err = cert.GenerateSelfSigned(tools.CollectLocalNames())
-	} else {
+	switch conf.HTTP.TLS {
+	case "self-signed":
+		crt, key, err = cert.GenerateSelfSigned(tools.LocalCertNames(conf.HTTP.BindDomain))
+	case "acme":
 		crt, key, err = obtainPanelACME(r.Context(), s.t, s.userRepo, s.certAccountRepo, s.certRepo, conf.HTTP.BindDomain)
+	default:
+		Error(w, http.StatusUnprocessableEntity, s.t.Get("custom certificates cannot be renewed by the panel"))
+		return
 	}
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)

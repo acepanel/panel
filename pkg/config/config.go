@@ -3,6 +3,7 @@ package config
 import (
 	"cmp"
 	"os"
+	"strings"
 	"time"
 
 	"go.yaml.in/yaml/v4"
@@ -34,7 +35,8 @@ type HTTPConfig struct {
 	Port           uint     `yaml:"port"`
 	Entrance       string   `yaml:"entrance"`
 	EntranceError  string   `yaml:"entrance_error"`
-	TLS            string   `yaml:"tls"` // off、acme、self-signed、custom
+	TLS            string   `yaml:"tls"` // acme、self-signed、custom
+	LegacyACME     *bool    `yaml:"acme,omitempty"`
 	LoginCaptcha   bool     `yaml:"login_captcha"`
 	IPHeader       string   `yaml:"ip_header"`
 	TrustedProxies []string `yaml:"trusted_proxies"` // 可以设置 IPHeader 的代理，回环与内网地址始终受信
@@ -43,9 +45,19 @@ type HTTPConfig struct {
 	BindUA         []string `yaml:"bind_ua"`
 }
 
-func (c *HTTPConfig) IsHTTPS() bool {
-	// TODO v4 移除 false
-	return c.TLS != "off" && c.TLS != "false" && c.TLS != ""
+// TLSMode 兼容旧版布尔配置，空字符串表示需要迁移的明文面板
+func (c *HTTPConfig) TLSMode() string {
+	switch mode := strings.ToLower(strings.TrimSpace(c.TLS)); mode {
+	case "", "off", "false":
+		return ""
+	case "true":
+		if c.LegacyACME != nil && !*c.LegacyACME {
+			return "custom"
+		}
+		return "acme"
+	default:
+		return mode
+	}
 }
 
 type DatabaseConfig struct {
@@ -88,7 +100,7 @@ func Save(conf *Config) error {
 		return err
 	}
 
-	return os.WriteFile(configPath, data, 0600)
+	return io.WritePrivate(configPath, data)
 }
 
 func Check(conf *Config) (bool, error) {

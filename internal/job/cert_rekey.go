@@ -70,7 +70,7 @@ func (r *CertRekey) Run(ctx context.Context) error {
 	}
 
 	// ACME 失败会回退为自签，custom 由用户维护
-	if !r.conf.HTTP.IsHTTPS() || r.conf.HTTP.TLS == "custom" {
+	if r.conf.HTTP.TLS == "custom" {
 		return nil
 	}
 	crt, _ := os.ReadFile(filepath.Join(app.Root, "panel/storage/cert.pem"))
@@ -78,7 +78,7 @@ func (r *CertRekey) Run(ctx context.Context) error {
 		return nil
 	}
 
-	newCrt, newKey, err := pkgcert.GenerateSelfSigned(tools.CollectLocalNames()) //nolint:contextcheck
+	newCrt, newKey, err := pkgcert.GenerateSelfSigned(tools.LocalCertNames(r.conf.HTTP.BindDomain))
 	if err != nil {
 		r.log.Warn(r.t.Get("failed to generate self-signed certificate"), slog.String("type", biz.OperationTypeCert), slog.Uint64("operator_id", 0), slog.Any("err", err))
 		return nil

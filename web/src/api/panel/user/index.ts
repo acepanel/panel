@@ -8,7 +8,6 @@ export default {
     username: string,
     password: string,
     pass_code: string,
-    safe_login: boolean,
     captcha_id: string,
     captcha_code: string,
   ): any =>
@@ -16,7 +15,6 @@ export default {
       username,
       password,
       pass_code,
-      safe_login,
       captcha_id,
       captcha_code,
     }),

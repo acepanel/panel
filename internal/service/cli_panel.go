@@ -115,8 +115,7 @@ func (s *CliService) Info(ctx context.Context, cmd *cli.Command) error {
 
 	fmt.Println(s.t.Get("Please choose the appropriate address to access the panel based on your network situation"))
 	fmt.Println(s.t.Get("If you cannot access, please check whether the server's security group and firewall allow port %d", port))
-	fmt.Println(s.t.Get("If you still cannot access, try running `acepanel https off` to turn off panel HTTPS"))
-	fmt.Println(s.t.Get("Warning: After turning off panel HTTPS, the security of the panel will be greatly reduced, please operate with caution"))
+	fmt.Println(s.t.Get("To replace a broken panel certificate with a self-signed certificate, run `acepanel https generate --self-signed`"))
 
 	return nil
 }
@@ -191,16 +190,13 @@ func (s *CliService) Init(ctx context.Context, cmd *cli.Command) error {
 	}
 
 	ips := make([]string, 0)
-	acme := false
 	rv6, err := tools.GetPublicIPv6()
 	if err == nil {
 		ips = append(ips, rv6)
-		acme = true
 	}
 	rv4, err := tools.GetPublicIPv4()
 	if err == nil {
 		ips = append(ips, rv4)
-		acme = true
 	}
 	ip, err := json.Marshal(ips)
 	if err != nil {
@@ -247,8 +243,11 @@ func (s *CliService) Init(ctx context.Context, cmd *cli.Command) error {
 	conf.App.APIEndpoint = "api.acepanel.net"
 	conf.App.DownloadEndpoint = "dl.acepanel.net"
 	conf.HTTP.Entrance = "/" + str.Random(6)
-	if acme {
+	conf.HTTP.LegacyACME = nil
+	if len(ips) > 0 {
 		conf.HTTP.TLS = "acme"
+	} else {
+		conf.HTTP.TLS = "self-signed"
 	}
 
 checkPort:

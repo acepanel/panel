@@ -24,6 +24,7 @@ import (
 	"github.com/shirou/gopsutil/v4/process"
 	"resty.dev/v3"
 
+	"github.com/acepanel/panel/v3/pkg/punycode"
 	"github.com/acepanel/panel/v3/pkg/shell"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
@@ -212,25 +213,27 @@ func GetLocalIPv6() (string, error) {
 	return localIPOf(context.Background(), "[2402:4e00::]:53")
 }
 
-// CollectLocalNames 收集本机所有 IP 地址，离线时为 localhost
-func CollectLocalNames() []string {
-	var names []string
-	if lv4, err := GetLocalIPv4(); err == nil && !slices.Contains(names, lv4) {
-		names = append(names, lv4)
+// LocalCertNames 生成面板自签证书的 SAN，不依赖外网查询
+func LocalCertNames(domains []string) []string {
+	names := []string{"localhost", "127.0.0.1", "::1"}
+	for _, domain := range domains {
+		if encoded, err := punycode.EncodeDomains([]string{UnwrapIPv6(domain)}); err == nil {
+			names = append(names, encoded...)
+		}
 	}
-	if lv6, err := GetLocalIPv6(); err == nil && !slices.Contains(names, lv6) {
-		names = append(names, lv6)
+	interfaces, _ := stdnet.Interfaces()
+	for _, iface := range interfaces {
+		if iface.Flags&stdnet.FlagUp == 0 || IgnoredNIC(iface.Name) {
+			continue
+		}
+		addrs, _ := iface.Addrs()
+		for _, addr := range addrs {
+			if network, ok := addr.(*stdnet.IPNet); ok && network.IP.IsGlobalUnicast() {
+				names = append(names, network.IP.String())
+			}
+		}
 	}
-	if rv4, err := GetPublicIPv4(); err == nil && !slices.Contains(names, rv4) {
-		names = append(names, rv4)
-	}
-	if rv6, err := GetPublicIPv6(); err == nil && !slices.Contains(names, rv6) {
-		names = append(names, rv6)
-	}
-	if len(names) == 0 {
-		names = append(names, "localhost")
-	}
-	return names
+	return lo.Uniq(names)
 }
 
 func FormatBytes(size float64) string {

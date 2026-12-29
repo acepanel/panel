@@ -62,7 +62,7 @@ func mustLogin(
 					return
 				}
 				// 活跃的会话顺延 Cookie 的有效期
-				cookie.Set(w, r, SessionCookie, token, conf.Session.TTL())
+				cookie.Set(w, SessionCookie, token, conf.Session.TTL())
 				userID = session.UserID
 			}
 

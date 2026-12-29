@@ -143,11 +143,15 @@ func (s *CliService) readSecret(value, env, prompt string) (string, error) {
 
 // printAccessAddresses 输出面板访问地址
 func (s *CliService) printAccessAddresses() {
-	protocol := "http"
-	if s.conf.HTTP.IsHTTPS() {
-		protocol = "https"
-	}
+	const protocol = "https"
 	port, entrance := s.conf.HTTP.Port, s.conf.HTTP.Entrance
+
+	if len(s.conf.HTTP.BindDomain) > 0 {
+		for _, domain := range s.conf.HTTP.BindDomain {
+			fmt.Println(s.t.Get("Direct access via https://%s:%d%s", tools.WrapIPv6(domain), port, entrance))
+		}
+		return
+	}
 
 	lv4, err := tools.GetLocalIPv4()
 	if err == nil {

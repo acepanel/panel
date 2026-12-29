@@ -15,14 +15,12 @@ import (
 
 	"github.com/acepanel/panel/v3/pkg/apploader"
 	"github.com/acepanel/panel/v3/pkg/config"
-	"github.com/acepanel/panel/v3/pkg/tlscert"
 	"github.com/acepanel/panel/v3/pkg/types"
 )
 
 type Ace struct {
 	conf     *config.Config
 	server   *hlfhr.Server
-	reloader *tlscert.Reloader
 	migrator *gormigrate.Gormigrate
 	cron     *cron.Cron
 	runner   types.TaskRunner
@@ -33,13 +31,11 @@ func NewAce(
 	cron *cron.Cron,
 	migrator *gormigrate.Gormigrate,
 	server *hlfhr.Server,
-	reloader *tlscert.Reloader,
 	runner types.TaskRunner,
 ) *Ace {
 	return &Ace{
 		conf:     conf,
 		server:   server,
-		reloader: reloader,
 		migrator: migrator,
 		cron:     cron,
 		runner:   runner,
@@ -70,15 +66,9 @@ func (r *Ace) Run() error {
 
 	serverErr := make(chan error, 1)
 	go func() {
-		fmt.Println("[HTTP] listening and serving on port", r.conf.HTTP.Port)
-		if r.conf.HTTP.IsHTTPS() {
-			if err := r.server.ListenAndServeTLS("", ""); !errors.Is(err, http.ErrServerClosed) {
-				serverErr <- err
-			}
-		} else {
-			if err := r.server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
-				serverErr <- err
-			}
+		fmt.Println("[HTTPS] listening and serving on port", r.conf.HTTP.Port)
+		if err := r.server.ListenAndServeTLS("", ""); !errors.Is(err, http.ErrServerClosed) {
+			serverErr <- err
 		}
 		close(serverErr)
 	}()
@@ -99,9 +89,9 @@ func (r *Ace) Run() error {
 
 	shutdownErr := r.server.Shutdown(shutdownCtx)
 	if shutdownErr != nil {
-		fmt.Println("[HTTP] server shutdown error:", shutdownErr)
+		fmt.Println("[HTTPS] server shutdown error:", shutdownErr)
 	} else {
-		fmt.Println("[HTTP] server stopped")
+		fmt.Println("[HTTPS] server stopped")
 	}
 
 	_ = r.cron.Stop(shutdownCtx)
@@ -110,12 +100,6 @@ func (r *Ace) Run() error {
 	runnerCancel()
 	r.runner.Wait(shutdownCtx)
 	fmt.Println("[QUEUE] task runner stopped")
-
-	if r.reloader != nil {
-		if err := r.reloader.Close(); err != nil {
-			fmt.Println("[TLS] certificate reloader close error:", err)
-		}
-	}
 
 	fmt.Println("[APP] shutdown complete")
 	return shutdownErr

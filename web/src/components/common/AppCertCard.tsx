@@ -57,7 +57,7 @@ function CertForm({ queryKey, initial, save, onSaved }: CertFormProps) {
     <GroupForm
       title={$gettext('Access Certificate')}
       description={$gettext(
-        'The certificate used to access this app over HTTPS. When following the panel certificate it is kept in sync automatically, and the app stays on HTTP while HTTPS is disabled for the panel.',
+        'The certificate used to access this app over HTTPS. If you choose the panel certificate, the app automatically uses it whenever it changes.',
       )}
       saved={initial}
       onSave={handleSave}

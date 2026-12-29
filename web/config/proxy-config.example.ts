@@ -2,14 +2,14 @@ const proxyConfigMappings: Record<ProxyType, ProxyConfig[]> = {
   dev: [
     {
       prefix: '/api/ws',
-      target: 'ws://localhost:8888/api/ws',
+      target: 'wss://localhost:8888/api/ws',
       changeOrigin: true,
       secure: false,
       ws: true,
     },
     {
       prefix: '/api',
-      target: 'http://localhost:8080/api',
+      target: 'https://localhost:8888/api',
       changeOrigin: true,
       secure: false,
     },
@@ -17,13 +17,13 @@ const proxyConfigMappings: Record<ProxyType, ProxyConfig[]> = {
   test: [
     {
       prefix: '/api',
-      target: 'http://localhost:8080/api',
+      target: 'https://localhost:8888/api',
     },
   ],
   prod: [
     {
       prefix: '/api',
-      target: 'http://localhost:8080/api',
+      target: 'https://localhost:8888/api',
     },
   ],
 }

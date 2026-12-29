@@ -49,23 +49,6 @@ export default function IndexView() {
 
   return (
     <PageContainer showFooter bare>
-      {window.location.protocol === 'http:' && (
-        <Alert
-          showIcon
-          type="error"
-          // 手机上按钮另起一行，与文字左对齐
-          className="max-md:flex-wrap"
-          classNames={{ actions: 'max-md:mt-2 max-md:basis-full max-md:ps-3.5' }}
-          title={$gettext(
-            'You are accessing the panel over unencrypted HTTP. Passwords, sessions and everything you do here can be intercepted or tampered with on the network. HTTP access will be removed in an upcoming release, please enable HTTPS in the panel settings as soon as possible.',
-          )}
-          action={
-            <Button size="small" onClick={() => openPage('/setting', 'safe')}>
-              {$gettext('Enable HTTPS')}
-            </Button>
-          }
-        />
-      )}
       {systemInfo?.os_eol && (
         <Alert
           showIcon

@@ -2,15 +2,18 @@ package bootstrap
 
 import (
 	"bytes"
-	"context"
+	"cmp"
 	"crypto/tls"
 	"fmt"
 	"io"
 	"io/fs"
 	"log/slog"
 	"mime"
+	"net"
 	"net/http"
+	"net/url"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -21,7 +24,6 @@ import (
 	"github.com/libtnb/validator/contrib/openapi"
 	"github.com/molecule-man/go-brrr"
 
-	"github.com/acepanel/panel/v3/internal/app"
 	"github.com/acepanel/panel/v3/internal/middleware"
 	"github.com/acepanel/panel/v3/internal/route"
 	"github.com/acepanel/panel/v3/internal/service"
@@ -83,42 +85,35 @@ func NewRouter(
 	return r, nil
 }
 
-func NewTLSReloader(conf *config.Config) (*tlscert.Reloader, error) {
-	if !conf.HTTP.IsHTTPS() {
-		return nil, nil
-	}
-
-	certFile := filepath.Join(app.Root, "panel/storage/cert.pem")
-	keyFile := filepath.Join(app.Root, "panel/storage/cert.key")
-	reloader, err := tlscert.NewReloader(certFile, keyFile, func() {
-		apploader.SyncCerts(context.Background())
-	})
-	if err != nil {
-		return nil, fmt.Errorf("failed to load certificate: %w", err)
-	}
-	return reloader, nil
-}
-
-func NewHttp(router *chi.Mux, conf *config.Config, reloader *tlscert.Reloader, log *slog.Logger) *hlfhr.Server {
-	mux := router
-
+func NewHttp(router *chi.Mux, conf *config.Config, reloader *tlscert.Reloader, log *slog.Logger, t *gotext.Locale) *hlfhr.Server {
 	srv := hlfhr.New(&http.Server{
 		Addr:              fmt.Sprintf(":%d", conf.HTTP.Port),
-		Handler:           mux,
+		Handler:           router,
 		MaxHeaderBytes:    4 << 20,
 		ReadHeaderTimeout: 30 * time.Second,
 		// TLS 握手失败等内部日志仅在调试级别输出
 		ErrorLog: slog.NewLogLogger(log.Handler(), slog.LevelDebug),
-	})
-	srv.Listen80RedirectTo443 = true
-
-	if conf.HTTP.IsHTTPS() && reloader != nil {
-		srv.TLSConfig = &tls.Config{
+		TLSConfig: &tls.Config{
 			MinVersion:     tls.VersionTLS13,
 			GetCertificate: reloader.GetCertificate,
-		}
-	}
+		},
+	})
 
+	// 仅为旧书签跳转，避免重放凭据和请求体
+	port := strconv.FormatUint(uint64(conf.HTTP.Port), 10)
+	srv.HlfhrHandler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		u, err := url.Parse("https://" + r.Host)
+		if err != nil || u.Host != r.Host || u.Hostname() == "" || cmp.Or(u.Port(), "80") != port ||
+			(r.Method != http.MethodGet && r.Method != http.MethodHead) || r.ContentLength != 0 ||
+			r.Header.Get("Authorization") != "" || r.Header.Get("Upgrade") != "" {
+			http.Error(w, t.Get("HTTPS is required."), http.StatusBadRequest)
+			return
+		}
+		u.Host = net.JoinHostPort(u.Hostname(), port)
+		u.Path, u.RawPath, u.RawQuery = r.URL.Path, r.URL.RawPath, r.URL.RawQuery
+		http.Redirect(w, r, u.String(), http.StatusTemporaryRedirect) //nolint:gosec
+	})
 	return srv
 }
 

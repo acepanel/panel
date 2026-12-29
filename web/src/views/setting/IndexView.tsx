@@ -108,7 +108,6 @@ function SettingForm({ tab, saved }: { tab: string; saved: any }) {
   const { formProps, original, changed, getPayload, sync, reset } = useDraftForm<any>({
     queryKey: settingKey,
     saved,
-    decode: (saved) => ({ ...saved, tls: saved.tls || 'off' }),
     encode: normalize,
   })
 

@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -134,7 +133,7 @@ func (s *UserPasskeyService) BeginRegister(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if !s.begin(w, r, s.registers, sessionData) {
+	if !s.begin(w, s.registers, sessionData) {
 		return
 	}
 	Success(w, creation)
@@ -148,7 +147,7 @@ func (s *UserPasskeyService) FinishRegister(w http.ResponseWriter, r *http.Reque
 	}
 
 	sessionData, ok := s.registers.Take(cookie.Get(r, passkeyCookie))
-	cookie.Clear(w, r, passkeyCookie)
+	cookie.Clear(w, passkeyCookie)
 	if !ok {
 		Error(w, http.StatusBadRequest, s.t.Get("invalid session, please try again"))
 		return
@@ -226,7 +225,7 @@ func (s *UserPasskeyService) BeginLogin(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	if !s.begin(w, r, s.logins, sessionData) {
+	if !s.begin(w, s.logins, sessionData) {
 		return
 	}
 	Success(w, assertion)
@@ -234,7 +233,7 @@ func (s *UserPasskeyService) BeginLogin(w http.ResponseWriter, r *http.Request) 
 
 func (s *UserPasskeyService) FinishLogin(w http.ResponseWriter, r *http.Request) {
 	sessionData, ok := s.logins.Take(cookie.Get(r, passkeyCookie))
-	cookie.Clear(w, r, passkeyCookie)
+	cookie.Clear(w, passkeyCookie)
 	if !ok {
 		Error(w, http.StatusBadRequest, s.t.Get("invalid session, please try again"))
 		return
@@ -284,7 +283,7 @@ func (s *UserPasskeyService) FinishLogin(w http.ResponseWriter, r *http.Request)
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	cookie.Set(w, r, middleware.SessionCookie, token, s.conf.Session.TTL())
+	cookie.Set(w, middleware.SessionCookie, token, s.conf.Session.TTL())
 
 	s.notifyRepo.SendEvent(biz.NotifyEventLogin, s.t.Get("[AcePanel] Panel Login"), biz.NotifyBody(s.t.Get("panel login detected"), [][2]string{
 		{s.t.Get("Username"), wUser.Inner.Username},
@@ -354,23 +353,19 @@ func (s *UserPasskeyService) Delete(w http.ResponseWriter, r *http.Request) {
 }
 
 // begin 暂存挑战数据并写入句柄 Cookie，暂存区满时返回 false
-func (s *UserPasskeyService) begin(w http.ResponseWriter, r *http.Request, store *pendingStore[webauthn.SessionData], data *webauthn.SessionData) bool {
+func (s *UserPasskeyService) begin(w http.ResponseWriter, store *pendingStore[webauthn.SessionData], data *webauthn.SessionData) bool {
 	id, ok := store.Put(*data)
 	if !ok {
 		Error(w, http.StatusServiceUnavailable, s.t.Get("too many logins in progress, please try again later"))
 		return false
 	}
 
-	cookie.Set(w, r, passkeyCookie, id, pendingTTL)
+	cookie.Set(w, passkeyCookie, id, pendingTTL)
 	return true
 }
 
 // isCertTrusted 判断面板证书是否非自签名
 func (s *UserPasskeyService) isCertTrusted() bool {
-	if !s.conf.HTTP.IsHTTPS() {
-		return false
-	}
-
 	certPath := filepath.Join(app.Root, "panel/storage/cert.pem")
 	certPEM, err := os.ReadFile(certPath)
 	if err != nil {
@@ -399,21 +394,10 @@ func (s *UserPasskeyService) newWebAuthn(r *http.Request) (*webauthn.WebAuthn, e
 		hostname = host
 	}
 
-	scheme := "https"
-	if r.TLS == nil {
-		if fwd := r.Header.Get("X-Forwarded-Proto"); fwd != "" {
-			scheme = fwd
-		} else {
-			scheme = "http"
-		}
-	}
-
-	origin := fmt.Sprintf("%s://%s", scheme, host)
-
 	return webauthn.New(&webauthn.Config{
 		RPID:          hostname,
 		RPDisplayName: "AcePanel",
-		RPOrigins:     []string{origin},
+		RPOrigins:     []string{"https://" + host},
 	})
 }
 

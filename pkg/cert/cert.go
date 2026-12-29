@@ -218,9 +218,14 @@ func GenerateSelfSigned(names []string) (cert []byte, key []byte, err error) {
 	return cert, key, nil
 }
 
+// IsPanelSelfSigned 判断是否为面板生成的自签名证书
+func IsPanelSelfSigned(cert x509.Certificate) bool {
+	return cert.Subject.CommonName == selfSignedCN && bytes.Equal(cert.RawIssuer, cert.RawSubject)
+}
+
 // Outdated 判断自签名证书是否使用了弃用的密钥算法
 func Outdated(cert x509.Certificate) bool {
-	if cert.Subject.CommonName != selfSignedCN || !bytes.Equal(cert.RawIssuer, cert.RawSubject) {
+	if !IsPanelSelfSigned(cert) {
 		return false
 	}
 	pub, ok := cert.PublicKey.(*ecdsa.PublicKey)

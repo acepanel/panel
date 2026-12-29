@@ -59,7 +59,7 @@ func NewApp(
 		databaseServerRepo: databaseServerRepo,
 		settingRepo:        settingRepo,
 	}
-	s.Cert = common.NewCert(t, log, conf, "phpmyadmin", filepath.Join(app.Root, "sites/phpmyadmin"), s.applyCert)
+	s.Cert = common.NewCert(t, log, "phpmyadmin", filepath.Join(app.Root, "sites/phpmyadmin"), s.applyCert)
 
 	return s
 }

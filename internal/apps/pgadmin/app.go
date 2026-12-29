@@ -59,7 +59,7 @@ func NewApp(
 		conf:               conf,
 		databaseServerRepo: databaseServerRepo,
 	}
-	s.Cert = common.NewCert(t, log, conf, "pgadmin", s.path(), s.applyCert)
+	s.Cert = common.NewCert(t, log, "pgadmin", s.path(), s.applyCert)
 
 	return s
 }

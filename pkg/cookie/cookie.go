@@ -16,22 +16,20 @@ func Get(r *http.Request, name string) string {
 	return c.Value
 }
 
-// Set 写入脚本不可读、不随跨站请求发送的 Cookie
-func Set(w http.ResponseWriter, r *http.Request, name, value string, ttl time.Duration) {
-	// 面板可能运行在明文 HTTP 上，Secure 跟随当前连接
-	//nolint:gosec
+// Set 写入仅通过 HTTPS 发送、脚本不可读的 Cookie
+func Set(w http.ResponseWriter, name, value string, ttl time.Duration) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     name,
 		Value:    value,
 		Path:     "/",
 		MaxAge:   int(ttl.Seconds()),
 		HttpOnly: true,
-		Secure:   r.TLS != nil,
+		Secure:   true,
 		SameSite: http.SameSiteLaxMode,
 	})
 }
 
 // Clear 让浏览器删除 Cookie
-func Clear(w http.ResponseWriter, r *http.Request, name string) {
-	Set(w, r, name, "", -time.Second)
+func Clear(w http.ResponseWriter, name string) {
+	Set(w, name, "", -time.Second)
 }

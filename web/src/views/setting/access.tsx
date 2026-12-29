@@ -7,20 +7,17 @@ import { inRange } from './ipRange'
 
 const isCurrentHost = (domain: string) => {
   const { hostname } = window.location
-  return domain === hostname || URL.parse(`http://${domain}`)?.hostname === hostname
+  return domain === hostname || URL.parse(`https://${domain}`)?.hostname === hostname
 }
 
 /** 保存后的访问地址，绑定了多个域名时逐个列出，正在使用的在最前 */
 export function accessUrls(next: any, saved: any): string[] {
   const { protocol, hostname, port } = window.location
-  // 端口和协议没改时沿用当前地址，反向代理的端口与面板不同
-  const kept = next.port === saved.port && (next.tls === 'off') === (saved.tls === 'off')
-  const scheme = kept ? protocol : next.tls === 'off' ? 'http:' : 'https:'
-  const suffix = kept ? port && `:${port}` : `:${next.port}`
+  const suffix = next.port === saved.port ? port && `:${port}` : `:${next.port}`
   const domains: string[] = next.bind_domain
   const hosts =
     domains.length > 0 ? new Set([...domains.filter(isCurrentHost), ...domains]) : [hostname]
-  return [...hosts].map((host) => `${scheme}//${host}${suffix}${next.entrance}`)
+  return [...hosts].map((host) => `${protocol}//${host}${suffix}${next.entrance}`)
 }
 
 interface Blocked {

@@ -17,7 +17,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/internal/service"
 	pkgcert "github.com/acepanel/panel/v3/pkg/cert"
-	"github.com/acepanel/panel/v3/pkg/config"
 	"github.com/acepanel/panel/v3/pkg/io"
 )
 
@@ -30,7 +29,6 @@ const (
 type Cert struct {
 	t     *gotext.Locale
 	log   *slog.Logger
-	conf  *config.Config
 	slug  string
 	dir   string
 	apply func(ctx context.Context, cert, key string) (bool, error)
@@ -38,18 +36,15 @@ type Cert struct {
 	mu sync.Mutex
 }
 
-// NewCert apply 以空证书表示关闭 HTTPS
 func NewCert(
 	t *gotext.Locale,
 	log *slog.Logger,
-	conf *config.Config,
 	slug, dir string,
 	apply func(ctx context.Context, cert, key string) (bool, error),
 ) *Cert {
 	return &Cert{
 		t:     t,
 		log:   log,
-		conf:  conf,
 		slug:  slug,
 		dir:   dir,
 		apply: apply,
@@ -118,7 +113,7 @@ func (c *Cert) align(ctx context.Context) (bool, error) {
 	defer c.mu.Unlock()
 
 	cert, key, custom := c.custom()
-	if !custom && c.conf.HTTP.IsHTTPS() {
+	if !custom {
 		var err error
 		if cert, err = io.Read(filepath.Join(app.Root, "panel/storage/cert.pem")); err != nil {
 			return false, err
@@ -128,10 +123,8 @@ func (c *Cert) align(ctx context.Context) (bool, error) {
 		}
 	}
 	// 面板证书可能尚未写完，需校验配对
-	if cert != "" || key != "" {
-		if err := c.validate(cert, key); err != nil {
-			return false, err
-		}
+	if err := c.validate(cert, key); err != nil {
+		return false, err
 	}
 
 	return c.apply(ctx, cert, key)

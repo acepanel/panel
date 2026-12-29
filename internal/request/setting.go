@@ -26,10 +26,10 @@ type SettingPanel struct {
 	IPDBURL        string   `json:"ipdb_url"`
 	IPDBPath       string   `json:"ipdb_path"`
 	Port           uint     `json:"port" validate:"required && min:1 && max:65535"`
-	TLS            string   `json:"tls" validate:"in:off,acme,self-signed,custom"`
+	TLS            string   `json:"tls" validate:"required && in:acme,self-signed,custom"`
 	PublicIP       []string `json:"public_ip"`
-	Cert           string   `json:"cert"`
-	Key            string   `json:"key"`
+	Cert           string   `json:"cert" validate:"required_if:TLS,custom"`
+	Key            string   `json:"key" validate:"required_if:TLS,custom"`
 }
 
 type SettingCert struct {

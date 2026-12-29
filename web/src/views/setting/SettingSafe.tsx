@@ -140,7 +140,6 @@ function HttpsSection({ certDirty, onObtainCert, onCertPick }: HttpsSectionProps
   const tls = Form.useWatch('tls')
 
   const options = [
-    { label: $gettext('Disabled'), value: 'off' },
     { label: $gettext('ACME (Auto)'), value: 'acme' },
     { label: $gettext('Self-Signed'), value: 'self-signed' },
     { label: $gettext('Custom Certificate'), value: 'custom' },
@@ -160,8 +159,9 @@ function HttpsSection({ certDirty, onObtainCert, onCertPick }: HttpsSectionProps
       <Form.Item
         name="tls"
         className="col-span-full"
+        rules={[{ required: true }]}
         extra={$gettext(
-          'Enable HTTPS for the panel. ACME will automatically obtain and renew the certificate daily (requires panel accessible via public IP). Self-Signed generates a certificate automatically (browsers will show a warning). Custom allows you to provide your own certificate',
+          'The panel requires HTTPS. ACME automatically obtains and renews a certificate for a publicly reachable panel. Browsers warn about self-signed certificates. You can also provide a custom certificate.',
         )}
       >
         {/* 按钮组在手机上放不下 */}

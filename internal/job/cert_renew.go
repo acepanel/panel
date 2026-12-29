@@ -111,7 +111,7 @@ func (r *CertRenew) Run(ctx context.Context) error {
 			r.log.Warn(r.t.Get("failed to parse panel certificate"), slog.String("type", biz.OperationTypeCert), slog.Uint64("operator_id", 0), slog.Any("err", err))
 		}
 
-		newCrt, newKey, err := pkgcert.GenerateSelfSigned(tools.CollectLocalNames()) //nolint:contextcheck
+		newCrt, newKey, err := pkgcert.GenerateSelfSigned(tools.LocalCertNames(r.conf.HTTP.BindDomain))
 		if err != nil {
 			r.log.Warn(r.t.Get("failed to generate self-signed certificate"), slog.String("type", biz.OperationTypeCert), slog.Uint64("operator_id", 0), slog.Any("err", err))
 			r.notifyFailed(r.t.Get("panel certificate"), err)
@@ -127,11 +127,10 @@ func (r *CertRenew) Run(ctx context.Context) error {
 		}
 		r.log.Info(r.t.Get("panel self-signed certificate renewed"), slog.String("type", biz.OperationTypeCert), slog.Uint64("operator_id", 0))
 
-	case "off", "custom":
+	case "custom":
 		// 无需续签
 
-	default:
-		// ACME 模式
+	case "acme":
 		crt, _ := os.ReadFile(filepath.Join(app.Root, "panel/storage/cert.pem"))
 		decode, err := pkgcert.ParseCert(crt)
 		if err == nil {
@@ -139,7 +138,7 @@ func (r *CertRenew) Run(ctx context.Context) error {
 			if len(r.conf.HTTP.BindDomain) > 0 {
 				renewBefore = 30 * 24 * time.Hour
 			}
-			if time.Until(decode.NotAfter) > renewBefore {
+			if !pkgcert.IsPanelSelfSigned(decode) && time.Until(decode.NotAfter) > renewBefore {
 				return nil
 			}
 		} else {

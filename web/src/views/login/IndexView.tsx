@@ -106,7 +106,7 @@ export default function IndexView() {
   }
 
   const handleLogin = async () => {
-    const { username, password, pass_code, safe_login, captcha_code } = form.getFieldsValue(true)
+    const { username, password, pass_code, captcha_code } = form.getFieldsValue(true)
     setAccount(username)
     // 查询失败时照常登录，由登录接口判断
     const required = await queryClient.fetchQuery(twoFAQuery(username)).catch(() => false)
@@ -132,7 +132,6 @@ export default function IndexView() {
         rsaEncrypt(username, secret.key),
         rsaEncrypt(`${secret.nonce}:${password}`, secret.key),
         pass_code,
-        safe_login,
         captcha?.id ?? '',
         captcha_code.trim(),
       )
@@ -179,7 +178,6 @@ export default function IndexView() {
                 password: saved?.password ?? '',
                 pass_code: '',
                 captcha_code: '',
-                safe_login: true,
               }}
               onFinish={() => run(handleLogin)}
             >
@@ -222,14 +220,9 @@ export default function IndexView() {
                 />
               )}
               <Form.Item>
-                <Flex wrap gap="medium">
-                  <Form.Item noStyle name="safe_login" valuePropName="checked">
-                    <Checkbox>{$gettext('Safe Login')}</Checkbox>
-                  </Form.Item>
-                  <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
-                    {$gettext('Remember Me')}
-                  </Checkbox>
-                </Flex>
+                <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
+                  {$gettext('Remember Me')}
+                </Checkbox>
               </Form.Item>
               <Flex vertical gap="medium">
                 <Button block type="primary" htmlType="submit" loading={logining}>

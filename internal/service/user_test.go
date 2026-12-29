@@ -133,6 +133,7 @@ func TestUserLogin(t *testing.T) {
 	must.Equal(t, len(cookies), 1)
 	check.Equal(t, cookies[0].Name, middleware.SessionCookie)
 	check.Equal(t, cookies[0].Value, "token")
+	check.True(t, cookies[0].Secure)
 
 	rec = client.login(client.credentials("admin", "wrong"))
 	check.Equal(t, rec.Code, http.StatusForbidden)
@@ -178,6 +179,7 @@ func TestUserLogout(t *testing.T) {
 	cookies := rec.Result().Cookies()
 	must.Equal(t, len(cookies), 1)
 	check.True(t, cookies[0].MaxAge < 0)
+	check.True(t, cookies[0].Secure)
 }
 
 func TestUserIsLogin(t *testing.T) {

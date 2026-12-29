@@ -82,7 +82,7 @@ func newCertRekeyForTest(t *testing.T, tls string) (*CertRekey, *mocks.CertRepo)
 }
 
 func TestCertRekeyCerts(t *testing.T) {
-	task, certRepo := newCertRekeyForTest(t, "off")
+	task, certRepo := newCertRekeyForTest(t, "self-signed")
 
 	current, _, err := pkgcert.GenerateSelfSigned([]string{"haozi.dev"})
 	must.NoError(t, err)
@@ -122,7 +122,6 @@ func TestCertRekeyPanel(t *testing.T) {
 		{name: "self-signed", tls: "self-signed", cert: selfSignedP256(t, "AcePanel"), rekeyed: true},
 		{name: "acme fallback", tls: "acme", cert: selfSignedP256(t, "AcePanel"), rekeyed: true},
 		{name: "custom", tls: "custom", cert: selfSignedP256(t, "AcePanel")},
-		{name: "off", tls: "off", cert: selfSignedP256(t, "AcePanel")},
 		{name: "already current", tls: "self-signed", cert: string(current)},
 		{name: "issued by CA", tls: "acme", cert: selfSignedP256(t, "haozi.dev")},
 	}

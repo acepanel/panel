@@ -2,16 +2,11 @@ package tlscert
 
 import (
 	"crypto/tls"
-	"crypto/x509"
-	"encoding/pem"
 	"fmt"
-	"os"
 	"path/filepath"
 	"sync"
 
 	"github.com/fsnotify/fsnotify"
-
-	pkgcert "github.com/acepanel/panel/v3/pkg/cert"
 )
 
 // Reloader 证书热重载器
@@ -103,25 +98,7 @@ func (r *Reloader) watch() {
 
 // loadCert 从文件加载并验证证书
 func (r *Reloader) loadCert() error {
-	certPEM, err := os.ReadFile(r.certFile)
-	if err != nil {
-		return err
-	}
-	keyPEM, err := os.ReadFile(r.keyFile)
-	if err != nil {
-		return err
-	}
-
-	// 转为 PKCS#8，标准库读不了 OpenSSL 导出的 ML-DSA 私钥
-	key, err := pkgcert.ParseKey(keyPEM)
-	if err != nil {
-		return err
-	}
-	der, err := x509.MarshalPKCS8PrivateKey(key)
-	if err != nil {
-		return err
-	}
-	cert, err := tls.X509KeyPair(certPEM, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}))
+	cert, err := LoadPair(r.certFile, r.keyFile)
 	if err != nil {
 		return err
 	}

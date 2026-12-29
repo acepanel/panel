@@ -10,8 +10,7 @@ http:
   port: 8888
   entrance: /
   entrance_error: "418"
-  tls: true
-  acme: true
+  tls: self-signed
   login_captcha: true
   ip_header: ""
   trusted_proxies: [ ]

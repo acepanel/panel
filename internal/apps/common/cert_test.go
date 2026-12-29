@@ -20,7 +20,6 @@ import (
 
 	"github.com/acepanel/panel/v3/internal/app"
 	pkgcert "github.com/acepanel/panel/v3/pkg/cert"
-	"github.com/acepanel/panel/v3/pkg/config"
 )
 
 type certFixture struct {
@@ -33,7 +32,7 @@ type certFixture struct {
 	panelKey  string
 }
 
-func newCertFixture(t *testing.T, tls string) *certFixture {
+func newCertFixture(t *testing.T) *certFixture {
 	t.Helper()
 	root := app.Root
 	app.Root = t.TempDir()
@@ -45,10 +44,8 @@ func newCertFixture(t *testing.T, tls string) *certFixture {
 	must.NoError(t, os.WriteFile(filepath.Join(app.Root, "panel/storage/cert.pem"), panelCert, 0600))
 	must.NoError(t, os.WriteFile(filepath.Join(app.Root, "panel/storage/cert.key"), panelKey, 0600))
 
-	conf := &config.Config{}
-	conf.HTTP.TLS = tls
 	f := &certFixture{dir: t.TempDir(), panelCert: string(panelCert), panelKey: string(panelKey)}
-	f.cert = NewCert(gotext.NewLocale("", "en"), slog.New(slog.NewTextHandler(&f.logs, nil)), conf, "test", f.dir, func(_ context.Context, cert, key string) (bool, error) {
+	f.cert = NewCert(gotext.NewLocale("", "en"), slog.New(slog.NewTextHandler(&f.logs, nil)), "test", f.dir, func(_ context.Context, cert, key string) (bool, error) {
 		if f.applyErr != nil {
 			return false, f.applyErr
 		}
@@ -76,33 +73,38 @@ func (f *certFixture) update(t *testing.T, body any) *httptest.ResponseRecorder 
 
 func TestCertAlign(t *testing.T) {
 	t.Run("跟随面板证书", func(t *testing.T) {
-		f := newCertFixture(t, "acme")
+		f := newCertFixture(t)
 		_, err := f.cert.align(t.Context())
 		must.NoError(t, err)
 		check.Equal(t, f.applied, [2]string{f.panelCert, f.panelKey})
 	})
 
-	t.Run("面板没开 HTTPS 时不启用", func(t *testing.T) {
-		f := newCertFixture(t, "off")
-		f.applied = [2]string{"stale", "stale"}
+	t.Run("面板证书为空时保留已应用的证书", func(t *testing.T) {
+		f := newCertFixture(t)
 		_, err := f.cert.align(t.Context())
 		must.NoError(t, err)
-		check.Equal(t, f.applied, [2]string{"", ""})
+		must.NoError(t, os.Truncate(filepath.Join(app.Root, "panel/storage/cert.pem"), 0))
+		must.NoError(t, os.Truncate(filepath.Join(app.Root, "panel/storage/cert.key"), 0))
+		_, err = f.cert.align(t.Context())
+		check.Error(t, err)
+		check.Equal(t, f.applied, [2]string{f.panelCert, f.panelKey})
 	})
 
 	t.Run("面板证书写到一半时等下一轮", func(t *testing.T) {
-		f := newCertFixture(t, "acme")
+		f := newCertFixture(t)
+		_, err := f.cert.align(t.Context())
+		must.NoError(t, err)
 		_, otherKey, err := pkgcert.GenerateSelfSigned([]string{"panel.test"})
 		must.NoError(t, err)
 		must.NoError(t, os.WriteFile(filepath.Join(app.Root, "panel/storage/cert.key"), otherKey, 0600))
 		_, err = f.cert.align(t.Context())
 		check.Error(t, err)
-		check.Equal(t, f.applied, [2]string{"", ""})
+		check.Equal(t, f.applied, [2]string{f.panelCert, f.panelKey})
 	})
 }
 
 func TestCertSync(t *testing.T) {
-	f := newCertFixture(t, "acme")
+	f := newCertFixture(t)
 	run := func() string {
 		f.logs.Reset()
 		f.cert.SyncCert(t.Context())
@@ -121,19 +123,19 @@ func TestCertUpdate(t *testing.T) {
 	must.NoError(t, err)
 	custom := map[string]string{"mode": "custom", "cert": string(customCert), "key": string(customKey)}
 
-	t.Run("自定义证书不受面板是否开 HTTPS 影响", func(t *testing.T) {
-		f := newCertFixture(t, "off")
+	t.Run("自定义证书可切回面板证书", func(t *testing.T) {
+		f := newCertFixture(t)
 		check.Equal(t, f.update(t, custom).Code, http.StatusOK)
 		check.Equal(t, f.applied, [2]string{string(customCert), string(customKey)})
 
 		check.Equal(t, f.update(t, map[string]string{"mode": "panel"}).Code, http.StatusOK)
-		check.Equal(t, f.applied, [2]string{"", ""})
+		check.Equal(t, f.applied, [2]string{f.panelCert, f.panelKey})
 		_, err := os.Stat(filepath.Join(f.dir, "custom.key"))
 		check.True(t, os.IsNotExist(err))
 	})
 
 	t.Run("证书与私钥不成对时拒绝", func(t *testing.T) {
-		f := newCertFixture(t, "acme")
+		f := newCertFixture(t)
 		rec := f.update(t, map[string]string{"mode": "custom", "cert": string(customCert), "key": f.panelKey})
 		check.Equal(t, rec.Code, http.StatusUnprocessableEntity)
 		_, _, saved := f.cert.custom()
@@ -141,7 +143,7 @@ func TestCertUpdate(t *testing.T) {
 	})
 
 	t.Run("应用不上时还原成之前的设置", func(t *testing.T) {
-		f := newCertFixture(t, "acme")
+		f := newCertFixture(t)
 		f.applyErr = errors.New("config test failed")
 		check.Equal(t, f.update(t, custom).Code, http.StatusInternalServerError)
 		_, _, saved := f.cert.custom()

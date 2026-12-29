@@ -156,13 +156,12 @@ func (s *UserService) Login(w http.ResponseWriter, r *http.Request) {
 
 	s.guard.Reset(ip)
 
-	// 安全登录绑定会话 IP，仅在未启用 HTTPS 时生效
-	token, err := s.userSessionRepo.Create(user.ID, ip, r.UserAgent(), req.SafeLogin && !s.conf.HTTP.IsHTTPS())
+	token, err := s.userSessionRepo.Create(user.ID, ip, r.UserAgent(), false)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
-	cookie.Set(w, r, middleware.SessionCookie, token, s.conf.Session.TTL())
+	cookie.Set(w, middleware.SessionCookie, token, s.conf.Session.TTL())
 
 	s.notifyRepo.SendEvent(biz.NotifyEventLogin, s.t.Get("[AcePanel] Panel Login"), biz.NotifyBody(s.t.Get("panel login detected"), [][2]string{
 		{s.t.Get("Username"), user.Username},
@@ -190,7 +189,7 @@ func (s *UserService) Logout(w http.ResponseWriter, r *http.Request) {
 			s.log.Info(s.t.Get("user logged out"), slog.String("type", biz.OperationTypeUser), slog.Uint64("operator_id", uint64(user.ID)), slog.String("username", user.Username), slog.String("ip", ip))
 		}
 	}
-	cookie.Clear(w, r, middleware.SessionCookie)
+	cookie.Clear(w, middleware.SessionCookie)
 
 	Success(w, nil)
 }

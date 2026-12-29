@@ -13,18 +13,14 @@ func HttpsCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command
 		Usage: t.Get("Operate AcePanel HTTPS"),
 		Commands: []*cli.Command{
 			{
-				Name:   "on",
-				Usage:  t.Get("Enable HTTPS"),
-				Action: cliService.HTTPSOn,
-			},
-			{
-				Name:   "off",
-				Usage:  t.Get("Disable HTTPS"),
-				Action: cliService.HTTPSOff,
-			},
-			{
-				Name:   "generate",
-				Usage:  t.Get("Obtain a free certificate or generate a self-signed certificate"),
+				Name:  "generate",
+				Usage: t.Get("Obtain a free certificate or generate a self-signed certificate"),
+				Flags: []cli.Flag{
+					&cli.BoolFlag{
+						Name:  "self-signed",
+						Usage: t.Get("Replace the panel certificate offline and switch to self-signed mode"),
+					},
+				},
 				Action: cliService.HTTPSGenerate,
 			},
 		},

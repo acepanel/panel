@@ -58,7 +58,7 @@ func entrance(conf *config.Config) func(next http.Handler) http.Handler {
 			}
 
 			if entrance != "/" && strings.TrimSuffix(r.URL.Path, "/") == entrance && r.Header.Get("Authorization") == "" {
-				cookie.Set(w, r, entranceCookie, entrancePass(conf, entrance, time.Now().Add(ttl)), ttl)
+				cookie.Set(w, entranceCookie, entrancePass(conf, entrance, time.Now().Add(ttl)), ttl)
 				render := chix.NewRender(w, r)
 				defer render.Release()
 				render.Redirect("/login")
@@ -89,7 +89,7 @@ func entrance(conf *config.Config) func(next http.Handler) http.Handler {
 				}
 				// 有效期过半即续期
 				if time.Until(expires) < ttl/2 {
-					cookie.Set(w, r, entranceCookie, entrancePass(conf, entrance, time.Now().Add(ttl)), ttl)
+					cookie.Set(w, entranceCookie, entrancePass(conf, entrance, time.Now().Add(ttl)), ttl)
 				}
 			}
 

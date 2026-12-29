@@ -18,6 +18,7 @@ import (
 	"github.com/acepanel/panel/v3/pkg/firewall"
 	"github.com/acepanel/panel/v3/pkg/io"
 	"github.com/acepanel/panel/v3/pkg/os"
+	"github.com/acepanel/panel/v3/pkg/tlscert"
 	"github.com/acepanel/panel/v3/pkg/tools"
 )
 
@@ -152,38 +153,11 @@ func (uc *SettingUsecase) GetPanel() (*request.SettingPanel, error) {
 }
 
 func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingPanel) (bool, error) {
-	// 全部校验通过后才落盘
-
-	if req.TLS == "self-signed" {
-		needGen := req.Cert == "" || req.Key == ""
-		if !needGen {
-			if _, err := cert.ParseCert([]byte(req.Cert)); err != nil {
-				needGen = true
-			}
-		}
-		if needGen {
-			crt, key, err := cert.GenerateSelfSigned(tools.CollectLocalNames()) //nolint:contextcheck
-			if err != nil {
-				return false, errors.New(uc.t.Get("failed to generate self-signed certificate: %v", err))
-			}
-			req.Cert = string(crt)
-			req.Key = string(key)
-		}
-	}
-	if req.TLS == "custom" {
-		if _, err := cert.ParseCert([]byte(req.Cert)); err != nil {
-			return false, errors.New(uc.t.Get("failed to parse certificate: %v", err))
-		}
-		if _, err := cert.ParseKey([]byte(req.Key)); err != nil {
-			return false, errors.New(uc.t.Get("failed to parse private key: %v", err))
-		}
-	}
-
-	oldCert, _ := io.Read(filepath.Join(app.Root, "panel/storage/cert.pem"))
-	oldKey, _ := io.Read(filepath.Join(app.Root, "panel/storage/cert.key"))
-	restartFlag := oldCert != req.Cert || oldKey != req.Key
-
 	conf, err := config.Load()
+	if err != nil {
+		return false, err
+	}
+	certChanged, err := uc.preparePanelCert(req, conf.HTTP.TLS)
 	if err != nil {
 		return false, err
 	}
@@ -204,9 +178,11 @@ func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingP
 	conf.HTTP.BindIP = req.BindIP
 	conf.HTTP.BindUA = req.BindUA
 	conf.Session.Lifetime = req.Lifetime
-	if same, _ := config.Check(conf); !same {
-		restartFlag = true
+	same, err := config.Check(conf)
+	if err != nil {
+		return false, err
 	}
+	restartFlag := certChanged || !same
 
 	if restartFlag && uc.task.HasRunningTask() {
 		return false, errors.New(uc.t.Get("background task is running, modifying some settings is prohibited, please try again later"))
@@ -267,11 +243,10 @@ func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingP
 		}()
 	}
 
-	if err = io.Write(filepath.Join(app.Root, "panel/storage/cert.pem"), req.Cert, 0600); err != nil {
-		return false, err
-	}
-	if err = io.Write(filepath.Join(app.Root, "panel/storage/cert.key"), req.Key, 0600); err != nil {
-		return false, err
+	if certChanged {
+		if err = uc.writePanelCert(req.Cert, req.Key); err != nil {
+			return false, err
+		}
 	}
 	if err = config.Save(conf); err != nil {
 		return false, err
@@ -286,19 +261,35 @@ func (uc *SettingUsecase) UpdateCert(req *request.SettingCert) error {
 	if uc.task.HasRunningTask() {
 		return errors.New(uc.t.Get("background task is running, modifying some settings is prohibited, please try again later"))
 	}
-	if _, err := cert.ParseCert([]byte(req.Cert)); err != nil {
-		return errors.New(uc.t.Get("failed to parse certificate: %v", err))
-	}
-	if _, err := cert.ParseKey([]byte(req.Key)); err != nil {
-		return errors.New(uc.t.Get("failed to parse private key: %v", err))
-	}
+	return uc.writePanelCert(req.Cert, req.Key)
+}
 
-	if err := io.Write(filepath.Join(app.Root, "panel/storage/cert.pem"), req.Cert, 0600); err != nil {
-		return err
+func (uc *SettingUsecase) preparePanelCert(req *request.SettingPanel, currentTLS string) (bool, error) {
+	if req.TLS == "self-signed" && currentTLS != req.TLS {
+		crt, key, err := cert.GenerateSelfSigned(tools.LocalCertNames(req.BindDomain))
+		if err != nil {
+			return false, errors.New(uc.t.Get("failed to generate self-signed certificate: %v", err))
+		}
+		req.Cert, req.Key = string(crt), string(key)
+		return true, nil
 	}
-	if err := io.Write(filepath.Join(app.Root, "panel/storage/cert.key"), req.Key, 0600); err != nil {
-		return err
+	// 自动管理的证书可能已续签，不用表单里的旧值覆盖
+	if req.TLS != "custom" {
+		return false, nil
 	}
+	if _, err := tlscert.ParsePair([]byte(req.Cert), []byte(req.Key)); err != nil {
+		return false, errors.New(uc.t.Get("failed to parse certificate: %v", err))
+	}
+	oldCert, _ := io.Read(filepath.Join(app.Root, "panel/storage/cert.pem"))
+	oldKey, _ := io.Read(filepath.Join(app.Root, "panel/storage/cert.key"))
+	return oldCert != req.Cert || oldKey != req.Key, nil
+}
 
+func (uc *SettingUsecase) writePanelCert(crt, key string) error {
+	certFile := filepath.Join(app.Root, "panel/storage/cert.pem")
+	keyFile := filepath.Join(app.Root, "panel/storage/cert.key")
+	if err := tlscert.WritePair(certFile, keyFile, []byte(crt), []byte(key)); err != nil {
+		return errors.New(uc.t.Get("failed to update panel certificate: %v", err))
+	}
 	return nil
 }
