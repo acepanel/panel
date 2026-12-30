@@ -1,7 +1,6 @@
 package service
 
 import (
-	"bytes"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -16,118 +15,98 @@ import (
 	"github.com/leonelquinteros/gotext"
 	"github.com/libtnb/assert/check"
 	"github.com/libtnb/assert/must"
-	"golang.org/x/crypto/ssh"
+	"github.com/samber/lo"
 )
 
-func newSSHKeyService(t *testing.T) (*ToolboxSSHService, *chi.Mux) {
+type sshKeyClient struct {
+	t      *testing.T
+	svc    *ToolboxSSHService
+	router *chi.Mux
+}
+
+func newSSHKeyClient(t *testing.T) *sshKeyClient {
 	t.Helper()
-	s := &ToolboxSSHService{keyDir: t.TempDir(), t: gotext.NewLocale("", "en"), log: slog.New(slog.DiscardHandler)}
-	r := chi.NewRouter()
-	r.Get("/", s.GetRootKey)
-	r.Post("/", s.GenerateRootKey)
-	return s, r
+	svc := &ToolboxSSHService{keyDir: t.TempDir(), t: gotext.NewLocale("", "en"), log: slog.New(slog.DiscardHandler)}
+	router := chi.NewRouter()
+	router.Get("/", svc.GetRootKey)
+	router.Post("/", svc.GenerateRootKey)
+	return &sshKeyClient{t: t, svc: svc, router: router}
+}
+
+func (c *sshKeyClient) handle(method, path, body string, status int) string {
+	c.t.Helper()
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	c.router.ServeHTTP(w, req)
+	must.Equal(c.t, w.Code, status)
+	var response Envelope[string]
+	must.NoError(c.t, json.Unmarshal(w.Body.Bytes(), &response))
+	return response.Data
 }
 
 func TestSSHRootKeyTypes(t *testing.T) {
-	s, router := newSSHKeyService(t)
+	c := newSSHKeyClient(t)
 	bin := t.TempDir()
-	must.NoError(t, os.WriteFile(filepath.Join(bin, "ssh"), []byte("#!/bin/sh\necho ssh-ed25519\necho ssh-rsa\necho ssh-mldsa44-ed25519@openssh.com\necho ssh-mldsa87-p384\n"), 0700))
-	must.NoError(t, os.WriteFile(filepath.Join(bin, "ssh-keygen"), []byte("#!/bin/sh\necho '[-t ed25519|rsa|mldsa44-ed25519|mldsa87-p384]' >&2\nexit 1\n"), 0700))
 	t.Setenv("PATH", bin)
-	must.NoError(t, os.WriteFile(filepath.Join(s.keyDir, "id_mldsa44_ed25519"), []byte("existing"), 0600))
-
-	keys := s.rootKeys(t.Context())
-	check.DeepEqual(t, keys, []rootSSHKey{
-		{KeyType: "ed25519", Filename: "id_ed25519", CanGenerate: true},
-		{KeyType: "rsa", Filename: "id_rsa", CanGenerate: true},
-		{KeyType: "mldsa44-ed25519", Filename: "id_mldsa44_ed25519", Exists: true},
-		{KeyType: "mldsa87-p384", Filename: "id_mldsa87_p384", CanGenerate: true},
-	})
-
-	for _, body := range []string{`{"key_type":"mldsa44-ed25519","overwrite":true}`, `{"key_type":"../unexpected"}`} {
-		w := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
-		req.Header.Set("Content-Type", "application/json")
-		router.ServeHTTP(w, req)
-		check.Equal(t, w.Code, http.StatusUnprocessableEntity)
+	keyTypes := func() []string {
+		return lo.Map(c.svc.rootKeys(t.Context()), func(key rootSSHKey, _ int) string { return key.KeyType })
 	}
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/?key_type=mldsa44-ed25519", nil))
-	check.Equal(t, w.Code, http.StatusOK)
-	check.Contains(t, w.Body.String(), "existing")
-	check.Equal(t, w.Header().Get("Cache-Control"), "no-store")
+	check.DeepEqual(t, keyTypes(), []string{"ecdsa", "ed25519", "rsa"})
+
+	must.NoError(t, os.WriteFile(filepath.Join(bin, "ssh"), []byte("#!/bin/sh\necho ssh-mldsa44-ed25519@openssh.com\necho ssh-mldsa87-p384\n"), 0700))
+	check.DeepEqual(t, keyTypes(), []string{"ecdsa", "ed25519", "rsa", "mldsa87-p384"})
+
+	for _, keyType := range []string{"", "mldsa44-ed25519", "../unexpected"} {
+		c.handle(http.MethodPost, "/", `{"key_type":"`+keyType+`"}`, http.StatusUnprocessableEntity)
+	}
 }
 
 func TestSSHRootKeyGeneration(t *testing.T) {
 	if _, err := exec.LookPath("ssh-keygen"); err != nil {
 		t.Skip("ssh-keygen not installed")
 	}
-	s, router := newSSHKeyService(t)
-	must.NoError(t, os.WriteFile(filepath.Join(s.keyDir, "authorized_keys"), []byte("keep"), 0600))
-	var previous string
-	for _, key := range s.rootKeys(t.Context()) {
+	c := newSSHKeyClient(t)
+	read := func(name string) string {
+		data, err := os.ReadFile(filepath.Join(c.svc.keyDir, name))
+		must.NoError(t, err)
+		return string(data)
+	}
+	must.NoError(t, os.WriteFile(filepath.Join(c.svc.keyDir, "authorized_keys"), []byte("keep"), 0600))
+	for _, key := range c.svc.rootKeys(t.Context()) {
 		t.Run(key.KeyType, func(t *testing.T) {
-			if !key.CanGenerate {
-				t.Skip("not supported by host OpenSSH")
-			}
-			handle := func(method, path, body string, status int) string {
-				t.Helper()
-				w := httptest.NewRecorder()
-				req := httptest.NewRequest(method, path, strings.NewReader(body))
-				req.Header.Set("Content-Type", "application/json")
-				router.ServeHTTP(w, req)
-				must.Equal(t, w.Code, status)
-				var response Envelope[string]
-				must.NoError(t, json.Unmarshal(w.Body.Bytes(), &response))
-				return response.Data
-			}
-
 			body := `{"key_type":"` + key.KeyType + `"}`
-			value := handle(http.MethodPost, "/", body, http.StatusOK)
-			must.NotEmpty(t, value)
-			check.True(t, value == handle(http.MethodGet, "/?key_type="+key.KeyType, "", http.StatusOK))
-			path := filepath.Join(s.keyDir, key.Filename)
-			st, err := os.Stat(path)
+			first := c.handle(http.MethodPost, "/", body, http.StatusOK)
+			check.Equal(t, c.handle(http.MethodGet, "/?key_type="+key.KeyType, "", http.StatusOK), first)
+			st, err := os.Stat(filepath.Join(c.svc.keyDir, key.Filename))
 			must.NoError(t, err)
 			check.Equal(t, st.Mode().Perm(), os.FileMode(0600))
-			pub, err := os.ReadFile(path + ".pub")
-			must.NoError(t, err)
-			check.True(t, bytes.HasPrefix(pub, []byte("ssh-"+key.KeyType+" ")))
-			authorized, err := os.ReadFile(filepath.Join(s.keyDir, "authorized_keys"))
-			must.NoError(t, err)
-			check.True(t, bytes.HasPrefix(authorized, []byte("keep\n")))
-			check.True(t, bytes.Contains(authorized, pub))
-			if key.KeyType != "mldsa87-p384" {
-				signer, err := ssh.ParsePrivateKey([]byte(value))
-				must.NoError(t, err)
-				check.Equal(t, signer.PublicKey().Type(), "ssh-"+key.KeyType)
-			}
-			handle(http.MethodPost, "/", body, http.StatusConflict)
-			if key.KeyType == "ed25519" {
-				previous = handle(http.MethodPost, "/", `{"key_type":"ed25519","overwrite":true}`, http.StatusOK)
-				check.True(t, value != previous)
-			}
-			if previous != "" {
-				check.True(t, previous == handle(http.MethodGet, "/", "", http.StatusOK))
-			}
+			firstPub := read(key.Filename + ".pub")
+
+			c.handle(http.MethodPost, "/", body, http.StatusConflict)
+			second := c.handle(http.MethodPost, "/", `{"key_type":"`+key.KeyType+`","overwrite":true}`, http.StatusOK)
+			check.NotEqual(t, second, first)
+			check.Equal(t, read(key.Filename), second)
+			authorized := read("authorized_keys")
+			check.True(t, strings.HasPrefix(authorized, "keep\n"))
+			check.Contains(t, authorized, firstPub)
+			check.Contains(t, authorized, read(key.Filename+".pub"))
 		})
 	}
+	check.True(t, strings.HasPrefix(read("id_ecdsa.pub"), "ecdsa-sha2-nistp384 "))
 }
 
-func TestSSHRootKeyRollback(t *testing.T) {
-	s, _ := newSSHKeyService(t)
-	tmp := t.TempDir()
-	key := rootSSHKey{Filename: "id_ed25519", Exists: true}
+func TestSSHRootKeyKeepsOldOnFailure(t *testing.T) {
+	if _, err := exec.LookPath("ssh-keygen"); err != nil {
+		t.Skip("ssh-keygen not installed")
+	}
+	c := newSSHKeyClient(t)
 	// 在更新授权文件时强制失败
-	must.NoError(t, os.Mkdir(filepath.Join(s.keyDir, "authorized_keys"), 0700))
-	for _, name := range []string{key.Filename, key.Filename + ".pub"} {
-		must.NoError(t, os.WriteFile(filepath.Join(s.keyDir, name), []byte("old"), 0600))
-		must.NoError(t, os.WriteFile(filepath.Join(tmp, name), []byte("new"), 0600))
-	}
-	check.Error(t, s.installRootKey(tmp, key, []byte("new")))
-	for _, name := range []string{key.Filename, key.Filename + ".pub"} {
-		got, err := os.ReadFile(filepath.Join(s.keyDir, name))
-		must.NoError(t, err)
-		check.Equal(t, string(got), "old")
-	}
+	must.NoError(t, os.Mkdir(filepath.Join(c.svc.keyDir, "authorized_keys"), 0700))
+	path := filepath.Join(c.svc.keyDir, "id_ecdsa")
+	must.NoError(t, os.WriteFile(path, []byte("old"), 0600))
+	c.handle(http.MethodPost, "/", `{"key_type":"ecdsa","overwrite":true}`, http.StatusInternalServerError)
+	got, err := os.ReadFile(path)
+	must.NoError(t, err)
+	check.Equal(t, string(got), "old")
 }

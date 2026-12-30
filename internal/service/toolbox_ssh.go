@@ -10,10 +10,10 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/leonelquinteros/gotext"
 	"github.com/libtnb/chix/v2"
+	"github.com/samber/lo"
 	"github.com/spf13/cast"
 
 	"github.com/acepanel/panel/v3/internal/biz"
@@ -32,7 +32,6 @@ type ToolboxSSHService struct {
 	service  string
 	firewall firewall.Firewall
 	keyDir   string
-	keyMu    sync.Mutex
 }
 
 func NewToolboxSSHService(t *gotext.Locale, log *slog.Logger) *ToolboxSSHService {
@@ -201,19 +200,27 @@ func (s *ToolboxSSHService) UpdateRootPassword(w http.ResponseWriter, r *http.Re
 	Success(w, nil)
 }
 
+// rootSSHKey 可生成的 Root 密钥类型
 type rootSSHKey struct {
-	KeyType     string `json:"key_type"`
-	Filename    string `json:"filename"`
-	Exists      bool   `json:"exists"`
-	CanGenerate bool   `json:"can_generate"`
+	KeyType  string `json:"key_type"`
+	Filename string `json:"filename"`
+	Exists   bool   `json:"exists"`
+	args     []string
 }
 
-func (s *ToolboxSSHService) rootKeyFiles() []rootSSHKey {
+// rootKeys 列出已安装的 OpenSSH 支持的密钥类型，首项为默认值
+func (s *ToolboxSSHService) rootKeys(ctx context.Context) []rootSSHKey {
 	keys := []rootSSHKey{
+		{KeyType: "ecdsa", Filename: "id_ecdsa", args: []string{"-b", "384"}},
 		{KeyType: "ed25519", Filename: "id_ed25519"},
-		{KeyType: "rsa", Filename: "id_rsa"},
-		{KeyType: "mldsa44-ed25519", Filename: "id_mldsa44_ed25519"},
-		{KeyType: "mldsa87-p384", Filename: "id_mldsa87_p384"},
+		{KeyType: "rsa", Filename: "id_rsa", args: []string{"-b", "4096"}},
+	}
+	output, _ := shell.Command(ctx, "ssh", "-Q", "key").Output()
+	algorithms := strings.Fields(string(output))
+	for _, keyType := range []string{"mldsa44-ed25519", "mldsa87-p384"} {
+		if slices.Contains(algorithms, "ssh-"+keyType) {
+			keys = append(keys, rootSSHKey{KeyType: keyType, Filename: "id_" + strings.ReplaceAll(keyType, "-", "_")})
+		}
 	}
 	for i := range keys {
 		keys[i].Exists = io.Exists(filepath.Join(s.keyDir, keys[i].Filename))
@@ -221,89 +228,67 @@ func (s *ToolboxSSHService) rootKeyFiles() []rootSSHKey {
 	return keys
 }
 
-func (s *ToolboxSSHService) rootKeys(ctx context.Context) []rootSSHKey {
-	output, _ := shell.Command(ctx, "ssh", "-Q", "key").Output()
-	algorithms := strings.Fields(string(output))
-	// ssh-keygen 将支持的类型写到标准错误，并以非零状态退出
-	output, _ = shell.Command(ctx, "ssh-keygen", "-?").CombinedOutput()
-	usage := string(output)
-	keys := s.rootKeyFiles()
-	for i, key := range keys {
-		// 复合密钥精确匹配，排除旧版带 @openssh.com 后缀的实验格式
-		supported := slices.Contains(algorithms, "ssh-"+key.KeyType) ||
-			(len(algorithms) == 0 && !strings.HasPrefix(key.KeyType, "mldsa"))
-		keys[i].CanGenerate = supported && strings.Contains(usage, key.KeyType)
+func (s *ToolboxSSHService) rootKey(ctx context.Context, keyType string) (rootSSHKey, error) {
+	key, ok := lo.Find(s.rootKeys(ctx), func(key rootSSHKey) bool { return key.KeyType == keyType })
+	if !ok {
+		return key, errors.New(s.t.Get("this SSH key type is not supported by the installed OpenSSH tools"))
 	}
-	return keys
+	return key, nil
 }
 
-// GetRootKey 未指定类型时沿用原有密钥优先顺序
+// GetRootKey 获取 Root 私钥
 func (s *ToolboxSSHService) GetRootKey(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSSHRootKey](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
 		return
 	}
-	w.Header().Set("Cache-Control", "no-store")
-	for _, key := range s.rootKeyFiles() {
-		if !key.Exists || (req.KeyType != "" && key.KeyType != req.KeyType) {
-			continue
-		}
-		privateKey, err := io.Read(filepath.Join(s.keyDir, key.Filename))
-		if err != nil {
-			Error(w, http.StatusInternalServerError, s.t.Get("failed to read SSH private key: %v", err))
-			return
-		}
-		s.log.Info(s.t.Get("root ssh key viewed"), slog.String("type", biz.OperationTypeSSH), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("user", "root"), slog.String("key_type", key.KeyType))
-		Success(w, privateKey)
+	key, err := s.rootKey(r.Context(), req.KeyType)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
 		return
 	}
-	Success(w, "")
+	privateKey, err := io.Read(filepath.Join(s.keyDir, key.Filename))
+	if err != nil {
+		Error(w, http.StatusInternalServerError, s.t.Get("failed to read SSH private key: %v", err))
+		return
+	}
+
+	s.log.Info(s.t.Get("root ssh key viewed"), slog.String("type", biz.OperationTypeSSH), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("user", "root"), slog.String("key_type", key.KeyType))
+	w.Header().Set("Cache-Control", "no-store")
+	Success(w, privateKey)
 }
 
+// GenerateRootKey 生成 Root 密钥并授权登录
 func (s *ToolboxSSHService) GenerateRootKey(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.ToolboxSSHGenerateRootKey](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
 		return
 	}
-
-	if req.KeyType == "" {
-		req.KeyType, req.Overwrite = "ed25519", false
-	}
-	s.keyMu.Lock()
-	defer s.keyMu.Unlock()
-	for _, key := range s.rootKeys(r.Context()) {
-		if !key.CanGenerate || req.KeyType != key.KeyType {
-			continue
-		}
-		path := filepath.Join(s.keyDir, key.Filename)
-		if !key.Exists && io.Exists(path+".pub") {
-			Error(w, http.StatusConflict, s.t.Get("a public key already exists at %s, move it before generating a new key", path+".pub"))
-			return
-		}
-		if key.Exists && !req.Overwrite {
-			Error(w, http.StatusConflict, s.t.Get("SSH key already exists, confirm regeneration to replace it"))
-			return
-		}
-		privateKey, err := s.generateRootKey(r.Context(), key)
-		if err != nil {
-			Error(w, http.StatusInternalServerError, s.t.Get("failed to generate SSH key: %v", err))
-			return
-		}
-		s.log.Info(s.t.Get("root ssh key generated"), slog.String("type", biz.OperationTypeSSH), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("key_type", key.KeyType), slog.String("path", path))
-		w.Header().Set("Cache-Control", "no-store")
-		Success(w, privateKey)
+	key, err := s.rootKey(r.Context(), req.KeyType)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
 		return
 	}
-	Error(w, http.StatusUnprocessableEntity, s.t.Get("this SSH key type is not supported by the installed OpenSSH tools"))
+	if key.Exists && !req.Overwrite {
+		Error(w, http.StatusConflict, s.t.Get("SSH key already exists, confirm regeneration to replace it"))
+		return
+	}
+	privateKey, err := s.generateRootKey(r.Context(), key)
+	if err != nil {
+		Error(w, http.StatusInternalServerError, s.t.Get("failed to generate SSH key: %v", err))
+		return
+	}
+
+	s.log.Info(s.t.Get("root ssh key generated"), slog.String("type", biz.OperationTypeSSH), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("key_type", key.KeyType), slog.String("path", filepath.Join(s.keyDir, key.Filename)))
+	w.Header().Set("Cache-Control", "no-store")
+	Success(w, privateKey)
 }
 
+// generateRootKey 先授权新公钥再替换密钥文件，中途失败时旧密钥不受影响
 func (s *ToolboxSSHService) generateRootKey(ctx context.Context, key rootSSHKey) (string, error) {
 	if err := os.MkdirAll(s.keyDir, 0700); err != nil {
-		return "", err
-	}
-	if err := os.Chmod(s.keyDir, 0700); err != nil {
 		return "", err
 	}
 	tmp, err := os.MkdirTemp(s.keyDir, ".keygen-")
@@ -312,67 +297,41 @@ func (s *ToolboxSSHService) generateRootKey(ctx context.Context, key rootSSHKey)
 	}
 	defer func() { _ = os.RemoveAll(tmp) }()
 
-	// 在临时目录生成并确认公钥类型，避免失败时覆盖已有密钥
 	file := filepath.Join(tmp, key.Filename)
-	args := []string{"-q", "-t", key.KeyType, "-f", file, "-N", ""}
-	if key.KeyType == "rsa" {
-		args = append(args, "-b", "4096")
-	}
+	args := append([]string{"-q", "-t", key.KeyType, "-f", file, "-N", ""}, key.args...)
 	if out, err := shell.Command(ctx, "ssh-keygen", args...).CombinedOutput(); err != nil {
 		return "", fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
-	}
-	pubKey, err := io.Read(file + ".pub")
-	if err != nil {
-		return "", err
-	}
-	if !strings.HasPrefix(pubKey, "ssh-"+key.KeyType+" ") {
-		return "", errors.New(s.t.Get("unexpected SSH public key type"))
 	}
 	privateKey, err := io.Read(file)
 	if err != nil {
 		return "", err
 	}
-	authorized := filepath.Join(s.keyDir, "authorized_keys")
-	content, err := io.Read(authorized)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
+	publicKey, err := io.Read(file + ".pub")
+	if err != nil {
 		return "", err
 	}
-	if content != "" && !strings.HasSuffix(content, "\n") {
-		content += "\n"
-	}
-	if err = s.installRootKey(tmp, key, []byte(content+pubKey)); err != nil {
+
+	if err = s.authorize(publicKey); err != nil {
 		return "", err
+	}
+	for _, name := range []string{key.Filename, key.Filename + ".pub"} {
+		if err = os.Rename(filepath.Join(tmp, name), filepath.Join(s.keyDir, name)); err != nil {
+			return "", err
+		}
 	}
 	return privateKey, nil
 }
 
-// 新建密钥不能覆盖同名文件，重生成时暂存原文件以便授权失败后回滚
-func (s *ToolboxSSHService) installRootKey(tmp string, key rootSSHKey, authorized []byte) (err error) {
-	for _, name := range []string{key.Filename, key.Filename + ".pub"} {
-		src, dst := filepath.Join(tmp, name), filepath.Join(s.keyDir, name)
-		previous := src + ".old"
-		replace := key.Exists && io.Exists(dst)
-		if replace {
-			if err = os.Link(dst, previous); err != nil {
-				return err
-			}
-			err = os.Rename(src, dst)
-		} else {
-			err = os.Link(src, dst)
-		}
-		if err != nil {
-			return err
-		}
-		defer func() {
-			if err == nil {
-				return
-			}
-			if replace {
-				err = errors.Join(err, os.Rename(previous, dst))
-			} else {
-				err = errors.Join(err, os.Remove(dst))
-			}
-		}()
+// authorize 把公钥追加到 authorized_keys
+func (s *ToolboxSSHService) authorize(publicKey string) error {
+	path := filepath.Join(s.keyDir, "authorized_keys")
+	if content, _ := io.Read(path); content != "" && !strings.HasSuffix(content, "\n") {
+		publicKey = "\n" + publicKey
 	}
-	return io.WritePrivate(filepath.Join(s.keyDir, "authorized_keys"), authorized)
+	file, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	_, err = file.WriteString(publicKey)
+	return errors.Join(err, file.Close())
 }

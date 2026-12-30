@@ -24,7 +24,6 @@ interface RootKeyInfo {
   key_type: RootKeyType
   filename: string
   exists: boolean
-  can_generate: boolean
 }
 
 interface SshInfo {
@@ -38,6 +37,7 @@ interface SshInfo {
 
 const infoKey = ['toolbox-ssh', 'info']
 const keyLabels: Record<RootKeyType, string> = {
+  ecdsa: 'ECDSA P-384',
   ed25519: 'Ed25519',
   rsa: 'RSA-4096',
   'mldsa44-ed25519': 'ML-DSA-44 + Ed25519',
@@ -257,11 +257,11 @@ function RootPassword() {
 
 function RootKey({ info }: { info: SshInfo }) {
   const [selected, setSelected] = useState<RootKeyType>(
-    () => info.root_keys.find((key) => key.exists)?.key_type ?? 'ed25519',
+    () => info.root_keys.find((key) => key.exists)?.key_type ?? 'ecdsa',
   )
   const [privateKey, setPrivateKey] = useState('')
   const current = info.root_keys.find((key) => key.key_type === selected)!
-  const { key_type: type, filename, exists, can_generate: canGenerate } = current
+  const { key_type: type, filename, exists } = current
 
   // 私钥只在用户主动查看时读取，不进入查询缓存
   const { mutateAsync: handleKey, isPending } = useMutation({
@@ -275,11 +275,6 @@ function RootKey({ info }: { info: SshInfo }) {
       }
 
       const key = await toolboxSSH.rootKey(type)
-      if (!key) {
-        await queryClient.invalidateQueries({ queryKey: infoKey })
-        message.warning($gettext('SSH key not found'))
-        return
-      }
       if (action === 'download') downloadKey(key, filename)
       else setPrivateKey(key)
     },
@@ -308,12 +303,8 @@ function RootKey({ info }: { info: SshInfo }) {
             className="min-w-48 flex-1"
             value={type}
             options={info.root_keys.map((key) => ({
-              label:
-                key.can_generate || key.exists
-                  ? keyLabels[key.key_type]
-                  : `${keyLabels[key.key_type]} (${$gettext('Unsupported')})`,
+              label: keyLabels[key.key_type],
               value: key.key_type,
-              disabled: !key.can_generate && !key.exists,
             }))}
             disabled={isPending}
             onChange={setSelected}
@@ -336,7 +327,7 @@ function RootKey({ info }: { info: SshInfo }) {
               </AppButton>
             </>
           ) : (
-            <AppButton disabled={!canGenerate || isPending} onClick={() => handleKey('generate')}>
+            <AppButton disabled={isPending} onClick={() => handleKey('generate')}>
               {$gettext('Generate')}
             </AppButton>
           )}
@@ -363,21 +354,19 @@ function RootKey({ info }: { info: SshInfo }) {
               {sshCommand(info, info.port, `-i ${filename} `)}
             </Typography.Text>
             <Flex wrap gap="small">
-              {canGenerate && (
-                <ConfirmDialog
-                  type="danger"
-                  content={$gettext(
-                    'Replace %{ filename } and its public key? Back up the private key first. Previously authorized keys remain valid.',
-                    { filename },
-                  )}
-                  okText={$gettext('Regenerate')}
-                  onConfirm={() => handleKey('regenerate')}
-                >
-                  <AppButton danger disabled={isPending}>
-                    {$gettext('Regenerate')}
-                  </AppButton>
-                </ConfirmDialog>
-              )}
+              <ConfirmDialog
+                type="danger"
+                content={$gettext(
+                  'Replace %{ filename } and its public key? Back up the private key first. Previously authorized keys remain valid.',
+                  { filename },
+                )}
+                okText={$gettext('Regenerate')}
+                onConfirm={() => handleKey('regenerate')}
+              >
+                <AppButton danger disabled={isPending}>
+                  {$gettext('Regenerate')}
+                </AppButton>
+              </ConfirmDialog>
               <Flex wrap gap="small" className="ms-auto">
                 <AppButton icon={<CopyOutlined />} onClick={() => copyText(privateKey)}>
                   {$gettext('Copy')}

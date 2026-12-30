@@ -1,6 +1,6 @@
 import { http } from '@/utils/http'
 
-export type RootKeyType = 'ed25519' | 'rsa' | 'mldsa44-ed25519' | 'mldsa87-p384'
+export type RootKeyType = 'ecdsa' | 'ed25519' | 'rsa' | 'mldsa44-ed25519' | 'mldsa87-p384'
 
 export default {
   info: (): any => http.get('/toolbox_ssh/info'),

@@ -21,7 +21,7 @@ type ToolboxSSHRootPassword struct {
 }
 
 type ToolboxSSHRootKey struct {
-	KeyType string `query:"key_type" json:"key_type" validate:"in:ed25519,rsa,mldsa44-ed25519,mldsa87-p384"`
+	KeyType string `query:"key_type" json:"key_type" validate:"required && in:ecdsa,ed25519,rsa,mldsa44-ed25519,mldsa87-p384"`
 }
 
 type ToolboxSSHGenerateRootKey struct {
