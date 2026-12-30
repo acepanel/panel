@@ -16,7 +16,8 @@ import (
 	"github.com/acepanel/panel/v3/pkg/shell"
 )
 
-type applyFunc func(path string, typ fs.FileMode) error
+// applyFunc 作用于 root 内的一个条目
+type applyFunc func(root *os.Root, name string, typ fs.FileMode) error
 
 type lockedFile struct {
 	path  string
@@ -35,11 +36,16 @@ func Remove(path string) error {
 
 // Chmod 只改 path 自身，mode 为 chmod 命令的八进制值
 func Chmod(path string, mode os.FileMode) error {
-	info, err := os.Stat(path)
+	resolved, err := filepath.EvalSymlinks(path)
 	if err != nil {
 		return err
 	}
-	return applyEntry(path, info.Mode().Type(), chmodFn(mode))
+	return Lchmod(resolved, mode)
+}
+
+// Lchmod 同 Chmod，跳过符号链接
+func Lchmod(path string, mode os.FileMode) error {
+	return applyPath(path, chmodFn(mode).unlocked)
 }
 
 // ChmodR 同 chmod -R，只跟随起点的符号链接
@@ -47,7 +53,7 @@ func ChmodR(ctx context.Context, path string, mode os.FileMode) error {
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		path = resolved
 	}
-	return walkApply(ctx, path, chmodFn(mode))
+	return applyPath(path, chmodFn(mode).recursive(ctx))
 }
 
 // Chown 只改 path 自身，owner/group 可为名称或数字 id
@@ -56,11 +62,7 @@ func Chown(path, owner, group string) error {
 	if err != nil {
 		return err
 	}
-	info, err := os.Lstat(path)
-	if err != nil {
-		return err
-	}
-	return applyEntry(path, info.Mode().Type(), fn)
+	return applyPath(path, fn.unlocked)
 }
 
 func ChownR(ctx context.Context, path, owner, group string) error {
@@ -68,7 +70,7 @@ func ChownR(ctx context.Context, path, owner, group string) error {
 	if err != nil {
 		return err
 	}
-	return walkApply(ctx, path, fn)
+	return applyPath(path, fn.recursive(ctx))
 }
 
 func Exists(path string) bool {
@@ -126,42 +128,90 @@ func Size(ctx context.Context, path string) (int64, error) {
 	return strconv.ParseInt(parts[0], 10, 64)
 }
 
-// applyEntry 遇到 +i/+a 属性时解锁重试并恢复
-func applyEntry(path string, typ fs.FileMode, fn applyFunc) error {
-	err := fn(path, typ)
-	if !errors.Is(err, fs.ErrPermission) {
+// applyPath 经上级目录操作 path，不跟随符号链接
+func applyPath(path string, fn applyFunc) error {
+	dir := filepath.Dir(path)
+	name, err := filepath.Rel(dir, path)
+	if err != nil {
 		return err
 	}
-	lf, ok := unlockEntry(path)
-	if !ok {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
 		return err
 	}
-	defer relockAttr([]lockedFile{lf})
-	return fn(path, typ)
-}
-
-func chmodFn(mode os.FileMode) applyFunc {
-	return func(path string, typ fs.FileMode) error {
-		if typ&os.ModeSymlink != 0 {
-			return nil
-		}
-		if err := syscall.Chmod(path, uint32(mode)); err != nil {
-			return &os.PathError{Op: "chmod", Path: path, Err: err}
-		}
-		return nil
+	defer func() { _ = root.Close() }()
+	info, err := root.Lstat(name)
+	if err != nil {
+		return err
 	}
+	return fn(root, name, info.Mode().Type())
 }
 
-func walkApply(ctx context.Context, path string, fn applyFunc) error {
-	return filepath.WalkDir(path, func(p string, d fs.DirEntry, err error) error {
+// unlocked 遇到 +i/+a 属性时解锁重试并恢复
+func (fn applyFunc) unlocked(root *os.Root, name string, typ fs.FileMode) error {
+	err := fn(root, name, typ)
+	if !errors.Is(err, fs.ErrPermission) || (!typ.IsRegular() && !typ.IsDir()) {
+		return err
+	}
+	file, openErr := root.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	if openErr != nil {
+		return err
+	}
+	defer func() { _ = file.Close() }()
+	attrs := unlockFile(file)
+	if attrs == 0 {
+		return err
+	}
+	defer func() { _ = chattr.SetAttr(file, attrs) }()
+	return fn(root, name, typ)
+}
+
+// recursive 逐级打开目录，中途被换成链接也不会越界
+func (fn applyFunc) recursive(ctx context.Context) applyFunc {
+	var walk applyFunc
+	walk = func(root *os.Root, name string, typ fs.FileMode) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if err := fn.unlocked(root, name, typ); err != nil || !typ.IsDir() {
+			return err
+		}
+		sub, err := root.OpenRoot(name)
 		if err != nil {
 			return err
 		}
-		if err = ctx.Err(); err != nil {
+		defer func() { _ = sub.Close() }()
+		entries, err := fs.ReadDir(sub.FS(), ".")
+		if err != nil {
 			return err
 		}
-		return applyEntry(p, d.Type(), fn)
-	})
+		for _, e := range entries {
+			if err = walk(sub, e.Name(), e.Type()); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	return walk
+}
+
+func chmodFn(mode os.FileMode) applyFunc {
+	perm := mode.Perm()
+	if mode&syscall.S_ISUID != 0 {
+		perm |= os.ModeSetuid
+	}
+	if mode&syscall.S_ISGID != 0 {
+		perm |= os.ModeSetgid
+	}
+	if mode&syscall.S_ISVTX != 0 {
+		perm |= os.ModeSticky
+	}
+	return func(root *os.Root, name string, typ fs.FileMode) error {
+		if typ&os.ModeSymlink != 0 {
+			return nil
+		}
+		return root.Chmod(name, perm)
+	}
 }
 
 func chownFn(owner, group string) (applyFunc, error) {
@@ -185,8 +235,8 @@ func chownFn(owner, group string) (applyFunc, error) {
 	if err != nil {
 		return nil, err
 	}
-	return func(path string, _ fs.FileMode) error {
-		return os.Lchown(path, uid, gid)
+	return func(root *os.Root, name string, _ fs.FileMode) error {
+		return root.Lchown(name, uid, gid)
 	}, nil
 }
 
@@ -270,25 +320,31 @@ func unlockEntry(path string) (lockedFile, bool) {
 	if err != nil || (!info.Mode().IsRegular() && !info.IsDir()) {
 		return lockedFile{}, false
 	}
-	file, err := os.OpenFile(path, os.O_RDONLY, 0)
+	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return lockedFile{}, false
 	}
 	defer func() { _ = file.Close() }()
+	attrs := unlockFile(file)
+	return lockedFile{path: path, attrs: attrs}, attrs != 0
+}
+
+// unlockFile 解除 +i/+a，返回解除的属性
+func unlockFile(file *os.File) uint32 {
 	attrs, err := chattr.GetAttrs(file)
 	if err != nil {
-		return lockedFile{}, false
+		return 0
 	}
 	attrs &= chattr.FS_IMMUTABLE_FL | chattr.FS_APPEND_FL
 	if attrs == 0 || chattr.UnsetAttr(file, attrs) != nil {
-		return lockedFile{}, false
+		return 0
 	}
-	return lockedFile{path: path, attrs: attrs}, true
+	return attrs
 }
 
 func relockAttr(files []lockedFile) {
 	for _, f := range files {
-		file, err := os.OpenFile(f.path, os.O_RDONLY, 0)
+		file, err := os.OpenFile(f.path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 		if err != nil {
 			continue
 		}

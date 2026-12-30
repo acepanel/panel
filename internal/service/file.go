@@ -863,7 +863,7 @@ func (s *FileService) mkdirAll(path string) error {
 }
 
 func (s *FileService) setPermission(path string, mode stdos.FileMode, owner, group string) {
-	_ = io.Chmod(path, mode)
+	_ = io.Lchmod(path, mode)
 	_ = io.Chown(path, owner, group)
 }
 

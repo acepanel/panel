@@ -1,8 +1,10 @@
 package io
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
+	"syscall"
 	"testing"
 
 	"github.com/libtnb/assert/check"
@@ -98,6 +100,40 @@ func TestChmodKeepsSpecialBits(t *testing.T) {
 	check.True(t, info.Mode()&os.ModeSetuid != 0, check.Msgf("setuid 位应保留"))
 }
 
+func TestLchmodSkipsSymlink(t *testing.T) {
+	dir := t.TempDir()
+	target, link := filepath.Join(dir, "target"), filepath.Join(dir, "link")
+	must.NoError(t, Write(target, "x", 0600))
+	must.NoError(t, os.Symlink(target, link))
+
+	check.NoError(t, Lchmod(link, 0755))
+	info, err := os.Stat(target)
+	must.NoError(t, err)
+	check.Equal(t, info.Mode().Perm(), os.FileMode(0600))
+}
+
+func TestRecursiveStaysInRoot(t *testing.T) {
+	dir := t.TempDir()
+	site, outside := filepath.Join(dir, "site"), filepath.Join(dir, "outside")
+	must.NoError(t, Write(filepath.Join(site, "sub", "f.txt"), "x", 0644))
+	must.NoError(t, Write(filepath.Join(outside, "f.txt"), "x", 0600))
+
+	// 目录处理完、进入之前换成链接
+	var visited []string
+	swap := applyFunc(func(_ *os.Root, name string, _ os.FileMode) error {
+		visited = append(visited, name)
+		if name != "sub" {
+			return nil
+		}
+		return errors.Join(
+			os.Rename(filepath.Join(site, "sub"), filepath.Join(site, "old")),
+			os.Symlink(outside, filepath.Join(site, "sub")),
+		)
+	})
+	check.Error(t, applyPath(site, swap.recursive(t.Context())))
+	check.DeepEqual(t, visited, []string{"site", "sub"})
+}
+
 func TestUnlockTreeCoversDirsAndFiles(t *testing.T) {
 	tmpDir := t.TempDir()
 	sub := filepath.Join(tmpDir, "sub")
@@ -167,4 +203,44 @@ func TestMvMergeReplacesImmutable(t *testing.T) {
 	check.False(t, Exists(src), check.Msgf("源目录应已移走: %s", src))
 	checkTree(t, dst, map[string]string{".user.ini": "new", "index.php": "new"})
 	check.True(t, isImmutable(filepath.Join(dst, ".user.ini")), check.Msgf("覆盖后目标应保持 immutable"))
+}
+
+func TestNoFollow(t *testing.T) {
+	dir := t.TempDir()
+	target, link := filepath.Join(dir, "target"), filepath.Join(dir, "link")
+	must.NoError(t, Write(target, "old", 0600))
+	must.NoError(t, os.Symlink(target, link))
+
+	_, err := ReadNoFollow(link)
+	check.ErrorIs(t, err, errNotRegular)
+	check.ErrorIs(t, WriteNoFollow(link, "new", 0644), errNotRegular)
+	check.ErrorIs(t, Lock(link), errNotRegular)
+	data, _ := Read(target)
+	check.Equal(t, data, "old")
+
+	// 悬空链接不能借来新建文件
+	must.NoError(t, os.Remove(target))
+	check.ErrorIs(t, WriteNoFollow(link, "new", 0644), errNotRegular)
+	created, err := WriteNew(link, "new", 0644)
+	check.NoError(t, err)
+	check.False(t, created)
+	check.False(t, Exists(target))
+
+	// 管道不能卡住读取
+	fifo := filepath.Join(dir, "fifo")
+	must.NoError(t, syscall.Mkfifo(fifo, 0644))
+	_, err = ReadNoFollow(fifo)
+	check.ErrorIs(t, err, errNotRegular)
+
+	file := filepath.Join(dir, "file")
+	created, err = WriteNew(file, "a", 0644)
+	check.NoError(t, err)
+	check.True(t, created)
+	created, err = WriteNew(file, "b", 0644)
+	check.NoError(t, err)
+	check.False(t, created)
+	check.NoError(t, WriteNoFollow(file, "c", 0644))
+	data, err = ReadNoFollow(file)
+	check.NoError(t, err)
+	check.Equal(t, data, "c")
 }

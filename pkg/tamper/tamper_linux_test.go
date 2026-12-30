@@ -105,6 +105,44 @@ func TestChattrMode(t *testing.T) {
 	t.Log("chattr 模式: 保护生效、非保护放行、停止后恢复 ✓")
 }
 
+func TestChattrModeSpecialFiles(t *testing.T) {
+	if os.Geteuid() != 0 {
+		t.Skip("需要 root")
+	}
+	dir := t.TempDir()
+	if !chattrSupported(dir) {
+		t.Skip("文件系统不支持 immutable 属性")
+	}
+	root, outside := filepath.Join(dir, "public"), filepath.Join(dir, "outside")
+	must.NoError(t, os.Mkdir(root, 0755))
+	writeFile(t, outside, "x")
+	must.NoError(t, os.Symlink(outside, filepath.Join(root, "old.php")))
+
+	m, err := NewManager(Config{
+		Mode:  ModeChattr,
+		Rules: []Rule{{Name: "test", Paths: []string{root}, Exts: []string{"php"}}},
+	}, newLocale(), newLogger())
+	must.NoError(t, err)
+	must.NoError(t, m.Start())
+	defer func() { _ = m.Stop() }()
+
+	must.NoError(t, os.Symlink(outside, filepath.Join(root, "new.php")))
+	must.NoError(t, unix.Mkfifo(filepath.Join(root, "fifo.php"), 0644))
+	file := filepath.Join(root, "file.php")
+	writeFile(t, file, "x")
+
+	// 管道不能卡住后续文件的加锁
+	locked := false
+	for range 100 {
+		if locked = tryWrite(file); locked {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	check.True(t, locked)
+	check.False(t, tryWrite(outside), check.Msgf("不应锁定链接目标"))
+}
+
 func TestEBPFMode(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("需要 root")
@@ -287,6 +325,7 @@ func TestRelockDropsReplacedInode(t *testing.T) {
 	eng := &fakeEngine{}
 	m := &Manager{
 		cfg:       Config{Rules: []Rule{{Paths: []string{dir}}}},
+		roots:     ruleRoots{dir},
 		t:         newLocale(),
 		log:       newLogger(),
 		eng:       eng,
@@ -316,6 +355,62 @@ func TestRelockDropsReplacedInode(t *testing.T) {
 	check.Len(t, m.entries, 1)
 }
 
+func TestRelockIgnoresUncovered(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "public")
+	must.NoError(t, os.Mkdir(root, 0755))
+	eng := &fakeEngine{}
+	m := &Manager{
+		cfg:       Config{Rules: []Rule{{Paths: []string{root}, Exts: []string{"php"}}}},
+		t:         newLocale(),
+		log:       newLogger(),
+		roots:     ruleRoots{root},
+		eng:       eng,
+		entries:   make(map[string]fileEntry),
+		inodePath: make(map[fileKey]string),
+	}
+	paths := []string{filepath.Join(dir, "a.php"), filepath.Join(root, "b.txt"), filepath.Join(root, "c.php")}
+	for _, p := range paths {
+		writeFile(t, p, "x")
+	}
+
+	m.Relock(paths)
+	must.Len(t, eng.applied, 1)
+	check.Equal(t, eng.applied[0].path, paths[2])
+}
+
+func TestRuleRootsRejectSymlink(t *testing.T) {
+	dir := t.TempDir()
+	root, outside := filepath.Join(dir, "site", "public"), filepath.Join(dir, "outside")
+	must.NoError(t, os.MkdirAll(filepath.Join(root, "real"), 0755))
+	must.NoError(t, os.Mkdir(outside, 0755))
+	writeFile(t, filepath.Join(root, "real", "f"), "x")
+	writeFile(t, filepath.Join(outside, "f"), "x")
+	must.NoError(t, os.Symlink(outside, filepath.Join(root, "sub")))
+	must.NoError(t, os.Symlink(filepath.Join(outside, "f"), filepath.Join(root, "link")))
+	roots := ruleRoots{root}
+
+	f, err := roots.open(filepath.Join(root, "real", "f"), unix.O_RDONLY)
+	must.NoError(t, err)
+	_ = f.Close()
+	for _, p := range []string{filepath.Join(root, "sub", "f"), filepath.Join(root, "link"), filepath.Join(outside, "f")} {
+		_, err = roots.open(p, unix.O_RDONLY)
+		check.Error(t, err, check.Msgf("应拒绝 %s", p))
+	}
+
+	check.Error(t, roots.unlink(filepath.Join(root, "sub", "f")))
+	check.NoError(t, roots.unlink(filepath.Join(root, "link")))
+	check.NoError(t, roots.unlink(filepath.Join(root, "real", "f")))
+	_, err = os.Lstat(filepath.Join(outside, "f"))
+	check.NoError(t, err)
+
+	// 根自身被换成链接
+	must.NoError(t, os.RemoveAll(root))
+	must.NoError(t, os.Symlink(outside, root))
+	_, err = roots.open(filepath.Join(root, "f"), unix.O_RDONLY)
+	check.Error(t, err)
+}
+
 func TestRelockKeepsSameInode(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "index.php")
@@ -324,6 +419,7 @@ func TestRelockKeepsSameInode(t *testing.T) {
 	eng := &fakeEngine{}
 	m := &Manager{
 		cfg:       Config{Rules: []Rule{{Paths: []string{dir}}}},
+		roots:     ruleRoots{dir},
 		t:         newLocale(),
 		log:       newLogger(),
 		eng:       eng,

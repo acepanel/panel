@@ -260,6 +260,60 @@ func TestWebsiteUpdateHtaccess(t *testing.T) {
 	check.Equal(t, read(sitePath), edited)
 }
 
+// 网站目录归 www 所有，其中的链接不能把 root 的读写引到目录外
+func TestWebsiteSymlink(t *testing.T) {
+	repo, siteDir := newWebsiteRepoForTest(t)
+	sitePath := filepath.Join(siteDir, "public")
+	subRoot := filepath.Join(sitePath, "web")
+	outside := t.TempDir()
+	must.NoError(t, os.MkdirAll(subRoot, 0755))
+	website := &biz.Website{Name: "demo", Type: biz.WebsiteTypePHP, Status: true, Path: sitePath}
+	must.NoError(t, repo.db.Create(website).Error)
+	save := func(runRoot string) error {
+		_, err := repo.Update(context.Background(), &request.WebsiteUpdate{
+			ID:          website.ID,
+			Listens:     []webservertypes.Listen{{Address: "80"}},
+			Domains:     []string{"demo.test"},
+			Path:        sitePath,
+			Root:        runRoot,
+			Index:       []string{"index.php"},
+			OpenBasedir: true,
+		})
+		return err
+	}
+	must.NoError(t, save(sitePath))
+
+	secret := filepath.Join(outside, "secret")
+	must.NoError(t, io.Write(secret, "open_basedir secret", 0600))
+	must.NoError(t, os.Symlink(secret, filepath.Join(subRoot, ".user.ini")))
+	check.Error(t, save(subRoot))
+	_, err := repo.backupConfig(website, &types.WebsiteSetting{Root: subRoot}, "test")
+	check.Error(t, err)
+	content, _ := io.Read(secret)
+	check.Equal(t, content, "open_basedir secret")
+}
+
+func TestWebsiteCreateSymlink(t *testing.T) {
+	if os.Geteuid() != 0 {
+		t.Skip("需要 root")
+	}
+	repo, _ := newWebsiteRepoForTest(t)
+	outside := t.TempDir()
+	reused := filepath.Join(app.Root, "reused")
+	must.NoError(t, os.MkdirAll(reused, 0755))
+	files := []string{"index.html", "404.html", ".user.ini"}
+	for _, name := range files {
+		must.NoError(t, os.Symlink(filepath.Join(outside, name), filepath.Join(reused, name)))
+	}
+	_, err := repo.Create(context.Background(), &request.WebsiteCreate{
+		Type: "php", Name: "new", Listens: []string{"80"}, Domains: []string{"new.test"}, Path: reused,
+	})
+	must.NoError(t, err)
+	for _, name := range files {
+		check.False(t, io.Exists(filepath.Join(outside, name)), check.Msgf("不应创建 %s", name))
+	}
+}
+
 func TestWebsiteRestoreConfig(t *testing.T) {
 	repo, siteDir := newWebsiteRepoForTest(t)
 	configDir := filepath.Join(siteDir, "config")
@@ -275,7 +329,7 @@ func TestWebsiteRestoreConfig(t *testing.T) {
 		configDir:     configDir,
 		backupDir:     configDir + ".bak",
 		userIni:       userIni,
-		userIniData:   []byte("old"),
+		userIniData:   "old",
 		userIniExists: true,
 	}
 
@@ -287,7 +341,7 @@ func TestWebsiteRestoreConfig(t *testing.T) {
 	must.NoError(t, repo.db.Save(&changed).Error)
 
 	cause := errors.New("rebuild failed")
-	err := repo.restoreConfig(context.Background(), backup, cause)
+	err := repo.restoreConfig(backup, cause)
 	must.Error(t, err)
 	check.Equal(t, err.Error(), cause.Error())
 
@@ -376,7 +430,7 @@ func TestWebsiteSwitchTypeSPAConfig(t *testing.T) {
 		req := &request.WebsiteSwitchType{ID: website.ID, Type: string(biz.WebsiteTypeProxy), Proxy: "http://127.0.0.1:3000"}
 		update := repo.switchTypeUpdate(d, biz.WebsiteTypeStatic, biz.WebsiteTypeProxy, req, setting)
 		website.Type = biz.WebsiteTypeProxy
-		must.NoError(t, repo.rebuildVhost(context.Background(), d, website, update))
+		must.NoError(t, repo.rebuildVhost(d, website, update))
 
 		configDir := filepath.Join(siteDir, "config")
 		check.False(t, io.Exists(filepath.Join(configDir, "site", "800-spa.conf")))
@@ -421,7 +475,7 @@ func TestWebsiteSwitchTypeSPAConfig(t *testing.T) {
 		req := &request.WebsiteSwitchType{ID: website.ID, Type: string(biz.WebsiteTypePHP), PHP: 84}
 		update := repo.switchTypeUpdate(d, biz.WebsiteTypeStatic, biz.WebsiteTypePHP, req, setting)
 		website.Type = biz.WebsiteTypePHP
-		must.NoError(t, repo.rebuildVhost(context.Background(), d, website, update))
+		must.NoError(t, repo.rebuildVhost(d, website, update))
 
 		configDir := filepath.Join(siteDir, "config")
 		check.False(t, io.Exists(filepath.Join(configDir, "site", "800-spa.conf")))
@@ -454,7 +508,7 @@ func TestWebsiteSwitchTypeSPAConfig(t *testing.T) {
 		req := &request.WebsiteSwitchType{ID: website.ID, Type: string(biz.WebsiteTypeStatic)}
 		update := repo.switchTypeUpdate(d, biz.WebsiteTypePHP, biz.WebsiteTypeStatic, req, setting)
 		website.Type = biz.WebsiteTypeStatic
-		must.NoError(t, repo.rebuildVhost(context.Background(), d, website, update))
+		must.NoError(t, repo.rebuildVhost(d, website, update))
 
 		configDir := filepath.Join(siteDir, "config")
 		check.True(t, io.Exists(filepath.Join(configDir, "site", "800-spa.conf")))
@@ -489,7 +543,7 @@ func TestWebsiteSwitchTypeSPAConfig(t *testing.T) {
 		req := &request.WebsiteSwitchType{ID: website.ID, Type: string(biz.WebsiteTypeStatic)}
 		update := repo.switchTypeUpdate(d, biz.WebsiteTypePHP, biz.WebsiteTypeStatic, req, setting)
 		website.Type = biz.WebsiteTypeStatic
-		must.NoError(t, repo.rebuildVhost(context.Background(), d, website, update))
+		must.NoError(t, repo.rebuildVhost(d, website, update))
 
 		configDir := filepath.Join(siteDir, "config")
 		check.False(t, io.Exists(filepath.Join(configDir, "site", "800-spa.conf")))

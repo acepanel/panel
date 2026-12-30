@@ -18,7 +18,6 @@ import (
 	"github.com/acepanel/panel/v3/internal/biz"
 	"github.com/acepanel/panel/v3/internal/request"
 	"github.com/acepanel/panel/v3/pkg/io"
-	"github.com/acepanel/panel/v3/pkg/shell"
 	"github.com/acepanel/panel/v3/pkg/types"
 	"github.com/acepanel/panel/v3/pkg/webserver"
 	webservertypes "github.com/acepanel/panel/v3/pkg/webserver/types"
@@ -30,7 +29,7 @@ type configBackup struct {
 	configDir     string
 	backupDir     string
 	userIni       string
-	userIniData   []byte
+	userIniData   string
 	userIniExists bool
 	openBasedir   bool
 }
@@ -66,17 +65,17 @@ func (r *websiteRepo) SwitchType(ctx context.Context, req *request.WebsiteSwitch
 
 	oldType := website.Type
 	website.Type = targetType
-	if err = r.rebuildVhost(ctx, d, website, update); err != nil {
-		return nil, r.restoreConfig(restoreCtx, backup, err)
+	if err = r.rebuildVhost(d, website, update); err != nil {
+		return nil, r.restoreConfig(backup, err)
 	}
 
 	if oldType == biz.WebsiteTypePHP && targetType != biz.WebsiteTypePHP && setting.OpenBasedir {
 		if err = io.Remove(backup.userIni); err != nil {
-			return nil, r.restoreConfig(restoreCtx, backup, err)
+			return nil, r.restoreConfig(backup, err)
 		}
 	}
 	if err = r.ReloadWebServer(ctx); err != nil {
-		err = r.restoreConfig(restoreCtx, backup, err)
+		err = r.restoreConfig(backup, err)
 		return nil, errors.Join(err, r.ReloadWebServer(restoreCtx))
 	}
 
@@ -152,16 +151,16 @@ func (r *websiteRepo) ResetConfig(ctx context.Context, id uint) error {
 	}
 	if website.Type == biz.WebsiteTypePHP {
 		if err = io.Remove(backup.userIni); err != nil {
-			return r.restoreConfig(resetCtx, backup, err)
+			return r.restoreConfig(backup, err)
 		}
 	}
 
 	website.Status = true
-	if err = r.rebuildVhost(resetCtx, d, website, update); err != nil {
-		return r.restoreConfig(resetCtx, backup, err)
+	if err = r.rebuildVhost(d, website, update); err != nil {
+		return r.restoreConfig(backup, err)
 	}
 	if err = io.ChmodR(resetCtx, backup.configDir, 0600); err != nil {
-		return r.restoreConfig(resetCtx, backup, err)
+		return r.restoreConfig(backup, err)
 	}
 	_ = io.Remove(backup.backupDir)
 
@@ -231,8 +230,8 @@ func (r *websiteRepo) Rebuild(ctx context.Context, website *biz.Website) (bool, 
 	if err != nil {
 		return false, nil, err
 	}
-	if err = r.rebuildVhost(ctx, d, website, update); err != nil {
-		return false, nil, r.restoreConfig(context.WithoutCancel(ctx), backup, err)
+	if err = r.rebuildVhost(d, website, update); err != nil {
+		return false, nil, r.restoreConfig(backup, err)
 	}
 
 	_ = io.Remove(backup.backupDir)
@@ -405,7 +404,7 @@ func (r *websiteRepo) backupConfig(
 		openBasedir: setting.OpenBasedir,
 	}
 
-	data, err := os.ReadFile(backup.userIni)
+	data, err := io.ReadNoFollow(backup.userIni)
 	if err != nil && !os.IsNotExist(err) {
 		return nil, err
 	}
@@ -422,7 +421,7 @@ func (r *websiteRepo) backupConfig(
 }
 
 // restoreConfig 按快照还原，返回合并后的错误
-func (r *websiteRepo) restoreConfig(ctx context.Context, backup *configBackup, cause error) error {
+func (r *websiteRepo) restoreConfig(backup *configBackup, cause error) error {
 	err := errors.Join(
 		cause,
 		io.Remove(backup.configDir),
@@ -438,10 +437,9 @@ func (r *websiteRepo) restoreConfig(ctx context.Context, backup *configBackup, c
 		io.Remove(backup.userIni),
 	)
 	if backup.userIniExists {
-		err = errors.Join(err, io.Write(backup.userIni, string(backup.userIniData), 0644))
+		err = errors.Join(err, io.WriteNoFollow(backup.userIni, backup.userIniData, 0644))
 		if backup.openBasedir {
-			_, attrErr := shell.Execf(ctx, `chattr +i '%s'`, backup.userIni)
-			err = errors.Join(err, attrErr)
+			err = errors.Join(err, io.Lock(backup.userIni))
 		}
 	}
 
@@ -450,7 +448,6 @@ func (r *websiteRepo) restoreConfig(ctx context.Context, backup *configBackup, c
 
 // rebuildVhost 在空配置目录中重建 vhost
 func (r *websiteRepo) rebuildVhost(
-	ctx context.Context,
 	d webserver.Dialect,
 	website *biz.Website,
 	update *request.WebsiteUpdate,
@@ -465,7 +462,7 @@ func (r *websiteRepo) rebuildVhost(
 			Content: d.SPAConf(),
 		}}, update.CustomConfigs...)
 	}
-	if err := r.applyUpdate(ctx, update, website); err != nil {
+	if err := r.applyUpdate(update, website); err != nil {
 		return err
 	}
 

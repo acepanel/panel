@@ -5,17 +5,16 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
+
+	"github.com/acepanel/panel/v3/pkg/io"
 )
 
 // Htaccess 网站根目录下的 .htaccess，值为根目录
 type Htaccess string
 
 func (h Htaccess) Read() string {
-	content, err := os.ReadFile(h.path())
-	if err != nil {
-		return ""
-	}
-	return string(content)
+	content, _ := io.ReadNoFollow(h.path())
+	return content
 }
 
 // Write 内容为空时删除文件，内容未变时不写入
@@ -31,15 +30,18 @@ func (h Htaccess) Write(content string) error {
 		return nil
 	}
 
-	_, statErr := os.Stat(path)
-	if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+	created, err := io.WriteNew(path, content, 0644)
+	if err == nil && !created {
+		err = io.WriteNoFollow(path, content, 0644)
+	}
+	if err != nil {
 		return fmt.Errorf("failed to write .htaccess: %w", err)
 	}
 	// 新建文件沿用根目录的属主，供网站程序改写
-	if os.IsNotExist(statErr) {
+	if created {
 		if info, err := os.Stat(string(h)); err == nil {
 			if stat, ok := info.Sys().(*syscall.Stat_t); ok {
-				_ = os.Chown(path, int(stat.Uid), int(stat.Gid))
+				_ = os.Lchown(path, int(stat.Uid), int(stat.Gid))
 			}
 		}
 	}

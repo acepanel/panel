@@ -32,6 +32,7 @@ type Manager struct {
 	cfg    Config
 	t      *gotext.Locale
 	log    *slog.Logger
+	roots  ruleRoots
 	eng    engine
 	isEBPF bool
 
@@ -59,6 +60,9 @@ func NewManager(cfg Config, t *gotext.Locale, log *slog.Logger) (*Manager, error
 		out:       make(chan Event, 256),
 		closed:    make(chan struct{}),
 	}
+	for _, r := range cfg.Rules {
+		m.roots = append(m.roots, r.Paths...)
+	}
 
 	switch cfg.Mode {
 	case ModeEBPF:
@@ -77,7 +81,7 @@ func NewManager(cfg Config, t *gotext.Locale, log *slog.Logger) (*Manager, error
 		m.eng = eng
 		m.isEBPF = true
 	case ModeChattr:
-		m.eng = newChattrEngine()
+		m.eng = newChattrEngine(m.roots)
 	default:
 		return nil, fmt.Errorf("unknown tamper mode: %s", cfg.Mode)
 	}
@@ -159,7 +163,7 @@ func (m *Manager) Stats() Stats {
 }
 
 func (m *Manager) Unlock(paths []string) {
-	entries := statEntries(paths)
+	entries := m.statEntries(paths)
 	m.forget(entries)
 	_ = m.eng.remove(entries)
 }
@@ -167,7 +171,7 @@ func (m *Manager) Unlock(paths []string) {
 // Relock 重新登记移动或替换后的路径
 func (m *Manager) Relock(paths []string) {
 	refreshMountDevs()
-	entries := statEntries(paths)
+	entries := m.statEntries(paths)
 	for i := range entries {
 		if entries[i].isDir {
 			if r := m.ruleOf(entries[i].path); r != nil {
@@ -394,11 +398,11 @@ func (m *Manager) onCreate(path string) {
 
 	if m.cfg.BlockNewFiles {
 		// 整树模式父目录带 +a，删除前须临时解除
-		if err := os.Remove(path); err != nil && len(rule.Exts) == 0 {
+		if err := m.roots.unlink(path); err != nil && len(rule.Exts) == 0 {
 			if _, ok := m.eng.(*chattrEngine); ok {
 				parent := []fileEntry{{path: filepath.Dir(path), isDir: true}}
 				_ = m.eng.remove(parent)
-				_ = os.Remove(path)
+				_ = m.roots.unlink(path)
 				_ = m.eng.apply(parent)
 			}
 		}
@@ -458,7 +462,7 @@ func (m *Manager) forwardEvents(ch <-chan Event) {
 func (m *Manager) handleCreate(ev Event) {
 	var entries []fileEntry
 	for range 5 {
-		if entries = statEntries([]string{ev.Path}); len(entries) > 0 {
+		if entries = m.statEntries([]string{ev.Path}); len(entries) > 0 {
 			break
 		}
 		time.Sleep(10 * time.Millisecond)
@@ -678,17 +682,63 @@ func walkRule(mounts []mountDev, root string, rule *Rule, emit func(fileEntry)) 
 	})
 }
 
-// statEntries 实时读取路径的设备号与 inode
-func statEntries(paths []string) []fileEntry {
+// statEntries 实时读取受保护路径的设备号与 inode
+func (m *Manager) statEntries(paths []string) []fileEntry {
 	mounts := cachedMountDevs()
 	entries := make([]fileEntry, 0, len(paths))
 	for _, p := range paths {
-		info, err := os.Lstat(p)
+		f, err := m.roots.open(p, unix.O_PATH)
 		if err != nil {
 			continue
 		}
-		dev, ino := statOf(mounts, p)
-		entries = append(entries, fileEntry{path: p, dev: dev, inode: ino, isDir: info.IsDir()})
+		var st syscall.Stat_t
+		err = syscall.Fstat(int(f.Fd()), &st)
+		_ = f.Close()
+		isDir := st.Mode&syscall.S_IFMT == syscall.S_IFDIR
+		if err != nil || !Covered(m.cfg.Rules, p, isDir) {
+			continue
+		}
+		entries = append(entries, fileEntry{path: p, dev: devOfPath(mounts, p, &st), inode: st.Ino, isDir: isDir})
 	}
 	return entries
+}
+
+// ruleRoots 规则根目录，其内的路径途经符号链接时一律拒绝
+type ruleRoots []string
+
+func (r ruleRoots) open(path string, flags uint64) (*os.File, error) {
+	for _, root := range r {
+		if !UnderRoot(path, root) {
+			continue
+		}
+		// 从上级打开，根自身被换成链接时也拒绝
+		base := filepath.Dir(filepath.Clean(root))
+		name, err := filepath.Rel(base, path)
+		if err != nil {
+			return nil, err
+		}
+		dir, err := unix.Open(base, unix.O_PATH|unix.O_DIRECTORY|unix.O_CLOEXEC, 0)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = unix.Close(dir) }()
+		fd, err := unix.Openat2(dir, name, &unix.OpenHow{
+			Flags:   flags | unix.O_NOFOLLOW | unix.O_CLOEXEC,
+			Resolve: unix.RESOLVE_NO_SYMLINKS,
+		})
+		if err != nil {
+			return nil, err
+		}
+		return os.NewFile(uintptr(fd), path), nil
+	}
+	return nil, fs.ErrNotExist
+}
+
+func (r ruleRoots) unlink(path string) error {
+	dir, err := r.open(filepath.Dir(path), unix.O_PATH|unix.O_DIRECTORY)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = dir.Close() }()
+	return unix.Unlinkat(int(dir.Fd()), filepath.Base(path), 0)
 }

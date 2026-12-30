@@ -38,3 +38,22 @@ func TestHtaccess(t *testing.T) {
 	_, err = os.Stat(path)
 	check.True(t, os.IsNotExist(err))
 }
+
+func TestHtaccessSymlink(t *testing.T) {
+	dir := t.TempDir()
+	root, target := filepath.Join(dir, "public"), filepath.Join(dir, "target")
+	must.NoError(t, os.Mkdir(root, 0755))
+	must.NoError(t, os.Symlink(target, filepath.Join(root, ".htaccess")))
+	h := Htaccess(root)
+
+	check.Error(t, h.Write("new"))
+	_, err := os.Lstat(target)
+	check.True(t, os.IsNotExist(err))
+
+	must.NoError(t, os.WriteFile(target, []byte("secret"), 0600))
+	check.Equal(t, h.Read(), "")
+	check.Error(t, h.Write("new"))
+	data, err := os.ReadFile(target)
+	must.NoError(t, err)
+	check.Equal(t, string(data), "secret")
+}

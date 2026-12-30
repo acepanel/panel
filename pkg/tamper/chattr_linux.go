@@ -3,15 +3,17 @@
 package tamper
 
 import (
-	"os"
+	"golang.org/x/sys/unix"
 
 	"github.com/acepanel/panel/v3/pkg/chattr"
 )
 
 // chattrEngine 用 chattr 属性实现防篡改
-type chattrEngine struct{}
+type chattrEngine struct {
+	roots ruleRoots
+}
 
-func newChattrEngine() *chattrEngine { return &chattrEngine{} }
+func newChattrEngine(roots ruleRoots) *chattrEngine { return &chattrEngine{roots: roots} }
 
 func (c *chattrEngine) apply(entries []fileEntry) error {
 	for _, e := range entries {
@@ -57,7 +59,7 @@ func (c *chattrEngine) events() <-chan Event { return nil }
 func (c *chattrEngine) close() error { return nil }
 
 func (c *chattrEngine) setFlag(path string, flag uint32) error {
-	f, err := os.Open(path)
+	f, err := c.roots.open(path, unix.O_RDONLY|unix.O_NONBLOCK)
 	if err != nil {
 		return err
 	}
@@ -66,7 +68,7 @@ func (c *chattrEngine) setFlag(path string, flag uint32) error {
 }
 
 func (c *chattrEngine) unsetFlag(path string, flag uint32) error {
-	f, err := os.Open(path)
+	f, err := c.roots.open(path, unix.O_RDONLY|unix.O_NONBLOCK)
 	if err != nil {
 		return err
 	}
