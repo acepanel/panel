@@ -95,89 +95,19 @@ func (s *EnvironmentPHPService) PHPInfo(w http.ResponseWriter, r *http.Request) 
 }
 
 func (s *EnvironmentPHPService) GetConfig(w http.ResponseWriter, r *http.Request) {
-	version, ok := s.bindVersion(w, r)
-	if !ok {
-		return
-	}
-
-	path := s.phpPath(version, "etc/php.ini")
-	ini, err := io.Read(path)
-	if err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("php config viewed"), slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(version)), slog.String("path", path))
-
-	Success(w, ini)
+	s.viewConfig(w, r, "etc/php.ini", s.t.Get("php config viewed"))
 }
 
 func (s *EnvironmentPHPService) UpdateConfig(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.EnvironmentPHPUpdateConfig](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-	if !s.installed(w, req.Version) {
-		return
-	}
-
-	path := s.phpPath(req.Version, "etc/php.ini")
-	if err = io.Write(path, req.Config, 0644); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	if err = s.applyLSAPI(r.Context(), req.Version); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("php config saved"), slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(req.Version)), slog.String("path", path))
-
-	Success(w, nil)
+	s.saveConfig(w, r, "etc/php.ini", s.t.Get("php config saved"))
 }
 
 func (s *EnvironmentPHPService) GetFPMConfig(w http.ResponseWriter, r *http.Request) {
-	version, ok := s.bindVersion(w, r)
-	if !ok {
-		return
-	}
-
-	path := s.phpPath(version, "etc/php-fpm.conf")
-	ini, err := io.Read(path)
-	if err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("php-fpm config viewed"), slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(version)), slog.String("path", path))
-
-	Success(w, ini)
+	s.viewConfig(w, r, "etc/php-fpm.conf", s.t.Get("php-fpm config viewed"))
 }
 
 func (s *EnvironmentPHPService) UpdateFPMConfig(w http.ResponseWriter, r *http.Request) {
-	req, err := Bind[request.EnvironmentPHPUpdateConfig](r)
-	if err != nil {
-		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-	if !s.installed(w, req.Version) {
-		return
-	}
-
-	path := s.phpPath(req.Version, "etc/php-fpm.conf")
-	if err = io.Write(path, req.Config, 0644); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-	if err = s.applyLSAPI(r.Context(), req.Version); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
-		return
-	}
-
-	s.log.Info(s.t.Get("php-fpm config saved"), slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(req.Version)), slog.String("path", path))
-
-	Success(w, nil)
+	s.saveConfig(w, r, "etc/php-fpm.conf", s.t.Get("php-fpm config saved"))
 }
 
 func (s *EnvironmentPHPService) Load(w http.ResponseWriter, r *http.Request) {
@@ -629,6 +559,49 @@ func (s *EnvironmentPHPService) SetComposerMirror(w http.ResponseWriter, r *http
 	}
 
 	s.log.Info(s.t.Get("composer mirror set"), slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(req.Version)), slog.String("mirror", redactURL(req.Mirror)))
+
+	Success(w, nil)
+}
+
+func (s *EnvironmentPHPService) viewConfig(w http.ResponseWriter, r *http.Request, rel, msg string) {
+	version, ok := s.bindVersion(w, r)
+	if !ok {
+		return
+	}
+
+	path := s.phpPath(version, rel)
+	config, err := io.Read(path)
+	if err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
+
+	s.log.Info(msg, slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(version)), slog.String("path", path))
+
+	Success(w, config)
+}
+
+func (s *EnvironmentPHPService) saveConfig(w http.ResponseWriter, r *http.Request, rel, msg string) {
+	req, err := Bind[request.EnvironmentPHPUpdateConfig](r)
+	if err != nil {
+		Error(w, http.StatusUnprocessableEntity, "%v", err)
+		return
+	}
+	if !s.installed(w, req.Version) {
+		return
+	}
+
+	path := s.phpPath(req.Version, rel)
+	if err = io.Write(path, req.Config, 0644); err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
+	if err = s.applyLSAPI(r.Context(), req.Version); err != nil {
+		Error(w, http.StatusInternalServerError, "%v", err)
+		return
+	}
+
+	s.log.Info(msg, slog.String("type", biz.OperationTypeEnvironment), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.Uint64("version", uint64(req.Version)), slog.String("path", path))
 
 	Success(w, nil)
 }

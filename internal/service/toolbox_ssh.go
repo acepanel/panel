@@ -115,18 +115,8 @@ func (s *ToolboxSSHService) UpdatePasswordAuth(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	value := "no"
-	if req.Enabled {
-		value = "yes"
-	}
-
-	if err = ssh.SetServerOption("PasswordAuthentication", value); err != nil {
+	if err = s.setOption(r.Context(), "PasswordAuthentication", lo.Ternary(req.Enabled, "yes", "no")); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to update password authentication: %v", err))
-		return
-	}
-
-	if err = systemctl.Restart(r.Context(), s.service); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
@@ -141,18 +131,8 @@ func (s *ToolboxSSHService) UpdatePubKeyAuth(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	value := "no"
-	if req.Enabled {
-		value = "yes"
-	}
-
-	if err = ssh.SetServerOption("PubkeyAuthentication", value); err != nil {
+	if err = s.setOption(r.Context(), "PubkeyAuthentication", lo.Ternary(req.Enabled, "yes", "no")); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to update pubkey authentication: %v", err))
-		return
-	}
-
-	if err = systemctl.Restart(r.Context(), s.service); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
@@ -167,13 +147,8 @@ func (s *ToolboxSSHService) UpdateRootLogin(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	if err = ssh.SetServerOption("PermitRootLogin", req.Mode); err != nil {
+	if err = s.setOption(r.Context(), "PermitRootLogin", req.Mode); err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("failed to update root login setting: %v", err))
-		return
-	}
-
-	if err = systemctl.Restart(r.Context(), s.service); err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
@@ -198,6 +173,14 @@ func (s *ToolboxSSHService) UpdateRootPassword(w http.ResponseWriter, r *http.Re
 
 	s.log.Info(s.t.Get("root password updated"), slog.String("type", biz.OperationTypeSSH), slog.Uint64("operator_id", biz.OperatorID(r.Context())), slog.String("user", "root"))
 	Success(w, nil)
+}
+
+// setOption 修改 sshd 配置并重启服务
+func (s *ToolboxSSHService) setOption(ctx context.Context, key, value string) error {
+	if err := ssh.SetServerOption(key, value); err != nil {
+		return err
+	}
+	return systemctl.Restart(ctx, s.service)
 }
 
 // rootSSHKey 可生成的 Root 密钥类型

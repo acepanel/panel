@@ -45,8 +45,8 @@ func pathOwner(path string) string {
 		if err != nil {
 			break
 		}
-		if stat, ok := info.Sys().(*syscall.Stat_t); ok && stat.Uid != 0 {
-			return strconv.FormatUint(uint64(stat.Uid), 10)
+		if uid := ownerOf(info); uid != 0 {
+			return strconv.FormatUint(uint64(uid), 10)
 		}
 	}
 	return "0"
@@ -58,7 +58,11 @@ func openOwned(path string, flag int, perm os.FileMode) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err = checkOwned(file, path); err == nil {
+	target, err := file.Stat()
+	if err == nil {
+		err = checkLink(path, target)
+	}
+	if err == nil {
 		err = file.Truncate(0)
 	}
 	if err != nil {
@@ -68,22 +72,21 @@ func openOwned(path string, flag int, perm os.FileMode) (*os.File, error) {
 	return file, nil
 }
 
-func checkOwned(file *os.File, path string) error {
-	target, err := file.Stat()
-	if err != nil {
-		return err
-	}
+func checkLink(path string, target os.FileInfo) error {
 	link, err := os.Lstat(path)
-	if err != nil {
+	if err != nil || os.SameFile(link, target) {
 		return err
 	}
-	if os.SameFile(target, link) {
-		return nil
-	}
-	targetStat, ok1 := target.Sys().(*syscall.Stat_t)
-	linkStat, ok2 := link.Sys().(*syscall.Stat_t)
-	if ok1 && ok2 && link.Mode()&os.ModeSymlink != 0 && (linkStat.Uid == 0 || linkStat.Uid == targetStat.Uid) {
+	if uid := ownerOf(link); link.Mode()&os.ModeSymlink != 0 && (uid == 0 || uid == ownerOf(target)) {
 		return nil
 	}
 	return errors.New("symbolic link and its target have different owners")
+}
+
+func ownerOf(info os.FileInfo) uint32 {
+	stat, ok := info.Sys().(*syscall.Stat_t)
+	if !ok {
+		return 0
+	}
+	return stat.Uid
 }

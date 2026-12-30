@@ -6,19 +6,34 @@ import (
 	"gorm.io/gorm"
 )
 
-// exists 用法 exists:表,字段[,字段]
+// exists 用法 exists:表,字段[,字段]，not 时为 not_exists
 type exists struct {
-	db *gorm.DB
-	t  *gotext.Locale
+	db  *gorm.DB
+	t   *gotext.Locale
+	not bool
 }
 
 func newExists(db *gorm.DB, t *gotext.Locale) *exists {
 	return &exists{db: db, t: t}
 }
 
-func (r *exists) Signature() string { return "exists" }
+func newNotExists(db *gorm.DB, t *gotext.Locale) *exists {
+	return &exists{db: db, t: t, not: true}
+}
 
-func (r *exists) Message() string { return r.t.Get("{field} does not exist") }
+func (r *exists) Signature() string {
+	if r.not {
+		return "not_exists"
+	}
+	return "exists"
+}
+
+func (r *exists) Message() string {
+	if r.not {
+		return r.t.Get("{field} already exists")
+	}
+	return r.t.Get("{field} does not exist")
+}
 
 func (r *exists) Validate(f *validator.Field) (bool, error) {
 	rv := f.Reflect()
@@ -44,5 +59,5 @@ func (r *exists) Validate(f *validator.Field) (bool, error) {
 		return false, err
 	}
 
-	return count != 0, nil
+	return (count == 0) == r.not, nil
 }
