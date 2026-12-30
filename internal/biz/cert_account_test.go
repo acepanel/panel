@@ -2,7 +2,11 @@ package biz_test
 
 import (
 	"context"
+	"errors"
+	"io"
 	"log/slog"
+	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/leonelquinteros/gotext"
@@ -77,4 +81,41 @@ func TestCertAccountKeepLegacyKey(t *testing.T) {
 	check.ErrorContains(t, uc.Update(t.Context(), req), "unsupported account key type")
 	check.Empty(t, repo.SaveCalls())
 	check.Empty(t, repo.RegisterAccountCalls())
+}
+
+type acmeTransport func(*http.Request) (*http.Response, error)
+
+func (f acmeTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestCertAccountRollsBackKeyWhenSaveFails(t *testing.T) {
+	var changes int
+	endpoint := strings.TrimSuffix(acme.CALetsEncrypt, "/directory")
+	old := http.DefaultClient
+	t.Cleanup(func() { http.DefaultClient = old })
+	http.DefaultClient = &http.Client{Transport: acmeTransport(func(r *http.Request) (*http.Response, error) {
+		body := `{"status":"valid"}`
+		switch {
+		case r.Method == http.MethodGet:
+			body = `{"newOrder":"` + endpoint + `/order","newNonce":"` + endpoint + `/nonce","newAccount":"` + endpoint + `/new","keyChange":"` + endpoint + `/change"}`
+		case strings.HasSuffix(r.URL.Path, "/change"):
+			changes++
+		}
+		header := http.Header{"Content-Type": {"application/json"}, "Replay-Nonce": {"nonce"}, "Location": {endpoint + "/account"}}
+		return &http.Response{StatusCode: http.StatusOK, Header: header, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})}
+
+	key, err := acme.GenerateAccountKey(acme.CALetsEncrypt, acme.KeyP384)
+	must.NoError(t, err)
+	encoded, err := cert.EncodeKey(key)
+	must.NoError(t, err)
+	account := &biz.CertAccount{ID: 1, CA: "letsencrypt", Email: "a@example.test", KeyType: "P384", PrivateKey: string(encoded)}
+	diskFull := errors.New("disk full")
+	repo := &mocks.CertAccountRepo{
+		GetFunc:  func(uint) (*biz.CertAccount, error) { return account, nil },
+		SaveFunc: func(*biz.CertAccount) error { return diskFull },
+	}
+	uc := biz.NewCertAccountUsecase(gotext.NewLocale("", "en"), slog.New(slog.DiscardHandler), repo, nil)
+	req := &request.CertAccountUpdate{ID: 1, CertAccountCreate: request.CertAccountCreate{CA: "letsencrypt", Email: account.Email, KeyType: "MLDSA44"}}
+	check.ErrorIs(t, uc.Update(t.Context(), req), diskFull)
+	check.Equal(t, changes, 2)
 }

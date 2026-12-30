@@ -127,6 +127,9 @@ func (uc *CertAccountUsecase) Update(ctx context.Context, req *request.CertAccou
 		if err = uc.register(ctx, account, &req.CertAccountCreate); err != nil {
 			return err
 		}
+		if err = uc.repo.Save(account); err != nil {
+			return err
+		}
 	} else {
 		keyType := cmp.Or(req.KeyType, account.KeyType)
 		if keyType == account.KeyType && req.Email == account.Email {
@@ -135,10 +138,6 @@ func (uc *CertAccountUsecase) Update(ctx context.Context, req *request.CertAccou
 		if err = uc.updateAccount(ctx, account, req.Email, keyType); err != nil {
 			return err
 		}
-	}
-
-	if err = uc.repo.Save(account); err != nil {
-		return err
 	}
 	uc.log.Info(uc.t.Get("cert account updated"), slog.String("type", OperationTypeCert), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(req.ID)), slog.String("ca", req.CA), slog.String("email", req.Email), slog.String("key_type", account.KeyType))
 
@@ -162,7 +161,7 @@ func (uc *CertAccountUsecase) updateAccount(ctx context.Context, account *CertAc
 		account.Email = email
 	}
 	if keyType == account.KeyType {
-		return nil
+		return uc.repo.Save(account)
 	}
 
 	key, err := acme.GenerateAccountKey(directory, acme.KeyType(keyType))
@@ -173,10 +172,16 @@ func (uc *CertAccountUsecase) updateAccount(ctx context.Context, account *CertAc
 	if err != nil {
 		return errors.New(uc.t.Get("failed to get private key: %v", err))
 	}
+	// 请求中断时 CA 可能已换钥，须继续完成保存
+	ctx = context.WithoutCancel(ctx)
+	oldKey := client.Account.PrivateKey
 	if err = client.ChangeAccountKey(ctx, key); err != nil {
 		return errors.New(uc.t.Get("failed to rotate ACME account key: %v", err))
 	}
 	account.PrivateKey, account.KeyType = string(encoded), keyType
+	if err = uc.repo.Save(account); err != nil {
+		return errors.Join(err, client.ChangeAccountKey(ctx, oldKey))
+	}
 	return nil
 }
 

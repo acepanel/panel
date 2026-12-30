@@ -133,12 +133,14 @@ func (r *CertRenew) Run(ctx context.Context) error {
 	case "acme":
 		crt, _ := os.ReadFile(filepath.Join(app.Root, "panel/storage/cert.pem"))
 		decode, err := pkgcert.ParseCert(crt)
+		due := true
 		if err == nil {
 			renewBefore := 2 * 24 * time.Hour
 			if len(r.conf.HTTP.BindDomain) > 0 {
 				renewBefore = 30 * 24 * time.Hour
 			}
-			if !pkgcert.IsPanelSelfSigned(decode) && time.Until(decode.NotAfter) > renewBefore {
+			due = time.Until(decode.NotAfter) <= renewBefore
+			if !due && !pkgcert.IsPanelSelfSigned(decode) {
 				return nil
 			}
 		} else {
@@ -160,7 +162,10 @@ func (r *CertRenew) Run(ctx context.Context) error {
 		crt, key, err := r.certRepo.ObtainPanel(ctx, account, r.conf.HTTP.BindDomain)
 		if err != nil {
 			r.log.Warn(r.t.Get("failed to obtain panel certificate via ACME"), slog.String("type", biz.OperationTypeCert), slog.Uint64("operator_id", 0), slog.Any("err", err))
-			r.notifyFailed(r.t.Get("panel certificate"), err)
+			// 自签证书仍有效时每天重试，不重复通知
+			if due {
+				r.notifyFailed(r.t.Get("panel certificate"), err)
+			}
 			return nil
 		}
 
