@@ -30,20 +30,17 @@ func (h Htaccess) Write(content string) error {
 		return nil
 	}
 
-	created, err := io.WriteNew(path, content, 0644)
-	if err == nil && !created {
-		err = io.WriteNoFollow(path, content, 0644)
-	}
-	if err != nil {
-		return fmt.Errorf("failed to write .htaccess: %w", err)
-	}
 	// 新建文件沿用根目录的属主，供网站程序改写
-	if created {
+	if file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644); err == nil {
 		if info, err := os.Stat(string(h)); err == nil {
 			if stat, ok := info.Sys().(*syscall.Stat_t); ok {
-				_ = os.Lchown(path, int(stat.Uid), int(stat.Gid))
+				_ = file.Chown(int(stat.Uid), int(stat.Gid))
 			}
 		}
+		_ = file.Close()
+	}
+	if err := io.WriteNoFollow(path, content, 0644); err != nil {
+		return fmt.Errorf("failed to write .htaccess: %w", err)
 	}
 	return nil
 }

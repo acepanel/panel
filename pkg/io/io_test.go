@@ -292,14 +292,15 @@ func TestCompressFailsWhenDirMissing(t *testing.T) {
 }
 
 func TestFormatArchiveByPath(t *testing.T) {
-	for path, want := range map[string]ArchiveFormat{
-		"a.ZIP": Zip, "a.7z": SevenZip, "a.tar": Tar, "a.TAR.GZ": TGz, "a.tgz": TGz,
-		"a.tar.bz2": TBz2, "a.tbz2": TBz2, "a.tar.xz": TXz, "a.txz": TXz,
-		"a.tar.zst": TZst, "a.tzst": TZst, "dump.sql.gz": Gz, "a.bz2": Bz2, "a.xz": Xz, "a.zst": Zst,
+	for path, want := range map[string]string{
+		"a.ZIP": "zip", "a.7z": "7z", "a.tar": "tar", "a.TAR.GZ": "tar -z", "a.tgz": "tar -z",
+		"a.tar.bz2": "tar -j", "a.tbz2": "tar -j", "a.tar.xz": "tar -J", "a.txz": "tar -J",
+		"a.tar.zst": "tar --zstd", "a.tzst": "tar --zstd",
+		"dump.sql.gz": "gzip", "a.bz2": "bzip2", "a.xz": "xz", "a.zst": "zstd",
 	} {
 		got, err := formatArchiveByPath("/x/" + path)
 		check.NoError(t, err, check.Msgf("%s", path))
-		check.Equal(t, got, want, check.Msgf("%s", path))
+		check.Equal(t, strings.TrimSpace(got.kind+" "+got.filter), want, check.Msgf("%s", path))
 	}
 	_, err := formatArchiveByPath("/x/a.rar")
 	check.Error(t, err)

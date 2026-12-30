@@ -43,7 +43,7 @@ func requireImmutable(t *testing.T, path string) {
 	if !setImmutable(path) {
 		t.Skip("当前环境不支持设置 immutable 属性（需 root 与支持的文件系统）")
 	}
-	t.Cleanup(func() { unlockTree(filepath.Dir(path)) })
+	t.Cleanup(func() { _ = Remove(filepath.Dir(path)) })
 }
 
 func TestChmodROnDir(t *testing.T) {
@@ -112,7 +112,7 @@ func TestLchmodSkipsSymlink(t *testing.T) {
 	check.Equal(t, info.Mode().Perm(), os.FileMode(0600))
 }
 
-func TestRecursiveStaysInRoot(t *testing.T) {
+func TestWalkStaysInRoot(t *testing.T) {
 	dir := t.TempDir()
 	site, outside := filepath.Join(dir, "site"), filepath.Join(dir, "outside")
 	must.NoError(t, Write(filepath.Join(site, "sub", "f.txt"), "x", 0644))
@@ -120,7 +120,7 @@ func TestRecursiveStaysInRoot(t *testing.T) {
 
 	// 目录处理完、进入之前换成链接
 	var visited []string
-	swap := applyFunc(func(_ *os.Root, name string, _ os.FileMode) error {
+	err := walk(site, true, func(_ *os.Root, name string, _ os.FileMode) error {
 		visited = append(visited, name)
 		if name != "sub" {
 			return nil
@@ -130,29 +130,8 @@ func TestRecursiveStaysInRoot(t *testing.T) {
 			os.Symlink(outside, filepath.Join(site, "sub")),
 		)
 	})
-	check.Error(t, applyPath(site, swap.recursive(t.Context())))
+	check.Error(t, err)
 	check.DeepEqual(t, visited, []string{"site", "sub"})
-}
-
-func TestUnlockTreeCoversDirsAndFiles(t *testing.T) {
-	tmpDir := t.TempDir()
-	sub := filepath.Join(tmpDir, "sub")
-	locked := filepath.Join(sub, "locked.txt")
-	must.NoError(t, Write(locked, "a", 0644))
-	must.NoError(t, Write(filepath.Join(sub, "normal.txt"), "b", 0644))
-	requireImmutable(t, locked)
-	if !setImmutable(sub) {
-		t.Skip("目录不支持 immutable")
-	}
-
-	files := unlockTree(tmpDir)
-	must.Len(t, files, 2)
-	check.False(t, isImmutable(locked), check.Msgf("应已解除 immutable: %s", locked))
-	check.False(t, isImmutable(sub), check.Msgf("应已解除目录 immutable: %s", sub))
-
-	relockAttr(files)
-	check.True(t, isImmutable(locked), check.Msgf("应已恢复 immutable: %s", locked))
-	check.True(t, isImmutable(sub), check.Msgf("应已恢复目录 immutable: %s", sub))
 }
 
 func TestChmodRWithImmutable(t *testing.T) {
@@ -175,6 +154,7 @@ func TestRemoveWithImmutable(t *testing.T) {
 	must.NoError(t, Write(userIni, "x", 0644))
 	must.NoError(t, Write(filepath.Join(tmpDir, "index.php"), "x", 0644))
 	requireImmutable(t, userIni)
+	must.True(t, setImmutable(filepath.Dir(userIni)))
 
 	check.NoError(t, Remove(tmpDir))
 	check.False(t, Exists(tmpDir), check.Msgf("目录应已删除: %s", tmpDir))
@@ -212,33 +192,29 @@ func TestNoFollow(t *testing.T) {
 	must.NoError(t, os.Symlink(target, link))
 
 	_, err := ReadNoFollow(link)
-	check.ErrorIs(t, err, errNotRegular)
-	check.ErrorIs(t, WriteNoFollow(link, "new", 0644), errNotRegular)
-	check.ErrorIs(t, Lock(link), errNotRegular)
+	check.Error(t, err)
+	check.Error(t, WriteNoFollow(link, "new", 0644))
+	check.Error(t, Lock(link))
 	data, _ := Read(target)
 	check.Equal(t, data, "old")
 
 	// 悬空链接不能借来新建文件
 	must.NoError(t, os.Remove(target))
-	check.ErrorIs(t, WriteNoFollow(link, "new", 0644), errNotRegular)
-	created, err := WriteNew(link, "new", 0644)
-	check.NoError(t, err)
-	check.False(t, created)
+	check.Error(t, WriteNoFollow(link, "new", 0644))
+	check.NoError(t, WriteNew(link, "new", 0644))
 	check.False(t, Exists(target))
 
 	// 管道不能卡住读取
 	fifo := filepath.Join(dir, "fifo")
 	must.NoError(t, syscall.Mkfifo(fifo, 0644))
 	_, err = ReadNoFollow(fifo)
-	check.ErrorIs(t, err, errNotRegular)
+	check.Error(t, err)
 
 	file := filepath.Join(dir, "file")
-	created, err = WriteNew(file, "a", 0644)
-	check.NoError(t, err)
-	check.True(t, created)
-	created, err = WriteNew(file, "b", 0644)
-	check.NoError(t, err)
-	check.False(t, created)
+	check.NoError(t, WriteNew(file, "a", 0644))
+	check.NoError(t, WriteNew(file, "b", 0644))
+	data, _ = Read(file)
+	check.Equal(t, data, "a")
 	check.NoError(t, WriteNoFollow(file, "c", 0644))
 	data, err = ReadNoFollow(file)
 	check.NoError(t, err)

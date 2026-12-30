@@ -500,7 +500,7 @@ func (r *websiteRepo) Create(ctx context.Context, req *request.WebsiteCreate) (*
 		return nil, errors.New(r.t.Get("failed to get index template file: %v", err))
 	}
 	// 不覆盖目录中已有的用户文件
-	if _, err = io.WriteNew(filepath.Join(req.Path, "index.html"), string(index), 0644); err != nil {
+	if err = io.WriteNew(filepath.Join(req.Path, "index.html"), string(index), 0644); err != nil {
 		return nil, err
 	}
 	var notFound []byte
@@ -512,7 +512,7 @@ func (r *websiteRepo) Create(ctx context.Context, req *request.WebsiteCreate) (*
 		notFound, _ = embed.Localized(embed.WebsiteFS, "website/404.html", app.Locale)
 	}
 
-	if _, err = io.WriteNew(filepath.Join(req.Path, "404.html"), string(notFound), 0644); err != nil {
+	if err = io.WriteNew(filepath.Join(req.Path, "404.html"), string(notFound), 0644); err != nil {
 		return nil, err
 	}
 
@@ -555,7 +555,7 @@ func (r *websiteRepo) Create(ctx context.Context, req *request.WebsiteCreate) (*
 	// PHP 网站默认开启防跨站
 	if req.Type == "php" {
 		userIni := filepath.Join(req.Path, ".user.ini")
-		if _, err = io.WriteNew(userIni, fmt.Sprintf("open_basedir=%s:/tmp/", req.Path), 0644); err != nil {
+		if err = io.WriteNew(userIni, fmt.Sprintf("open_basedir=%s:/tmp/", req.Path), 0644); err != nil {
 			return nil, err
 		}
 		_ = io.Lock(userIni)
