@@ -25,16 +25,16 @@ type MongoDB struct {
 	username string
 	password string
 	address  string // host:port
-	useTLS   bool
+	tls      TLSMode
 }
 
 // NewMongoDB 只记录连接参数，不建立连接
-func NewMongoDB(username, password, address string, useTLS bool) *MongoDB {
+func NewMongoDB(username, password, address string, mode TLSMode) *MongoDB {
 	return &MongoDB{
 		username: username,
 		password: password,
 		address:  address,
-		useTLS:   useTLS,
+		tls:      mode,
 	}
 }
 
@@ -204,8 +204,11 @@ func (r *MongoDB) uri() string {
 		Path:     "/admin",
 		RawQuery: "serverSelectionTimeoutMS=10000",
 	}
-	if r.useTLS {
+	if r.tls != TLSDisabled {
 		uri.RawQuery += "&tls=true"
+	}
+	if r.tls == TLSSkipVerify {
+		uri.RawQuery += "&tlsAllowInvalidCertificates=true&tlsAllowInvalidHostnames=true"
 	}
 	if r.username != "" {
 		uri.User = url.UserPassword(r.username, r.password)

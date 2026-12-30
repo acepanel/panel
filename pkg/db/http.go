@@ -1,16 +1,18 @@
 package db
 
 import (
+	"crypto/tls"
 	"time"
 
 	"resty.dev/v3"
 )
 
-func newHTTPClient(address string, useTLS bool) *resty.Client {
+func newHTTPClient(address string, mode TLSMode) *resty.Client {
 	client := resty.New().SetTimeout(10 * time.Second)
-	if useTLS {
-		// 数据库请求不跟随重定向，避免凭据或查询内容被转发到明文地址
-		return client.SetBaseURL("https://" + address).SetRedirectPolicy(resty.RedirectNoPolicy())
+	if mode == TLSDisabled {
+		return client.SetBaseURL("http://" + address)
 	}
-	return client.SetBaseURL("http://" + address)
+	return client.SetBaseURL("https://" + address).
+		SetTLSClientConfig(&tls.Config{InsecureSkipVerify: mode == TLSSkipVerify}). //nolint:gosec
+		SetRedirectPolicy(resty.RedirectNoPolicy())                                 // 避免凭据被转发到明文地址
 }

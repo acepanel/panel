@@ -29,6 +29,7 @@ import (
 	"github.com/acepanel/panel/v3/internal/service"
 	"github.com/acepanel/panel/v3/pkg/clientip"
 	"github.com/acepanel/panel/v3/pkg/config"
+	"github.com/acepanel/panel/v3/pkg/db"
 	"github.com/acepanel/panel/v3/pkg/firewall"
 	"github.com/acepanel/panel/v3/pkg/io"
 	"github.com/acepanel/panel/v3/pkg/shell"
@@ -468,8 +469,8 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 	for _, server := range servers {
 		prefix := fmt.Sprintf("%s:%d:*:%s:", escapePgpass(server.Host), server.Port, escapePgpass(server.Username))
 		prefixes = append(prefixes, prefix)
-		// 不向可能降级为明文的 pgAdmin 连接同步密码，旧凭据也需移除
-		if !server.TLS {
+		// pgAdmin 不能按面板的要求校验证书时不提供密码
+		if server.TLSMode() != db.TLSVerify {
 			entries = append(entries, prefix+escapePgpass(server.Password))
 		}
 	}
@@ -506,7 +507,7 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 
 	missing := make(map[string]serverEntry)
 	for i, server := range servers {
-		if server.TLS {
+		if server.TLSMode() == db.TLSVerify {
 			continue
 		}
 		if _, ok := existing[fmt.Sprintf("%s:%d:%s", server.Host, server.Port, server.Username)]; ok {
@@ -519,7 +520,7 @@ func (s *App) syncServers(ctx context.Context, email string) error {
 			Port:          int(server.Port),
 			MaintenanceDB: "postgres",
 			Username:      server.Username,
-			SSLMode:       "prefer",
+			SSLMode:       lo.Ternary(server.TLS, "require", "prefer"),
 			PassFile:      "/pgpass",
 		}
 	}

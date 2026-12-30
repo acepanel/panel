@@ -285,7 +285,7 @@ func newFakeClickHouse(t *testing.T, results map[string]string) *ClickHouse {
 	}))
 	t.Cleanup(server.Close)
 
-	ch, err := NewClickHouse(t.Context(), "default", "", strings.TrimPrefix(server.URL, "http://"), false)
+	ch, err := NewClickHouse(t.Context(), "default", "", strings.TrimPrefix(server.URL, "http://"), TLSDisabled)
 	must.NoError(t, err)
 	t.Cleanup(ch.Close)
 	return ch

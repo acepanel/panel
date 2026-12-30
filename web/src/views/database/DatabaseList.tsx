@@ -193,7 +193,9 @@ export default function DatabaseList({ type, servers }: DatabaseListProps) {
       >
         {createButton}
         {type === 'mysql' && <PhpMyAdminButton servers={servers} />}
-        {type === 'postgresql' && <PgAdminButton hasTLS={servers.some((server) => server.tls)} />}
+        {type === 'postgresql' && (
+          <PgAdminButton hasTLS={servers.some((server) => server.tls && !server.tls_skip_verify)} />
+        )}
       </TableToolbar>
       {error ? (
         <LoadError error={error} onRetry={refresh} />

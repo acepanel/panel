@@ -14,8 +14,8 @@ type Elasticsearch struct {
 	client *resty.Client
 }
 
-func NewElasticsearch(ctx context.Context, address, username, password string, useTLS bool) (*Elasticsearch, error) {
-	client := newHTTPClient(address, useTLS)
+func NewElasticsearch(ctx context.Context, address, username, password string, mode TLSMode) (*Elasticsearch, error) {
+	client := newHTTPClient(address, mode)
 	if username != "" && password != "" {
 		client.SetBasicAuth(username, password)
 	}

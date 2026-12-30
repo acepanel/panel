@@ -4,9 +4,10 @@ package request
 type ToolboxMigrationConnection struct {
 	SourcePanel string `json:"source_panel" validate:"in:,acepanel,baota,onepanel"`
 	URL         string `json:"url" validate:"required"`
-	TokenID     uint   `json:"token_id"` // acepanel 专用
-	Token       string `json:"token"`    // acepanel 专用
-	APIKey      string `json:"api_key"`  // baota、onepanel 专用
+	TokenID     uint   `json:"token_id"`    // acepanel 专用
+	Token       string `json:"token"`       // acepanel 专用
+	APIKey      string `json:"api_key"`     // baota、onepanel 专用
+	SkipVerify  bool   `json:"skip_verify"` // 忽略证书校验
 }
 
 type ToolboxMigrationStart struct {

@@ -104,19 +104,19 @@ func TestDatabaseServerTLS(t *testing.T) {
 	update := &request.DatabaseServerUpdate{ID: 1, Host: "db.test", Port: 5432}
 	must.NoError(t, uc.Update(ctx, update))
 	check.True(t, saved.TLS)
+	check.Equal(t, saved.TLSMode(), db.TLSVerify)
+	update.TLSSkipVerify = true
+	must.NoError(t, uc.Update(ctx, update))
+	check.Equal(t, saved.TLSMode(), db.TLSSkipVerify)
 	update.TLS = new(false)
 	must.NoError(t, uc.Update(ctx, update))
-	check.False(t, saved.TLS)
-	probes := repo.CheckServerCalls()
-	must.Len(t, probes, 3)
-	check.True(t, probes[0].Server.TLS)
-	check.True(t, probes[1].Server.TLS)
-	check.False(t, probes[2].Server.TLS)
+	check.Equal(t, saved.TLSMode(), db.TLSDisabled)
+	check.Len(t, repo.CheckServerCalls(), 4)
 
 	check.Error(t, uc.Create(ctx, &request.DatabaseServerCreate{Name: "file", Type: "sqlite", Host: "/tmp/db", TLS: true}))
 	asCli(t)
 	check.Error(t, uc.Create(ctx, &request.DatabaseServerCreate{Name: "local_mysql", Type: "mysql", Host: "localhost", TLS: true}))
-	check.Len(t, repo.CheckServerCalls(), 3)
+	check.Len(t, repo.CheckServerCalls(), 4)
 }
 
 func TestDatabaseServerDeleteBuiltIn(t *testing.T) {

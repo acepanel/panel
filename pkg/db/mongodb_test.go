@@ -13,8 +13,9 @@ import (
 func TestMongoDBURI(t *testing.T) {
 	const address = "[::1]:27017"
 	const uri = "mongodb://user:p%40ss@[::1]:27017/admin?serverSelectionTimeoutMS=10000"
-	check.Equal(t, NewMongoDB("user", "p@ss", address, false).uri(), uri)
-	check.Equal(t, NewMongoDB("user", "p@ss", address, true).uri(), uri+"&tls=true")
+	check.Equal(t, NewMongoDB("user", "p@ss", address, TLSDisabled).uri(), uri)
+	check.Equal(t, NewMongoDB("user", "p@ss", address, TLSVerify).uri(), uri+"&tls=true")
+	check.Equal(t, NewMongoDB("user", "p@ss", address, TLSSkipVerify).uri(), uri+"&tls=true&tlsAllowInvalidCertificates=true&tlsAllowInvalidHostnames=true")
 }
 
 func TestMongoDBScript(t *testing.T) {
@@ -93,7 +94,7 @@ func TestMongoUserState(t *testing.T) {
 func TestMongoDBErrorHidesConnectionString(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("PATH", dir)
-	mongo := NewMongoDB("admin", "s3cret-pw", "127.0.0.1:27017", false)
+	mongo := NewMongoDB("admin", "s3cret-pw", "127.0.0.1:27017", TLSDisabled)
 
 	err := mongo.Ping(t.Context())
 	check.ErrorEqual(t, err, "mongosh is not installed")

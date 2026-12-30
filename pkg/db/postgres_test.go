@@ -16,7 +16,7 @@ func TestPostgresDSNEscape(t *testing.T) {
 		{`a\'b`, `\\'\'`, `'\`},
 	}
 	for _, c := range cases {
-		cfg, err := pq.NewConfig(postgresDSN(c.username, c.password, "127.0.0.1", 5432, c.dbname, false))
+		cfg, err := pq.NewConfig(postgresDSN(c.username, c.password, "127.0.0.1", 5432, c.dbname, TLSDisabled))
 		must.NoError(t, err)
 		check.Equal(t, cfg.User, c.username)
 		check.Equal(t, cfg.Password, c.password)
@@ -27,12 +27,16 @@ func TestPostgresDSNEscape(t *testing.T) {
 }
 
 func TestPostgresTLS(t *testing.T) {
-	cfg, err := pq.NewConfig(postgresDSN("postgres", "secret", "db.example.com", 5432, "tenant", true))
+	cfg, err := pq.NewConfig(postgresDSN("postgres", "secret", "db.example.com", 5432, "tenant", TLSVerify))
 	must.NoError(t, err)
 	check.Equal(t, cfg.Host, "db.example.com")
 	check.Equal(t, cfg.Database, "tenant")
 	check.Equal(t, cfg.SSLMode, pq.SSLModeVerifyFull)
 	check.Equal(t, cfg.SSLRootCert, "system")
+
+	cfg, err = pq.NewConfig(postgresDSN("postgres", "secret", "db.example.com", 5432, "tenant", TLSSkipVerify))
+	must.NoError(t, err)
+	check.Equal(t, cfg.SSLMode, pq.SSLModeRequire)
 }
 
 func TestPostgresRoleOthers(t *testing.T) {

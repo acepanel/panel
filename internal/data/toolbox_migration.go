@@ -34,17 +34,17 @@ type migrationAdapter interface {
 }
 
 type migrationSourceRepo struct {
-	t      *gotext.Locale
-	client *resty.Client
+	t        *gotext.Locale
+	client   *resty.Client
+	insecure *resty.Client // 忽略证书校验
 }
 
 func NewMigrationSourceRepo(t *gotext.Locale) biz.MigrationSourceRepo {
 	return &migrationSourceRepo{
 		t: t,
 		// 来源面板的会话 cookie 不能带进后续请求
-		client: resty.New().
-			SetCookieJar(nil).
-			SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true}), //nolint:gosec
+		client:   resty.New().SetCookieJar(nil),
+		insecure: resty.New().SetCookieJar(nil).SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true}), //nolint:gosec
 	}
 }
 
@@ -121,11 +121,12 @@ func (r *migrationSourceRepo) Download(
 }
 
 func (r *migrationSourceRepo) adapter(conn *request.ToolboxMigrationConnection) (migrationAdapter, error) {
+	client := lo.Ternary(conn.SkipVerify, r.insecure, r.client)
 	switch conn.SourcePanel {
 	case "baota":
-		return &baotaAdapter{t: r.t, migrationClient: newBaotaClient(conn, r.client)}, nil
+		return &baotaAdapter{t: r.t, migrationClient: newBaotaClient(conn, client)}, nil
 	case "onepanel":
-		return &onePanelAdapter{t: r.t, migrationClient: newOnePanelClient(conn, r.client)}, nil
+		return &onePanelAdapter{t: r.t, migrationClient: newOnePanelClient(conn, client)}, nil
 	default:
 		return nil, errors.New(r.t.Get("unsupported source panel: %s", conn.SourcePanel))
 	}

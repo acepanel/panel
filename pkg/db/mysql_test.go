@@ -11,13 +11,14 @@ import (
 )
 
 func TestMySQLTLS(t *testing.T) {
-	cfg := mysqlConfig("root", "secret", "db.example.com:3306", true)
+	cfg := mysqlConfig("root", "secret", "db.example.com:3306", TLSVerify)
 	check.Equal(t, cfg.Net, "tcp")
 	check.Equal(t, cfg.TLSConfig, "true")
 	check.False(t, cfg.AllowFallbackToPlaintext)
-	check.Empty(t, mysqlConfig("root", "secret", "127.0.0.1:3306", false).TLSConfig)
+	check.Equal(t, mysqlConfig("root", "secret", "db.example.com:3306", TLSSkipVerify).TLSConfig, "skip-verify")
+	check.Empty(t, mysqlConfig("root", "secret", "127.0.0.1:3306", TLSDisabled).TLSConfig)
 
-	socket := mysqlConfig("root", "secret", "/tmp/mysql.sock", true, "unix")
+	socket := mysqlConfig("root", "secret", "/tmp/mysql.sock", TLSVerify, "unix")
 	check.Equal(t, socket.Net, "unix")
 	check.Empty(t, socket.TLSConfig)
 }

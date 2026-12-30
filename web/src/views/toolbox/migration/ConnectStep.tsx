@@ -1,4 +1,4 @@
-import { Form, Input, InputNumber, Radio, Select } from 'antd'
+import { Form, Input, InputNumber, Radio, Select, Switch } from 'antd'
 
 import migration, {
   type MigrationConnection,
@@ -121,6 +121,15 @@ export default function ConnectStep({
             />
           </Form.Item>
         )}
+        <Form.Item
+          name="skip_verify"
+          label={$gettext('Ignore Certificate')}
+          extra={$gettext(
+            'Turn on for self-signed certificates. The server identity is no longer verified.',
+          )}
+        >
+          <Switch />
+        </Form.Item>
       </FormSection>
     </Form>
   )

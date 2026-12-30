@@ -22,15 +22,15 @@ type MySQL struct {
 	partialRevokes *bool // nil 表示尚未查询
 }
 
-func mysqlConfig(username, password, address string, useTLS bool, typ ...string) *mysql.Config {
+func mysqlConfig(username, password, address string, mode TLSMode, typ ...string) *mysql.Config {
 	cfg := mysql.NewConfig()
 	cfg.User = username
 	cfg.Passwd = password
 	cfg.Net = "tcp"
 	if len(typ) > 0 && typ[0] == "unix" {
 		cfg.Net = "unix"
-	} else if useTLS {
-		cfg.TLSConfig = "true"
+	} else {
+		cfg.TLSConfig = map[TLSMode]string{TLSVerify: "true", TLSSkipVerify: "skip-verify"}[mode]
 	}
 	cfg.Addr = address
 	// 不设读写超时，长语句的期限由 ctx 控制
@@ -40,8 +40,8 @@ func mysqlConfig(username, password, address string, useTLS bool, typ ...string)
 	return cfg
 }
 
-func NewMySQL(ctx context.Context, username, password, address string, useTLS bool, typ ...string) (*MySQL, error) {
-	connector, err := mysql.NewConnector(mysqlConfig(username, password, address, useTLS, typ...))
+func NewMySQL(ctx context.Context, username, password, address string, mode TLSMode, typ ...string) (*MySQL, error) {
+	connector, err := mysql.NewConnector(mysqlConfig(username, password, address, mode, typ...))
 	if err != nil {
 		return nil, fmt.Errorf("init mysql connection failed: %w", err)
 	}

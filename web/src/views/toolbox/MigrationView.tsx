@@ -24,6 +24,7 @@ const defaultConnection: MigrationConnection = {
   token_id: 1,
   token: '',
   api_key: '',
+  skip_verify: false,
 }
 
 const defaultOptions = { skip_blocked: false, stop_source: false }

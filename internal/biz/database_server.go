@@ -31,18 +31,19 @@ var builtInDatabaseServers = []string{
 }
 
 type DatabaseServer struct {
-	ID        uint         `gorm:"primaryKey" json:"id"`
-	Name      string       `gorm:"not null;default:'';unique" json:"name"`
-	Type      DatabaseType `gorm:"not null;default:''" json:"type"`
-	Host      string       `gorm:"not null;default:''" json:"host"`
-	Port      uint         `gorm:"not null;default:0" json:"port"`
-	TLS       bool         `gorm:"not null;default:false" json:"tls"`
-	Username  string       `gorm:"not null;default:''" json:"username"`
-	Password  string       `gorm:"not null;default:''" json:"password"`
-	BuiltIn   bool         `gorm:"-:all" json:"built_in"`
-	Remark    string       `gorm:"not null;default:''" json:"remark"`
-	CreatedAt time.Time    `json:"created_at"`
-	UpdatedAt time.Time    `json:"updated_at"`
+	ID            uint         `gorm:"primaryKey" json:"id"`
+	Name          string       `gorm:"not null;default:'';unique" json:"name"`
+	Type          DatabaseType `gorm:"not null;default:''" json:"type"`
+	Host          string       `gorm:"not null;default:''" json:"host"`
+	Port          uint         `gorm:"not null;default:0" json:"port"`
+	TLS           bool         `gorm:"not null;default:false" json:"tls"`
+	TLSSkipVerify bool         `gorm:"not null;default:false" json:"tls_skip_verify"`
+	Username      string       `gorm:"not null;default:''" json:"username"`
+	Password      string       `gorm:"not null;default:''" json:"password"`
+	BuiltIn       bool         `gorm:"-:all" json:"built_in"`
+	Remark        string       `gorm:"not null;default:''" json:"remark"`
+	CreatedAt     time.Time    `json:"created_at"`
+	UpdatedAt     time.Time    `json:"updated_at"`
 }
 
 func (r *DatabaseServer) BeforeSave(tx *gorm.DB) error {
@@ -59,6 +60,18 @@ func (r *DatabaseServer) Address() string {
 	// 去掉已有的方括号，JoinHostPort 会再加一层
 	host := strings.TrimSuffix(strings.TrimPrefix(r.Host, "["), "]")
 	return net.JoinHostPort(host, strconv.FormatUint(uint64(r.Port), 10))
+}
+
+// TLSMode 连接的加密方式
+func (r *DatabaseServer) TLSMode() db.TLSMode {
+	switch {
+	case !r.TLS:
+		return db.TLSDisabled
+	case r.TLSSkipVerify:
+		return db.TLSSkipVerify
+	default:
+		return db.TLSVerify
+	}
 }
 
 // userHost 仅 MySQL 账号有 host，空为 %
@@ -193,14 +206,15 @@ func (uc *DatabaseServerUsecase) Create(ctx context.Context, req *request.Databa
 	}
 
 	databaseServer := &DatabaseServer{
-		Name:     req.Name,
-		Type:     DatabaseType(req.Type),
-		Host:     req.Host,
-		Port:     req.Port,
-		TLS:      req.TLS,
-		Username: req.Username,
-		Password: req.Password,
-		Remark:   req.Remark,
+		Name:          req.Name,
+		Type:          DatabaseType(req.Type),
+		Host:          req.Host,
+		Port:          req.Port,
+		TLS:           req.TLS,
+		TLSSkipVerify: req.TLSSkipVerify,
+		Username:      req.Username,
+		Password:      req.Password,
+		Remark:        req.Remark,
 	}
 
 	if err := uc.checkConnection(ctx, databaseServer); err != nil {
@@ -211,7 +225,7 @@ func (uc *DatabaseServerUsecase) Create(ctx context.Context, req *request.Databa
 		return err
 	}
 
-	uc.log.Info(uc.t.Get("database server created"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(databaseServer.ID)), slog.String("name", databaseServer.Name), slog.String("server_type", string(databaseServer.Type)), slog.String("host", databaseServer.Host), slog.Uint64("port", uint64(databaseServer.Port)), slog.Bool("tls", databaseServer.TLS), slog.String("username", databaseServer.Username))
+	uc.log.Info(uc.t.Get("database server created"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(databaseServer.ID)), slog.String("name", databaseServer.Name), slog.String("server_type", string(databaseServer.Type)), slog.String("host", databaseServer.Host), slog.Uint64("port", uint64(databaseServer.Port)), slog.Bool("tls", databaseServer.TLS), slog.Bool("tls_skip_verify", databaseServer.TLSSkipVerify), slog.String("username", databaseServer.Username))
 
 	return nil
 }
@@ -230,6 +244,7 @@ func (uc *DatabaseServerUsecase) Update(ctx context.Context, req *request.Databa
 	if req.TLS != nil {
 		server.TLS = *req.TLS
 	}
+	server.TLSSkipVerify = req.TLSSkipVerify
 	server.Username = req.Username
 	server.Password = req.Password
 	server.Remark = req.Remark
@@ -242,7 +257,7 @@ func (uc *DatabaseServerUsecase) Update(ctx context.Context, req *request.Databa
 		return err
 	}
 
-	uc.log.Info(uc.t.Get("database server updated"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(server.ID)), slog.String("name", server.Name), slog.String("server_type", string(server.Type)), slog.String("host", server.Host), slog.Uint64("port", uint64(server.Port)), slog.Bool("tls", server.TLS), slog.String("username", server.Username))
+	uc.log.Info(uc.t.Get("database server updated"), slog.String("type", OperationTypeDatabaseServer), slog.Uint64("operator_id", OperatorID(ctx)), slog.Uint64("id", uint64(server.ID)), slog.String("name", server.Name), slog.String("server_type", string(server.Type)), slog.String("host", server.Host), slog.Uint64("port", uint64(server.Port)), slog.Bool("tls", server.TLS), slog.Bool("tls_skip_verify", server.TLSSkipVerify), slog.String("username", server.Username))
 
 	return nil
 }

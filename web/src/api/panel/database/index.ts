@@ -4,6 +4,7 @@ export interface ServerConnection {
   host: string
   port: number
   tls: boolean
+  tls_skip_verify: boolean
   username: string
   password: string
   remark: string

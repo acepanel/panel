@@ -16,9 +16,10 @@ type Redis struct {
 	conn redis.Conn
 }
 
-func NewRedis(ctx context.Context, username, password, address string, useTLS bool) (*Redis, error) {
+func NewRedis(ctx context.Context, username, password, address string, mode TLSMode) (*Redis, error) {
 	conn, err := redis.DialContext(ctx, "tcp", address,
-		redis.DialUseTLS(useTLS),
+		redis.DialUseTLS(mode != TLSDisabled),
+		redis.DialTLSSkipVerify(mode == TLSSkipVerify),
 		redis.DialUsername(username),
 		redis.DialPassword(password),
 		redis.DialConnectTimeout(5*time.Second),

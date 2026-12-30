@@ -29,8 +29,9 @@ import ServerModal from './ServerModal'
 const listKey = ['database', 'serverList']
 const statusKey = ['database', 'serverStatus']
 
-function terminalDisabledReason(type: string) {
-  if (type === 'redis') {
+function terminalDisabledReason({ type, tls, tls_skip_verify }: any) {
+  if (!tls) return
+  if (type === 'redis' && !tls_skip_verify) {
     return $gettext(
       'The Redis terminal is unavailable because redis-cli may not verify the TLS hostname.',
     )
@@ -45,16 +46,10 @@ function terminalDisabledReason(type: string) {
 const quote = (s: string) => `'${s.replaceAll("'", String.raw`'\''`)}'`
 
 /** 连接服务器的命令，不支持的类型返回 undefined */
-const terminalCommand = ({
-  type,
-  host,
-  port,
-  username,
-  password,
-  tls,
-}: ServerConnection & { type: string }) => {
-  if (tls && terminalDisabledReason(type)) return
+const terminalCommand = (server: ServerConnection & { type: string }) => {
+  if (terminalDisabledReason(server)) return
 
+  const { type, host, port, username, password, tls, tls_skip_verify: skipVerify } = server
   const hostname = quote(host.replace(/^\[(.*)\]$/, '$1'))
   const address = `${wrapIPv6(host)}:${port}`
   const ca =
@@ -63,6 +58,13 @@ const terminalCommand = ({
     case 'mysql': {
       const args = `-u${quote(username)} -p${quote(password)} -h${hostname} -P${port}`
       if (!tls) return `mysql ${args}`
+      if (skipVerify) {
+        return [
+          'ssl=--ssl-mode=REQUIRED',
+          'mysql --no-defaults --version | grep -qi MariaDB && ssl="--ssl --skip-ssl-verify-server-cert"',
+          `mysql --no-defaults --protocol=TCP $ssl ${args}`,
+        ].join('; ')
+      }
       return [
         ca,
         // MariaDB 的 mysql 客户端没有 --ssl-mode
@@ -73,25 +75,27 @@ const terminalCommand = ({
     }
     case 'postgresql': {
       if (!tls && !password) return "su - postgres -c 'psql'"
-      const env = tls
-        ? `${ca}; PGSSLMODE=verify-full PGSSLROOTCERT="$ca" PGGSSENCMODE=disable `
-        : ''
+      const verify = skipVerify
+        ? 'PGSSLMODE=require'
+        : `${ca}; PGSSLMODE=verify-full PGSSLROOTCERT="$ca"`
+      const env = tls ? `${verify} PGGSSENCMODE=disable ` : ''
       return `${env}PGPASSWORD=${quote(password)} psql -U ${quote(username || 'postgres')} -h ${hostname} -p ${port}`
     }
     case 'redis':
-      return `redis-cli -h ${hostname} -p ${port}${password ? ` -a ${quote(password)}` : ''}`
+      return `redis-cli ${tls ? '--tls --insecure ' : ''}-h ${hostname} -p ${port}${password ? ` -a ${quote(password)}` : ''}`
     case 'clickhouse':
       return `clickhouse-client --host ${hostname} --port 9000 --user ${quote(username)} --password ${quote(password)}`
     case 'mongodb': {
       const auth = username
         ? `${encodeURIComponent(username)}:${encodeURIComponent(password)}@`
         : ''
-      return `mongosh ${tls ? '--tls ' : ''}${quote(`mongodb://${auth}${address}/admin`)}`
+      const insecure = skipVerify ? '--tlsAllowInvalidCertificates --tlsAllowInvalidHostnames ' : ''
+      return `mongosh ${tls ? `--tls ${insecure}` : ''}${quote(`mongodb://${auth}${address}/admin`)}`
     }
     case 'sqlite':
       return `sqlite3 ${quote(host)}`
     case 'elasticsearch':
-      return `curl -q -sS ${quote(`${tls ? 'https' : 'http'}://${address}/_cat/indices?v`)}`
+      return `curl -q -sS ${tls && skipVerify ? '-k ' : ''}${quote(`${tls ? 'https' : 'http'}://${address}/_cat/indices?v`)}`
   }
 }
 
@@ -184,7 +188,7 @@ export default function ServerList({ servers }: ServerListProps) {
             </a>
           )}
           {row.tls && (
-            <Tooltip title={terminalDisabledReason(row.type)}>
+            <Tooltip title={terminalDisabledReason(row)}>
               <Tag color="green">{$gettext('TLS')}</Tag>
             </Tooltip>
           )}
@@ -260,7 +264,7 @@ export default function ServerList({ servers }: ServerListProps) {
             {
               key: 'terminal',
               label: $gettext('Terminal'),
-              disabled: row.tls && !!terminalDisabledReason(row.type),
+              disabled: !!terminalDisabledReason(row),
               onClick: () => handleTerminal(row),
             },
             !row.built_in &&

@@ -180,7 +180,7 @@ func (s *ToolboxLogService) purgeBinlogs(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	mysql, err := db.NewMySQL(ctx, "root", password, db.MySQLSocket(app.Root), false, "unix")
+	mysql, err := db.NewMySQL(ctx, "root", password, db.MySQLSocket(app.Root), db.TLSDisabled, "unix")
 	if err != nil {
 		return err
 	}

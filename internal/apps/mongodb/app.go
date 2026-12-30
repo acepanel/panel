@@ -69,7 +69,7 @@ func (s *App) Load(w http.ResponseWriter, r *http.Request) {
 	}
 
 	password, _ := s.settingRepo.Get(biz.SettingKeyMongoDBAdminPassword)
-	raw, err := db.NewMongoDB("admin", password, s.address(), false).Eval(r.Context(), "db.serverStatus()")
+	raw, err := db.NewMongoDB("admin", password, s.address(), db.TLSDisabled).Eval(r.Context(), "db.serverStatus()")
 	if err != nil {
 		service.Success(w, []types.NV{})
 		return
@@ -195,12 +195,12 @@ func (s *App) SetAdminPassword(w http.ResponseWriter, r *http.Request) {
 	ctx := context.WithoutCancel(r.Context())
 	admin, address := db.User{Name: "admin"}, s.address()
 
-	err = db.NewMongoDB("admin", oldPassword, address, false).UserPassword(ctx, admin, req.Password)
+	err = db.NewMongoDB("admin", oldPassword, address, db.TLSDisabled).UserPassword(ctx, admin, req.Password)
 	fallback := err != nil
 	if fallback {
 		_ = systemctl.Stop(ctx, "mongod")
 		_, _ = shell.Execf(ctx, `su -s /bin/bash mongod -c "mongod --config %s --noauth --fork"`, s.configPath())
-		resetErr := db.NewMongoDB("", "", address, false).UserPassword(ctx, admin, req.Password)
+		resetErr := db.NewMongoDB("", "", address, db.TLSDisabled).UserPassword(ctx, admin, req.Password)
 		_, _ = shell.Execf(ctx, `su -s /bin/bash mongod -c "mongod --config %s --shutdown" 2>/dev/null; pkill -f 'mongod --config.*--noauth' 2>/dev/null`, s.configPath())
 		_ = systemctl.Start(ctx, "mongod")
 		if resetErr != nil {

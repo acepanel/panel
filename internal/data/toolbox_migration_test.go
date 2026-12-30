@@ -1,6 +1,7 @@
 package data
 
 import (
+	"crypto/tls"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -45,7 +46,7 @@ func TestMigrationSourceClientReusesConnectionWithoutCookies(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	repo := NewMigrationSourceRepo(gotext.NewLocale("", "en"))
-	conn := &request.ToolboxMigrationConnection{SourcePanel: "baota", URL: srv.URL + "/entrance", APIKey: "key"}
+	conn := &request.ToolboxMigrationConnection{SourcePanel: "baota", URL: srv.URL + "/entrance", APIKey: "key", SkipVerify: true}
 	for range 3 {
 		source, err := repo.Probe(t.Context(), conn)
 		must.NoError(t, err)
@@ -60,4 +61,9 @@ func TestMigrationSourceClientReusesConnectionWithoutCookies(t *testing.T) {
 	check.DeepEqual(t, paths, []string{"/system", "/system", "/system", "/download"})
 	check.DeepEqual(t, cookies, []string{"", "", "", ""})
 	check.Equal(t, conns.Load(), 1)
+
+	conn.SkipVerify = false
+	_, err = repo.Probe(t.Context(), conn)
+	var certErr *tls.CertificateVerificationError
+	check.ErrorAs(t, err, &certErr)
 }

@@ -112,7 +112,7 @@ func (r *databaseElasticsearchRepo) getClient(ctx context.Context, serverID uint
 		return nil, errors.New(r.t.Get("server is not Elasticsearch type"))
 	}
 
-	client, err := db.NewElasticsearch(ctx, server.Address(), server.Username, server.Password, server.TLS)
+	client, err := db.NewElasticsearch(ctx, server.Address(), server.Username, server.Password, server.TLSMode())
 	if err != nil {
 		return nil, errors.New(r.t.Get("failed to connect to Elasticsearch: %v", err))
 	}

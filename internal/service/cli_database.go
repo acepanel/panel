@@ -12,14 +12,15 @@ import (
 
 func (s *CliService) DatabaseAddServer(ctx context.Context, cmd *cli.Command) error {
 	req := &request.DatabaseServerCreate{
-		Type:     cmd.String("type"),
-		Name:     cmd.String("name"),
-		Host:     cmd.String("host"),
-		Port:     cmd.Uint("port"),
-		TLS:      cmd.Bool("tls"),
-		Username: cmd.String("username"),
-		Password: cmd.String("password"),
-		Remark:   cmd.String("remark"),
+		Type:          cmd.String("type"),
+		Name:          cmd.String("name"),
+		Host:          cmd.String("host"),
+		Port:          cmd.Uint("port"),
+		TLS:           cmd.Bool("tls"),
+		TLSSkipVerify: cmd.Bool("tls-skip-verify"),
+		Username:      cmd.String("username"),
+		Password:      cmd.String("password"),
+		Remark:        cmd.String("remark"),
 	}
 
 	if err := s.validate(ctx, req); err != nil {

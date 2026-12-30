@@ -45,7 +45,7 @@ func TestElasticsearchEscapesPath(t *testing.T) {
 	server := httptest.NewServer(fake)
 	defer server.Close()
 
-	es, err := NewElasticsearch(t.Context(), strings.TrimPrefix(server.URL, "http://"), "", "", false)
+	es, err := NewElasticsearch(t.Context(), strings.TrimPrefix(server.URL, "http://"), "", "", TLSDisabled)
 	must.NoError(t, err)
 	defer es.Close()
 
@@ -84,7 +84,7 @@ func TestElasticsearchSearchTracksTotalHits(t *testing.T) {
 	server := httptest.NewServer(fake)
 	defer server.Close()
 
-	es, err := NewElasticsearch(t.Context(), strings.TrimPrefix(server.URL, "http://"), "", "", false)
+	es, err := NewElasticsearch(t.Context(), strings.TrimPrefix(server.URL, "http://"), "", "", TLSDisabled)
 	must.NoError(t, err)
 	defer es.Close()
 

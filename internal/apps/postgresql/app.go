@@ -182,7 +182,7 @@ func (s *App) SetPostgresPassword(w http.ResponseWriter, r *http.Request) {
 	port := db.PostgresPort(app.Root)
 	// 改密与保存须完整执行，不跟随请求取消
 	ctx := context.WithoutCancel(r.Context())
-	postgres, err := db.NewPostgres(r.Context(), "postgres", oldPassword, "127.0.0.1", port, false)
+	postgres, err := db.NewPostgres(r.Context(), "postgres", oldPassword, "127.0.0.1", port, db.TLSDisabled)
 	if err != nil {
 		// SQL 经过 su 与 psql 两层 shell，需逐层引用
 		sql := "ALTER USER postgres WITH PASSWORD '" + strings.ReplaceAll(req.Password, "'", "''") + "';"
@@ -711,7 +711,7 @@ func (s *App) connect(ctx context.Context, database ...string) (*db.Postgres, er
 		return nil, err
 	}
 
-	return db.NewPostgres(ctx, "postgres", password, "127.0.0.1", db.PostgresPort(app.Root), false, database...)
+	return db.NewPostgres(ctx, "postgres", password, "127.0.0.1", db.PostgresPort(app.Root), db.TLSDisabled, database...)
 }
 
 func (s *App) tuneFields(t *ConfigTune) []confval.Field {

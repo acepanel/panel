@@ -12,6 +12,7 @@ export interface MigrationConnection {
   token_id?: number
   token?: string
   api_key?: string
+  skip_verify: boolean
 }
 
 export interface MigrationSource {

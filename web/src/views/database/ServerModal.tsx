@@ -40,6 +40,7 @@ const defaultModel = () => ({
   host: '127.0.0.1',
   port: databaseFeatures(defaultType).port,
   tls: false,
+  tls_skip_verify: false,
   username: '',
   password: '',
   remark: '',
@@ -54,11 +55,13 @@ function ServerForm({ server, onClose }: { server?: any; onClose: () => void }) 
   }
 
   const handleSubmit = async () => {
-    const { type, name, host, port, tls, username, password, remark } = form.getFieldsValue(true)
+    const { type, name, host, port, tls, tls_skip_verify, username, password, remark } =
+      form.getFieldsValue(true)
     const values = {
       host,
       port,
       tls: !databaseFeatures(type).file && tls,
+      tls_skip_verify,
       username,
       password,
       remark,
@@ -108,6 +111,7 @@ function ServerForm({ server, onClose }: { server?: any; onClose: () => void }) 
 
 function ConnectionFields() {
   const type = Form.useWatch('type')
+  const tls = Form.useWatch('tls')
 
   if (databaseFeatures(type).file) {
     return (
@@ -142,13 +146,22 @@ function ConnectionFields() {
         name="tls"
         label={$gettext('TLS')}
         valuePropName="checked"
-        className="col-span-full"
-        extra={$gettext(
-          "Use the server's TLS port. The certificate must match the host and be trusted by the panel server. If verification fails, the connection will fail.",
-        )}
+        extra={$gettext("Encrypt the connection using the server's TLS port.")}
       >
         <Switch />
       </Form.Item>
+      {tls && (
+        <Form.Item
+          name="tls_skip_verify"
+          label={$gettext('Ignore Certificate')}
+          valuePropName="checked"
+          extra={$gettext(
+            'Turn on for self-signed certificates. The server identity is no longer verified.',
+          )}
+        >
+          <Switch />
+        </Form.Item>
+      )}
     </FormGrid>
   )
 }

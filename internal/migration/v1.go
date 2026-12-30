@@ -239,7 +239,7 @@ func init() {
 		},
 	})
 	Migrations = append(Migrations, &gormigrate.Migration{
-		ID: "20261230-add-database-server-tls",
+		ID: "20261230-add-database-server-tls-options",
 		Migrate: func(tx *gorm.DB) error {
 			return tx.AutoMigrate(&biz.DatabaseServer{})
 		},

@@ -42,6 +42,10 @@ func DatabaseCommand(t *gotext.Locale, cliService *service.CliService) *cli.Comm
 						Name:  "tls",
 						Usage: t.Get("Use TLS and verify the database server certificate"),
 					},
+					&cli.BoolFlag{
+						Name:  "tls-skip-verify",
+						Usage: t.Get("Do not verify the certificate when using TLS"),
+					},
 					&cli.StringFlag{
 						Name:  "username",
 						Usage: t.Get("Server username"),

@@ -131,19 +131,19 @@ func (r *databaseServerRepo) Manager(ctx context.Context, server *biz.DatabaseSe
 func (r *databaseServerRepo) CheckServer(ctx context.Context, server *biz.DatabaseServer) error {
 	switch server.Type {
 	case biz.DatabaseTypeRedis:
-		redis, err := db.NewRedis(ctx, server.Username, server.Password, server.Address(), server.TLS)
+		redis, err := db.NewRedis(ctx, server.Username, server.Password, server.Address(), server.TLSMode())
 		if err != nil {
 			return err
 		}
 		redis.Close()
 	case biz.DatabaseTypeElasticsearch:
-		es, err := db.NewElasticsearch(ctx, server.Address(), server.Username, server.Password, server.TLS)
+		es, err := db.NewElasticsearch(ctx, server.Address(), server.Username, server.Password, server.TLSMode())
 		if err != nil {
 			return err
 		}
 		es.Close()
 	case biz.DatabaseTypeMongoDB:
-		return db.NewMongoDB(server.Username, server.Password, server.Address(), server.TLS).Ping(ctx)
+		return db.NewMongoDB(server.Username, server.Password, server.Address(), server.TLSMode()).Ping(ctx)
 	case biz.DatabaseTypeSQLite:
 		// 打开不存在的路径会建出空库
 		info, err := os.Stat(server.Host)
@@ -169,32 +169,32 @@ func newManager(ctx context.Context, server *biz.DatabaseServer) (biz.DatabaseMa
 	switch server.Type {
 	case biz.DatabaseTypeMysql:
 		// skip-name-resolve 下 TCP 匹配不到 root@localhost
-		if server.Name == "local_mysql" && !server.TLS {
+		if server.Name == "local_mysql" {
 			if sock := db.MySQLSocket(app.Root); sock != "" {
-				if mysql, err := db.NewMySQL(ctx, server.Username, server.Password, sock, false, "unix"); err == nil {
+				if mysql, err := db.NewMySQL(ctx, server.Username, server.Password, sock, db.TLSDisabled, "unix"); err == nil {
 					return mysql, nil
 				}
 			}
 		}
-		mysql, err := db.NewMySQL(ctx, server.Username, server.Password, server.Address(), server.TLS)
+		mysql, err := db.NewMySQL(ctx, server.Username, server.Password, server.Address(), server.TLSMode())
 		if err != nil {
 			return nil, err
 		}
 		return mysql, nil
 	case biz.DatabaseTypePostgresql:
-		postgres, err := db.NewPostgres(ctx, server.Username, server.Password, tools.UnwrapIPv6(server.Host), server.Port, server.TLS)
+		postgres, err := db.NewPostgres(ctx, server.Username, server.Password, tools.UnwrapIPv6(server.Host), server.Port, server.TLSMode())
 		if err != nil {
 			return nil, err
 		}
 		return postgres, nil
 	case biz.DatabaseTypeClickHouse:
-		clickhouse, err := db.NewClickHouse(ctx, server.Username, server.Password, server.Address(), server.TLS)
+		clickhouse, err := db.NewClickHouse(ctx, server.Username, server.Password, server.Address(), server.TLSMode())
 		if err != nil {
 			return nil, err
 		}
 		return clickhouse, nil
 	case biz.DatabaseTypeMongoDB:
-		return db.NewMongoDB(server.Username, server.Password, server.Address(), server.TLS), nil
+		return db.NewMongoDB(server.Username, server.Password, server.Address(), server.TLSMode()), nil
 	default:
 		return nil, fmt.Errorf("database type %s: %w", server.Type, errors.ErrUnsupported)
 	}

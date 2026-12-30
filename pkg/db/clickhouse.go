@@ -20,8 +20,8 @@ type ClickHouse struct {
 	password string
 }
 
-func NewClickHouse(ctx context.Context, username, password, address string, useTLS bool) (*ClickHouse, error) {
-	client := newHTTPClient(address, useTLS)
+func NewClickHouse(ctx context.Context, username, password, address string, mode TLSMode) (*ClickHouse, error) {
+	client := newHTTPClient(address, mode)
 
 	ch := &ClickHouse{
 		client:   client,
