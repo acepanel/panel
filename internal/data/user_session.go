@@ -28,7 +28,7 @@ func NewUserSessionRepo(conf *config.Config, db *gorm.DB, t *gotext.Locale) biz.
 	}
 }
 
-func (r *userSessionRepo) Create(userID uint, ip, userAgent string, safe bool) (string, error) {
+func (r *userSessionRepo) Create(userID uint, ip, userAgent string) (string, error) {
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
 		return "", err
@@ -40,7 +40,6 @@ func (r *userSessionRepo) Create(userID uint, ip, userAgent string, safe bool) (
 		Token:        r.hash(token),
 		IP:           ip,
 		UserAgent:    userAgent,
-		Safe:         safe,
 		LastActiveAt: time.Now(),
 	}
 	if err := r.db.Create(session).Error; err != nil {
@@ -50,15 +49,10 @@ func (r *userSessionRepo) Create(userID uint, ip, userAgent string, safe bool) (
 	return token, nil
 }
 
-func (r *userSessionRepo) Authenticate(token, ip string) (*biz.UserSession, error) {
+func (r *userSessionRepo) Authenticate(token string) (*biz.UserSession, error) {
 	session := new(biz.UserSession)
 	if err := r.db.Where("token = ? AND last_active_at > ?", r.hash(token), r.deadline()).First(session).Error; err != nil {
 		return nil, errors.New(r.t.Get("session expired, please login again"))
-	}
-
-	if session.Safe && session.IP != ip {
-		_ = r.db.Delete(session).Error
-		return nil, errors.New(r.t.Get("client ip changed, please login again"))
 	}
 
 	// 活跃时间每分钟最多落库一次

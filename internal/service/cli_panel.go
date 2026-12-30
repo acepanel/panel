@@ -243,7 +243,6 @@ func (s *CliService) Init(ctx context.Context, cmd *cli.Command) error {
 	conf.App.APIEndpoint = "api.acepanel.net"
 	conf.App.DownloadEndpoint = "dl.acepanel.net"
 	conf.HTTP.Entrance = "/" + str.Random(6)
-	conf.HTTP.LegacyACME = nil
 	if len(ips) > 0 {
 		conf.HTTP.TLS = "acme"
 	} else {

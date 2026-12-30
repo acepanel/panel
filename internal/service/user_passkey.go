@@ -59,8 +59,8 @@ func NewUserPasskeyService(
 		userSessionRepo: userSessionUsecase,
 		userRepo:        userUsecase,
 		notifyRepo:      notifyUsecase,
-		registers:       newPendingStore[webauthn.SessionData](nil),
-		logins:          newPendingStore[webauthn.SessionData](nil),
+		registers:       newPendingStore[webauthn.SessionData](),
+		logins:          newPendingStore[webauthn.SessionData](),
 	}
 }
 
@@ -279,7 +279,7 @@ func (s *UserPasskeyService) FinishLogin(w http.ResponseWriter, r *http.Request)
 
 	// 通行密钥已验证设备，不绑定会话 IP
 	ip := clientIP(r, s.conf)
-	token, err := s.userSessionRepo.Create(wUser.Inner.ID, ip, r.UserAgent(), false)
+	token, err := s.userSessionRepo.Create(wUser.Inner.ID, ip, r.UserAgent())
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return

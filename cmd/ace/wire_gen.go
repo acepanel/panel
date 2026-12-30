@@ -583,7 +583,7 @@ func initAce() (*app.Ace, func() error, error) {
 		return wireZero0, nil, errors.Join(wireErr11, cleanupErr)
 	}
 
-	wireValue12_0, wireResourceCleanup12, wireErr12 := bootstrap.NewTLSReloader(wireValue0_0, wireValue5_0, wireValue1_0)
+	wireValue12_0, wireResourceCleanup12, wireErr12 := bootstrap.NewTLSReloader(wireValue0_0, wireValue1_0)
 	if wireErr12 != nil {
 		wireCommitted = true
 		cleanupErr := wireCleanup.close()
@@ -591,7 +591,7 @@ func initAce() (*app.Ace, func() error, error) {
 	}
 	wireCleanup.arm(wireResourceCleanup12)
 
-	wireValue13_0 := bootstrap.NewHttp(wireValue11_0, wireValue0_0, wireValue12_0, wireValue4_0, wireValue1_0)
+	wireValue13_0 := bootstrap.NewHttp(wireValue11_0, wireValue0_0, wireValue12_0, wireValue4_0)
 
 	wireValue198_0 := app.NewAce(wireValue0_0, wireValue14_0, wireValue6_0, wireValue13_0, wireValue7_0)
 

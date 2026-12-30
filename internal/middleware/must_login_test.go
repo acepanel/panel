@@ -74,8 +74,7 @@ func TestMustLoginSession(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			sessions := &mocks.UserSessionRepo{AuthenticateFunc: func(token, ip string) (*biz.UserSession, error) {
-				check.Equal(t, ip, "203.0.113.7")
+			sessions := &mocks.UserSessionRepo{AuthenticateFunc: func(token string) (*biz.UserSession, error) {
 				if token != "valid" {
 					return nil, errors.New("session expired")
 				}
@@ -89,7 +88,6 @@ func TestMustLoginSession(t *testing.T) {
 			handler = mustLogin(gotext.NewLocale("", "en"), &config.Config{}, sessions, nil, []string{loginPath})(handler)
 
 			req := httptest.NewRequest(http.MethodGet, tt.path, nil)
-			req.RemoteAddr = "203.0.113.7:54321"
 			if tt.token != "" {
 				req.Header.Set("Cookie", SessionCookie+"="+tt.token)
 			}
@@ -103,7 +101,7 @@ func TestMustLoginSession(t *testing.T) {
 }
 
 func TestMustLoginRefreshesSessionCookie(t *testing.T) {
-	sessions := &mocks.UserSessionRepo{AuthenticateFunc: func(string, string) (*biz.UserSession, error) {
+	sessions := &mocks.UserSessionRepo{AuthenticateFunc: func(string) (*biz.UserSession, error) {
 		return &biz.UserSession{UserID: 7}, nil
 	}}
 	conf := &config.Config{}

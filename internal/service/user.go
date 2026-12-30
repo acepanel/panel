@@ -54,7 +54,7 @@ func NewUserService(
 		userSessionRepo: userSessionUsecase,
 		notifyRepo:      notifyUsecase,
 		guard:           newLoginGuard(),
-		loginKeys:       newPendingStore(func(seed []byte) { clear(seed) }),
+		loginKeys:       newPendingStore[[]byte](),
 	}
 }
 
@@ -118,7 +118,6 @@ func (s *UserService) decryptLogin(req *request.UserLogin) (*loginCredentials, b
 	if !ok {
 		return nil, false
 	}
-	defer clear(seed)
 	ciphertext, err := base64.StdEncoding.DecodeString(req.Ciphertext)
 	if err != nil {
 		return nil, false
@@ -132,7 +131,6 @@ func (s *UserService) decryptLogin(req *request.UserLogin) (*loginCredentials, b
 	if err != nil {
 		return nil, false
 	}
-	defer clear(plaintext)
 	var credentials loginCredentials
 	if err := json.Unmarshal(plaintext, &credentials); err != nil || credentials.Username == "" || credentials.Password == "" {
 		return nil, false
@@ -180,7 +178,7 @@ func (s *UserService) Login(w http.ResponseWriter, r *http.Request) {
 
 	s.guard.Reset(ip)
 
-	token, err := s.userSessionRepo.Create(user.ID, ip, r.UserAgent(), false)
+	token, err := s.userSessionRepo.Create(user.ID, ip, r.UserAgent())
 	if err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
@@ -203,7 +201,7 @@ func (s *UserService) Logout(w http.ResponseWriter, r *http.Request) {
 	token := cookie.Get(r, middleware.SessionCookie)
 	ip := clientIP(r, s.conf)
 
-	session, err := s.userSessionRepo.Authenticate(token, ip)
+	session, err := s.userSessionRepo.Authenticate(token)
 	if err == nil {
 		if err = s.userSessionRepo.Delete(token); err != nil {
 			Error(w, http.StatusInternalServerError, "%v", err)
@@ -219,7 +217,7 @@ func (s *UserService) Logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *UserService) IsLogin(w http.ResponseWriter, r *http.Request) {
-	_, err := s.userSessionRepo.Authenticate(cookie.Get(r, middleware.SessionCookie), clientIP(r, s.conf))
+	_, err := s.userSessionRepo.Authenticate(cookie.Get(r, middleware.SessionCookie))
 	Success(w, err == nil)
 }
 

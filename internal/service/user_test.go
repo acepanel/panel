@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/hpke"
-	"crypto/mlkem"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -54,10 +53,10 @@ func newLoginClient(t *testing.T) (*loginClient, *mocks.UserSessionRepo, *mocks.
 		},
 	}
 	sessions := &mocks.UserSessionRepo{
-		CreateFunc: func(uint, string, string, bool) (string, error) {
+		CreateFunc: func(uint, string, string) (string, error) {
 			return "token", nil
 		},
-		AuthenticateFunc: func(token, _ string) (*biz.UserSession, error) {
+		AuthenticateFunc: func(token string) (*biz.UserSession, error) {
 			if token != "token" {
 				return nil, errors.New("session expired")
 			}
@@ -109,17 +108,6 @@ func (c *loginClient) credentials(password, passCode string) request.UserLogin {
 	return request.UserLogin{Nonce: resp.Data.Nonce, Ciphertext: base64.StdEncoding.EncodeToString(ciphertext)}
 }
 
-// 保留原切片，验证缓存删除时也清零了底层数据
-func (c *loginClient) seed(nonce string) []byte {
-	c.t.Helper()
-	keys := c.svc.loginKeys
-	keys.mu.Lock()
-	defer keys.mu.Unlock()
-	seed := keys.entries[nonce].value
-	must.Len(c.t, seed, mlkem.SeedSize)
-	return seed
-}
-
 func (c *loginClient) login(credentials request.UserLogin) *httptest.ResponseRecorder {
 	c.t.Helper()
 	body, err := json.Marshal(credentials)
@@ -155,9 +143,7 @@ func TestUserLoginRejectsReplay(t *testing.T) {
 	client, sessions, _ := newLoginClient(t)
 	req := client.credentials(loginPassword, "")
 
-	seed := client.seed(req.Nonce)
 	must.Equal(t, client.login(req).Code, http.StatusOK)
-	check.True(t, bytes.Equal(seed, make([]byte, mlkem.SeedSize)))
 	check.Equal(t, client.login(req).Code, http.StatusForbidden)
 	check.Len(t, client.users.CheckPasswordCalls(), 1)
 	check.Len(t, sessions.CreateCalls(), 1)
@@ -167,12 +153,8 @@ func TestUserLoginExpired(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		client, sessions, _ := newLoginClient(t)
 		req := client.credentials(loginPassword, "")
-		seed := client.seed(req.Nonce)
 
-		time.Sleep(pendingTTL)
-		synctest.Wait()
-		check.Empty(t, client.svc.loginKeys.entries)
-		check.True(t, bytes.Equal(seed, make([]byte, mlkem.SeedSize)))
+		time.Sleep(pendingTTL + time.Second)
 		check.Equal(t, client.login(req).Code, http.StatusForbidden)
 		check.Empty(t, client.users.CheckPasswordCalls())
 		check.Empty(t, sessions.CreateCalls())
@@ -195,9 +177,7 @@ func TestUserLoginInvalidCiphertext(t *testing.T) {
 	must.NoError(t, err)
 	raw[len(raw)-1] ^= 1
 	tampered.Ciphertext = base64.StdEncoding.EncodeToString(raw)
-	seed := client.seed(req.Nonce)
 	check.Equal(t, client.login(tampered).Code, http.StatusForbidden)
-	check.True(t, bytes.Equal(seed, make([]byte, mlkem.SeedSize)))
 	check.Equal(t, client.login(req).Code, http.StatusForbidden)
 	check.Empty(t, client.users.CheckPasswordCalls())
 	check.Empty(t, sessions.CreateCalls())

@@ -20,13 +20,13 @@ var _ biz.UserSessionRepo = &UserSessionRepo{}
 //
 //		// make and configure a mocked biz.UserSessionRepo
 //		mockedUserSessionRepo := &UserSessionRepo{
-//			AuthenticateFunc: func(token string, ip string) (*biz.UserSession, error) {
+//			AuthenticateFunc: func(token string) (*biz.UserSession, error) {
 //				panic("mock out the Authenticate method")
 //			},
 //			ClearExpiredFunc: func() (int64, error) {
 //				panic("mock out the ClearExpired method")
 //			},
-//			CreateFunc: func(userID uint, ip string, userAgent string, safe bool) (string, error) {
+//			CreateFunc: func(userID uint, ip string, userAgent string) (string, error) {
 //				panic("mock out the Create method")
 //			},
 //			DeleteFunc: func(token string) error {
@@ -40,13 +40,13 @@ var _ biz.UserSessionRepo = &UserSessionRepo{}
 //	}
 type UserSessionRepo struct {
 	// AuthenticateFunc mocks the Authenticate method.
-	AuthenticateFunc func(token string, ip string) (*biz.UserSession, error)
+	AuthenticateFunc func(token string) (*biz.UserSession, error)
 
 	// ClearExpiredFunc mocks the ClearExpired method.
 	ClearExpiredFunc func() (int64, error)
 
 	// CreateFunc mocks the Create method.
-	CreateFunc func(userID uint, ip string, userAgent string, safe bool) (string, error)
+	CreateFunc func(userID uint, ip string, userAgent string) (string, error)
 
 	// DeleteFunc mocks the Delete method.
 	DeleteFunc func(token string) error
@@ -57,8 +57,6 @@ type UserSessionRepo struct {
 		Authenticate []struct {
 			// Token is the token argument value.
 			Token string
-			// IP is the ip argument value.
-			IP string
 		}
 		// ClearExpired holds details about calls to the ClearExpired method.
 		ClearExpired []struct {
@@ -71,8 +69,6 @@ type UserSessionRepo struct {
 			IP string
 			// UserAgent is the userAgent argument value.
 			UserAgent string
-			// Safe is the safe argument value.
-			Safe bool
 		}
 		// Delete holds details about calls to the Delete method.
 		Delete []struct {
@@ -87,21 +83,19 @@ type UserSessionRepo struct {
 }
 
 // Authenticate calls AuthenticateFunc.
-func (mock *UserSessionRepo) Authenticate(token string, ip string) (*biz.UserSession, error) {
+func (mock *UserSessionRepo) Authenticate(token string) (*biz.UserSession, error) {
 	if mock.AuthenticateFunc == nil {
 		panic("UserSessionRepo.AuthenticateFunc: method is nil but UserSessionRepo.Authenticate was just called")
 	}
 	callInfo := struct {
 		Token string
-		IP    string
 	}{
 		Token: token,
-		IP:    ip,
 	}
 	mock.lockAuthenticate.Lock()
 	mock.calls.Authenticate = append(mock.calls.Authenticate, callInfo)
 	mock.lockAuthenticate.Unlock()
-	return mock.AuthenticateFunc(token, ip)
+	return mock.AuthenticateFunc(token)
 }
 
 // AuthenticateCalls gets all the calls that were made to Authenticate.
@@ -110,11 +104,9 @@ func (mock *UserSessionRepo) Authenticate(token string, ip string) (*biz.UserSes
 //	len(mockedUserSessionRepo.AuthenticateCalls())
 func (mock *UserSessionRepo) AuthenticateCalls() []struct {
 	Token string
-	IP    string
 } {
 	var calls []struct {
 		Token string
-		IP    string
 	}
 	mock.lockAuthenticate.RLock()
 	calls = mock.calls.Authenticate
@@ -150,7 +142,7 @@ func (mock *UserSessionRepo) ClearExpiredCalls() []struct {
 }
 
 // Create calls CreateFunc.
-func (mock *UserSessionRepo) Create(userID uint, ip string, userAgent string, safe bool) (string, error) {
+func (mock *UserSessionRepo) Create(userID uint, ip string, userAgent string) (string, error) {
 	if mock.CreateFunc == nil {
 		panic("UserSessionRepo.CreateFunc: method is nil but UserSessionRepo.Create was just called")
 	}
@@ -158,17 +150,15 @@ func (mock *UserSessionRepo) Create(userID uint, ip string, userAgent string, sa
 		UserID    uint
 		IP        string
 		UserAgent string
-		Safe      bool
 	}{
 		UserID:    userID,
 		IP:        ip,
 		UserAgent: userAgent,
-		Safe:      safe,
 	}
 	mock.lockCreate.Lock()
 	mock.calls.Create = append(mock.calls.Create, callInfo)
 	mock.lockCreate.Unlock()
-	return mock.CreateFunc(userID, ip, userAgent, safe)
+	return mock.CreateFunc(userID, ip, userAgent)
 }
 
 // CreateCalls gets all the calls that were made to Create.
@@ -179,13 +169,11 @@ func (mock *UserSessionRepo) CreateCalls() []struct {
 	UserID    uint
 	IP        string
 	UserAgent string
-	Safe      bool
 } {
 	var calls []struct {
 		UserID    uint
 		IP        string
 		UserAgent string
-		Safe      bool
 	}
 	mock.lockCreate.RLock()
 	calls = mock.calls.Create

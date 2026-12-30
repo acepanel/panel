@@ -10,7 +10,6 @@ import (
 	"github.com/leonelquinteros/gotext"
 
 	"github.com/acepanel/panel/v3/internal/biz"
-	"github.com/acepanel/panel/v3/pkg/clientip"
 	"github.com/acepanel/panel/v3/pkg/config"
 	"github.com/acepanel/panel/v3/pkg/cookie"
 )
@@ -56,7 +55,7 @@ func mustLogin(
 				userID = id
 			} else {
 				token := cookie.Get(r, SessionCookie)
-				session, err := userSession.Authenticate(token, clientip.FromRequest(r, conf.HTTP.IPHeader, conf.HTTP.TrustedProxies))
+				session, err := userSession.Authenticate(token)
 				if err != nil {
 					abort(w, http.StatusUnauthorized, "%v", err)
 					return

@@ -26,7 +26,7 @@ func TestPasskeyRegistrationAlgorithms(t *testing.T) {
 	svc := &UserPasskeyService{
 		userRepo:        biz.NewUserUsecase(nil, nil, users),
 		userPasskeyRepo: biz.NewUserPasskeyUsecase(nil, nil, passkeys),
-		registers:       newPendingStore[webauthn.SessionData](nil),
+		registers:       newPendingStore[webauthn.SessionData](),
 	}
 	ctx := context.WithValue(t.Context(), "user_id", uint64(7)) //nolint:staticcheck
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "https://panel.example.com/api/user/passkey/register", nil)

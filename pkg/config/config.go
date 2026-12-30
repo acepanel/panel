@@ -3,7 +3,6 @@ package config
 import (
 	"cmp"
 	"os"
-	"strings"
 	"time"
 
 	"go.yaml.in/yaml/v4"
@@ -36,7 +35,6 @@ type HTTPConfig struct {
 	Entrance       string   `yaml:"entrance"`
 	EntranceError  string   `yaml:"entrance_error"`
 	TLS            string   `yaml:"tls"` // acme、self-signed、custom
-	LegacyACME     *bool    `yaml:"acme,omitempty"`
 	LoginCaptcha   bool     `yaml:"login_captcha"`
 	IPHeader       string   `yaml:"ip_header"`
 	TrustedProxies []string `yaml:"trusted_proxies"` // 可以设置 IPHeader 的代理，回环与内网地址始终受信
@@ -45,18 +43,13 @@ type HTTPConfig struct {
 	BindUA         []string `yaml:"bind_ua"`
 }
 
-// TLSMode 兼容旧版布尔配置，空字符串表示需要迁移的明文面板
-func (c *HTTPConfig) TLSMode() string {
-	switch mode := strings.ToLower(strings.TrimSpace(c.TLS)); mode {
+// normalizeTLS 把旧版的布尔值与关闭状态换成现有模式
+func (c *HTTPConfig) normalizeTLS() {
+	switch c.TLS {
 	case "", "off", "false":
-		return ""
+		c.TLS = "self-signed"
 	case "true":
-		if c.LegacyACME != nil && !*c.LegacyACME {
-			return "custom"
-		}
-		return "acme"
-	default:
-		return mode
+		c.TLS = "acme"
 	}
 }
 
@@ -90,6 +83,7 @@ func Load() (*Config, error) {
 	if err = decoder.Decode(&conf); err != nil {
 		return nil, err
 	}
+	conf.HTTP.normalizeTLS()
 
 	return &conf, nil
 }

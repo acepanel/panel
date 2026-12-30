@@ -2,18 +2,14 @@ package bootstrap
 
 import (
 	"bytes"
-	"cmp"
 	"crypto/tls"
 	"fmt"
 	"io"
 	"io/fs"
 	"log/slog"
 	"mime"
-	"net"
 	"net/http"
-	"net/url"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"time"
 
@@ -85,8 +81,9 @@ func NewRouter(
 	return r, nil
 }
 
-func NewHttp(router *chi.Mux, conf *config.Config, reloader *tlscert.Reloader, log *slog.Logger, t *gotext.Locale) *hlfhr.Server {
-	srv := hlfhr.New(&http.Server{
+// NewHttp 明文请求由 hlfhr 跳转到同端口的 HTTPS
+func NewHttp(router *chi.Mux, conf *config.Config, reloader *tlscert.Reloader, log *slog.Logger) *hlfhr.Server {
+	return hlfhr.New(&http.Server{
 		Addr:              fmt.Sprintf(":%d", conf.HTTP.Port),
 		Handler:           router,
 		MaxHeaderBytes:    4 << 20,
@@ -98,23 +95,6 @@ func NewHttp(router *chi.Mux, conf *config.Config, reloader *tlscert.Reloader, l
 			GetCertificate: reloader.GetCertificate,
 		},
 	})
-
-	// 仅为旧书签跳转，避免重放凭据和请求体
-	port := strconv.FormatUint(uint64(conf.HTTP.Port), 10)
-	srv.HlfhrHandler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		u, err := url.Parse("https://" + r.Host)
-		if err != nil || u.Host != r.Host || u.Hostname() == "" || cmp.Or(u.Port(), "80") != port ||
-			(r.Method != http.MethodGet && r.Method != http.MethodHead) || r.ContentLength != 0 ||
-			r.Header.Get("Authorization") != "" || r.Header.Get("Upgrade") != "" {
-			http.Error(w, t.Get("HTTPS is required."), http.StatusBadRequest)
-			return
-		}
-		u.Host = net.JoinHostPort(u.Hostname(), port)
-		u.Path, u.RawPath, u.RawQuery = r.URL.Path, r.URL.RawPath, r.URL.RawQuery
-		http.Redirect(w, r, u.String(), http.StatusTemporaryRedirect) //nolint:gosec
-	})
-	return srv
 }
 
 func newPrecompressedSPAHandler(fsys http.FileSystem) http.HandlerFunc {

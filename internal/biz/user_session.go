@@ -10,14 +10,13 @@ type UserSession struct {
 	Token        string    `gorm:"not null;uniqueIndex" json:"-"`         // 令牌的 SHA-256
 	IP           string    `gorm:"not null;default:''" json:"ip"`         // 登录时的 IP
 	UserAgent    string    `gorm:"not null;default:''" json:"user_agent"` // 登录时的 UA
-	Safe         bool      `gorm:"not null;default:false" json:"safe"`    // 只接受登录时的 IP
 	LastActiveAt time.Time `gorm:"not null;index" json:"last_active_at"`  // 超过登录超时未活跃即过期
 	CreatedAt    time.Time `json:"created_at"`
 }
 
 type UserSessionRepo interface {
-	Create(userID uint, ip, userAgent string, safe bool) (string, error)
-	Authenticate(token, ip string) (*UserSession, error)
+	Create(userID uint, ip, userAgent string) (string, error)
+	Authenticate(token string) (*UserSession, error)
 	Delete(token string) error
 	ClearExpired() (int64, error)
 }
@@ -35,8 +34,8 @@ func NewUserSessionUsecase(dailySummaryUsecase *DailySummaryUsecase, repo UserSe
 }
 
 // Create 创建会话，返回令牌原值
-func (uc *UserSessionUsecase) Create(userID uint, ip, userAgent string, safe bool) (string, error) {
-	token, err := uc.repo.Create(userID, ip, userAgent, safe)
+func (uc *UserSessionUsecase) Create(userID uint, ip, userAgent string) (string, error) {
+	token, err := uc.repo.Create(userID, ip, userAgent)
 	if err != nil {
 		return "", err
 	}
@@ -46,8 +45,8 @@ func (uc *UserSessionUsecase) Create(userID uint, ip, userAgent string, safe boo
 }
 
 // Authenticate 校验令牌并刷新活跃时间
-func (uc *UserSessionUsecase) Authenticate(token, ip string) (*UserSession, error) {
-	return uc.repo.Authenticate(token, ip)
+func (uc *UserSessionUsecase) Authenticate(token string) (*UserSession, error) {
+	return uc.repo.Authenticate(token)
 }
 
 func (uc *UserSessionUsecase) Delete(token string) error {

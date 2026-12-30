@@ -244,6 +244,13 @@ func init() {
 			return tx.AutoMigrate(&biz.DatabaseServer{})
 		},
 	})
+	Migrations = append(Migrations, &gormigrate.Migration{
+		ID: "20261230-clear-user-sessions",
+		Migrate: func(tx *gorm.DB) error {
+			// 旧会话的 Cookie 可能经明文 HTTP 传输过
+			return tx.Exec("DELETE FROM user_sessions").Error
+		},
+	})
 }
 
 // normalizeDatabaseUsers 合并重复的用户记录

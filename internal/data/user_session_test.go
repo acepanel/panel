@@ -33,41 +33,41 @@ func (r *userSessionRepo) lastActive(t *testing.T, ago time.Duration) {
 
 func TestUserSessionAuthenticate(t *testing.T) {
 	repo := newUserSessionRepoForTest(t)
-	token, err := repo.Create(7, "203.0.113.7", "curl", false)
+	token, err := repo.Create(7, "203.0.113.7", "curl")
 	must.NoError(t, err)
 
-	session, err := repo.Authenticate(token, "198.51.100.9")
+	session, err := repo.Authenticate(token)
 	must.NoError(t, err)
 	check.Equal(t, session.UserID, uint(7))
 	check.Equal(t, session.IP, "203.0.113.7")
 	check.Equal(t, session.UserAgent, "curl")
 
-	_, err = repo.Authenticate("", "203.0.113.7")
+	_, err = repo.Authenticate("")
 	check.Error(t, err)
-	_, err = repo.Authenticate(token+"x", "203.0.113.7")
+	_, err = repo.Authenticate(token + "x")
 	check.Error(t, err)
 }
 
 func TestUserSessionStoresOnlyTokenHash(t *testing.T) {
 	repo := newUserSessionRepoForTest(t)
-	token, err := repo.Create(7, "203.0.113.7", "curl", false)
+	token, err := repo.Create(7, "203.0.113.7", "curl")
 	must.NoError(t, err)
 
 	var stored string
 	must.NoError(t, repo.db.Model(&biz.UserSession{}).Pluck("token", &stored).Error)
 	check.NotEqual(t, stored, token)
 
-	_, err = repo.Authenticate(stored, "203.0.113.7")
+	_, err = repo.Authenticate(stored)
 	check.Error(t, err)
 }
 
 func TestUserSessionExpires(t *testing.T) {
 	repo := newUserSessionRepoForTest(t)
-	token, err := repo.Create(7, "203.0.113.7", "curl", false)
+	token, err := repo.Create(7, "203.0.113.7", "curl")
 	must.NoError(t, err)
 
 	repo.lastActive(t, 119*time.Minute)
-	_, err = repo.Authenticate(token, "203.0.113.7")
+	_, err = repo.Authenticate(token)
 	must.NoError(t, err)
 
 	var session biz.UserSession
@@ -75,50 +75,35 @@ func TestUserSessionExpires(t *testing.T) {
 	check.True(t, time.Since(session.LastActiveAt) < time.Minute)
 
 	repo.lastActive(t, 121*time.Minute)
-	_, err = repo.Authenticate(token, "203.0.113.7")
-	check.Error(t, err)
-}
-
-func TestUserSessionSafeLoginBindsIP(t *testing.T) {
-	repo := newUserSessionRepoForTest(t)
-	token, err := repo.Create(7, "203.0.113.7", "curl", true)
-	must.NoError(t, err)
-
-	_, err = repo.Authenticate(token, "203.0.113.7")
-	must.NoError(t, err)
-
-	_, err = repo.Authenticate(token, "198.51.100.9")
-	check.Error(t, err)
-
-	_, err = repo.Authenticate(token, "203.0.113.7")
+	_, err = repo.Authenticate(token)
 	check.Error(t, err)
 }
 
 func TestUserSessionDelete(t *testing.T) {
 	repo := newUserSessionRepoForTest(t)
-	token, err := repo.Create(7, "203.0.113.7", "curl", false)
+	token, err := repo.Create(7, "203.0.113.7", "curl")
 	must.NoError(t, err)
-	other, err := repo.Create(7, "203.0.113.7", "curl", false)
+	other, err := repo.Create(7, "203.0.113.7", "curl")
 	must.NoError(t, err)
 
 	must.NoError(t, repo.Delete(token))
-	_, err = repo.Authenticate(token, "203.0.113.7")
+	_, err = repo.Authenticate(token)
 	check.Error(t, err)
-	_, err = repo.Authenticate(other, "203.0.113.7")
+	_, err = repo.Authenticate(other)
 	check.NoError(t, err)
 }
 
 func TestUserSessionClearExpired(t *testing.T) {
 	repo := newUserSessionRepoForTest(t)
-	_, err := repo.Create(7, "203.0.113.7", "curl", false)
+	_, err := repo.Create(7, "203.0.113.7", "curl")
 	must.NoError(t, err)
 	repo.lastActive(t, 121*time.Minute)
-	alive, err := repo.Create(8, "203.0.113.8", "curl", false)
+	alive, err := repo.Create(8, "203.0.113.8", "curl")
 	must.NoError(t, err)
 
 	count, err := repo.ClearExpired()
 	must.NoError(t, err)
 	check.Equal(t, count, int64(1))
-	_, err = repo.Authenticate(alive, "203.0.113.8")
+	_, err = repo.Authenticate(alive)
 	check.NoError(t, err)
 }

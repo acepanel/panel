@@ -1,53 +1,13 @@
 package bootstrap
 
 import (
-	"crypto/tls"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"testing/fstest"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/leonelquinteros/gotext"
 	"github.com/libtnb/assert/check"
-
-	"github.com/acepanel/panel/v3/pkg/config"
-	"github.com/acepanel/panel/v3/pkg/tlscert"
 )
-
-func TestPanelHTTPS(t *testing.T) {
-	conf := &config.Config{HTTP: config.HTTPConfig{Port: 8888}}
-	srv := NewHttp(chi.NewRouter(), conf, &tlscert.Reloader{}, slog.New(slog.DiscardHandler), gotext.NewLocale("", "en"))
-	check.False(t, srv.Listen80RedirectTo443)
-	check.Equal(t, srv.TLSConfig.MinVersion, uint16(tls.VersionTLS13))
-
-	for _, tt := range []struct {
-		method, host, header, location string
-	}{
-		{"GET", "panel.test:8888", "", "https://panel.test:8888/entry?q=%2F"},
-		{"HEAD", "[::1]:8888", "", "https://[::1]:8888/entry?q=%2F"},
-		{"POST", "panel.test:8888", "", ""},
-		{"GET", "panel.test:8888", "Authorization", ""},
-		{"GET", "panel.test:8888", "Upgrade", ""},
-		{"GET", "bad@panel.test:8888", "", ""},
-		{"GET", "panel.test:8443", "", ""},
-	} {
-		req := httptest.NewRequest(tt.method, "/entry?q=%2F", nil)
-		req.Host = tt.host
-		if tt.header != "" {
-			req.Header.Set(tt.header, "test")
-		}
-		w := httptest.NewRecorder()
-		srv.HlfhrHandler.ServeHTTP(w, req)
-		check.Equal(t, w.Header().Get("Location"), tt.location)
-		if tt.location == "" {
-			check.Equal(t, w.Code, http.StatusBadRequest)
-		} else {
-			check.Equal(t, w.Code, http.StatusTemporaryRedirect)
-		}
-	}
-}
 
 func TestSPAHandlerCacheControl(t *testing.T) {
 	const immutable = "public, max-age=31536000, immutable"
