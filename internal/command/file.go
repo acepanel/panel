@@ -20,6 +20,14 @@ func FileCommand(t *gotext.Locale, cliService *service.CliService) *cli.Command 
 				Hidden:    true,
 				Action:    cliService.FixZipNames,
 			},
+			{
+				Name:      "own-www",
+				Usage:     t.Get("Set permission to 0755 and owner to www (use only under guidance)"),
+				Arguments: []cli.Argument{arg("path", t.Get("Path"))},
+				Flags:     []cli.Flag{&cli.BoolFlag{Name: "recursive", Aliases: []string{"r"}, Usage: t.Get("Include everything inside the directory")}},
+				Hidden:    true,
+				Action:    cliService.OwnWWW,
+			},
 		},
 	}
 }

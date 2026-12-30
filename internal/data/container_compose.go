@@ -122,7 +122,7 @@ func (r *containerComposeRepo) RemoveDir(name string) error {
 }
 
 func writeComposeFiles(dir, compose string, envs []types.KV) error {
-	if err := os.WriteFile(filepath.Join(dir, "docker-compose.yml"), []byte(compose), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "docker-compose.yml"), []byte(compose), 0600); err != nil {
 		return err
 	}
 
@@ -134,5 +134,5 @@ func writeComposeFiles(dir, compose string, envs []types.KV) error {
 		sb.WriteString("\n")
 	}
 
-	return os.WriteFile(filepath.Join(dir, ".env"), []byte(sb.String()), 0644)
+	return os.WriteFile(filepath.Join(dir, ".env"), []byte(sb.String()), 0600)
 }

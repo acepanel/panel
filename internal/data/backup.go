@@ -332,26 +332,22 @@ func (r *backupRepo) restoreWebsite(ctx context.Context, backup, target string) 
 	}
 
 	if app.IsCli {
+		fmt.Println(r.t.Get("|-Fixing file permissions..."))
+	}
+	// 网站用户进不了暂存目录，权限须在移出前修正
+	if err = io.ChmodR(ctx, content, 0755); err != nil {
+		return err
+	}
+	_ = io.ChownR(ctx, content, "www", "www")
+
+	if app.IsCli {
 		fmt.Println(r.t.Get("|-Replacing website files..."))
 	}
-	// 替换网站目录期间不可取消
-	replaceCtx := context.WithoutCancel(ctx)
 	if err = io.Remove(website.Path); err != nil {
 		return err
 	}
-	if err = os.Rename(content, website.Path); err != nil {
-		return err
-	}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Fixing file permissions..."))
-	}
-	if err = io.ChmodR(replaceCtx, website.Path, 0755); err != nil {
-		return err
-	}
-	_ = io.ChownR(replaceCtx, website.Path, "www", "www")
-
-	return nil
+	return os.Rename(content, website.Path)
 }
 
 // ClearExpired 清理本地过期备份
@@ -463,7 +459,8 @@ func (r *backupRepo) GetDefaultPath(typ biz.BackupType) string {
 		backupPath = filepath.Join(app.Root, "backup")
 	}
 	path := filepath.Join(backupPath, string(typ))
-	_ = os.MkdirAll(path, 0755)
+	_ = os.MkdirAll(path, 0700)
+	_ = os.Chmod(path, 0700)
 	return path
 }
 

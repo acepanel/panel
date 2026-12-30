@@ -51,7 +51,7 @@ func (l *localStorage) List(_ context.Context, path string) ([]File, error) {
 func (l *localStorage) Put(ctx context.Context, file string, content io.Reader) error {
 	fullPath := joinPath(l.basePath, file)
 
-	if err := os.MkdirAll(filepath.Dir(fullPath), 0755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(fullPath), 0700); err != nil {
 		return err
 	}
 
@@ -59,7 +59,7 @@ func (l *localStorage) Put(ctx context.Context, file string, content io.Reader) 
 		return fmt.Errorf("pre check path failed: %w", err)
 	}
 
-	f, err := os.OpenFile(fullPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+	f, err := os.OpenFile(fullPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
 	if err != nil {
 		return err
 	}

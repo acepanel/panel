@@ -82,12 +82,10 @@ func (s *FileService) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !req.Dir {
-		f, err := stdos.OpenFile(req.Path, stdos.O_CREATE|stdos.O_WRONLY, 0644)
-		if err != nil {
+		if err = io.WriteNew(req.Path, "", 0644); err != nil {
 			Error(w, http.StatusInternalServerError, "%v", err)
 			return
 		}
-		_ = f.Close()
 	} else {
 		if err = s.mkdirAll(req.Path); err != nil {
 			Error(w, http.StatusInternalServerError, "%v", err)
@@ -268,7 +266,7 @@ func (s *FileService) Truncate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = stdos.Truncate(req.Path, 0); err != nil {
+	if err = io.Save(req.Path, ""); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -281,12 +279,6 @@ func (s *FileService) Save(w http.ResponseWriter, r *http.Request) {
 	req, err := Bind[request.FileSave](r)
 	if err != nil {
 		Error(w, http.StatusUnprocessableEntity, "%v", err)
-		return
-	}
-
-	fileInfo, err := stdos.Stat(req.Path)
-	if err != nil {
-		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
 
@@ -304,7 +296,7 @@ func (s *FileService) Save(w http.ResponseWriter, r *http.Request) {
 		defer s.tamperRepo.Relock(req.Path)
 	}
 
-	if err = io.Write(req.Path, string(content), fileInfo.Mode()); err != nil {
+	if err = io.Save(req.Path, string(content)); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
 		return
 	}
@@ -447,8 +439,10 @@ func (s *FileService) RemoteDownload(w http.ResponseWriter, r *http.Request) {
 	task.Key = "download:" + req.Path
 	task.Name = s.t.Get("Download remote file %v", filepath.Base(req.Path))
 	task.Status = biz.TaskStatusWaiting
-	task.Shell = fmt.Sprintf(`aria2c -c --file-allocation=none --allow-overwrite=true --auto-file-renaming=false --check-certificate=false --retry-wait=5 --max-tries=5 -x 16 -s 16 -k 1M -d '%s' -o '%s' '%s' && %s`, filepath.Dir(req.Path), filepath.Base(req.Path), req.URL, s.wwwShell(req.Path, false))
-	task.CancelShell = fmt.Sprintf(`rm -f '%s' '%s.aria2'`, req.Path, req.Path)
+	dir := filepath.Dir(req.Path)
+	download := fmt.Sprintf(`aria2c --no-conf -n -c --file-allocation=none --allow-overwrite=true --auto-file-renaming=false --check-certificate=false --retry-wait=5 --max-tries=5 -x 16 -s 16 -k 1M -d %s -o %s %s`, shell.Quote(dir), shell.Quote(filepath.Base(req.Path)), shell.Quote(req.URL))
+	task.Shell = io.AsOwner(dir, download, false) + " && " + s.wwwShell(req.Path, false)
+	task.CancelShell = io.AsOwner(dir, fmt.Sprintf("rm -f %s %s", shell.Quote(req.Path), shell.Quote(req.Path+".aria2")), false)
 
 	if err = s.taskRepo.Push(task); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -550,8 +544,9 @@ func (s *FileService) Compress(w http.ResponseWriter, r *http.Request) {
 	task.Key = "compress:" + req.File
 	task.Name = s.t.Get("Compress %v", filepath.Base(req.File))
 	task.Status = biz.TaskStatusWaiting
-	task.Shell = cmd + " && " + s.wwwShell(req.File, false)
-	task.CancelShell = "rm -f " + shell.Quote(req.File)
+	dir := filepath.Dir(req.File)
+	task.Shell = io.AsOwner(dir, cmd, false) + " && " + s.wwwShell(req.File, false)
+	task.CancelShell = io.AsOwner(dir, "rm -f "+shell.Quote(req.File), false)
 
 	if err = s.taskRepo.Push(task); err != nil {
 		Error(w, http.StatusInternalServerError, "%v", err)
@@ -579,7 +574,7 @@ func (s *FileService) UnCompress(w http.ResponseWriter, r *http.Request) {
 	task.Key = fmt.Sprintf("uncompress:%s:%s", req.File, req.Path)
 	task.Name = s.t.Get("Uncompress %v", filepath.Base(req.File))
 	task.Status = biz.TaskStatusWaiting
-	task.Shell = cmd
+	task.Shell = io.AsOwner(req.Path, cmd, true)
 	if strings.EqualFold(filepath.Ext(req.File), ".zip") {
 		task.Shell += fmt.Sprintf(" && acepanel file fix-zip-names %s %s", shell.Quote(req.File), shell.Quote(req.Path))
 	}
@@ -697,13 +692,14 @@ func (s *FileService) ChunkUploadStart(w http.ResponseWriter, r *http.Request) {
 
 	// 分块数或分块大小不一致时从头开始
 	part, mapPath := s.chunkTempPaths(req.Path, req.FileName, req.FileHash)
-	bitmap, _ := stdos.ReadFile(mapPath)
+	content, _ := io.ReadNoFollow(mapPath)
+	bitmap := []byte(content)
 	//nolint:gosec
 	if len(bitmap) != chunkMapHeader+req.ChunkCount ||
 		binary.LittleEndian.Uint64(bitmap) != uint64(req.ChunkSize) {
 		bitmap = make([]byte, chunkMapHeader+req.ChunkCount)
 		binary.LittleEndian.PutUint64(bitmap, uint64(req.ChunkSize)) //nolint:gosec
-		if err = stdos.WriteFile(mapPath, bitmap, 0644); err != nil {
+		if err = io.WriteNoFollow(mapPath, string(bitmap), 0644); err != nil {
 			Error(w, http.StatusInternalServerError, s.t.Get("save chunk error: %v", err))
 			return
 		}
@@ -731,7 +727,8 @@ func (s *FileService) ChunkUploadChunk(w http.ResponseWriter, r *http.Request) {
 	}
 
 	part, mapPath := s.chunkTempPaths(req.Path, req.FileName, req.FileHash)
-	bitmap, err := stdos.ReadFile(mapPath)
+	content, err := io.ReadNoFollow(mapPath)
+	bitmap := []byte(content)
 	if err != nil || len(bitmap) <= chunkMapHeader || binary.LittleEndian.Uint64(bitmap) == 0 {
 		Error(w, http.StatusBadRequest, s.t.Get("chunk upload not started"))
 		return
@@ -750,7 +747,7 @@ func (s *FileService) ChunkUploadChunk(w http.ResponseWriter, r *http.Request) {
 	}
 	defer func() { _ = src.Close() }()
 
-	file, err := stdos.OpenFile(part, stdos.O_WRONLY|stdos.O_CREATE, 0644)
+	file, err := stdos.OpenFile(part, stdos.O_WRONLY|stdos.O_CREATE|syscall.O_NOFOLLOW, 0644)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("save chunk error: %v", err))
 		return
@@ -778,7 +775,7 @@ func (s *FileService) ChunkUploadChunk(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 各分块写不同字节，无需加锁
-	mapFile, err := stdos.OpenFile(mapPath, stdos.O_WRONLY, 0644)
+	mapFile, err := stdos.OpenFile(mapPath, stdos.O_WRONLY|syscall.O_NOFOLLOW, 0644)
 	if err != nil {
 		Error(w, http.StatusInternalServerError, s.t.Get("save chunk error: %v", err))
 		return
@@ -803,12 +800,12 @@ func (s *FileService) ChunkUploadFinish(w http.ResponseWriter, r *http.Request) 
 	}
 
 	part, mapPath := s.chunkTempPaths(req.Path, req.FileName, req.FileHash)
-	bitmap, err := stdos.ReadFile(mapPath)
+	bitmap, err := io.ReadNoFollow(mapPath)
 	if err != nil || len(bitmap) != chunkMapHeader+req.ChunkCount {
 		Error(w, http.StatusBadRequest, s.t.Get("chunk upload not started or chunk count mismatch"))
 		return
 	}
-	for i, done := range bitmap[chunkMapHeader:] {
+	for i, done := range []byte(bitmap[chunkMapHeader:]) {
 		if done != 1 {
 			Error(w, http.StatusBadRequest, s.t.Get("chunk %d is missing", i))
 			return
@@ -1080,9 +1077,7 @@ func (s *FileService) moveItem(ctx context.Context, source, target string) (err 
 }
 
 func (s *FileService) wwwShell(path string, recursive bool) string {
-	flag := lo.Ternary(recursive, "-R ", "")
-	quoted := shell.Quote(path)
-	return fmt.Sprintf("{ chmod %s0755 %s; chown %swww:www %s; true; }", flag, quoted, flag, quoted)
+	return fmt.Sprintf("{ acepanel file own-www %s%s; true; }", lo.Ternary(recursive, "-r ", ""), shell.Quote(path))
 }
 
 func (s *FileService) formatEntry(entry io.Entry, owners *ownerNames) map[string]any {
