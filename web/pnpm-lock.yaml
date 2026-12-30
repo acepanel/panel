@@ -195,11 +195,11 @@ importers:
         specifier: 0.5.4
         version: 0.5.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource-variable/jetbrains-mono':
-        specifier: 6.0.1
-        version: 6.0.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@hpke/core':
-        specifier: 1.10.1
-        version: 1.10.1
+        specifier: 1.11.0
+        version: 1.11.0
       '@hpke/ml-kem':
         specifier: 0.3.1
         version: 0.3.1
@@ -442,15 +442,15 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource-variable/jetbrains-mono@6.0.1':
-    resolution: {integrity: sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg==}
+  '@fontsource-variable/jetbrains-mono@6.0.2':
+    resolution: {integrity: sha512-ZtMKYw/1Ls+hGmccjoLraPvM+sYCSMZx5A57ULC6aQJ+ppp1QWZGbas/7rz6a9FOJb6f/FvQBf3rKf/N90eWxw==}
 
-  '@hpke/common@1.13.0':
-    resolution: {integrity: sha512-PqaJR89RWJQmt/WOGuBLrcrtXtEMbWu91XIbxDjKDTDgKvqvhlxOzQ9BAf9a0Q+yqqbTtQ0pK6KUyVi2WMehbA==}
+  '@hpke/common@1.14.0':
+    resolution: {integrity: sha512-F+jfBayy9ot0eXsIuaSAcJgv7VNv9+yG1I7HCHFoB2DhpGS4VBH0nFBvG4KnTcJMTAw0pm180wwn8dvIzv6d2Q==}
     engines: {node: '>=16.0.0'}
 
-  '@hpke/core@1.10.1':
-    resolution: {integrity: sha512-VZOk0rHC4vPsbW/fIRz7Q2IviSl0+9dRhP9yi/PmkKVKjj4vZDs1ufkN47twBFLZmiw37YFtTqBrxKAI7dlOrg==}
+  '@hpke/core@1.11.0':
+    resolution: {integrity: sha512-pD2p8H4gDYOz3oJTvuh8xJmMbfeScl14h8agHdOCta8Q61/AHOj1gzu+b7pdGjCU6PwYRoC2kqbOAGm5VSNt9Q==}
     engines: {node: '>=16.0.0'}
 
   '@hpke/ml-kem@0.3.1':
@@ -2429,17 +2429,17 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource-variable/jetbrains-mono@6.0.1': {}
+  '@fontsource-variable/jetbrains-mono@6.0.2': {}
 
-  '@hpke/common@1.13.0': {}
+  '@hpke/common@1.14.0': {}
 
-  '@hpke/core@1.10.1':
+  '@hpke/core@1.11.0':
     dependencies:
-      '@hpke/common': 1.13.0
+      '@hpke/common': 1.14.0
 
   '@hpke/ml-kem@0.3.1':
     dependencies:
-      '@hpke/common': 1.13.0
+      '@hpke/common': 1.14.0
       mlkem: 2.7.2
 
   '@humanfs/core@0.19.2':
