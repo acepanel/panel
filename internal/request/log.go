@@ -8,6 +8,14 @@ type LogList struct {
 	Keyword string `json:"keyword" form:"keyword" query:"keyword"`                               // 匹配整条日志
 }
 
+type LogExport struct {
+	Type      string `json:"type" form:"type" query:"type" validate:"required && in:app,db,http"`
+	EntryType string `json:"entry_type" form:"entry_type" query:"entry_type"`                      // 操作类型，空表示全部
+	Date      string `json:"date" form:"date" query:"date" validate:"datetime:2006-01-02"`         // 空表示当天
+	Level     string `json:"level" form:"level" query:"level" validate:"in:DEBUG,INFO,WARN,ERROR"` // 空表示全部
+	Keyword   string `json:"keyword" form:"keyword" query:"keyword"`                               // 匹配整条日志
+}
+
 type LogDates struct {
 	Type string `json:"type" form:"type" query:"type" validate:"required && in:app,db,http"`
 }

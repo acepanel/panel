@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Select } from 'antd'
+import { Button, Select } from 'antd'
 import { useState } from 'react'
 
 import log from '@/api/panel/log'
@@ -91,6 +91,9 @@ export default function LogTable({ type, types, ...table }: LogTableProps) {
           </>
         }
       >
+        <Button href={log.exportUrl(type, entryType, date, level, keyword)} target="_blank">
+          {$gettext('Export')}
+        </Button>
         <CleanPopover type={type} onCleaned={handleCleaned} />
       </TableToolbar>
       <FillTable

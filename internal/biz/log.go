@@ -3,9 +3,11 @@ package biz
 import (
 	"context"
 	"log/slog"
+	"math"
 	"time"
 
 	"github.com/leonelquinteros/gotext"
+	"github.com/samber/lo"
 )
 
 const LogTypeApp = "app"
@@ -65,6 +67,18 @@ func NewLogUsecase(t *gotext.Locale, log *slog.Logger, repo LogRepo) *LogUsecase
 
 func (uc *LogUsecase) List(logType string, limit int, date, level, keyword string) ([]LogEntry, error) {
 	return uc.repo.List(logType, limit, date, level, keyword)
+}
+
+// ListAll 不限条数查询日志，空 entryType 为全部类型
+func (uc *LogUsecase) ListAll(logType, entryType, date, level, keyword string) ([]LogEntry, error) {
+	entries, err := uc.repo.List(logType, math.MaxInt, date, level, keyword)
+	if err != nil || entryType == "" {
+		return entries, err
+	}
+
+	return lo.Filter(entries, func(entry LogEntry, _ int) bool {
+		return entry.Type == entryType
+	}), nil
 }
 
 func (uc *LogUsecase) ListDates(logType string) ([]string, error) {
