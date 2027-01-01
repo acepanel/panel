@@ -17,7 +17,7 @@ func TestSettingPanelTLS(t *testing.T) {
 	validate := func(mode, crt, key string) error {
 		req := &request.SettingPanel{
 			Name: "AcePanel", Channel: "stable", Locale: "en", Entrance: "/", Lifetime: 120,
-			WebsitePath: "/sites", BackupPath: "/backup", ProjectPath: "/projects", Port: 8888,
+			WebsitePath: "/sites", BackupPath: "/backup", BackupCPULimit: 80, ProjectPath: "/projects", Port: 8888,
 			TLS: mode, Cert: crt, Key: key,
 		}
 		vd, err := v.Struct(req)

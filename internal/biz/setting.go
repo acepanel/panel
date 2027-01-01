@@ -32,7 +32,8 @@ const (
 	SettingKeyMonitorDays               SettingKey = "monitor_days"
 	SettingKeyMonitorInterval           SettingKey = "monitor_interval"
 	SettingKeyBackupPath                SettingKey = "backup_path"
-	SettingKeyBackupFormat              SettingKey = "backup_format" // tar.xz、tar.gz、tar.zst、zip、7z
+	SettingKeyBackupFormat              SettingKey = "backup_format"    // tar.xz、tar.gz、tar.zst、zip、7z
+	SettingKeyBackupCPULimit            SettingKey = "backup_cpu_limit" // 占整机 CPU 的百分比
 	SettingKeyWebsitePath               SettingKey = "website_path"
 	SettingKeyProjectPath               SettingKey = "project_path"
 	SettingKeyContainerSock             SettingKey = "container_sock"
@@ -84,6 +85,9 @@ const (
 	SettingKeyAlertLogDays              SettingKey = "alert_log_days"
 	SettingKeyDailySummaryDate          SettingKey = "daily_summary_date" // 已汇总到的日期
 )
+
+// DefaultBackupCPULimit 未设置时的备份 CPU 限制
+const DefaultBackupCPULimit = 80
 
 type Setting struct {
 	ID        uint       `gorm:"primaryKey" json:"id"`
@@ -212,6 +216,7 @@ func (uc *SettingUsecase) UpdatePanel(ctx context.Context, req *request.SettingP
 		{SettingKeyWebsitePath, req.WebsitePath},
 		{SettingKeyBackupPath, req.BackupPath},
 		{SettingKeyBackupFormat, req.BackupFormat},
+		{SettingKeyBackupCPULimit, cast.ToString(req.BackupCPULimit)},
 		{SettingKeyProjectPath, req.ProjectPath},
 		{SettingKeyContainerSock, req.ContainerSock},
 		{SettingKeyCustomLogo, req.CustomLogo},

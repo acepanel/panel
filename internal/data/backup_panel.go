@@ -64,8 +64,8 @@ func (r *backupRepo) CreatePanel(ctx context.Context) error {
 	tmp := backup + ".partial"
 	defer func() { _ = os.Remove(tmp) }()
 
-	if _, err = shell.Execf(
-		ctx, "tar -cJf '%s' -C '%s' %s -C '%s' panel/storage/panel.db -C /usr/local/sbin acepanel",
+	if err = r.execLimited(
+		ctx, nil, "tar -cJf '%s' -C '%s' %s -C '%s' panel/storage/panel.db -C /usr/local/sbin acepanel",
 		tmp, app.Root, strings.Join(files, " "), stage,
 	); err != nil {
 		return err
@@ -77,18 +77,16 @@ func (r *backupRepo) CreatePanel(ctx context.Context) error {
 		return err
 	}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup time: %s", time.Since(start).String()))
-		fmt.Println(r.t.Get("|-Backup file: %s", filepath.Base(backup)))
-	}
+	r.print(
+		r.t.Get("|-Backup time: %s", time.Since(start).String()),
+		r.t.Get("|-Backup file: %s", filepath.Base(backup)),
+	)
 
 	return nil
 }
 
 func (r *backupRepo) FixPanel(ctx context.Context) error {
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Start fixing the panel..."))
-	}
+	r.print(r.t.Get("|-Start fixing the panel..."))
 
 	panelBroken := !io.Exists(filepath.Join(app.Root, "panel", "ace")) ||
 		!io.Exists(filepath.Join(app.Root, "panel", "storage", "config.yml")) ||
@@ -132,18 +130,14 @@ func (r *backupRepo) FixPanel(ctx context.Context) error {
 		if removeErr := io.Remove(dbPath); removeErr != nil {
 			return errors.New(r.t.Get("Failed to remove %s.db: %v", name, removeErr))
 		}
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Found %s.db is abnormal, removed it", name))
-		}
+		r.print(r.t.Get("|-Found %s.db is abnormal, removed it", name))
 	}
 
 	if !panelBroken {
 		if err := systemctl.Start(ctx, "acepanel"); err != nil {
 			return errors.New(r.t.Get("Failed to start panel: %v", err))
 		}
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Fix completed"))
-		}
+		r.print(r.t.Get("|-Fix completed"))
 		return nil
 	}
 
@@ -170,9 +164,7 @@ func (r *backupRepo) FixPanel(ctx context.Context) error {
 	}
 	latest := list[0]
 	latestPath := filepath.Join(r.GetDefaultPath(biz.BackupTypePanel), latest.Name())
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup file used: %s", latest.Name()))
-	}
+	r.print(r.t.Get("|-Backup file used: %s", latest.Name()))
 
 	return r.restorePanel(ctx, latestPath)
 }
@@ -190,9 +182,7 @@ func (r *backupRepo) quickCheck(db *gorm.DB) bool {
 func (r *backupRepo) restorePanel(ctx context.Context, backup string) error {
 	// 覆盖运行中的面板文件期间不可取消
 	ctx = context.WithoutCancel(ctx)
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Unzip backup file..."))
-	}
+	r.print(r.t.Get("|-Unzip backup file..."))
 	tmp, err := os.MkdirTemp(app.Root, ".panel-fix-*")
 	if err != nil {
 		return errors.New(r.t.Get("Failed to create temporary directory: %v", err))
@@ -202,9 +192,7 @@ func (r *backupRepo) restorePanel(ctx context.Context, backup string) error {
 		return errors.New(r.t.Get("Unzip backup file failed: %v", err))
 	}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Move backup file..."))
-	}
+	r.print(r.t.Get("|-Move backup file..."))
 	if io.Exists(filepath.Join(tmp, "panel")) && io.IsDir(filepath.Join(tmp, "panel")) {
 		// 保留当前的自定义编译参数
 		customize := filepath.Join(app.Root, "panel", "storage", "customize")
@@ -236,9 +224,7 @@ func (r *backupRepo) restorePanel(ctx context.Context, backup string) error {
 		}
 	}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Set key file permissions..."))
-	}
+	r.print(r.t.Get("|-Set key file permissions..."))
 	if err := io.ChmodR(ctx, filepath.Join(app.Root, "panel"), 0700); err != nil {
 		return err
 	}
@@ -255,9 +241,7 @@ func (r *backupRepo) restorePanel(ctx context.Context, backup string) error {
 		return err
 	}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Fix completed"))
-	}
+	r.print(r.t.Get("|-Fix completed"))
 
 	tools.RestartPanel(ctx)
 	return nil

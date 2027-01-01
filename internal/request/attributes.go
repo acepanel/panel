@@ -12,6 +12,7 @@ func Attributes(t *gotext.Locale) map[string]string {
 		"AnonymousOnly":         t.Get("Anonymous Only"),
 		"AuthMethod":            t.Get("Authentication Method"),
 		"Authorization":         t.Get("Authorization"),
+		"BackupCPULimit":        t.Get("Backup CPU Limit"),
 		"BackupFormat":          t.Get("Backup Format"),
 		"BackupPath":            t.Get("Backup Path"),
 		"BanTime":               t.Get("Ban Time"),

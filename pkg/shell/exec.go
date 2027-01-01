@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -81,6 +82,23 @@ func ExecfWithTimeout(ctx context.Context, timeout time.Duration, format string,
 	}
 
 	return out, err
+}
+
+// ExecfLimited 以低优先级执行命令，cpu 为整机 CPU 的百分比上限
+func ExecfLimited(ctx context.Context, cpu int, env []string, format string, args ...any) error {
+	shell := buildShell(format, args...)
+	cmd := Command(ctx, "systemd-run", "--scope", "--quiet", "--collect",
+		fmt.Sprintf("--property=CPUQuota=%d%%", cpu*runtime.NumCPU()),
+		"--property=CPUWeight=10",
+		"--property=IOWeight=10",
+		"bash", "-s",
+	)
+	cmd.Env = append(cmd.Env, env...)
+	// systemd-run 可能展开参数中的 $，命令从 stdin 传入
+	cmd.Stdin = strings.NewReader(shell)
+
+	_, err := runBuffered(cmd, shell)
+	return err
 }
 
 func ExecfAsync(ctx context.Context, format string, args ...any) error {

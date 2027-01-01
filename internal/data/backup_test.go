@@ -3,8 +3,10 @@ package data
 import (
 	"archive/tar"
 	"compress/gzip"
+	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -58,6 +60,13 @@ func TestClearExpiredKeepsNewest(t *testing.T) {
 }
 
 func TestCreatePathUploadsArchive(t *testing.T) {
+	// systemd-run 替身，记录选项后执行命令
+	bin := t.TempDir()
+	must.NoError(t, os.WriteFile(filepath.Join(bin, "systemd-run"), []byte(`#!/bin/bash
+while [[ $1 == -* ]]; do echo "$1"; shift; done > "${0%/*}/options"
+exec "$@"
+`), 0755))
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
 	t.Setenv("TMPDIR", t.TempDir())
 	target := t.TempDir()
 	must.NoError(t, os.WriteFile(filepath.Join(target, "a.txt"), []byte("a"), 0644))
@@ -66,12 +75,16 @@ func TestCreatePathUploadsArchive(t *testing.T) {
 	must.NoError(t, err)
 
 	repo := &backupRepo{t: gotext.NewLocale("", "en"), setting: &mocks.SettingRepo{
-		GetFunc: func(biz.SettingKey, ...string) (string, error) { return "tar.gz", nil },
+		GetFunc:    func(biz.SettingKey, ...string) (string, error) { return "tar.gz", nil },
+		GetIntFunc: func(biz.SettingKey, ...int) (int, error) { return 60, nil },
 	}}
-	must.NoError(t, repo.createPath(t.Context(), "data_20260101000000", client, target))
+	must.NoError(t, repo.archive(t.Context(), client, biz.BackupTypePath, target, "data_20260101000000"))
 	entries, err := os.ReadDir(filepath.Join(storeDir, string(biz.BackupTypePath)))
 	must.NoError(t, err)
 	check.DeepEqual(t, lo.Map(entries, func(entry os.DirEntry, _ int) string { return entry.Name() }), []string{"data_20260101000000.tar.gz"})
+	options, err := os.ReadFile(filepath.Join(bin, "options"))
+	must.NoError(t, err)
+	check.Contains(t, string(options), fmt.Sprintf("--property=CPUQuota=%d%%\n", 60*runtime.NumCPU()))
 }
 
 func TestRestoreWebsiteFromRelativePath(t *testing.T) {

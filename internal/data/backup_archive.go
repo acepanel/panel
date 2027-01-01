@@ -81,6 +81,7 @@ func (r *backupRepo) prepareDatabaseBackup(ctx context.Context, backup, target s
 	if err != nil {
 		return "", "", err
 	}
+	r.print(r.t.Get("|-Uncompressing backup..."))
 	fail := func(err error) (string, string, error) {
 		_ = os.RemoveAll(temp)
 		return "", "", err

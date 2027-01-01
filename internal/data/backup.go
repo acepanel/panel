@@ -125,42 +125,23 @@ func (r *backupRepo) create(ctx context.Context, typ biz.BackupType, target, nam
 
 	start := time.Now()
 	name = fmt.Sprintf("%s_%s", name, start.Format("20060102150405"))
-	if app.IsCli {
-		fmt.Println(r.hr)
-		fmt.Println(r.t.Get("★ Start backup [%s]", start.Format(time.DateTime)))
-		fmt.Println(r.hr)
-		fmt.Println(r.t.Get("|-Backup type: %s", string(typ)))
-		fmt.Println(r.t.Get("|-Backup storage: %s", backupStorage.Name))
-		fmt.Println(r.t.Get("|-Backup target: %s", target))
-	}
+	r.print(
+		r.hr,
+		r.t.Get("★ Start backup [%s]", start.Format(time.DateTime)),
+		r.hr,
+		r.t.Get("|-Backup type: %s", string(typ)),
+		r.t.Get("|-Backup storage: %s", backupStorage.Name),
+		r.t.Get("|-Backup target: %s", target),
+	)
 
-	switch typ {
-	case biz.BackupTypeWebsite:
-		err = r.createWebsite(ctx, name, client, target)
-	case biz.BackupTypeMySQL:
-		err = r.createMySQL(ctx, name, client, target)
-	case biz.BackupTypePostgres:
-		err = r.createPostgres(ctx, name, client, target)
-	case biz.BackupTypeClickHouse:
-		err = r.createClickHouse(ctx, name, client, target)
-	case biz.BackupTypeRedis:
-		err = r.createRedisLike(ctx, name, client, "redis")
-	case biz.BackupTypeValkey:
-		err = r.createRedisLike(ctx, name, client, "valkey")
-	case biz.BackupTypePath:
-		err = r.createPath(ctx, name, client, target)
-	default:
-		return errors.New(r.t.Get("unknown backup type"))
-	}
+	err = r.archive(ctx, client, typ, target, name)
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup time: %s", time.Since(start).String()))
-		fmt.Println(r.hr)
-	}
+	r.print(
+		r.t.Get("|-Backup time: %s", time.Since(start).String()),
+		r.hr,
+	)
 	if err != nil {
-		if app.IsCli {
-			fmt.Println(r.t.Get("☆ Backup failed: %v [%s]", err, time.Now().Format(time.DateTime)))
-		}
+		r.print(r.t.Get("☆ Backup failed: %v [%s]", err, time.Now().Format(time.DateTime)))
 		r.log.Warn(r.t.Get("backup failed"),
 			slog.String("type", biz.OperationTypeBackup),
 			slog.Uint64("operator_id", biz.OperatorID(ctx)),
@@ -169,9 +150,7 @@ func (r *backupRepo) create(ctx context.Context, typ biz.BackupType, target, nam
 			slog.Any("err", err),
 		)
 	} else {
-		if app.IsCli {
-			fmt.Println(r.t.Get("☆ Backup completed [%s]", time.Now().Format(time.DateTime)))
-		}
+		r.print(r.t.Get("☆ Backup completed [%s]", time.Now().Format(time.DateTime)))
 		r.log.Info(r.t.Get("backup created"),
 			slog.String("type", biz.OperationTypeBackup),
 			slog.Uint64("operator_id", biz.OperatorID(ctx)),
@@ -180,51 +159,76 @@ func (r *backupRepo) create(ctx context.Context, typ biz.BackupType, target, nam
 		)
 	}
 
-	if app.IsCli {
-		fmt.Println(r.hr)
-	}
+	r.print(r.hr)
 
 	return err
 }
 
-func (r *backupRepo) createWebsite(ctx context.Context, name string, storage storage.Storage, target string) error {
-	website, err := r.website.GetByName(target)
-	if err != nil {
-		return err
-	}
-
+// archive 导出 target 并压缩上传
+func (r *backupRepo) archive(ctx context.Context, client storage.Storage, typ biz.BackupType, target, name string) error {
 	tmpDir, err := r.tmpDir()
 	if err != nil {
 		return err
 	}
-	defer func(path string) { _ = os.RemoveAll(path) }(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
+	r.print(r.t.Get("|-Temporary directory: %s", tmpDir))
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
+	dir := tmpDir
+	var files []string // 为空时打包整个 dir
+	switch typ {
+	case biz.BackupTypeWebsite, biz.BackupTypePath:
+		dir, err = r.sourceDir(typ, target)
+	case biz.BackupTypeMySQL:
+		files, err = r.dumpMySQL(ctx, target, tmpDir, name)
+	case biz.BackupTypePostgres:
+		files, err = r.dumpPostgres(ctx, target, tmpDir, name)
+	case biz.BackupTypeClickHouse:
+		files, err = r.dumpClickHouse(ctx, target, tmpDir)
+	case biz.BackupTypeRedis, biz.BackupTypeValkey:
+		files, err = r.dumpRedisLike(ctx, string(typ), tmpDir)
+	default:
+		err = errors.New(r.t.Get("unknown backup type"))
+	}
+	if err != nil {
+		return err
 	}
 
-	return r.compressUpload(ctx, storage, biz.BackupTypeWebsite, tmpDir, name, website.Path, nil)
+	name += r.backupExt()
+	archive := filepath.Join(tmpDir, name)
+	if err = r.compress(ctx, dir, files, archive); err != nil {
+		return err
+	}
+
+	file, err := os.Open(archive)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = file.Close() }()
+	if err = r.upload(ctx, client, filepath.Join(string(typ), name), file); err != nil {
+		return err
+	}
+	r.print(r.t.Get("|-Backup file: %s", name))
+
+	return nil
 }
 
-func (r *backupRepo) createPath(ctx context.Context, name string, storage storage.Storage, target string) error {
+// sourceDir 返回网站或目录备份要打包的目录
+func (r *backupRepo) sourceDir(typ biz.BackupType, target string) (string, error) {
+	if typ == biz.BackupTypeWebsite {
+		website, err := r.website.GetByName(target)
+		if err != nil {
+			return "", err
+		}
+		return website.Path, nil
+	}
+
 	if !io.Exists(target) {
-		return errors.New(r.t.Get("path does not exist: %s", target))
+		return "", errors.New(r.t.Get("path does not exist: %s", target))
 	}
 	if !io.IsDir(target) {
-		return errors.New(r.t.Get("path is not a directory: %s", target))
+		return "", errors.New(r.t.Get("path is not a directory: %s", target))
 	}
-
-	tmpDir, err := r.tmpDir()
-	if err != nil {
-		return err
-	}
-	defer func(path string) { _ = os.RemoveAll(path) }(tmpDir)
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
-	}
-
-	return r.compressUpload(ctx, storage, biz.BackupTypePath, tmpDir, name, target, nil)
+	return target, nil
 }
 
 func (r *backupRepo) Delete(ctx context.Context, typ biz.BackupType, name string) error {
@@ -252,14 +256,14 @@ func (r *backupRepo) Restore(ctx context.Context, typ biz.BackupType, backup, ta
 	}
 
 	start := time.Now()
-	if app.IsCli {
-		fmt.Println(r.hr)
-		fmt.Println(r.t.Get("★ Start restore [%s]", start.Format(time.DateTime)))
-		fmt.Println(r.hr)
-		fmt.Println(r.t.Get("|-Restore type: %s", string(typ)))
-		fmt.Println(r.t.Get("|-Restore target: %s", target))
-		fmt.Println(r.t.Get("|-Backup file: %s", filepath.Base(backup)))
-	}
+	r.print(
+		r.hr,
+		r.t.Get("★ Start restore [%s]", start.Format(time.DateTime)),
+		r.hr,
+		r.t.Get("|-Restore type: %s", string(typ)),
+		r.t.Get("|-Restore target: %s", target),
+		r.t.Get("|-Backup file: %s", filepath.Base(backup)),
+	)
 
 	switch typ {
 	case biz.BackupTypeWebsite:
@@ -270,29 +274,21 @@ func (r *backupRepo) Restore(ctx context.Context, typ biz.BackupType, backup, ta
 		err = r.restorePostgres(ctx, backup, target)
 	case biz.BackupTypeClickHouse:
 		err = r.restoreClickHouse(ctx, backup, target)
-	case biz.BackupTypeRedis:
-		err = r.restoreRedisLike(ctx, backup, "redis")
-	case biz.BackupTypeValkey:
-		err = r.restoreRedisLike(ctx, backup, "valkey")
+	case biz.BackupTypeRedis, biz.BackupTypeValkey:
+		err = r.restoreRedisLike(ctx, backup, string(typ))
 	case biz.BackupTypePanel:
 		err = r.restorePanel(ctx, backup)
 	default:
-		if app.IsCli {
-			fmt.Println(r.hr)
-		}
-		return errors.New(r.t.Get("unknown backup type"))
+		err = errors.New(r.t.Get("unknown backup type"))
 	}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Restore time: %s", time.Since(start).String()))
-		fmt.Println(r.hr)
-		if err != nil {
-			fmt.Println(r.t.Get("☆ Restore failed: %v [%s]", err, time.Now().Format(time.DateTime)))
-		} else {
-			fmt.Println(r.t.Get("☆ Restore completed [%s]", time.Now().Format(time.DateTime)))
-		}
-		fmt.Println(r.hr)
+	r.print(r.t.Get("|-Restore time: %s", time.Since(start).String()), r.hr)
+	if err != nil {
+		r.print(r.t.Get("☆ Restore failed: %v [%s]", err, time.Now().Format(time.DateTime)))
+	} else {
+		r.print(r.t.Get("☆ Restore completed [%s]", time.Now().Format(time.DateTime)))
 	}
+	r.print(r.hr)
 
 	return err
 }
@@ -310,10 +306,10 @@ func (r *backupRepo) restoreWebsite(ctx context.Context, backup, target string) 
 	}
 	defer func(path string) { _ = os.RemoveAll(path) }(stage)
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Website path: %s", website.Path))
-		fmt.Println(r.t.Get("|-Uncompressing backup..."))
-	}
+	r.print(
+		r.t.Get("|-Website path: %s", website.Path),
+		r.t.Get("|-Uncompressing backup..."),
+	)
 	if err = io.UnCompress(ctx, backup, stage); err != nil {
 		return err
 	}
@@ -331,18 +327,14 @@ func (r *backupRepo) restoreWebsite(ctx context.Context, backup, target string) 
 		return err
 	}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Fixing file permissions..."))
-	}
+	r.print(r.t.Get("|-Fixing file permissions..."))
 	// 网站用户进不了暂存目录，权限须在移出前修正
 	if err = io.ChmodR(ctx, content, 0755); err != nil {
 		return err
 	}
 	_ = io.ChownR(ctx, content, "www", "www")
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Replacing website files..."))
-	}
+	r.print(r.t.Get("|-Replacing website files..."))
 	if err = io.Remove(website.Path); err != nil {
 		return err
 	}
@@ -393,9 +385,7 @@ func (r *backupRepo) clearExpired(ctx context.Context, client storage.Storage, d
 	deleteCtx := context.WithoutCancel(ctx)
 	for _, file := range files[save:] {
 		filePath := filepath.Join(dir, file.Name)
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Cleaning expired file: %s", filePath))
-		}
+		r.print(r.t.Get("|-Cleaning expired file: %s", filePath))
 		if err = client.Delete(deleteCtx, filePath); err != nil {
 			return errors.New(r.t.Get("Cleanup failed: %v", err))
 		}
@@ -412,7 +402,7 @@ func (r *backupRepo) CutoffLog(ctx context.Context, path, target string) (string
 
 	name := strings.TrimSuffix(filepath.Base(target), filepath.Ext(target))
 	to := filepath.Join(path, fmt.Sprintf("%s_%s%s", name, time.Now().Format("20060102150405"), r.backupExt()))
-	if err := io.Compress(ctx, filepath.Dir(target), []string{filepath.Base(target)}, to); err != nil {
+	if err := r.compress(ctx, filepath.Dir(target), []string{filepath.Base(target)}, to); err != nil {
 		return "", err
 	}
 
@@ -482,29 +472,49 @@ func (r *backupRepo) backupExt() string {
 	return "." + format
 }
 
-// compressUpload 压缩 dir 后上传到存储器
-func (r *backupRepo) compressUpload(ctx context.Context, client storage.Storage, typ biz.BackupType, tmpDir, name, dir string, files []string) error {
-	name += r.backupExt()
-	archive := filepath.Join(tmpDir, name)
-	if err := io.Compress(ctx, dir, files, archive); err != nil {
-		return err
+// print 仅在命令行中输出
+func (r *backupRepo) print(lines ...string) {
+	if !app.IsCli {
+		return
 	}
+	for _, line := range lines {
+		fmt.Println(line)
+	}
+}
 
-	file, err := os.Open(archive)
+// execLimited 按备份设置限制 CPU 用量执行命令
+func (r *backupRepo) execLimited(ctx context.Context, env []string, format string, args ...any) error {
+	limit, err := r.setting.GetInt(biz.SettingKeyBackupCPULimit, biz.DefaultBackupCPULimit)
 	if err != nil {
 		return err
 	}
-	defer func(file *os.File) { _ = file.Close() }(file)
+	return shell.ExecfLimited(ctx, limit, env, format, args...)
+}
 
-	if err = r.upload(ctx, client, filepath.Join(string(typ), name), file); err != nil {
+func (r *backupRepo) compress(ctx context.Context, dir string, files []string, dst string) error {
+	command, err := io.CompressShell(dir, files, dst, false)
+	if err != nil {
 		return err
 	}
+	return r.execLimited(ctx, nil, "%s", command)
+}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Backup file: %s", name))
+// unpack 解压到临时目录，由调用方删除
+func (r *backupRepo) unpack(ctx context.Context, backup string) (string, error) {
+	dir, err := r.tmpDir()
+	if err != nil {
+		return "", err
+	}
+	r.print(
+		r.t.Get("|-Temporary directory: %s", dir),
+		r.t.Get("|-Uncompressing backup..."),
+	)
+	if err = io.UnCompress(ctx, backup, dir); err != nil {
+		_ = os.RemoveAll(dir)
+		return "", err
 	}
 
-	return nil
+	return dir, nil
 }
 
 // upload 先传临时名再改名，避免截断文件被当成备份

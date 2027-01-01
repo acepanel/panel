@@ -1,6 +1,7 @@
 package data
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"path/filepath"
@@ -124,6 +125,7 @@ func (r *settingRepo) GetPanel() (*request.SettingPanel, error) {
 		biz.SettingKeyWebsitePath,
 		biz.SettingKeyBackupPath,
 		biz.SettingKeyBackupFormat,
+		biz.SettingKeyBackupCPULimit,
 		biz.SettingKeyProjectPath,
 		biz.SettingKeyContainerSock,
 		biz.SettingHiddenMenu,
@@ -190,6 +192,7 @@ func (r *settingRepo) GetPanel() (*request.SettingPanel, error) {
 		WebsitePath:    websitePath,
 		BackupPath:     backupPath,
 		BackupFormat:   backupFormat,
+		BackupCPULimit: cmp.Or(cast.ToUint(values[biz.SettingKeyBackupCPULimit]), biz.DefaultBackupCPULimit),
 		ProjectPath:    projectPath,
 		ContainerSock:  containerSock,
 		HiddenMenu:     hiddenMenu,

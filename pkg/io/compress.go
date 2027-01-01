@@ -32,16 +32,6 @@ var archiveFormats = []archiveFormat{
 	{".gz", "gzip", ""}, {".bz2", "bzip2", ""}, {".xz", "xz", ""}, {".zst", "zstd", ""},
 }
 
-// Compress src 为空时压缩整个 dir
-func Compress(ctx context.Context, dir string, src []string, dst string) error {
-	cmd, err := CompressShell(dir, src, dst, false)
-	if err != nil {
-		return err
-	}
-	_, err = shell.Exec(ctx, cmd)
-	return err
-}
-
 func UnCompress(ctx context.Context, src, dst string) error {
 	cmd, err := UnCompressShell(src, dst, false)
 	if err != nil {
@@ -118,7 +108,7 @@ func FixZipNames(src, dst string) error {
 	return errors.Join(errs...)
 }
 
-// CompressShell 生成压缩命令，verbose 时逐文件输出
+// CompressShell 生成压缩命令，src 为空时压缩整个 dir，verbose 时逐文件输出
 func CompressShell(dir string, src []string, dst string, verbose bool) (string, error) {
 	if !filepath.IsAbs(dir) || !filepath.IsAbs(dst) {
 		return "", errors.New("dir and dst must be absolute path")

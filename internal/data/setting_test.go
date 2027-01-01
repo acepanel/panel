@@ -19,4 +19,5 @@ func TestSettingGetPanelEmptyList(t *testing.T) {
 	must.NoError(t, err)
 	check.DeepEqual(t, panel.PublicIP, []string{})
 	check.DeepEqual(t, panel.HiddenMenu, []string{})
+	check.Equal(t, panel.BackupCPULimit, uint(80))
 }

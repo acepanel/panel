@@ -31,6 +31,7 @@ const liveFields = [
   'website_path',
   'backup_path',
   'backup_format',
+  'backup_cpu_limit',
   'project_path',
   'container_sock',
   'hidden_menu',

@@ -61,6 +61,14 @@ export default function SettingBase() {
         <Form.Item name="backup_format" label={$gettext('Backup Compression Format')}>
           <Select options={toOptions(['tar.xz', 'tar.gz', 'tar.zst', 'zip', '7z'])} />
         </Form.Item>
+        <Form.Item name="backup_cpu_limit" label={$gettext('Backup CPU Limit')}>
+          <Select
+            options={[
+              { label: $gettext('Unlimited'), value: 100 },
+              ...[80, 60, 40, 20].map((value) => ({ label: `${value}%`, value })),
+            ]}
+          />
+        </Form.Item>
         <Form.Item name="container_sock" label={$gettext('Container Socket')}>
           <Input placeholder="/var/run/docker.sock" />
         </Form.Item>

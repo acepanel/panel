@@ -18,6 +18,7 @@ type SettingPanel struct {
 	WebsitePath    string   `json:"website_path" validate:"required"`
 	BackupPath     string   `json:"backup_path" validate:"required"`
 	BackupFormat   string   `json:"backup_format" validate:"in:tar.xz,tar.gz,tar.zst,zip,7z"`
+	BackupCPULimit uint     `json:"backup_cpu_limit" validate:"required && min:1 && max:100"` // 占整机 CPU 的百分比
 	ProjectPath    string   `json:"project_path" validate:"required"`
 	ContainerSock  string   `json:"container_sock"`
 	HiddenMenu     []string `json:"hidden_menu"`

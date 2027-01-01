@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/spf13/cast"
 
 	"github.com/acepanel/panel/v3/internal/app"
@@ -17,7 +18,6 @@ import (
 	"github.com/acepanel/panel/v3/pkg/db"
 	"github.com/acepanel/panel/v3/pkg/io"
 	"github.com/acepanel/panel/v3/pkg/shell"
-	"github.com/acepanel/panel/v3/pkg/storage"
 	"github.com/acepanel/panel/v3/pkg/systemctl"
 	"github.com/acepanel/panel/v3/pkg/tools"
 )
@@ -26,30 +26,20 @@ import (
 type redisLikeConf struct {
 	kind       string // redis 或 valkey
 	cli        string
-	authEnv    string
+	env        []string // 密码
 	dataDir    string
 	confPath   string
 	port       string
-	password   string
 	appendonly bool
 }
 
-func (r *backupRepo) createMySQL(ctx context.Context, name string, storage storage.Storage, target string) error {
+// dumpMySQL 导出到 dir，返回生成的文件名
+func (r *backupRepo) dumpMySQL(ctx context.Context, target, dir, name string) ([]string, error) {
 	mysql, rootPassword, err := r.openMySQL(ctx, target)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer mysql.Close()
-
-	tmpDir, err := r.tmpDir()
-	if err != nil {
-		return err
-	}
-	defer func(path string) { _ = os.RemoveAll(path) }(tmpDir)
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
-	}
 
 	var gtidMode string
 	dumpArgs := "--single-transaction --quick --routines --events --max-allowed-packet=1G"
@@ -57,17 +47,17 @@ func (r *backupRepo) createMySQL(ctx context.Context, name string, storage stora
 		dumpArgs += " --set-gtid-purged=OFF"
 	}
 	name += ".sql"
-	if _, err = shell.ExecfWithEnv(
+	if err = r.execLimited(
 		ctx, []string{"MYSQL_PWD=" + rootPassword},
 		`mysqldump -u root %s '%s' > '%s'`,
 		dumpArgs,
 		target,
-		filepath.Join(tmpDir, name),
+		filepath.Join(dir, name),
 	); err != nil {
-		return err
+		return nil, err
 	}
 
-	return r.compressUpload(ctx, storage, biz.BackupTypeMySQL, tmpDir, name, tmpDir, []string{name})
+	return []string{name}, nil
 }
 
 func (r *backupRepo) restoreMySQL(ctx context.Context, backup, target string) error {
@@ -81,16 +71,9 @@ func (r *backupRepo) restoreMySQL(ctx context.Context, backup, target string) er
 	if err != nil {
 		return err
 	}
-	if cleanDir != "" {
-		defer func() { _ = os.RemoveAll(cleanDir) }()
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Uncompressing backup..."))
-		}
-	}
+	defer func() { _ = os.RemoveAll(cleanDir) }()
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Importing SQL into database..."))
-	}
+	r.print(r.t.Get("|-Importing SQL into database..."))
 	return r.importFile(ctx, backup, "mysql", []string{"MYSQL_PWD=" + rootPassword}, []string{"-u", "root", "--max-allowed-packet=1G", "--database=" + target})
 }
 
@@ -112,34 +95,24 @@ func (r *backupRepo) openMySQL(ctx context.Context, target string) (*db.MySQL, s
 	return mysql, password, nil
 }
 
-func (r *backupRepo) createPostgres(ctx context.Context, name string, storage storage.Storage, target string) error {
+func (r *backupRepo) dumpPostgres(ctx context.Context, target, dir, name string) ([]string, error) {
 	postgresPassword, port, err := r.checkPostgres(ctx, target)
 	if err != nil {
-		return err
-	}
-
-	tmpDir, err := r.tmpDir()
-	if err != nil {
-		return err
-	}
-	defer func(path string) { _ = os.RemoveAll(path) }(tmpDir)
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
+		return nil, err
 	}
 
 	name += ".sql"
-	if _, err = shell.ExecfWithEnv(
+	if err = r.execLimited(
 		ctx, []string{"PGPASSWORD=" + postgresPassword},
 		`pg_dump -h 127.0.0.1 -p %d -U postgres --clean --if-exists '%s' > '%s'`,
 		port,
 		target,
-		filepath.Join(tmpDir, name),
+		filepath.Join(dir, name),
 	); err != nil {
-		return err
+		return nil, err
 	}
 
-	return r.compressUpload(ctx, storage, biz.BackupTypePostgres, tmpDir, name, tmpDir, []string{name})
+	return []string{name}, nil
 }
 
 func (r *backupRepo) restorePostgres(ctx context.Context, backup, target string) error {
@@ -148,26 +121,17 @@ func (r *backupRepo) restorePostgres(ctx context.Context, backup, target string)
 		return err
 	}
 
-	archive := r.postgresArchive(backup)
 	cleanDir := ""
-	if !archive {
+	if !r.postgresArchive(backup) {
 		backup, cleanDir, err = r.prepareDatabaseBackup(ctx, backup, target)
 		if err != nil {
 			return err
 		}
-		archive = r.postgresArchive(backup)
 	}
-	if cleanDir != "" {
-		defer func() { _ = os.RemoveAll(cleanDir) }()
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Uncompressing backup..."))
-		}
-	}
+	defer func() { _ = os.RemoveAll(cleanDir) }()
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Importing PostgreSQL backup..."))
-	}
-	if archive {
+	r.print(r.t.Get("|-Importing PostgreSQL backup..."))
+	if r.postgresArchive(backup) {
 		command := shell.Command(ctx, "pg_restore", "--exit-on-error", "-h", "127.0.0.1", "-p", cast.ToString(port), "-U", "postgres", "--dbname="+target, backup)
 		command.Env = append(command.Env, "PGPASSWORD="+postgresPassword)
 		if output, restoreErr := command.CombinedOutput(); restoreErr != nil {
@@ -198,41 +162,28 @@ func (r *backupRepo) checkPostgres(ctx context.Context, target string) (string, 
 	return password, port, nil
 }
 
-func (r *backupRepo) createClickHouse(ctx context.Context, name string, storage storage.Storage, target string) error {
+func (r *backupRepo) dumpClickHouse(ctx context.Context, target, dir string) ([]string, error) {
 	conn, _, err := r.clickHouseConn(ctx, target)
 	if err != nil {
-		return err
-	}
-
-	tmpDir, err := r.tmpDir()
-	if err != nil {
-		return err
-	}
-	defer func(path string) { _ = os.RemoveAll(path) }(tmpDir)
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
+		return nil, err
 	}
 
 	// 视图须排在数据表之后
 	dataTables, err := r.clickHouseTables(ctx, conn, target, false)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	views, err := r.clickHouseTables(ctx, conn, target, true)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	// 去掉库名限定，恢复时由 --database 指定目标库
-	objects := make([]string, 0, len(dataTables)+len(views))
-	objects = append(objects, dataTables...)
-	objects = append(objects, views...)
 	var schema strings.Builder
-	for _, tbl := range objects {
+	for _, tbl := range slices.Concat(dataTables, views) {
 		create, err := shell.Execf(ctx, "clickhouse-client %s --query \"SELECT create_table_query FROM system.tables WHERE database = '%s' AND name = '%s' FORMAT TabSeparatedRaw\"", conn, target, tbl)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		stmt := strings.TrimSpace(create)
 		stmt = strings.ReplaceAll(stmt, fmt.Sprintf("`%s`.", target), "")
@@ -240,20 +191,20 @@ func (r *backupRepo) createClickHouse(ctx context.Context, name string, storage 
 		schema.WriteString(stmt)
 		schema.WriteString(";\n")
 	}
-	if err = io.Write(filepath.Join(tmpDir, "schema.sql"), schema.String(), 0644); err != nil {
-		return err
+	if err = io.Write(filepath.Join(dir, "schema.sql"), schema.String(), 0644); err != nil {
+		return nil, err
 	}
 
 	files := []string{"schema.sql"}
 	for _, tbl := range dataTables {
 		dataFile := tbl + ".native"
-		if _, err = shell.Execf(ctx, "clickhouse-client %s --query 'SELECT * FROM `%s`.`%s` FORMAT Native' > '%s'", conn, target, tbl, filepath.Join(tmpDir, dataFile)); err != nil {
-			return err
+		if err = r.execLimited(ctx, nil, "clickhouse-client %s --query 'SELECT * FROM `%s`.`%s` FORMAT Native' > '%s'", conn, target, tbl, filepath.Join(dir, dataFile)); err != nil {
+			return nil, err
 		}
 		files = append(files, dataFile)
 	}
 
-	return r.compressUpload(ctx, storage, biz.BackupTypeClickHouse, tmpDir, name, tmpDir, files)
+	return files, nil
 }
 
 // clickHouseTables 列出库中的数据表或视图
@@ -281,53 +232,42 @@ func (r *backupRepo) restoreClickHouse(ctx context.Context, backup, target strin
 	if err != nil {
 		return err
 	}
-	connArgs := []string{"--host", "127.0.0.1", "--port", "9000", "--user", "default", "--password", password}
-
-	if strings.HasSuffix(backup, ".sql") {
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Importing SQL into database..."))
-		}
-		return r.importFile(ctx, backup, "clickhouse-client", nil, append(slices.Clone(connArgs), "--database", target, "--multiquery"))
+	importFile := func(path string, args ...string) error {
+		return r.importFile(ctx, path, "clickhouse-client", nil, append([]string{
+			"--host", "127.0.0.1", "--port", "9000", "--user", "default", "--password", password, "--database", target,
+		}, args...))
 	}
 
-	tmpDir, err := r.tmpDir()
+	if strings.HasSuffix(backup, ".sql") {
+		r.print(r.t.Get("|-Importing SQL into database..."))
+		return importFile(backup, "--multiquery")
+	}
+
+	dir, err := r.unpack(ctx, backup)
 	if err != nil {
 		return err
 	}
-	defer func(path string) { _ = os.RemoveAll(path) }(tmpDir)
+	defer func() { _ = os.RemoveAll(dir) }()
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
-		fmt.Println(r.t.Get("|-Uncompressing backup..."))
-	}
-	if err = io.UnCompress(ctx, backup, tmpDir); err != nil {
-		return err
-	}
-
-	schemaPath := filepath.Join(tmpDir, "schema.sql")
+	schemaPath := filepath.Join(dir, "schema.sql")
 	if io.Exists(schemaPath) {
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Restoring schema..."))
-		}
-		if err = r.importFile(ctx, schemaPath, "clickhouse-client", nil, append(slices.Clone(connArgs), "--database", target, "--multiquery")); err != nil {
+		r.print(r.t.Get("|-Restoring schema..."))
+		if err = importFile(schemaPath, "--multiquery"); err != nil {
 			return err
 		}
 	}
 
-	entries, err := os.ReadDir(tmpDir)
+	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return err
 	}
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".native") {
+		tbl, ok := strings.CutSuffix(entry.Name(), ".native")
+		if entry.IsDir() || !ok {
 			continue
 		}
-		tbl := strings.TrimSuffix(entry.Name(), ".native")
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Importing table: %s", tbl))
-		}
-		query := fmt.Sprintf("INSERT INTO `%s` FORMAT Native", tbl)
-		if err = r.importFile(ctx, filepath.Join(tmpDir, entry.Name()), "clickhouse-client", nil, append(slices.Clone(connArgs), "--database", target, "--query", query)); err != nil {
+		r.print(r.t.Get("|-Importing table: %s", tbl))
+		if err = importFile(filepath.Join(dir, entry.Name()), "--query", fmt.Sprintf("INSERT INTO `%s` FORMAT Native", tbl)); err != nil {
 			return err
 		}
 	}
@@ -354,37 +294,22 @@ func (r *backupRepo) clickHouseConn(ctx context.Context, target string) (string,
 	return conn, password, nil
 }
 
-// createRedisLike 导出整实例 RDB 快照
-func (r *backupRepo) createRedisLike(ctx context.Context, name string, storage storage.Storage, kind string) error {
+// dumpRedisLike 导出整实例 RDB 快照
+func (r *backupRepo) dumpRedisLike(ctx context.Context, kind, dir string) ([]string, error) {
 	conf, err := r.loadRedisLikeConf(kind)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	var env []string
-	if conf.password != "" {
-		env = append(env, conf.authEnv+"="+conf.password)
-	}
-
-	tmpDir, err := r.tmpDir()
-	if err != nil {
-		return err
-	}
-	defer func(path string) { _ = os.RemoveAll(path) }(tmpDir)
-
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
-	}
-
-	rdb := filepath.Join(tmpDir, "dump.rdb")
-	if _, err = shell.ExecfWithEnv(ctx, env, "%s -h 127.0.0.1 -p %s --rdb '%s'", conf.cli, conf.port, rdb); err != nil {
-		return err
+	rdb := filepath.Join(dir, "dump.rdb")
+	if err = r.execLimited(ctx, conf.env, "%s -h 127.0.0.1 -p %s --rdb '%s'", conf.cli, conf.port, rdb); err != nil {
+		return nil, err
 	}
 	if !io.Exists(rdb) {
-		return errors.New(r.t.Get("failed to export RDB snapshot"))
+		return nil, errors.New(r.t.Get("failed to export RDB snapshot"))
 	}
 
-	return r.compressUpload(ctx, storage, biz.BackupType(kind), tmpDir, name, tmpDir, []string{"dump.rdb"})
+	return []string{"dump.rdb"}, nil
 }
 
 // restoreRedisLike 恢复整实例 RDB 快照
@@ -396,27 +321,18 @@ func (r *backupRepo) restoreRedisLike(ctx context.Context, backup, kind string) 
 
 	rdb := backup
 	if !strings.HasSuffix(backup, ".rdb") {
-		tmpDir, err := r.tmpDir()
+		dir, err := r.unpack(ctx, backup)
 		if err != nil {
 			return err
 		}
-		defer func(path string) { _ = os.RemoveAll(path) }(tmpDir)
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Temporary directory: %s", tmpDir))
-			fmt.Println(r.t.Get("|-Uncompressing backup..."))
-		}
-		if err = io.UnCompress(ctx, backup, tmpDir); err != nil {
-			return err
-		}
-		rdb = filepath.Join(tmpDir, "dump.rdb")
+		defer func() { _ = os.RemoveAll(dir) }()
+		rdb = filepath.Join(dir, "dump.rdb")
 		if !io.Exists(rdb) {
 			return errors.New(r.t.Get("dump.rdb not found in backup file"))
 		}
 	}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Stopping %s service...", conf.kind))
-	}
+	r.print(r.t.Get("|-Stopping %s service...", conf.kind))
 	// 停服到重启期间不可取消
 	restoreCtx := context.WithoutCancel(ctx)
 	if err = systemctl.Stop(restoreCtx, conf.kind); err != nil {
@@ -427,9 +343,7 @@ func (r *backupRepo) restoreRedisLike(ctx context.Context, backup, kind string) 
 	_ = io.Remove(filepath.Join(conf.dataDir, "appendonlydir"))
 	_ = io.Remove(filepath.Join(conf.dataDir, "appendonly.aof"))
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Replacing dump.rdb..."))
-	}
+	r.print(r.t.Get("|-Replacing dump.rdb..."))
 	target := filepath.Join(conf.dataDir, "dump.rdb")
 	if err = io.Cp(restoreCtx, rdb, target); err != nil {
 		_ = systemctl.Start(restoreCtx, conf.kind)
@@ -446,24 +360,16 @@ func (r *backupRepo) restoreRedisLike(ctx context.Context, backup, kind string) 
 		}
 	}
 
-	if app.IsCli {
-		fmt.Println(r.t.Get("|-Starting %s service (loading RDB)...", conf.kind))
-	}
+	r.print(r.t.Get("|-Starting %s service (loading RDB)...", conf.kind))
 	// Type=notify，返回时 RDB 已加载
 	if err = systemctl.Start(restoreCtx, conf.kind); err != nil {
 		return err
 	}
 
 	if conf.appendonly {
-		if app.IsCli {
-			fmt.Println(r.t.Get("|-Re-enabling AOF..."))
-		}
-		var env []string
-		if conf.password != "" {
-			env = append(env, conf.authEnv+"="+conf.password)
-		}
-		_, _ = shell.ExecfWithEnv(restoreCtx, env, "%s -h 127.0.0.1 -p %s config set appendonly yes", conf.cli, conf.port)
-		_, _ = shell.ExecfWithEnv(restoreCtx, env, "%s -h 127.0.0.1 -p %s config rewrite", conf.cli, conf.port)
+		r.print(r.t.Get("|-Re-enabling AOF..."))
+		_, _ = shell.ExecfWithEnv(restoreCtx, conf.env, "%s -h 127.0.0.1 -p %s config set appendonly yes", conf.cli, conf.port)
+		_, _ = shell.ExecfWithEnv(restoreCtx, conf.env, "%s -h 127.0.0.1 -p %s config rewrite", conf.cli, conf.port)
 	}
 
 	return nil
@@ -481,19 +387,18 @@ func (r *backupRepo) loadRedisLikeConf(kind string) (*redisLikeConf, error) {
 	if port == "" {
 		port = "6379"
 	}
-	authEnv := "REDISCLI_AUTH"
-	if kind == "valkey" {
-		authEnv = "VALKEYCLI_AUTH"
+	var env []string
+	if password := r.redisLikeValue(content, "requirepass"); password != "" {
+		env = append(env, lo.Ternary(kind == "valkey", "VALKEYCLI_AUTH=", "REDISCLI_AUTH=")+password)
 	}
 
 	return &redisLikeConf{
 		kind:       kind,
 		cli:        kind + "-cli",
-		authEnv:    authEnv,
+		env:        env,
 		dataDir:    dataDir,
 		confPath:   confPath,
 		port:       port,
-		password:   r.redisLikeValue(content, "requirepass"),
 		appendonly: r.redisLikeValue(content, "appendonly") == "yes",
 	}, nil
 }

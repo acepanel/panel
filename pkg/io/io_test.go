@@ -2,6 +2,7 @@ package io
 
 import (
 	"archive/zip"
+	"context"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -14,6 +15,7 @@ import (
 	"github.com/libtnb/assert/must"
 
 	"github.com/acepanel/panel/v3/pkg/charset"
+	"github.com/acepanel/panel/v3/pkg/shell"
 )
 
 // archiveExts 归档格式，支持多文件
@@ -76,6 +78,15 @@ func checkTree(t *testing.T, root string, files map[string]string) {
 	}
 }
 
+func compress(ctx context.Context, dir string, src []string, dst string) error {
+	cmd, err := CompressShell(dir, src, dst, false)
+	if err != nil {
+		return err
+	}
+	_, err = shell.Exec(ctx, cmd)
+	return err
+}
+
 func TestWriteCreatesFileWithCorrectContent(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "write_test.txt")
 	data := "Hello, World!"
@@ -106,14 +117,14 @@ func TestCompress(t *testing.T) {
 	for _, ext := range archiveExts {
 		t.Run(ext, func(t *testing.T) {
 			requireArchiveTools(t, ext)
-			check.NoError(t, Compress(t.Context(), abs, src, filepath.Join(abs, "compress_test"+ext)))
+			check.NoError(t, compress(t.Context(), abs, src, filepath.Join(abs, "compress_test"+ext)))
 		})
 	}
 	for _, ext := range singleExts {
 		t.Run(ext, func(t *testing.T) {
 			requireArchiveTools(t, ext)
-			check.NoError(t, Compress(t.Context(), abs, src[:1], filepath.Join(abs, "compress_single"+ext)))
-			check.Error(t, Compress(t.Context(), abs, src, filepath.Join(abs, "compress_multi"+ext)))
+			check.NoError(t, compress(t.Context(), abs, src[:1], filepath.Join(abs, "compress_single"+ext)))
+			check.Error(t, compress(t.Context(), abs, src, filepath.Join(abs, "compress_multi"+ext)))
 		})
 	}
 }
@@ -128,7 +139,7 @@ func TestUnCompress(t *testing.T) {
 		t.Run(ext, func(t *testing.T) {
 			requireArchiveTools(t, ext)
 			dst := filepath.Join(abs, "uncompressed"+strings.ReplaceAll(ext, ".", "_"))
-			must.NoError(t, Compress(t.Context(), abs, src, filepath.Join(abs, "uncompress_test"+ext)))
+			must.NoError(t, compress(t.Context(), abs, src, filepath.Join(abs, "uncompress_test"+ext)))
 			must.NoError(t, UnCompress(t.Context(), filepath.Join(abs, "uncompress_test"+ext), dst))
 
 			data, err := Read(filepath.Join(dst, src[0]))
@@ -143,7 +154,7 @@ func TestUnCompress(t *testing.T) {
 		t.Run(ext, func(t *testing.T) {
 			requireArchiveTools(t, ext)
 			dst := filepath.Join(abs, "uncompressed_single"+strings.ReplaceAll(ext, ".", "_"))
-			must.NoError(t, Compress(t.Context(), abs, src[:1], filepath.Join(abs, src[0]+ext)))
+			must.NoError(t, compress(t.Context(), abs, src[:1], filepath.Join(abs, src[0]+ext)))
 			must.NoError(t, UnCompress(t.Context(), filepath.Join(abs, src[0]+ext), dst))
 
 			data, err := Read(filepath.Join(dst, src[0]))
@@ -164,7 +175,7 @@ func TestCompressQuotesNames(t *testing.T) {
 		t.Run(ext, func(t *testing.T) {
 			requireArchiveTools(t, ext)
 			archive := filepath.Join(abs, "it's quoted"+ext)
-			must.NoError(t, Compress(t.Context(), abs, names, archive))
+			must.NoError(t, compress(t.Context(), abs, names, archive))
 			dst := filepath.Join(abs, "out "+strings.ReplaceAll(ext, ".", "_"))
 			must.NoError(t, UnCompress(t.Context(), archive, dst))
 			for _, name := range names {
@@ -241,8 +252,8 @@ func TestCompressOverwritesExistingArchive(t *testing.T) {
 		t.Run(ext, func(t *testing.T) {
 			requireArchiveTools(t, ext)
 			archive := filepath.Join(abs, "overwrite"+ext)
-			must.NoError(t, Compress(t.Context(), abs, []string{"old.txt"}, archive))
-			must.NoError(t, Compress(t.Context(), abs, []string{"new.txt"}, archive))
+			must.NoError(t, compress(t.Context(), abs, []string{"old.txt"}, archive))
+			must.NoError(t, compress(t.Context(), abs, []string{"new.txt"}, archive))
 			dst := filepath.Join(abs, "overwrite_out"+strings.ReplaceAll(ext, ".", "_"))
 			must.NoError(t, UnCompress(t.Context(), archive, dst))
 			check.False(t, Exists(filepath.Join(dst, "old.txt")), check.Msgf("旧包里的条目不应残留"))
@@ -287,7 +298,7 @@ func TestCompressShellVerbose(t *testing.T) {
 
 func TestCompressFailsWhenDirMissing(t *testing.T) {
 	archive := filepath.Join(t.TempDir(), "x.tar.gz")
-	check.Error(t, Compress(t.Context(), filepath.Join(t.TempDir(), "missing"), nil, archive))
+	check.Error(t, compress(t.Context(), filepath.Join(t.TempDir(), "missing"), nil, archive))
 	check.False(t, Exists(archive), check.Msgf("不应产出归档"))
 }
 
