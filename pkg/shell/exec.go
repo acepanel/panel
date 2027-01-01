@@ -214,11 +214,13 @@ func execWithLog(ctx context.Context, shell string, logFile string, flag int) er
 // terminate 通知进程组退出，超过宽限期后强杀
 func terminate(pgid int) error {
 	_ = syscall.Kill(-pgid, syscall.SIGTERM)
-	for deadline := time.Now().Add(termGrace); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
-		if syscall.Kill(-pgid, 0) != nil {
-			return nil
+	deadline := time.Now().Add(termGrace)
+	for syscall.Kill(-pgid, 0) == nil {
+		if time.Now().After(deadline) {
+			return syscall.Kill(-pgid, syscall.SIGKILL)
 		}
+		time.Sleep(50 * time.Millisecond)
 	}
 
-	return syscall.Kill(-pgid, syscall.SIGKILL)
+	return nil
 }
