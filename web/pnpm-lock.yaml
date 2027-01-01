@@ -325,8 +325,8 @@ importers:
         specifier: 8.4.6
         version: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)
       vite-plugin-compression2:
-        specifier: 2.5.4
-        version: 2.5.4
+        specifier: 2.6.0
+        version: 2.6.0
 
 packages:
 
@@ -2193,8 +2193,8 @@ packages:
       typescript:
         optional: true
 
-  vite-plugin-compression2@2.5.4:
-    resolution: {integrity: sha512-zZ8gKdboMu+yoD1GD3MIgdEdN0ds8+leZ253/641yxMRa8bwa8Tl71DFcJR2IKLGLve1B+GRdLfIYyecv06QQQ==}
+  vite-plugin-compression2@2.6.0:
+    resolution: {integrity: sha512-0isSdhO2Y9kcMaDj0VXMtjwhORPYb91zMy9ezpVkfSvORQGYQI1OhfThztC9nlXf0Ta775RyyjdCdqK5x7pgLA==}
 
   vite@8.4.6:
     resolution: {integrity: sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw==}
@@ -3958,7 +3958,7 @@ snapshots:
     optionalDependencies:
       typescript: 7.1.2
 
-  vite-plugin-compression2@2.5.4:
+  vite-plugin-compression2@2.6.0:
     dependencies:
       '@rollup/pluginutils': 5.6.1
       tar-mini: 0.2.0
