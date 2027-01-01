@@ -17,6 +17,9 @@ import (
 // waitDelay 组 kill 后等待输出管道关闭的宽限期
 const waitDelay = 3 * time.Second
 
+// termGrace 发送 SIGTERM 后等待进程组退出的宽限期
+const termGrace = 10 * time.Second
+
 func Command(ctx context.Context, name string, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, name, args...)
 	applyEnv(cmd)
@@ -176,6 +179,7 @@ func execWithLog(ctx context.Context, shell string, logFile string, flag int) er
 	defer func(f *os.File) { _ = f.Close() }(f)
 
 	cmd := newCmd(ctx, shell)
+	cmd.Cancel = func() error { return terminate(cmd.Process.Pid) }
 	cmd.Stdout = f
 	cmd.Stderr = f
 
@@ -187,4 +191,16 @@ func execWithLog(ctx context.Context, shell string, logFile string, flag int) er
 	}
 
 	return nil
+}
+
+// terminate 通知进程组退出，超过宽限期后强杀
+func terminate(pgid int) error {
+	_ = syscall.Kill(-pgid, syscall.SIGTERM)
+	for deadline := time.Now().Add(termGrace); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
+		if syscall.Kill(-pgid, 0) != nil {
+			return nil
+		}
+	}
+
+	return syscall.Kill(-pgid, syscall.SIGKILL)
 }

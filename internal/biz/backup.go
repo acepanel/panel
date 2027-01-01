@@ -312,6 +312,10 @@ func (uc *BackupUsecase) finish(ctx context.Context, typ BackupType, target stri
 		uc.summary.Count(DailyMetricBackup, string(typ), 1)
 		return nil
 	}
+	// 主动取消不通知
+	if ctx.Err() != nil {
+		return err
+	}
 
 	// 定时备份由 CLI 执行，需同步发送
 	if sendErr := uc.notify.SendEventSync(ctx, NotifyEventBackup, uc.t.Get("[AcePanel] Backup Failed"), NotifyBody(uc.t.Get("backup task failed"), [][2]string{

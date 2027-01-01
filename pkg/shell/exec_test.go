@@ -93,6 +93,29 @@ func TestExecCancelKillsProcessGroup(t *testing.T) {
 	t.Fatalf("孙子进程 %d 仍然存活", pid)
 }
 
+func TestExecWithLogCancelWaitsForCleanup(t *testing.T) {
+	dir := t.TempDir()
+	ready, done := filepath.Join(dir, "ready"), filepath.Join(dir, "done")
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	go func() {
+		for range 100 {
+			if _, err := os.Stat(ready); err == nil {
+				break
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		cancel()
+	}()
+
+	// 外层 bash 先退出，内层仍在清理
+	inner := "trap 'sleep 0.3; touch " + done + "; exit' TERM; touch " + ready + "; while :; do sleep 0.05; done"
+	err := ExecWithLog(ctx, "bash -c "+Quote(inner)+"; true", filepath.Join(dir, "log"))
+	check.True(t, errors.Is(err, context.Canceled), check.Msgf("应报取消: %v", err))
+	_, err = os.Stat(done)
+	check.NoError(t, err)
+}
+
 func TestExecWaitDelayTruncates(t *testing.T) {
 	start := time.Now()
 	out, err := Exec(t.Context(), "echo hi; sleep 6 &")
