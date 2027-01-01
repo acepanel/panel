@@ -14,7 +14,7 @@ require (
 	github.com/coder/websocket v1.8.17
 	github.com/containerd/errdefs v1.0.0
 	github.com/coreos/go-systemd/v22 v22.8.0
-	github.com/creack/pty v1.1.24
+	github.com/creack/pty v1.1.25
 	github.com/dchest/captcha v1.1.0
 	github.com/distribution/reference v0.6.0
 	github.com/expr-lang/expr v1.18.2
